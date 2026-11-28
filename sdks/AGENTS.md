@@ -13,6 +13,10 @@ UMBRELLA directory — not a package, with no manifest and no test tree of its o
 - `comments/` — `@kobato/comments` (private, never published): the comment surface — the public comment composer, its
   trimmed node set and markdown dialect, the content renderer, and the viewport zoom lock — importing Inkling only
   through the lean public entries (`comments/AGENTS.md`).
+- `perimeter/` — `@kobato/perimeter`: the Hono layer every front-end standing in front of a kobato backend needs —
+  forwarding of `/rpc`, `/admin`, and `/editor`, the two inbound protocol relays (RUM intake, Webmention receive), the
+  trusted-proxy visitor address, and the scheme fix — taking its facts as options, never an environment variable
+  (`perimeter/AGENTS.md`).
 
 Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`):
 
@@ -20,7 +24,7 @@ Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/packag
 2. **Nothing imports `packages/*`** except the app that mounts it, its tests, and the tools.
 
 Direction among the sdks: `shared/*` ← `api` ← `ui` ← `inkling` ← `comments` — an sdk imports the shared leaves and the
-sdk packages below it, never one above. `@kobato/api` imports the shared leaves only: the contract validates
-post/page/comment bodies with the floor's `@kobato/base/lexical` schemas (ADR-0012 §1). `@kobato/ui` imports
-`@kobato/api`, the shared leaves, and React Router where a feature needs it; it never imports an app or the workspace
-(ADR-0012 §3).
+sdk packages below it, never one above. `@kobato/perimeter` sits beside `ui` on the same step: `shared/*` ← `api` ←
+`perimeter`; no sdk imports it. `@kobato/api` imports the shared leaves only: the contract validates post/page/comment
+bodies with the floor's `@kobato/base/lexical` schemas (ADR-0012 §1). `@kobato/ui` imports `@kobato/api`, the shared
+leaves, and React Router where a feature needs it; it never imports an app or the workspace (ADR-0012 §3).

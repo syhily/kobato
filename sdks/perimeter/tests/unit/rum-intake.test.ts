@@ -1,8 +1,6 @@
 // @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-
-import { rumIntakeRelay } from '@sayaka/server/rum-intake'
-import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@sayaka/tests/utils/stub-kobato'
+import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
+import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -13,9 +11,16 @@ function stubIntake(handler: (input: Record<string, unknown>) => unknown): Insta
   return stub
 }
 
-function relayApp(): Hono<Env> {
-  const app = new Hono<Env>()
-  app.use('*', rumIntakeRelay)
+function relayApp(): Hono {
+  const perimeter = createKobatoPerimeter({
+    kobatoOrigin: 'http://kobato.test',
+    kobatoRpcUrl: 'http://kobato.test/rpc',
+    requestTimeoutMs: 30_000,
+    trustedProxies: [],
+    getLogger: () => ({ error: () => {} }),
+  })
+  const app = new Hono()
+  app.use('*', perimeter.rumIntakeRelay)
   app.all('*', (c) => c.json({ fell: 'through' }, 404))
   return app
 }
@@ -33,7 +38,7 @@ afterEach(() => {
   stub = null
 })
 
-describe('sayaka RUM intake perimeter handler', () => {
+describe('RUM intake perimeter handler', () => {
   it('re-emits the captured disabled 404 through the procedure envelope', async () => {
     const stub = stubIntake(() => ({ kind: 'error', status: 404, message: 'RUM intake is disabled' }))
     const res = await postRum('/api/rum/intake/rum/v1/default/rum?o2-api-key=forged', { body: '{"type":"view"}' })

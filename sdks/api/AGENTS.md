@@ -170,4 +170,8 @@ their own.
   twin). The server-side full-tree parity test and `apps/kobato/tests/arch/public-api-contract.test.ts` pin the
   surfaces. `tests/utils/catalog.ts` is the workspace-canonical content and DTO fixture; `tests/utils/notifications.ts`
   is the workspace-canonical notification cache fixture (the row factory and the tab seed/read helpers that
-  `use-notifications.test.ts` and `@kobato/ui`'s drawer read-state test share).
+  `use-notifications.test.ts` and `@kobato/ui`'s drawer read-state test share); `tests/utils/stub-kobato.ts` is the
+  workspace-canonical kobato-backend double (stubbed procedures behind a real oRPC `RPCHandler`, the bootstrap fixture,
+  the call log, and the `installStubKobatoFetch` seam that rides the real `createKobatoServerClient` transport over a
+  stubbed `globalThis.fetch`) — the one place this package reaches `@orpc/server`, a tests-only devDependency the src
+  rules do not admit.

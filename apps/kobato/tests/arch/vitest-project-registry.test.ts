@@ -1,6 +1,7 @@
 import { COMMENTS_UNIT_INCLUDE } from '@kobato/test/projects/comments-unit'
 import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
 import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
+import { PERIMETER_UNIT_INCLUDE } from '@kobato/test/projects/perimeter-unit'
 import {
   allTestProjects,
   commentsUnitConfigPath,
@@ -8,6 +9,7 @@ import {
   fontSplitUnitConfigPath,
   inklingUnitConfigPath,
   packUnitConfigPath,
+  perimeterUnitConfigPath,
   traceUnitConfigPath,
 } from '@kobato/test/projects/registry'
 import { FONT_SPLIT_UNIT_INCLUDE, PACK_UNIT_INCLUDE, TRACE_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
@@ -59,6 +61,7 @@ const PINNED_INLINE_PROJECT_NAMES = [
 const PINNED_CONFIG_PATH_ENTRIES = [
   inklingUnitConfigPath,
   commentsUnitConfigPath,
+  perimeterUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   traceUnitConfigPath,
@@ -137,6 +140,7 @@ function configPathIncludes(): Array<readonly [readonly string[], string]> {
   return [
     [INKLING_UNIT_INCLUDE, 'inkling-unit'],
     [COMMENTS_UNIT_INCLUDE, 'comments-unit'],
+    [PERIMETER_UNIT_INCLUDE, 'perimeter-unit'],
     [DEMO_UNIT_INCLUDE, 'demo-unit'],
     [PACK_UNIT_INCLUDE, 'pack-unit'],
     [TRACE_UNIT_INCLUDE, 'trace-unit'],
@@ -289,6 +293,7 @@ describe('vitest project registry', () => {
     const sourceChecks: Array<[string, string]> = [
       [inklingUnitConfigPath, 'inklingUnitProject('],
       [commentsUnitConfigPath, 'commentsUnitProject('],
+      [perimeterUnitConfigPath, 'perimeterUnitProject('],
       [demoUnitConfigPath, 'demoUnitProject('],
       [packUnitConfigPath, 'PACK_UNIT_INCLUDE'],
       [traceUnitConfigPath, 'TRACE_UNIT_INCLUDE'],
@@ -305,6 +310,7 @@ describe('vitest project registry', () => {
       'vitest.config.ts',
       'tools/test/src/projects/inkling-unit.ts',
       'tools/test/src/projects/comments-unit.ts',
+      'tools/test/src/projects/perimeter-unit.ts',
       'tools/test/src/projects/demo-unit.ts',
     ]) {
       expect(readFileSync(join(REPO_ROOT, path), 'utf8'), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)

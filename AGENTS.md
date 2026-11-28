@@ -16,9 +16,11 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
 - `sdks/` — the public surface (ADR-0012 §1): the packages an external user imports and that will be published — `api`
   (the contract, the oRPC procedure metadata, the client transport, and the browser assembly), `ui` (`@kobato/ui`, the
   design system, the document shell, and the features both front-ends render that call a procedure — the notifications
-  family, `use-logout`, `toast-api-error`), and `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
-  `/headless/` document model) — plus `comments` (`@kobato/comments`, the private comment surface consuming Inkling
-  through its lean entries, ADR-0012 §4) (`sdks/AGENTS.md`).
+  family, `use-logout`, `toast-api-error`), `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
+  `/headless/` document model), and `perimeter` (`@kobato/perimeter`, the Hono layer in front of a kobato backend —
+  forwarding, the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never
+  an environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface consuming
+  Inkling through its lean entries, ADR-0012 §4) (`sdks/AGENTS.md`).
 - `packages/` — private product packages, never published: `@kobato/server` and `@kobato/db`. `@kobato/server` owns the
   backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
   `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
@@ -116,7 +118,8 @@ section pins the direction graph only — package composition rules live in each
   (`apps/kobato`), its tests, and the tools.
 - `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` ← `comments` — an sdk imports the shared leaves and the sdk
   packages below it, never one above; `@kobato/inkling` → `ui`, `i18n`, `base`; `@kobato/comments` → `inkling` (lean
-  entries only), `ui`, `i18n`, `base`.
+  entries only), `ui`, `i18n`, `base`. `@kobato/perimeter` sits beside `ui` on the same step (`shared/*` ← `api` ←
+  `perimeter`): it imports the api client and the shared leaves, and no sdk imports it.
 - `@kobato/api` → the shared leaves only: the contract validates post/page/comment bodies with the floor's
   `@kobato/base/lexical` schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
@@ -220,9 +223,9 @@ Tests live next to the covered package — no root-level test tree.
 - Tests import production code through the same package-root specifiers; test-local helpers may stay relative. `any`,
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
-  `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree), `api`, `db`, `server`, and `shared/*`. The product UI
-  trees — everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling`
-  — sit outside the workspace coverage thresholds by design.
+  `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree), `api`, `perimeter`, `db`, `server`, and `shared/*`.
+  The product UI trees — everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and
+  `@kobato/inkling` — sit outside the workspace coverage thresholds by design.
 
 ## Git
 

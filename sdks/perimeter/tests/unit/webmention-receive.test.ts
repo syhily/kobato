@@ -1,9 +1,7 @@
 // @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-
+import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
+import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
 import { ORPCError } from '@orpc/contract'
-import { webmentionReceive } from '@sayaka/server/webmention-receive'
-import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@sayaka/tests/utils/stub-kobato'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -21,9 +19,16 @@ function stubReceive(handler: (input: Record<string, unknown>) => unknown): Inst
   return stub
 }
 
-function relayApp(): Hono<Env> {
-  const app = new Hono<Env>()
-  app.use('*', webmentionReceive)
+function relayApp(): Hono {
+  const perimeter = createKobatoPerimeter({
+    kobatoOrigin: 'http://kobato.test',
+    kobatoRpcUrl: 'http://kobato.test/rpc',
+    requestTimeoutMs: 30_000,
+    trustedProxies: [],
+    getLogger: () => ({ error: () => {} }),
+  })
+  const app = new Hono()
+  app.use('*', perimeter.webmentionReceive)
   app.all('*', (c) => c.json({ fell: 'through' }, 404))
   return app
 }
@@ -60,7 +65,7 @@ afterEach(() => {
   stub = null
 })
 
-describe('sayaka Webmention receive perimeter handler', () => {
+describe('Webmention receive perimeter handler', () => {
   it('answers the captured 202 pending body when the procedure accepts', async () => {
     const stubbed = stubReceive(() => ({ kind: 'accepted' }))
     const res = await postWebmention({

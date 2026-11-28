@@ -963,6 +963,9 @@ importers:
       '@kobato/pack':
         specifier: workspace:*
         version: link:../../tools/pack
+      '@kobato/perimeter':
+        specifier: workspace:*
+        version: link:../../sdks/perimeter
       '@kobato/settings':
         specifier: workspace:*
         version: link:../../shared/settings
@@ -987,9 +990,6 @@ importers:
       '@orpc/contract':
         specifier: 'catalog:'
         version: 1.16.6(@opentelemetry/api@1.10.0)
-      '@orpc/server':
-        specifier: 'catalog:'
-        version: 1.16.6(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1332,6 +1332,9 @@ importers:
       '@orpc/react-query':
         specifier: 'catalog:'
         version: 1.16.6(@opentelemetry/api@1.10.0)(@orpc/client@1.16.6(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@orpc/server':
+        specifier: 'catalog:'
+        version: 1.16.6(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -1584,6 +1587,30 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  sdks/perimeter:
+    devDependencies:
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../api
+      '@kobato/base':
+        specifier: workspace:*
+        version: link:../../shared/base
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../../tools/test
+      '@kobato/tsconfig':
+        specifier: workspace:*
+        version: link:../../tools/tsconfig
+      '@orpc/contract':
+        specifier: 'catalog:'
+        version: 1.16.6(@opentelemetry/api@1.10.0)
+      hono:
+        specifier: 'catalog:'
+        version: 4.13.23
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   sdks/ui:
     devDependencies:

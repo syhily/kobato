@@ -1,13 +1,8 @@
+import { createStubKobato, loaderData, loaderHeaders, type StubKobato } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
 import { loader } from '@sayaka/routes/post/detail'
-import {
-  createStubKobato,
-  loaderData,
-  loaderHeaders,
-  makeSayakaLoaderArgs,
-  type StubKobato,
-} from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
 function makePayload(overrides: Record<string, unknown> = {}) {

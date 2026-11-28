@@ -32,22 +32,28 @@ domain logic.
   `X-Kobato-Analytics-Event` (constant `ANALYTICS_EVENT_HEADER` in `@kobato/api/client/analytics-event`), and returns it
   in loader data as `eid` — kobato's `extractRequestFacts` adopts it when syntactically a UUID, so the server-side page
   view and the browser's device-environment beacon share one join key.
-- Forwarding (`src/server/forward.ts`) is FINAL (ADR-0009 §9): `/rpc/*`, `/admin/*`, `/editor/*` proxy to kobato with
-  streamed bodies, `redirect: 'manual'`, inbound spoofable proxy headers dropped and re-derived (`X-Forwarded-For` from
-  sayaka's own visitor address, `X-Forwarded-Proto` from the scheme-fixed request URL; every `x-forwarded-*` inbound
-  header is dropped by prefix), hop-by-hop headers stripped both directions. The upstream fetch is bounded by the same
-  response-header timeout as the API client — `requestTimeoutMsForUrl` over `SAYAKA_KOBATO_TIMEOUT_MS` (default 30 s,
-  `src/server/config.ts`), released once kobato's headers arrive so streamed bodies stay unbounded, raised to a
-  forwarded procedure's declared `requestTimeoutMs` metadata when larger (the 30-minute restore procedures) — and a
-  timeout answers `504` `Gateway Timeout` plain text where an unreachable upstream answers `502`. The upstream request
-  asks for `accept-encoding: identity`, and the upstream `content-encoding` / `content-length` headers are dropped as a
-  safety net: sayaka's own `compress()` is the only encoder on the path, and a body the fetch client decoded must never
-  be forwarded under a stale encoding label. No other request ever reaches kobato as a forwarded pass-through
-  (`tests/arch/public-surface.test.ts` pins the family list and the absence of any second forwarding module).
-- Scheme fix (`src/server/scheme-fix.ts`) trusts `X-Forwarded-Proto` / `Forwarded: proto=` only from loopback or
-  `SAYAKA_TRUSTED_PROXIES` peers. Address headers (`visitor-address.ts`) use the same gate as kobato's
-  `getClientAddress`: a loopback peer IS trusted (the same-host reverse-proxy topology), otherwise the peer must match
-  `SAYAKA_TRUSTED_PROXIES`; untrusted peers are used verbatim and their headers ignored.
+- Forwarding is FINAL (ADR-0009 §9) and lives in `@kobato/perimeter` (ADR-0012 §5): `/rpc/*`, `/admin/*`, `/editor/*`
+  proxy to kobato with streamed bodies, `redirect: 'manual'`, inbound spoofable proxy headers dropped and re-derived
+  (`X-Forwarded-For` from sayaka's own visitor address, `X-Forwarded-Proto` from the scheme-fixed request URL; every
+  `x-forwarded-*` inbound header is dropped by prefix), hop-by-hop headers stripped both directions. The upstream fetch
+  is bounded by the same response-header timeout as the API client — `requestTimeoutMsForUrl` over
+  `SAYAKA_KOBATO_TIMEOUT_MS` (default 30 s, `src/server/config.ts`), released once kobato's headers arrive so streamed
+  bodies stay unbounded, raised to a forwarded procedure's declared `requestTimeoutMs` metadata when larger (the
+  30-minute restore procedures) — and a timeout answers `504` `Gateway Timeout` plain text where an unreachable upstream
+  answers `502`. The upstream request asks for `accept-encoding: identity`, and the upstream `content-encoding` /
+  `content-length` headers are dropped as a safety net: sayaka's own `compress()` is the only encoder on the path, and a
+  body the fetch client decoded must never be forwarded under a stale encoding label. No other request ever reaches
+  kobato as a forwarded pass-through (`tests/arch/public-surface.test.ts` pins the family list in the package and the
+  absence of any forwarding module in sayaka's source).
+- Scheme fix and visitor address are `@kobato/perimeter` middlewares/helpers too, composed from the one factory:
+  `src/server/config.ts` maps `SAYAKA_*` into `kobatoPerimeterOptions` (`kobatoOrigin`, `kobatoRpcUrl`,
+  `requestTimeoutMs`, `trustedProxies`, `getLogger`) and `configurePerimeter` composes
+  `createKobatoPerimeter<Env>(kobatoPerimeterOptions)` — the scheme fix before the forwarded families, the two relays
+  after. The scheme fix trusts `X-Forwarded-Proto` / `Forwarded: proto=` only from loopback or `SAYAKA_TRUSTED_PROXIES`
+  peers. Address headers use the same gate as kobato's `getClientAddress`: a loopback peer IS trusted (the same-host
+  reverse-proxy topology), otherwise the peer must match `SAYAKA_TRUSTED_PROXIES`; untrusted peers are used verbatim and
+  their headers ignored. The document pipeline (`buildLoadContext`) reads the visitor address through the factory's
+  bound `visitorAddress` / `getDirectRemoteAddress`.
 - Configuration lives entirely in `src/server/config.ts` (`SAYAKA_HOST`, `SAYAKA_PORT`, `SAYAKA_KOBATO_RPC_URL`,
   `SAYAKA_KOBATO_TIMEOUT_MS`, `SAYAKA_TRUSTED_PROXIES`; zod-validated, fail fast in production). No other sayaka module
   reads `process.env` (the vendored `src/server/hono/` glue excepted).
@@ -87,20 +93,19 @@ domain logic.
   `useLogout` via its CSRF token) from the shell — never through `useRouteLoaderData` (the public layout route's
   `currentUser` read in `src/routes/layout.tsx` is the one app-side exception).
 - The two inbound protocols are perimeter handlers, not React Router routes, so raw-body POSTs keep their limits and
-  status semantics without the document pipeline's root-loader bootstrap (`createRelayClient` in
-  `src/server/relay-client.ts` builds the per-request server client; both handlers key kobato's rate limits on the
-  forwarded visitor address):
-  - `src/server/rum-intake.ts` answers `POST /api/rum/intake/*` — the one foreign protocol sayaka speaks (ADR-0009 §8).
-    It sets `Cache-Control: no-store` on every answer, vetoes compressed batches (415), caps the read at 1 MiB (413,
-    declared length checked before the read), and passes the raw track path, raw query string, body text, and content
-    type to `public.observability.rumIntake`, re-emitting its envelope: 202 empty, `{error:{message}}` JSON for
+  status semantics without the document pipeline's root-loader bootstrap. The handlers live in `@kobato/perimeter`; each
+  builds its per-request server client over `createKobatoServerClient`, and both handlers key kobato's rate limits on
+  the forwarded visitor address:
+  - `rumIntakeRelay` answers `POST /api/rum/intake/*` — the one foreign protocol sayaka speaks (ADR-0009 §8). It sets
+    `Cache-Control: no-store` on every answer, vetoes compressed batches (415), caps the read at 1 MiB (413, declared
+    length checked before the read), and passes the raw track path, raw query string, body text, and content type to
+    `public.observability.rumIntake`, re-emitting its envelope: 202 empty, `{error:{message}}` JSON for
     404/413/414/429/502 with the envelope's `Retry-After`. kobato keeps the relay gate, track validation, query cap,
     rate limit, token injection, and the upstream call.
-  - `src/server/webmention-receive.ts` answers `POST /webmention`: the 16 KiB form cap
-    (`{error:{message:'Payload too large'}}` 413), the parsed `source`/`target` handed to `public.webmentions.receive`,
-    and the envelope re-emitted — accepted → 202 `{"status":"pending"}`, invalid/disabled → 400/410 `{error:{message}}`;
-    decoded `ORPCError`s (unknown target 404, queue-full/IP 429) re-emit `{error:{code,message,descriptor}}`
-    byte-identical to kobato's old onErrorHandler bodies.
+  - `webmentionReceive` answers `POST /webmention`: the 16 KiB form cap (`{error:{message:'Payload too large'}}` 413),
+    the parsed `source`/`target` handed to `public.webmentions.receive`, and the envelope re-emitted — accepted → 202
+    `{"status":"pending"}`, invalid/disabled → 400/410 `{error:{message}}`; decoded `ORPCError`s (unknown target 404,
+    queue-full/IP 429) re-emit `{error:{code,message,descriptor}}` byte-identical to kobato's old onErrorHandler bodies.
 - Every other former legacy family serves from sayaka itself: feeds, the sitemap, robots.txt, manifest.webmanifest, the
   `/tags` + `/search` 301s (pure local builders in `src/server/site-files.ts`), and — as procedure pairs — the branding
   assets (14 registered exact paths share `routes/branding-asset.ts` with unique route ids), OG images
@@ -183,10 +188,12 @@ domain logic.
   `KOBATO_BROWSER_BASE_URL` (sayaka's origin) with `KOBATO_BROWSER_ADMIN_EMAIL` / `KOBATO_BROWSER_ADMIN_PASSWORD`.
 - Resource-route parity pins: `tests/unit/routes/feed.test.ts`, `sitemap-xml.test.ts`, `site-files.test.ts`,
   `images-og.test.ts`, `images-calendar.test.ts`, `images-avatar.test.ts`, `branding-asset.test.ts`,
-  `media-resources.test.ts`, `tests/unit/server/unwrap-resource.test.ts`, and the two inbound-protocol pins
-  (`tests/unit/server/rum-intake.test.ts`, `tests/unit/server/webmention-receive.test.ts`) drive every relocated public
-  resource and protocol through the stub-Kobato harness (`tests/utils/stub-kobato.ts`; the protocol handlers use its
-  `installStubKobatoFetch` seam, which rides the REAL `createKobatoServerClient` transport over a stubbed
-  `globalThis.fetch`) and pin the exact status codes, bodies, content types, cache headers, and ETags kobato answered
-  when these were forwarded or served by its routers (streaming-byte proof lives in the pack smoke and the api/server
-  tests).
+  `media-resources.test.ts`, `tests/unit/server/unwrap-resource.test.ts`, and the two inbound-protocol pins (now the
+  package's `sdks/perimeter/tests/unit/rum-intake.test.ts` and `webmention-receive.test.ts`) drive every relocated
+  public resource and protocol through the stub-Kobato harness — the generic kobato stub lives in
+  `@kobato/api/tests/utils/stub-kobato` (`createStubKobato`, `installStubKobatoFetch`, the bootstrap fixture, the call
+  log; the protocol handlers use its `installStubKobatoFetch` seam, which rides the REAL `createKobatoServerClient`
+  transport over a stubbed `globalThis.fetch`), while sayaka's `tests/utils/stub-kobato.ts` keeps only the
+  sayaka-specific request-context glue (`makeSayakaLoaderArgs`) over it — and pin the exact status codes, bodies,
+  content types, cache headers, and ETags kobato answered when these were forwarded or served by its routers
+  (streaming-byte proof lives in the pack smoke and the api/server tests).

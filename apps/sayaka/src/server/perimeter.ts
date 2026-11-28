@@ -2,19 +2,15 @@ import type { Env } from '@sayaka/server/hono-env'
 import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
 import { buildCspHeader, siteUsesHttps } from '@kobato/settings/csp'
-import { sayakaConfig } from '@sayaka/server/config'
+import { kobatoPerimeterOptions, sayakaConfig } from '@sayaka/server/config'
 import { cookieRelay } from '@sayaka/server/cookie-relay'
 import { ACCEPT_CH_HEADER } from '@sayaka/server/csp'
-import { forwardKobatoFamilies } from '@sayaka/server/forward'
 import { getLogger, rootLogger } from '@sayaka/server/logger'
 import { createSayakaRequestContext, sayakaRequestContext } from '@sayaka/server/request-context'
-import { rumIntakeRelay } from '@sayaka/server/rum-intake'
-import { schemeFix } from '@sayaka/server/scheme-fix'
 import { trailingSlashNormaliser } from '@sayaka/server/trailing-slash'
-import { getDirectRemoteAddress, visitorAddress } from '@sayaka/server/visitor-address'
 import { webmentionLinkHeader } from '@sayaka/server/webmention-link'
-import { webmentionReceive } from '@sayaka/server/webmention-receive'
 import { honoWpDecoyMiddleware } from '@sayaka/server/wp-decoy'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
@@ -24,6 +20,8 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { RouterContextProvider } from 'react-router'
 
 const log = getLogger('perimeter')
+
+const perimeter = createKobatoPerimeter<Env>(kobatoPerimeterOptions)
 
 export function onSayakaError(error: unknown, c: Context<Env>): Response {
   log.error('Unhandled perimeter error', {
@@ -57,7 +55,7 @@ const documentResponseHeaders = createMiddleware<Env>(async (c, next) => {
 
 export function configurePerimeter(app: Hono<Env>): void {
   app.onError(onSayakaError)
-  app.use(schemeFix)
+  app.use(perimeter.schemeFix)
   app.use(requestId())
   app.use(
     pinoLogger({
@@ -84,13 +82,13 @@ export function configurePerimeter(app: Hono<Env>): void {
   app.use(cookieRelay)
   app.use(trailingSlashNormaliser)
   app.use(honoWpDecoyMiddleware)
-  app.use(forwardKobatoFamilies)
-  app.use(rumIntakeRelay)
-  app.use(webmentionReceive)
+  app.use(perimeter.forwardKobatoFamilies)
+  app.use(perimeter.rumIntakeRelay)
+  app.use(perimeter.webmentionReceive)
 }
 
 export function buildLoadContext(c: Context<Env>): RouterContextProvider {
-  const clientAddress = visitorAddress(c.req.raw, getDirectRemoteAddress(c), sayakaConfig.trustedProxies)
+  const clientAddress = perimeter.visitorAddress(c.req.raw, perimeter.getDirectRemoteAddress(c))
   const analyticsEventId = randomUUID()
   const { client, responseHeaders, takeResourceStream } = createKobatoServerClient({
     url: sayakaConfig.kobatoRpcUrl,

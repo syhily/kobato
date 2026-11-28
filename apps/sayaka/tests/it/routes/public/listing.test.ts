@@ -1,17 +1,12 @@
 import type { PublicListingLoaderData } from '@kobato/catalog/listing'
 
+import { createStubKobato, loaderData, loaderHeaders, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
 import { loader as categoryLoader } from '@sayaka/routes/category/list'
 import { loader as searchLoader } from '@sayaka/routes/search/list'
 import { loader as tagLoader } from '@sayaka/routes/tag/list'
-import {
-  createStubKobato,
-  loaderData,
-  loaderHeaders,
-  makeSayakaLoaderArgs,
-  stubCallsFor,
-} from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
 const LIST_ETAG = 'W/"fedcba9876543210"'

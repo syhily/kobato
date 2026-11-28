@@ -1,0 +1,22 @@
+{
+  "name": "@kobato/perimeter",
+  "version": "8.2.2-dev",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tests/*": "./tests/*",
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx"
+    ]
+  },
+  "devDependencies": {
+    "@kobato/api": "workspace:*",
+    "@kobato/base": "workspace:*",
+    "@kobato/test": "workspace:*",
+    "@kobato/tsconfig": "workspace:*",
+    "@orpc/contract": "catalog:",
+    "hono": "catalog:",
+    "vitest": "catalog:"
+  }
+}

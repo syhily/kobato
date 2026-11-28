@@ -43,6 +43,13 @@ version X talk to backend at version X" is the whole compatibility story. Minimu
   stored one, and `comment-body-helpers` reads its plain text. It is a React surface consuming Inkling through its lean
   entries, and because Inkling depends on `@kobato/ui` it transitively brings `@kobato/ui` along — its host composer
   reads the locale and theme contexts `@kobato/ui` provides.
+- `@kobato/perimeter` — the Hono layer in front of kobato (ADR-0012 §5), for a front-end that stands in front of the
+  backend the way sayaka does: `createKobatoPerimeter(options)` returns the middlewares that forward `/rpc/*`,
+  `/admin/*`, and `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped
+  and re-derived, the bounded upstream fetch, 502/504), answer the two inbound protocols (`POST /webmention`,
+  `POST /api/rum/intake/*`), and derive the trusted-proxy visitor address and the scheme fix. The options carry every
+  fact — kobato's origin and RPC URL, the request timeout, the trusted proxies, a logger — and the package never reads
+  an environment variable; sayaka's `SAYAKA_*` mapping in `apps/sayaka/src/server/config.ts` is the reference wiring.
 
 ## The public client
 

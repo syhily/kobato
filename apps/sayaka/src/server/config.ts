@@ -1,5 +1,8 @@
+import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@kobato/api/client/request-timeout'
 import { isValidTrustedProxyEntry } from '@kobato/base/auth/trusted-proxy'
+import { getLogger } from '@sayaka/server/logger'
 import { z } from 'zod'
 
 const DEV_KOBATO_RPC_URL = 'http://127.0.0.1:4321/rpc'
@@ -68,3 +71,11 @@ export function parseSayakaConfig(env: Record<string, string | undefined>, isDev
 }
 
 export const sayakaConfig = parseSayakaConfig(process.env, import.meta.env.DEV)
+
+export const kobatoPerimeterOptions: KobatoPerimeterOptions = {
+  kobatoOrigin: sayakaConfig.kobatoOrigin,
+  kobatoRpcUrl: sayakaConfig.kobatoRpcUrl,
+  requestTimeoutMs: sayakaConfig.kobatoTimeoutMs,
+  trustedProxies: sayakaConfig.trustedProxies,
+  getLogger,
+}

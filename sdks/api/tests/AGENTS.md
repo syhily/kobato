@@ -14,4 +14,7 @@
 - Tests import production code through the package specifier (`@kobato/api/...`) and never reach a UI package, an app,
   or the server; `tests/utils/catalog.ts` is the workspace-canonical content and DTO fixture;
   `tests/utils/notifications.ts` is the workspace-canonical notification cache fixture (`makeNotificationItem` and the
-  tab seed/read helpers, shared with `@kobato/ui`'s `notifications-drawer.read-state.test.tsx`) (`sdks/api/AGENTS.md`).
+  tab seed/read helpers, shared with `@kobato/ui`'s `notifications-drawer.read-state.test.tsx`);
+  `tests/utils/stub-kobato.ts` is the generic kobato-backend double (`sdks/api/AGENTS.md`) shared with
+  `@kobato/perimeter`'s relay tests and sayaka's resource/protocol pins through the sanctioned
+  `@kobato/<owner>/tests/utils/<name>` seam (`sdks/api/AGENTS.md`).

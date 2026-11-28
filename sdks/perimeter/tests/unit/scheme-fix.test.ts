@@ -1,7 +1,5 @@
 // @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-
-import { schemeFix } from '@sayaka/server/scheme-fix'
+import { createSchemeFix } from '@kobato/perimeter/scheme-fix'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
@@ -10,13 +8,13 @@ function socketEnv(remoteAddress: string | undefined) {
 }
 
 function makeApp() {
-  const app = new Hono<Env>()
-  app.use(schemeFix)
+  const app = new Hono()
+  app.use(createSchemeFix({ trustedProxies: [] }))
   app.all('/echo', (c) => c.text(c.req.raw.url))
   return app
 }
 
-describe('schemeFix', () => {
+describe('createSchemeFix', () => {
   it('applies x-forwarded-proto from a loopback peer', async () => {
     const app = makeApp()
     const response = await app.request('/echo', { headers: { 'x-forwarded-proto': 'https' } }, socketEnv('127.0.0.1'))

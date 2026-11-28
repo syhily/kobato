@@ -45,6 +45,8 @@
       "@kobato/comments/*": ["../../sdks/comments/src/*"],
       "@kobato/comments/styles/*": ["../../sdks/comments/styles/*"],
       "@kobato/comments/tests/*": ["../../sdks/comments/tests/*"],
+      "@kobato/perimeter/*": ["../../sdks/perimeter/src/*"],
+      "@kobato/perimeter/tests/*": ["../../sdks/perimeter/tests/*"],
       "@kobato/api/*": ["../../sdks/api/src/*"],
       "@kobato/api/tests/*": ["../../sdks/api/tests/*"],
       "@kobato/db/*": ["../../packages/db/src/*"],

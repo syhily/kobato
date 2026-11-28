@@ -234,3 +234,13 @@ because the `InklingComposer` wrapper's `DEFAULT_NODES` default would pull every
 the barrel's `registerCardDecorateAdapter` still overwrites it. The closure rule is held by
 `apps/kobato/tests/arch/comment-closure.test.ts`, a walk of the composer entry's static imports over source; dynamic
 imports are not followed, because that is exactly what keeps them out of the chunk.
+
+**The perimeter package (§5).** `createKobatoPerimeter(options)` is the one factory; the options add two facts to the
+Decision's list — the full RPC URL (the relay client calls it, distinct from the forwarding origin) and a scoped-logger
+factory `getLogger(scope)` returning the package's minimal logger shape (`error` only) — so the log scopes and messages
+survive the move unchanged. The middlewares are generic over Hono's environment (`E extends BlankEnv`) and sayaka's
+`Hono<Env>` composes them. The generic half of sayaka's `stub-kobato` harness landed in `@kobato/api/tests/utils/` — a
+stub of the kobato backend is a double of the contract, and both consumers (`@kobato/perimeter`'s relay tests, sayaka's
+resource and protocol pins) already sit above the api in the sdk direction; sayaka keeps only its request-context glue.
+The package's modules are measured by the workspace coverage like the rest of the server runtime surface, which they
+were while they lived in `apps/sayaka/src`.

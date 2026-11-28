@@ -1,15 +1,10 @@
 import type { HomeExtra } from '@kobato/api/contracts/public/content'
 import type { PublicListingLoaderData } from '@kobato/catalog/listing'
 
+import { createStubKobato, loaderData, loaderHeaders } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { loader } from '@sayaka/routes/home'
-import {
-  createStubKobato,
-  loaderData,
-  loaderHeaders,
-  makeSayakaLoaderArgs,
-  STUB_ANALYTICS_EVENT_ID,
-} from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs, STUB_ANALYTICS_EVENT_ID } from '@sayaka/tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
 const HOME_ETAG = 'W/"0123456789abcdef"'

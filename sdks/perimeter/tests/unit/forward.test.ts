@@ -1,19 +1,26 @@
 // @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
+import type { KobatoPerimeterOptions, PerimeterLogger } from '@kobato/perimeter/options'
 
 import {
   buildForwardedRequestHeaders,
-  forwardKobatoFamilies,
+  createForwardKobatoFamilies,
   isForwardedPath,
   stripHopByHopResponseHeaders,
-} from '@sayaka/server/forward'
+} from '@kobato/perimeter/forward'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@sayaka/server/config', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@sayaka/server/config')>()
-  return { sayakaConfig: { ...actual.sayakaConfig, kobatoTimeoutMs: 20 } }
-})
+const silentLogger: PerimeterLogger = { error: () => {} }
+
+const FORWARD_OPTIONS: Pick<
+  KobatoPerimeterOptions,
+  'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'
+> = {
+  kobatoOrigin: 'http://127.0.0.1:4321',
+  requestTimeoutMs: 20,
+  trustedProxies: [],
+  getLogger: () => silentLogger,
+}
 
 const DROPPED_INBOUND_HEADERS = [
   'forwarded',
@@ -36,8 +43,8 @@ function socketEnv(remoteAddress: string) {
 }
 
 function makeApp() {
-  const app = new Hono<Env>()
-  app.use(forwardKobatoFamilies)
+  const app = new Hono()
+  app.use(createForwardKobatoFamilies(FORWARD_OPTIONS))
   return app
 }
 
@@ -153,7 +160,7 @@ describe('stripHopByHopResponseHeaders', () => {
   })
 })
 
-describe('forwardKobatoFamilies', () => {
+describe('createForwardKobatoFamilies', () => {
   it('forwards method, query, streamed body, and the derived visitor address', async () => {
     const fetchMock = vi.fn(async () => new Response('upstream', { status: 201, statusText: 'Created' }))
     vi.stubGlobal('fetch', fetchMock)

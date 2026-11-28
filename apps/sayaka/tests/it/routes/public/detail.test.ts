@@ -1,16 +1,16 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { ORPCError } from '@orpc/contract'
-import { loader as pageLoader } from '@sayaka/routes/page/detail'
-import { loader as postLoader } from '@sayaka/routes/post/detail'
 import {
   createStubKobato,
   loaderData,
   loaderHeaders,
-  makeSayakaLoaderArgs,
   stubCallsFor,
   STUB_BOOTSTRAP,
   type StubKobato,
-} from '@sayaka/tests/utils/stub-kobato'
+} from '@kobato/api/tests/utils/stub-kobato'
+import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { ORPCError } from '@orpc/contract'
+import { loader as pageLoader } from '@sayaka/routes/page/detail'
+import { loader as postLoader } from '@sayaka/routes/post/detail'
+import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
 const DETAIL_ETAG = 'W/"1111222233334444"'

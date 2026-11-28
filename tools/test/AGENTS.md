@@ -13,16 +13,20 @@ A helper that models a product shape (settings bundle, DB lifecycle, oRPC caller
 lives in ONE canonical owner package's `tests/utils/`, imported cross-package as `@kobato/<owner>/tests/utils/<name>.ts`
 — the one sanctioned cross-package `tests/` edge (`apps/kobato/tests/arch/package-dag.test.ts`). Product-coupled
 fixtures must not move back here. Canonical fixture owners: `@kobato/settings/tests/utils/blog-settings.ts`,
-`@kobato/i18n/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications}.ts`,
-`@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web render helper
-— QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over the test facts,
-so a test using it mounts no provider itself), `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`,
-`@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts` fixture the canonical render helper mounts — a test
-rendering a facts reader through the other helpers mounts `DocumentFactsProvider` itself, as `sdks/ui/tests/AGENTS.md`
-says), and the server harnesses under `@kobato/server/tests/utils/` (session, mail capture, integration DBs, request
-context). The settings-mutation mock is the kobato app's own: `apps/kobato/tests/utils/settings-mutation-mock.ts`
-registers `useSettingsMutation` at module scope the way `mock-react-query` registers TanStack Query, and the app's unit
-and snaps setups import it for that side effect.
+`@kobato/i18n/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts`
+is the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
+`createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/perimeter`'s relay tests and
+sayaka's resource/protocol pins share; sayaka keeps only its request-context glue in
+`apps/sayaka/tests/utils/stub-kobato.ts`), `@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx`
+(the workspace-canonical web render helper — QueryClientProvider → ThemeProvider → settings bundle →
+`DocumentFactsProvider` → `I18nProvider` over the test facts, so a test using it mounts no provider itself),
+`@kobato/ui/tests/utils/{i18n-render,hook}.tsx`, `@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts` fixture
+the canonical render helper mounts — a test rendering a facts reader through the other helpers mounts
+`DocumentFactsProvider` itself, as `sdks/ui/tests/AGENTS.md` says), and the server harnesses under
+`@kobato/server/tests/utils/` (session, mail capture, integration DBs, request context). The settings-mutation mock is
+the kobato app's own: `apps/kobato/tests/utils/settings-mutation-mock.ts` registers `useSettingsMutation` at module
+scope the way `mock-react-query` registers TanStack Query, and the app's unit and snaps setups import it for that side
+effect.
 
 ## Import surface
 
@@ -33,10 +37,8 @@ hand-count `../` hops), `vitest-base` (`vitestTestBase`, the pool/worker/isolati
 (`installWebStreamGlobals`, the vmThreads web-stream shim), `dom-globals` (`installDomGlobals`, the DOM-surface
 fallbacks — the web-streams shim, then DOMParser, ResizeObserver, IntersectionObserver, and the in-memory `localStorage`
 — the one shared layer the inkling and comments setup wrappers install), and `vitest.define` (`testDefine`, the
-compile-time `__APP_*__` constants).
-
-No file-list scanners here and none may be added: project membership is expressed by include globs alone (directory
-purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
+compile-time `__APP_*__` constants). No file-list scanners here and none may be added: project membership is expressed
+by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
 
 ## Project registry
 
@@ -45,16 +47,17 @@ purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
 glob every leaf (`shared/*/tests/{unit,snaps}/**` — a new leaf joins automatically; `base`'s tests sit one directory
 deeper, under `tests/<directory>/`, so the same projects also glob `shared/*/tests/*/{unit,snaps}/**`); each module
 group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*` twins);
-single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path. Each
-app owns its projects in `projects/<app>-app-projects.ts`: `kobato-app-projects.ts` covers the kobato app's six trees —
-`app-arch` on the product-free Node setup, `app-unit` / `app-snaps` on vmThreads over
-`apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM wrappers with the settings-mutation mock and the blog-settings
-bundle), the forks-pool `app-tz-unit` for the one runtime-`TZ` write, and the isolated `app-it` / `app-duckdb`;
-`sayaka-app-projects.ts` — `sayaka-unit` / `sayaka-snaps` point their setups at
-`apps/sayaka/tests/utils/setup/{unit,snaps}.ts`: DOM/vmThreads wrappers with the blog-settings bundle, no server/db
-seams; `sayaka-it` runs `apps/sayaka/tests/it` — the public route loaders driven through the stub-Kobato harness — on
-the default `threads` pool behind `setup/it.ts`, the Node base with the blog-settings bundle, with 30 s test and 120 s
-hook timeouts.
+single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path —
+`comments-unit` and `perimeter-unit` share the factory pattern (`commentsUnitProject(plugins)` /
+`perimeterUnitProject()` in their `projects/<name>-unit.ts`). Each app owns its projects in
+`projects/<app>-app-projects.ts`: `kobato-app-projects.ts` covers the kobato app's six trees — `app-arch` on the
+product-free Node setup, `app-unit` / `app-snaps` on vmThreads over `apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM
+wrappers with the settings-mutation mock and the blog-settings bundle), the forks-pool `app-tz-unit` for the one
+runtime-`TZ` write, and the isolated `app-it` / `app-duckdb`; `sayaka-app-projects.ts` — `sayaka-unit` / `sayaka-snaps`
+point their setups at `apps/sayaka/tests/utils/setup/{unit,snaps}.ts`: DOM/vmThreads wrappers with the blog-settings
+bundle, no server/db seams; `sayaka-it` runs `apps/sayaka/tests/it` — the public route loaders driven through the
+stub-Kobato harness — on the default `threads` pool behind `setup/it.ts`, the Node base with the blog-settings bundle,
+with 30 s test and 120 s hook timeouts.
 
 `projects/iso-project.ts` is the twin factory: `isoTestGlob(tree)` is the one spelling of `**/*.iso.test.{ts,tsx}` — a
 tree's default project excludes it, its `-iso-` twin (`threads`, `isolate: true`) includes it, and both spread

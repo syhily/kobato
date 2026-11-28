@@ -61,6 +61,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/settings': ['@kobato/i18n', '@kobato/base', '@kobato/test'],
 
   '@kobato/api': [...API_SHARED_DEPS, '@kobato/test'],
+  '@kobato/perimeter': ['@kobato/api', '@kobato/base', '@kobato/test'],
   '@kobato/db': ['@kobato/settings', '@kobato/inkling', '@kobato/test', '@kobato/base'],
 
   '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', ...SHARED_SPLIT],
@@ -79,6 +80,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/inkling',
     '@kobato/instance',
     '@kobato/pack',
+    '@kobato/perimeter',
     '@kobato/settings',
     '@kobato/test',
     '@kobato/ui',
@@ -99,6 +101,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/settings': ['@kobato/settings', '@kobato/i18n', '@kobato/base'],
 
   '@kobato/api': ['@kobato/api', ...API_SHARED_DEPS],
+  '@kobato/perimeter': ['@kobato/perimeter', '@kobato/api', '@kobato/base'],
   '@kobato/db': ['@kobato/db', '@kobato/settings', '@kobato/inkling', '@kobato/base'],
   '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', ...SHARED_SPLIT],
   '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/settings', '@kobato/i18n'],
@@ -125,6 +128,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/comments',
     '@kobato/i18n',
     '@kobato/inkling',
+    '@kobato/perimeter',
     '@kobato/settings',
     '@kobato/ui',
   ],
@@ -609,7 +613,7 @@ describe('package DAG', () => {
   it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/', '@sayaka/']
     const offenders: string[] = []
-    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src']) {
+    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/perimeter/src']) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
@@ -619,6 +623,20 @@ describe('package DAG', () => {
       }
     }
     expect(offenders, 'the public surface never reaches the private packages or an app').toEqual([])
+  })
+
+  it('@kobato/perimeter takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
+    const offenders: string[] = []
+    for (const file of sourceFiles('sdks/perimeter/src')) {
+      const source = readSource(file)
+      if (source.includes('process.env') || source.includes('import.meta.env')) {
+        offenders.push(file)
+      }
+    }
+    expect(
+      offenders,
+      'the perimeter reads no process.env or import.meta.env — sayaka maps SAYAKA_* into the options',
+    ).toEqual([])
   })
 
   it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0012 §1 rule 2)', () => {
@@ -769,6 +787,8 @@ describe('package DAG', () => {
       '@kobato/inkling/tests/*': ['../../sdks/inkling/tests/*'],
       '@kobato/comments/*': ['../../sdks/comments/src/*'],
       '@kobato/comments/tests/*': ['../../sdks/comments/tests/*'],
+      '@kobato/perimeter/*': ['../../sdks/perimeter/src/*'],
+      '@kobato/perimeter/tests/*': ['../../sdks/perimeter/tests/*'],
     }
     for (const [alias, targets] of Object.entries(required)) {
       expect(paths![alias], `${PATH_TABLE} must define ${alias}`).toEqual(targets)
@@ -954,6 +974,7 @@ describe('package DAG', () => {
       '@kobato/api',
       '@kobato/comments',
       '@kobato/db',
+      '@kobato/perimeter',
       '@kobato/server',
       '@kobato/ui',
       '@kobato/inkling',

@@ -1,5 +1,6 @@
 import type { ResourceOk } from '@kobato/api/contracts/primitives'
 
+import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
 import { loader as categoryFeedLoader } from '@sayaka/routes/category/feed'
@@ -8,7 +9,7 @@ import { loader as feedLoader } from '@sayaka/routes/feed'
 import { loader as atomLoader } from '@sayaka/routes/feed-atom'
 import { loader as tagFeedLoader } from '@sayaka/routes/tag/feed'
 import { loader as tagAtomLoader } from '@sayaka/routes/tag/feed-atom'
-import { createStubKobato, makeSayakaLoaderArgs, stubCallsFor } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 
 const RSS_ETAG = '"f7199d7713764596348fa3f4c5101348"'

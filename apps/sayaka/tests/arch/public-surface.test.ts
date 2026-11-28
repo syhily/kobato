@@ -20,7 +20,7 @@ function sourceFiles(root: string, out: string[] = []): string[] {
   return out
 }
 
-const FORWARDER_FILE = 'apps/sayaka/src/server/forward.ts'
+const FORWARDER_FILE = 'sdks/perimeter/src/forward.ts'
 const FORWARDER_FAMILIES = "const FORWARDED_FAMILIES = ['/rpc', '/admin', '/editor'] as const"
 
 const ROUTES_FILE = 'apps/sayaka/src/routes.ts'
@@ -61,18 +61,17 @@ const SAYAKA_ROUTE_ROWS = [
   "route('storage/*', 'routes/storage.ts')",
 ]
 
-const PERIMETER_HANDLER_ROWS = ['app.use(rumIntakeRelay)', 'app.use(webmentionReceive)']
+const PERIMETER_HANDLER_ROWS = ['app.use(perimeter.rumIntakeRelay)', 'app.use(perimeter.webmentionReceive)']
 
 describe('sayaka public surface — forwarding is final', () => {
   it('forwards exactly the /rpc and /admin+/editor path families and nothing else', () => {
     expect(read(FORWARDER_FILE)).toContain(FORWARDER_FAMILIES)
   })
 
-  it('has no forwarding module beside forward.ts and no legacy-resource forwarder any more', () => {
-    const forwarders = sourceFiles('apps/sayaka/src').filter(
-      (file) => read(file).includes('forwardToKobato') && file !== FORWARDER_FILE,
-    )
+  it('keeps no forwarding module of its own — the forwarder is @kobato/perimeter', () => {
+    const forwarders = sourceFiles('apps/sayaka/src').filter((file) => read(file).includes('forwardToKobato'))
     expect(forwarders).toEqual([])
+    expect(existsSync(join(REPO_ROOT, 'apps/sayaka/src/server/forward.ts'))).toBe(false)
     expect(existsSync(join(REPO_ROOT, 'apps/sayaka/src/server/forward-legacy-resources.ts'))).toBe(false)
     expect(read(PERIMETER_FILE)).not.toContain('forwardLegacyResources')
   })

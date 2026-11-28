@@ -1,13 +1,12 @@
-import type { Env } from '@sayaka/server/hono-env'
+import type { KobatoPerimeterOptions, PerimeterLogger } from '@kobato/perimeter/options'
 import type { Context } from 'hono'
+import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { boundedUpstreamSignal, requestTimeoutMsForUrl } from '@kobato/api/client/request-timeout'
-import { sayakaConfig } from '@sayaka/server/config'
-import { getLogger } from '@sayaka/server/logger'
-import { getDirectRemoteAddress, visitorAddress } from '@sayaka/server/visitor-address'
+import { getDirectRemoteAddress, visitorAddress } from '@kobato/perimeter/visitor-address'
 import { createMiddleware } from 'hono/factory'
 
-const log = getLogger('forward')
+type ForwardOptions = Pick<KobatoPerimeterOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'>
 
 const FORWARDED_FAMILIES = ['/rpc', '/admin', '/editor'] as const
 
@@ -97,13 +96,17 @@ export function stripHopByHopResponseHeaders(upstream: Headers): Headers {
   return headers
 }
 
-export async function forwardToKobato(c: Context<Env>): Promise<Response> {
+async function forwardToKobato<E extends BlankEnv>(
+  c: Context<E>,
+  options: ForwardOptions,
+  log: PerimeterLogger,
+): Promise<Response> {
   const inbound = new URL(c.req.raw.url)
-  const target = `${sayakaConfig.kobatoOrigin}${inbound.pathname}${inbound.search}`
-  const clientAddress = visitorAddress(c.req.raw, getDirectRemoteAddress(c), sayakaConfig.trustedProxies)
+  const target = `${options.kobatoOrigin}${inbound.pathname}${inbound.search}`
+  const clientAddress = visitorAddress(c.req.raw, getDirectRemoteAddress(c), options.trustedProxies)
   const bounded = boundedUpstreamSignal(
     c.req.raw.signal,
-    requestTimeoutMsForUrl(inbound.pathname, sayakaConfig.kobatoTimeoutMs),
+    requestTimeoutMsForUrl(inbound.pathname, options.requestTimeoutMs),
   )
   const init: RequestInit & { duplex?: 'half' } = {
     method: c.req.raw.method,
@@ -135,9 +138,14 @@ export async function forwardToKobato(c: Context<Env>): Promise<Response> {
   })
 }
 
-export const forwardKobatoFamilies = createMiddleware<Env>(async (c, next) => {
-  if (!isForwardedPath(c.req.path)) {
-    return next()
-  }
-  return forwardToKobato(c)
-})
+export function createForwardKobatoFamilies<E extends BlankEnv = BlankEnv>(
+  options: ForwardOptions,
+): MiddlewareHandler<E> {
+  const log = options.getLogger('forward')
+  return createMiddleware<E>(async (c, next) => {
+    if (!isForwardedPath(c.req.path)) {
+      return next()
+    }
+    return forwardToKobato(c, options, log)
+  })
+}
