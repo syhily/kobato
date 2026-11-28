@@ -2,8 +2,6 @@ import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/inkl
 import { MusicPlayerCard } from '@kobato/ui/components/music-player/music-player'
 import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'
 import { useEffect, useRef, useState } from 'react'
-import '@kobato/ui/styles/ui.css'
-import '@kobato/inkling-demo/styles/public.css'
 
 const SAMPLE_LRC = `[ti:SoundHelix Song 1]
 [ar:T. Schürger]

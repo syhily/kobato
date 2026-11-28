@@ -43,17 +43,19 @@ here ships inside the product binaries.
   `packages/server/src` reads one (`apps/kobato/tests/arch/server-layers.test.ts`), and a server-side edit simply
   re-evaluates on the next request. `src/vite/front-end-config.ts` is the one front-end config factory both React Router
   configs call:
-  `frontEndConfig({ appDir, port, identityDir?, base?, plugins?, server?, optimizeDeps?, serverEntry?, ssrExternals? })`
+  `frontEndConfig({ appDir, port, identityDir?, base?, plugins?, server?, preview?, optimizeDeps?, serverEntry?, ssrExternals? })`
   returns the config function — the shared plugin list (`sanitizeEngineAliasPlugin`, `inlinePackageDataPlugin`,
   `reactCompilerPlugin`, `reactRouter()`, `tailwindcss()`) with the application's own plugins around it
   (`plugins.leading` ahead of it, `plugins.trailing` after it), the `__APP_*__` defines from
   `readAppPackage(identityDir)` (default `apps/kobato`), the client/root chunk-size limits (2500/500),
   `resolve.tsconfigPaths`, the route warmup `clientFiles`, and `server.port`; `optimizeDeps` adds
   `appOptimizeDeps(appDir)`, `serverEntry` adds the SSR environment build on `build`, `ssrExternals` the build-only
-  `ssr.external`. `apps/kobato/vite.config.ts` (port 4321, the `/editor` rewrite and `svgr`, the backend proxy) and
-  `apps/sayaka/vite.config.ts` (port 4322, `reactRouterHonoServer`, `svgr`, and the route-warmup plugin) are each one
-  call. `src/sea/paths.ts` anchors the workspace's client build on the repository root (`workspaceClientBuildDir()` →
-  `apps/kobato/build/workspace/client`) — the same output the backend's `clientAssetsRoot()` finds beside its bundle.
+  `ssr.external`, `preview` passes through to Vite's preview server. `apps/kobato/vite.config.ts` (port 4321, the
+  `/editor` rewrite and `svgr`, the backend proxy), `apps/sayaka/vite.config.ts` (port 4322, `reactRouterHonoServer`,
+  `svgr`, and the route-warmup plugin), and `apps/inkling-demo/vite.config.ts` (port 4323, `svgr`, `allowedHosts` on
+  server and preview) are each one call. `src/sea/paths.ts` anchors the workspace's client build on the repository root
+  (`workspaceClientBuildDir()` → `apps/kobato/build/workspace/client`) — the same output the backend's
+  `clientAssetsRoot()` finds beside its bundle.
 - `src/sea/{smoke,e2e,browser}.ts` — the binary-suite entry scripts — boot the PAIR through `@kobato/instance`
   (`bootSuiteInstance` / `stopSuiteInstance`, `readConvergedConfig`, the DuckDB sidecar scan) and share its process
   primitives (`@kobato/instance/process`: `fail`, `sleep`, `pickFreePort`, `fetchManual`, `scrubbedParentEnv`,

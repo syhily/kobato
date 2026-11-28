@@ -12,7 +12,7 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   `vite.config.ts` and the backend bundle `build/server/index.js` through `vite.backend.config.ts`, neither writing into
   the other's directory), `sayaka` (the public-front-end split from ADR-0009: a React Router 8 SSR app that serves the
   public document perimeter and forwards `/rpc/*` and `/admin/*`+`/editor/*` to `kobato`), and `inkling-demo`
-  (standalone Inkling playground, `pnpm demo`).
+  (standalone Inkling playground, a React Router 8 **SPA** project like the workspace — `pnpm demo`, port 4323).
 - `sdks/` — the public surface (ADR-0012 §1): the packages an external user imports and that will be published — `api`
   (the contract, the oRPC procedure metadata, the client transport, and the browser assembly), `ui` (`@kobato/ui`, the
   design system, the document shell, and the features both front-ends render that call a procedure — the notifications
@@ -55,13 +55,13 @@ Runtime facts:
   build-time code anchors paths on `import.meta.url` or the repository root, never `process.cwd()`; the backend finds
   the workspace's client build beside its own bundle (`clientAssetsRoot()` resolves `build/workspace/client` relative to
   its `import.meta.dirname`), never through the working directory.
-- Three dev commands: `pnpm dev` (the backend on `127.0.0.1:4320` —
+- Three dev commands, plus the playground: `pnpm dev` (the backend on `127.0.0.1:4320` —
   `vite apps/kobato --config apps/kobato/vite.backend.config.ts`), `pnpm dev:admin` (the workspace on `127.0.0.1:4321` —
   `react-router dev apps/kobato` — proxying `/rpc`, `/health`, and `/ready` to the backend — `KOBATO_DEV_BACKEND_URL`,
   default `http://127.0.0.1:4320`), and `pnpm dev:public` (sayaka on port 4322 — its Vite config sets only the port, so
   it listens on Vite's default `localhost`, loopback only — forwarding to the workspace origin so `/admin/*` and
   `/rpc/*` both work through it; `SAYAKA_KOBATO_RPC_URL` points it at the backend directly when the workspace is not
-  needed).
+  needed). `pnpm demo` (`pnpm -C apps/inkling-demo dev`) is the Inkling playground on port 4323 — it needs no backend.
 - Distribution is a pair of SEA executables built by `pnpm run sea:build` (`tools/pack`): `dist-sea/kobato` (the
   backend + the workspace SPA) and `dist-sea/sayaka` (the public site), each with a `.sha256` sidecar; runtime config is
   `kobato.config.json`, validated through `CONFIG_TABLE`. `apps/kobato/package.json` is the version source of truth —
@@ -185,15 +185,16 @@ both through its proxy (`SAYAKA_KOBATO_RPC_URL`, default `http://127.0.0.1:4321/
 `packages/font-split/BENCHMARK.md`, its charts and `benchmark/results.json` from the production fonts. Rerun it when a
 font-split change is meant to move those numbers and commit the regenerated files with it.
 
-`pnpm run lint` is the one static gate: it runs `react-router typegen` for the kobato app and sayaka
-(`pnpm -C apps/kobato typegen`, `pnpm -C apps/sayaka typegen` — each script `cd`s to the repository root and names its
-project directory, so the generated types land under that app from any working directory; route modules import generated
-`./+types/*`; the pre-commit hook runs the same typegen), then `oxlint -c oxlint.config.ts` once over the whole
-workspace — lint rules and TypeScript compiler diagnostics in a single pass. There is no separate type-check command and
-`tsc` is never run (`oxlint.config.ts` sets `typeAware`/`typeCheck`). Each file type-checks through its nearest
-`tsconfig.json`, so a new package or config file needs no root-level registration. The root `tsconfig.json` covers only
-the root `*.config.ts` files. oxlint skips `.gitignore`d and `ignorePatterns` paths: a gitignored tsconfig input (the
-generated `apps/kobato/.react-router/types/` and `apps/sayaka/.react-router/types/`) is never type-checked.
+`pnpm run lint` is the one static gate: it runs `react-router typegen` for the three React Router apps
+(`pnpm -C apps/kobato typegen`, `pnpm -C apps/sayaka typegen`, `pnpm -C apps/inkling-demo typegen` — each script `cd`s
+to the repository root and names its project directory, so the generated types land under that app from any working
+directory; route modules import generated `./+types/*`; the pre-commit hook runs the same typegen), then
+`oxlint -c oxlint.config.ts` once over the whole workspace — lint rules and TypeScript compiler diagnostics in a single
+pass. There is no separate type-check command and `tsc` is never run (`oxlint.config.ts` sets `typeAware`/`typeCheck`).
+Each file type-checks through its nearest `tsconfig.json`, so a new package or config file needs no root-level
+registration. The root `tsconfig.json` covers only the root `*.config.ts` files. oxlint skips `.gitignore`d and
+`ignorePatterns` paths: a gitignored tsconfig input (the generated `apps/kobato/.react-router/types/`,
+`apps/sayaka/.react-router/types/`, and `apps/inkling-demo/.react-router/types/`) is never type-checked.
 
 ## Tests
 

@@ -2,15 +2,32 @@
   "name": "@kobato/inkling-demo",
   "version": "8.2.2-dev",
   "private": true,
+  "description": "The standalone Inkling editor playground, a React Router 8 SPA",
+  "homepage": "https://github.com/syhily/kobato",
+  "license": "MIT",
+  "author": {
+    "name": "Yufan Sheng",
+    "email": "syhily@gmail.com",
+    "url": "https://syhily"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/syhily/kobato"
+  },
   "type": "module",
   "exports": {
     "./*": "./src/*"
   },
   "scripts": {
-    "generate:content": "vite-node --config vite.config.ts src/generate-content.ts"
+    "build": "react-router build",
+    "dev": "cd ../.. && react-router dev apps/inkling-demo",
+    "generate:content": "vite-node --config vite.node.config.ts src/generate-content.ts",
+    "typegen": "cd ../.. && react-router typegen apps/inkling-demo"
   },
   "devDependencies": {
+    "@kobato/i18n": "workspace:*",
     "@kobato/inkling": "workspace:*",
+    "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",
     "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
@@ -20,6 +37,7 @@
     "@lexical/react": "catalog:",
     "@lexical/rich-text": "catalog:",
     "@lexical/table": "catalog:",
+    "@react-router/dev": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",

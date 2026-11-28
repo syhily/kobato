@@ -94,7 +94,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
   '@kobato/comments': ['@kobato/comments', '@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
-  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui'],
+  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/i18n'],
   '@kobato/base': ['@kobato/base', '@kobato/i18n'],
   '@kobato/catalog': ['@kobato/catalog', '@kobato/settings', '@kobato/i18n', '@kobato/base'],
   '@kobato/i18n': ['@kobato/i18n'],

@@ -1,4 +1,4 @@
-import type { ConfigEnv, Plugin, PluginOption, ServerOptions, UserConfigFnObject } from 'vite'
+import type { ConfigEnv, Plugin, PluginOption, PreviewOptions, ServerOptions, UserConfigFnObject } from 'vite'
 
 import { inlinePackageDataPlugin } from '@kobato/pack/sea/inline-package-data'
 import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
@@ -24,6 +24,7 @@ export interface FrontEndConfigOptions {
   base?: (env: ConfigEnv) => string
   plugins?: FrontEndPlugins
   server?: ServerOptions
+  preview?: PreviewOptions
   optimizeDeps?: boolean
   serverEntry?: string
   ssrExternals?: readonly string[]
@@ -91,6 +92,7 @@ export function frontEndConfig(options: FrontEndConfigOptions): UserConfigFnObje
         ...options.server,
         port: options.port,
       },
+      ...(options.preview === undefined ? {} : { preview: options.preview }),
     }
   }
 }

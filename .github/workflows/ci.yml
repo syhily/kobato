@@ -32,7 +32,7 @@ jobs:
       - run: pnpm run lint
       - name: standalone editor playground
         run: |
-          pnpm exec vite build apps/inkling-demo
+          pnpm -C apps/inkling-demo build
       - run: pnpm run test --coverage
         env:
           VITEST_TEST_TIMEOUT: '60000'

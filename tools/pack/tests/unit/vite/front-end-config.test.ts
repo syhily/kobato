@@ -111,5 +111,16 @@ describe('frontEndConfig', () => {
     expect(bare.base).toBeUndefined()
     expect(bare.server?.port).toBe(4322)
     expect(bare.server?.host).toBeUndefined()
+    expect(bare.preview).toBeUndefined()
+
+    const tunneled = frontEndConfig({
+      appDir: 'apps/inkling-demo',
+      port: 4323,
+      identityDir: 'apps/inkling-demo',
+      server: { allowedHosts: true },
+      preview: { allowedHosts: true },
+    })(SERVE)
+    expect(tunneled.server?.allowedHosts).toBe(true)
+    expect(tunneled.preview).toEqual({ allowedHosts: true })
   })
 })

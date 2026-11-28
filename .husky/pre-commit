@@ -1,3 +1,5 @@
 pnpm -C apps/kobato typegen
+pnpm -C apps/sayaka typegen
+pnpm -C apps/inkling-demo typegen
 pnpx lint-staged
 pnpm run lint

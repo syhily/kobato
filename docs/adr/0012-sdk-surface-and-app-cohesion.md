@@ -142,8 +142,8 @@ their consumers with `metric-brands.ts` assembling `METRIC_BRAND_ICONS`. The `?r
 ### 7. `inkling-demo` is a React Router SPA
 
 `apps/inkling-demo` becomes a React Router 8 **SPA** project like the workspace — `react-router.config.ts`,
-`vite.config.ts` over the front-end config factory, `src/root.tsx`, one route rendering the playground — so its build
-output is `build/client`, as for every app, instead of Vite's default `dist`.
+`vite.config.ts` over the front-end config factory, `src/root.tsx`, the playground's routes as React Router routes — so
+its build output is `build/client`, as for every app, instead of Vite's default `dist`.
 
 ## Rejected alternatives
 
@@ -249,3 +249,20 @@ stub of the kobato backend is a double of the contract, and both consumers (`@ko
 resource and protocol pins) already sit above the api in the sdk direction; sayaka keeps only its request-context glue.
 The package's modules are measured by the workspace coverage like the rest of the server runtime surface, which they
 were while they lived in `apps/sayaka/src`.
+
+**The demo as a React Router SPA (§7).** `apps/inkling-demo` landed as decided: `src/root.tsx` is the document (the
+stylesheets — the demo's own sheet, Inkling's two sheets, then `ui.css` and the demo's single Tailwind compile — moved
+there eagerly in their previous cascade order; the two that used to ride the music-player's lazy chunk now load on every
+route), `src/routes.ts` holds the eight playground routes, and the routes moved from hash URLs to path URLs. The demo's
+`build` script runs `react-router build` with the app directory as the working directory, like the other two apps —
+passing the project directory as a CLI argument from the repository root builds the client fine but strands the SPA
+prerender's preview server on the wrong root, so the `cd ../..` spelling the dev and typegen scripts use does not
+survive for build. `generate:content` moved to its own `vite.node.config.ts` (`noDiscovery`, the path table, the demo's
+`__APP_*__` defines): vite-node cannot run under the front-end config's React Router plugin, and the move surfaced that
+the old script was already broken on develop — its define table carried only `__APP_VERSION__`, and
+`@kobato/base/distribution/app` has read `__APP_NAME__` since §1. The regenerated `content.json` differs from the
+committed fixture only in Lexical's key ordering (verified deep-equal with key order ignored), a drift that predates
+this step; the refreshed fixture lands with it, and `demo:content` reruns clean. The front-end config factory gained a
+`preview` passthrough for the demo's `allowedHosts`, its third consumer. The music player's route rendered nothing since
+the card's `useI18n()` gained its provider requirement — the demo's root now mounts `I18nProvider` once per document
+(`en-US`, the full `uiMessagesEnUS` table), which is also why the demo's DAG targets gained `@kobato/i18n`.

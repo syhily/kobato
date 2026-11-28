@@ -89,6 +89,7 @@ pnpm run test:snaps
 pnpm run dev         # the backend dev server (127.0.0.1:4320)
 pnpm run dev:admin   # the workspace dev server (127.0.0.1:4321), proxying /rpc to the backend
 pnpm run dev:public  # the public site dev server (port 4322)
+pnpm run demo        # the standalone Inkling editor playground (port 4323)
 pnpm run build       # production build
 pnpm run test        # run tests
 pnpm run test:unit   # run unit tests only

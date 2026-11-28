@@ -1,5 +1,4 @@
 build/
-dist/
 dist-sea/
 
 .react-router/
