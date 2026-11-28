@@ -1,7 +1,9 @@
+import { COMMENTS_UNIT_INCLUDE } from '@kobato/test/projects/comments-unit'
 import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
 import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
 import {
   allTestProjects,
+  commentsUnitConfigPath,
   demoUnitConfigPath,
   fontSplitUnitConfigPath,
   inklingUnitConfigPath,
@@ -56,6 +58,7 @@ const PINNED_INLINE_PROJECT_NAMES = [
 
 const PINNED_CONFIG_PATH_ENTRIES = [
   inklingUnitConfigPath,
+  commentsUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   traceUnitConfigPath,
@@ -133,6 +136,7 @@ function patternMatches(pattern: string, file: string): boolean {
 function configPathIncludes(): Array<readonly [readonly string[], string]> {
   return [
     [INKLING_UNIT_INCLUDE, 'inkling-unit'],
+    [COMMENTS_UNIT_INCLUDE, 'comments-unit'],
     [DEMO_UNIT_INCLUDE, 'demo-unit'],
     [PACK_UNIT_INCLUDE, 'pack-unit'],
     [TRACE_UNIT_INCLUDE, 'trace-unit'],
@@ -284,6 +288,7 @@ describe('vitest project registry', () => {
     }
     const sourceChecks: Array<[string, string]> = [
       [inklingUnitConfigPath, 'inklingUnitProject('],
+      [commentsUnitConfigPath, 'commentsUnitProject('],
       [demoUnitConfigPath, 'demoUnitProject('],
       [packUnitConfigPath, 'PACK_UNIT_INCLUDE'],
       [traceUnitConfigPath, 'TRACE_UNIT_INCLUDE'],
@@ -299,6 +304,7 @@ describe('vitest project registry', () => {
       ...configPathEntries(),
       'vitest.config.ts',
       'tools/test/src/projects/inkling-unit.ts',
+      'tools/test/src/projects/comments-unit.ts',
       'tools/test/src/projects/demo-unit.ts',
     ]) {
       expect(readFileSync(join(REPO_ROOT, path), 'utf8'), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)

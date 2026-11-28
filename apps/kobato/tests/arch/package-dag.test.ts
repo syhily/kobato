@@ -53,6 +53,7 @@ const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/tsconfig': [],
   '@kobato/inkling': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/test'],
+  '@kobato/comments': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/inkling', '@kobato/test'],
 
   '@kobato/base': ['@kobato/i18n', '@kobato/test'],
   '@kobato/catalog': ['@kobato/settings', '@kobato/i18n', '@kobato/base', '@kobato/test'],
@@ -73,6 +74,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/api',
     '@kobato/base',
     '@kobato/catalog',
+    '@kobato/comments',
     '@kobato/i18n',
     '@kobato/inkling',
     '@kobato/instance',
@@ -89,6 +91,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
+  '@kobato/comments': ['@kobato/comments', '@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
   '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui'],
   '@kobato/base': ['@kobato/base', '@kobato/i18n'],
   '@kobato/catalog': ['@kobato/catalog', '@kobato/settings', '@kobato/i18n', '@kobato/base'],
@@ -107,6 +110,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/api',
     '@kobato/base',
     '@kobato/catalog',
+    '@kobato/comments',
     '@kobato/i18n',
     '@kobato/inkling',
     '@kobato/server',
@@ -118,6 +122,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/api',
     '@kobato/base',
     '@kobato/catalog',
+    '@kobato/comments',
     '@kobato/i18n',
     '@kobato/inkling',
     '@kobato/settings',
@@ -141,6 +146,7 @@ const RELATIVE_ESCAPE_EXCEPTIONS = new Set([
 
 const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/arch/client-bundle.test.ts',
+  'apps/kobato/tests/arch/comment-closure.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
   'sdks/inkling/tests/unit/nodes/card-layering-imports.test.ts',
   'sdks/inkling/tests/unit/utils/utils-import-guard.test.ts',
@@ -761,6 +767,8 @@ describe('package DAG', () => {
       '@kobato/inkling-demo/*': ['../../apps/inkling-demo/src/*'],
       '@kobato/inkling-internal/*': ['../../sdks/inkling/src/*'],
       '@kobato/inkling/tests/*': ['../../sdks/inkling/tests/*'],
+      '@kobato/comments/*': ['../../sdks/comments/src/*'],
+      '@kobato/comments/tests/*': ['../../sdks/comments/tests/*'],
     }
     for (const [alias, targets] of Object.entries(required)) {
       expect(paths![alias], `${PATH_TABLE} must define ${alias}`).toEqual(targets)
@@ -779,7 +787,7 @@ describe('package DAG', () => {
     expect(pathOwners.map((file) => file.slice(REPO_ROOT.length + 1))).toEqual([PATH_TABLE])
   })
 
-  it('every per-file inkling entry resolves to the same file as the private alias', () => {
+  it('every wildcard inkling entry resolves to the same file as the private alias, and the lean entries are the pinned exact-file set', () => {
     const paths = (
       JSON.parse(readFileSync(`${REPO_ROOT}/${PATH_TABLE}`, 'utf8')) as {
         compilerOptions: { paths: Record<string, string[]> }
@@ -801,8 +809,8 @@ describe('package DAG', () => {
         offenders.push(`${alias} -> ${targets[0]} (the private alias resolves to ${throughPrivateAlias})`)
       }
     }
-    expect(checked, 'the comment entry row must be among the checked per-file entries').toContain(
-      '@kobato/inkling/comment/*',
+    expect(checked, 'the styles entry row must be among the checked wildcard entries').toContain(
+      '@kobato/inkling/styles/*',
     )
     expect(
       offenders,
@@ -810,6 +818,34 @@ describe('package DAG', () => {
         'module through the public specifier while production imports it through the private one, and that interception ' +
         'only works when both resolve to one file id',
     ).toEqual([])
+
+    const LEAN_ENTRIES: Record<string, string> = {
+      '@kobato/inkling/headless': '../../sdks/inkling/src/headless/index.ts',
+      '@kobato/inkling/host-cards': '../../sdks/inkling/src/host-cards/index.ts',
+      '@kobato/inkling/host-composer': '../../sdks/inkling/src/components/InklingHostComposer.tsx',
+      '@kobato/inkling/surface': '../../sdks/inkling/src/components/InklingSurface.tsx',
+      '@kobato/inkling/use-editor-surface': '../../sdks/inkling/src/hooks/use-editor-surface.ts',
+      '@kobato/inkling/block-quote-aside-cycle': '../../sdks/inkling/src/hooks/block-quote-aside-cycle.ts',
+      '@kobato/inkling/load-inkling-labels': '../../sdks/inkling/src/labels/load-inkling-labels.ts',
+      '@kobato/inkling/labels': '../../sdks/inkling/src/labels/inkling-labels.ts',
+      '@kobato/inkling/base-nodes': '../../sdks/inkling/src/nodes/base-nodes.ts',
+      '@kobato/inkling/exclude-base-nodes': '../../sdks/inkling/src/nodes/exclude-base-nodes.ts',
+      '@kobato/inkling/code-block-node': '../../sdks/inkling/src/nodes/CodeBlockNode.ts',
+      '@kobato/inkling/code-block-transformer': '../../sdks/inkling/src/markdown/code-block-transformer.ts',
+      '@kobato/inkling/lazy-paste-dialect': '../../sdks/inkling/src/markdown/lazy-paste-dialect.ts',
+      '@kobato/inkling/transformers-core': '../../sdks/inkling/src/markdown/transformers-core.ts',
+      '@kobato/inkling/cardless-core-plugins': '../../sdks/inkling/src/plugins/cardless-core-plugins.tsx',
+      '@kobato/inkling/decorate-code-block-card': '../../sdks/inkling/src/nodes/decorate-code-block.tsx',
+    }
+    const exactEntries = Object.fromEntries(
+      Object.entries(paths).filter(
+        ([alias]) => alias.startsWith('@kobato/inkling/') && !alias.includes('*') && alias !== '@kobato/inkling/types',
+      ),
+    )
+    expect(
+      exactEntries,
+      'the lean entries @kobato/comments consumes are exact-file rows pinned here — a new lean entry is a deliberate public-surface decision',
+    ).toEqual(Object.fromEntries(Object.entries(LEAN_ENTRIES).map(([alias, target]) => [alias, [target]])))
   })
 
   it('source and test trees contain no unregistered relative module imports', () => {
@@ -894,7 +930,15 @@ describe('package DAG', () => {
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    for (const dir of ['shared/settings', 'shared/i18n', 'sdks/api', 'packages/server', 'sdks/ui', 'sdks/inkling']) {
+    for (const dir of [
+      'shared/settings',
+      'shared/i18n',
+      'sdks/api',
+      'packages/server',
+      'sdks/ui',
+      'sdks/inkling',
+      'sdks/comments',
+    ]) {
       const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
         exports: Record<string, string>
       }
@@ -908,6 +952,7 @@ describe('package DAG', () => {
       'sayaka',
       ...SHARED_SPLIT,
       '@kobato/api',
+      '@kobato/comments',
       '@kobato/db',
       '@kobato/server',
       '@kobato/ui',
@@ -949,7 +994,23 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('inkling is reached only through its barrel, headless, comment, styles entries, or test-tree helper imports', () => {
+  it('inkling is reached only through its barrel, its pinned exact-file entries, headless, host-cards, or styles entries, or test-tree helper imports', () => {
+    const LEAN_ENTRY_SPECIFIERS = new Set([
+      '@kobato/inkling/host-composer',
+      '@kobato/inkling/surface',
+      '@kobato/inkling/use-editor-surface',
+      '@kobato/inkling/block-quote-aside-cycle',
+      '@kobato/inkling/load-inkling-labels',
+      '@kobato/inkling/labels',
+      '@kobato/inkling/base-nodes',
+      '@kobato/inkling/exclude-base-nodes',
+      '@kobato/inkling/code-block-node',
+      '@kobato/inkling/code-block-transformer',
+      '@kobato/inkling/lazy-paste-dialect',
+      '@kobato/inkling/transformers-core',
+      '@kobato/inkling/cardless-core-plugins',
+      '@kobato/inkling/decorate-code-block-card',
+    ])
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
       if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/')) {
@@ -966,7 +1027,7 @@ describe('package DAG', () => {
           specifier !== '@kobato/inkling/headless' &&
           !specifier.startsWith('@kobato/inkling/headless/') &&
           specifier !== '@kobato/inkling/host-cards' &&
-          !specifier.startsWith('@kobato/inkling/comment/') &&
+          !LEAN_ENTRY_SPECIFIERS.has(specifier) &&
           !specifier.startsWith('@kobato/inkling/styles/')
         ) {
           if (specifier.startsWith('@kobato/inkling/tests/utils/') && file.includes('/tests/')) {

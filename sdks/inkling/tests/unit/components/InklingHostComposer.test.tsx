@@ -1,5 +1,5 @@
 import type { AppLocale } from '@kobato/i18n/locales'
-import type { InklingComposerProps } from '@kobato/inkling'
+import type { InklingComposerProps } from '@kobato/inkling-internal/components/InklingComposerBase'
 import type { ComponentProps } from 'react'
 
 import { THEME_COOKIE } from '@kobato/base/utils/theme-cookie'
@@ -13,7 +13,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const composerProps: { current: InklingComposerProps | null } = { current: null }
 
-vi.mock('@kobato/inkling-internal/components/InklingComposer', () => ({
+vi.mock('@kobato/inkling-internal/components/InklingComposerBase', () => ({
   default: vi.fn((props: InklingComposerProps) => {
     composerProps.current = props
     return props.children

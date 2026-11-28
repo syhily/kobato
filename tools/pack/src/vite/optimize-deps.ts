@@ -20,6 +20,7 @@ const DEPENDENCY_OWNER_DIRS = [
   'shared/i18n',
   'shared/settings',
   'sdks/inkling',
+  'sdks/comments',
 ]
 
 const OPTIMIZE_INCLUDE_ENTRIES = [

@@ -3,19 +3,16 @@ export { $updateCardNode } from '@kobato/inkling-internal/nodes/base/update-card
 export type * from '@kobato/inkling-internal/nodes/base/export-dom'
 export { ensureLexicalNodeOwnMethods } from '@kobato/inkling-internal/nodes/base/ensure-node-own-methods'
 
-import { AsideNode } from '@kobato/inkling-internal/nodes/base/nodes/aside/AsideNode'
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/inkling-internal/nodes/base/nodes/at-link/index'
 import {
   EXTENDED_HEADING_NODE_PAIR,
   EXTENDED_QUOTE_NODE_PAIR,
   EXTENDED_TEXT_NODE_PAIR,
 } from '@kobato/inkling-internal/nodes/base/nodes/extended-node-pairs'
-import { MarkdownNode } from '@kobato/inkling-internal/nodes/base/nodes/markdown/MarkdownNode'
 import { TKNode } from '@kobato/inkling-internal/nodes/base/nodes/TKNode'
 import { ZWNJNode } from '@kobato/inkling-internal/nodes/base/nodes/zwnj/ZWNJNode'
 import { linebreakSerializers } from '@kobato/inkling-internal/nodes/base/serializers/linebreak'
 import { paragraphSerializers } from '@kobato/inkling-internal/nodes/base/serializers/paragraph'
-import { CARD_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards'
 import { FootnoteRefNode } from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
 import { MathInlineNode } from '@kobato/inkling-internal/nodes/math/MathInlineNode'
 
@@ -61,13 +58,3 @@ export const DEFAULT_CONFIG = {
 export { EXTENDED_HEADING_NODE_PAIR, EXTENDED_QUOTE_NODE_PAIR, EXTENDED_TEXT_NODE_PAIR }
 
 export const ENTITY_TAIL_NODES = [TKNode, AtLinkNode, AtLinkSearchNode, ZWNJNode, MathInlineNode, FootnoteRefNode]
-
-export const DEFAULT_BASE_NODES = [
-  ...EXTENDED_TEXT_NODE_PAIR,
-  ...EXTENDED_HEADING_NODE_PAIR,
-  ...EXTENDED_QUOTE_NODE_PAIR,
-  MarkdownNode,
-  AsideNode,
-  ...CARD_DECLARATIONS.map((card) => card.baseNode),
-  ...ENTITY_TAIL_NODES,
-]

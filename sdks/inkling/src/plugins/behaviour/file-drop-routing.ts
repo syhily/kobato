@@ -1,15 +1,21 @@
 import type { FileUploader } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import type { EditorCardNode } from '@kobato/inkling-internal/nodes/cards/editor-card-nodes'
+import type { CardUploadType } from '@kobato/inkling-internal/nodes/cards/card-declaration'
 import type { LexicalEditor } from 'lexical'
 
-import { getEditorCardNodes } from '@kobato/inkling-internal/nodes/cards/editor-card-nodes'
+import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
+import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
 
 export interface ClaimedFile {
   type: string | undefined
   file: File
 }
+
+export interface CardUploadEntry {
+  uploadType?: CardUploadType
+}
+
 export function getAcceptableMimeTypes(
-  cardNodes: ReadonlyArray<[string, EditorCardNode]>,
+  cardNodes: ReadonlyArray<[string, CardUploadEntry]>,
   uploadFileTypes: FileUploader['fileTypes'],
 ): Record<string, string[]> {
   const acceptableMimeTypes: Record<string, string[]> = {}
@@ -24,7 +30,11 @@ export function getEditorAcceptableMimeTypes(
   editor: LexicalEditor,
   uploadFileTypes: FileUploader['fileTypes'],
 ): Record<string, string[]> {
-  return getAcceptableMimeTypes(getEditorCardNodes(editor), uploadFileTypes)
+  const registeredNodeTypes = new Set(getRegisteredNodeMap(editor).keys())
+  const uploadEntries: [string, CardUploadEntry][] = resolveAllCardFacts()
+    .filter((facts) => registeredNodeTypes.has(facts.nodeType))
+    .map((facts) => [facts.nodeType, { uploadType: cardFactsUploadType(facts) }])
+  return getAcceptableMimeTypes(uploadEntries, uploadFileTypes)
 }
 
 export function claimDroppedFiles(files: File[], acceptableMimeTypes: Record<string, string[]>): ClaimedFile[] {

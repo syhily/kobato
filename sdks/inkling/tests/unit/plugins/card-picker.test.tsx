@@ -1,4 +1,5 @@
 import type { CardPickerRenderProps } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
+import type { CorePluginScope } from '@kobato/inkling-internal/plugins/core-plugin-list'
 
 import { useCardPicker } from '@kobato/inkling-internal/hooks/useCardPicker'
 import { useCardWriter } from '@kobato/inkling-internal/hooks/useCardWriter'
@@ -18,7 +19,7 @@ import { INSERT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/
 import { registerCardCommands } from '@kobato/inkling-internal/plugins/behaviour/register-card-commands'
 import { CardInsertPlugin } from '@kobato/inkling-internal/plugins/CardInsertPlugin'
 import { CardPickerHostPlugin } from '@kobato/inkling-internal/plugins/CardPickerHostPlugin'
-import { CORE_PLUGINS, type CorePluginScope } from '@kobato/inkling-internal/plugins/CorePlugins'
+import { CORE_PLUGINS } from '@kobato/inkling-internal/plugins/CorePlugins'
 import { createCardPickerStoreWrapper } from '@kobato/inkling/tests/utils/card-picker-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'

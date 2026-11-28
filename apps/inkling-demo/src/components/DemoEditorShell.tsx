@@ -1,4 +1,10 @@
-import { type CardConfig, type ExternalControlAPI, InklingComposableEditor, InklingComposer } from '@kobato/inkling'
+import {
+  type CardConfig,
+  CORE_PLUGINS,
+  type ExternalControlAPI,
+  InklingComposableEditor,
+  InklingComposer,
+} from '@kobato/inkling'
 import { DemoChrome, useDemoSidebar } from '@kobato/inkling-demo/components/DemoChrome'
 import { fileTypes, useFileUpload } from '@kobato/inkling-demo/hooks/use-file-upload'
 import { useFocusBelowCanvas } from '@kobato/inkling-demo/hooks/use-focus-below-canvas'
@@ -33,7 +39,9 @@ export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNo
         <div className="relative h-full grow">
           <div ref={containerRef} className="h-full overflow-auto" onClick={onClick}>
             <div className="mx-auto max-w-[740px] px-6 py-[15vmin] lg:px-0">
-              <InklingComposableEditor registerAPI={handleRegisterAPI}>{children}</InklingComposableEditor>
+              <InklingComposableEditor corePlugins={CORE_PLUGINS} registerAPI={handleRegisterAPI}>
+                {children}
+              </InklingComposableEditor>
             </div>
           </div>
         </div>

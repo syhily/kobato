@@ -11,6 +11,7 @@ const SCAN_ROOTS = [
   'apps/kobato/src',
   'apps/sayaka/src',
   'sdks/inkling/src',
+  'sdks/comments/src',
   'packages/db/src',
   'packages/server/src',
   'sdks/api/src/contracts',

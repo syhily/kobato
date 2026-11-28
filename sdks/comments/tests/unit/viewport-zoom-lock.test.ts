@@ -1,4 +1,4 @@
-import type * as LockModule from '@kobato/inkling/comment/viewport-zoom-lock'
+import type * as LockModule from '@kobato/comments/viewport-zoom-lock'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -26,7 +26,7 @@ beforeEach(() => {
 })
 
 async function freshLock(): Promise<typeof LockModule> {
-  return import('@kobato/inkling/comment/viewport-zoom-lock')
+  return import('@kobato/comments/viewport-zoom-lock')
 }
 
 describe('viewport-zoom-lock', () => {

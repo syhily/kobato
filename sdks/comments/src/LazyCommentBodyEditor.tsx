@@ -1,19 +1,19 @@
+import type { CommentBodyEditorProps } from '@kobato/comments/CommentBodyEditor'
 import type { AppLocale } from '@kobato/i18n/locales'
-import type { CommentBodyEditorProps } from '@kobato/inkling-internal/comment/CommentBodyEditor'
-import type { InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
+import type { InklingLabelsInput } from '@kobato/inkling/labels'
 
-import { acquireViewportZoomLock, releaseViewportZoomLock } from '@kobato/inkling-internal/comment/viewport-zoom-lock'
-import { loadInklingLabels } from '@kobato/inkling-internal/labels/load-inkling-labels'
+import { acquireViewportZoomLock, releaseViewportZoomLock } from '@kobato/comments/viewport-zoom-lock'
+import { loadInklingLabels } from '@kobato/inkling/load-inkling-labels'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { type PointerEvent, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 const CommentBodyEditor = lazy(() =>
-  import('@kobato/inkling-internal/comment/CommentBodyEditor').then((module) => ({
+  import('@kobato/comments/CommentBodyEditor').then((module) => ({
     default: module.CommentBodyEditor,
   })),
 )
 
-const warmEditorChunk = () => void import('@kobato/inkling-internal/comment/CommentBodyEditor')
+const warmEditorChunk = () => void import('@kobato/comments/CommentBodyEditor')
 
 export function warmCommentEditorChunks(locale: AppLocale): void {
   warmEditorChunk()

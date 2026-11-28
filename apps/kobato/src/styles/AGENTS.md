@@ -5,17 +5,18 @@
 `@source` is forbidden by `apps/kobato/tests/arch/tailwind-source-ownership.test.ts` (which also pins: partials carry no
 `@import 'tailwindcss'`, no module imports them directly, and the workspace holds exactly one entry).
 
-- `admin.css` composes `@kobato/inkling/styles/cards.css` + the app-local admin partial (`../ui/styles/admin.css`, a
-  relative import), scanning `routes/admin`, `routes/auth`, `routes/editor`, `root.tsx`. `cards.css` is Inkling's
-  product-token partial, composed by every surface: it scans the host cards and the comment composer, whose
-  product-token chrome (`border-line`, `border-brand`, `ring-brand/40`) cannot be emitted from Inkling's own theme. The
-  public compilation (`public.css` + `cursors.css`) is `apps/sayaka`'s (ADR-0009).
+- `admin.css` composes `@kobato/inkling/styles/cards.css` + `@kobato/comments/styles/comments.css` + the app-local admin
+  partial (`../ui/styles/admin.css`, a relative import), scanning `routes/admin`, `routes/auth`, `routes/editor`,
+  `root.tsx`. `cards.css` is Inkling's product-token partial, composed by every surface: it scans the host cards;
+  `comments.css` is the comment surface's equivalent, scanning `sdks/comments/src`. Together they emit the product-token
+  chrome (`border-line`, `border-brand`, `ring-brand/40`) that cannot be emitted from Inkling's own theme. The public
+  compilation (`public.css` + `cursors.css`) is `apps/sayaka`'s (ADR-0009).
 - The admin partial itself lives in `src/ui/styles/` beside the UI tree it scans: it scans `..` (the whole `src/ui`
   tree) and owns the admin zoom/scrollbar utilities — unlayered host rules only, never a compilation entry (no
   `@import 'tailwindcss'`, no top-level cascade-layer order declaration, no UI reference). The public-surface partials
   live in the sayaka app. The `dark` variant stays UI-owned: partials must not re-declare `@custom-variant`.
 - `src/ui/styles/inkling-editor.css` is imported with Inkling's own `index.css` by `PageBodyEditor`; the comment canvas
-  twin is Inkling's `styles/comment-editor.css`, imported by `@kobato/inkling/comment/CommentBodyEditor`. The page
+  twin is `@kobato/comments`' `styles/comment-editor.css`, imported by `@kobato/comments/CommentBodyEditor`. The page
   canvas uses `zoom: 2/3`, token/spacing bridges, and host-card token restores; the comment canvas has no zoom (it
   breaks contenteditable IME painting). Inkling owns its own preflight, dark variant, layer, utilities, and source scan:
   never import Inkling's sheet through another Tailwind compile and never scan Inkling sources (the one sanctioned

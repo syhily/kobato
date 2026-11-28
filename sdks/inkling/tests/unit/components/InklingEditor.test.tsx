@@ -4,6 +4,7 @@ import InklingSurface from '@kobato/inkling-internal/components/InklingSurface'
 import { DEFAULT_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers'
 import { MINIMAL_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
 import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
 import MarkdownShortcutPlugin from '@kobato/inkling-internal/plugins/MarkdownShortcutPlugin'
 import { MarkdownShortcutPlugin as LexicalMarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin'
 import { render } from '@testing-library/react'
@@ -56,7 +57,7 @@ describe('InklingEditor markdown shortcut defaults', () => {
   it('mounts MINIMAL_TRANSFORMERS on a bare InklingSurface', () => {
     render(
       <InklingComposer nodes={MINIMAL_NODES}>
-        <InklingSurface />
+        <InklingSurface corePlugins={CARDLESS_CORE_PLUGINS} />
       </InklingComposer>,
     )
 

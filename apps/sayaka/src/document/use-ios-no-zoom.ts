@@ -1,8 +1,4 @@
-import {
-  acquireViewportZoomLock,
-  isIosWebKit,
-  releaseViewportZoomLock,
-} from '@kobato/inkling/comment/viewport-zoom-lock'
+import { acquireViewportZoomLock, isIosWebKit, releaseViewportZoomLock } from '@kobato/comments/viewport-zoom-lock'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect

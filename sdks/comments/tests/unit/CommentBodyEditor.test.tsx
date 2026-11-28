@@ -1,43 +1,38 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-import type { InklingComposerProps } from '@kobato/inkling'
+import type { InklingHostComposerProps } from '@kobato/inkling/host-composer'
 import type { ComponentProps } from 'react'
 
 import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { THEME_COOKIE } from '@kobato/base/utils/theme-cookie'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { CommentBodyEditor } from '@kobato/inkling/comment/CommentBodyEditor'
-import { COMMENT_EDITOR_NODES } from '@kobato/inkling/comment/editor/comment-editor-nodes'
-import { stubMatchMedia } from '@kobato/inkling/tests/utils/stub-match-media'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { CommentBodyEditor } from '@kobato/comments/CommentBodyEditor'
+import { COMMENT_EDITOR_NODES } from '@kobato/comments/editor/comment-editor-nodes'
+import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/comments/editor/comment-markdown-transformers'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/cardless-core-plugins'
 import { render } from '@testing-library/react'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const composerProps: { current: InklingComposerProps | null } = { current: null }
+const composerProps: { current: InklingHostComposerProps | null } = { current: null }
+const surfaceProps: { current: Record<string, unknown> | null } = { current: null }
 
-vi.mock('@kobato/inkling-internal/components/InklingComposer', () => ({
-  default: vi.fn((props: InklingComposerProps) => {
+vi.mock('@kobato/inkling/host-composer', () => ({
+  default: vi.fn((props: InklingHostComposerProps) => {
     composerProps.current = props
     return props.children
   }),
 }))
 
-vi.mock('@kobato/inkling-internal/components/InklingSurface', () => ({
-  default: () => <div data-testid="surface" />,
+vi.mock('@kobato/inkling/surface', () => ({
+  default: vi.fn((props: Record<string, unknown>) => {
+    surfaceProps.current = props
+    return <div data-testid="surface" />
+  }),
 }))
 
 const LABELS = { 'placeholder.editor': 'HOST labels' }
 
 function renderEditor(props: Partial<ComponentProps<typeof CommentBodyEditor>> = {}) {
-  render(
-    wrapWithI18n(
-      <ThemeProvider>
-        <CommentBodyEditor initialBody={EMPTY_COMMENT_EDITOR_STATE} bodyKey="c1" onBodyChange={() => {}} {...props} />
-      </ThemeProvider>,
-      { locale: 'zh-CN' },
-    ),
-  )
+  render(<CommentBodyEditor initialBody={EMPTY_COMMENT_EDITOR_STATE} bodyKey="c1" onBodyChange={() => {}} {...props} />)
 }
 
 function nodeTypes(body: unknown): string[] {
@@ -48,22 +43,17 @@ function nodeTypes(body: unknown): string[] {
   return types.sort()
 }
 
-beforeAll(stubMatchMedia)
-
 beforeEach(() => {
   composerProps.current = null
-  localStorage.clear()
+  surfaceProps.current = null
 })
 
 describe('CommentBodyEditor — host constants', () => {
-  it('binds the active locale, the resolved theme, and the trimmed node set to the composer', () => {
+  it('binds the trimmed node set and the comment ui-prefs to the host composer', () => {
     renderEditor()
     expect(composerProps.current?.nodes).toBe(COMMENT_EDITOR_NODES)
     expect(composerProps.current?.isEmojiEnabled).toBe(false)
     expect(composerProps.current?.codeEditor).toBe('plain')
-    expect(composerProps.current?.wordCountLanguage).toBe('zh-CN')
-    expect(composerProps.current?.emojiLocale).toBe('zh')
-    expect(composerProps.current?.darkMode).toBe(false)
     expect(composerProps.current?.labels).toBeUndefined()
   })
 
@@ -72,10 +62,12 @@ describe('CommentBodyEditor — host constants', () => {
     expect(composerProps.current?.labels).toBe(LABELS)
   })
 
-  it('flips darkMode with the resolved theme', () => {
-    localStorage.setItem(THEME_COOKIE, 'dark')
+  it('mounts the cardless core plugin list and the comment markdown transformers on the surface', () => {
     renderEditor()
-    expect(composerProps.current?.darkMode).toBe(true)
+    expect(surfaceProps.current?.corePlugins).toBe(CARDLESS_CORE_PLUGINS)
+    expect(surfaceProps.current?.markdownTransformers).toBe(COMMENT_MARKDOWN_TRANSFORMERS)
+    expect(surfaceProps.current?.isSnippetsEnabled).toBe(false)
+    expect(surfaceProps.current?.isDragEnabled).toBe(false)
   })
 })
 

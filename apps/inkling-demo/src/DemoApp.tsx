@@ -2,6 +2,7 @@ import {
   BASIC_NODES,
   BASIC_TRANSFORMERS,
   type CardConfig,
+  CORE_PLUGINS,
   DEFAULT_NODES,
   type ExternalControlAPI,
   type FileUploader,
@@ -192,6 +193,7 @@ function DemoEditor({
   if (editorType === 'basic') {
     return (
       <InklingComposableEditor
+        corePlugins={CORE_PLUGINS}
         cursorDidExitAtTop={cursorDidExitAtTop}
         markdownTransformers={BASIC_TRANSFORMERS}
         registerAPI={registerAPI}
@@ -202,6 +204,7 @@ function DemoEditor({
   } else if (editorType === 'minimal') {
     return (
       <InklingComposableEditor
+        corePlugins={CORE_PLUGINS}
         cursorDidExitAtTop={cursorDidExitAtTop}
         isSnippetsEnabled={false}
         markdownTransformers={MINIMAL_TRANSFORMERS}

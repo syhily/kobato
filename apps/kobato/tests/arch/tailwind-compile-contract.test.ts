@@ -22,11 +22,12 @@ const SOURCE_ROOTS = [
   'apps/inkling-demo/src',
   'sdks/ui/src',
   'sdks/inkling/src',
+  'sdks/comments/src',
 ] as const
 
 const BRIDGE_SHEETS = {
   admin: ['apps/kobato/src/ui/styles/inkling-editor.css'],
-  public: ['sdks/inkling/src/styles/comment-editor.css'],
+  public: ['sdks/comments/styles/comment-editor.css'],
   demo: [],
 } as const
 
@@ -143,7 +144,7 @@ describe('Tailwind compile contract', () => {
         'apps/kobato/src/routes/auth',
         'apps/kobato/src/routes/editor',
         'apps/kobato/src/ui',
-        'sdks/inkling/src/comment',
+        'sdks/comments/src',
         'sdks/inkling/src/headless/cards',
         'sdks/inkling/src/host-cards',
       ],
@@ -154,16 +155,11 @@ describe('Tailwind compile contract', () => {
         'apps/sayaka/src/routes',
         'apps/sayaka/src/rum',
         'apps/sayaka/src/ui',
-        'sdks/inkling/src/comment',
+        'sdks/comments/src',
         'sdks/inkling/src/headless/cards',
         'sdks/inkling/src/host-cards',
       ],
-      demo: [
-        'apps/inkling-demo/src/**/*.{ts,tsx}',
-        'sdks/inkling/src/comment',
-        'sdks/inkling/src/headless/cards',
-        'sdks/inkling/src/host-cards',
-      ],
+      demo: ['apps/inkling-demo/src/**/*.{ts,tsx}', 'sdks/inkling/src/headless/cards', 'sdks/inkling/src/host-cards'],
       inkling: ['sdks/inkling/src'],
     }
     const compiled = new Map<string, CompiledSheet>()

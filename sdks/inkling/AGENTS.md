@@ -3,28 +3,29 @@
 ## Overview
 
 - `sdks/inkling/src/` is kobato's rich-text editor (Lexical 0.53, React 19). It owns the stored document model's read
-  side (`src/headless/`, React-free — the wire schemas themselves are the floor's `@kobato/base/lexical`), the comment
-  surface beside that model (`src/comment/`), and the kobato host cards (`src/host-cards/`). It imports only
-  `@kobato/ui`, `@kobato/i18n`, and `@kobato/base` (`distribution`, `assets`, `sanitize`, `utils`, `lexical`) — never
-  contracts, server, db, or web.
-- Five public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel
-  `src/index.ts`), `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface
-  `server`/`db` may use; the contract and `catalog` validate against the floor's `@kobato/base/lexical` schemas instead,
-  ADR-0012 §1), `@kobato/inkling/host-cards` (side-effect registration + image node + music base class),
-  `@kobato/inkling/comment/*` (per-file imports into `src/comment/`, the comment surface), and
-  `@kobato/inkling/styles/*` (the package's stylesheets by file — `index.css`, `cards.css`, `comment-editor.css` —
-  imported by hosts for their URL, never re-exported through the barrel). The barrel's top-level
-  `registerCardDecorateAdapter()` call MUST stay explicit; the comment composer (`src/comment/CommentBodyEditor.tsx`)
-  makes the same call because it renders cards in apps that never load the barrel (sayaka) — the registration is
-  idempotent, so whichever entry loads first installs the adapter. The barrel never re-exports host-cards or the comment
-  surface (the composer and its editor island ride a lazy chunk).
+  side (`src/headless/`, React-free — the wire schemas themselves are the floor's `@kobato/base/lexical`) and the kobato
+  host cards (`src/host-cards/`); the comment surface is `@kobato/comments` (`sdks/comments`, ADR-0012 §4). It imports
+  only `@kobato/ui`, `@kobato/i18n`, and `@kobato/base` (`distribution`, `assets`, `sanitize`, `utils`, `lexical`) —
+  never contracts, server, db, or web.
+- Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel `src/index.ts`),
+  `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface `server`/`db` may
+  use; the contract and `catalog` validate against the floor's `@kobato/base/lexical` schemas instead, ADR-0012 §1),
+  `@kobato/inkling/host-cards` (side-effect registration + image node + music base class), `@kobato/inkling/styles/*`
+  (the package's stylesheets by file — `index.css`, `cards.css` — imported by hosts for their URL, never re-exported
+  through the barrel), and the LEAN entries `@kobato/comments` consumes: exact-file rows (`host-composer`, `surface`,
+  `use-editor-surface`, `block-quote-aside-cycle`, `load-inkling-labels`, `labels`, `base-nodes`, `exclude-base-nodes`,
+  `code-block-node`, `code-block-transformer`, `lazy-paste-dialect`, `transformers-core`, `cardless-core-plugins`,
+  `decorate-code-block-card`) pinned in `tools/tsconfig/tsconfig.base.json` and this package's exports map — a new lean
+  entry is a deliberate public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call MUST stay
+  explicit. The barrel never re-exports host-cards (the composer and its editor island ride a lazy chunk).
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.
   Composer-owned Providers wrap the composer itself — Providers under `children` are invisible to cards and nested
   editors. Freeze the extension per mount via a lazy `useState` initializer. `InklingHostComposer` is the composer a
-  host mounts: an `InklingComposer` that reads locale and dark mode from `@kobato/ui`'s `useI18n` / `useTheme` and takes
-  `labels` as an explicit prop — the one place that binding lives, never a host copy.
+  host mounts: it renders `InklingComposerBase` directly (nodes required — no `DEFAULT_NODES` fallback), reads locale
+  and dark mode from `@kobato/ui`'s `useI18n` / `useTheme` and takes `labels` as an explicit prop — the one place that
+  binding lives, never a host copy.
 
 ## Essential commands
 
@@ -67,15 +68,18 @@ card**, **artifact slot**, **render-time meta**.
 
 `nodes/` is the model core; `components/` renders it, `plugins/` + `transforms/` mutate it, `context/` carries state,
 `hooks/` is React glue, `services/` the machines, `html/` + `markdown/` the serialization planes, `headless/` the
-React-free model, `comment/` the comment surface over it, `host-cards/` the kobato assemblies. `headless/` is the one
-hard floor: React-free at the runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
+React-free model, `host-cards/` the kobato assemblies. `headless/` is the one hard floor: React-free at the
+runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
 
 ### Editor platform (`InklingHostComposer`, `hooks/`, `nodes/exclude-base-nodes.ts`, `labels/load-inkling-labels.ts`)
 
-- `InklingHostComposer` is the host-facing composer: it spreads an `InklingComposer` and owns the `@kobato/ui` binding —
-  `useI18n().locale` drives `wordCountLanguage` and `emojiLocale`, `useTheme().resolvedTheme` drives `darkMode`, and
-  `labels` is an explicit prop. Both composers (the comment composer here, the workspace page composer) mount it; a host
-  never re-implements the binding.
+- `InklingHostComposer` is the host-facing composer: it renders `InklingComposerBase` directly — NOT the
+  `InklingComposer` wrapper, whose `nodes` default (`DEFAULT_NODES`) would pull the full card set into every host's
+  closure — and owns the `@kobato/ui` binding: `useI18n().locale` drives `wordCountLanguage` and `emojiLocale`,
+  `useTheme().resolvedTheme` drives `darkMode`, and `labels` is an explicit prop. `nodes` stays REQUIRED on
+  `InklingComposerBase`: omitting it fails typecheck, which is what keeps the card node set out of the comment closure.
+  Both composers (the workspace page composer, `@kobato/comments`' comment composer) mount it; a host never
+  re-implements the binding.
 - `useEditorSurface` composes `useEditorBodyReset`: the mount-time seed (`prepareSeed`), the `bodyKey` reseed, the
   `registerAPI` editor instance, and the serialized `handleChange`. Both composers are its only consumers — never
   duplicate it in a host.
@@ -104,8 +108,10 @@ hard floor: React-free at the runtime-closure level (`tests/unit/headless/headle
 
 `decorate()` goes through the injection slot: `src/nodes/card-decorate-slot.ts` (react-free) owns `registerCardDecorate`
 / `decorateCardNode`; `assemble-card-node.ts` delegates to it; the adapter is `src/nodes/decorate-card.tsx`, keeping
-headless React-free. `registerCardDecorateAdapter()` is idempotent: the barrel and the comment composer each call it at
-module top level, and whichever entry loads first in a document installs the adapter.
+headless React-free. `registerCardDecorateAdapter()` overwrites the slot and stays the barrel's explicit top-level call
+— the barrel is authoritative. A consumer that renders only a subset of cards installs a FALLBACK instead:
+`registerCardDecorateFallback` (`??=` — never overwrites an installed adapter) is how `@kobato/comments` renders its
+code blocks through `src/nodes/decorate-code-block.tsx` without loading the barrel's full card adapter.
 
 ### Editor surfaces
 
@@ -126,25 +132,17 @@ stays here is the editor's own read side: the save-pipeline readers (`collect`, 
 CONSUMES this model; the feed downgrade + defensive host-card substitution live server-side
 (`packages/server/src/infra/lexical/projection-state.ts`) and import back into `/headless` — never the reverse.
 
-### Comment surface (`src/comment/`, the `@kobato/inkling/comment/*` entry)
+### Comment surface — `@kobato/comments` (`sdks/comments`, ADR-0012 §4)
 
-- The composer beside the floor's comment schema (`@kobato/base/lexical/comment-schema`): `CommentBodyEditor` wraps
-  `InklingHostComposer` + `InklingSurface` with the trimmed node set (`editor/comment-editor-nodes`), the markdown
-  transformers filtered to that node set (`editor/comment-markdown-transformers`), the legacy-math downgrade
-  (`editor/comment-legacy-math`, applied to the seed), `isEmojiEnabled={false}`, `codeEditor="plain"`, no snippets, no
-  drag. `COMMENT_EDITOR_NODES` stays free of `math` / `math-inline`
-  (`apps/kobato/tests/arch/lexical-node-whitelist.test.ts`). The module registers the decorate adapter at its top level,
-  so the surface renders its code blocks without the barrel (`tests/unit/comment/CommentBodyEditor.cards.test.tsx`).
-- Locale and dark mode arrive through `InklingHostComposer` (as the host cards do); labels arrive as the `labels` prop
-  or through `loadInklingLabels` — never from route data. `CommentBodyEditor` is reached only through
-  `LazyCommentBodyEditor` (placeholder, hover prefetch, `eager` / `focusOnMount`, the iOS zoom lock around the focus
-  handoff, an optional host `labels` table that spares the chunk and wins over a table the chunk loaded).
-  `warmCommentEditorChunks(locale)` is the hover prefetch hosts call from an action row.
-- `CommentContentHtml` renders the stored `content` HTML through `@kobato/base/sanitize`'s `'comment'` preset (the one
-  reason Inkling depends on `base/sanitize`); `comment-body-helpers` is the plain-text reader (`commentBodyPlainText`).
-- `viewport-zoom-lock.ts` is the refcounted iOS viewport lock (`acquireViewportZoomLock` / `releaseViewportZoomLock` /
-  `isIosWebKit`) both apps' `useIosNoZoomOnFocus` hooks and the composer hold.
-- The surface imports Inkling internals through the private alias, never the barrel, so the island stays a lazy chunk.
+The comment surface is its own private sdk package; this package keeps only the LEAN entries it consumes (the exact-file
+rows listed under the public entry surfaces above) and the seams they sit on: `EDITOR_BASE_NODES` + `excludeBaseNodes` +
+`CodeBlockNode` (the trimmed node set), `CODE_BLOCK` + the transformer cores (the comment markdown dialect),
+`CARDLESS_CORE_PLUGINS` + `CorePluginList` (the composer minus card menus and drag), the code-block-only decorate
+fallback, and the lazy collab plugin (`InklingCollaborationPlugin` rides its own chunk; the composers read collab state
+through `@lexical/react/LexicalCollaborationContext` under an eager `LexicalCollaboration` provider, so the context
+module is static-closure-safe and only the plugin chunk carries yjs). The comment composer's lazy-chunk static closure —
+no card component but the code block's plain editor, no card menus/pickers, no emoji picker, no
+collab/CodeMirror/katex/dnd-kit/pintura/color runtimes — is pinned by `apps/kobato/tests/arch/comment-closure.test.ts`.
 
 ### Host cards (`src/host-cards/`)
 
@@ -199,9 +197,10 @@ CONSUMES this model; the feed downgrade + defensive host-card substitution live 
   keeps only card rhythm, nested-editor chrome variants, and the accent re-scope.
 - `src/styles/index.css` is the package's complete Tailwind entry; consumers never add Inkling paths to their `@source`.
   The one sanctioned surface scan of Inkling code is `src/styles/cards.css` — Inkling's own product-token partial,
-  composed by every surface entry: it scans the host cards and `src/comment`, whose product-token chrome (`border-line`,
-  `border-brand`, `ring-brand/40`) has no theme token in Inkling's own compile. `src/styles/comment-editor.css` is the
-  comment canvas host rules (no zoom), imported by `CommentBodyEditor`; the page canvas twin is the workspace's
+  composed by every surface entry: it scans the host cards, whose product-token chrome (`border-line`, `border-brand`,
+  `ring-brand/40`) has no theme token in Inkling's own compile; the comment composer's equivalent partial is
+  `@kobato/comments/styles/comments.css`. The comment canvas sheet (`styles/comment-editor.css`, no zoom) moved to
+  `@kobato/comments` with the surface; the page canvas twin is the workspace's
   `apps/kobato/src/ui/styles/inkling-editor.css`.
 - Chrome arbitrary values are authored in rem, never px (canvas runs `zoom: 2/3` on a 15px root); web's host adapters
   bridge tokens (`--inkling-accent-color` ← `--brand`).
@@ -209,7 +208,8 @@ CONSUMES this model; the feed downgrade + defensive host-card substitution live 
   in `src/shared-exports.ts` — add shared names there, never in the barrel. Headless bypasses `shared-exports`; the
   barrel never re-exports headless conversion modules (jsdom stays out of the client graph). `version` reads
   `__APP_VERSION__`.
-- Lazy runtimes keep the island chunk free of them: emoji-picker-react (datasets ride lazy chunks via
+- Lazy runtimes keep the island chunk free of them: emoji-picker-react (`EmojiPickerPlugin` mounts lazily in
+  `InklingCaptionEditor`/`InklingNestedEditor`; datasets ride lazy chunks via
   `src/plugins/behaviour/emoji-datasets.ts`), markdown-it, CodeMirror, yjs/y-websocket (`fast-average-color` stays
   eager).
 - Base node classes never reuse DOM global names (`Base*Node`). React Compiler runs on the layer.

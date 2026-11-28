@@ -8,6 +8,7 @@ import sharedUnitProject from '@kobato/test/projects/shared-unit'
 import { uiProjects } from '@kobato/test/projects/ui-projects'
 
 export const inklingUnitConfigPath = 'sdks/inkling/tests/vitest.config.ts'
+export const commentsUnitConfigPath = 'sdks/comments/tests/vitest.config.ts'
 export const demoUnitConfigPath = 'apps/inkling-demo/tests/vitest.config.ts'
 export const packUnitConfigPath = 'tools/pack/tests/unit/vitest.config.ts'
 export const traceUnitConfigPath = 'tools/trace/tests/unit/vitest.config.ts'
@@ -23,6 +24,7 @@ export const allTestProjects = [
   ...kobatoAppProjects,
   ...sayakaAppProjects,
   inklingUnitConfigPath,
+  commentsUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   traceUnitConfigPath,

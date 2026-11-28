@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
 
-vi.mock('@kobato/inkling/comment/LazyCommentBodyEditor', () => ({
+vi.mock('@kobato/comments/LazyCommentBodyEditor', () => ({
   LazyCommentBodyEditor: () => <div data-testid="comment-body-editor">CommentBodyEditor</div>,
 }))
 

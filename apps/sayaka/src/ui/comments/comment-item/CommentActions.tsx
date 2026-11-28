@@ -2,7 +2,7 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { warmCommentEditorChunks } from '@kobato/inkling/comment/LazyCommentBodyEditor'
+import { warmCommentEditorChunks } from '@kobato/comments/LazyCommentBodyEditor'
 import {
   AlertDialog,
   AlertDialogAction,

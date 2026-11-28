@@ -10,9 +10,14 @@ import ReplacementStringsPlugin from '@kobato/inkling-internal/plugins/Replaceme
 import TKPlugin from '@kobato/inkling-internal/plugins/TKPlugin'
 import WordCountPlugin from '@kobato/inkling-internal/plugins/WordCountPlugin'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
-import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { LexicalNestedComposer, type LexicalNestedComposerProps } from '@lexical/react/LexicalNestedComposer'
-import { useContext } from 'react'
+import { lazy, Suspense, useContext } from 'react'
+
+const LazyNestedCollaborationPlugin = lazy(() =>
+  import('@kobato/inkling-internal/components/InklingCollaborationPlugin').then((module) => ({
+    default: module.NestedInklingCollaborationPlugin,
+  })),
+)
 export interface InklingNestedComposerProps extends Pick<
   LexicalNestedComposerProps,
   'initialEditor' | 'initialNodes' | 'initialTheme' | 'skipCollabChecks' | 'skipEditableListener' | 'children'
@@ -47,12 +52,13 @@ const InklingNestedComposer = ({
       skipEditableListener={skipEditableListener}
     >
       {isCollabActive ? (
-        <CollaborationPlugin
-          id={initialEditor.getKey()}
-          initialEditorState={initialEditorState}
-          providerFactory={createWebsocketProvider}
-          shouldBootstrap={true}
-        />
+        <Suspense fallback={null}>
+          <LazyNestedCollaborationPlugin
+            id={initialEditor.getKey()}
+            initialEditorState={initialEditorState}
+            providerFactory={createWebsocketProvider}
+          />
+        </Suspense>
       ) : null}
       {wordCountOnChange || wordCountOnSelectionChange ? (
         <WordCountPlugin

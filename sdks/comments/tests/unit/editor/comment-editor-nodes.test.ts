@@ -5,9 +5,9 @@ import {
 } from '@kobato/base/lexical/comment-schema'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { COMMENT_EDITOR_NODES } from '@kobato/comments/editor/comment-editor-nodes'
+import { downgradeLegacyCommentMath } from '@kobato/comments/editor/comment-legacy-math'
 import { createHeadlessEditor } from '@kobato/inkling'
-import { COMMENT_EDITOR_NODES } from '@kobato/inkling/comment/editor/comment-editor-nodes'
-import { downgradeLegacyCommentMath } from '@kobato/inkling/comment/editor/comment-legacy-math'
 import { describe, expect, it } from 'vitest'
 
 const RICH_COMMENT = unsafeCast<CommentEditorState>({

@@ -1,22 +1,23 @@
 import '@kobato/inkling/styles/index.css'
-import '@kobato/inkling/styles/comment-editor.css'
+import '@kobato/comments/styles/comment-editor.css'
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-import type { InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
+import type { InklingLabelsInput } from '@kobato/inkling/labels'
 
 import { EMPTY_COMMENT_EDITOR_STATE, safeValidateCommentEditorState } from '@kobato/base/lexical/comment-schema'
-import { COMMENT_EDITOR_NODES } from '@kobato/inkling-internal/comment/editor/comment-editor-nodes'
-import { downgradeLegacyCommentMath } from '@kobato/inkling-internal/comment/editor/comment-legacy-math'
-import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/inkling-internal/comment/editor/comment-markdown-transformers'
-import InklingHostComposer from '@kobato/inkling-internal/components/InklingHostComposer'
-import InklingSurface from '@kobato/inkling-internal/components/InklingSurface'
-import { blockQuoteAsideCycle } from '@kobato/inkling-internal/hooks/block-quote-aside-cycle'
-import { useEditorSurface } from '@kobato/inkling-internal/hooks/use-editor-surface'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
+import { COMMENT_EDITOR_NODES } from '@kobato/comments/editor/comment-editor-nodes'
+import { downgradeLegacyCommentMath } from '@kobato/comments/editor/comment-legacy-math'
+import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/comments/editor/comment-markdown-transformers'
+import { blockQuoteAsideCycle } from '@kobato/inkling/block-quote-aside-cycle'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/cardless-core-plugins'
+import { registerCodeBlockDecorateFallback } from '@kobato/inkling/decorate-code-block-card'
+import InklingHostComposer from '@kobato/inkling/host-composer'
+import InklingSurface from '@kobato/inkling/surface'
+import { useEditorSurface } from '@kobato/inkling/use-editor-surface'
 import { cn } from '@kobato/ui/lib/cn'
 import { ListPlugin } from '@lexical/react/LexicalListPlugin'
 import { useCallback } from 'react'
 
-registerCardDecorateAdapter()
+registerCodeBlockDecorateFallback()
 
 export interface CommentBodyEditorProps {
   initialBody: CommentEditorState
@@ -82,6 +83,7 @@ export function CommentBodyEditor({
           placeholder={<></>}
           contentEditableClassName="typeset typeset-comment"
           markdownTransformers={COMMENT_MARKDOWN_TRANSFORMERS}
+          corePlugins={CARDLESS_CORE_PLUGINS}
           isSnippetsEnabled={false}
           isDragEnabled={false}
         >

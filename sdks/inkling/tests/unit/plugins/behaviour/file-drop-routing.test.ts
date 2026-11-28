@@ -1,4 +1,4 @@
-import type { EditorCardNode } from '@kobato/inkling-internal/nodes/cards/editor-card-nodes'
+import type { CardUploadEntry } from '@kobato/inkling-internal/plugins/behaviour/file-drop-routing'
 
 import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
 import { VideoNode } from '@kobato/inkling-internal/nodes/VideoNode'
@@ -10,9 +10,9 @@ import {
 import { createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 
-const imageEntry: [string, EditorCardNode] = ['image', { cardMenu: undefined, uploadType: 'image' }]
-const videoEntry: [string, EditorCardNode] = ['video', { cardMenu: undefined, uploadType: 'video' }]
-const bookmarkEntry: [string, EditorCardNode] = ['bookmark', { cardMenu: undefined }]
+const imageEntry: [string, CardUploadEntry] = ['image', { uploadType: 'image' }]
+const videoEntry: [string, CardUploadEntry] = ['video', { uploadType: 'video' }]
+const bookmarkEntry: [string, CardUploadEntry] = ['bookmark', {}]
 
 function file(name: string, type: string): File {
   return new File(['x'], name, { type })

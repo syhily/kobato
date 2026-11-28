@@ -9,6 +9,10 @@ export function registerCardDecorate(impl: CardDecorateImpl): void {
   cardDecorateImpl = impl
 }
 
+export function registerCardDecorateFallback(impl: CardDecorateImpl): void {
+  cardDecorateImpl ??= impl
+}
+
 export function decorateCardNode(node: LexicalNode): ReactNode {
   if (!cardDecorateImpl) {
     throw new Error(

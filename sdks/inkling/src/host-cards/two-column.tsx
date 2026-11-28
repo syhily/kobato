@@ -16,6 +16,7 @@ import { BASIC_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transforme
 import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
 import { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
 import EDITOR_BASE_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Columns2Icon } from 'lucide-react'
 
@@ -62,6 +63,7 @@ function TwoColumnPane({
         initialNodes={EDITOR_BASE_NODES}
       >
         <InklingComposableEditor
+          corePlugins={CARDLESS_CORE_PLUGINS}
           inheritStyles={true}
           isDragEnabled={false}
           markdownTransformers={BASIC_TRANSFORMERS}

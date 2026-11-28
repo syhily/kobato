@@ -75,10 +75,9 @@ domain logic.
   `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
   ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
-  public comment composer is Inkling's comment surface (`@kobato/inkling/comment/*`: `LazyCommentBodyEditor`,
-  `CommentContentHtml`, `comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold);
-  the workspace is the kobato app (`apps/kobato`) and everything from it stays banned by
-  `apps/sayaka/tests/arch/import-boundary.test.ts`.
+  public comment composer is the `@kobato/comments` surface (`LazyCommentBodyEditor`, `CommentContentHtml`,
+  `comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold); the workspace is the
+  kobato app (`apps/kobato`) and everything from it stays banned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - The root `Layout` renders `@kobato/ui`'s `DocumentShell` over `DocumentFacts` mapped from the root loader data
   (`documentFactsFrom` in `src/document/document-facts.ts`): the shell owns the document element, head, fonts,
   preconnects, `I18nProvider`, and the chunk-reload overlay; the `head` slot carries `Meta` / `Links`, the webmention

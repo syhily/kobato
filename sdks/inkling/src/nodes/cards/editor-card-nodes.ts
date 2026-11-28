@@ -2,7 +2,7 @@ import type { CardUploadType } from '@kobato/inkling-internal/nodes/cards/card-d
 import type { CardMenuSource, MenuItem } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
 import type { LexicalEditor } from 'lexical'
 
-import { resolveAllCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
+import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
 import { resolveCardMenuEntries } from '@kobato/inkling-internal/nodes/cards/card-menus'
 import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
 
@@ -25,12 +25,7 @@ export function getRegisteredCardNodes(registeredNodeTypes: ReadonlySet<string>)
         facts.nodeType,
         {
           cardMenu: resolveCardMenuEntries(facts),
-          uploadType:
-            facts.source === 'builtin'
-              ? 'uploadType' in facts.declaration
-                ? facts.declaration.uploadType
-                : undefined
-              : facts.host.spec.uploadType,
+          uploadType: cardFactsUploadType(facts),
         },
       ],
     ]

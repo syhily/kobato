@@ -1,14 +1,15 @@
 import InklingComposer from '@kobato/inkling-internal/components/InklingComposer'
 import InklingEditor from '@kobato/inkling-internal/components/InklingEditor'
 import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
+import { CODE_BLOCK as CODE_BLOCK_TRANSFORMER } from '@kobato/inkling-internal/markdown/code-block-transformer'
 import {
-  CODE_BLOCK as CODE_BLOCK_TRANSFORMER,
   DEFAULT_TRANSFORMERS,
   ELEMENT_TRANSFORMERS,
   HR as HR_TRANSFORMER,
 } from '@kobato/inkling-internal/markdown/transformers'
+import { EDITOR_BASE_NODES } from '@kobato/inkling-internal/nodes/base-nodes'
 import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
-import DEFAULT_NODES, { EDITOR_BASE_NODES } from '@kobato/inkling-internal/nodes/DefaultNodes'
+import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
 import CardInsertPlugin from '@kobato/inkling-internal/plugins/CardInsertPlugin'
 import CardMenuPlugin from '@kobato/inkling-internal/plugins/CardMenuPlugin'
 import CardPickerHostPlugin from '@kobato/inkling-internal/plugins/CardPickerHostPlugin'

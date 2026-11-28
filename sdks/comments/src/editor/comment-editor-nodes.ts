@@ -1,6 +1,6 @@
-import { CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-import { EDITOR_BASE_NODES } from '@kobato/inkling-internal/nodes/DefaultNodes'
-import { excludeBaseNodes } from '@kobato/inkling-internal/nodes/exclude-base-nodes'
+import { EDITOR_BASE_NODES } from '@kobato/inkling/base-nodes'
+import { CodeBlockNode } from '@kobato/inkling/code-block-node'
+import { excludeBaseNodes } from '@kobato/inkling/exclude-base-nodes'
 
 const COMMENT_EXCLUDED_BASE_TYPES = new Set(['heading', 'extended-heading', 'aside', 'table', 'tablerow', 'tablecell'])
 

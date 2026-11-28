@@ -1,4 +1,4 @@
-import type { CorePluginScope } from '@kobato/inkling-internal/plugins/CorePlugins'
+import type { CorePluginEntry, CorePluginScope } from '@kobato/inkling-internal/plugins/core-plugin-list'
 import type { ExternalControlAPI } from '@kobato/inkling-internal/plugins/ExternalControlPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { EditorState, SerializedEditorState } from 'lexical'
@@ -8,7 +8,7 @@ import { useDragDropHandle } from '@kobato/inkling-internal/context/DragDropHand
 import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
 import { useSharedEditorStateContext } from '@kobato/inkling-internal/context/SharedEditorStateContext'
 import { type HiddenFormat } from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
-import CorePlugins from '@kobato/inkling-internal/plugins/CorePlugins'
+import { CorePluginList } from '@kobato/inkling-internal/plugins/core-plugin-list'
 import { getParentEditor } from '@kobato/inkling-internal/utils/lexical-internals'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
@@ -36,6 +36,7 @@ export interface InklingComposableEditorProps {
   dataTestId?: string
   alignment?: boolean
   focusMode?: boolean
+  corePlugins: readonly CorePluginEntry[]
 }
 
 const InklingComposableEditor = ({
@@ -61,6 +62,7 @@ const InklingComposableEditor = ({
   dataTestId,
   alignment,
   focusMode,
+  corePlugins,
 }: InklingComposableEditorProps) => {
   const { historyState, onChange: sharedOnChange } = useSharedEditorStateContext()
   const [editor] = useLexicalComposerContext()
@@ -138,7 +140,7 @@ const InklingComposableEditor = ({
       data-inkling-dnd-disabled={!isDragEnabled}
       data-testid={dataTestId}
     >
-      <CorePlugins scope={corePluginScope} />
+      <CorePluginList scope={corePluginScope} plugins={corePlugins} />
       {children}
     </div>
   )

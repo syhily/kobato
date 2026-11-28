@@ -1,0 +1,34 @@
+{
+  "name": "@kobato/comments",
+  "version": "8.2.2-dev",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx"
+    ],
+    "./styles/*": "./styles/*",
+    "./tests/*": "./tests/*"
+  },
+  "devDependencies": {
+    "@kobato/base": "workspace:*",
+    "@kobato/i18n": "workspace:*",
+    "@kobato/inkling": "workspace:*",
+    "@kobato/test": "workspace:*",
+    "@kobato/tsconfig": "workspace:*",
+    "@kobato/ui": "workspace:*",
+    "@lexical/markdown": "catalog:",
+    "@lexical/react": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite-plugin-svgr": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,7 +1,7 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
-import { commentBodyPlainText } from '@kobato/inkling/comment/comment-body-helpers'
+import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
 import { describe, expect, it } from 'vitest'
 
 function text(textValue: string) {

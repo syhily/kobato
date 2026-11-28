@@ -3,7 +3,7 @@ import type { Transformer } from '@lexical/markdown'
 import { DEFAULT_HTML_NODES } from '@kobato/inkling-internal/html/default-html-nodes'
 import '@kobato/inkling-internal/index'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/inkling-internal/markdown/round-trip'
-import { DEFAULT_BASE_NODES } from '@kobato/inkling-internal/nodes/base'
+import { DEFAULT_BASE_NODES } from '@kobato/inkling-internal/nodes/base/default-base-nodes'
 import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
 import { describe, expect, it } from 'vitest'
 

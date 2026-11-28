@@ -14,7 +14,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 mockTanstackQuery()
 
-vi.mock('@kobato/inkling/comment/CommentBodyEditor', () => ({
+vi.mock('@kobato/comments/CommentBodyEditor', () => ({
   CommentBodyEditor: ({ labels }: { labels?: Record<string, string> }) => (
     <div data-testid="composer" contentEditable suppressContentEditableWarning>
       {labels?.['placeholder.editor'] ?? 'english-defaults'}

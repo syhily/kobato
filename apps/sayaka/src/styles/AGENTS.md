@@ -1,7 +1,8 @@
 # Sayaka style-entry conventions
 
 `apps/sayaka/src/styles/` owns sayaka's single surface Tailwind compilation: `public.css` composes
-`@kobato/inkling/styles/cards.css` + the local ui partial (`../ui/styles/public.css`, the dissolved web-public tree)
+`@kobato/inkling/styles/cards.css` + `@kobato/comments/styles/comments.css` + the local ui partial
+(`../ui/styles/public.css`, the dissolved web-public tree)
 
 - local `cursors.css`, scanning `routes`, `root.tsx`, `document`, `rum`, and `route-warmup`. The document shell,
   `BrandLogo`, `Image`, the locale-sync notice, the reload overlay, and the wire features (the notifications family,

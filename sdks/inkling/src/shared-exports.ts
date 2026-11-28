@@ -45,8 +45,9 @@ export { default as InklingComposableEditor } from '@kobato/inkling-internal/com
 export { default as InklingHostComposer } from '@kobato/inkling-internal/components/InklingHostComposer'
 export type { InklingHostComposerProps } from '@kobato/inkling-internal/components/InklingHostComposer'
 export { default as InklingSurface } from '@kobato/inkling-internal/components/InklingSurface'
+export { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
 export { CORE_PLUGINS, default as CorePlugins } from '@kobato/inkling-internal/plugins/CorePlugins'
-export type { CorePluginEntry, CorePluginScope } from '@kobato/inkling-internal/plugins/CorePlugins'
+export type { CorePluginEntry, CorePluginScope } from '@kobato/inkling-internal/plugins/core-plugin-list'
 export { default as RestrictContentPlugin } from '@kobato/inkling-internal/plugins/RestrictContentPlugin'
 
 export { useCardPicker } from '@kobato/inkling-internal/hooks/useCardPicker'

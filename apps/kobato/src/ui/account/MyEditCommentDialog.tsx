@@ -2,7 +2,7 @@ import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
-import { LazyCommentBodyEditor } from '@kobato/inkling/comment/LazyCommentBodyEditor'
+import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
 import { Button } from '@kobato/ui/components/button'
 import {
   Dialog,

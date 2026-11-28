@@ -1,3 +1,5 @@
+import type { CardUploadType } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+
 import { CARD_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards/'
 import { getHostCard, getHostCards, type HostCardRecord } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
 
@@ -29,6 +31,14 @@ export function resolveAllCardFacts(): CardFacts[] {
     })),
     ...getHostCards().map((host): CardFacts => ({ source: 'host', nodeType: host.nodeType, host })),
   ]
+}
+
+export function cardFactsUploadType(facts: CardFacts): CardUploadType | undefined {
+  return facts.source === 'builtin'
+    ? 'uploadType' in facts.declaration
+      ? facts.declaration.uploadType
+      : undefined
+    : facts.host.spec.uploadType
 }
 
 export function getCardToolbarLabel(nodeType: string | undefined | null): string | undefined {

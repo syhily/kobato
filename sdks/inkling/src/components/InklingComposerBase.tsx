@@ -22,11 +22,12 @@ import {
   normalizeInitialEditorState,
 } from '@kobato/inkling-internal/utils/initial-document'
 import { LexicalCollaboration } from '@lexical/react/LexicalCollaborationContext'
-import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { type CreateEditorArgs } from 'lexical'
-import { type ErrorInfo, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ErrorInfo, type ReactNode, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 export type { InklingInitialEditorState }
+
+const LazyCollaborationPlugin = lazy(() => import('@kobato/inkling-internal/components/InklingCollaborationPlugin'))
 
 function defaultOnError(error: unknown, _info?: ErrorInfo) {
   if (import.meta.env.DEV) {
@@ -142,13 +143,13 @@ const InklingComposerBase = ({
             <LexicalCollaboration>
               <LexicalExtensionComposer extension={rootExtension} contentEditable={null}>
                 {enableMultiplayer && createWebsocketProvider ? (
-                  <CollaborationPlugin
-                    id="main"
-                    initialEditorState={normalizedInitialEditorState}
-                    providerFactory={createWebsocketProvider}
-                    shouldBootstrap={true}
-                    username={multiplayerUsername}
-                  />
+                  <Suspense fallback={null}>
+                    <LazyCollaborationPlugin
+                      initialEditorState={normalizedInitialEditorState}
+                      providerFactory={createWebsocketProvider}
+                      username={multiplayerUsername}
+                    />
+                  </Suspense>
                 ) : null}
                 {children}
               </LexicalExtensionComposer>

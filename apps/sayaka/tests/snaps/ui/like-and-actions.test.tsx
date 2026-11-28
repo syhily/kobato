@@ -21,7 +21,7 @@ vi.mock('@sayaka/ui/comments/use-comment-guest', () => ({
   }),
 }))
 
-vi.mock('@kobato/inkling/comment/LazyCommentBodyEditor', () => ({
+vi.mock('@kobato/comments/LazyCommentBodyEditor', () => ({
   LazyCommentBodyEditor: ({ bodyKey }: { bodyKey: string }) => (
     <textarea data-test="comment-body-editor" data-body-key={bodyKey} />
   ),

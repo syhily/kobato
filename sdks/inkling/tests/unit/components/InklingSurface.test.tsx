@@ -7,6 +7,7 @@ import {
   type SharedEditorStateContextValue,
 } from '@kobato/inkling-internal/context/SharedEditorStateContext'
 import { ExtendedTextNode, extendedTextNodeReplacement, TKNode } from '@kobato/inkling-internal/nodes/base'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
@@ -70,10 +71,14 @@ function SurfaceHarness({
 }) {
   return (
     <InklingComposer>
-      <InklingSurface onChange={onChange} placeholderText="top level">
+      <InklingSurface corePlugins={CARDLESS_CORE_PLUGINS} onChange={onChange} placeholderText="top level">
         <TopEditorProbe />
         <InklingNestedComposer initialEditor={nestedEditor}>
-          <InklingComposableEditor markdownTransformers={[]} placeholderText="nested">
+          <InklingComposableEditor
+            corePlugins={CARDLESS_CORE_PLUGINS}
+            markdownTransformers={[]}
+            placeholderText="nested"
+          >
             <NestedSharedStateProbe />
           </InklingComposableEditor>
         </InklingNestedComposer>
@@ -85,10 +90,14 @@ function SurfaceHarness({
 function BareHarness({ nestedEditor }: { nestedEditor: LexicalEditor }) {
   return (
     <InklingComposer>
-      <InklingComposableEditor placeholderText="top level">
+      <InklingComposableEditor corePlugins={CARDLESS_CORE_PLUGINS} placeholderText="top level">
         <TopEditorProbe />
         <InklingNestedComposer initialEditor={nestedEditor}>
-          <InklingComposableEditor markdownTransformers={[]} placeholderText="nested">
+          <InklingComposableEditor
+            corePlugins={CARDLESS_CORE_PLUGINS}
+            markdownTransformers={[]}
+            placeholderText="nested"
+          >
             <NestedSharedStateProbe />
           </InklingComposableEditor>
         </InklingNestedComposer>

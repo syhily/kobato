@@ -112,8 +112,9 @@ cards, the base transformers, and the code-block node with its card. Each entry 
 Inkling's `AGENTS.md`; the barrel stays the full editor's.
 
 **The closure rule.** The comment composer's lazy closure contains no card component but the code block's plain editor,
-no card menu or picker, no collaboration runtime, and none of CodeMirror, KaTeX, dnd-kit, or Pintura. A bundle test
-holds it, and the chunk size is recorded under Implementation notes.
+no card menu or picker, no collaboration runtime, and none of CodeMirror, KaTeX, dnd-kit, or Pintura. An architecture
+test holds it — the static-import closure of the composer's entry, walked over source — and the chunk size is recorded
+under Implementation notes.
 
 ### 5. `@kobato/perimeter` is the Hono layer in front of kobato
 
@@ -189,3 +190,47 @@ build output or a boot path add `pnpm run split:smoke`.
 5. **`perimeter`** leaves sayaka for `sdks/perimeter`.
 6. **Icons become SVG files.**
 7. **`inkling-demo` becomes a React Router SPA.**
+
+## Implementation notes (2026-11-29)
+
+The adoption lands as decided, one commit per step. This section records what the tree added on top of the Decision.
+
+**The workspace's two Vite projects (§2).** `vite.backend.config.ts` is the backend's bundle and its dev host. The
+kobato server reads `--config` from `argv` for `kobato.config.json`, so `honoDevHost` strips Vite's own `--config` flag
+before the entry evaluates — pinned in lockstep with the server's reader.
+
+**The sdk line, and the stored body's schemas (§1).** Merging the kit into `@kobato/ui` gives `ui → api`; with the
+contract's body schemas still inside Inkling that closed `ui → api → inkling → ui`. The schemas — six modules and the
+`MarkdownHeading` type — moved to `@kobato/base/lexical` (one sanctioned edge inside `base`, `lexical → utils` for
+`unsafe-cast`); `@kobato/api` and `@kobato/catalog` stopped depending on `@kobato/inkling`, and the workspace graph is
+acyclic over every declared edge.
+
+**`@kobato/ui` after the merge (§3).** `kit.css` is gone: it was three `@source` lines that `ui.css` already covers, and
+it made each surface sheet carry duplicates of utilities the root sheet ships. The styles-ownership pin checks
+structurally that every `@source` and `@import` in the design system's stylesheets stays inside it (`tailwindcss` the
+one bare import).
+
+**The comment composer's closure (§4).** Measured on sayaka's production build — the lazy chunk that holds the composer,
+`kobato-comment-editor`, gzip -9: before this step 955,002 B raw / 298,791 B gzip, its 23-chunk static closure 1,993,808
+B / 629,966 B; after, 580,780 B / 179,658 B, closure 1,619,552 B / 510,827 B — about 40% off the chunk. What left: `yjs`
+(66 KB) and `@lexical/yjs` (29 KB), the emoji picker, dnd-kit, the colour libraries, and every card component but the
+code block's. What remains is what a comment composer edits with: the Lexical core (191 KB) with its list, table,
+rich-text, link, markdown, and clipboard packages, Inkling's trimmed nodes, plugins, and surface, and the label tables.
+
+Three contracts made that possible. The collaboration plugin is the only Lexical collaboration module that imports `yjs`
+— the context provider and the nested composer import only `lexical` and `react` — so `InklingComposerBase` keeps its
+eager `LexicalCollaboration` provider and loads the plugin lazily, only when a host enables multiplayer; the
+`collaboration-ancestry` tests pin that the provider is still an ancestor of the editor's children, and the closure pin
+holds the installed Lexical modules to their yjs-freeness. `corePlugins` is an explicit prop of the composable editor,
+with no silent default: `InklingEditor` and the demo pass `CORE_PLUGINS`, the comment surface `CARDLESS_CORE_PLUGINS`,
+and a parity test pins the full list's order. `InklingHostComposer` renders `InklingComposerBase` with `nodes` required,
+because the `InklingComposer` wrapper's `DEFAULT_NODES` default would pull every card into any host.
+
+**Inkling's lean entries.** Fourteen single-module entries, each one exact file in the path table: `host-composer`,
+`surface`, `use-editor-surface`, `block-quote-aside-cycle`, `load-inkling-labels`, `labels`, `base-nodes`,
+`exclude-base-nodes`, `code-block-node`, `code-block-transformer`, `lazy-paste-dialect`, `transformers-core`,
+`cardless-core-plugins`, `decorate-code-block-card`. The decorate slot has two registration strengths:
+`registerCardDecorateFallback` installs the comment entry's code-block adapter only when no adapter is registered, and
+the barrel's `registerCardDecorateAdapter` still overwrites it. The closure rule is held by
+`apps/kobato/tests/arch/comment-closure.test.ts`, a walk of the composer entry's static imports over source; dynamic
+imports are not followed, because that is exactly what keeps them out of the chunk.

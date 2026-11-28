@@ -3,7 +3,7 @@ import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
-import { LazyCommentBodyEditor } from '@kobato/inkling/comment/LazyCommentBodyEditor'
+import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useCommentsActions, useCommentsIdentity } from '@sayaka/ui/comments/comments-context'

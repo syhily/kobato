@@ -114,6 +114,7 @@ describe('structure conventions', () => {
       'packages/server/src',
       'sdks/ui/src',
       'sdks/inkling/src',
+      'sdks/comments/src',
       'packages/db/src',
       'sdks/api/src',
       'shared/base/src',

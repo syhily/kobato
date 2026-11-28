@@ -34,7 +34,7 @@ queryMocks.infinite = {
 
 queryMocks.queryClient = { invalidateQueries: vi.fn() }
 
-vi.mock('@kobato/inkling/comment/LazyCommentBodyEditor', () => ({
+vi.mock('@kobato/comments/LazyCommentBodyEditor', () => ({
   LazyCommentBodyEditor: () => <div data-testid="comment-body-editor">CommentBodyEditor</div>,
 }))
 

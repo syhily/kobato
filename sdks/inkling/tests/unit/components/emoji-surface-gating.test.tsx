@@ -23,14 +23,14 @@ function createNestedEditor(): LexicalEditor {
 }
 
 describe('emoji surface gating (isEmojiEnabled)', () => {
-  it('InklingNestedEditor mounts the emoji typeahead by default', () => {
+  it('InklingNestedEditor mounts the emoji typeahead by default', async () => {
     render(
       <InklingComposer>
         <InklingNestedEditor initialEditor={createNestedEditor()} />
       </InklingComposer>,
     )
 
-    expect(screen.queryByTestId('emoji-picker-plugin')).not.toBeNull()
+    expect(await screen.findByTestId('emoji-picker-plugin')).not.toBeNull()
   })
 
   it('InklingNestedEditor omits the emoji typeahead when isEmojiEnabled is false', () => {
@@ -43,14 +43,14 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
     expect(screen.queryByTestId('emoji-picker-plugin')).toBeNull()
   })
 
-  it('InklingCaptionEditor mounts the emoji typeahead by default', () => {
+  it('InklingCaptionEditor mounts the emoji typeahead by default', async () => {
     render(
       <InklingComposer>
         <InklingCaptionEditor captionEditor={createNestedEditor()} />
       </InklingComposer>,
     )
 
-    expect(screen.queryByTestId('emoji-picker-plugin')).not.toBeNull()
+    expect(await screen.findByTestId('emoji-picker-plugin')).not.toBeNull()
   })
 
   it('InklingCaptionEditor omits the emoji typeahead when isEmojiEnabled is false', () => {

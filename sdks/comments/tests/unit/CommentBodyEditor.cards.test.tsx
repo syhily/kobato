@@ -1,8 +1,8 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
-import { CommentBodyEditor } from '@kobato/inkling/comment/CommentBodyEditor'
+import { CommentBodyEditor } from '@kobato/comments/CommentBodyEditor'
+import { loadPasteDialect } from '@kobato/inkling/lazy-paste-dialect'
 import { lexicalBodyWith } from '@kobato/inkling/tests/utils/lexical'
 import { stubMatchMedia } from '@kobato/inkling/tests/utils/stub-match-media'
 import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'

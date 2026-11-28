@@ -5,6 +5,7 @@ import {
   BASIC_NODES,
   BASIC_TRANSFORMERS,
   type CardConfig,
+  CORE_PLUGINS,
   // @ts-expect-error - DesignSandbox is not exported from the public barrel
   DesignSandbox as _DesignSandbox,
   DefaultFeaturePlugins,
@@ -60,6 +61,7 @@ const _composer = (
 )
 
 const _composableEditorProps: InklingComposableEditorProps = {
+  corePlugins: CORE_PLUGINS,
   markdownTransformers: customTransformers,
   onChange: handleChange,
   registerAPI: handleApi,
@@ -67,6 +69,7 @@ const _composableEditorProps: InklingComposableEditorProps = {
 
 const _composableEditor = (
   <InklingComposableEditor
+    corePlugins={CORE_PLUGINS}
     markdownTransformers={customTransformers}
     onChange={handleChange}
     placeholderText="Start writing"
@@ -90,11 +93,11 @@ const _nestedComposer = (
   </InklingNestedComposer>
 )
 
-const _surfaceProps: InklingSurfaceProps = { onChange: handleChange, readOnly: true }
+const _surfaceProps: InklingSurfaceProps = { corePlugins: CORE_PLUGINS, onChange: handleChange, readOnly: true }
 
 const _customSurface = (
   <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => {}}>
-    <InklingSurface onChange={handleChange} placeholderText="Start writing">
+    <InklingSurface corePlugins={CORE_PLUGINS} onChange={handleChange} placeholderText="Start writing">
       <DefaultFeaturePlugins />
     </InklingSurface>
   </InklingComposer>

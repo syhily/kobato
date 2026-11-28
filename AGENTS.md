@@ -17,7 +17,8 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   (the contract, the oRPC procedure metadata, the client transport, and the browser assembly), `ui` (`@kobato/ui`, the
   design system, the document shell, and the features both front-ends render that call a procedure — the notifications
   family, `use-logout`, `toast-api-error`), and `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
-  `/headless/` document model and the `/comment/` comment surface) (`sdks/AGENTS.md`).
+  `/headless/` document model) — plus `comments` (`@kobato/comments`, the private comment surface consuming Inkling
+  through its lean entries, ADR-0012 §4) (`sdks/AGENTS.md`).
 - `packages/` — private product packages, never published: `@kobato/server` and `@kobato/db`. `@kobato/server` owns the
   backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
   `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
@@ -100,8 +101,8 @@ import-scanner test fixtures.
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
 - Inkling internals: `@kobato/inkling-internal/...` is private to `sdks/inkling/`. Public consumers use
-  `@kobato/inkling`, `/headless*`, `/comment/*`, `/host-cards`, or `/styles/*`; the demo uses
-  `@kobato/inkling-demo/...`.
+  `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries (`@kobato/comments`
+  consumes those; the comment surface itself is `@kobato/comments/*`); the demo uses `@kobato/inkling-demo/...`.
 
 ## Layering
 
@@ -113,8 +114,9 @@ section pins the direction graph only — package composition rules live in each
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **an sdk package
   never imports `packages/*` or an app**; **nothing imports `packages/*`** except the app that mounts it
   (`apps/kobato`), its tests, and the tools.
-- `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` — an sdk imports the shared leaves and the sdk packages below
-  it, never one above; `@kobato/inkling` → `ui`, `i18n`, `base`.
+- `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` ← `comments` — an sdk imports the shared leaves and the sdk
+  packages below it, never one above; `@kobato/inkling` → `ui`, `i18n`, `base`; `@kobato/comments` → `inkling` (lean
+  entries only), `ui`, `i18n`, `base`.
 - `@kobato/api` → the shared leaves only: the contract validates post/page/comment bodies with the floor's
   `@kobato/base/lexical` schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
@@ -219,8 +221,8 @@ Tests live next to the covered package — no root-level test tree.
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
   `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree), `api`, `db`, `server`, and `shared/*`. The product UI
-  trees — everything under `sdks/ui`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit outside
-  the workspace coverage thresholds by design.
+  trees — everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling`
+  — sit outside the workspace coverage thresholds by design.
 
 ## Git
 

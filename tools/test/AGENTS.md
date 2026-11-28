@@ -30,8 +30,10 @@ Import generic helpers as `@kobato/test/<name>.ts` — every module in `src/` is
 an existing one before writing a new one. Load-bearing modules: `repo-root` (the single `REPO_ROOT` anchor — never
 hand-count `../` hops), `vitest-base` (`vitestTestBase`, the pool/worker/isolation defaults every project spreads;
 `maxWorkers: 4`, `isolate: false` — workers are reused, never restarted per file), `web-streams`
-(`installWebStreamGlobals`, the vmThreads web-stream shim), and `vitest.define` (`testDefine`, the compile-time
-`__APP_*__` constants).
+(`installWebStreamGlobals`, the vmThreads web-stream shim), `dom-globals` (`installDomGlobals`, the DOM-surface
+fallbacks — the web-streams shim, then DOMParser, ResizeObserver, IntersectionObserver, and the in-memory `localStorage`
+— the one shared layer the inkling and comments setup wrappers install), and `vitest.define` (`testDefine`, the
+compile-time `__APP_*__` constants).
 
 No file-list scanners here and none may be added: project membership is expressed by include globs alone (directory
 purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
