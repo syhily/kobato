@@ -1,5 +1,5 @@
 import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {

@@ -1,4 +1,4 @@
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { SearchBar } from '@sayaka/ui/Search'
 import { describe, expect, it } from 'vitest'
 

@@ -1,5 +1,5 @@
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'

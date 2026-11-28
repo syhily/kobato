@@ -1,6 +1,6 @@
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

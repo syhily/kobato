@@ -1,8 +1,8 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
-import { visitLexicalNodes } from '@kobato/inkling/headless/walk'
 import { extractZodIssues } from '@kobato/server/domains/content/services/lexical/zod-issues'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

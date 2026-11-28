@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { LikeShare } from '@sayaka/ui/LikeActions'
 import { describe, expect, it } from 'vitest'
 

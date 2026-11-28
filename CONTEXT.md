@@ -24,9 +24,9 @@ draft service (dual tracks)
 
 **Scheduled**: published with a future `publishedAt` — not live, 404 until its time. _Avoid_: future-dated, timed
 
-**Lexical**: the storage format for post/page/comment bodies (`packages/inkling/src/headless/`); public bodies render
-the saved `bodyHtml` projection. _Avoid_: MDX, Portable Text, PT, InklingDocument (vendor experiment, not the shipping
-store)
+**Lexical**: the storage format for post/page/comment bodies (the wire schemas are the floor's
+`shared/base/src/lexical/`; the editor's read side is `sdks/inkling/src/headless/`); public bodies render the saved
+`bodyHtml` projection. _Avoid_: MDX, Portable Text, PT, InklingDocument (vendor experiment, not the shipping store)
 
 **Inkling**: the rich-text editing experience for Lexical documents. _Avoid_: using Lexical as the name of the editor
 product

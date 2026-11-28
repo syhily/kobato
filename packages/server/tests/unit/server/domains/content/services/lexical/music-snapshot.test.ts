@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
 import {
   lexicalBodyWith,

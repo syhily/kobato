@@ -18,7 +18,7 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
   shikiTransformers: () => [],
 }))
 
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 

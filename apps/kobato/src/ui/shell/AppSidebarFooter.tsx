@@ -10,7 +10,7 @@ import {
 } from '@kobato/ui/components/dropdown-menu'
 import { SidebarFooter, SidebarMenu, SidebarMenuItem } from '@kobato/ui/components/sidebar'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useLogout } from '@kobato/web-kit/ui/shared/auth/use-logout'
+import { useLogout } from '@kobato/ui/lib/use-logout'
 import { ChevronsUpDownIcon, InfoIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'

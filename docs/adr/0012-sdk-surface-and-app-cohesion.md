@@ -54,6 +54,15 @@ except the app that mounts it** — `apps/kobato` reaches `@kobato/server` — i
 the package DAG test, together with the rule that the workspace dependency graph is acyclic: every kind of declared edge
 among workspace packages, taken together.
 
+**The stored body's schemas are floor vocabulary.** The zod schemas a contract validates a post, page, or comment body
+with — the editor-state schema, the comment schema, and what they need: the node whitelist, the node walk, the dialect
+normalisation, and the URL policy — are six modules that depend on nothing but `zod` and a type from `lexical`. They
+live in `@kobato/base/lexical`. The contract validates with them, the editor and the server conform to them, and none of
+the three depends on another for it: `@kobato/api` imports the shared leaves only (it reached into
+`@kobato/inkling/headless` for these), `catalog` no longer reaches up into an sdk for two types, and the sdk direction
+is a line — `shared/*` ← `api` ← `ui` ← `inkling` — which the kit merge would otherwise have closed
+(`ui → api → inkling → ui`).
+
 `tools/instance` is the live-instance half that used to sit in `tools/test` (`@kobato/test`): the out-of-process driver
 that boots the kobato + sayaka pair, the Playwright journey support, and the smoke entry that composes them. That split
 landed first, with the acyclic pin: `@kobato/test` is everything an in-process Vitest run needs and depends on no
@@ -156,6 +165,9 @@ output is `build/client`, as for every app, instead of Vite's default `dist`.
 - The path table loses `@kobato/web-admin`, `@kobato/web-kit`, and their test rows, and gains `@kobato/comments` and
   `@kobato/perimeter` (`@kobato/instance` landed with the tools split); every `@kobato/web-kit/<path>` import becomes
   `@kobato/ui/<path>` and every `@kobato/inkling/comment/<path>` becomes `@kobato/comments/<path>`.
+- The stored body's schemas move to `@kobato/base/lexical`: about 127 import lines across the api, the editor, the
+  server, the db package, the catalog leaf, and both apps change specifier, and `@kobato/api` and `@kobato/catalog` stop
+  depending on `@kobato/inkling`.
 - The workspace's arch pins rejoin `apps/kobato/tests/arch`; its unit and snapshot trees rejoin the kobato app's test
   projects; the coverage configuration excludes the workspace UI tree again, as before ADR-0011 §4.
 - Sayaka's unit tests for the moved perimeter modules move with them; its `stub-kobato` harness follows the modules that
@@ -171,7 +183,8 @@ build output or a boot path add `pnpm run split:smoke`.
 
 1. **The workspace moves home** to `apps/kobato`, with the two Vite projects' outputs separated.
 2. **`shared/` lifts** to a top-level root.
-3. **`sdks/` opens** with `api`, `inkling`, and `ui` (which absorbs the kit).
+3. **`sdks/` opens** with `api`, `inkling`, and `ui` (which absorbs the kit). In the same commit the stored body's
+   schemas drop to `@kobato/base/lexical` — without that, `ui → api → inkling → ui` closes.
 4. **`comments`** leaves Inkling for `sdks/comments` over the lean entries, and the closure rule is pinned.
 5. **`perimeter`** leaves sayaka for `sdks/perimeter`.
 6. **Icons become SVG files.**

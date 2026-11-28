@@ -1,7 +1,7 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
 import { CommentItem } from '@sayaka/ui/comments/comment-item/CommentItem'
 import { describe, expect, it } from 'vitest'

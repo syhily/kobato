@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'

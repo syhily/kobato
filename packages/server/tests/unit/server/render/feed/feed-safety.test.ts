@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { escapeCdataPayload, sanitizeFeedHtml } from '@kobato/server/render/feed/generator'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

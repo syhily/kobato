@@ -12,10 +12,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@kobato/ui/components/dropdown-menu'
+import { warmNotificationsDrawerChunk } from '@kobato/ui/components/notifications/LazyNotificationsDrawer'
+import { NotificationBadge } from '@kobato/ui/components/notifications/NotificationBadge'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useLogout } from '@kobato/web-kit/ui/shared/auth/use-logout'
-import { warmNotificationsDrawerChunk } from '@kobato/web-kit/ui/shared/notifications/LazyNotificationsDrawer'
-import { NotificationBadge } from '@kobato/web-kit/ui/shared/notifications/NotificationBadge'
+import { useLogout } from '@kobato/ui/lib/use-logout'
 import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import { Link } from 'react-router'
 

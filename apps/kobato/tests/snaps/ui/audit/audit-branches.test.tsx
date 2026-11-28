@@ -2,7 +2,7 @@ import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/ad
 
 import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'

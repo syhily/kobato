@@ -50,7 +50,6 @@
     "@kobato/test": "workspace:*",
     "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
-    "@kobato/web-kit": "workspace:*",
     "@lexical/react": "catalog:",
     "@number-flow/react": "catalog:",
     "@orpc/client": "catalog:",

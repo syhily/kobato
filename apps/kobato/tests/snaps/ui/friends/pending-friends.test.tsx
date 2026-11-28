@@ -1,7 +1,7 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FriendsView } from '@/ui/friends/FriendsView'

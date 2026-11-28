@@ -1,5 +1,5 @@
 import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { useMutation } from '@tanstack/react-query'
 import { type Dispatch, type SetStateAction, type RefObject, useCallback } from 'react'

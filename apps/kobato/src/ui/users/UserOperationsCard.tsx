@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@koba
 import { Label } from '@kobato/ui/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError, toastApiError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { onMutationError, toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCheckIcon,

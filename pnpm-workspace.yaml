@@ -3,7 +3,7 @@ packages:
   - 'packages/*'
   - 'tools/*'
   - 'shared/*'
-  - 'packages/web/*'
+  - 'sdks/*'
 
 catalog:
   '@aws-sdk/client-s3': ^3.1179.0

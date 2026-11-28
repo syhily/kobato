@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { act, renderHook } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,7 +24,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 

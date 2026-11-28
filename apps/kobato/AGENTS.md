@@ -50,7 +50,7 @@ both the backend bundle and the workspace build.
   adapters in `ui/styles/`. See `src/ui/AGENTS.md` (+ `src/ui/settings/AGENTS.md`) for the layer contract. The oRPC
   client is typed by `ContractRouterClient<typeof apiContract>` from `@kobato/api` (reached through
   `@kobato/api/browser/client`); wire DTO shapes come from `@kobato/api/contracts`. Imports use `@/...` inside the tree
-  and the sanctioned external specifiers (`@kobato/web-kit/...`, `@kobato/ui/...`, the shared leaves) — never
+  and the sanctioned external specifiers (`@kobato/ui/...`, `@kobato/api/...`, the shared leaves) — never
   `@kobato/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` across packages.
   The intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in `tests/arch/admin-feature-graph.test.ts`:
   `ui/shared` is the reuse hub (never a dependent of a feature), every other cross-feature edge is an audited allowlist
@@ -144,7 +144,7 @@ both the backend bundle and the workspace build.
   root loader data by `documentFactsFrom` (`src/document/document-facts.ts`); it fills the `head` slot with `Meta` +
   `Links` and the `bodyEnd` slot with `ScrollRestoration` + `Scripts`. The root `App` mounts `@kobato/ui`'s
   `DocumentProviders` (theme → settings → lazy motion → locale sync) inside `QueryClientProvider`; the workspace hooks
-  (`useDocumentClock`, `useDocumentCsrfToken` behind the kit's `useLogout` and the workspace's `AdminInstallForm` /
+  (`useDocumentClock`, `useDocumentCsrfToken` behind `@kobato/ui`'s `useLogout` and the workspace's `AdminInstallForm` /
   `BackupView`, `useKobatoInklingLabels`) and the fonts controller (`ui/fonts/font-slots.ts`, through the shell's fonts
   settings context) read the shell's document facts. The shell is static: no nonce props (`Scripts` /
   `ScrollRestoration` run without one — the shell handler injects the nonce into every inline script), no

@@ -12,10 +12,10 @@ the server's feed/OG renderers.
   root loader's `matches` + `i18n` payload, falling back to the hydrated settings bundle and the shared fallback
   messages; `og-image.ts` owns the OG image path grammar (`ogImagePathForSlug`). Consumers: the apps' route layers —
   sayaka's `root.tsx`, `routes/`, and `seo/`, the workspace's `root.tsx` and `seo/` — plus the server's feed/OG
-  renderers. The kit, `@kobato/ui`, the workspace's `src/ui` tree, and the `@kobato/api` browser hooks never import it
-  (pinned by `apps/kobato/tests/arch/web-direction.test.ts`): route title/meta resolution stays in the app layer.
+  renderers. `@kobato/ui`, the workspace's `src/ui` tree, and the `@kobato/api` browser hooks never import it (pinned by
+  `apps/kobato/tests/arch/web-direction.test.ts`): route title/meta resolution stays in the app layer.
 - Does not own oRPC inputs, mutation DTOs, database rows, React, or server queries; never depends on the api contracts.
-- Allowed deps: `@kobato/settings`, `@kobato/i18n`, `@kobato/base` (values); `@kobato/inkling` (headless, TYPE-ONLY) and
-  `MetaDescriptor` (type-only). Runtime-isomorphic and React-free like every shared leaf.
+- Allowed deps: `@kobato/settings`, `@kobato/i18n`, `@kobato/base` (values — including `base/lexical` for the stored
+  body and heading shapes); `MetaDescriptor` (type-only). Runtime-isomorphic and React-free like every shared leaf.
 - Tests: `tests/unit/` + `tests/snaps/` (`shared-unit` / `shared-snaps`). The workspace-canonical content fixture lives
   in `@kobato/api/tests/utils/catalog.ts`.

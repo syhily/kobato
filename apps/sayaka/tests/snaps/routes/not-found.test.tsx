@@ -1,4 +1,4 @@
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import NotFoundRoute from '@sayaka/routes/not-found'
 import { describe, expect, it } from 'vitest'
 

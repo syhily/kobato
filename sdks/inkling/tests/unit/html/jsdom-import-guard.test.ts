@@ -1,0 +1,46 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, sep } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const ALLOWED_JSDOM_IMPORTERS = ['sdks/inkling/src/html/headless-dom.ts']
+
+function listSourceFiles(dir: string): string[] {
+  return readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((name) => /\.tsx?$/.test(name))
+}
+
+function importSpecifiers(source: string): string[] {
+  const statics = source.matchAll(/(?:^|\s)from\s+['"]([^'"]+)['"]/g)
+  const sideEffects = source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)
+  const dynamics = source.matchAll(/import\s*\(\s*['"]([^'"]+)['"]/g)
+  return [...statics, ...sideEffects, ...dynamics].map((match) => match[1])
+}
+
+function importsJsdom(file: string): boolean {
+  return importSpecifiers(readFileSync(file, 'utf8')).some(
+    (specifier) => specifier === 'jsdom' || specifier.startsWith('jsdom/'),
+  )
+}
+
+describe('jsdom import guard', () => {
+  it('headless-dom.ts is the only jsdom importer in src', () => {
+    const importers = listSourceFiles(join('sdks', 'inkling', 'src'))
+      .map((name) => `sdks/inkling/src/${name.split(sep).join('/')}`)
+      .filter(importsJsdom)
+      .sort()
+
+    expect(importers).toEqual(ALLOWED_JSDOM_IMPORTERS)
+  })
+
+  it('the React barrel never re-exports the headless conversion modules', () => {
+    const HEADLESS_MODULES = /headless-(html|dom|editor)/
+    for (const barrel of ['sdks/inkling/src/index.ts', 'sdks/inkling/src/shared-exports.ts']) {
+      const specifiers = importSpecifiers(readFileSync(barrel, 'utf8'))
+      expect(
+        specifiers.filter((specifier) => HEADLESS_MODULES.test(specifier)),
+        `${barrel} must not re-export the headless conversion surface`,
+      ).toEqual([])
+    }
+  })
+})

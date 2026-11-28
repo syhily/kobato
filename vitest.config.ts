@@ -14,7 +14,7 @@ export default defineConfig({
       include: [
         'apps/kobato/src/**/*.{ts,tsx}',
         'apps/sayaka/src/**/*.{ts,tsx}',
-        'packages/api/src/**/*.{ts,tsx}',
+        'sdks/api/src/**/*.{ts,tsx}',
         'packages/db/src/**/*.{ts,tsx}',
         'packages/server/src/**/*.{ts,tsx}',
         'shared/*/src/**/*.{ts,tsx}',

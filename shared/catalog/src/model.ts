@@ -1,5 +1,5 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
-import type { MarkdownHeading } from '@kobato/inkling/headless/toc'
+import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 export type DraftMarker = 'draft' | 'unpublished-draft' | 'published-draft' | null
 

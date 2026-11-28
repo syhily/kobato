@@ -374,7 +374,7 @@ describe('module cycles', () => {
       'apps/sayaka/src/server/config.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(from, '@kobato/inkling/headless')!)).toBe(
-      'packages/inkling/src/headless/index.ts',
+      'sdks/inkling/src/headless/index.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(from, '@kobato/instance/temp')!)).toBe('tools/instance/src/temp.ts')
     expect(resolveSpecifier(from, 'react')).toBeNull()

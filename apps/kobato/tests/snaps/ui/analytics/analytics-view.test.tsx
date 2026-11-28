@@ -1,7 +1,7 @@
 import type { CountersDto, MetricRow } from '@kobato/api/contracts/admin/analytics'
 import type { ReactNode } from 'react'
 
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { makeAnalyticsState } from '@tests/utils/analytics-state'
 import { describe, expect, it } from 'vitest'
 

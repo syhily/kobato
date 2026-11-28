@@ -7,23 +7,20 @@ const SOURCE_ROOTS = [
   { packageRoot: 'apps/kobato', sourceRoot: 'apps/kobato/src' },
   { packageRoot: 'apps/sayaka', sourceRoot: 'apps/sayaka/src' },
   { packageRoot: 'apps/inkling-demo', sourceRoot: 'apps/inkling-demo/src' },
-  { packageRoot: 'packages/web/ui', sourceRoot: 'packages/web/ui/src' },
-  { packageRoot: 'packages/web/kit', sourceRoot: 'packages/web/kit/src' },
-  { packageRoot: 'packages/inkling', sourceRoot: 'packages/inkling/src' },
+  { packageRoot: 'sdks/ui', sourceRoot: 'sdks/ui/src' },
+  { packageRoot: 'sdks/inkling', sourceRoot: 'sdks/inkling/src' },
 ] as const
 
 const SOURCE_PARTIALS = [
-  { file: 'packages/inkling/src/styles/cards.css', specifier: '@kobato/inkling/styles/cards.css' },
+  { file: 'sdks/inkling/src/styles/cards.css', specifier: '@kobato/inkling/styles/cards.css' },
   { file: 'apps/sayaka/src/ui/styles/public.css', specifier: '@sayaka/ui/styles/public.css' },
-  { file: 'packages/web/kit/src/styles/kit.css', specifier: '@kobato/web-kit/styles/kit.css' },
   { file: 'apps/kobato/src/ui/styles/admin.css', specifier: '../ui/styles/admin.css' },
 ] as const
 
 const WEB_PARTIAL_REQUIRED_SOURCES = {
   'apps/sayaka/src/ui/styles/public.css': ['..'],
   'apps/kobato/src/ui/styles/admin.css': ['..'],
-  'packages/web/kit/src/styles/kit.css': ['../ui'],
-  'packages/inkling/src/styles/cards.css': ['../comment', '../headless/cards', '../host-cards'],
+  'sdks/inkling/src/styles/cards.css': ['../comment', '../headless/cards', '../host-cards'],
 } as const
 
 function collectFiles(root: string, matches: (fileName: string) => boolean): string[] {
@@ -63,11 +60,10 @@ describe('Tailwind source ownership', () => {
         'apps/sayaka/src/styles/public.css',
         'apps/sayaka/src/ui/styles/public.css',
         'apps/inkling-demo/src/styles/public.css',
-        'packages/web/ui/src/styles/ui.css',
-        'packages/web/kit/src/styles/kit.css',
+        'sdks/ui/src/styles/ui.css',
         'apps/kobato/src/ui/styles/admin.css',
-        'packages/inkling/src/styles/cards.css',
-        'packages/inkling/src/styles/index.css',
+        'sdks/inkling/src/styles/cards.css',
+        'sdks/inkling/src/styles/index.css',
       ]),
     )
   })
@@ -164,8 +160,8 @@ describe('Tailwind source ownership', () => {
     }
   })
   it('pins shared card compile tokens to the UI runtime contract', () => {
-    const shared = readFileSync('packages/inkling/src/styles/cards.css', 'utf8')
-    const ui = readFileSync('packages/web/ui/src/styles/tailwind.css', 'utf8')
+    const shared = readFileSync('sdks/inkling/src/styles/cards.css', 'utf8')
+    const ui = readFileSync('sdks/ui/src/styles/tailwind.css', 'utf8')
     for (const match of shared.matchAll(/^\s*(--color-[\w-]+:\s*var\(--[\w-]+\));/gm)) {
       expect(ui).toContain(match[1])
     }

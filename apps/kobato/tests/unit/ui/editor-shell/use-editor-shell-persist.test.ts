@@ -50,7 +50,7 @@ vi.mock('@/ui/editor-shell/drafts/use-local-draft', () => ({
 }))
 
 import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/inkling/tests/utils/lexical'
 

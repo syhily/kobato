@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CategoriesView } from '@/ui/categories/CategoriesView'

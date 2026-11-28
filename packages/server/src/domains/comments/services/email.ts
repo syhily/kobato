@@ -1,7 +1,7 @@
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { Comment, User } from '@kobato/db/sqlite/types'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
 import type { CommentAndUser } from '@kobato/server/domains/comments/types'
 import type { SendResult } from '@kobato/server/infra/email/types'
 

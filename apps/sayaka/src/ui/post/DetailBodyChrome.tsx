@@ -1,7 +1,7 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
+import type { MarkdownHeading } from '@kobato/base/lexical/headings'
 import type { CommentFormUser, DraftMarker } from '@kobato/catalog/model'
 import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { MarkdownHeading } from '@kobato/inkling/headless/toc'
 import type { SiteIdentitySettings } from '@kobato/settings/types'
 
 import { sanitizeHtml } from '@kobato/base/sanitize/sanitize-html'

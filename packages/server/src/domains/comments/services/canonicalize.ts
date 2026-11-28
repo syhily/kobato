@@ -1,14 +1,14 @@
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
-import { lexicalStateToPlainText } from '@kobato/inkling/headless'
-import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 import {
   commentEditorStateSchema,
   commentEditorStateTextLength,
   isCommentEditorStateBlank,
-} from '@kobato/inkling/headless/comment-schema'
-import { compactLexicalEditorState } from '@kobato/inkling/headless/dialect'
-import { visitLexicalNodes } from '@kobato/inkling/headless/walk'
+} from '@kobato/base/lexical/comment-schema'
+import { compactLexicalEditorState } from '@kobato/base/lexical/dialect'
+import { visitLexicalNodes } from '@kobato/base/lexical/walk'
+import { lexicalStateToPlainText } from '@kobato/inkling/headless'
+import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 import { decideContentLengthGate } from '@kobato/server/domains/comments/services/policy'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

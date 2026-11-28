@@ -11,16 +11,15 @@ const workspacePackageSchema = z.object({
 
 const DEPENDENCY_OWNER_DIRS = [
   'apps/kobato',
-  'packages/api',
+  'sdks/api',
   'packages/db',
-  'packages/web/kit',
-  'packages/web/ui',
+  'sdks/ui',
   'packages/server',
   'shared/base',
   'shared/catalog',
   'shared/i18n',
   'shared/settings',
-  'packages/inkling',
+  'sdks/inkling',
 ]
 
 const OPTIMIZE_INCLUDE_ENTRIES = [

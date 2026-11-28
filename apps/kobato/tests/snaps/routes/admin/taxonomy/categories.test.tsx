@@ -1,4 +1,4 @@
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import CategoriesRoute from '@/routes/admin/taxonomy/categories'

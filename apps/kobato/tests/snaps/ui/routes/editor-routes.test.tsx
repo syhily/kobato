@@ -4,7 +4,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-set
 import { asRoute } from '@kobato/test/route-test-utils'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Outlet, useOutletContext, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'

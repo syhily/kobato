@@ -2,7 +2,7 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
 import { CommentActions } from '@sayaka/ui/comments/comment-item/CommentActions'
 import { CommentReplyForm } from '@sayaka/ui/comments/CommentReplyForm'

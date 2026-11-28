@@ -1,6 +1,6 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
-import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/inkling/headless/schema'
+import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/base/lexical/schema'
 import { useCallback, useMemo, useState } from 'react'
 
 import type {

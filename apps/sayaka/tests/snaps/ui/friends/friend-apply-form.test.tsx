@@ -1,4 +1,4 @@
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { FriendApplyForm } from '@sayaka/ui/friends/FriendApplyForm'
 import { describe, expect, it } from 'vitest'
 

@@ -1,5 +1,5 @@
 import { WechatIcon } from '@kobato/ui/icons/brand'
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { QRDialog } from '@sayaka/ui/widgets/QRDialog'
 import { describe, expect, it } from 'vitest'
 

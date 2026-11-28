@@ -1,5 +1,5 @@
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { LikeButton } from '@sayaka/ui/LikeActions'
 import { describe, expect, it } from 'vitest'
 

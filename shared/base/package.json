@@ -18,6 +18,7 @@
     "date-fns": "catalog:",
     "dompurify": "catalog:",
     "jsdom": "catalog:",
+    "lexical": "catalog:",
     "sharp": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"

@@ -1,6 +1,6 @@
-import type { MarkdownHeading } from '@kobato/inkling/headless/toc'
+import type { MarkdownHeading } from '@kobato/base/lexical/headings'
 
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { TableOfContents } from '@sayaka/ui/post/TableOfContents'
 import { TocItems } from '@sayaka/ui/post/TocItems'
 import { describe, expect, it } from 'vitest'

@@ -1,17 +1,18 @@
 # `@kobato/base`
 
-The dependency floor under `i18n`: one package holding five directories that keep the names of the leaves they were —
-`utils`, `auth`, `assets`, `distribution`, `sanitize`. A module is `@kobato/base/<directory>/<module>`, and a module
-inside `base` imports another the same way — never relatively. Each directory is a cohesive family; nothing lands at the
-root of `src/`, and no module moves directory.
+The dependency floor under `i18n`: one package holding six directories that keep the names of the leaves they were —
+`utils`, `auth`, `assets`, `distribution`, `sanitize`, `lexical`. A module is `@kobato/base/<directory>/<module>`, and a
+module inside `base` imports another the same way — never relatively. Each directory is a cohesive family; nothing lands
+at the root of `src/`, and no module moves directory.
 
 ## Direction
 
-`auth` and `utils` may import `@kobato/i18n`; `assets`, `distribution`, and `sanitize` import no workspace package. No
-directory imports another, and none of the five imports `settings`, `catalog`, `@kobato/api`, or anything above the
-floor — pinned at directory level by `apps/kobato/tests/arch/package-dag.test.ts`. Allowed workspace dep: `@kobato/i18n`
-only. No React, no `node:*` value imports but the one under `sanitize/` (the umbrella rules in `shared/AGENTS.md`
-apply). Tests mirror the directories — `tests/<directory>/unit/` (`shared-unit`).
+`auth` and `utils` may import `@kobato/i18n`; `assets`, `distribution`, `sanitize`, and `lexical` import no workspace
+package. No directory imports another — the one sanctioned cross-directory edge is `lexical` → `utils` (`unsafe-cast`).
+None of the six imports `settings`, `catalog`, `@kobato/api`, or anything above the floor — pinned at directory level by
+`apps/kobato/tests/arch/package-dag.test.ts`. Allowed workspace dep: `@kobato/i18n` only. No React, no `node:*` value
+imports but the one under `sanitize/` (the umbrella rules in `shared/AGENTS.md` apply). Tests mirror the directories —
+`tests/<directory>/unit/` (`shared-unit`).
 
 ## `utils/`
 
@@ -84,3 +85,18 @@ allowlists, incl. the server-only `feed` / `comment-email` strategies and the we
 - `engine.node.ts` is the ONE node exception in the shared umbrella; the `sanitize-html-engine-alias` vite plugin swaps
   it to `engine.browser.ts` in the client bundle (`apps/kobato/tests/arch/client-bundle.test.ts`).
 - Tests: `tests/sanitize/unit/` — parity, node, and browser engine suites.
+
+## `lexical/`
+
+The stored document body's wire vocabulary (ADR-0012 §1 — "the stored body's schemas are floor vocabulary"): the zod
+schemas a contract validates a post, page, or comment body with and the storage facts beside them — `schema.ts` (the
+full ARTICLE editor-state schema), `comment-schema.ts` (the COMMENT schema + blank/submit gates), `node-whitelist.ts`
+(the FULL/COMMENT node-type sets and the kobato host-card node types), `walk.ts` (the node walk + plain-text reader),
+`dialect.ts` (compact↔full parity normalisation), `sanitize-url.ts` (the stored-model link/media URL scheme policy), and
+`headings.ts` (`MarkdownHeading`, the stored heading shape). The contract validates with them, the editor
+(`@kobato/inkling`) and the server conform to them, and none of the three depends on another for it.
+
+- Pure and runtime-isomorphic: `zod` is the only runtime dependency, `lexical` a type-only one (devDependencies); the
+  one workspace reach is `utils/unsafe-cast` (the sanctioned cross-directory edge). Nothing from Inkling — the remaining
+  headless readers (`collect`, `toc`, `artifacts`, `equivalence`, `cards/`) stay in the editor.
+- Tests: `tests/lexical/unit/`.

@@ -1,5 +1,5 @@
 import type { SaveBodyInput, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { Dispatch, SetStateAction } from 'react'
 import type { NavigateFunction } from 'react-router'
 

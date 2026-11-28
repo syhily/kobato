@@ -31,7 +31,7 @@
     "test": "vitest run",
     "test:browser": "pnpm -C tools/pack test:browser",
     "test:duckdb": "vitest run duckdb.test",
-    "test:inkling": "vitest run packages/inkling/tests",
+    "test:inkling": "vitest run sdks/inkling/tests",
     "test:it": "vitest run tests/it",
     "test:production-rum": "vitest run apps/kobato/tests/arch/production-rum-bundle.test.ts",
     "test:snaps": "vitest run tests/snaps",

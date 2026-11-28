@@ -1,7 +1,7 @@
+import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/inkling/headless/comment-schema'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { bumpPageView, flushPageViews } from '@kobato/server/domains/analytics/services/pv-batcher'
 import {

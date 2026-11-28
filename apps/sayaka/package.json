@@ -45,7 +45,6 @@
     "@kobato/test": "workspace:*",
     "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
-    "@kobato/web-kit": "workspace:*",
     "@napi-rs/canvas": "catalog:",
     "@number-flow/react": "catalog:",
     "@openobserve/browser-rum-slim": "catalog:",

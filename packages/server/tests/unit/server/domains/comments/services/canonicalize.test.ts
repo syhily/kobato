@@ -1,4 +1,4 @@
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

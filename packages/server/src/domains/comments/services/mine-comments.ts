@@ -1,7 +1,7 @@
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MyCommentEntity, MyCommentsFilters } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import type { EntityType } from '@kobato/db/sqlite/target'
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
 
 import { resolveEntitiesForComments } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findParentCommentsByIds } from '@kobato/db/sqlite/operations/engagement/comment'

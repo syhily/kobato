@@ -1,7 +1,7 @@
 import { makePage } from '@kobato/api/tests/utils/catalog'
 import { toDetailPageShell } from '@kobato/catalog/projection'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import PageDetailRoute from '@sayaka/routes/page/detail'
 import { describe, expect, it } from 'vitest'
 

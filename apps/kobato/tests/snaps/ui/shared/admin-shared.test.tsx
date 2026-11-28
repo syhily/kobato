@@ -1,4 +1,4 @@
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmDialog } from '@/ui/shared/ConfirmDialog'

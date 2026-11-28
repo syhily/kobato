@@ -1,5 +1,5 @@
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CategoryField } from '@/ui/posts/meta/CategoryField'

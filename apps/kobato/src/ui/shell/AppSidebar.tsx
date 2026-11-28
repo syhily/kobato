@@ -1,6 +1,6 @@
 import { useUnreadNotificationCount } from '@kobato/api/browser/use-notifications'
+import { LazyNotificationsDrawer } from '@kobato/ui/components/notifications/LazyNotificationsDrawer'
 import { Sidebar } from '@kobato/ui/components/sidebar'
-import { LazyNotificationsDrawer } from '@kobato/web-kit/ui/shared/notifications/LazyNotificationsDrawer'
 import { useState } from 'react'
 
 import type { AdminShellProps } from '@/ui/shell/AdminShell'

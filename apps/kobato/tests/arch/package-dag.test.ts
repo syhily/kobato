@@ -28,13 +28,7 @@ const IGNORE_DIRS = new Set([
 
 const SHARED_SPLIT = ['@kobato/base', '@kobato/catalog', '@kobato/i18n', '@kobato/settings'] as const
 
-const API_SHARED_DEPS = [
-  '@kobato/base',
-  '@kobato/catalog',
-  '@kobato/settings',
-  '@kobato/i18n',
-  '@kobato/inkling',
-] as const
+const API_SHARED_DEPS = ['@kobato/base', '@kobato/catalog', '@kobato/settings', '@kobato/i18n'] as const
 
 const BASE_TREES = [
   ['src', 'shared/base/src'],
@@ -44,8 +38,12 @@ const BASE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
   auth: ['@kobato/i18n'],
   assets: [],
   distribution: [],
+  lexical: [],
   sanitize: [],
   utils: ['@kobato/i18n'],
+}
+const BASE_CROSS_DIRECTORY_ALLOWLIST: Record<string, readonly string[]> = {
+  lexical: ['@kobato/base/utils/'],
 }
 
 const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
@@ -57,7 +55,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/test'],
 
   '@kobato/base': ['@kobato/i18n', '@kobato/test'],
-  '@kobato/catalog': ['@kobato/inkling', '@kobato/settings', '@kobato/i18n', '@kobato/base', '@kobato/test'],
+  '@kobato/catalog': ['@kobato/settings', '@kobato/i18n', '@kobato/base', '@kobato/test'],
   '@kobato/i18n': ['@kobato/test'],
   '@kobato/settings': ['@kobato/i18n', '@kobato/base', '@kobato/test'],
 
@@ -65,9 +63,8 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/db': ['@kobato/settings', '@kobato/inkling', '@kobato/test', '@kobato/base'],
 
   '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', ...SHARED_SPLIT],
-  '@kobato/ui': ['@kobato/base', '@kobato/settings', '@kobato/i18n', '@kobato/test'],
+  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/settings', '@kobato/i18n', '@kobato/test'],
 
-  '@kobato/web-kit': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/i18n', '@kobato/settings', '@kobato/test'],
   '@kobato/test': [],
   '@kobato/instance': ['@kobato/settings', '@kobato/base', '@kobato/test'],
 
@@ -83,7 +80,6 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/settings',
     '@kobato/test',
     '@kobato/ui',
-    '@kobato/web-kit',
   ],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/trace': INTERNAL_SCOPES,
@@ -95,23 +91,15 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
   '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui'],
   '@kobato/base': ['@kobato/base', '@kobato/i18n'],
-  '@kobato/catalog': ['@kobato/catalog', '@kobato/inkling', '@kobato/settings', '@kobato/i18n', '@kobato/base'],
+  '@kobato/catalog': ['@kobato/catalog', '@kobato/settings', '@kobato/i18n', '@kobato/base'],
   '@kobato/i18n': ['@kobato/i18n'],
   '@kobato/settings': ['@kobato/settings', '@kobato/i18n', '@kobato/base'],
 
   '@kobato/api': ['@kobato/api', ...API_SHARED_DEPS],
   '@kobato/db': ['@kobato/db', '@kobato/settings', '@kobato/inkling', '@kobato/base'],
   '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', ...SHARED_SPLIT],
-  '@kobato/ui': ['@kobato/ui', '@kobato/base', '@kobato/settings', '@kobato/i18n'],
+  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/settings', '@kobato/i18n'],
 
-  '@kobato/web-kit': [
-    '@kobato/web-kit',
-    '@kobato/ui',
-    '@kobato/api',
-    '@kobato/base',
-    '@kobato/i18n',
-    '@kobato/settings',
-  ],
   '@kobato/test': ['@kobato/test'],
   '@kobato/instance': ['@kobato/instance', '@kobato/settings', '@kobato/base', '@kobato/test'],
   kobato: [
@@ -124,7 +112,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/server',
     '@kobato/settings',
     '@kobato/ui',
-    '@kobato/web-kit',
   ],
   sayaka: [
     'sayaka',
@@ -135,7 +122,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/inkling',
     '@kobato/settings',
     '@kobato/ui',
-    '@kobato/web-kit',
   ],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
@@ -156,9 +142,9 @@ const RELATIVE_ESCAPE_EXCEPTIONS = new Set([
 const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/arch/client-bundle.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
-  'packages/inkling/tests/unit/nodes/card-layering-imports.test.ts',
-  'packages/inkling/tests/unit/utils/utils-import-guard.test.ts',
-  'packages/web/ui/tests/unit/contract/dark-variant.test.ts',
+  'sdks/inkling/tests/unit/nodes/card-layering-imports.test.ts',
+  'sdks/inkling/tests/unit/utils/utils-import-guard.test.ts',
+  'sdks/ui/tests/unit/contract/dark-variant.test.ts',
 ])
 
 function resolveInternalScope(specifier: string): string | undefined {
@@ -352,12 +338,11 @@ function workspaceDependencyCycles(): string[][] {
 }
 
 describe('package DAG', () => {
-  it('the workspace dependency graph has no cycle of any kind', () => {
+  it('the workspace dependency graph has no cycle', () => {
     const cycles = workspaceDependencyCycles()
     expect(
       cycles,
-      `workspace dependency cycles found (${DEPENDENCY_KINDS.join(', ')} edges together) — a cycle is always solvable; ` +
-        `move the shared piece into a package both sides can depend on:\n${cycles.map((cycle) => cycle.join(' -> ')).join('\n')}`,
+      `workspace dependency cycles (${DEPENDENCY_KINDS.join(', ')} edges together):\n${cycles.map((cycle) => cycle.join(' -> ')).join('\n')}`,
     ).toEqual([])
   })
 
@@ -469,6 +454,9 @@ describe('package DAG', () => {
           if (specifier === `@kobato/base/${directory}` || specifier.startsWith(`@kobato/base/${directory}/`)) {
             continue
           }
+          if ((BASE_CROSS_DIRECTORY_ALLOWLIST[directory] ?? []).some((prefix) => specifier.startsWith(prefix))) {
+            continue
+          }
           const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
           if (target !== undefined && !allowed.includes(target)) {
             offenders.push(
@@ -483,9 +471,10 @@ describe('package DAG', () => {
     }
     expect(
       offenders,
-      'base holds five directories that keep their names: auth and utils reach only i18n, assets, distribution, and ' +
-        'sanitize reach no workspace package, and none of them, in src or tests, reaches another directory of base, ' +
-        'settings, catalog, the api, or anything above the floor',
+      'base holds six directories that keep their names: auth and utils reach only i18n; lexical reaches no workspace ' +
+        'package beyond the one sanctioned cross-directory edge to base/utils (unsafe-cast); assets, distribution, and ' +
+        'sanitize reach no workspace package; and no directory, in src or tests, reaches another directory of base ' +
+        'beyond that edge, nor settings, catalog, the api, or anything above the floor',
     ).toEqual([])
   })
 
@@ -611,6 +600,50 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
+  it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
+    const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/', '@sayaka/']
+    const offenders: string[] = []
+    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src']) {
+      for (const file of sourceFiles(tree)) {
+        for (const specifier of importSpecifiers(readSource(file))) {
+          if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
+            offenders.push(`${file}: ${specifier}`)
+          }
+        }
+      }
+    }
+    expect(offenders, 'the public surface never reaches the private packages or an app').toEqual([])
+  })
+
+  it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0012 §1 rule 2)', () => {
+    const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/font-split']
+    const offenders: string[] = []
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+      const importer = packageDirOf(file)
+      for (const specifier of importSpecifiers(readSource(file))) {
+        const target = privateTargets.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
+        if (target === undefined) {
+          continue
+        }
+        if (file.startsWith('apps/kobato/') || file.startsWith('tools/')) {
+          continue
+        }
+        const targetDir = REPO_PACKAGES.find((pkg) => pkg.name === target)!.dir
+        if (importer === targetDir) {
+          continue
+        }
+        if (importer === 'packages/server' && target === '@kobato/db') {
+          continue
+        }
+        offenders.push(`${file}: ${specifier}`)
+      }
+    }
+    expect(
+      offenders,
+      'only apps/kobato (source, configs, tests), the tools, and packages/server -> packages/db may reach the private packages',
+    ).toEqual([])
+  })
+
   it('the documented src-import exceptions are exactly the pinned list, each type-only', () => {
     for (const { file, specifier } of SRC_IMPORT_EXCEPTIONS) {
       expect(existsSync(`${REPO_ROOT}/${file}`), `${file} no longer exists`).toBe(true)
@@ -670,7 +703,7 @@ describe('package DAG', () => {
 
   it('the @/ app alias appears only inside the app package', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools', 'demo')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
       if (file.startsWith(`${APP_PACKAGE_DIR}/`)) {
         continue
       }
@@ -685,7 +718,7 @@ describe('package DAG', () => {
 
   it('the @sayaka/ app alias appears only inside the sayaka package', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools', 'demo')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
       if (file.startsWith('apps/sayaka/')) {
         continue
       }
@@ -700,7 +733,7 @@ describe('package DAG', () => {
 
   it('the @tests alias appears only inside the app test tree', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools', 'demo')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
       if (file.startsWith(`${APP_PACKAGE_DIR}/tests/`)) {
         continue
       }
@@ -726,8 +759,8 @@ describe('package DAG', () => {
       '@sayaka/*': ['../../apps/sayaka/src/*'],
       '@sayaka/tests/*': ['../../apps/sayaka/tests/*'],
       '@kobato/inkling-demo/*': ['../../apps/inkling-demo/src/*'],
-      '@kobato/inkling-internal/*': ['../../packages/inkling/src/*'],
-      '@kobato/inkling/tests/*': ['../../packages/inkling/tests/*'],
+      '@kobato/inkling-internal/*': ['../../sdks/inkling/src/*'],
+      '@kobato/inkling/tests/*': ['../../sdks/inkling/tests/*'],
     }
     for (const [alias, targets] of Object.entries(required)) {
       expect(paths![alias], `${PATH_TABLE} must define ${alias}`).toEqual(targets)
@@ -753,13 +786,13 @@ describe('package DAG', () => {
       }
     ).compilerOptions.paths
     const privateRow = paths['@kobato/inkling-internal/*']
-    expect(privateRow, 'the private inkling alias is one wildcard row over packages/inkling/src').toHaveLength(1)
+    expect(privateRow, 'the private inkling alias is one wildcard row over sdks/inkling/src').toHaveLength(1)
 
     const offenders: string[] = []
     const checked: string[] = []
     for (const [alias, targets] of Object.entries(paths)) {
       const entry = /^@kobato\/inkling\/([^/]+)\/\*$/.exec(alias)
-      if (entry === null || targets.length !== 1 || !targets[0]!.startsWith('../../packages/inkling/src/')) {
+      if (entry === null || targets.length !== 1 || !targets[0]!.startsWith('../../sdks/inkling/src/')) {
         continue
       }
       checked.push(alias)
@@ -787,6 +820,7 @@ describe('package DAG', () => {
       'apps/sayaka/tests',
       'apps/inkling-demo',
       'packages',
+      'sdks',
       'tools',
     ] as const
 
@@ -803,7 +837,7 @@ describe('package DAG', () => {
 
   it('the demo alias stays in the playground', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
       if (file.startsWith('apps/inkling-demo/')) {
         continue
       }
@@ -818,7 +852,7 @@ describe('package DAG', () => {
 
   it('package test aliases stay in their own tree, or reach only cross-package tests/utils helpers', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
       const importingFromTestTree = file.includes('/tests/')
       for (const specifier of importSpecifiers(readSource(file))) {
         const match = /^@kobato\/([^/]+)\/tests(?:\/(.+))?$/.exec(specifier)
@@ -851,7 +885,7 @@ describe('package DAG', () => {
   })
 
   it('db and ui expose bounded package surfaces', () => {
-    for (const dir of ['packages/db', 'packages/web/ui']) {
+    for (const dir of ['packages/db', 'sdks/ui']) {
       const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
         exports: Record<string, string>
       }
@@ -860,15 +894,7 @@ describe('package DAG', () => {
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    for (const dir of [
-      'shared/settings',
-      'shared/i18n',
-      'packages/api',
-      'packages/server',
-      'packages/web/ui',
-      'packages/web/kit',
-      'packages/inkling',
-    ]) {
+    for (const dir of ['shared/settings', 'shared/i18n', 'sdks/api', 'packages/server', 'sdks/ui', 'sdks/inkling']) {
       const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
         exports: Record<string, string>
       }
@@ -885,7 +911,6 @@ describe('package DAG', () => {
       '@kobato/db',
       '@kobato/server',
       '@kobato/ui',
-      '@kobato/web-kit',
       '@kobato/inkling',
       '@kobato/test',
       '@kobato/pack',
@@ -911,8 +936,8 @@ describe('package DAG', () => {
   it('the private inkling alias stays inside the editor package except its white-box host pin', () => {
     const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools')) {
-      if (file.startsWith('packages/inkling/') || file === whiteBoxHostPin) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+      if (file.startsWith('sdks/inkling/') || file === whiteBoxHostPin) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -926,8 +951,8 @@ describe('package DAG', () => {
 
   it('inkling is reached only through its barrel, headless, comment, styles entries, or test-tree helper imports', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'shared', 'tools')) {
-      if (file.startsWith('apps/inkling-demo/') || file.startsWith('packages/inkling/')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+      if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/')) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {

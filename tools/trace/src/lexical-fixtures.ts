@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 

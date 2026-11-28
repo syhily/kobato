@@ -1,6 +1,6 @@
 import '@kobato/inkling/styles/index.css'
 import '@/ui/styles/inkling-editor.css'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { InklingEditor, InklingHostComposer, blockQuoteAsideCycle, useEditorSurface } from '@kobato/inkling'
 import { Button } from '@kobato/ui/components/button'

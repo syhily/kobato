@@ -1,5 +1,5 @@
 import { makeCategory } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { CategoriesBody } from '@sayaka/ui/post/CategoriesBody'
 import { describe, expect, it } from 'vitest'
 

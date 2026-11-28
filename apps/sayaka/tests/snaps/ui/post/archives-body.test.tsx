@@ -1,7 +1,7 @@
 import type { ClientPostWithMetadata } from '@kobato/catalog/model'
 
 import { makePost } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { ArchivesBody } from '@sayaka/ui/post/ArchivesBody'
 import { describe, expect, it } from 'vitest'
 

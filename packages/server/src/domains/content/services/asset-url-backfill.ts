@@ -1,7 +1,9 @@
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/base/assets/asset-url'
+import { SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
+import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
@@ -12,8 +14,6 @@ import {
   type CoverOwnerEntity,
 } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/inkling/headless/node-whitelist'
-import { visitLexicalNodes } from '@kobato/inkling/headless/walk'
 import { resolveSrcToStoragePath } from '@kobato/server/domains/images/services/resolve'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'

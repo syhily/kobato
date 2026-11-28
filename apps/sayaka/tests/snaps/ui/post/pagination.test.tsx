@@ -1,4 +1,4 @@
-import { renderInRouter, renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml } from '@kobato/ui/tests/utils/render'
 import { Pagination } from '@sayaka/ui/post/Pagination'
 import { describe, expect, it } from 'vitest'
 

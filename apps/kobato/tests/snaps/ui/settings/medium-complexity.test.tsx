@@ -13,7 +13,7 @@ import type {
 } from '@kobato/settings/types'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'

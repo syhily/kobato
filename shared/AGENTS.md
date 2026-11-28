@@ -18,11 +18,12 @@ umbrella package.json, test directory, barrel, or way to import "shared" as one 
 
 ## The four leaves
 
-- `base` — five directories that keep the names of the leaves they were (`shared/base/AGENTS.md`): `utils` (pure
+- `base` — six directories that keep the names of the leaves they were (`shared/base/AGENTS.md`): `utils` (pure
   isomorphic helpers + display `format`), `auth` (role vocabulary, password/Web Crypto primitives, network SSRF/CIDR +
   passkey RP checks), `assets` (asset-URL grammar, image kinds, avatar rule, Gravatar mirror), `distribution`
   (`__APP_*__` identity, SEA asset keys, route-warmup manifest contract), `sanitize` (isomorphic DOMPurify stack,
-  `escape-html`).
+  `escape-html`), `lexical` (the stored document body's wire vocabulary — the editor-state and comment zod schemas, the
+  node whitelist, the node walk, dialect normalisation, the URL policy, the stored heading shape; ADR-0012 §1).
 - `i18n` — locale contract, ICU catalogs, `catalog-scope`, `fallback-messages`, `inkling-labels`.
 - `settings` — Section schema/default/secret registry, admin projections, `snapshot` slot, representation scopes, cache
   bucket declarations, RUM client identity, `telemetry/`.
@@ -32,8 +33,8 @@ Wire vocabulary (per-domain Zod schemas + DTOs) lives in `@kobato/api/contracts`
 
 Dependency direction is a line — `i18n` ← `base` ← `settings` ← `catalog` — and inside `base` the direction is pinned at
 directory level (`shared/base/AGENTS.md`). So: `settings` → i18n + base (never `@kobato/api`); `catalog` → settings +
-i18n + base + inkling headless (type-only). Outside the umbrella, Inkling (`@kobato/inkling`) → ui + i18n + base. Pinned
-by `apps/kobato/tests/arch/package-dag.test.ts`.
+i18n + base (never an sdk). Outside the umbrella, Inkling (`@kobato/inkling`) → ui + i18n + base. Pinned by
+`apps/kobato/tests/arch/package-dag.test.ts`.
 
 ## Client API usage
 

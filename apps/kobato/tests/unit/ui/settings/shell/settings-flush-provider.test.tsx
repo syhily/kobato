@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { SettingsFlushProvider, useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'

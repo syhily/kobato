@@ -53,7 +53,7 @@ function apiLiterals(file: string): string[] {
 function productionFiles(): string[] {
   const files: string[] = []
   walk(join(REPO_ROOT, 'packages/server/src'), files)
-  walk(join(REPO_ROOT, 'packages/web'), files)
+  walk(join(REPO_ROOT, 'sdks/ui'), files)
   walk(join(REPO_ROOT, 'apps/kobato/src'), files)
   walk(join(REPO_ROOT, 'apps/sayaka/src/rum'), files)
   walk(join(REPO_ROOT, 'apps/sayaka/src/server'), files)

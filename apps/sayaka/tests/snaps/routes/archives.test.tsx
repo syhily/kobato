@@ -1,5 +1,5 @@
 import { asRoute } from '@kobato/test/route-test-utils'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import ArchivesRoute from '@sayaka/routes/archives'
 import { describe, expect, it } from 'vitest'
 

@@ -1,9 +1,9 @@
+import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
-import type { MarkdownHeading } from '@kobato/inkling/headless/toc'
 
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { isRecord } from '@kobato/base/utils/type-guards'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
 import { readStringArray } from '@kobato/server/infra/coerce'
 
 export function readLexicalBody(value: unknown): LexicalEditorState {

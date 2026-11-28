@@ -38,11 +38,11 @@ function stripComments(source: string): string {
 
 const UI_ROOT = 'apps/kobato/src/ui'
 
-const WEB_SRC_ROOTS = ['packages/web/ui/src', 'packages/web/kit/src', 'apps/kobato/src/ui', 'packages/api/src/browser']
+const WEB_SRC_ROOTS = ['sdks/ui/src', 'apps/kobato/src/ui', 'sdks/api/src/browser']
 
 function packageDirs(): string[] {
   const out: string[] = []
-  for (const root of ['apps', 'packages', 'shared', 'tools']) {
+  for (const root of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
     for (const file of walk(`${REPO_ROOT}/${root}`)) {
       if (file.endsWith('/package.json') && !file.includes('/node_modules/')) {
         out.push(file.slice(0, -'/package.json'.length))
@@ -68,7 +68,7 @@ describe('structure conventions', () => {
 
   it('keeps configuration and test files out of src', () => {
     const offenders: string[] = []
-    for (const root of ['apps', 'packages', 'shared', 'tools']) {
+    for (const root of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
       for (const file of walk(`${REPO_ROOT}/${root}`)) {
         if (!file.includes('/src/') || file.includes('/node_modules/')) {
           continue
@@ -112,11 +112,10 @@ describe('structure conventions', () => {
     const roots = [
       'apps/kobato/src',
       'packages/server/src',
-      'packages/web/kit/src',
-      'packages/web/ui/src',
-      'packages/inkling/src',
+      'sdks/ui/src',
+      'sdks/inkling/src',
       'packages/db/src',
-      'packages/api/src',
+      'sdks/api/src',
       'shared/base/src',
       'shared/settings/src',
     ]
@@ -136,30 +135,30 @@ describe('structure conventions', () => {
   })
 
   it('keeps UI primitives free of hook definitions', () => {
-    const root = `${REPO_ROOT}/packages/web/ui/src/components`
+    const root = `${REPO_ROOT}/sdks/ui/src/components`
     const offenders = walk(root)
       .filter((file) => /\.tsx?$/.test(file))
       .filter((file) => /(?:export\s+)?function\s+use[A-Z]/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(REPO_ROOT, file))
-    expect(offenders, 'a context/hook pair lives in packages/web/ui/src/lib, never in components/').toEqual([])
+    expect(offenders, 'a context/hook pair lives in sdks/ui/src/lib, never in components/').toEqual([])
   })
 
   it('keeps inkling test helpers out of test trees and tests out of helper dirs', () => {
-    const helperRoot = `${REPO_ROOT}/packages/inkling/tests/utils`
+    const helperRoot = `${REPO_ROOT}/sdks/inkling/tests/utils`
     const testFiles = walk(helperRoot).filter((file) => /\.test\.tsx?$/.test(file))
     expect(
       testFiles.map((file) => relative(REPO_ROOT, file)),
       'tests/utils/ holds helpers only',
     ).toEqual([])
 
-    const strayTestDirs = dirsOf(`${REPO_ROOT}/packages/inkling/tests`).filter((dir) =>
+    const strayTestDirs = dirsOf(`${REPO_ROOT}/sdks/inkling/tests`).filter((dir) =>
       /(?:^|\/)(?:test-utils|utils\/utils)$/.test(dir),
     )
     expect(strayTestDirs, 'tree-local helpers are one `test-helpers.ts`, never a test-utils/ dir').toEqual([])
   })
 
   it('prefixes every admin route metadata path with /admin', () => {
-    const root = `${REPO_ROOT}/packages/api/src/rpc/admin`
+    const root = `${REPO_ROOT}/sdks/api/src/rpc/admin`
     const legacyAnalyticsRoutes = new Set([
       '/analytics/counters',
       '/analytics/views',
@@ -191,7 +190,7 @@ describe('structure conventions', () => {
   })
 
   it('groups every contract module into an audience layer — only generic primitives sit at the root', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
+    const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const layers = new Set(['public', 'account', 'admin'])
     const offenders: string[] = []
     for (const entry of readdirSync(contractRoot, { withFileTypes: true })) {
@@ -205,14 +204,14 @@ describe('structure conventions', () => {
     }
     expect(
       offenders,
-      'packages/api/src/contracts holds exactly the three audience layers — public/, account/, admin/ — plus the ' +
+      'sdks/api/src/contracts holds exactly the three audience layers — public/, account/, admin/ — plus the ' +
         'audience-free generic wire vocabulary in primitives.ts at the root, and nothing else',
     ).toEqual([])
   })
 
   it('aligns the rpc group module names with their contract modules', () => {
-    const apiRoot = `${REPO_ROOT}/packages/api/src/rpc`
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
+    const apiRoot = `${REPO_ROOT}/sdks/api/src/rpc`
+    const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const groups = ['public', 'account', 'admin'] as const
 
     const orphans: string[] = []
@@ -234,8 +233,8 @@ describe('structure conventions', () => {
   })
 
   it('gives every audience contract module an rpc counterpart in its own group', () => {
-    const apiRoot = `${REPO_ROOT}/packages/api/src/rpc`
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
+    const apiRoot = `${REPO_ROOT}/sdks/api/src/rpc`
+    const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const groups = ['public', 'account', 'admin'] as const
 
     const BASES: Record<(typeof groups)[number], string[]> = {
@@ -263,7 +262,7 @@ describe('structure conventions', () => {
   })
 
   it('keeps the contracts dependency direction — audiences reach only downward; root primitives stay audience-free', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
+    const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const layers = ['public', 'account', 'admin'] as const
     const allowed: Record<string, readonly string[]> = {
       root: [],
@@ -291,10 +290,10 @@ describe('structure conventions', () => {
   })
 
   it('pins no orphan contract modules — every module has at least one importer', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
+    const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const referenced = new Set<string>()
     const specifier = /@kobato\/api\/contracts\/(?:(?:public|account|admin)\/)?[a-z0-9-]+/g
-    const sourceFiles = ['packages', 'apps', 'shared'].flatMap((root) =>
+    const sourceFiles = ['packages', 'apps', 'sdks', 'shared'].flatMap((root) =>
       walk(`${REPO_ROOT}/${root}`).filter((file) => /\.tsx?$/.test(file)),
     )
     for (const file of sourceFiles) {
@@ -310,7 +309,7 @@ describe('structure conventions', () => {
       .filter((file) => file.endsWith('.ts'))
       .map((file) => relative(REPO_ROOT, file))
       .filter((rel) => {
-        const id = rel.replace('packages/api/src', '@kobato/api').replace(/\.ts$/, '')
+        const id = rel.replace('sdks/api/src', '@kobato/api').replace(/\.ts$/, '')
         return !referenced.has(id)
       })
     expect(orphans, 'every contracts module has at least one importer — no dead wire vocabulary').toEqual([])

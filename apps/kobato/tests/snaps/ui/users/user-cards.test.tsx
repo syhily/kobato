@@ -1,6 +1,6 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'

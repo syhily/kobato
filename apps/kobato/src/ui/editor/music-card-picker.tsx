@@ -1,8 +1,8 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { MusicPlayerCardMeta } from '@kobato/inkling/headless/cards/music-player'
 
+import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import { registerCardPicker, useCardChrome, type CardPickerRenderProps } from '@kobato/inkling'
-import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/inkling/headless/node-whitelist'
 import { isMusicPlayerCardNode, type MusicPlayerCardNode } from '@kobato/inkling/host-cards'
 
 import { MusicPickerDialog } from '@/ui/editor/pickers/MusicPickerDialog'

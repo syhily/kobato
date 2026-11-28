@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 
-const SCAN_ROOTS = ['apps', 'packages', 'shared', 'tools']
+const SCAN_ROOTS = ['apps', 'packages', 'sdks', 'shared', 'tools']
 
 const EXEMPT_PREFIXES = [
-  'packages/inkling/src/nodes/base/',
-  'packages/inkling/src/utils/draggable/',
+  'sdks/inkling/src/nodes/base/',
+  'sdks/inkling/src/utils/draggable/',
   'packages/server/src/domains/fonts/vendor/',
   'packages/db/drizzle/',
   'apps/kobato/.react-router/',

@@ -2,7 +2,7 @@ import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
 import { makeAdminCategory } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { type ReactNode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

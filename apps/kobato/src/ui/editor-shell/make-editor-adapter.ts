@@ -1,6 +1,6 @@
 import type { AdminRevisionDto, SaveBodyInput, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 

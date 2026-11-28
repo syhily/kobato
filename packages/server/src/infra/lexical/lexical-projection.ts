@@ -1,6 +1,12 @@
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
 import type { LexicalStateToHtmlOptions } from '@kobato/inkling/headless'
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/inkling/headless/schema'
 
+import {
+  KOBATO_HOST_CARD_NODE_TYPES,
+  MUSIC_PLAYER_NODE_TYPE,
+  SOLUTION_NODE_TYPE,
+  TWO_COLUMN_NODE_TYPE,
+} from '@kobato/base/lexical/node-whitelist'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/inkling/headless'
 import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
@@ -23,12 +29,6 @@ import {
   TWO_COLUMN_CARD_PROPERTIES,
   twoColumnCardTextContent,
 } from '@kobato/inkling/headless/cards/two-column'
-import {
-  KOBATO_HOST_CARD_NODE_TYPES,
-  MUSIC_PLAYER_NODE_TYPE,
-  SOLUTION_NODE_TYPE,
-  TWO_COLUMN_NODE_TYPE,
-} from '@kobato/inkling/headless/node-whitelist'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'

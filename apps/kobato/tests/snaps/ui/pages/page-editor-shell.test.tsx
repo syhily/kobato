@@ -3,7 +3,7 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { makeAdminPage } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PageFilterFieldKey } from '@/ui/pages/filter-fields'

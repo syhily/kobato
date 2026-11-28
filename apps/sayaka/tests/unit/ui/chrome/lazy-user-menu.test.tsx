@@ -8,7 +8,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-const useLogoutSpy = vi.spyOn(await import('@kobato/web-kit/ui/shared/auth/use-logout'), 'useLogout')
+const useLogoutSpy = vi.spyOn(await import('@kobato/ui/lib/use-logout'), 'useLogout')
 useLogoutSpy.mockImplementation((() => vi.fn()) as never)
 
 afterAll(() => {

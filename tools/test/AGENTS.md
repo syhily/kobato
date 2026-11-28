@@ -14,14 +14,15 @@ lives in ONE canonical owner package's `tests/utils/`, imported cross-package as
 — the one sanctioned cross-package `tests/` edge (`apps/kobato/tests/arch/package-dag.test.ts`). Product-coupled
 fixtures must not move back here. Canonical fixture owners: `@kobato/settings/tests/utils/blog-settings.ts`,
 `@kobato/i18n/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications}.ts`,
-`@kobato/inkling/tests/utils/lexical.ts`, `@kobato/web-kit/tests/utils/render.tsx`,
-`@kobato/ui/tests/utils/{i18n-render,hook}.tsx`, `@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts`
-fixture, mounted only by the kit's canonical render helper above — the `@kobato/ui` render helpers mount none, and tests
-mount `DocumentFactsProvider` themselves, as `packages/web/ui/tests/AGENTS.md` says), and the server harnesses under
-`@kobato/server/tests/utils/` (session, mail capture, integration DBs, request context). The settings-mutation mock is
-the kobato app's own: `apps/kobato/tests/utils/settings-mutation-mock.ts` registers `useSettingsMutation` at module
-scope the way `mock-react-query` registers TanStack Query, and the app's unit and snaps setups import it for that side
-effect.
+`@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web render helper
+— QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over the test facts,
+so a test using it mounts no provider itself), `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`,
+`@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts` fixture the canonical render helper mounts — a test
+rendering a facts reader through the other helpers mounts `DocumentFactsProvider` itself, as `sdks/ui/tests/AGENTS.md`
+says), and the server harnesses under `@kobato/server/tests/utils/` (session, mail capture, integration DBs, request
+context). The settings-mutation mock is the kobato app's own: `apps/kobato/tests/utils/settings-mutation-mock.ts`
+registers `useSettingsMutation` at module scope the way `mock-react-query` registers TanStack Query, and the app's unit
+and snaps setups import it for that side effect.
 
 ## Import surface
 
@@ -82,8 +83,8 @@ never mount React). `node.ts` preloads `@date-fns/tz` so `TZDate` binds the real
   `isolate: false` — a worker thread is reused across the files of its project instead of restarted per file. Each pool
   name has its own four-worker budget, so the `threads` and `vmThreads` pools can run at the same time.
 - `vmThreads` (a fresh VM context per file, worker thread reused) is the pool for every tree whose files register module
-  mocks or hold module-scoped product state: `server-unit`, `server-it`, `web-unit`, `ui-unit`, `ui-snaps`, `app-unit`,
-  `app-snaps`, `sayaka-unit`, `sayaka-snaps`, `inkling-unit`, `demo-unit`.
+  mocks or hold module-scoped product state: `server-unit`, `server-it`, `ui-unit`, `ui-snaps`, `app-unit`, `app-snaps`,
+  `sayaka-unit`, `sayaka-snaps`, `inkling-unit`, `demo-unit`.
 - A shared `threads` tree keeps only mock-free files: under a shared module registry a `vi.mock` binds into whichever
   importer is evaluated next and stays bound for every later file in the worker, so a mock-registering file there is
   named `*.iso.test.ts` and runs in the tree's `-iso-` twin. The same suffix moves a `vmThreads` file that needs a real

@@ -2,7 +2,7 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { makeAdminFriend } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 

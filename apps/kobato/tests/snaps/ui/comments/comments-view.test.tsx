@@ -2,7 +2,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentActions } from '@/ui/comments/use-comments-controller'

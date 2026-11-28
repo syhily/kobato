@@ -2,8 +2,8 @@
 
 `packages/server/src/` (`@kobato/server`) knows no frontend framework: it imports NO `react-router` (pinned by the arch
 test), and besides `@kobato/db`, `@kobato/api`, the shared leaves, and `@kobato/inkling` through `/headless` it imports
-neither `@kobato/web-*` nor `@kobato/ui`. There is no `createSsrCaller` and no React Router mount — every frontend
-caller reaches the apiRouter over HTTP (`/rpc/*`), and the package owns the backend's boot sequence
+no other workspace package — never `@kobato/ui`. There is no `createSsrCaller` and no React Router mount — every
+frontend caller reaches the apiRouter over HTTP (`/rpc/*`), and the package owns the backend's boot sequence
 (`bootstrap/start-kobato.ts`) and the Hono app that serves the workspace shell (`http/kobato-app.ts`).
 
 ```

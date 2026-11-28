@@ -1,6 +1,6 @@
 import type { MySessionItem } from '@kobato/api/contracts/account/self'
 
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { MyProfileUser, MyProfileCounts } from '@/ui/account/MyProfileView'

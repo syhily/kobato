@@ -500,7 +500,7 @@ async function loginAsAdmin(page: Page, fx: SmokeFixtures): Promise<void> {
 
 async function uploadLargeImage(page: Page, adminOrigin: string, jpeg: Buffer): Promise<number> {
   const base64 = jpeg.toString('base64')
-  const clientModulePath = resolveFromRepo('packages/api/src/browser/client.ts')
+  const clientModulePath = resolveFromRepo('sdks/api/src/browser/client.ts')
   await page.goto(`${adminOrigin}/admin`, { waitUntil: 'networkidle' })
   const started = Date.now()
   await page.evaluate((encoded: string) => {

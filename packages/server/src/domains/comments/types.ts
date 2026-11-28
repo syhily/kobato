@@ -1,4 +1,4 @@
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 export interface CommentAndUser {
   id: number

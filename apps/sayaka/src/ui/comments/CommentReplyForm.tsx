@@ -4,14 +4,14 @@ import type {
   ReplyCommentInput,
   ReplyCommentOutput,
 } from '@kobato/api/contracts/public/comments'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { CommentFormUser } from '@kobato/catalog/model'
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
+import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { commentBodyPlainText } from '@kobato/inkling/comment/comment-body-helpers'
 import { LazyCommentBodyEditor } from '@kobato/inkling/comment/LazyCommentBodyEditor'
-import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/inkling/headless/comment-schema'
 import { brandingVersionSuffix } from '@kobato/settings/presentation'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'

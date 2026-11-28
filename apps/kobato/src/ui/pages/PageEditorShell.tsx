@@ -8,7 +8,7 @@ import type { NavigateFunction } from 'react-router'
 
 import { orpc } from '@kobato/api/browser/client'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { EditorScreen } from '@/ui/editor-shell/EditorScreen'

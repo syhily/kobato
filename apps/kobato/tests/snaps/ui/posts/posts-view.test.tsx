@@ -1,5 +1,5 @@
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml, renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml, renderInRouter } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ImageField } from '@/ui/editor-meta/ImageField'

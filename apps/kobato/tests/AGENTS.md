@@ -3,7 +3,7 @@
 Test trees for the kobato app — the workspace SPA and the backend entry (`apps/kobato/AGENTS.md`) — and the
 cross-package architecture guards, plus the two live-instance suites. Vitest trees import app source through `@/...`,
 helpers through `@tests/...`, plus the canonical product helpers cross-package (DB/session/mail/request-context from
-`@kobato/server/tests/utils/`, the SSR render helper from `@kobato/web-kit/tests/utils/render.tsx`, i18n render from
+`@kobato/server/tests/utils/`, the SSR render helper from `@kobato/ui/tests/utils/render.tsx`, i18n render from
 `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`, and the `DocumentFacts` fixture from
 `@kobato/ui/tests/utils/document-facts.ts` for tests that mount their own stack); React Router's `./+types/*` stays
 relative. The Playwright tree reaches its shared support through the package as well: `tests/browser/*.spec.ts` import

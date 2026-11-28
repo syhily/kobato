@@ -7,22 +7,20 @@ components are explicit-props — no reads from sessions, route params, request 
 
 ## Component tiers
 
-- **`@kobato/ui/components`** — external design-system primitives, flat so `npx shadcn@latest add/diff` works;
-  `components.json` points there; `components/document-shell/` is the document shell the root mounts, and `BrandLogo` /
-  `ChunkReloadOverlay` / `Image` are the shared document modules. `@kobato/ui/lib` owns `cn`, `code-languages`,
-  `I18nProvider`, `ThemeProvider`, the settings contexts (`blog-settings-context`), locale sync, the document facts
-  context and hooks, and generic presentation hooks.
-- **`@kobato/web-kit`** — the cross-surface features that call a procedure (the notifications family, `use-logout`); new
-  cross-surface modules go THERE only when they call the wire and render — otherwise they are `@kobato/ui`'s (the
-  settings contexts, `Image`, `BrandLogo`, locale sync, the document clock, and the document shell already are), and a
-  procedure-calling hook that needs no UI is the contract's own (`@kobato/api/browser/use-notifications`, which
-  `shell/AppSidebar` reads for the unread badge). The comment composer is Inkling's (`@kobato/inkling/comment/*`); no
-  module in this tree or in `@kobato/web-kit` reads the root loader for document facts — the root maps it into the
-  document shell (`@kobato/ui/components/document-shell`), and the only `useRouteLoaderData` calls under
-  `apps/kobato/src` and `apps/sayaka/src` are the two roots' own `Layout`s and sayaka's `routes/layout.tsx`
-  (`currentUser`). Workspace modules read the shell's facts instead: `useDocumentCsrfToken` (the kit's `useLogout`,
-  `AdminInstallForm`, `BackupView`), `useDocumentClock` (`UsersTable`), `use-inkling-labels` (the one reader of the
-  `labels` fact), and the settings contexts (`useFontsSettingsOptional` in `ui/fonts/font-slots.ts`).
+- **`@kobato/ui`** — the cross-surface front-end library (ADR-0012 §3). `components/` holds the design-system
+  primitives, flat so `npx shadcn@latest add/diff` works (`components.json` points there); `components/document-shell/`
+  is the document shell the root mounts, and `BrandLogo` / `ChunkReloadOverlay` / `Image` are the shared document
+  modules; `components/notifications/` is the notifications family. `lib/` owns `cn`, `code-languages`, `I18nProvider`,
+  `ThemeProvider`, the settings contexts (`blog-settings-context`), locale sync, the document facts context and hooks,
+  generic presentation hooks, and the wire features `use-logout` and `toast-api-error`. A procedure-calling hook that
+  needs no UI is the contract's own (`@kobato/api/browser/use-notifications`, which `shell/AppSidebar` reads for the
+  unread badge). The comment composer is Inkling's (`@kobato/inkling/comment/*`); no module in this tree or in
+  `@kobato/ui` reads the root loader for document facts — the root maps it into the document shell
+  (`@kobato/ui/components/document-shell`), and the only `useRouteLoaderData` calls under `apps/kobato/src` and
+  `apps/sayaka/src` are the two roots' own `Layout`s and sayaka's `routes/layout.tsx` (`currentUser`). Workspace modules
+  read the shell's facts instead: `useDocumentCsrfToken` (`useLogout`, `AdminInstallForm`, `BackupView`),
+  `useDocumentClock` (`UsersTable`), `use-inkling-labels` (the one reader of the `labels` fact), and the settings
+  contexts (`useFontsSettingsOptional` in `ui/fonts/font-slots.ts`).
 - `ui/shared/` — cross-domain modules (`list/`, `filter-bar/`, `image-edit/`, `form/`); only genuinely multi-domain
   modules stay at the root — `use-inkling-labels.ts` (`useKobatoInklingLabels`, the one reader of the document's
   `labels` fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer and the
@@ -41,7 +39,7 @@ components are explicit-props — no reads from sessions, route params, request 
 - `editor-meta/` — the post/page meta form family (presentation/controllers only); `account/`, `music/` (+
   `music/player/`), `branding/` — product domains; `settings/` has its own AGENTS.md.
 
-Token rules (merge groups, dark tiers) live in `packages/web/ui/src/styles/AGENTS.md`.
+Token rules (merge groups, dark tiers) live in `sdks/ui/src/styles/AGENTS.md`.
 
 ## File naming
 
@@ -69,8 +67,8 @@ Token rules (merge groups, dark tiers) live in `packages/web/ui/src/styles/AGENT
 
 ## Content editors
 
-- Storage: Lexical states (`@kobato/inkling/headless/schema` posts/pages, `comment-schema` comments). The friends grid
-  is the `page.show_friends` toggle, not a body block.
+- Storage: Lexical states (`@kobato/base/lexical/schema` posts/pages, `comment-schema` comments). The friends grid is
+  the `page.show_friends` toggle, not a body block.
 - `PageBodyEditor` mounts Inkling's public `InklingHostComposer` (the `@kobato/ui` locale/theme binding) over
   `useEditorSurface`, `blockQuoteAsideCycle`, and `excludeBaseNodes`, handing it the root-loader table through
   `labels={useKobatoInklingLabels()}`; kobato glue (host cards, `KobatoImageNode`, upload/picker wiring) lives in

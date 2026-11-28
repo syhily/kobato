@@ -1,10 +1,10 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { idStr } from '@kobato/base/utils/id'
 import { LazyCommentBodyEditor } from '@kobato/inkling/comment/LazyCommentBodyEditor'
-import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/inkling/headless/comment-schema'
 import { Button } from '@kobato/ui/components/button'
 import {
   Dialog,
@@ -16,7 +16,7 @@ import {
 } from '@kobato/ui/components/dialog'
 import { Label } from '@kobato/ui/components/label'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { SendIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'

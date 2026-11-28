@@ -3,6 +3,7 @@
 import type { ReactElement, MouseEvent } from 'react'
 
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
+import { MUSIC_PLAYER_NODE_TYPE, SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import { inklingLabelsFor } from '@kobato/i18n/inkling-labels'
 import { tZhCN, makeTranslator } from '@kobato/i18n/tests/utils/i18n'
 import { createHeadlessEditor } from '@kobato/inkling'
@@ -30,11 +31,6 @@ import {
   TWO_COLUMN_CARD_PROPERTIES,
   TWO_COLUMN_NESTED_EDITORS,
 } from '@kobato/inkling/headless/cards/two-column'
-import {
-  MUSIC_PLAYER_NODE_TYPE,
-  SOLUTION_NODE_TYPE,
-  TWO_COLUMN_NODE_TYPE,
-} from '@kobato/inkling/headless/node-whitelist'
 import {
   BaseMusicPlayerNode,
   BaseSolutionNode,

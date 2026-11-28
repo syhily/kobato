@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { ReactNode } from 'react'
 
 import { Button } from '@kobato/ui/components/button'

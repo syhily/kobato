@@ -1,9 +1,9 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { LazyCommentBodyEditor } from '@kobato/inkling/comment/LazyCommentBodyEditor'
-import { isCommentEditorStateBlank } from '@kobato/inkling/headless/comment-schema'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useCommentsActions } from '@sayaka/ui/comments/comments-context'

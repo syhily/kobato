@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { ErrorView } from '@sayaka/ui/chrome/ErrorView'
 import { describe, expect, it } from 'vitest'
 

@@ -2,7 +2,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml, testQueryClient } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'

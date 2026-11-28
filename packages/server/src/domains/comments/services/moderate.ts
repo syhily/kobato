@@ -1,5 +1,5 @@
+import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { CommentEditorState } from '@kobato/inkling/headless/comment-schema'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 

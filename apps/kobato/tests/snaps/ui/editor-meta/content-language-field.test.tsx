@@ -1,6 +1,6 @@
 import { uiMessagesFor } from '@kobato/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { ContentLanguageField } from '@/ui/editor-meta/ContentLanguageField'

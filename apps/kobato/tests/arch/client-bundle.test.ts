@@ -8,23 +8,22 @@ const CLIENT_LAYERS = [
   'apps/kobato/src/ui',
   'apps/kobato/src/document',
   'apps/kobato/src/lib',
-  'packages/web/kit/src',
-  'packages/web/ui/src',
+  'sdks/ui/src',
   'apps/kobato/src/routes',
   'apps/sayaka/src/document',
   'apps/sayaka/src/route-warmup',
   'apps/sayaka/src/routes',
   'apps/sayaka/src/ui',
   'apps/sayaka/src/rum',
-  'packages/api/src/contracts',
-  'packages/api/src/browser',
+  'sdks/api/src/contracts',
+  'sdks/api/src/browser',
   'shared/catalog/src/seo',
-  'packages/inkling/src/comment',
-  'packages/inkling/src/headless',
-  'packages/inkling/src/host-cards',
-  'packages/inkling/src/hooks',
-  'packages/inkling/src/labels',
-  'packages/inkling/src/components',
+  'sdks/inkling/src/comment',
+  'sdks/inkling/src/headless',
+  'sdks/inkling/src/host-cards',
+  'sdks/inkling/src/hooks',
+  'sdks/inkling/src/labels',
+  'sdks/inkling/src/components',
   'shared/base/src',
   'shared/i18n/src',
   'shared/settings/src',
@@ -254,13 +253,12 @@ const I18N_SCANNED_ROOTS = [
   'apps/sayaka/src/route-warmup',
   'apps/sayaka/src/routes',
   'apps/sayaka/src/ui',
-  'packages/web/kit/src',
-  'packages/web/ui/src',
+  'sdks/ui/src',
   'apps/kobato/src/routes',
-  'packages/api/src/contracts',
-  'packages/api/src/browser',
+  'sdks/api/src/contracts',
+  'sdks/api/src/browser',
   'shared/catalog/src/seo',
-  'packages/inkling/src',
+  'sdks/inkling/src',
   'shared/base/src',
   'shared/i18n/src',
   'shared/settings/src',
@@ -347,13 +345,13 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
   owners: [
     'shared/i18n/src/inkling-labels.ts',
 
-    'packages/inkling/src/labels/load-inkling-labels.ts',
+    'sdks/inkling/src/labels/load-inkling-labels.ts',
   ],
 }
 
-const INKLING_LABEL_LOADER = 'packages/inkling/src/labels/load-inkling-labels.ts'
+const INKLING_LABEL_LOADER = 'sdks/inkling/src/labels/load-inkling-labels.ts'
 const ROOT_LABEL_READER = 'apps/kobato/src/ui/shared/use-inkling-labels.ts'
-const DOCUMENT_LABEL_READER = 'packages/web/ui/src/lib/use-document-labels.ts'
+const DOCUMENT_LABEL_READER = 'sdks/ui/src/lib/use-document-labels.ts'
 describe('inkling label bundle boundary', () => {
   it('client layers and the root route never value-import an Inkling label table', () => {
     expect(collectServerOnlyImportViolations(collectScannedFiles(), INKLING_LABEL_RULE)).toEqual([])

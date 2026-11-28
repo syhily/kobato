@@ -2,7 +2,7 @@ import type { NavigateFunction } from 'react-router'
 
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { localInputValueToIso } from '@/ui/editor-shell/editor-datetime'

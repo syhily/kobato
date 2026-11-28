@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { SidebarProvider } from '@kobato/ui/components/sidebar'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { UploadImageDialog } from '@/ui/shared/image-edit/UploadImageDialog'

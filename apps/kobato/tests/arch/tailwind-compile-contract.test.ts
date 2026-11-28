@@ -9,25 +9,24 @@ const REPO_ROOT = process.cwd()
 const nodeRequire = createRequire(resolve(REPO_ROOT, 'apps/kobato/vite.config.ts'))
 
 const ENTRIES = {
-  root: 'packages/web/ui/src/styles/ui.css',
+  root: 'sdks/ui/src/styles/ui.css',
   admin: 'apps/kobato/src/styles/admin.css',
   sayaka: 'apps/sayaka/src/styles/public.css',
   demo: 'apps/inkling-demo/src/styles/public.css',
-  inkling: 'packages/inkling/src/styles/index.css',
+  inkling: 'sdks/inkling/src/styles/index.css',
 } as const
 
 const SOURCE_ROOTS = [
   'apps/kobato/src',
   'apps/sayaka/src',
   'apps/inkling-demo/src',
-  'packages/web/ui/src',
-  'packages/web/kit/src',
-  'packages/inkling/src',
+  'sdks/ui/src',
+  'sdks/inkling/src',
 ] as const
 
 const BRIDGE_SHEETS = {
   admin: ['apps/kobato/src/ui/styles/inkling-editor.css'],
-  public: ['packages/inkling/src/styles/comment-editor.css'],
+  public: ['sdks/inkling/src/styles/comment-editor.css'],
   demo: [],
 } as const
 
@@ -137,17 +136,16 @@ function inlineStyleProperties(): Set<string> {
 describe('Tailwind compile contract', () => {
   it('pins each surface compile to its intended source scan', async () => {
     const expected: Record<string, string[]> = {
-      root: ['packages/web/ui/src/components', 'packages/web/ui/src/icons', 'packages/web/ui/src/lib'],
+      root: ['sdks/ui/src/components', 'sdks/ui/src/icons', 'sdks/ui/src/lib'],
       admin: [
         'apps/kobato/src/root.tsx',
         'apps/kobato/src/routes/admin',
         'apps/kobato/src/routes/auth',
         'apps/kobato/src/routes/editor',
         'apps/kobato/src/ui',
-        'packages/inkling/src/comment',
-        'packages/inkling/src/headless/cards',
-        'packages/inkling/src/host-cards',
-        'packages/web/kit/src/ui',
+        'sdks/inkling/src/comment',
+        'sdks/inkling/src/headless/cards',
+        'sdks/inkling/src/host-cards',
       ],
       sayaka: [
         'apps/sayaka/src/document',
@@ -156,18 +154,17 @@ describe('Tailwind compile contract', () => {
         'apps/sayaka/src/routes',
         'apps/sayaka/src/rum',
         'apps/sayaka/src/ui',
-        'packages/inkling/src/comment',
-        'packages/inkling/src/headless/cards',
-        'packages/inkling/src/host-cards',
-        'packages/web/kit/src/ui',
+        'sdks/inkling/src/comment',
+        'sdks/inkling/src/headless/cards',
+        'sdks/inkling/src/host-cards',
       ],
       demo: [
         'apps/inkling-demo/src/**/*.{ts,tsx}',
-        'packages/inkling/src/comment',
-        'packages/inkling/src/headless/cards',
-        'packages/inkling/src/host-cards',
+        'sdks/inkling/src/comment',
+        'sdks/inkling/src/headless/cards',
+        'sdks/inkling/src/host-cards',
       ],
-      inkling: ['packages/inkling/src'],
+      inkling: ['sdks/inkling/src'],
     }
     const compiled = new Map<string, CompiledSheet>()
     for (const [name, entry] of Object.entries(ENTRIES)) {

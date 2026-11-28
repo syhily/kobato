@@ -1,11 +1,11 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import {
   countContentRows,
   listContentProjectionRows,
   updateContentProjections,
 } from '@kobato/db/sqlite/operations/content/entity-asset'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'
 

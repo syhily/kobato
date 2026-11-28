@@ -1,5 +1,5 @@
 import { Input } from '@kobato/ui/components/input'
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { SettingsRow } from '@/ui/settings/SettingsSection'

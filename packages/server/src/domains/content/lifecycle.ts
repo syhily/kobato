@@ -1,12 +1,13 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/schemas/revision'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
+import { compactLexicalEditorState } from '@kobato/base/lexical/dialect'
 import {
   findContentById,
   findLatestDraft,
@@ -16,7 +17,6 @@ import {
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
 import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/inkling/headless/collect'
-import { compactLexicalEditorState } from '@kobato/inkling/headless/dialect'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/schemas/revision'

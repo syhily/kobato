@@ -15,7 +15,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/component
 import { Skeleton } from '@kobato/ui/components/skeleton'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
-import { toastApiError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { DownloadIcon, SearchIcon } from 'lucide-react'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'

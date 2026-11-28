@@ -16,7 +16,7 @@ import {
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'

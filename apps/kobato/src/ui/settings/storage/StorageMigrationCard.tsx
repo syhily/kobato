@@ -6,7 +6,7 @@ import { isStorageMigrationInFlightPhase } from '@kobato/api/contracts/admin/sto
 import { formatBytes } from '@kobato/base/utils/format'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { toastApiError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2Icon } from 'lucide-react'
 import { useEffect, useRef } from 'react'

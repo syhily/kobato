@@ -1,4 +1,4 @@
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { SearchBar, SearchIconButton } from '@sayaka/ui/Search'
 import { describe, expect, it } from 'vitest'
 

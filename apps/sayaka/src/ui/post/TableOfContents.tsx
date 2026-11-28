@@ -1,4 +1,5 @@
-import type { MarkdownHeading, TocOpts } from '@kobato/inkling/headless/toc'
+import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { TocOpts } from '@kobato/inkling/headless/toc'
 
 import { generateToC } from '@kobato/inkling/headless/toc'
 import { LazyAnimatePresence, LazyMotionButton, LazyMotionDiv, LazyMotionSpan } from '@kobato/ui/components/lazy-motion'

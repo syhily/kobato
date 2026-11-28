@@ -1,7 +1,7 @@
+import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
+import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { COMMENT_EDITOR_NODES } from '@kobato/inkling/comment/editor/comment-editor-nodes'
-import { commentEditorStateSchema } from '@kobato/inkling/headless/comment-schema'
-import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/inkling/headless/node-whitelist'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
 import { ARTICLE_COMPOSER_NODE_TYPES, COMMENT_COMPOSER_NODE_TYPES } from '@tests/arch/composer-nodes'
 import { describe, expect, it } from 'vitest'
 

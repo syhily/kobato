@@ -1,6 +1,6 @@
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/inkling/headless/comment-schema'
+import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { commentFlags, type CommentIdentity } from '@sayaka/ui/comments/comment-item/comment-flags'
 import { describe, expect, it } from 'vitest'
 

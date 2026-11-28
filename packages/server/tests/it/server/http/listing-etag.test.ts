@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { AppLocalization } from '@kobato/settings/app-localization'
 import type { BlogSettingsBundle } from '@kobato/settings/types'
 

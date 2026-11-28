@@ -1,11 +1,11 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ContentEntityAdapter, ForceOverwriteEntry } from '@kobato/server/domains/content/lifecycle'
 
+import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { lexicalEditorStateSchema } from '@kobato/inkling/headless/schema'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {

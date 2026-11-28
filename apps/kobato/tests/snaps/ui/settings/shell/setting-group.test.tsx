@@ -1,5 +1,5 @@
 import { Input } from '@kobato/ui/components/input'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

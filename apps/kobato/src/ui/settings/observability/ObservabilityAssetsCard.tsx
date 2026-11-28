@@ -6,7 +6,7 @@ import type {
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/web-kit/ui/lib/toast-api-error'
+import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { RefreshCwIcon } from 'lucide-react'
 import { useState } from 'react'

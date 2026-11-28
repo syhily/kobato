@@ -1,6 +1,6 @@
 import { makeCategory } from '@kobato/api/tests/utils/catalog'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { renderInRouter, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import CategoriesRoute from '@sayaka/routes/categories'
 import { describe, expect, it } from 'vitest'
 

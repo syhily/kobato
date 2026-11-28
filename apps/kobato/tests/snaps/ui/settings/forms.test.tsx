@@ -9,7 +9,7 @@ import type {
 } from '@kobato/settings/types'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { CacheView } from '@/ui/settings/cache/CacheView'

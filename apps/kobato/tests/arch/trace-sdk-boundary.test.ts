@@ -7,15 +7,15 @@ const PROJECT_ROOT = process.cwd()
 const SOURCE_DIRS = [
   'apps/kobato/src',
   'apps/sayaka/src',
-  'packages/inkling/src',
+  'sdks/inkling/src',
   'packages/db/src',
   'packages/server/src',
-  'packages/api/src/contracts',
+  'sdks/api/src/contracts',
   'shared/base/src',
   'shared/catalog/src',
   'shared/i18n/src',
   'shared/settings/src',
-  'packages/web/ui/src',
+  'sdks/ui/src',
 ].map((dir) => join(PROJECT_ROOT, dir))
 
 export const APPROVED_SDK_ENTRIES = [

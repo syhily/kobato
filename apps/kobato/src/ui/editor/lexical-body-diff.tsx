@@ -1,7 +1,7 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/inkling/headless/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
 
+import { lexicalNodeTextContent } from '@kobato/base/lexical/walk'
 import { lexicalNodeFingerprint } from '@kobato/inkling/headless/equivalence'
-import { lexicalNodeTextContent } from '@kobato/inkling/headless/walk'
 import { Badge } from '@kobato/ui/components/badge'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

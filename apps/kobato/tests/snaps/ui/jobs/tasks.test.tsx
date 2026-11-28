@@ -3,7 +3,7 @@ import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage
 
 import { JOB_RUN_ERROR_PROCESS_RESTART } from '@kobato/api/contracts/admin/jobs'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RunHistoryRow, RunHistorySheet } from '@/ui/jobs/RunHistorySheet'

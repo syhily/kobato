@@ -1,4 +1,4 @@
-import { renderInRouter } from '@kobato/web-kit/tests/utils/render'
+import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { BaseLayout } from '@sayaka/ui/chrome/BaseLayout'
 import { describe, expect, it } from 'vitest'
 

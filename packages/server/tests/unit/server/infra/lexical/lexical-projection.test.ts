@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/inkling/headless/schema'
+import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/base/lexical/schema'
 import {
   computeBodyProjections,
   computeCommentContentProjection,

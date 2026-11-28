@@ -19,7 +19,7 @@ function toPosix(path: string): string {
 
 const PACKAGE_SRC_ROOTS: Record<string, string> = {
   server: 'packages/server/src',
-  api: 'packages/api/src',
+  api: 'sdks/api/src',
   base: 'shared/base/src',
   i18n: 'shared/i18n/src',
   settings: 'shared/settings/src',

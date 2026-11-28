@@ -10,14 +10,13 @@ const REPO_ROOT = process.cwd()
 const APP_SRC = join(REPO_ROOT, 'apps/sayaka/src')
 
 const PACKAGE_SRC: Record<string, string> = {
-  '@kobato/web-kit': 'packages/web/kit/src',
-  '@kobato/ui': 'packages/web/ui/src',
-  '@kobato/api': 'packages/api/src',
+  '@kobato/ui': 'sdks/ui/src',
+  '@kobato/api': 'sdks/api/src',
   '@kobato/base': 'shared/base/src',
   '@kobato/catalog': 'shared/catalog/src',
   '@kobato/i18n': 'shared/i18n/src',
   '@kobato/settings': 'shared/settings/src',
-  '@kobato/inkling': 'packages/inkling/src',
+  '@kobato/inkling': 'sdks/inkling/src',
   '@kobato/test': 'tools/test/src',
 }
 
@@ -73,11 +72,11 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
   } else if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
     return null
   } else if (specifier === '@kobato/inkling') {
-    base = join(REPO_ROOT, 'packages/inkling/src/index')
+    base = join(REPO_ROOT, 'sdks/inkling/src/index')
   } else if (specifier === '@kobato/inkling/headless') {
-    base = join(REPO_ROOT, 'packages/inkling/src/headless')
+    base = join(REPO_ROOT, 'sdks/inkling/src/headless')
   } else if (specifier.startsWith('@kobato/inkling-internal/')) {
-    base = join(REPO_ROOT, 'packages/inkling/src', specifier.slice('@kobato/inkling-internal/'.length))
+    base = join(REPO_ROOT, 'sdks/inkling/src', specifier.slice('@kobato/inkling-internal/'.length))
   } else if (specifier.startsWith('@kobato/')) {
     const [scope, name, ...rest] = specifier.split('/')
     const packageSrc = PACKAGE_SRC[`${scope}/${name}`]

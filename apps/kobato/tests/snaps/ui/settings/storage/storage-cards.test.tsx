@@ -1,7 +1,7 @@
 import type { AssetsLoaderShape } from '@kobato/settings/projection'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { StorageCards } from '@/ui/settings/storage/StorageCards'

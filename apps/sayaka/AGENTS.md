@@ -64,20 +64,21 @@ domain logic.
   `public.friends.apply`, `public.notifications.*`, `public.newsletter.*`, and the signed-in own-comment writes
   (`public.comments.updateOwn` / `requestDeleteOwn` / `cancelDeleteOwn`). For signed-in workspace affordances rendered
   inside the public page — in-place comment moderation and the notifications drawer's compose/recall — sayaka and
-  `@kobato/web-kit` reach a FROZEN set of `admin` procedures (ADR-0009 §2): `admin.comments.{approve,edit,delete}`,
+  `@kobato/ui` reach a FROZEN set of `admin` procedures (ADR-0009 §2): `admin.comments.{approve,edit,delete}`,
   `admin.notifications.{sendDirect,sendBroadcast,recall}`, and `admin.users.list`. The set carries no external guarantee
   and cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`,
-  `packages/web/kit/src/**`, and the api browser hooks both import (`packages/api/src/browser/**`) and fails on any
-  other `admin` touch.
+  `sdks/ui/src/**`, and the api browser hooks both import (`sdks/api/src/browser/**`) and fails on any other `admin`
+  touch.
 - Never imports anything from the kobato app — `@/...`, `@tests/...`, or any path under `apps/kobato` — nor
   `@kobato/server/*` or `@kobato/db/*` (the workspace is reached through the forwarded `/admin` perimeter, never
   imported); `src/` never imports `@kobato/pack` (vite.config may). Pinned by
   `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
-  ADR-0009) and MAY import `@kobato/web-kit`; the public comment composer is Inkling's comment surface
-  (`@kobato/inkling/comment/*`: `LazyCommentBodyEditor`, `CommentContentHtml`, `comment-body-helpers`, and the iOS
-  viewport lock both apps' `useIosNoZoomOnFocus` hooks hold) — never the kit; the workspace is the kobato app
-  (`apps/kobato`) and everything from it stays banned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
+  ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
+  public comment composer is Inkling's comment surface (`@kobato/inkling/comment/*`: `LazyCommentBodyEditor`,
+  `CommentContentHtml`, `comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold);
+  the workspace is the kobato app (`apps/kobato`) and everything from it stays banned by
+  `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - The root `Layout` renders `@kobato/ui`'s `DocumentShell` over `DocumentFacts` mapped from the root loader data
   (`documentFactsFrom` in `src/document/document-facts.ts`): the shell owns the document element, head, fonts,
   preconnects, `I18nProvider`, and the chunk-reload overlay; the `head` slot carries `Meta` / `Links`, the webmention

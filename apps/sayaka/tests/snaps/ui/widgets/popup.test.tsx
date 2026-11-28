@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/web-kit/tests/utils/render'
+import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { Popup } from '@sayaka/ui/widgets/Popup'
 import { Suspense } from 'react'
 import { describe, expect, it } from 'vitest'
