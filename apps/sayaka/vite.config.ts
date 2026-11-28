@@ -3,6 +3,7 @@ import { reactRouterHonoServer } from '@kobato/pack/vite/react-router-hono-serve
 import { routeWarmupPlugin } from '@kobato/pack/vite/route-warmup'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import svgr from 'vite-plugin-svgr'
 
 export default defineConfig(
   frontEndConfig({
@@ -14,6 +15,7 @@ export default defineConfig(
     plugins: {
       leading: [reactRouterHonoServer()],
       trailing: [
+        svgr(),
         routeWarmupPlugin({
           tier1Routes: ['root', 'routes/layout', 'routes/home'],
           tier2Prefixes: ['routes/'],

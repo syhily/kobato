@@ -1,4 +1,4 @@
-import { WechatIcon } from '@kobato/ui/icons/brand'
+import WechatIcon from '@kobato/ui/icons/brand/wechat.svg?react'
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { QRDialog } from '@sayaka/ui/widgets/QRDialog'
 import { describe, expect, it } from 'vitest'

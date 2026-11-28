@@ -134,6 +134,11 @@ No icon is defined in code. An icon is an `.svg` file imported as a component th
 suffix — the mechanism the repository already uses. `createIcon` goes; the brand icons in `@kobato/ui` and the metric
 brand icons in the workspace become `.svg` files under an `icons/` directory, imported where they are rendered.
 
+Implemented as: `@kobato/ui/icons/brand/*.svg` (github, x, wechat, weibo, qq) with `icons/brand.ts` assembling
+`SOCIAL_NETWORK_ICONS`, and the 76 analytics marks as `apps/kobato/src/ui/analytics/metric-brands/<brand>.svg` beside
+their consumers with `metric-brands.ts` assembling `METRIC_BRAND_ICONS`. The `?react` types come from
+`vite-plugin-svgr/client` in each consuming tsconfig, and the Vitest projects that render these trees carry `svgr()`.
+
 ### 7. `inkling-demo` is a React Router SPA
 
 `apps/inkling-demo` becomes a React Router 8 **SPA** project like the workspace — `react-router.config.ts`,

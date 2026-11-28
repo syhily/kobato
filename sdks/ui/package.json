@@ -9,6 +9,7 @@
       "./src/components/*.ts",
       "./src/components/*.tsx"
     ],
+    "./icons/*.svg": "./src/icons/*.svg",
     "./icons/*": [
       "./src/icons/*.ts",
       "./src/icons/*.tsx"
@@ -51,6 +52,7 @@
     "react-router": "catalog:",
     "sonner": "catalog:",
     "tailwindcss": "catalog:",
+    "vite-plugin-svgr": "catalog:",
     "vitest": "catalog:"
   }
 }

@@ -55,9 +55,11 @@ Token rules (merge groups, dark tiers) live in `sdks/ui/src/styles/AGENTS.md`.
 - Compose with children and slots, not boolean prop matrices; React 19: no `forwardRef` on new components.
 - Raw HTML uses `dangerouslySetInnerHTML` on the host element — no generic wrapper. Conditional classNames go through
   `cn()`.
-- Icons: named imports from `lucide-react` only. Interface copy is a UI message id resolved through `useI18n()` (tests
-  rendering `@kobato/ui/components` primitives directly must mount `I18nProvider`,
-  `@kobato/ui/tests/utils/i18n-render.tsx`).
+- Icons: named imports from `lucide-react`, plus the brand marks — plain `.svg` files imported as components through the
+  `?react` suffix (ADR-0012 §6): the social icons from `@kobato/ui/icons/brand/*.svg`, and the analytics metric brands
+  from `ui/analytics/metric-brands/<brand>.svg`, assembled into `METRIC_BRAND_ICONS` by `ui/analytics/metric-brands.ts`.
+  Interface copy is a UI message id resolved through `useI18n()` (tests rendering `@kobato/ui/components` primitives
+  directly must mount `I18nProvider`, `@kobato/ui/tests/utils/i18n-render.tsx`).
 - Animation is Motion Only: the `@kobato/ui/components/lazy-motion` facade with constants from `@kobato/ui/lib/motion`
   (root `AGENTS.md` holds the full rule).
 - Use `<Image />` from `@kobato/ui/components/Image` for transformed remote images.

@@ -62,7 +62,7 @@ Jenkinsfile     text
 *.tif           binary
 *.tiff          binary
 *.ico           binary
-*.svg           binary
+*.svg           text diff
 *.eps           binary
 *.sketch        binary
 *.class         binary

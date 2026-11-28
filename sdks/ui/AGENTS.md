@@ -52,7 +52,11 @@ that imports no UI package, no message copy, and no route data is not a ui modul
   chunk-recovery family each app's `use-chunk-error-recovery` drives.
 - `lib/use-music-players.tsx` holds the projected-body hydration hook that mounts `MusicPlayerCard` onto
   `.aplayer[data-*]` mount points over `safeMediaSrc`-gated URLs, with its unit tests under `tests/unit/lib/`.
-- `icons/` holds static icon exports; named imports only, never runtime name lookups.
+- `icons/` holds the static icons (ADR-0012 §6): the social brand marks are plain `.svg` files under `icons/brand/`,
+  imported as components through the `?react` suffix and assembled into `SOCIAL_NETWORK_ICONS` by `icons/brand.ts`;
+  `icons/types.ts` keeps the shared icon typing. An icon is decorative by default — the `.svg` file carries
+  `aria-hidden="true"`; a labelled icon overrides it and passes its own `aria-label`. Named imports only, never runtime
+  name lookups.
 - `lib/` is flat and role-prefixed: `use-*.ts` is a hook, `*Provider.tsx` a provider, `kebab-case-context.tsx` a
   context, `*.ts` a pure helper — `lib/motion.ts` holds the motion presets consumers pass to the `lazy-motion` facade,
   and `lib/use-now.ts` is the ticking-clock hook behind the notifications family's relative timestamps. Browser product
@@ -76,9 +80,9 @@ that imports no UI package, no message copy, and no route data is not a ui modul
 ## Rules
 
 - Production sources are browser-safe (no `node:*` value imports).
-- Interface copy is a UI message id resolved through `useI18n()`; icons are named `lucide-react` imports; conditional
-  classNames go through `cn()`; JS-driven animation only through the `@kobato/ui/components/lazy-motion` facade with
-  constants from `@kobato/ui/lib/motion`.
+- Interface copy is a UI message id resolved through `useI18n()`; icons are named `lucide-react` imports or `?react`
+  imports of the package's own `icons/brand/*.svg` files; conditional classNames go through `cn()`; JS-driven animation
+  only through the `@kobato/ui/components/lazy-motion` facade with constants from `@kobato/ui/lib/motion`.
 - Never import `shiki` here — highlighted code arrives pre-rendered (SSR-only).
 - Heavy widgets reach the bundle via React.lazy + Suspense, not top-level imports.
 - Tests mirror the source tree under `tests/unit/` and `tests/snaps/` (the `ui-unit` / `ui-snaps` projects,

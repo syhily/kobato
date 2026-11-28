@@ -51,8 +51,8 @@ here ships inside the product binaries.
   `resolve.tsconfigPaths`, the route warmup `clientFiles`, and `server.port`; `optimizeDeps` adds
   `appOptimizeDeps(appDir)`, `serverEntry` adds the SSR environment build on `build`, `ssrExternals` the build-only
   `ssr.external`. `apps/kobato/vite.config.ts` (port 4321, the `/editor` rewrite and `svgr`, the backend proxy) and
-  `apps/sayaka/vite.config.ts` (port 4322, `reactRouterHonoServer` and the route-warmup plugin) are each one call.
-  `src/sea/paths.ts` anchors the workspace's client build on the repository root (`workspaceClientBuildDir()` →
+  `apps/sayaka/vite.config.ts` (port 4322, `reactRouterHonoServer`, `svgr`, and the route-warmup plugin) are each one
+  call. `src/sea/paths.ts` anchors the workspace's client build on the repository root (`workspaceClientBuildDir()` →
   `apps/kobato/build/workspace/client`) — the same output the backend's `clientAssetsRoot()` finds beside its bundle.
 - `src/sea/{smoke,e2e,browser}.ts` — the binary-suite entry scripts — boot the PAIR through `@kobato/instance`
   (`bootSuiteInstance` / `stopSuiteInstance`, `readConvergedConfig`, the DuckDB sidecar scan) and share its process

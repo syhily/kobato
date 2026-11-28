@@ -5,7 +5,8 @@ import { Globe, MonitorCheck } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { SiGooglechrome, SiMacos } from '@/ui/analytics/metric-brands'
+import SiGooglechrome from '@/ui/analytics/metric-brands/googlechrome.svg?react'
+import SiMacos from '@/ui/analytics/metric-brands/macos.svg?react'
 import { MetricName, flagEmojiFor, regionDisplayName } from '@/ui/analytics/MetricName'
 
 function renderMetric(node: ReactElement): string {

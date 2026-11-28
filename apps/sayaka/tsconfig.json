@@ -10,6 +10,6 @@
   ],
   "compilerOptions": {
     "rootDirs": [".", "./.react-router/types"],
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node", "vite-plugin-svgr/client"]
   }
 }

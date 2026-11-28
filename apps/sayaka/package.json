@@ -72,6 +72,7 @@
     "react-router": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-svgr": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   },
