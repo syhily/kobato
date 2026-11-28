@@ -2,7 +2,6 @@ build/
 dist-sea/
 
 .react-router/
-.source/
 
 .vite/
 .cache/

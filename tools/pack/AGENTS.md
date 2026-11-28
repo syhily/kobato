@@ -99,9 +99,10 @@ Only the zstd-packed `natives/*` ride the `node:sea` getAsset channel and extrac
 - Async `fs.readv`/`fs.writev` crash on ANY fd under a mount — `packages/server/src/infra/sea/sea-vfs-fs-patch.ts`
   replaces both, installed by `sea-cli` AND `sea-bootstrap`; the sayaka binary installs the entry-side copy
   (`src/sea/sayaka-sea-vfs-fs-patch.ts`) from `sayaka-sea-cli`.
-- **Node pin.** Toolchain pinned to 26.13.1; `engines` floors at `>= 26.9.0`; `build.ts` gates on >= 26.10.0 (earlier
-  26.x coerced a missing VFS dlopen flags argument to mode 0 — glibc rejects it, darwin tolerates it, so the linux CI
-  smoke is the only detector). Capability matrix: `pnpm run sea:probe`.
+- **Node pin.** Toolchain pinned to 26.13.1 (`devEngines.runtime` `^26.13.1`); `engines` floors at the same
+  `>= 26.13.1`; `build.ts` gates on >= 26.10.0 (earlier 26.x coerced a missing VFS dlopen flags argument to mode 0 —
+  glibc rejects it, darwin tolerates it, so the linux CI smoke is the only detector). Capability matrix:
+  `pnpm run sea:probe`.
 
 ## Bootstrap ordering (`mainFormat: "module"`)
 

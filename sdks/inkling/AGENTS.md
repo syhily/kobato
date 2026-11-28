@@ -39,9 +39,9 @@ pnpm demo
 ## Code style
 
 `oxfmt`/`oxlint` are configured only at the kobato root; the root oxlint config scopes inkling exceptions in a
-`sdks/inkling/src/**` override. Single quotes, no semicolons, print width 120; Tailwind scoped under `.inkling-lexical`.
-`verbatimModuleSyntax` makes `import type` mandatory. A tsconfig edit that floods tests with `TS2339` means the lint
-type checker's cached program is stale — re-run `pnpm run lint` once.
+`sdks/inkling/**` override that also covers `apps/inkling-demo/**`. Single quotes, no semicolons, print width 120;
+Tailwind scoped under `.inkling-lexical`. `verbatimModuleSyntax` makes `import type` mandatory. A tsconfig edit that
+floods tests with `TS2339` means the lint type checker's cached program is stale — re-run `pnpm run lint` once.
 
 ## Directory and naming
 

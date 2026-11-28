@@ -20,8 +20,8 @@ surface without waiting for a form action.
 Three nested trees, each with its own `routes/<tree>/layout.tsx`:
 
 - `auth/` — split-screen login + install: `signin`, `setup/index`.
-- `admin/` — admin SPA: `dashboard`, `comments`, `me/*`, `security/*`, `taxonomy/*`, `library/*`, `pages/index`,
-  `posts/*`, `analytics/*`, `settings/*`.
+- `admin/` — admin SPA: `dashboard`, `comments`, `tasks`, `webmentions`, `me/*`, `security/*`, `taxonomy/*`,
+  `library/*`, `pages/index`, `posts/*`, `analytics/*`, `settings/*`.
 - `editor/` — standalone editing shell (`post/{new,edit,analytics}`, `page/{new,edit}`) with its own layout.
 
 The public document trees live in `apps/sayaka` (ADR-0009); kobato answers 404 for every public document URL.

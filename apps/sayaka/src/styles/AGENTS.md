@@ -10,5 +10,6 @@
   eagerly by `root.tsx`), not by this compilation. The same ownership contract as `apps/kobato/src/styles/AGENTS.md`
   applies: one compile per surface, partials own their `@source`, the entry takes `@kobato/ui/styles/tailwind.css` as
   reference plus the emitted `base-defaults.css`, and route modules import only `@sayaka/styles/public.css` — never
-  cards.css, web partials, or `ui.css`. The compiled sheet is pinned byte-identical to kobato's public sheet while the
-  copy-first split stands (`apps/kobato/tests/arch/tailwind-compile-contract.test.ts`).
+  cards.css, web partials, or `ui.css`. The compile contract pins this surface's exact scan set and `source(none)` root,
+  the resolution of every `var()` reference the public document loads, and the base border default following the sheet's
+  preflight (`apps/kobato/tests/arch/tailwind-compile-contract.test.ts`).

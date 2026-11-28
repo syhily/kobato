@@ -2,9 +2,10 @@
 
 - `tests/` (`inkling-unit`) is the single inkling suite (jsdom, globals off, vmThreads) and mirrors `sdks/inkling/src`
   under `tests/unit/`. The project is built by the `inklingUnitProject` factory in
-  `@kobato/test/projects/inkling-unit.ts` (which owns the include glob) and instantiated by `tests/vitest.config.ts` —
-  the only package-local Vitest config, because it owns the React/SVGR Vite plugins; the root registry references that
-  config by path. Run `pnpm test:inkling`.
+  `@kobato/test/projects/inkling-unit.ts` (which owns the include glob) and instantiated by `tests/vitest.config.ts` — a
+  package-local Vitest config on `vitestTestBase` in the pattern `tools/test/AGENTS.md` documents for single-project
+  packages (`comments-unit`, `perimeter-unit`, and font-split's unit suite are the siblings), this one owning the
+  React/SVGR Vite plugins; the root registry references the config by path. Run `pnpm test:inkling`.
 - `tests/setup.ts` wraps `@kobato/test/setup/dom` (jest-dom, cleanup) and installs the inkling/comments-shared jsdom
   fallbacks through `@kobato/test/dom-globals`' `installDomGlobals()` (the web-streams shim, then DOMParser,
   ResizeObserver, IntersectionObserver, and the in-memory `localStorage`); `sdks/comments/tests/setup.ts` is the same

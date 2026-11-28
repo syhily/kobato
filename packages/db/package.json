@@ -28,7 +28,7 @@
     "./drizzle/*": "./drizzle/*"
   },
   "scripts": {
-    "db:gen": "JITI_ALIAS=\"{\\\"@kobato/inkling-internal\\\":\\\"$PWD/../inkling/src\\\"}\" drizzle-kit generate",
+    "db:gen": "drizzle-kit generate",
     "db:gen:duckdb": "drizzle-kit generate --config drizzle.duckdb.config.ts"
   },
   "devDependencies": {

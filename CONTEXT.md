@@ -52,8 +52,8 @@ assets Section is storage-backend config)
 
 **Entity-backed card**: a host card whose dataset references a host-owned library row (music `playerId` → music row)
 instead of inline content; it declares a picker through the pick seam, so a pick writes the reference plus a display
-meta snapshot. Save-time refresh (`lexical-music-snapshot`) stays authoritative for server-owned meta keys. _Avoid_:
-linked block, embed card (embeds resolve external URLs, not library rows)
+meta snapshot. Save-time refresh (`content/services/lexical/music-snapshot.ts`) stays authoritative for server-owned
+meta keys. _Avoid_: linked block, embed card (embeds resolve external URLs, not library rows)
 
 **Pick seam**: inkling's channel for a host-owned picker on an entity-backed card: `defineCard` declares
 `picker: { render, autoOpenOnInsert? }`; dispatch rides a per-composer request store, and `CardPickerHostPlugin` mounts

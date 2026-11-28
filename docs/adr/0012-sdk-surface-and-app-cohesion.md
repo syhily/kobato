@@ -1,9 +1,10 @@
 # ADR-0012: Five roots by who may import them — `sdks/`, `shared/`, `packages/` — and the workspace back in `apps/kobato`
 
-- Status: accepted 2026-11-28 — adoption in progress (see Adoption; each step lands as its own commit). It amends
-  [ADR-0011](0011-package-topology.md): §1 (the three front-end packages and the rule separating `@kobato/ui` from the
-  kit), §4 (the workspace as a `packages/web/admin` project), the `packages/web/` umbrella, and §6's location
-  (`packages/shared/*`) are superseded here. §2's principle stands with a new location (§4 below); §3, §5, and §7 stand.
+- Status: accepted and **implemented** 2026-11-29 — the seven Adoption steps landed, one commit per step; see
+  "Implementation notes" for where the tree refined the Decision. It amends [ADR-0011](0011-package-topology.md): §1
+  (the three front-end packages and the rule separating `@kobato/ui` from the kit), §4 (the workspace as a
+  `packages/web/admin` project), the `packages/web/` umbrella, and §6's location (`packages/shared/*`) are superseded
+  here. §2's principle stands with a new location (§4 below); §3, §5, and §7 stand.
 - Date: 2026-11-28
 - Related: [ADR-0009](0009-optional-headless-frontends.md) (the two deliverables and the one contract),
   [ADR-0011](0011-package-topology.md), [CONTEXT.md](../../CONTEXT.md) (`kobato`, `workspace`, `sayaka`, `Headless`).
@@ -266,3 +267,16 @@ this step; the refreshed fixture lands with it, and `demo:content` reruns clean.
 `preview` passthrough for the demo's `allowedHosts`, its third consumer. The music player's route rendered nothing since
 the card's `useI18n()` gained its provider requirement — the demo's root now mounts `I18nProvider` once per document
 (`en-US`, the full `uiMessagesEnUS` table), which is also why the demo's DAG targets gained `@kobato/i18n`.
+
+**Found on the way, and fixed beside the topology (`2b4128cc1`).** Verifying the dev boot in the new layout surfaced a
+500 on the public device-environment beacon. The layout was not the cause: `@hono/node-server` builds inbound requests
+that fail undici's brand check, so Hono's `bodyLimit` — which rebuilds the request only on the chunked path — threw for
+every forwarded bodied POST (sayaka's forwarder streams without `content-length`), and the request-timeout middleware,
+built on the same form, had never enforced its deadline. Both middlewares now rebuild from the request's URL, the
+deadline is real, and the procedures whose legitimate client can exceed thirty seconds declare theirs on the contract.
+The regression tests go through a real `@hono/node-server`, with the forwarder in front.
+
+**The final review.** Two reviewers with fresh contexts checked the whole tree against this record and against the
+repository's documented standards: every clause of §1–§7 verified by command, the workspace graph recomputed at zero
+cycles, and every tracked `AGENTS.md` read against the tree — four false sentences, one dead script alias, and seven
+looser ones corrected.

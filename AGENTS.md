@@ -46,8 +46,9 @@ config-only `tsconfig`), with `tests/` optional.
 Naming (pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`): `kebab-case.ts` modules, `PascalCase.tsx`
 components, `use-kebab-case.ts(x)` hooks, `kebab-case-context.tsx` contexts, `*.controller.ts` controllers. Entity
 directories and wire modules plural (`posts`, `comments`); mass nouns singular (`content`, `music`, `settings`,
-`cache`). No `index.ts` barrels and no `export { X } from 'y'` re-exports — `sdks/inkling`'s public barrel is the one
-exception. A new directory needs three or more sibling modules or a documented layer.
+`cache`). No `index.ts` barrels and no `export { X } from 'y'` re-exports — the exceptions are `sdks/inkling`'s public
+barrel and `tools/instance/src/browser/fixtures.ts`'s re-export of Playwright's `expect` beside its `test.extend`
+fixtures. A new directory needs three or more sibling modules or a documented layer.
 
 Runtime facts:
 
@@ -224,9 +225,10 @@ Tests live next to the covered package — no root-level test tree.
 - Tests import production code through the same package-root specifiers; test-local helpers may stay relative. `any`,
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
-  `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree), `api`, `perimeter`, `db`, `server`, and `shared/*`.
-  The product UI trees — everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and
-  `@kobato/inkling` — sit outside the workspace coverage thresholds by design.
+  `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree and framework entries: `ui/**`, `routes.ts`,
+  `root.tsx`, `entry.server.tsx`), `api`, `perimeter`, `db`, `server`, and `shared/*`. The product UI trees — everything
+  under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit outside the
+  workspace coverage thresholds by design.
 
 ## Git
 
