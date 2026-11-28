@@ -25,8 +25,10 @@ relative. The Playwright tree reaches its shared support through the package as 
 - **`tests/it/`** — the route-level integration trees (`routes/auth/*`, `routes/admin/*`, `post-analytics-parity`) that
   drive the workspace route modules' `clientLoader` / `clientAction` (`@/routes/...`) against a real database through
   `@kobato/server`'s test harnesses, behind `setup/it.ts` (the Node base, the blog-settings bundle reset, the analytics
-  executor reset, and the setup-token reset). `app-it` and `app-duckdb` keep `isolate: true` because every file boots a
-  server perimeter.
+  executor reset, and the setup-token reset), plus the cross-package perimeter test (`perimeter-forward.test.ts` — the
+  real `@kobato/perimeter` forwarder in front of the real `@kobato/server` RPC app over two loopback node servers, the
+  one place the two may meet). `app-it` and `app-duckdb` keep `isolate: true` because every file boots a server
+  perimeter.
 - **`tests/arch/`** — the architecture/contract guards (package DAG — declared imports, src targets, the
   `pack → instance → test` direction, and the workspace dependency graph acyclic across `dependencies` /
   `devDependencies` / `optionalDependencies`; the module-level value-import cycle scan over every package's `src/**`

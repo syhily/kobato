@@ -18,7 +18,10 @@ export const adminGeoipContract = {
     .output(adminGeoipUpdateOutputDto),
   upload: defineProcedure(
     { method: 'POST', path: '/admin/maxmind/upload' },
-    { requestBodyLimit: { maxBytes: MAXMIND_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' } },
+    {
+      requestTimeoutMs: 30 * 60_000,
+      requestBodyLimit: { maxBytes: MAXMIND_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' },
+    },
   )
     .input(adminGeoipUploadInput)
     .output(adminGeoipUploadOutputDto),

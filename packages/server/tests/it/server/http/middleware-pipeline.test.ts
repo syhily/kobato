@@ -194,11 +194,17 @@ describe('request-timeout restore exemptions', () => {
     return app
   }
 
-  it('pins the restore upload/setup/decrypt RPC timeout overrides', () => {
+  it('pins the restore and multi-megabyte-upload RPC timeout overrides', () => {
     expect([...REQUEST_TIMEOUT_OVERRIDES].sort((a, b) => a.prefix.localeCompare(b.prefix))).toEqual([
       { prefix: '/rpc/account/setup/restore', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/backup/create', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/backup/restore', timeoutMs: 1_800_000 },
       { prefix: '/rpc/admin/backup/uploadRestore', timeoutMs: 1_800_000 },
       { prefix: '/rpc/admin/backup/uploadRestoreDecrypt', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/branding/upload', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/fonts/upload', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/fonts/uploadCanvas', timeoutMs: 1_800_000 },
+      { prefix: '/rpc/admin/geoip/upload', timeoutMs: 1_800_000 },
     ])
   })
 

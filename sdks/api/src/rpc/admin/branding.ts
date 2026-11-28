@@ -13,7 +13,10 @@ export const adminBrandingContract = {
     .output(adminBrandingClearOutputDto),
   upload: defineProcedure(
     { method: 'POST', path: '/admin/branding/upload' },
-    { requestBodyLimit: { maxBytes: BRANDING_UPLOAD_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' } },
+    {
+      requestTimeoutMs: 30 * 60_000,
+      requestBodyLimit: { maxBytes: BRANDING_UPLOAD_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' },
+    },
   )
     .input(adminBrandingUploadInput)
     .output(adminBrandingUploadOutputDto),

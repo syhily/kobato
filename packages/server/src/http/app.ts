@@ -7,6 +7,7 @@ import { apiRouter } from '@kobato/server/http/api-router'
 import { errorJsonResponse } from '@kobato/server/http/errors'
 import { csrfGuard } from '@kobato/server/http/middlewares/csrf'
 import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
+import { fixedBodyLimit } from '@kobato/server/http/middlewares/fixed-body-limit'
 import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { createOrpcTraceInterceptor } from '@kobato/server/http/orpc-trace'
 import { RPC_BODY_LIMITS } from '@kobato/server/http/request/rpc-body-limits'
@@ -14,7 +15,6 @@ import { resolveAppLocalization } from '@kobato/settings/app-localization'
 import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { RPCHandler } from '@orpc/server/fetch'
 import { Hono, type Context } from 'hono'
-import { bodyLimit } from 'hono/body-limit'
 
 const handler = new RPCHandler(apiRouter, {
   clientInterceptors: [createOrpcTraceInterceptor('http'), orpcInputValidationInterceptor],
@@ -39,7 +39,7 @@ export function createApiApp(): Hono<Env> {
   for (const limit of RPC_BODY_LIMITS) {
     app.use(
       limit.path,
-      bodyLimit({
+      fixedBodyLimit({
         maxSize: limit.maxBytes,
         onError: (c: Context<Env>) =>
           errorJsonResponse(

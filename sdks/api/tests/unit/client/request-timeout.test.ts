@@ -6,10 +6,16 @@ import {
 } from '@kobato/api/client/request-timeout'
 import { describe, expect, it } from 'vitest'
 
-const RESTORE_PATHS = [
+const DECLARED_TIMEOUT_PATHS = [
   '/rpc/admin/backup/uploadRestoreDecrypt',
   '/rpc/admin/backup/uploadRestore',
+  '/rpc/admin/backup/create',
+  '/rpc/admin/backup/restore',
   '/rpc/account/setup/restore',
+  '/rpc/admin/branding/upload',
+  '/rpc/admin/fonts/upload',
+  '/rpc/admin/fonts/uploadCanvas',
+  '/rpc/admin/geoip/upload',
 ]
 
 async function flush(ms: number): Promise<void> {
@@ -22,13 +28,16 @@ describe('api/client/request-timeout — declared override table', () => {
     expect(requestTimeoutMsForUrl('/rpc/public/content/bootstrap', DEFAULT_REQUEST_TIMEOUT_MS)).toBe(
       DEFAULT_REQUEST_TIMEOUT_MS,
     )
-    expect(requestTimeoutMsForUrl('/rpc/admin/backup/restore', 45_000)).toBe(45_000)
+    expect(requestTimeoutMsForUrl('/rpc/admin/backup/status', 45_000)).toBe(45_000)
+    expect(requestTimeoutMsForUrl('/rpc/public/observability/rumIntake', DEFAULT_REQUEST_TIMEOUT_MS)).toBe(
+      DEFAULT_REQUEST_TIMEOUT_MS,
+    )
     expect(requestTimeoutMsForUrl('/feed', DEFAULT_REQUEST_TIMEOUT_MS)).toBe(DEFAULT_REQUEST_TIMEOUT_MS)
     expect(requestTimeoutMsForUrl('/rpc', DEFAULT_REQUEST_TIMEOUT_MS)).toBe(DEFAULT_REQUEST_TIMEOUT_MS)
   })
 
   it('raises the timeout to the declared requestTimeoutMs metadata when it is larger', () => {
-    for (const path of RESTORE_PATHS) {
+    for (const path of DECLARED_TIMEOUT_PATHS) {
       expect(requestTimeoutMsForUrl(path, DEFAULT_REQUEST_TIMEOUT_MS)).toBe(30 * 60_000)
     }
     expect(requestTimeoutMsForProcedure(['admin', 'backup', 'uploadRestore'], DEFAULT_REQUEST_TIMEOUT_MS)).toBe(

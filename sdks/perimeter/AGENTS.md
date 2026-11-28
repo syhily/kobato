@@ -26,7 +26,8 @@ receive), the trusted-proxy visitor address, and the scheme fix. A public sdk pa
   plus `content-encoding`/`content-length`, `set-cookie` preserved), `redirect: 'manual'`, streamed bodies both ways,
   the bounded upstream fetch (`requestTimeoutMsForUrl` raises a forwarded procedure's declared `requestTimeoutMs` when
   larger, released once kobato's headers arrive), `504 Gateway Timeout` / `502 Bad Gateway` plain text on timeout /
-  unreachable upstream.
+  unreachable upstream. Because `content-length` is stripped as hop-by-hop and the body streams (`duplex: 'half'`),
+  every forwarded bodied request reaches kobato chunked — the backend's body limits must accept chunked bodies.
 - The two relays key kobato's rate limits on the forwarded visitor address through the request-scoped relay client
   (`src/relay-shared.ts`, internal to the package, over `createKobatoServerClient`; it also holds the capped body read
   both relays share): `rumIntakeRelay` answers `POST /api/rum/intake/*` with `Cache-Control: no-store` on every answer,

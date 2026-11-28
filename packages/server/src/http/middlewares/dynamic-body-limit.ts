@@ -1,3 +1,9 @@
+// Adapted from hono/src/middleware/body-limit (MIT, https://github.com/honojs/hono):
+// the chunked path streams a pass-through body with a running byte count instead
+// of buffering, resolves the cap per request, rebuilds the request from its URL —
+// never from the request object, which fails undici's brand check on
+// @hono/node-server's lightweight requests — and preserves the inbound signal.
+
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, MiddlewareHandler } from 'hono'
 
@@ -70,6 +76,7 @@ export function dynamicBodyLimit(options: DynamicBodyLimitOptions): MiddlewareHa
       method: c.req.raw.method,
       headers: c.req.raw.headers,
       body,
+      signal: c.req.raw.signal,
       duplex: 'half',
     }
     c.req.raw = new Request(c.req.raw.url, init)

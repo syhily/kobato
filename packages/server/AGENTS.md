@@ -75,12 +75,17 @@ handler), and the final 404 — and `listenKobato(app)` is the production listen
 and port, `overrideGlobalObjects: false`, and `serverOptions: HTTP_SERVER_OPTIONS` from
 `@kobato/base/utils/http-server-options` — the ONE source of the Node `http.ServerOptions` both Kobato listeners bind,
 sayaka's `createHonoServer` the other; `requestTimeout: 0` because the application-level `requestTimeout` middleware and
-its per-procedure overrides own the request deadline, never Node's 300 s default), which `infra/lifecycle.ts`'s
-`restartServer` serves through as well — a cold boot and a restart bind identical options. It serves files and a shell
-document and imports no web package, and only `bootstrap/start-kobato.ts` calls it. The pipeline keeps the static
-`secureHeaders` CSP (`overwrite: false` — a handler-set CSP, i.e. the SPA shell nonce policy, survives), the conditional
-HSTS header, and the generic static-asset `cache` middleware; there is no per-request dynamic CSP, `Accept-CH`, or
-Webmention `Link` — kobato no longer renders documents.
+its per-procedure overrides own the request deadline, never Node's 300 s default — the middleware rebuilds `c.req.raw`
+from its URL with the inbound signal composed with a deadline timer (`new Request(raw.url, …)`, never
+`new Request(raw, …)`: `@hono/node-server`'s lightweight requests carry no undici private state, so the request-object
+form throws), and when the deadline fires and the downstream unwinds with an error the answer is 503 with the
+`error.api.timeout` descriptor — reached either as a throw propagating through `next()` or as `c.error` observed after
+`next()`, since Hono's compose routes handler errors to `onError` instead of back up the middleware chain), which
+`infra/lifecycle.ts`'s `restartServer` serves through as well — a cold boot and a restart bind identical options. It
+serves files and a shell document and imports no web package, and only `bootstrap/start-kobato.ts` calls it. The
+pipeline keeps the static `secureHeaders` CSP (`overwrite: false` — a handler-set CSP, i.e. the SPA shell nonce policy,
+survives), the conditional HSTS header, and the generic static-asset `cache` middleware; there is no per-request dynamic
+CSP, `Accept-CH`, or Webmention `Link` — kobato no longer renders documents.
 
 - Controllers and loaders **orchestrate only** — logic stays in `domains/<x>/service.ts`. `controllers/**` mirrors the
   `apiRouter` groups one-to-one (`apiRouter.public.comments` ⇔ `controllers/public/comments-*.controller.ts`); only the
@@ -172,7 +177,17 @@ canonical-path, frozen-key tested; eligibility is never inferred from the HTTP m
   lower audience layer) → declare in `@kobato/api/rpc/<group>/` → implement on the right `implement*` base → register in
   `apiRouter` and in the group composition root in `@kobato/api`.
 - `requestTimeoutMs`, `requestBodyLimit`, `installGateExempt`, and `telemetryExcluded` are declared on the procedure and
-  derived through `@kobato/api/rpc/metadata` — no parallel Hono/browser path lists.
+  derived through `@kobato/api/rpc/metadata` — no parallel Hono/browser path lists. The request deadline defaults to 30
+  s; per-procedure overrides come from the contract's `requestTimeoutMs` — the same metadata sayaka's forwarder bounds
+  by through `requestTimeoutMsForUrl` (`@kobato/api/client/request-timeout`). A procedure declares a longer timeout only
+  when its legitimate client can legitimately exceed the default: an interactive admin upload over a slow link
+  (branding, GeoIP, font uploads) or an in-request long job (backup create/restore, setup restore). A relay hop whose
+  caller buffers the body before calling server-to-server — sayaka's RUM intake relay — keeps the default.
+  `requestBodyLimit` is enforced in `createApiApp` by `middlewares/fixed-body-limit.ts` (per-procedure path, fixed cap,
+  buffers a chunked body and rebuilds via `new Request(raw.url, …)` with the inbound signal preserved) ahead of the
+  global `middlewares/dynamic-body-limit.ts` (a streaming pass-through that likewise rebuilds from the URL and preserves
+  the inbound signal); both accept chunked bodies (no `content-length`) — the sayaka forwarder strips `content-length`
+  and streams, so every forwarded bodied request arrives chunked.
 - A multi-column field-update procedure MUST use `mergePatchInput` from `@kobato/api/contracts/primitives`
   (`clearable(...)` for nullable columns, `splitMergePatch(input)` in the handler) — pinned by
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`, reference `admin.users.update`.

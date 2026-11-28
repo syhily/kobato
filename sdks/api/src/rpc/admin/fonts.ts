@@ -27,6 +27,7 @@ export const adminFontsContract = {
   upload: defineProcedure(
     { method: 'POST', path: '/admin/fonts/package/upload' },
     {
+      requestTimeoutMs: 30 * 60_000,
       requestBodyLimit: {
         maxBytes: FONT_MAX_BYTES,
         messageKey: 'fonts.error.packageTooLarge',
@@ -38,7 +39,10 @@ export const adminFontsContract = {
     .output(adminFontUploadOutputDto),
   uploadCanvas: defineProcedure(
     { method: 'POST', path: '/admin/fonts/upload' },
-    { requestBodyLimit: { maxBytes: CANVAS_FONT_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' } },
+    {
+      requestTimeoutMs: 30 * 60_000,
+      requestBodyLimit: { maxBytes: CANVAS_FONT_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' },
+    },
   )
     .input(adminCanvasFontUploadInput)
     .output(adminCanvasFontUploadOutputDto),

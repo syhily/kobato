@@ -27,10 +27,10 @@ export const adminBackupContract = {
   list: defineProcedure({ method: 'GET', path: '/admin/backup/list' })
     .input(adminBackupListInput)
     .output(adminBackupListOutputDto),
-  create: defineProcedure({ method: 'POST', path: '/admin/backup/create' })
+  create: defineProcedure({ method: 'POST', path: '/admin/backup/create' }, { requestTimeoutMs: 30 * 60_000 })
     .input(adminBackupCreateInput)
     .output(adminBackupCreateOutputDto),
-  restore: defineProcedure({ method: 'POST', path: '/admin/backup/restore' })
+  restore: defineProcedure({ method: 'POST', path: '/admin/backup/restore' }, { requestTimeoutMs: 30 * 60_000 })
     .input(adminBackupRestoreInput)
     .output(adminBackupRestoreOutputDto),
   delete: defineProcedure({ method: 'POST', path: '/admin/backup/delete' })
