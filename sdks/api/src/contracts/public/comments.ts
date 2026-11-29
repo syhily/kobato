@@ -1,7 +1,9 @@
 import { honeypotField, idString, isoDateTime, successDto } from '@kobato/api/contracts/primitives'
-import { commentEditorStateSchema, type CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import { httpUrlOrEmptyStringSchema } from '@kobato/base/utils/url-schema'
 import { z } from 'zod'
+
+export const COMMENT_BODY_MAX_CHARS = 40_000
+export const commentBodySchema = z.string().max(COMMENT_BODY_MAX_CHARS)
 
 export const commentBaseDto = z.object({
   id: idString,
@@ -9,7 +11,7 @@ export const commentBaseDto = z.object({
   updatedAt: isoDateTime,
   deleteAt: isoDateTime.nullable(),
   deleteRequestedAt: isoDateTime.nullable().optional(),
-  body: commentEditorStateSchema,
+  body: commentBodySchema,
   content: z.string().nullable(),
   type: z.enum(['post', 'page']).nullable(),
   ownerId: idString.nullable(),
@@ -42,7 +44,7 @@ export type CommentItemWire = z.infer<typeof commentItemDto>
 export const ownCommentMutationDto = z.object({ comment: commentItemDto })
 export type OwnCommentMutationOutput = z.infer<typeof ownCommentMutationDto>
 
-export const commentUpdateOwnInputSchema = z.object({ commentId: z.string(), body: commentEditorStateSchema })
+export const commentUpdateOwnInputSchema = z.object({ commentId: z.string(), body: commentBodySchema })
 export type CommentUpdateOwnInput = z.input<typeof commentUpdateOwnInputSchema>
 export const commentIdInputSchema = z.object({ commentId: z.string() })
 export type CommentIdInput = z.infer<typeof commentIdInputSchema>
@@ -55,7 +57,7 @@ export const commentReplySchema = z
     name: z.string().max(100),
     email: z.email(),
     link: httpUrlOrEmptyStringSchema.optional(),
-    body: commentEditorStateSchema,
+    body: commentBodySchema,
     rid: z.number().optional(),
     subtitle: commentHoneypot.schema,
   })
@@ -65,12 +67,17 @@ export const commentRidSchema = z.object({
   rid: z.string().regex(/^\d+$/, { message: 'comments.error.idInvalid' as const }),
 })
 
-export const commentEditInputSchema = commentRidSchema.extend({ body: commentEditorStateSchema })
+export const commentEditInputSchema = commentRidSchema.extend({ body: commentBodySchema })
 
 export const commentListInputSchema = z.object({ page_key: z.string(), offset: z.number() })
 export const commentListOutputSchema = z.object({ comments: z.array(commentItemDto), next: z.boolean() })
 export const replyCommentOutputSchema = z.object({ comment: commentItemDto })
-export const commentGetRawOutputSchema = z.object({ body: commentEditorStateSchema })
+export const commentGetRawOutputSchema = z.object({ body: commentBodySchema })
+
+export const commentPreviewInputSchema = z.object({ body: commentBodySchema })
+export type CommentPreviewInput = z.input<typeof commentPreviewInputSchema>
+export const commentPreviewOutputSchema = z.object({ content: z.string() })
+export type CommentPreviewOutput = z.infer<typeof commentPreviewOutputSchema>
 
 export const commentRevokeTokenInputSchema = z.object({ rid: z.string() })
 export const commentRevokeTokenOutputSchema = successDto
@@ -138,7 +145,7 @@ export interface CommentReq {
   name: string
   email: string
   link?: string
-  body: CommentEditorState
+  body: string
   rid?: number
 }
 

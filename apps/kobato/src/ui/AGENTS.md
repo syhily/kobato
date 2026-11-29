@@ -14,7 +14,7 @@ components are explicit-props — no reads from sessions, route params, request 
   `ThemeProvider`, the settings contexts (`blog-settings-context`), locale sync, the document facts context and hooks,
   generic presentation hooks, and the wire features `use-logout` and `toast-api-error`. A procedure-calling hook that
   needs no UI is the contract's own (`@kobato/api/browser/use-notifications`, which `shell/AppSidebar` reads for the
-  unread badge). The comment composer is `@kobato/comments` (`LazyCommentBodyEditor`); no module in this tree or in
+  unread badge). The comment editor is `@kobato/comments` (`CommentMarkdownEditor`); no module in this tree or in
   `@kobato/ui` reads the root loader for document facts — the root maps it into the document shell
   (`@kobato/ui/components/document-shell`), and the only `useRouteLoaderData` calls under `apps/kobato/src` and
   `apps/sayaka/src` are the two roots' own `Layout`s and sayaka's `routes/layout.tsx` (`currentUser`). Workspace modules
@@ -23,10 +23,10 @@ components are explicit-props — no reads from sessions, route params, request 
   contexts (`useFontsSettingsOptional` in `ui/fonts/font-slots.ts`).
 - `ui/shared/` — cross-domain modules (`list/`, `filter-bar/`, `image-edit/`, `form/`); only genuinely multi-domain
   modules stay at the root — `use-inkling-labels.ts` (`useKobatoInklingLabels`, the one reader of the document's
-  `labels` fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer and the
-  comment dialogs all reach it through here). `useFileUpload` owns file/field guards, typed-oRPC submission, error
-  unwrap, and toast choreography — never hand-roll a fetch upload. `sortable.tsx` is the one dnd-list adapter
-  (`useSortableRow` — destructure its result; member access trips the react-compiler ref heuristic).
+  `labels` fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer reaches it
+  through here). `useFileUpload` owns file/field guards, typed-oRPC submission, error unwrap, and toast choreography —
+  never hand-roll a fetch upload. `sortable.tsx` is the one dnd-list adapter (`useSortableRow` — destructure its result;
+  member access trips the react-compiler ref heuristic).
 - `editor/` — the page-body composer glue: `PageBodyEditor` (the only module other admin domains import, mounting
   Inkling's public `InklingHostComposer` with the root-loader label table), `pickers/`, and the platform consumers
   (page-editor nodes/upload/picker/card-config, `music-card-picker.tsx` registering the picker dialog at module scope).
@@ -79,9 +79,9 @@ Token rules (merge groups, dark tiers) live in `sdks/ui/src/styles/AGENTS.md`.
   shell's `labels` fact; it is read only through `ui/shared/use-inkling-labels` (over `@kobato/ui`'s
   `useDocumentLabels`) — never by a shared or Inkling module.
 - Editor copy lives in `admin.editor.*`. The entity noun never crosses a shared boundary as text: configs carry
-  `entityLabelId` (`UiMessageId`) resolved via ICU `select`. The comment composer is `@kobato/comments`
-  (`LazyCommentBodyEditor`, `CommentContentHtml`, `comment-body-helpers`); admin dialogs mount it with `eager` and hand
-  it the root-loader table through the `labels` prop, read with `useKobatoInklingLabels` at the top of the component.
+  `entityLabelId` (`UiMessageId`) resolved via ICU `select`. The comment editor is `@kobato/comments`
+  (`CommentMarkdownEditor`, `CommentContentHtml`, `comment-body-helpers`); admin dialogs mount it controlled with
+  `value`/`onChange`.
 
 ## Page meta toggles
 

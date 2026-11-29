@@ -3,7 +3,6 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(resolve(process.cwd(), 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
-const commentCss = readFileSync(resolve(process.cwd(), 'sdks/comments/styles/comment-editor.css'), 'utf8')
 
 describe('page editor canvas scope contract', () => {
   it('pins the canvas geometry rule to the top-level .inkling-lexical', () => {
@@ -13,21 +12,6 @@ describe('page editor canvas scope contract', () => {
   it('no bare descendant .inkling-lexical rule carries canvas geometry', () => {
     for (const match of css.matchAll(/\.kobato-page-editor\s+\.inkling-lexical[^{]*\{([^}]*)\}/g)) {
       expect(match[1]).not.toMatch(/padding|zoom|max-width|margin-inline/)
-    }
-  })
-})
-
-describe('comment editor canvas scope contract', () => {
-  it('pins the canvas box rule to the top-level contentEditable', () => {
-    expect(commentCss).toContain('.kobato-comment-editor .inkling-prose.typeset-comment')
-  })
-
-  it('no descendant .inkling-prose rule without the preset anchor carries the canvas box', () => {
-    for (const match of commentCss.matchAll(/\.kobato-comment-editor\s+\.inkling-prose([^{]*)\{([^}]*)\}/g)) {
-      if (match[1].includes('typeset-comment')) {
-        continue
-      }
-      expect(match[2]).not.toMatch(/min-height|padding/)
     }
   })
 })

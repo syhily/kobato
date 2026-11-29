@@ -1,4 +1,3 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { Comment, User } from '@kobato/db/sqlite/types'
@@ -7,9 +6,8 @@ import type { SendResult } from '@kobato/server/infra/email/types'
 
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'
 import { sanitizeHtmlString } from '@kobato/base/sanitize/sanitize-html'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { findEntitySlugTitle } from '@kobato/db/sqlite/operations/content/entity-asset'
-import { lexicalStateToPlainText } from '@kobato/inkling/headless'
+import { commentPlainText } from '@kobato/server/domains/comments/services/comment-body'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
 import { sendAdminNotification } from '@kobato/server/infra/email/admin-notification'
 import { render } from '@kobato/server/infra/email/render'
@@ -28,12 +26,12 @@ function sanitizeCommentEmailHtml(html: string): string {
   return sanitizeHtmlString(html, 'comment-email')
 }
 
-function commentBodyEmailHtml(comment: { body: unknown; content: string | null }): string {
+function commentBodyEmailHtml(comment: { body: string; content: string | null }): string {
   if (comment.content !== null && comment.content !== '') {
     return sanitizeCommentEmailHtml(comment.content)
   }
   try {
-    return escapeHtml(lexicalStateToPlainText(unsafeCast<LexicalEditorState>(comment.body)))
+    return escapeHtml(commentPlainText(comment.body))
   } catch {
     return ''
   }

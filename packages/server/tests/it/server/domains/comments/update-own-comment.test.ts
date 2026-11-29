@@ -145,8 +145,7 @@ describe('updateOwnComment — persistence edges', () => {
     expect(fulfilled).toHaveLength(1)
 
     const stored = await readRow(id)
-    const firstParagraph = stored?.body.root.children[0] as unknown as { children: Array<{ text: string }> } | undefined
-    expect(['edited', 'edited concurrently']).toContain(firstParagraph?.children[0]?.text)
+    expect(['edited', 'edited concurrently']).toContain(stored?.body)
     expect(emails.sendNewComment).not.toHaveBeenCalled()
   })
 

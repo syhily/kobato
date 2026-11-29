@@ -2,7 +2,6 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { warmCommentEditorChunks } from '@kobato/comments/LazyCommentBodyEditor'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,7 +30,7 @@ interface CommentActionsProps {
 
 export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActionsProps) {
   const siteIdentity = useSiteIdentity()
-  const { locale, t } = useI18n()
+  const { t } = useI18n()
   const identity = useCommentsIdentity('CommentActions')
   const actions = useCommentsActions('CommentActions')
   const approve = useMutation({
@@ -62,7 +61,6 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
   const handleDelete = () => remove.mutate({ commentId: comment.id })
   const handleRequestDelete = () => requestDelete.mutate({ commentId: comment.id })
   const handleCancelDelete = () => cancelDelete.mutate({ commentId: comment.id })
-  const warmComposer = () => warmCommentEditorChunks(locale)
 
   return (
     <div className="flex flex-1 items-center gap-2 text-xs text-ink-4">
@@ -71,7 +69,6 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
         type="button"
         className={cn(commentFooterButtonClass, 'hover:text-brand')}
         onMouseDown={(event) => event.preventDefault()}
-        onPointerEnter={warmComposer}
         onClick={handleReply}
       >
         {t('public.comments.reply')}
@@ -81,7 +78,6 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
           type="button"
           className={cn(commentFooterButtonClass, 'hover:text-alert')}
           onMouseDown={(event) => event.preventDefault()}
-          onPointerEnter={warmComposer}
           onClick={onEditAdmin}
         >
           {t('public.comments.edit')}
@@ -92,7 +88,6 @@ export function CommentActions({ comment, onEditAdmin, onEditOwn }: CommentActio
           type="button"
           className={cn(commentFooterButtonClass, 'hover:text-alert')}
           onMouseDown={(event) => event.preventDefault()}
-          onPointerEnter={warmComposer}
           onClick={onEditOwn}
           disabled={ownEditDisabled}
         >

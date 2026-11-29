@@ -1,8 +1,6 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
-import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
+import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
+import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
 import { Button } from '@kobato/ui/components/button'
 import {
   Dialog,
@@ -20,41 +18,28 @@ import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { useKobatoInklingLabels } from '@/ui/shared/use-inkling-labels'
-
 export interface MyEditCommentDialogProps {
-  target: { id: string; body: CommentEditorState } | null
+  target: { id: string; body: string } | null
   onClose: () => void
   onSaved: () => void
 }
 
 export function MyEditCommentDialog({ target, onClose, onSaved }: MyEditCommentDialogProps) {
   const { t } = useI18n()
-  const inklingLabels = useKobatoInklingLabels()
   const update = useMutation({
     ...orpcQuery.public.comments.updateOwn.mutationOptions(),
     onSuccess: () => onSaved(),
     onError: onMutationError('admin.toast.commentSaveFailed', t),
   })
-  const [initialBody, setInitialBody] = useState<CommentEditorState>(EMPTY_COMMENT_EDITOR_STATE)
-  const [body, setBody] = useState<CommentEditorState>(EMPTY_COMMENT_EDITOR_STATE)
-  const [bodyKey, setBodyKey] = useState(0)
+  const [body, setBody] = useState('')
   const [lastTargetId, setLastTargetId] = useState(target?.id)
   if (target?.id !== lastTargetId) {
     setLastTargetId(target?.id)
-    if (!target) {
-      setInitialBody(EMPTY_COMMENT_EDITOR_STATE)
-      setBody(EMPTY_COMMENT_EDITOR_STATE)
-    } else {
-      setInitialBody(target.body)
-      setBody(target.body)
-      setBodyKey((k) => k + 1)
-    }
+    setBody(target?.body ?? '')
   }
 
   const open = target !== null
   const submitting = update.isPending
-  const dialogKey = target?.id ?? 'empty'
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -69,7 +54,7 @@ export function MyEditCommentDialog({ target, onClose, onSaved }: MyEditCommentD
             if (!target) {
               return
             }
-            if (isCommentEditorStateBlank(body)) {
+            if (commentBodyPlainText(body).trim() === '') {
               toast.error(t('admin.my.edit.empty'))
               return
             }
@@ -79,13 +64,12 @@ export function MyEditCommentDialog({ target, onClose, onSaved }: MyEditCommentD
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor="my-edit-comment-content">{t('admin.my.edit.content')}</Label>
-            <LazyCommentBodyEditor
-              eager
-              labels={inklingLabels}
-              initialBody={initialBody}
-              bodyKey={`my-edit-${dialogKey}-${bodyKey}`}
-              onBodyChange={setBody}
+            <CommentMarkdownEditor
+              id="my-edit-comment-content"
+              value={body}
+              onChange={setBody}
               disabled={submitting}
+              ariaLabel={t('admin.my.edit.content')}
             />
           </div>
           <DialogFooter>

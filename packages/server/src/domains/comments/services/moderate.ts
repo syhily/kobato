@@ -1,4 +1,3 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
@@ -110,7 +109,7 @@ export async function approveComment(db: Database, rid: string) {
   }
 }
 
-export async function updateComment(db: Database, rid: string, newBody: CommentEditorState) {
+export async function updateComment(db: Database, rid: string, newBody: string) {
   const id = idFromString(rid)
   const { body, content } = await canonicalizeCommentBody(newBody)
   await updateCommentBodyAndContent(db, id, body, content)
@@ -123,7 +122,7 @@ export async function updateComment(db: Database, rid: string, newBody: CommentE
   return withCommentBadgeTextColor(r)
 }
 
-export async function updateOwnComment(db: Database, rid: string, newBody: CommentEditorState) {
+export async function updateOwnComment(db: Database, rid: string, newBody: string) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null) {
@@ -158,7 +157,7 @@ export async function updateOwnComment(db: Database, rid: string, newBody: Comme
   return withCommentBadgeTextColor(r)
 }
 
-export async function applyOwnCommentEdit(db: Database, rid: string, newBody: CommentEditorState) {
+export async function applyOwnCommentEdit(db: Database, rid: string, newBody: string) {
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null) {
@@ -181,7 +180,7 @@ export async function applyOwnCommentEdit(db: Database, rid: string, newBody: Co
 export async function editOwnComment(
   db: Database,
   rid: string,
-  newBody: CommentEditorState,
+  newBody: string,
   viewer: ViewerIdentity,
   audit: AuditContext,
 ) {

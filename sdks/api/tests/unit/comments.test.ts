@@ -1,29 +1,26 @@
 import {
   ADMIN_COMMENT_STATUSES,
   COMMENT_TEXT_MATCHES,
+  adminCommentEditInput,
   adminCommentsLoadAllInput,
 } from '@kobato/api/contracts/admin/comments'
 import {
+  COMMENT_BODY_MAX_CHARS,
+  commentBaseDto,
+  commentBodySchema,
   commentEditInputSchema,
+  commentGetRawOutputSchema,
   commentListInputSchema,
+  commentPreviewInputSchema,
+  commentPreviewOutputSchema,
   commentReplySchema,
   commentRidSchema,
+  commentUpdateOwnInputSchema,
 } from '@kobato/api/contracts/public/comments'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { describe, expect, it } from 'vitest'
 
 const HELLO_BODY = makeCommentBody('Thoughtful comment.')
-
-const HEADING_BODY = {
-  root: {
-    type: 'root',
-    version: 1,
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    children: [{ type: 'heading', version: 1 }],
-  },
-}
 
 describe('commentReplySchema anti-spam', () => {
   const base = {
@@ -46,8 +43,8 @@ describe('commentReplySchema anti-spam', () => {
     })
   })
 
-  it('rejects a body with nodes outside the comment whitelist', async () => {
-    await expect(commentReplySchema.parseAsync({ ...base, body: HEADING_BODY })).rejects.toBeTruthy()
+  it('rejects a body that is not a string', async () => {
+    await expect(commentReplySchema.parseAsync({ ...base, body: { root: {} } })).rejects.toBeTruthy()
   })
 
   it('treats missing subtitle like empty for form submissions', async () => {
@@ -58,6 +55,40 @@ describe('commentReplySchema anti-spam', () => {
       body: base.body,
     })
     expect(data.subtitle).toBe('')
+  })
+})
+
+describe('commentBodySchema', () => {
+  it('bounds every write input, getRaw, and the DTO body to the same string schema', () => {
+    expect(commentReplySchema.shape.body).toBe(commentBodySchema)
+    expect(commentUpdateOwnInputSchema.shape.body).toBe(commentBodySchema)
+    expect(commentEditInputSchema.shape.body).toBe(commentBodySchema)
+    expect(adminCommentEditInput.shape.body).toBe(commentBodySchema)
+    expect(commentGetRawOutputSchema.shape.body).toBe(commentBodySchema)
+    expect(commentBaseDto.shape.body).toBe(commentBodySchema)
+  })
+
+  it('accepts markdown up to COMMENT_BODY_MAX_CHARS and rejects one character more', () => {
+    expect(commentBodySchema.safeParse('**bold** and `code`').success).toBe(true)
+    expect(commentBodySchema.safeParse('a'.repeat(COMMENT_BODY_MAX_CHARS)).success).toBe(true)
+    expect(commentBodySchema.safeParse('a'.repeat(COMMENT_BODY_MAX_CHARS + 1)).success).toBe(false)
+  })
+
+  it('rejects a serialized Lexical state object — the body is plain text on the wire', () => {
+    expect(commentBodySchema.safeParse({ root: { type: 'root', children: [] } }).success).toBe(false)
+  })
+})
+
+describe('commentPreviewInputSchema / commentPreviewOutputSchema', () => {
+  it('accepts a markdown body and answers rendered content', async () => {
+    const input = await commentPreviewInputSchema.parseAsync({ body: '**hi**' })
+    expect(input).toEqual({ body: '**hi**' })
+    const output = await commentPreviewOutputSchema.parseAsync({ content: '<p><strong>hi</strong></p>' })
+    expect(output).toEqual({ content: '<p><strong>hi</strong></p>' })
+  })
+
+  it('bounds the preview input by the same body schema', () => {
+    expect(commentPreviewInputSchema.shape.body).toBe(commentBodySchema)
   })
 })
 

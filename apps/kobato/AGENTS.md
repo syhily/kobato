@@ -134,8 +134,8 @@ both the backend bundle and the workspace build.
 - iOS auto-zoom: iOS Safari zooms when focusing a control with `font-size < 16px`; rewriting the viewport `<meta>` from
   `focusin` is too late. The lock is refcounted in `@kobato/comments/viewport-zoom-lock` (iOS/iPadOS WebKit only): every
   focus-ending activation holds the lock BEFORE focus lands. `useIosNoZoomOnFocus()` is mounted once at the top of the
-  root `App`; the comment composer's activation handoff holds the same lock. Do NOT re-install the hook per-form and do
-  NOT rewrite the viewport `<meta>` anywhere else.
+  root `App` and is the only lock holder. Do NOT re-install the hook per-form and do NOT rewrite the viewport `<meta>`
+  anywhere else.
 - Chunk-error recovery: `use-chunk-error-recovery` and `useReloadOnChunkError` call `triggerChunkReload` from
   `@kobato/ui/lib/chunk-reload`, the reload store `@kobato/ui`'s `ChunkReloadOverlay` (rendered by the document shell)
   subscribes to.

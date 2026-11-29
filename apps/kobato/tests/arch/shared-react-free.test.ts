@@ -170,7 +170,7 @@ const BROWSER_HOOK_TRIPWIRE_CASES = [
   { file: 'ui.ts', specifier: '@kobato/ui/components/button', typeOnly: false, banned: true },
   { file: 'ui-use-logout.ts', specifier: '@kobato/ui/lib/use-logout', typeOnly: false, banned: true },
   { file: 'inkling-barrel.ts', specifier: '@kobato/inkling', typeOnly: false, banned: true },
-  { file: 'comments-surface.ts', specifier: '@kobato/comments/CommentBodyEditor', typeOnly: false, banned: true },
+  { file: 'comments-surface.ts', specifier: '@kobato/comments/CommentMarkdownEditor', typeOnly: false, banned: true },
   { file: 'inkling-headless.ts', specifier: '@kobato/inkling/headless/collect', typeOnly: true, banned: true },
   { file: 'i18n-messages.ts', specifier: '@kobato/i18n/messages/ui/en-US', typeOnly: true, banned: true },
   { file: 'i18n-fallback-messages.ts', specifier: '@kobato/i18n/fallback-messages', typeOnly: false, banned: true },

@@ -1,4 +1,3 @@
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   commentFingerprintRows,
@@ -104,7 +103,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ownerId: opts.ownerId ?? 1,
       userId: opts.userId ?? 1,
       content: opts.content ?? 'hello',
-      body: opts.body ?? EMPTY_COMMENT_EDITOR_STATE,
+      body: opts.body ?? 'hello',
       rid: opts.rid ?? 0,
       rootId: opts.rootId ?? 0,
       isPending: opts.isPending ?? false,
@@ -267,7 +266,7 @@ describe('comments/repos/mutate — insertComment', () => {
       ownerId: pid,
       userId: u1,
       content: 'hi',
-      body: EMPTY_COMMENT_EDITOR_STATE,
+      body: 'hi',
     })
     expect(row).not.toBeNull()
     expect(row!.content).toBe('hi')
@@ -277,7 +276,7 @@ describe('comments/repos/mutate — insertComment', () => {
 describe('comments/repos/mutate — updateCommentBodyAndContent', () => {
   it('rewrites body + content', async () => {
     const id = await seedComment({ content: 'old' })
-    await updateCommentBodyAndContent(db, id, EMPTY_COMMENT_EDITOR_STATE, 'rewritten')
+    await updateCommentBodyAndContent(db, id, 'rewritten', 'rewritten')
     const rows = await sqliteOf(db).select({ content: comment.content }).from(comment).where(eq(comment.id, id))
     expect(rows[0]?.content).toBe('rewritten')
   })
@@ -286,7 +285,7 @@ describe('comments/repos/mutate — updateCommentBodyAndContent', () => {
 describe('comments/repos/mutate — updateOwnCommentBody', () => {
   it('returns 0 when updated_at has drifted (optimistic lock)', async () => {
     const id = await seedComment({ content: 'old' })
-    const n = await updateOwnCommentBody(db, id, EMPTY_COMMENT_EDITOR_STATE, 'x', new Date('2000-01-01'))
+    const n = await updateOwnCommentBody(db, id, 'x', 'x', new Date('2000-01-01'))
     expect(n).toBe(0)
   })
   it('returns 1 when the optimistic lock matches', async () => {
@@ -297,12 +296,12 @@ describe('comments/repos/mutate — updateOwnCommentBody', () => {
         ownerId: 1,
         userId: 1,
         content: 'x',
-        body: EMPTY_COMMENT_EDITOR_STATE,
+        body: 'x',
         updatedAt: new Date('2025-01-01'),
       })
       .returning()
     const id = rows[0]!.id
-    const n = await updateOwnCommentBody(db, id, EMPTY_COMMENT_EDITOR_STATE, 'y', new Date('2025-01-01'))
+    const n = await updateOwnCommentBody(db, id, 'y', 'y', new Date('2025-01-01'))
     expect(n).toBe(1)
   })
 })
@@ -316,13 +315,13 @@ describe('comments/repos/mutate — updateOwnCommentBodyAndPending', () => {
         ownerId: 1,
         userId: 1,
         content: 'x',
-        body: EMPTY_COMMENT_EDITOR_STATE,
+        body: 'x',
         updatedAt: new Date('2025-01-01'),
         isPending: false,
       })
       .returning()
     const id = rows[0]!.id
-    const n = await updateOwnCommentBodyAndPending(db, id, EMPTY_COMMENT_EDITOR_STATE, 'y', new Date('2025-01-01'))
+    const n = await updateOwnCommentBodyAndPending(db, id, 'y', 'y', new Date('2025-01-01'))
     expect(n).toBe(1)
     const after = await sqliteOf(db).select({ isPending: comment.isPending }).from(comment).where(eq(comment.id, id))
     expect(after[0]?.isPending).toBe(true)

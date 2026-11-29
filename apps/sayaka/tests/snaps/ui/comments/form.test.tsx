@@ -97,7 +97,7 @@ describe('snapshot: Comments form variants', () => {
     expect(html).toContain('回复 @雨帆')
   })
 
-  it('SSR renders the interaction-gated placeholder, not the editor island', () => {
+  it('SSR renders the markdown editor textarea, not a lazy island placeholder', () => {
     const html = renderInRouter(
       <CommentReplyForm
         commentKey="https://example.com/posts/hello/"
@@ -106,8 +106,9 @@ describe('snapshot: Comments form variants', () => {
         onReplied={() => undefined}
       />,
     )
-    expect(html).toContain('role="textbox"')
+    expect(html).toContain('<textarea')
     expect(html).toContain('aria-label="评论内容"')
+    expect(html).toContain('data-comment-editor')
     expect(html).not.toContain('contenteditable')
   })
 })

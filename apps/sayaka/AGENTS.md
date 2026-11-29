@@ -83,7 +83,7 @@ domain logic.
   post bodies, so the package stays declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
   ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
-  public comment composer is the `@kobato/comments` surface (`LazyCommentBodyEditor`, `CommentContentHtml`,
+  public comment surface is the `@kobato/comments` package (`CommentMarkdownEditor`, `CommentContentHtml`,
   `comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold); the workspace is the
   kobato app (`apps/kobato`) and everything from it stays banned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - The root `Layout` renders `@kobato/ui`'s `DocumentShell` over `DocumentFacts` mapped from the root loader data
@@ -177,7 +177,7 @@ domain logic.
 
 - `tests/e2e/` and `tests/browser/` hold the PUBLIC-site HTTP e2e and real-browser journeys moved here from
   `apps/kobato/tests` (ADR-0009): home/listings/details, the comment moderation flow, four-locale i18n, the public
-  composer's locale-chunk loading, the cold-load popup journeys. Both run against the booted kobato+sayaka PAIR — the
+  comment editor's localized chrome, the cold-load popup journeys. Both run against the booted kobato+sayaka PAIR — the
   vitest e2e helpers live under `tests/e2e/` (plain `fetch` over `@kobato/instance/client/*`; admin RPC talks to
   kobato's origin, every public URL and viewer RPC goes through sayaka's origin) and the Playwright journeys import the
   SHARED journey support from `@kobato/instance/browser/{fixtures,journey,settings-api}` — there is no per-tree

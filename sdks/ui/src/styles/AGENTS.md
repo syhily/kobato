@@ -1,8 +1,7 @@
 # UI style conventions
 
 `sdks/ui/src/styles/` contains only host-agnostic design-system partials. Product compilation entries and `@source`
-graphs belong to the consuming app; Inkling host chrome lives outside this tree — the comment canvas chrome is the
-comment surface's own `sdks/comments/styles/comment-editor.css`, and only the page-editor host chrome
+graphs belong to the consuming app; Inkling host chrome lives outside this tree — only the page-editor host chrome
 (`apps/kobato/src/ui/styles/inkling-editor.css`) is the workspace's
 (`sdks/ui/tests/unit/contract/style-ownership.test.ts` forbids product imports, product scan graphs, and additional
 product styles here).

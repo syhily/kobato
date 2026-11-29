@@ -1,4 +1,3 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MyCommentEntity, MyCommentsFilters } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import type { EntityType } from '@kobato/db/sqlite/target'
@@ -11,11 +10,12 @@ import {
   listMyComments,
   mineSoftDeleteCutoff,
 } from '@kobato/db/sqlite/operations/engagement/comment-account'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
 import { entityPermalink } from '@kobato/server/domains/content/urls'
 
 export interface MineCommentItem {
   id: string
-  body: CommentEditorState
+  body: string
   content: string | null
   createdAtIso: string
   deletedAtIso: string | null
@@ -91,7 +91,7 @@ export async function loadMineCommentsPage(
 
     return {
       id: String(c.id),
-      body: c.body,
+      body: toCommentMarkdown(c.body),
       content: c.content ?? null,
       createdAtIso: c.createAt ? new Date(c.createAt).toISOString() : '',
       deletedAtIso: c.deleteAt ? new Date(c.deleteAt).toISOString() : null,

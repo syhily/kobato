@@ -19,8 +19,8 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   family, `use-logout`, `toast-api-error`), `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
   `/headless/` document model), and `perimeter` (`@kobato/perimeter`, the Hono layer in front of a kobato backend —
   forwarding, the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never
-  an environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface consuming
-  Inkling through its lean entries, ADR-0012 §4) (`sdks/AGENTS.md`).
+  an environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface — the
+  Markdown comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
 - `packages/` — private product packages, never published: `@kobato/server` and `@kobato/db`. `@kobato/server` owns the
   backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
   `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
@@ -107,9 +107,8 @@ pipeline holds no dependency on the sayaka app; generated probe JavaScript; and 
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
 - Inkling exposes every source module as `@kobato/inkling/<path>` and imports itself that way; outside `sdks/inkling`
-  consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries
-  (`@kobato/comments` consumes those; the comment surface itself is `@kobato/comments/*`) — a deep import past those
-  surfaces fails the arch test.
+  consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries (exact rows
+  of the exports map with no remaining consumer) — a deep import past those surfaces fails the arch test.
 
 ## Layering
 
@@ -121,11 +120,12 @@ section pins the direction graph only — package composition rules live in each
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **an sdk package
   never imports `packages/*` or an app**; **nothing imports `packages/*`** except the app that mounts it
   (`apps/kobato`), its tests, and the tools.
-- `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` ← `comments` — an sdk imports the shared leaves and the sdk
-  packages below it, never one above; `@kobato/inkling` → `ui`, `i18n`, `base`; `@kobato/comments` → `inkling` (lean
-  entries only), `ui`, `i18n`, `base`. `@kobato/perimeter` sits beside `ui` on the same step (`shared/*` ← `api` ←
-  `perimeter`): it imports the api client and the shared leaves, and no sdk imports it.
-- `@kobato/api` → the shared leaves only: the contract validates post/page/comment bodies with the floor's
+- `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` and `shared/*` ← `api` ← `ui` ← `comments` — the two top
+  packages never import each other, and an sdk imports the shared leaves and the sdk packages below it, never one above;
+  `@kobato/inkling` → `ui`, `i18n`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `i18n`, `base`,
+  never `@kobato/inkling`. `@kobato/perimeter` sits beside `ui` on the same step (`shared/*` ← `api` ← `perimeter`): it
+  imports the api client and the shared leaves, and no sdk imports it.
+- `@kobato/api` → the shared leaves only: the contract validates post/page bodies with the floor's
   `@kobato/base/lexical` schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
   binding, and the contract's data hooks (`use-notifications`); a browser hook imports the contract, the client, and

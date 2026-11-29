@@ -22,9 +22,9 @@ vi.mock('@/ui/comments/use-comment-guest', () => ({
   }),
 }))
 
-vi.mock('@kobato/comments/LazyCommentBodyEditor', () => ({
-  LazyCommentBodyEditor: ({ bodyKey }: { bodyKey: string }) => (
-    <textarea data-test="comment-body-editor" data-body-key={bodyKey} />
+vi.mock('@kobato/comments/CommentMarkdownEditor', () => ({
+  CommentMarkdownEditor: ({ value }: { value: string }) => (
+    <textarea data-test="comment-body-editor" data-comment-editor defaultValue={value} />
   ),
 }))
 

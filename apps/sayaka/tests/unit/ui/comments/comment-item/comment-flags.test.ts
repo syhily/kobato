@@ -1,6 +1,5 @@
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
 
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { describe, expect, it } from 'vitest'
 
 import { commentFlags, type CommentIdentity } from '@/ui/comments/comment-item/comment-flags'
@@ -11,7 +10,7 @@ function makeComment(overrides: Partial<CommentItemWire> = {}): CommentItemWire 
     createAt: '2024-01-15T08:30:00.000Z',
     updatedAt: '2024-01-15T08:30:00.000Z',
     deleteAt: null,
-    body: EMPTY_COMMENT_EDITOR_STATE,
+    body: 'hello **world**',
     content: null,
     type: 'post',
     ownerId: '1',

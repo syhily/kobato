@@ -4,35 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 const env = e2eEnv()
 
-const COMMENT_BODY = {
-  root: {
-    type: 'root',
-    version: 1,
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    children: [
-      {
-        type: 'paragraph',
-        version: 1,
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        children: [
-          {
-            type: 'extended-text',
-            version: 1,
-            detail: 0,
-            format: 0,
-            mode: 'normal',
-            style: '',
-            text: 'e2e 评论旅程标记',
-          },
-        ],
-      },
-    ],
-  },
-}
+const COMMENT_BODY = 'e2e 评论旅程标记 **加粗片段**'
+
+const COMMENT_BODY_RENDERED = 'e2e 评论旅程标记 <strong>加粗片段</strong>'
 
 function makePostBody(text: string) {
   return {
@@ -147,7 +121,7 @@ describe('public comments flow (HTTP e2e)', () => {
       expect(visible.json.comments.map((c) => c.id)).toContain(commentId)
 
       const rerendered = await anon.get('/posts/e2e-comments')
-      expect(await rerendered.text()).toContain('e2e 评论旅程标记')
+      expect(await rerendered.text()).toContain(COMMENT_BODY_RENDERED)
     } finally {
       await callE2eRpc(admin, '/admin/posts/delete', { id: String(created.json.post.id) }, csrfToken)
     }

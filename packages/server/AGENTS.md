@@ -20,15 +20,16 @@ server/
 
 - Only `bootstrap/` may know every layer. `bootstrap/start-kobato.ts` is the composition root: `startKobato(options)`
   builds the app, wraps its fetch handler (`http/leaked-response.ts`) before anything binds it, listens (or adopts the
-  host's HTTP server) and registers the server and the restart app, then runs migrations and secrets, settings
-  hydration, observability provisioning and retention, the job registry and the schedulers, the setup token, and the
-  process pool, in that order, with the run-once guards (`migrationsRan`, `bootStepsRan` — the secrets migration, the
-  settings refresh, and the job start — `domains/observability/runtime-manager.started`, the `ManagedEngine` handles,
-  the per-module disposers) kept in the dev-host state store (`infra/dev-host-state.ts`; `apps/kobato/AGENTS.md`) —
-  never in `import.meta.hot.data`, which no module under the package reads; nothing inside the package imports the
-  composition root (pinned). The engine lifecycles (`db-lifecycle`, `analytics-lifecycle`) are the one `bootstrap/` seam
-  the request pipeline and the analytics controllers reach. `assets/` is static data outside the import graph. A file
-  belongs to exactly one root.
+  host's HTTP server) and registers the server and the restart app, then runs migrations and secrets, the settings
+  refresh and the comment-markdown backfill, settings hydration, observability provisioning and retention, the job
+  registry and the schedulers, the setup token, and the process pool, in that order, with the run-once guards
+  (`migrationsRan`, `bootStepsRan` — the secrets migration, the settings refresh, the comment-markdown backfill, and the
+  job start — `domains/observability/runtime-manager.started`, the `ManagedEngine` handles, the per-module disposers)
+  kept in the dev-host state store (`infra/dev-host-state.ts`; `apps/kobato/AGENTS.md`) — never in
+  `import.meta.hot.data`, which no module under the package reads; nothing inside the package imports the composition
+  root (pinned). The engine lifecycles (`db-lifecycle`, `analytics-lifecycle`) are the one `bootstrap/` seam the request
+  pipeline and the analytics controllers reach. `assets/` is static data outside the import graph. A file belongs to
+  exactly one root.
 - `infra/*` imports nothing from `domains/`, `http/`, or `render/`. `domains/*` imports nothing from `bootstrap/*`:
   wiring goes through `wire*` seams; background jobs self-register on `infra/job-registry`.
 - `http/controllers/*` and `http/loaders/*` orchestrate only; `render/*` never persists.
@@ -57,6 +58,13 @@ feature files. Once a subdirectory exists (`services/`, `repos/`), the root file
   replyable, `admin` never, `broadcast` only for NON-ADMIN recipients (a reply to a replyable broadcast forks a new
   `direct` thread); reads/replies gate on `isThreadParticipant`; broadcasts never email; every read resolves through
   `domains/notifications/message.ts`.
+- `comments/`: a comment's wire `body` is its Markdown source (`COMMENT_BODY_MAX_CHARS` bound in the contract).
+  `services/canonicalize.ts` parses it through Inkling's headless `markdownToCommentState`, gates it (block/link/length
+  limits, blank check), and stores the prerendered `content` HTML beside the unchanged Markdown; `previewCommentContent`
+  is the same render without persistence, answering `public.comments.preview`. `services/comment-body.ts` is the
+  legacy-row seam: `isLegacyCommentState` detects a serialized Lexical state, `toCommentMarkdown` converts it back to
+  Markdown, and `commentPlainText` extracts plain text through the same seam. `services/backfill-markdown.ts` converts
+  legacy rows in id-ordered CAS pages at boot (best-effort logging, skipped under Vitest).
 - Outbound webmentions are `webmention_outbox` rows (UNIQUE(source,target)) driven by a sequential single-worker loop:
   `sent` rows never re-send; a later republish only raises `nextRetryAt`.
 

@@ -1,4 +1,3 @@
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { like, metric } from '@kobato/db/sqlite/schema/metric'
@@ -55,7 +54,7 @@ async function seedComment(ownerId: number, opts: { isPending?: boolean } = {}):
       ownerId,
       userId: 1,
       content: 'hello',
-      body: EMPTY_COMMENT_EDITOR_STATE,
+      body: 'hello',
       rid: 0,
       isPending: opts.isPending ?? false,
     })

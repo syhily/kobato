@@ -5,9 +5,9 @@ import {
   commentEditorStateTextLength,
   isCommentEditorStateBlank,
 } from '@kobato/base/lexical/comment-schema'
-import { compactLexicalEditorState } from '@kobato/base/lexical/dialect'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { lexicalStateToPlainText } from '@kobato/inkling/headless'
+import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/inkling/headless'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 import { decideContentLengthGate } from '@kobato/server/domains/comments/services/policy'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
@@ -19,16 +19,19 @@ import { z } from 'zod'
 const COMMENT_MAX_BLOCKS = 200
 const COMMENT_MAX_HTTP_URLS = 3
 
-export async function canonicalizeCommentBody(input: unknown): Promise<{ body: CommentEditorState; content: string }> {
-  let parsed: CommentEditorState
+function parseCommentMarkdown(markdown: string): CommentEditorState {
   try {
-    parsed = commentEditorStateSchema.parse(input)
+    return markdownToCommentState(markdown)
   } catch (error) {
     if (error instanceof z.ZodError) {
       throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.bodyInvalid'))
     }
     throw error
   }
+}
+
+async function renderCommentContent(markdown: string): Promise<string> {
+  const parsed = parseCommentMarkdown(markdown)
 
   if (parsed.root.children.length > COMMENT_MAX_BLOCKS) {
     throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.tooLongRetry'))
@@ -53,13 +56,20 @@ export async function canonicalizeCommentBody(input: unknown): Promise<{ body: C
     throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.prerenderInvalid'))
   }
 
-  let content: string
   try {
-    content = await computeCommentContentProjection(revalidated.data)
+    return await computeCommentContentProjection(revalidated.data)
   } catch {
-    content = lexicalStateToPlainText(revalidated.data)
+    return lexicalStateToPlainText(revalidated.data)
   }
-  return { body: compactLexicalEditorState(revalidated.data), content }
+}
+
+export async function canonicalizeCommentBody(markdown: string): Promise<{ body: string; content: string }> {
+  const content = await renderCommentContent(markdown)
+  return { body: markdown, content }
+}
+
+export async function previewCommentContent(markdown: string): Promise<string> {
+  return renderCommentContent(markdown)
 }
 
 function stripServerFilledFields(state: CommentEditorState): void {
@@ -68,7 +78,7 @@ function stripServerFilledFields(state: CommentEditorState): void {
     if (keys === undefined) {
       return
     }
-    const record = node as Record<string, unknown>
+    const record = unsafeCast<Record<string, unknown>>(node)
     for (const key of keys) {
       record[key] = ''
     }
@@ -81,7 +91,7 @@ function countLinks(state: CommentEditorState): number {
     if (node.type !== 'link' && node.type !== 'autolink') {
       return
     }
-    const url = (node as Record<string, unknown>).url
+    const url = unsafeCast<Record<string, unknown>>(node).url
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
       total += 1
     }

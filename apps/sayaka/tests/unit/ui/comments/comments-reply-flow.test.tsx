@@ -1,7 +1,6 @@
 import type { Comments as CommentsData } from '@kobato/api/contracts/public/comments'
 
 import { makeComment } from '@kobato/api/tests/utils/catalog'
-import { kobatoInklingLabelsZhCN } from '@kobato/i18n/inkling-labels/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
@@ -15,11 +14,9 @@ import { Comments } from '@/ui/comments/Comments'
 
 mockTanstackQuery()
 
-vi.mock('@kobato/comments/CommentBodyEditor', () => ({
-  CommentBodyEditor: ({ labels }: { labels?: Record<string, string> }) => (
-    <div data-testid="composer" contentEditable suppressContentEditableWarning>
-      {labels?.['placeholder.editor'] ?? 'english-defaults'}
-    </div>
+vi.mock('@kobato/comments/CommentMarkdownEditor', () => ({
+  CommentMarkdownEditor: ({ ariaLabel }: { ariaLabel: string }) => (
+    <textarea data-comment-editor data-testid="composer" aria-label={ariaLabel} />
   ),
 }))
 
@@ -51,11 +48,12 @@ beforeAll(() => {
   window.HTMLElement.prototype.scrollIntoView = vi.fn()
 })
 
-describe('Comments — clicking 回复 activates the inline composer', () => {
-  it('mounts the reply form under the target comment, eager and focused', async () => {
+describe('Comments — clicking 回复 activates the inline editor', () => {
+  it('mounts the reply form under the target comment and focuses the textarea', async () => {
     renderComments()
 
-    expect(screen.queryByTestId('composer')).toBeNull()
+    const respondBefore = document.getElementById('respond')!
+    expect(document.getElementById('user-comment-2')!.parentElement!.contains(respondBefore)).toBe(false)
 
     fireEvent.click(screen.getAllByText('回复')[1])
 
@@ -66,14 +64,14 @@ describe('Comments — clicking 回复 activates the inline composer', () => {
     expect(document.querySelectorAll('#respond')).toHaveLength(1)
 
     await waitFor(() => expect(document.activeElement).toBe(composer))
-    expect(composer.textContent).toBe(kobatoInklingLabelsZhCN['placeholder.editor'])
+    expect(composer).toHaveAttribute('aria-label', '评论内容')
   })
 
-  it('keeps the top-level form interaction-gated while no reply target is active', () => {
+  it('renders the top-level form in place while no reply target is active', () => {
     renderComments()
 
     const respond = document.getElementById('respond')!
     expect(document.getElementById('user-comment-1')!.contains(respond)).toBe(false)
-    expect(screen.queryByTestId('composer')).toBeNull()
+    expect(screen.getByTestId('composer')).toBeTruthy()
   })
 })

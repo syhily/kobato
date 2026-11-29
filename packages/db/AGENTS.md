@@ -14,7 +14,8 @@ operations, migrations, and error classification. It depends on `@kobato/setting
   tables, `query.ts` the standalone builder and executor seam; dashboard reads live in `duckdb/queries/`. Diagnostics go
   through an injected `DuckDBLogger`.
 - `sqlite/schema/` contains persistence schema and canonical enum lists only; domain validation and wire DTOs stay in
-  `@kobato/api/contracts` or the owning server domain (value parity is pinned by server tests).
+  `@kobato/api/contracts` or the owning server domain (value parity is pinned by server tests). `comment.body` holds the
+  comment's Markdown source as plain text (legacy serialized-Lexical rows are converted at server boot).
 - `sqlite/operations/` owns every SQLite query and transaction behind semantic operations, grouped by `content/`,
   `taxonomy/`, `identity/`, `engagement/`, or `system/` — no flat modules. Split large modules by read/list/write/
   workflow responsibilities, not by table count; never add re-export barrels. Domain orchestration, DTOs,

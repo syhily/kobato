@@ -1,5 +1,4 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpc } from '@kobato/api/browser/client'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
@@ -85,7 +84,7 @@ export function approveCommentInPages(data: AdminCommentsData, id: string): Admi
 export function updateCommentBodyInPages(
   data: AdminCommentsData,
   id: string,
-  body: CommentEditorState,
+  body: string,
   content: string | null,
 ): AdminCommentsData {
   return {
@@ -295,7 +294,7 @@ export function useCommentsController({ filters, dispatch, queryInput, intents }
     [patchPages],
   )
   const updateCommentBody = useCallback(
-    (id: string, body: CommentEditorState, content: string | null) =>
+    (id: string, body: string, content: string | null) =>
       patchPages((data) => updateCommentBodyInPages(data, id, body, content)),
     [patchPages],
   )

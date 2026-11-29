@@ -1,12 +1,10 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-
 export interface CommentAndUser {
   id: number
   createAt: Date
   updatedAt: Date
   deleteAt: Date | null
   deleteRequestedAt?: Date | string | null
-  body: CommentEditorState
+  body: string
   content: string | null
   type: 'post' | 'page' | null
   ownerId: number | null

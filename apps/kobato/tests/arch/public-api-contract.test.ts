@@ -16,6 +16,7 @@ const PUBLIC_ROUTE_MANIFEST: Record<string, string> = {
   'comments.loadComments': 'GET /comments/list',
   'comments.getRaw': 'GET /comments/get-raw',
   'comments.edit': 'POST /comments/edit',
+  'comments.preview': 'POST /comments/preview',
   'comments.updateOwn': 'POST /comments/update-own',
   'comments.requestDeleteOwn': 'POST /comments/request-delete-own',
   'comments.cancelDeleteOwn': 'POST /comments/cancel-delete-own',
@@ -58,6 +59,7 @@ const PUBLIC_ROUTE_MANIFEST: Record<string, string> = {
 const PUBLIC_POST_PROCEDURES: readonly string[] = [
   'comments.replyComment',
   'comments.edit',
+  'comments.preview',
   'comments.updateOwn',
   'comments.requestDeleteOwn',
   'comments.cancelDeleteOwn',
@@ -150,6 +152,7 @@ describe('public API contract seam', () => {
       '/rpc/public/comments/getRaw',
       '/rpc/public/comments/loadComments',
       '/rpc/public/comments/myComments',
+      '/rpc/public/comments/preview',
       '/rpc/public/comments/replyComment',
       '/rpc/public/comments/requestDeleteOwn',
       '/rpc/public/comments/revokeToken',

@@ -15,12 +15,10 @@
   tree) and owns the admin zoom/scrollbar utilities — unlayered host rules only, never a compilation entry (no
   `@import 'tailwindcss'`, no top-level cascade-layer order declaration, no UI reference). The public-surface partials
   live in the sayaka app. The `dark` variant stays UI-owned: partials must not re-declare `@custom-variant`.
-- `src/ui/styles/inkling-editor.css` is imported with Inkling's own `index.css` by `PageBodyEditor`; the comment canvas
-  twin is `@kobato/comments`' `styles/comment-editor.css`, imported by `@kobato/comments/CommentBodyEditor`. The page
-  canvas uses `zoom: 2/3`, token/spacing bridges, and host-card token restores; the comment canvas has no zoom (it
-  breaks contenteditable IME painting). Inkling owns its own preflight, dark variant, layer, utilities, and source scan:
-  never import Inkling's sheet through another Tailwind compile and never scan Inkling sources (the one sanctioned
-  surface scan of Inkling code is `cards.css`, which lives in Inkling). Contracts:
+- `src/ui/styles/inkling-editor.css` is imported with Inkling's own `index.css` by `PageBodyEditor`. The page canvas
+  uses `zoom: 2/3`, token/spacing bridges, and host-card token restores. Inkling owns its own preflight, dark variant,
+  layer, utilities, and source scan: never import Inkling's sheet through another Tailwind compile and never scan
+  Inkling sources (the one sanctioned surface scan of Inkling code is `cards.css`, which lives in Inkling). Contracts:
   `apps/kobato/tests/arch/editor-canvas-scope.test.ts`, `editor-host-card-tokens.test.ts`,
   `tailwind-source-ownership.test.ts`.
 - The entry takes `@kobato/ui/styles/tailwind.css` as a `reference` compile contract (tokens and the UI-owned `dark`

@@ -4,14 +4,12 @@ import type {
   ReplyCommentInput,
   ReplyCommentOutput,
 } from '@kobato/api/contracts/public/comments'
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { CommentFormUser } from '@kobato/catalog/model'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
-import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
+import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
 import { brandingVersionSuffix } from '@kobato/settings/presentation'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
@@ -46,8 +44,7 @@ export function CommentReplyForm({
   const assets = useAssetsSettingsOptional()
   const defaultAvatar = `/images/default-avatar.png${brandingVersionSuffix(assets?.branding?.defaultAvatar)}`
 
-  const [body, setBody] = useState<CommentEditorState>(EMPTY_COMMENT_EDITOR_STATE)
-  const [bodyKey, setBodyKey] = useState(0)
+  const [body, setBody] = useState('')
   const [submitError, setSubmitError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement | null>(null)
   const [avatarSrc, setAvatarSrc] = useState<string>(() => {
@@ -85,8 +82,7 @@ export function CommentReplyForm({
           avatar: avatarSrc,
         })
       }
-      setBody(EMPTY_COMMENT_EDITOR_STATE)
-      setBodyKey((k) => k + 1)
+      setBody('')
       formRef.current?.reset()
     },
     onError: (error) => {
@@ -117,7 +113,7 @@ export function CommentReplyForm({
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (isCommentEditorStateBlank(body)) {
+    if (commentBodyPlainText(body).trim() === '') {
       setSubmitError(t('public.comments.submitEmpty'))
       return
     }
@@ -166,14 +162,13 @@ export function CommentReplyForm({
         </div>
         <div className="flex-1">
           <div className="relative mb-4">
-            <LazyCommentBodyEditor
-              initialBody={EMPTY_COMMENT_EDITOR_STATE}
-              bodyKey={`reply-${bodyKey}`}
-              onBodyChange={setBody}
+            <CommentMarkdownEditor
+              value={body}
+              onChange={setBody}
               disabled={isPending}
               className={cn(isReplying && 'pt-10')}
-              eager={isReplying}
               focusOnMount={isReplying}
+              ariaLabel={t('public.comments.editorLabel')}
             />
             {isReplying && (
               <ReplyOverlay

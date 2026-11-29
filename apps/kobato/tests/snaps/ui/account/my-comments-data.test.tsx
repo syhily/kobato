@@ -34,8 +34,8 @@ queryMocks.infinite = {
 
 queryMocks.queryClient = { invalidateQueries: vi.fn() }
 
-vi.mock('@kobato/comments/LazyCommentBodyEditor', () => ({
-  LazyCommentBodyEditor: () => <div data-testid="comment-body-editor">CommentBodyEditor</div>,
+vi.mock('@kobato/comments/CommentMarkdownEditor', () => ({
+  CommentMarkdownEditor: () => <div data-testid="comment-body-editor">CommentMarkdownEditor</div>,
 }))
 
 let seq = 0

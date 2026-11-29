@@ -1,9 +1,8 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
-import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
+import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
+import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
@@ -27,13 +26,12 @@ export function InlineOwnEditForm({ comment, onCancel, onSaved }: InlineOwnEditF
       onSaved()
     },
   })
-  const seed = comment.body
-  const [body, setBody] = useState<CommentEditorState>(seed)
+  const [body, setBody] = useState(comment.body)
 
   const submitting = updateOwn.isPending
 
   const handleSave = () => {
-    if (isCommentEditorStateBlank(body)) {
+    if (commentBodyPlainText(body).trim() === '') {
       return
     }
     updateOwn.mutate({ commentId: comment.id, body })
@@ -41,13 +39,12 @@ export function InlineOwnEditForm({ comment, onCancel, onSaved }: InlineOwnEditF
 
   return (
     <div className="mt-2 block w-full">
-      <LazyCommentBodyEditor
-        eager
+      <CommentMarkdownEditor
         focusOnMount
-        initialBody={seed}
-        bodyKey={`own-edit-${comment.id}`}
-        onBodyChange={setBody}
+        value={body}
+        onChange={setBody}
         disabled={submitting}
+        ariaLabel={t('public.comments.editorLabel')}
       />
       <div className="mt-2 flex justify-end gap-2">
         <Button

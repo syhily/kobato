@@ -6,6 +6,7 @@ import type { z } from 'zod'
 
 import { type CommentItemWire, type LatestComment, commentBaseDto } from '@kobato/api/contracts/public/comments'
 import { withCommentBadgeTextColor } from '@kobato/server/domains/comments/badge'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
 import { entityPermalink, trimSiteSuffix } from '@kobato/server/domains/content/urls'
 
 type _publicWireKeyParity = Assert<
@@ -58,7 +59,7 @@ function projectPublicCommentBase(row: CommentAndUser): CommentItemWire {
     updatedAt: asIso(row.updatedAt),
     deleteAt: asNullableIso(row.deleteAt),
     deleteRequestedAt: row.deleteRequestedAt === undefined ? undefined : asNullableIso(row.deleteRequestedAt),
-    body: row.body,
+    body: toCommentMarkdown(row.body),
     content: row.content ?? null,
     type: row.type,
     ownerId: asNullableString(row.ownerId),

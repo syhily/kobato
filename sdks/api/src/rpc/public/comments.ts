@@ -5,6 +5,8 @@ import {
   commentListInputSchema,
   commentListOutputSchema,
   commentMyCommentsInputSchema,
+  commentPreviewInputSchema,
+  commentPreviewOutputSchema,
   commentReplySchema,
   commentRevokeTokenInputSchema,
   commentRevokeTokenOutputSchema,
@@ -29,6 +31,9 @@ export const commentsPublicContract = {
   edit: defineProcedure({ method: 'POST', path: '/comments/edit' })
     .input(commentEditInputSchema)
     .output(ownCommentMutationDto),
+  preview: defineProcedure({ method: 'POST', path: '/comments/preview' })
+    .input(commentPreviewInputSchema)
+    .output(commentPreviewOutputSchema),
 }
 
 export const commentsOwnContract = {

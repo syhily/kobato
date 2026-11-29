@@ -1,54 +1,24 @@
 import { expect, test } from '@kobato/instance/browser/fixtures'
-import { collectConsoleIssues, waitForHydration } from '@kobato/instance/browser/journey'
+import { collectConsoleIssues } from '@kobato/instance/browser/journey'
 import { browserEnv } from '@kobato/instance/client/browser-env'
 
 const env = browserEnv()
-
-const LOCALE_LABEL_REQUEST = /\/(en-US|zh-CN|zh-HK|zh-TW)(?:[.-][^/]*)?\.(?:js|ts)(?:\?|$)/
 
 test.beforeEach(async ({ settingsApi }) => {
   await settingsApi.resetGeneral()
 })
 
-test('the public comment composer loads only the active locale label chunk', async ({ adminPage: page }) => {
+test('the public comment editor renders its chrome in the document locale', async ({ adminPage: page }) => {
   const issues = collectConsoleIssues(page)
-  const labelRequests: string[] = []
-  page.on('request', (request) => {
-    if (LOCALE_LABEL_REQUEST.test(request.url())) {
-      labelRequests.push(request.url())
-    }
-  })
-
   await page.goto(`/posts/${env.postSlug}`)
-  const placeholder = page.locator('.kobato-comment-editor').first()
-  await expect(placeholder).toBeVisible({ timeout: 30_000 })
 
-  expect(labelRequests).toEqual([])
+  const editor = page.locator('[data-comment-editor]').first()
+  await expect(editor).toBeVisible({ timeout: 30_000 })
+  await expect(editor).toHaveAttribute('aria-label', '评论内容')
+  await expect(page.getByRole('button', { name: '加粗' }).first()).toBeVisible()
+  await expect(page.getByRole('tab', { name: '编写' }).first()).toBeVisible()
+  await expect(page.getByRole('tab', { name: '预览' }).first()).toBeVisible()
 
-  await waitForHydration(page, '.kobato-comment-editor')
-  await expect
-    .poll(
-      async () => {
-        if ((await page.locator('[contenteditable="true"]').count()) > 0) {
-          return true
-        }
-        const interactive = page.locator('.kobato-comment-editor[role="textbox"]')
-        if ((await interactive.count()) > 0) {
-          await interactive
-            .first()
-            .focus()
-            .catch(() => undefined)
-        }
-        return (await page.locator('[contenteditable="true"]').count()) > 0
-      },
-      { timeout: 30_000 },
-    )
-    .toBe(true)
-  await expect.poll(() => labelRequests.length, { timeout: 20_000 }).toBeGreaterThan(0)
-
-  const loadedLocales = labelRequests.map((url) => LOCALE_LABEL_REQUEST.exec(url)?.[1])
-  expect(loadedLocales).toEqual(['zh-CN'])
-  expect(labelRequests).toHaveLength(1)
   expect(issues.hydration).toEqual([])
 })
 

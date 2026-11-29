@@ -1,5 +1,4 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -76,7 +75,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ownerId: opts.ownerId ?? 1,
       userId: opts.userId ?? 1,
       content: opts.content ?? 'hello',
-      body: opts.body ?? EMPTY_COMMENT_EDITOR_STATE,
+      body: opts.body ?? makeCommentBody('hello'),
       rid: opts.rid ?? 0,
       rootId: opts.rootId ?? 0,
       isPending: opts.isPending ?? false,

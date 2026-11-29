@@ -1,7 +1,7 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
+import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { metric } from '@kobato/db/sqlite/schema/metric'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -82,7 +82,7 @@ async function seedComment(opts: Partial<typeof comment.$inferInsert> = {}): Pro
       ownerId: opts.ownerId ?? 1,
       userId: opts.userId ?? 1,
       content: opts.content ?? 'hello',
-      body: opts.body ?? EMPTY_COMMENT_EDITOR_STATE,
+      body: opts.body ?? makeCommentBody('hello'),
       rid: opts.rid ?? 0,
       rootId: opts.rootId ?? 0,
       isPending: opts.isPending ?? false,
@@ -233,7 +233,7 @@ describe('commentsRouter.loadComments', () => {
 })
 
 describe('commentsRouter.replyComment', () => {
-  it('rate-limits before oRPC validates the Lexical body (limiter ordered ahead of .input)', async () => {
+  it('rate-limits before oRPC validates the markdown body (limiter ordered ahead of .input)', async () => {
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: {
@@ -342,6 +342,42 @@ describe('commentsRouter.getRaw', () => {
     expect(ctx.responseHeaders.get('Set-Cookie')).toContain('__comment_tokens=')
   })
 
+  it('answers a legacy serialized state as exported markdown', async () => {
+    const uid = await seedUser({ name: 'Alice', email: 'alice@example.com' })
+    const pid = await seedPost('raw-legacy')
+    const legacyBody = JSON.stringify({
+      root: {
+        type: 'root',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        children: [
+          {
+            type: 'paragraph',
+            version: 1,
+            direction: 'ltr',
+            format: '',
+            indent: 0,
+            textFormat: 0,
+            textStyle: '',
+            children: [
+              { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: 'legacy' },
+            ],
+          },
+        ],
+      },
+    })
+    const id = await seedComment({ userId: uid, ownerId: pid, body: legacyBody })
+    const token = await issueCommentToken(db, id, uid, 'pk-1', 60)
+    const cookie = serializeCommentTokensCookie({ 'pk-1': [{ token, expiresAt: Date.now() + 60_000 }] })
+    const ctx = makePublicCtxWithCookie(cookie)
+
+    const res = await call(commentsRouter.getRaw, { rid: String(id) }, { context: ctx })
+
+    expect(res.body).toBe('legacy')
+  })
+
   it('throws FORBIDDEN without refreshing the cookie when no token matches', async () => {
     const uid = await seedUser({ name: 'Alice', email: 'alice@example.com' })
     const pid = await seedPost('raw-forbidden')
@@ -356,7 +392,7 @@ describe('commentsRouter.getRaw', () => {
 })
 
 describe('commentsRouter.edit', () => {
-  it('rate-limits before oRPC validates the Lexical body (limiter ordered ahead of .input)', async () => {
+  it('rate-limits before oRPC validates the markdown body (limiter ordered ahead of .input)', async () => {
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: {
@@ -367,7 +403,7 @@ describe('commentsRouter.edit', () => {
     try {
       const ctx = makePublicCtx({ db })
       await expect(
-        call(commentsRouter.edit, { rid: 'not-a-number', body: EMPTY_COMMENT_EDITOR_STATE }, { context: ctx }),
+        call(commentsRouter.edit, { rid: 'not-a-number', body: makeCommentBody('') }, { context: ctx }),
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
@@ -378,7 +414,7 @@ describe('commentsRouter.edit', () => {
   it('throws BAD_REQUEST when rid is not numeric', async () => {
     const ctx = makePublicCtx({ db })
     await expect(
-      call(commentsRouter.edit, { rid: 'not-a-number', body: EMPTY_COMMENT_EDITOR_STATE }, { context: ctx }),
+      call(commentsRouter.edit, { rid: 'not-a-number', body: makeCommentBody('edited') }, { context: ctx }),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
     })
@@ -514,5 +550,63 @@ describe('commentsRouter.edit', () => {
     ).rejects.toMatchObject({ code: 'CONFLICT', message: '已有回复，无法再编辑。' })
 
     expect((await readComment(id))?.content).toBe('hello')
+  })
+})
+
+describe('commentsRouter.preview', () => {
+  it('renders the markdown body to the same content a reply would store', async () => {
+    const ctx = makePublicCtx({ db })
+    const res = await call(commentsRouter.preview, { body: '**hello** preview' }, { context: ctx })
+    expect(res.content).toBe('<p><strong>hello</strong> preview</p>')
+  })
+
+  it('applies the write gates — a blank body answers the empty error', async () => {
+    const ctx = makePublicCtx({ db })
+    await expect(call(commentsRouter.preview, { body: '' }, { context: ctx })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      data: { descriptor: { messageKey: 'comments.error.empty' } },
+    })
+  })
+
+  it('applies the write gates — more than three links answers the link error', async () => {
+    const ctx = makePublicCtx({ db })
+    await expect(
+      call(
+        commentsRouter.preview,
+        { body: 'https://a.example https://b.example https://c.example https://d.example' },
+        { context: ctx },
+      ),
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      data: { descriptor: { messageKey: 'comments.error.tooManyLinks' } },
+    })
+  })
+
+  it('is rate limited like a reply, ahead of input validation', async () => {
+    setBlogSettingsBundleForTests({
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      rateLimit: {
+        ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!,
+        comment: { windowSeconds: 60, maxAttempts: 0 },
+      },
+    })
+    try {
+      const ctx = makePublicCtx({ db })
+      await expect(call(commentsRouter.preview, { body: '' }, { context: ctx })).rejects.toMatchObject({
+        code: 'TOO_MANY_REQUESTS',
+      })
+    } finally {
+      setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
+      __resetRateLimitsForTests()
+    }
+  })
+
+  it('persists nothing and records no audit event', async () => {
+    const ctx = makePublicCtx({ db })
+    await call(commentsRouter.preview, { body: 'no side effects' }, { context: ctx })
+
+    expect(await sqliteOf(db).select().from(comment)).toHaveLength(0)
+    expect(await sqliteOf(db).select().from(auditLog)).toHaveLength(0)
+    expect(ctx.responseHeaders.get('Set-Cookie')).toBeNull()
   })
 })

@@ -2,7 +2,6 @@ import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 import type { AppLocalization } from '@kobato/settings/app-localization'
 import type { BlogSettingsBundle } from '@kobato/settings/types'
 
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { updateCommentBodyAndContent } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
@@ -105,7 +104,7 @@ async function seedComment(postId: number, content = 'first comment'): Promise<n
       ownerId: postId,
       userId: userRows[0]!.id,
       content,
-      body: EMPTY_COMMENT_EDITOR_STATE,
+      body: 'first comment',
       rid: 0,
       rootId: 0,
       isPending: false,
@@ -367,7 +366,7 @@ describe('detail representation ETags', () => {
     const commentId = await seedComment(postId, 'before moderation')
     const base = await readPost('etag-post-comment-edit', { settings: bundle, localization })
 
-    await updateCommentBodyAndContent(db, commentId, EMPTY_COMMENT_EDITOR_STATE, 'after moderation')
+    await updateCommentBodyAndContent(db, commentId, 'after moderation', 'after moderation')
     const afterEdit = await readPost('etag-post-comment-edit', {
       ifNoneMatch: base.etag!,
       settings: bundle,

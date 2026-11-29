@@ -70,6 +70,12 @@ vi.mock('@kobato/server/domains/settings/services/migrate-secrets', () => ({
   },
 }))
 
+vi.mock('@kobato/server/domains/comments/services/backfill-markdown', () => ({
+  backfillCommentMarkdown: async (candidate: unknown) => {
+    h.calls.push(`backfillCommentMarkdown:${candidate === h.db}`)
+  },
+}))
+
 vi.mock('@kobato/server/domains/settings/services/hydrate', () => ({
   refreshBlogSettings: async (candidate: unknown) => {
     h.calls.push(`refreshBlogSettings:${candidate === h.db}`)
@@ -160,6 +166,7 @@ const COLD_BOOT = [
   'setRestartApp:true',
   'migrateSecretsEncryption:true',
   'refreshBlogSettings:true',
+  'backfillCommentMarkdown:true',
   'hydrateBlogSettings:true',
   'syncObservabilityRuntime',
   'upgradeObservabilityProvisioningAtBoot',
@@ -264,7 +271,7 @@ describe('bootstrap/start-kobato', () => {
     expect(h.calls.at(-1)).toBe('setServerPhase:running')
   })
 
-  it('skips the secrets migration, the settings refresh, and the job start once the boot flag is set', async () => {
+  it('skips the secrets migration, the settings refresh, the markdown backfill, and the job start once the boot flag is set', async () => {
     const state = __installDevHostStateForTests()
     writeDevHostFlag('bootStepsRan', true)
 
@@ -272,6 +279,7 @@ describe('bootstrap/start-kobato', () => {
 
     expect(h.calls).not.toContain('migrateSecretsEncryption:true')
     expect(h.calls).not.toContain('refreshBlogSettings:true')
+    expect(h.calls).not.toContain('backfillCommentMarkdown:true')
     expect(h.calls).not.toContain('startAllRegisteredJobs')
     for (const step of ['hydrateBlogSettings:true', 'syncObservabilityRuntime', 'syncObservabilityRetention']) {
       expect(h.calls).toContain(step)

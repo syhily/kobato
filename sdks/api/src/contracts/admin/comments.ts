@@ -1,6 +1,5 @@
 import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
-import { commentBaseDto } from '@kobato/api/contracts/public/comments'
-import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
+import { commentBaseDto, commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { z } from 'zod'
 
 const adminPendingItemDto = z.object({
@@ -49,7 +48,7 @@ export type ListPendingDashboardOutput = AdminPendingDashboardDto
 export const adminCommentIdInput = z.object({ commentId: z.string() })
 export type AdminCommentIdInput = z.infer<typeof adminCommentIdInput>
 
-export const adminCommentEditInput = z.object({ commentId: z.string(), body: commentEditorStateSchema })
+export const adminCommentEditInput = z.object({ commentId: z.string(), body: commentBodySchema })
 export type AdminCommentEditInput = z.infer<typeof adminCommentEditInput>
 
 export const ADMIN_COMMENT_STATUSES = ['all', 'pending', 'approved', 'deleteRequested'] as const

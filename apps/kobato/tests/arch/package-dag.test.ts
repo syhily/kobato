@@ -80,7 +80,7 @@ const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/tsconfig': [],
   '@kobato/inkling': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/test'],
-  '@kobato/comments': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/inkling', '@kobato/test'],
+  '@kobato/comments': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/api', '@kobato/test'],
 
   '@kobato/base': ['@kobato/i18n', '@kobato/test'],
   '@kobato/catalog': ['@kobato/settings', '@kobato/i18n', '@kobato/base', '@kobato/test'],
@@ -120,7 +120,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
-  '@kobato/comments': ['@kobato/comments', '@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
+  '@kobato/comments': ['@kobato/comments', '@kobato/api', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
   '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/i18n'],
   '@kobato/base': ['@kobato/base', '@kobato/i18n'],
   '@kobato/catalog': ['@kobato/catalog', '@kobato/settings', '@kobato/i18n', '@kobato/base'],

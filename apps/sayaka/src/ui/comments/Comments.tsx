@@ -226,7 +226,7 @@ function CommentsRoot({ commentKey, initialItems, rootsCount, totalCount, user, 
     }
     const respond = document.getElementById('respond')
     respond?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    const editable = respond?.querySelector<HTMLElement>('[contenteditable="true"]')
+    const editable = respond?.querySelector<HTMLElement>('[data-comment-editor]')
     editable?.focus({ preventScroll: true })
   }, [])
 

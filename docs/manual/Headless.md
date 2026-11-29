@@ -38,11 +38,11 @@ version X talk to backend at version X" is the whole compatibility story. Minimu
   needs React and TanStack Query.
 - The shared leaves your renderer reads: `@kobato/catalog` for the listing/read models, `@kobato/base/lexical` for the
   stored body's schemas and facts.
-- `@kobato/comments` — the comment composer beside the comment model (`@kobato/base/lexical/comment-schema` is the
-  validation gate): `CommentBodyEditor` / `LazyCommentBodyEditor` compose a comment body, `CommentContentHtml` renders a
-  stored one, and `comment-body-helpers` reads its plain text. It is a React surface consuming Inkling through its lean
-  entries, and because Inkling depends on `@kobato/ui` it transitively brings `@kobato/ui` along — its host composer
-  reads the locale and theme contexts `@kobato/ui` provides.
+- `@kobato/comments` — the comment surface: comment bodies are Markdown strings over the wire (the server stores the
+  canonicalized Lexical state, gated by `@kobato/base/lexical/comment-schema`). `CommentMarkdownEditor` composes a body
+  with a Markdown toolbar and a server-rendered preview tab (`comments.preview`), `CommentContentHtml` renders a stored
+  one, and `comment-body-helpers` reads its plain text. It is a React surface depending on `@kobato/api` (the preview
+  procedure) and `@kobato/ui`.
 - `@kobato/perimeter` — the Hono layer in front of kobato (ADR-0012 §5), for a front-end that stands in front of the
   backend the way sayaka does: `createKobatoPerimeter(options)` returns the middlewares that forward `/rpc/*`,
   `/admin/*`, and `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped
@@ -149,26 +149,26 @@ browser must call the origin that set the cookies. Anonymous public reads need n
 Only `publicContract` carries the external stability guarantee — eighteen domains, pinned key-by-key by
 [apps/kobato/tests/arch/public-api-contract.test.ts](../../apps/kobato/tests/arch/public-api-contract.test.ts):
 
-| Domain          | Procedures                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `content`       | `bootstrap`, `home`, `posts.list`, `posts.bySlug`, `pages.bySlug`, `comments.byKey`, `search`, `categories.list`, `archives`      |
-| `comments`      | `replyComment`, `loadComments`, `getRaw`, `edit`, `revokeToken`, `myComments`, `updateOwn`, `requestDeleteOwn`, `cancelDeleteOwn` |
-| `likes`         | `increase`, `decrease`, `validate`                                                                                                |
-| `friends`       | `apply`                                                                                                                           |
-| `notifications` | `list`, `unreadCount`, `markRead`, `markUnread`, `thread`, `reply`                                                                |
-| `newsletter`    | `subscribe`, `confirm`, `unsubscribe`                                                                                             |
-| `webmentions`   | `list`, `receive`                                                                                                                 |
-| `avatar`        | `find`, `image`                                                                                                                   |
-| `github`        | `avatar`, `release`                                                                                                               |
-| `images`        | `resolveThumbhash`, `og`, `calendar`                                                                                              |
-| `music`         | `get`                                                                                                                             |
-| `branding`      | `asset`                                                                                                                           |
-| `fonts`         | `embedded`                                                                                                                        |
-| `storage`       | `object`                                                                                                                          |
-| `analytics`     | `recordDeviceEnv`                                                                                                                 |
-| `observability` | `rumStatus`, `rumIntake`                                                                                                          |
-| `feeds`         | `rss`, `atom`                                                                                                                     |
-| `sitemap`       | `xml`                                                                                                                             |
+| Domain          | Procedures                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content`       | `bootstrap`, `home`, `posts.list`, `posts.bySlug`, `pages.bySlug`, `comments.byKey`, `search`, `categories.list`, `archives`                 |
+| `comments`      | `replyComment`, `loadComments`, `getRaw`, `edit`, `preview`, `revokeToken`, `myComments`, `updateOwn`, `requestDeleteOwn`, `cancelDeleteOwn` |
+| `likes`         | `increase`, `decrease`, `validate`                                                                                                           |
+| `friends`       | `apply`                                                                                                                                      |
+| `notifications` | `list`, `unreadCount`, `markRead`, `markUnread`, `thread`, `reply`                                                                           |
+| `newsletter`    | `subscribe`, `confirm`, `unsubscribe`                                                                                                        |
+| `webmentions`   | `list`, `receive`                                                                                                                            |
+| `avatar`        | `find`, `image`                                                                                                                              |
+| `github`        | `avatar`, `release`                                                                                                                          |
+| `images`        | `resolveThumbhash`, `og`, `calendar`                                                                                                         |
+| `music`         | `get`                                                                                                                                        |
+| `branding`      | `asset`                                                                                                                                      |
+| `fonts`         | `embedded`                                                                                                                                   |
+| `storage`       | `object`                                                                                                                                     |
+| `analytics`     | `recordDeviceEnv`                                                                                                                            |
+| `observability` | `rumStatus`, `rumIntake`                                                                                                                     |
+| `feeds`         | `rss`, `atom`                                                                                                                                |
+| `sitemap`       | `xml`                                                                                                                                        |
 
 Anonymous public reads (twenty-six procedures: all nine `content.*` reads plus `comments.loadComments`,
 `webmentions.list`, `avatar.find`, `github.avatar`, `github.release`, `images.resolveThumbhash`, `music.get`,

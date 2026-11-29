@@ -22,7 +22,6 @@ export type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-spec
 export type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 export { commentStateToMarkdown, markdownToCommentState } from '@kobato/inkling/headless/comment-markdown'
 export { COMMENT_EDITOR_NODES } from '@kobato/inkling/markdown/comment-nodes'
-export { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/inkling/markdown/comment-transformers'
 export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
 export type { MarkdownRoundTripOptions } from '@kobato/inkling/markdown/round-trip'
 export type { HostCard } from '@kobato/inkling/nodes/cards/host-cards'

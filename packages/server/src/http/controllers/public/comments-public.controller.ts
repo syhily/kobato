@@ -6,6 +6,8 @@ import { findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
 import { verifyCommentAccess } from '@kobato/server/domains/comments/services/access'
+import { previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
 import {
   parseCommentTokensCookie,
   serializeCommentTokensCookie,
@@ -93,7 +95,7 @@ const getRaw = impl.getRaw.use(commentTokenCookie).handler(async ({ input, conte
   if (!comment) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.notFound')
   }
-  return { body: comment.body }
+  return { body: toCommentMarkdown(comment.body) }
 })
 
 const edit = impl
@@ -115,9 +117,15 @@ const edit = impl
     return { comment: asCommentItemWire(updated) }
   })
 
+const preview = replyImpl.preview.handler(async ({ input }) => {
+  const content = await previewCommentContent(input.body)
+  return { content }
+})
+
 export const commentsPublicRouter = impl.router({
   replyComment,
   loadComments: list,
   getRaw,
   edit,
+  preview,
 })

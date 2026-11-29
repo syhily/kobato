@@ -4,6 +4,7 @@ import type { Hono } from 'hono'
 
 import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { backfillCommentMarkdown } from '@kobato/server/domains/comments/services/backfill-markdown'
 import { upgradeObservabilityProvisioningAtBoot } from '@kobato/server/domains/observability/provision'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
@@ -17,7 +18,7 @@ import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import { setHttpServer, setRestartApp, setServerPhase } from '@kobato/server/infra/lifecycle'
-import { root } from '@kobato/server/infra/logger'
+import { getLogger, root } from '@kobato/server/infra/logger'
 import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import '@kobato/server/domains/analytics/geoip/scheduler'
 import '@kobato/server/domains/audit/services/scheduler'
@@ -59,6 +60,7 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
   if (!bootStepsRan) {
     await migrateSecretsEncryption(getDb())
     await refreshBlogSettings(getDb())
+    void backfillCommentMarkdown(getDb(), getLogger('comments.backfill'))
   }
 
   await hydrateBlogSettings(getDb())

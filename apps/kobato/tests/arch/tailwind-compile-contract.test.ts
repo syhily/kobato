@@ -27,7 +27,7 @@ const SOURCE_ROOTS = [
 
 const BRIDGE_SHEETS = {
   admin: ['apps/kobato/src/ui/styles/inkling-editor.css'],
-  public: ['sdks/comments/styles/comment-editor.css'],
+  public: [],
   demo: [],
 } as const
 

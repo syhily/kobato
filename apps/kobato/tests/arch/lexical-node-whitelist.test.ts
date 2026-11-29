@@ -1,11 +1,14 @@
 import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
 import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
 import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
-import { COMMENT_EDITOR_NODES } from '@kobato/comments/editor/comment-editor-nodes'
-import { ARTICLE_COMPOSER_NODE_TYPES, COMMENT_COMPOSER_NODE_TYPES } from '@tests/arch/composer-nodes'
+import { COMMENT_EDITOR_NODES } from '@kobato/inkling/headless'
 import { describe, expect, it } from 'vitest'
 
 import { PAGE_EDITOR_NODES } from '@/ui/editor/page-editor-nodes'
+
+const COMMENT_PROFILE_NODE_TYPES: readonly string[] = COMMENT_NODE_TYPES.filter(
+  (type) => type !== 'math' && type !== 'math-inline',
+)
 
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }
@@ -105,14 +108,13 @@ describe('contract: lexical node whitelist', () => {
     }
   })
 
-  it('pins the composer manifests to the whitelist constants', () => {
-    expect(sorted(ARTICLE_COMPOSER_NODE_TYPES)).toEqual(sorted(FULL_EDITOR_NODE_TYPES))
+  it('pins the manifests to the whitelist constants', () => {
     const commentWhitelist = new Set<string>(COMMENT_NODE_TYPES)
-    for (const type of COMMENT_COMPOSER_NODE_TYPES) {
+    for (const type of COMMENT_PROFILE_NODE_TYPES) {
       expect(commentWhitelist.has(type), type).toBe(true)
     }
-    expect(COMMENT_COMPOSER_NODE_TYPES).not.toContain('math')
-    expect(COMMENT_COMPOSER_NODE_TYPES).not.toContain('math-inline')
+    expect(COMMENT_PROFILE_NODE_TYPES).not.toContain('math')
+    expect(COMMENT_PROFILE_NODE_TYPES).not.toContain('math-inline')
   })
 
   it('derives the article manifest from the actually-mounted composer nodes', () => {
@@ -133,10 +135,10 @@ describe('contract: lexical node whitelist', () => {
     expect(mounted.has('aside')).toBe(false)
     mounted.add('paragraph')
     mounted.add('linebreak')
-    expect(sorted([...mounted])).toEqual(sorted(ARTICLE_COMPOSER_NODE_TYPES))
+    expect(sorted([...mounted])).toEqual(sorted(FULL_EDITOR_NODE_TYPES))
   })
 
-  it('derives the comment manifest from the actually-mounted composer nodes', () => {
+  it('derives the comment manifest from the markdown profile node set', () => {
     type NodeEntry = (() => unknown) | { getType?: () => string; replace?: { getType?: () => string } }
     const shadowed = new Set<string>()
     const classTypes = new Set<string>()
@@ -165,7 +167,7 @@ describe('contract: lexical node whitelist', () => {
     }
     mounted.add('paragraph')
     mounted.add('linebreak')
-    expect(sorted([...mounted])).toEqual(sorted(COMMENT_COMPOSER_NODE_TYPES))
+    expect(sorted([...mounted])).toEqual(sorted(COMMENT_PROFILE_NODE_TYPES))
   })
 
   it('keeps the comment whitelist a strict subset of the full whitelist', () => {

@@ -4,13 +4,38 @@ import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { asAdminCommentsWire, asCommentItemsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import { describe, expect, it } from 'vitest'
 
+const MARKDOWN_BODY = '**hello** world'
+const LEGACY_BODY = JSON.stringify({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        textFormat: 0,
+        textStyle: '',
+        children: [
+          { type: 'extended-text', version: 1, detail: 0, format: 1, mode: 'normal', style: '', text: 'legacy' },
+        ],
+      },
+    ],
+  },
+})
+
 function makeRow(overrides: Partial<CommentAndUser> = {}): CommentAndUser {
   return {
     id: 7,
     createAt: new Date('2024-01-15T08:30:00.000Z'),
     updatedAt: new Date('2024-01-16T08:30:00.000Z'),
     deleteAt: null,
-    body: EMPTY_COMMENT_EDITOR_STATE,
+    body: MARKDOWN_BODY,
     content: null,
     type: 'post',
     ownerId: 42,
@@ -42,6 +67,21 @@ describe('asCommentItemWire', () => {
     expect(wire.id).toBe('7')
     expect(wire.ownerId).toBe('42')
     expect(wire.userId).toBe('9')
+  })
+
+  it('ships a markdown body unchanged', () => {
+    const wire = asCommentItemWire(makeRow({ body: MARKDOWN_BODY }))
+    expect(wire.body).toBe(MARKDOWN_BODY)
+  })
+
+  it('ships a legacy serialized state as exported markdown', () => {
+    const wire = asCommentItemWire(makeRow({ body: LEGACY_BODY }))
+    expect(wire.body).toBe('**legacy**')
+  })
+
+  it('ships the empty legacy state as empty markdown', () => {
+    const wire = asCommentItemWire(makeRow({ body: JSON.stringify(EMPTY_COMMENT_EDITOR_STATE) }))
+    expect(wire.body).toBe('')
   })
 
   it('strips PII fields (ua, ip, email) from public wire', () => {

@@ -67,27 +67,7 @@ afterEach(() => {
 describe('email/sender — internalSend (via sendNewComment)', () => {
   const commentInfo = {
     id: 7,
-    body: {
-      root: {
-        type: 'root',
-        version: 1,
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        children: [
-          {
-            type: 'paragraph',
-            version: 1,
-            direction: 'ltr',
-            format: '',
-            indent: 0,
-            children: [
-              { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: 'hello' },
-            ],
-          },
-        ],
-      },
-    },
+    body: 'hello',
     content: '<p>hello</p>',
     isPending: false,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },
@@ -174,27 +154,7 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
 describe('comments email — sendNewComment maps onto the admin-notification seam', () => {
   const commentInfo = {
     id: 7,
-    body: {
-      root: {
-        type: 'root',
-        version: 1,
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        children: [
-          {
-            type: 'paragraph',
-            version: 1,
-            direction: 'ltr',
-            format: '',
-            indent: 0,
-            children: [
-              { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: 'hello' },
-            ],
-          },
-        ],
-      },
-    },
+    body: 'hello',
     content: '<p>hello</p>',
     isPending: false,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },
@@ -243,39 +203,11 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
     expect(html).toContain('<p>hi</p>')
   })
 
-  it('degrades a Lexical body with an empty content snapshot to escaped plain text', async () => {
+  it('degrades a body with an empty content snapshot to escaped plain text', async () => {
     const ownerId = await seedTargetPost()
     const noSnapshot = {
       ...commentInfo,
-      body: {
-        root: {
-          type: 'root',
-          version: 1,
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          children: [
-            {
-              type: 'paragraph',
-              version: 1,
-              direction: 'ltr',
-              format: '',
-              indent: 0,
-              children: [
-                {
-                  type: 'extended-text',
-                  version: 1,
-                  detail: 0,
-                  format: 0,
-                  mode: 'normal',
-                  style: '',
-                  text: 'plain <b>raw</b> text',
-                },
-              ],
-            },
-          ],
-        },
-      },
+      body: 'plain <b>raw</b> text',
       content: null,
     } as unknown as CommentAndUser
 
@@ -340,7 +272,7 @@ describe('email/sender — sendTestMail', () => {
 describe('comments email — site locale at send time', () => {
   const commentInfo = {
     id: 11,
-    body: { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [] } },
+    body: '',
     content: '<p>hello in english</p>',
     isPending: true,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },

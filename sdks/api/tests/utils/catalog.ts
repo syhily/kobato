@@ -7,10 +7,8 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 import type { ClientCategory, ClientPage, ClientPost, ClientTag } from '@kobato/catalog/model'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { afterEach } from 'vitest'
 
 let counter = 0
@@ -21,28 +19,8 @@ function nextId(prefix: string): string {
 
 let commentSeq = 0
 
-export function makeCommentBody(text: string): CommentEditorState {
-  return unsafeCast<CommentEditorState>({
-    root: {
-      type: 'root',
-      version: 1,
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      children: [
-        {
-          type: 'paragraph',
-          version: 1,
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          textFormat: 0,
-          textStyle: '',
-          children: [{ type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text }],
-        },
-      ],
-    },
-  })
+export function makeCommentBody(text: string): string {
+  return text
 }
 
 let idCounter = 1_000_000
@@ -202,7 +180,7 @@ export function makeAdminMusic(overrides: Partial<AdminMusicDto> = {}): AdminMus
 
 export function makeAdminComment(overrides: Partial<AdminCommentWire> = {}): AdminCommentWire {
   commentSeq += 1
-  const body: CommentEditorState = makeCommentBody(`Comment body ${commentSeq}`)
+  const body = makeCommentBody(`Comment body ${commentSeq}`)
   return {
     id: overrides.id ?? String(commentSeq),
     createAt: overrides.createAt ?? '2024-03-12T08:30:00.000Z',

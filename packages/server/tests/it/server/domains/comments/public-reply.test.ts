@@ -11,55 +11,31 @@ beforeEach(async () => {
 })
 
 describe('integration / public comments', () => {
-  it('rejects XSS payload in comment body link href', async () => {
-    const ctx = makePublicCtx({ db })
+  it('rejects an XSS payload in a comment body link href', async () => {
+    const adminCtx = makeAuthedCtx({ role: 'admin', db })
+    const publicCtx = makePublicCtx({ db })
+
+    const pageRes = await callRpc(
+      '/admin/pages/upsertMeta',
+      { title: 'Commentable Page', summary: '', slug: 'commentable' },
+      adminCtx,
+    )
+    expect(pageRes.status).toBe(200)
+
+    const listRes = await callRpc('/admin/pages/list', { offset: 0, limit: 1 }, adminCtx)
+    expect(listRes.status).toBe(200)
+    const list = await parseRpcJson<{ pages: { id: string; commentPublicId: string }[]; total: number }>(listRes)
+    const page = list.pages[0]!
+
     const res = await callRpc(
       '/public/comments/replyComment',
       {
-        page_key: 'posts/nonexistent',
+        page_key: page.commentPublicId,
         name: 'Guest',
         email: 'guest@example.com',
-        body: {
-          root: {
-            type: 'root',
-            version: 1,
-            direction: 'ltr',
-            format: '',
-            indent: 0,
-            children: [
-              {
-                type: 'paragraph',
-                version: 1,
-                direction: 'ltr',
-                format: '',
-                indent: 0,
-                children: [
-                  {
-                    type: 'link',
-                    version: 1,
-                    direction: 'ltr',
-                    format: '',
-                    indent: 0,
-                    url: "javascript:alert('xss')",
-                    children: [
-                      {
-                        type: 'extended-text',
-                        version: 1,
-                        detail: 0,
-                        format: 0,
-                        mode: 'normal',
-                        style: '',
-                        text: 'click',
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        },
+        body: makeCommentBody("[click](javascript:alert('xss'))"),
       },
-      ctx,
+      publicCtx,
     )
     expect(res.status).toBe(400)
   })

@@ -1,4 +1,3 @@
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -27,7 +26,7 @@ beforeEach(async () => {
     ownerId: p.id,
     userId: commenter.id,
     content: 'hello',
-    body: EMPTY_COMMENT_EDITOR_STATE,
+    body: 'hello',
     rid: 0,
     rootId: 0,
     isPending: false,

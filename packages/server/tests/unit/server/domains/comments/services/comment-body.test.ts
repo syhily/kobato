@@ -1,0 +1,101 @@
+import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
+import {
+  commentPlainText,
+  isLegacyCommentState,
+  toCommentMarkdown,
+} from '@kobato/server/domains/comments/services/comment-body'
+import { describe, expect, it, vi } from 'vitest'
+
+const LEGACY_BOLD_BODY = JSON.stringify({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    children: [
+      {
+        type: 'paragraph',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        textFormat: 0,
+        textStyle: '',
+        children: [
+          { type: 'extended-text', version: 1, detail: 0, format: 1, mode: 'normal', style: '', text: 'bold' },
+          { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: ' plain' },
+        ],
+      },
+    ],
+  },
+})
+
+describe('isLegacyCommentState', () => {
+  it('detects a serialized comment editor state', () => {
+    expect(isLegacyCommentState(LEGACY_BOLD_BODY)).toBe(true)
+    expect(isLegacyCommentState(JSON.stringify(EMPTY_COMMENT_EDITOR_STATE))).toBe(true)
+  })
+
+  it('treats markdown, non-JSON braces, and off-whitelist JSON as new-format', () => {
+    expect(isLegacyCommentState('**bold** plain')).toBe(false)
+    expect(isLegacyCommentState('{not json')).toBe(false)
+    expect(
+      isLegacyCommentState('{"root":{"type":"root","version":1,"children":[{"type":"heading","version":1}]}}'),
+    ).toBe(false)
+    expect(isLegacyCommentState('')).toBe(false)
+  })
+})
+
+describe('toCommentMarkdown', () => {
+  it('exports a legacy state to the comment markdown dialect', () => {
+    expect(toCommentMarkdown(LEGACY_BOLD_BODY)).toBe('**bold** plain')
+  })
+
+  it('exports a legacy state with a code block and no DOM globals installed', () => {
+    const legacyWithCodeBlock = JSON.stringify({
+      root: {
+        type: 'root',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        children: [
+          {
+            type: 'codeblock',
+            version: 1,
+            code: "console.log('hi')",
+            language: 'ts',
+            caption: '',
+            highlightedHtml: '',
+          },
+        ],
+      },
+    })
+    vi.stubGlobal('window', undefined)
+    vi.stubGlobal('document', undefined)
+    vi.stubGlobal('DOMParser', undefined)
+    vi.stubGlobal('MutationObserver', undefined)
+    vi.stubGlobal('getComputedStyle', undefined)
+    try {
+      expect(globalThis.document).toBeUndefined()
+      expect(toCommentMarkdown(legacyWithCodeBlock)).toBe("```ts\nconsole.log('hi')\n```")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('returns a markdown body unchanged', () => {
+    expect(toCommentMarkdown('**bold** plain')).toBe('**bold** plain')
+  })
+})
+
+describe('commentPlainText', () => {
+  it('strips markdown markers to the comment text', () => {
+    expect(commentPlainText('**bold** plain')).toBe('bold plain')
+  })
+
+  it('reads a legacy state through the same definition', () => {
+    expect(commentPlainText(LEGACY_BOLD_BODY)).toBe('bold plain')
+  })
+})

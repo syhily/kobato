@@ -1,9 +1,9 @@
-import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
+import { commentBodySchema } from '@kobato/api/contracts/public/comments'
 import { z } from 'zod'
 
 export const myCommentItemDto = z.object({
   id: z.string(),
-  body: commentEditorStateSchema,
+  body: commentBodySchema,
   content: z.string().nullable(),
   createdAtIso: z.string(),
   deletedAtIso: z.string().nullable(),

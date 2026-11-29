@@ -1,6 +1,3 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
 export const comment = sqliteTable(
@@ -15,10 +12,9 @@ export const comment = sqliteTable(
       .$defaultFn(() => new Date()),
     deletedAt: integer('deleted_at', { mode: 'timestamp_ms' }),
     content: text('content').default(''),
-    body: text('body', { mode: 'json' })
-      .$type<CommentEditorState>()
+    body: text('body')
       .notNull()
-      .$defaultFn(() => EMPTY_COMMENT_EDITOR_STATE),
+      .$defaultFn(() => ''),
     type: text('type').$type<'post' | 'page'>().notNull(),
     ownerId: integer('owner_id').notNull(),
     userId: integer('user_id').notNull(),

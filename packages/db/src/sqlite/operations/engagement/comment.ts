@@ -6,7 +6,7 @@ import { comment } from '@kobato/db/sqlite/schema/comment'
 import { page } from '@kobato/db/sqlite/schema/page'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm'
 
 export const commentWithUser = {
   id: comment.id,
@@ -294,4 +294,31 @@ export async function commentFingerprintRows(db: Database, target: { type: Entit
 export async function findCommentRootId(db: Database, id: number): Promise<number | null> {
   const rows = await sqliteOf(db).select({ rootId: comment.rootId }).from(comment).where(eq(comment.id, id)).limit(1)
   return rows[0]?.rootId ?? null
+}
+
+export interface CommentBodyPageRow {
+  id: number
+  body: string
+}
+
+export async function listCommentBodyPage(db: Database, afterId: number, limit: number): Promise<CommentBodyPageRow[]> {
+  return sqliteOf(db)
+    .select({ id: comment.id, body: comment.body })
+    .from(comment)
+    .where(gt(comment.id, afterId))
+    .orderBy(asc(comment.id))
+    .limit(limit)
+}
+
+export async function updateCommentBodyIfUnchanged(
+  db: Database,
+  id: number,
+  expectedBody: string,
+  body: string,
+): Promise<number> {
+  const result = await sqliteOf(db)
+    .update(comment)
+    .set({ body })
+    .where(and(eq(comment.id, id), eq(comment.body, expectedBody)))
+  return Number(result.changes)
 }

@@ -1,97 +1,62 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-
-import { EMPTY_COMMENT_EDITOR_STATE, isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
 import { describe, expect, it } from 'vitest'
 
-function text(textValue: string) {
-  return { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: textValue }
-}
-
-function paragraph(children: unknown[] = [text('hello')]) {
-  return { type: 'paragraph', version: 1, children, direction: 'ltr', format: '', indent: 0 }
-}
-
-function commentState(children: unknown[]): CommentEditorState {
-  return {
-    root: { type: 'root', version: 1, children, direction: 'ltr', format: '', indent: 0 },
-  } as CommentEditorState
-}
-
 describe('comment/comment-body-helpers', () => {
-  it('exports an empty editor-state constant that parses as a valid comment state', () => {
-    expect(isCommentEditorStateBlank(EMPTY_COMMENT_EDITOR_STATE)).toBe(true)
+  it('keeps plain text as is', () => {
+    expect(commentBodyPlainText('hello world')).toBe('hello world')
   })
 
-  describe('isCommentEditorStateBlank', () => {
-    it('returns false for a paragraph with non-whitespace text', () => {
-      expect(isCommentEditorStateBlank(commentState([paragraph()]))).toBe(false)
-    })
-
-    it('returns true for a paragraph with only whitespace text', () => {
-      expect(isCommentEditorStateBlank(commentState([paragraph([text('  \t\n')])]))).toBe(true)
-    })
-
-    it('returns false for a non-empty code block', () => {
-      expect(
-        isCommentEditorStateBlank(
-          commentState([
-            { type: 'codeblock', version: 1, code: 'const x = 1', language: 'ts', caption: '', highlightedHtml: '' },
-          ]),
-        ),
-      ).toBe(false)
-    })
-
-    it('returns true for a code block with only whitespace', () => {
-      expect(
-        isCommentEditorStateBlank(
-          commentState([
-            { type: 'codeblock', version: 1, code: '  \n', language: 'ts', caption: '', highlightedHtml: '' },
-          ]),
-        ),
-      ).toBe(true)
-    })
-
-    it('returns false for a non-empty math block', () => {
-      expect(
-        isCommentEditorStateBlank(commentState([{ type: 'math', version: 1, tex: 'E = mc^2', mathml: '', svg: '' }])),
-      ).toBe(false)
-    })
-
-    it('returns true for a math block with only whitespace', () => {
-      expect(
-        isCommentEditorStateBlank(commentState([{ type: 'math', version: 1, tex: ' ', mathml: '', svg: '' }])),
-      ).toBe(true)
-    })
-
-    it('returns false when any node has content even if others are blank', () => {
-      expect(
-        isCommentEditorStateBlank(
-          commentState([
-            paragraph([text('   ')]),
-            { type: 'codeblock', version: 1, code: 'x', language: '', caption: '', highlightedHtml: '' },
-          ]),
-        ),
-      ).toBe(false)
-    })
+  it('strips the inline format markers', () => {
+    expect(commentBodyPlainText('**bold** *italic* ~~strike~~ `code`')).toBe('bold italic strike code')
   })
 
-  describe('commentBodyPlainText', () => {
-    it('joins paragraph text across blocks', () => {
-      expect(commentBodyPlainText(commentState([paragraph([text('first')]), paragraph([text('second')])]))).toBe(
-        'first\nsecond',
-      )
-    })
+  it('strips the sub and sup markers', () => {
+    expect(commentBodyPlainText('H~2~O and x^2^')).toBe('H2O and x2')
+  })
 
-    it('includes code block code and math tex', () => {
-      expect(
-        commentBodyPlainText(
-          commentState([
-            { type: 'codeblock', version: 1, code: 'const x = 1', language: 'ts', caption: '', highlightedHtml: '' },
-            { type: 'math', version: 1, tex: 'a^2', mathml: '', svg: '' },
-          ]),
-        ),
-      ).toBe('const x = 1\na^2')
-    })
+  it('keeps the link text and drops the url', () => {
+    expect(commentBodyPlainText('see [the docs](https://example.com/docs) for details')).toBe(
+      'see the docs for details',
+    )
+  })
+
+  it('keeps bare urls untouched', () => {
+    expect(commentBodyPlainText('https://example.com works')).toBe('https://example.com works')
+  })
+
+  it('degrades an image marker the way the server does', () => {
+    expect(commentBodyPlainText('![alt](https://example.com/a.png)')).toBe('!alt')
+  })
+
+  it('strips the quote prefix', () => {
+    expect(commentBodyPlainText('> quoted\nplain')).toBe('quoted\nplain')
+  })
+
+  it('strips unordered and ordered list markers', () => {
+    expect(commentBodyPlainText('- first\n- second\n1. third\n2. fourth')).toBe('first\nsecond\nthird\nfourth')
+  })
+
+  it('drops the fence lines and keeps the code', () => {
+    expect(commentBodyPlainText('```ts\nconst x = 1\n```')).toBe('const x = 1')
+  })
+
+  it('keeps markers inside a fence literal', () => {
+    expect(commentBodyPlainText('```\n**not bold**\n```')).toBe('**not bold**')
+  })
+
+  it('decodes numeric entities', () => {
+    expect(commentBodyPlainText('&#60;tag&#62; and &lt;other&gt;')).toBe('<tag> and <other>')
+  })
+
+  it('is blank for an empty body', () => {
+    expect(commentBodyPlainText('')).toBe('')
+  })
+
+  it('is blank for markers-only formatting text', () => {
+    expect(commentBodyPlainText('** **')).toBe('')
+  })
+
+  it('keeps unmatched markers literal', () => {
+    expect(commentBodyPlainText('a ** stray')).toBe('a ** stray')
   })
 })

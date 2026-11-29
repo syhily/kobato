@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { CommentContentHtml } from '@kobato/comments/CommentContentHtml'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
@@ -258,14 +257,7 @@ export function MyCommentsView({ status, q, entity, entityOptions, currentUser }
       </AdminListPage.Body>
 
       <MyEditCommentDialog
-        target={
-          editTarget
-            ? (() => {
-                const parsed = commentEditorStateSchema.safeParse(editTarget.body)
-                return parsed.success ? { id: editTarget.id, body: parsed.data } : null
-              })()
-            : null
-        }
+        target={editTarget ? { id: editTarget.id, body: editTarget.body } : null}
         onClose={() => setEditTarget(null)}
         onSaved={() => {
           setEditTarget(null)

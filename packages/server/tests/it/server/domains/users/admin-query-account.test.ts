@@ -1,4 +1,3 @@
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -53,7 +52,7 @@ async function seedComment(userId: number, overrides: Partial<typeof comment.$in
       type: 'post',
       ownerId: 1,
       userId,
-      body: EMPTY_COMMENT_EDITOR_STATE,
+      body: 'hello',
       isPending: overrides.isPending ?? false,
       ...overrides,
     })

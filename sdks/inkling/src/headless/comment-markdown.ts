@@ -9,6 +9,7 @@ import { COMMENT_EDITOR_NODES } from '@kobato/inkling/markdown/comment-nodes'
 import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/inkling/markdown/comment-transformers'
 import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '@kobato/inkling/transforms/autolink'
 import { createHeadlessEditor } from '@lexical/headless'
+import { withDOM } from '@lexical/headless/dom'
 import { $createLinkNode, $isAutoLinkNode, registerAutoLink } from '@lexical/link'
 import { $convertFromMarkdownString, $convertToMarkdownString } from '@lexical/markdown'
 import { $getRoot, $isElementNode } from 'lexical'
@@ -61,10 +62,12 @@ function importCommentMarkdown(editor: LexicalEditor, markdown: string): void {
 }
 
 export function markdownToCommentState(markdown: string): CommentEditorState {
-  const editor = createCommentProfileEditor()
-  importCommentMarkdown(editor, markdown)
+  return withDOM(() => {
+    const editor = createCommentProfileEditor()
+    importCommentMarkdown(editor, markdown)
 
-  return commentEditorStateSchema.parse(editor.getEditorState().toJSON())
+    return commentEditorStateSchema.parse(editor.getEditorState().toJSON())
+  })
 }
 
 export function commentStateToMarkdown(state: CommentEditorState): string {
