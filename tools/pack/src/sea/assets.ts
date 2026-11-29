@@ -18,7 +18,7 @@ import {
   SEA_SMOKE_WORKER_BUNDLE_KEY,
   type SeaAssetCodec,
 } from '@kobato/base/distribution/sea-assets'
-import { fail } from '@kobato/instance/process'
+import { fail } from '@kobato/pack/instance/process'
 import { run } from '@kobato/pack/sea/exec'
 import {
   workspaceClientBuildDir,

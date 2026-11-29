@@ -1,11 +1,11 @@
-import type { O2Context, TraceState } from '@kobato/trace/lib'
+import type { O2Context, TraceState } from '@kobato/pack/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
 import { TRACE_METRIC_STREAMS } from '@kobato/base/settings/telemetry/metrics'
 import { RUM_PRIVACY_FUNCTION_NAME, RUM_PRIVACY_PIPELINE_NAME } from '@kobato/base/settings/telemetry/pipeline'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/instance/client/http'
-import { callE2eRpc } from '@kobato/instance/client/rpc'
+import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
+import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
 import {
   bootWorkspaceDevServer,
   bootBackendDevServer,
@@ -13,10 +13,10 @@ import {
   stopDevServer,
   writeDevConfig,
   type DevServer,
-} from '@kobato/instance/dev-instance'
-import { pickFreePort, sleep } from '@kobato/instance/process'
-import { seedInstalledInstance } from '@kobato/instance/seed'
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/trace/lexical-fixtures'
+} from '@kobato/pack/instance/dev-instance'
+import { pickFreePort, sleep } from '@kobato/pack/instance/process'
+import { seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/pack/trace/lexical-fixtures'
 import {
   buildState,
   docker,
@@ -40,8 +40,9 @@ import {
   stopOpenObserve,
   waitForOpenObserve,
   warn,
-} from '@kobato/trace/lib'
-import { applyRetention } from '@kobato/trace/provision'
+} from '@kobato/pack/trace/lib'
+import { applyRetention } from '@kobato/pack/trace/provision'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { chromium } from '@playwright/test'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
@@ -50,7 +51,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..')
 const DATA_TIMEOUT_MS = 60_000
 const SHUTDOWN_TIMEOUT_MS = 20_000
 

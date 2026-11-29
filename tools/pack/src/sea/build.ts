@@ -1,4 +1,4 @@
-import { fail } from '@kobato/instance/process'
+import { fail } from '@kobato/pack/instance/process'
 import { collectSeaAssets } from '@kobato/pack/sea/assets'
 import { BINARY_MAX_BYTES } from '@kobato/pack/sea/budget'
 import { run } from '@kobato/pack/sea/exec'

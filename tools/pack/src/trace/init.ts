@@ -7,8 +7,8 @@ import {
   stateFilePath,
   waitForOpenObserve,
   warn,
-} from '@kobato/trace/lib'
-import { applyRetention } from '@kobato/trace/provision'
+} from '@kobato/pack/trace/lib'
+import { applyRetention } from '@kobato/pack/trace/provision'
 
 async function main(): Promise<void> {
   const state = await readState()

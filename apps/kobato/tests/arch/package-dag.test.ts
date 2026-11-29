@@ -20,7 +20,7 @@ const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts
 
 type ExportTarget = string | readonly ExportTarget[] | { readonly [condition: string]: ExportTarget }
 
-const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/instance', '@kobato/base'])
+const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/base'])
 
 function packageExports(dir: string): Record<string, ExportTarget> {
   return (
@@ -90,7 +90,6 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/test'],
 
   '@kobato/test': [],
-  '@kobato/instance': ['@kobato/base', '@kobato/test'],
 
   kobato: INTERNAL_SCOPES,
   sayaka: [
@@ -98,14 +97,12 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/base',
     '@kobato/comments',
     '@kobato/inkling',
-    '@kobato/instance',
     '@kobato/pack',
     '@kobato/perimeter',
     '@kobato/test',
     '@kobato/ui',
   ],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
-  '@kobato/trace': INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
   '@kobato/font-split': ['@kobato/test', '@kobato/base'],
 }
@@ -123,7 +120,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
 
   '@kobato/test': ['@kobato/test'],
-  '@kobato/instance': ['@kobato/instance', '@kobato/base', '@kobato/test'],
   kobato: [
     'kobato',
     '@kobato/api',
@@ -136,7 +132,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/perimeter', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
-  '@kobato/trace': INTERNAL_SCOPES,
   '@kobato/font-split': ['@kobato/font-split'],
 }
 
@@ -301,8 +296,10 @@ function workspaceEdges(pkgName: string): string[] {
   return [...edges].sort()
 }
 
-const DRIVER_FILES = sourceFiles('tools/instance/src').filter((file) => !file.startsWith('tools/instance/src/browser/'))
-const DRIVER_BROWSER_SPECIFIER = /^@kobato\/instance\/browser\//
+const DRIVER_FILES = sourceFiles('tools/pack/src/instance').filter(
+  (file) => !file.startsWith('tools/pack/src/instance/browser/'),
+)
+const DRIVER_BROWSER_SPECIFIER = /^@kobato\/pack\/instance\/browser\//
 
 function workspaceTargetsOf(file: string): Array<readonly [string, string | undefined]> {
   return importSpecifiers(readSource(file)).map((specifier) => [
@@ -502,7 +499,11 @@ describe('package DAG', () => {
         if (target === '@kobato/base' && /^@kobato\/base\/(?:settings|utils)(?:\/|$)/.test(specifier)) {
           continue
         }
-        if (target === '@kobato/instance' && !DRIVER_BROWSER_SPECIFIER.test(specifier)) {
+        if (
+          target === '@kobato/pack' &&
+          specifier.startsWith('@kobato/pack/instance/') &&
+          !DRIVER_BROWSER_SPECIFIER.test(specifier)
+        ) {
           continue
         }
         if (target === '@kobato/test' && specifier === '@kobato/test/repo-root') {
@@ -513,7 +514,7 @@ describe('package DAG', () => {
     }
     expect(
       offenders,
-      'tools/instance/src/*.ts (the lifecycle half and client/ with process.ts) drive running processes: they import only ' +
+      'tools/pack/src/instance/*.ts (the lifecycle half and client/ with process.ts) drive running processes: they import only ' +
         '@kobato/base/settings, @kobato/base/utils, @kobato/test/repo-root, and their own modules',
     ).toEqual([])
   })
@@ -529,17 +530,17 @@ describe('package DAG', () => {
     }
     expect(
       driverOffenders,
-      'the driver never imports the Playwright journey support under @kobato/instance/browser',
+      'the driver never imports the Playwright journey support under @kobato/pack/instance/browser',
     ).toEqual([])
 
     const browserOffenders: string[] = []
-    for (const file of sourceFiles('tools/instance/src/browser')) {
+    for (const file of sourceFiles('tools/pack/src/instance/browser')) {
       for (const [specifier, target] of workspaceTargetsOf(file)) {
-        const driverClient = /^@kobato\/instance\/client\/(?:browser-env|http|rpc)$/
+        const driverClient = /^@kobato\/pack\/instance\/client\/(?:browser-env|http|rpc)$/
         if (
           target === undefined ||
-          (target === '@kobato/instance' &&
-            (driverClient.test(specifier) || specifier.startsWith('@kobato/instance/browser/')))
+          (target === '@kobato/pack' &&
+            (driverClient.test(specifier) || specifier.startsWith('@kobato/pack/instance/browser/')))
         ) {
           continue
         }
@@ -551,31 +552,21 @@ describe('package DAG', () => {
     }
     expect(
       browserOffenders,
-      'tools/instance/src/browser/ runs under Playwright: it imports @playwright/test, @kobato/base/utils, the driver client ' +
-        '(@kobato/instance/client/*), and its own modules',
+      'tools/pack/src/instance/browser/ runs under Playwright: it imports @playwright/test, @kobato/base/utils, the driver client ' +
+        '(@kobato/pack/instance/client/*), and its own modules',
     ).toEqual([])
   })
 
-  it('pack → instance → test is the only direction between the three tooling packages', () => {
+  it('pack → test is the only direction between the two tooling packages', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('tools/test', 'tools/instance')) {
+    for (const file of sourceFiles('tools/test')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/pack' || specifier.startsWith('@kobato/pack/')) {
           offenders.push(`${file}: ${specifier}`)
         }
       }
     }
-    for (const file of sourceFiles('tools/test')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
-        if (specifier === '@kobato/instance' || specifier.startsWith('@kobato/instance/')) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(
-      offenders,
-      'nothing under tools/test or tools/instance imports @kobato/pack, and nothing under tools/test imports @kobato/instance',
-    ).toEqual([])
+    expect(offenders, 'nothing under tools/test imports @kobato/pack').toEqual([])
   })
 
   it('@kobato/test is product-free', () => {
@@ -590,7 +581,7 @@ describe('package DAG', () => {
     expect(
       offenders,
       'fixtures, doubles, setups, and the project table import no @kobato/* product package — the live-instance driver ' +
-        'and the browser support live in @kobato/instance',
+        'and the browser support live in @kobato/pack',
     ).toEqual([])
   })
 
@@ -998,7 +989,6 @@ describe('package DAG', () => {
       '@kobato/inkling',
       '@kobato/test',
       '@kobato/pack',
-      '@kobato/trace',
     ])
     const offenders: string[] = []
     for (const pkg of REPO_PACKAGES.filter((entry) => rootAnchored.has(entry.name))) {

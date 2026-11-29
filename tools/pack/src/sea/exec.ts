@@ -1,4 +1,4 @@
-import { fail } from '@kobato/instance/process'
+import { fail } from '@kobato/pack/instance/process'
 import { repoRoot } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'
 

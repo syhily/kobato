@@ -7,7 +7,7 @@ import {
   stateFilePath,
   waitForOpenObserve,
   writeState,
-} from '@kobato/trace/lib'
+} from '@kobato/pack/trace/lib'
 
 async function main(): Promise<void> {
   ensureDocker()

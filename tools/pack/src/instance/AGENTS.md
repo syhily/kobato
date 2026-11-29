@@ -1,22 +1,22 @@
-# @kobato/instance — everything that runs out of process
+# The instance layer — everything that runs out of process
 
-`@kobato/instance` holds two trees: the out-of-process instance driver (the lifecycle modules at the root of `src/`,
-their `client/`, and `src/process.ts`) and the Playwright journey support (`src/browser/` + `playwright.config.ts`).
-Both drive a kobato or sayaka instance as a REAL separate process — over HTTP or a real browser — and never load a
-source graph; the modules sit directly under `src/` so the package's one wildcard export maps every specifier
-(`@kobato/instance/<module>`, `@kobato/instance/client/<name>`, `@kobato/instance/process`,
-`@kobato/instance/browser/<name>`) the way every other tools package does. It is the out-of-process half of the former
-`@kobato/test`; the in-process Vitest infrastructure (fixtures, doubles, setups, the project table, `repo-root`,
-`vitest.base`, `vitest.define`) stayed in `@kobato/test` (`tools/test/AGENTS.md`), which this package depends on for
-exactly those. It reaches `@kobato/base/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the
-`@kobato/base/utils` sub-tree, `@kobato/test`, and its own modules, and imports them as `@kobato/instance/<path>`
+`src/instance/` holds two trees: the out-of-process instance driver (the lifecycle modules at the root of the layer,
+their `client/`, and `process.ts`) and the Playwright journey support (`browser/` + the package's
+`playwright.config.ts`). Both drive a kobato or sayaka instance as a REAL separate process — over HTTP or a real browser
+— and never load a source graph; the package's one wildcard export maps every specifier
+(`@kobato/pack/instance/<module>`, `@kobato/pack/instance/client/<name>`, `@kobato/pack/instance/process`,
+`@kobato/pack/instance/browser/<name>`). It is the out-of-process half of the former `@kobato/test`; the in-process
+Vitest infrastructure (fixtures, doubles, setups, the project table, `repo-root`, `vitest.base`, `vitest.define`) lives
+in `@kobato/test` (`tools/test/AGENTS.md`), which the package depends on for exactly those. The layer reaches
+`@kobato/base/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the `@kobato/base/utils`
+sub-tree, `@kobato/test`, and its own modules, and imports them as `@kobato/pack/instance/<path>`
 (`apps/kobato/tests/arch/package-dag.test.ts` pins both trees: the driver imports only `@kobato/base/settings`,
 `@kobato/base/utils`, `@kobato/test/repo-root`, and its own modules; the browser support imports `@playwright/test`,
 `@kobato/base/utils`, the driver's `client/`, and its own modules; the driver never reaches the browser support).
-Nothing here imports `@kobato/pack`: `pack` → `instance` → `test` is the only direction between the three tooling
-packages. Keep every module importable with zero side effects.
+Nothing under `@kobato/test` imports this layer: `pack` → `test` is the only direction between the two tooling packages.
+Keep every module importable with zero side effects.
 
-## Instance driver (`src/*.ts`, `src/client/`, `src/process.ts`)
+## Instance driver (the layer's root modules, `client/`, `process.ts`)
 
 Everything that drives a kobato instance as a REAL separate process — two halves with no dependencies between them:
 
@@ -62,43 +62,44 @@ Everything that drives a kobato instance as a REAL separate process — two halv
   path — kebab-case `.route()` strings are OpenAPI metadata, not the RPC wire path), `browser-env.ts` (the
   `KOBATO_BROWSER_*` env contract; `KOBATO_BROWSER_BASE_URL` is the sayaka origin — the one listener a browser needs).
 
-The `split:smoke` script is `vite-node src/split-smoke.ts`. `@kobato/pack`'s `src/sea/{smoke,e2e,browser}.ts` and
-`@kobato/trace`'s `src/smoke.ts` compose both halves; `apps/kobato`'s `tests/e2e` and `tests/browser` and
-`apps/sayaka`'s two suites import `@kobato/instance/client/*` and `@kobato/instance/browser/*`. The trace smoke boots
-all three dev servers through `dev-instance.ts` and drives the admin through the workspace origin.
+The `split:smoke` script is `cd ../.. && vite-node tools/pack/src/instance/split-smoke.ts`. The package's
+`src/sea/{smoke,e2e,browser}.ts` and `src/trace/smoke.ts` compose both halves; `apps/kobato`'s `tests/e2e` and
+`tests/browser` and `apps/sayaka`'s two suites import `@kobato/pack/instance/client/*` and
+`@kobato/pack/instance/browser/*`. The trace smoke boots all three dev servers through `dev-instance.ts` and drives the
+admin through the workspace origin.
 
-- `src/process.ts` (the process primitives every CLI script shares: `fail` (the one print-and-exit failure helper),
-  `sleep`, `pickFreePort`, `fetchManual`, `scrubbedParentEnv`, `watchChildExit` / `raceChildExit`) and the driver import
-  only `@kobato/base/settings`, `@kobato/base/utils`, `@kobato/test/repo-root`, and their own modules — they drive built
-  artifacts and running processes, never a source graph, and never reach `src/browser/`, the SEA pipeline, or the Vite
+- `process.ts` (the process primitives every CLI script shares: `fail` (the one print-and-exit failure helper), `sleep`,
+  `pickFreePort`, `fetchManual`, `scrubbedParentEnv`, `watchChildExit` / `raceChildExit`) and the driver import only
+  `@kobato/base/settings`, `@kobato/base/utils`, `@kobato/test/repo-root`, and their own modules — they drive built
+  artifacts and running processes, never a source graph, and never reach `browser/`, the SEA pipeline, or the Vite
   plugins (pinned by `apps/kobato/tests/arch/package-dag.test.ts`).
 - The config file always lives inside the per-run temp root; config vars never come from the parent env (env > file
   would silently override the converged file); seeding only touches a STOPPED database; every boot pairs with a stop
   (`stopDevServer`, `stopSuiteInstance`) that SIGTERMs the child and removes the temp root — entry scripts call it from
   `finally`. A sayaka boot survives kobato restarts (per-request upstream clients), so suite boots restart kobato behind
   a running sayaka. Never boot anything against the repository's own `kobato.config.json` / `./data`.
-- Entry scripts run under plain `node` type-stripping, so every module they reach — `src/process.ts`, the lifecycle
-  half, and `client/browser-env.ts` — stays free of non-strip TS syntax (no parameter properties, enums, or namespaces);
+- Entry scripts run under plain `node` type-stripping, so every module they reach — `process.ts`, the lifecycle half,
+  and `client/browser-env.ts` — stays free of non-strip TS syntax (no parameter properties, enums, or namespaces);
   `client/http.ts` and `client/rpc.ts` load under Vitest, Playwright, or `vite-node` only.
 
-## Browser journeys (`src/browser/` + `playwright.config.ts`)
+## Browser journeys (`browser/` + the package's `playwright.config.ts`)
 
-- `src/browser/` runs under Playwright only: `journey.ts` (signin through the oRPC auth flow, page journeys,
+- `browser/` runs under Playwright only: `journey.ts` (signin through the oRPC auth flow, page journeys,
   console/hydration probes), `settings-api.ts` (admin HTTP staging over `client/`), `fixtures.ts` (the `test`/`expect`
   factory both apps' specs import), `global-setup.ts` (the one Playwright global setup both projects share — stages one
   post and resets the general-settings baseline through the sayaka-forwarded admin). It imports `@playwright/test`,
   `@kobato/base/utils`, the driver's `client/`, and its own modules; the driver never imports it (pinned).
 - `playwright.config.ts` — the real-browser journey runner config: two projects over ONE booted pair — kobato's
   workspace journeys in `apps/kobato/tests/browser/` and sayaka's public journeys in `apps/sayaka/tests/browser/`, each
-  with its own `testDir` and output dir, one shared `globalSetup` (`src/browser/global-setup.ts`), and `baseURL` = the
+  with its own `testDir` and output dir, one shared `globalSetup` (`browser/global-setup.ts`), and `baseURL` = the
   sayaka origin. Every path is anchored on `REPO_ROOT` from `@kobato/test/repo-root`, so the HTML report and the
   per-project results land under `apps/<app>/tmp/` whatever directory the runner is spawned from. The browser channel is
   the bundled Chromium unless `KOBATO_BROWSER_CHANNEL` names another (set it to `chrome` to launch the installed Google
   Chrome — no Playwright browser download needed); `KOBATO_BROWSER_HEADLESS=0` shows the window.
 - `@kobato/pack`'s `src/sea/browser.ts` spawns
-  `pnpm --filter @kobato/instance exec playwright test --config <absolute path to this config>` and only boots
-  instances, drives the browser, and reports — `test:browser` runs the journeys against `KOBATO_BROWSER_BASE_URL` when
-  it is set, and otherwise boots the pair exactly like `sea:browser`.
+  `pnpm --filter @kobato/pack exec playwright test --config <absolute path to this config>` and only boots instances,
+  drives the browser, and reports — `test:browser` runs the journeys against `KOBATO_BROWSER_BASE_URL` when it is set,
+  and otherwise boots the pair exactly like `sea:browser`.
 
 ## Live-instance suites
 
@@ -113,5 +114,4 @@ all three dev servers through `dev-instance.ts` and drives the admin through the
   journeys. `--external <sayaka-url>` runs only the public HTTP checks; `--binary-only` the service-free ones. A binary
   argument names the KOBATO binary; the sayaka binary is its `sayaka` sibling (same directory, same suffix), or the
   default `dist-sea/sayaka` when no argument is given. All three default to (and document) the `dist-sea` pair.
-- `pnpm run trace:smoke` — `@kobato/trace`'s end-to-end signal check over the three DEV servers
-  (`tools/trace/AGENTS.md`).
+- `pnpm run trace:smoke` — the trace layer's end-to-end signal check over the three DEV servers (`src/trace/AGENTS.md`).

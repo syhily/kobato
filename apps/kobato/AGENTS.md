@@ -113,7 +113,7 @@ both the backend bundle and the workspace build.
   workspace never boots the Hono app: every procedure call leaves the browser for the backend through the proxy, and
   sayaka's dev server (`pnpm dev:public`) points at this origin so both `/admin/*` and `/rpc/*` work through it. Both
   dev scripts take the Vite CLI passthrough flags (`--host`, `--port`, `--strictPort`, `--logLevel`), which is how the
-  instance driver boots them on free ports (`tools/instance/src/dev-instance.ts`).
+  instance driver boots them on free ports (`tools/pack/src/instance/dev-instance.ts`).
 - `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4321, kobato's
   `__APP_*__` identity, the `/admin/` base, the `/editor` rewrite and `svgr` around the shared plugin list, the backend
   proxy, and the dev-server dependency pre-bundling. Vite `base: '/admin/'` prefixes every client asset URL

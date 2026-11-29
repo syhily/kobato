@@ -1,7 +1,7 @@
-import type { SmokeServer } from '@kobato/instance/sea-instance'
+import type { SmokeServer } from '@kobato/pack/instance/sea-instance'
 
-import { scanAccessEvents } from '@kobato/instance/analytics'
-import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep } from '@kobato/instance/process'
+import { scanAccessEvents } from '@kobato/pack/instance/analytics'
+import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
   bootServer,
@@ -10,9 +10,9 @@ import {
   seaInstanceEnv,
   waitForExit,
   waitForHttp,
-} from '@kobato/instance/sea-instance'
-import { readConvergedConfig, seedInstalledInstance } from '@kobato/instance/seed'
-import { makeTempDirs, smokeDatabases } from '@kobato/instance/temp'
+} from '@kobato/pack/instance/sea-instance'
+import { readConvergedConfig, seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { BINARY_MAX_BYTES } from '@kobato/pack/sea/budget'
 import { repoRoot, seaBinaryPath } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'

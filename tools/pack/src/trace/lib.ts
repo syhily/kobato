@@ -4,6 +4,7 @@ import { RUM_STREAM_NAME } from '@kobato/base/settings/telemetry/pipeline'
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/sea/paths'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -85,7 +86,7 @@ export interface OpenObserveInstance {
 }
 
 export function stateDirectory(): string {
-  return process.env.KOBATO_TRACE_STATE_DIR ?? resolve(import.meta.dirname, '..', '..', '..', 'tmp', 'openobserve')
+  return process.env.KOBATO_TRACE_STATE_DIR ?? resolve(REPO_ROOT, 'tmp', 'openobserve')
 }
 
 export function stateFilePath(): string {
@@ -647,7 +648,7 @@ export async function search(ctx: O2Context, options: SearchOptions): Promise<Se
 }
 
 export function resolveFromRepo(relative: string): string {
-  return resolve(import.meta.dirname, '../../..', relative)
+  return resolve(REPO_ROOT, relative)
 }
 
 export function observabilityAssetDirectory(): string {

@@ -1,4 +1,4 @@
-import { fail } from '@kobato/instance/process'
+import { fail } from '@kobato/pack/instance/process'
 import { writeSeaConfig } from '@kobato/pack/sea/blob'
 import { run, tryRun } from '@kobato/pack/sea/exec'
 import { SEA_SENTINEL_FUSE, seaBinaryPath, seaConfigPath, seaDistDir, type SeaApp } from '@kobato/pack/sea/paths'

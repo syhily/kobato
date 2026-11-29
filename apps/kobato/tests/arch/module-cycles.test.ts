@@ -300,8 +300,8 @@ describe('module cycles', () => {
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base/index')!)).toBe(
       'sdks/inkling/src/nodes/base/index.ts',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/instance/temp')!)).toBe(
-      'tools/instance/src/temp.ts',
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/pack/instance/temp')!)).toBe(
+      'tools/pack/src/instance/temp.ts',
     )
     expect(resolveSpecifier(fromKobato, 'react')).toBeNull()
     expect(unresolved.has('react')).toBe(false)

@@ -11,7 +11,7 @@ import {
   readState,
   stateFilePath,
   waitForOpenObserve,
-} from '@kobato/trace/lib'
+} from '@kobato/pack/trace/lib'
 
 async function main(): Promise<void> {
   const state = await readState()

@@ -38,7 +38,6 @@
     "@kobato/base": "workspace:*",
     "@kobato/comments": "workspace:*",
     "@kobato/inkling": "workspace:*",
-    "@kobato/instance": "workspace:*",
     "@kobato/pack": "workspace:*",
     "@kobato/perimeter": "workspace:*",
     "@kobato/test": "workspace:*",

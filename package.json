@@ -26,7 +26,7 @@
     "sea:package": "pnpm -C tools/pack sea:package",
     "sea:probe": "pnpm -C tools/pack sea:probe",
     "sea:smoke": "pnpm -C tools/pack sea:smoke",
-    "split:smoke": "pnpm -C tools/instance split:smoke",
+    "split:smoke": "pnpm -C tools/pack split:smoke",
     "start": "pnpm -C apps/kobato start",
     "test": "vitest run",
     "test:browser": "pnpm -C tools/pack test:browser",
@@ -36,11 +36,11 @@
     "test:production-rum": "vitest run apps/kobato/tests/arch/production-rum-bundle.test.ts",
     "test:snaps": "vitest run tests/snaps",
     "test:unit": "vitest run tests/unit apps/kobato/tests/arch",
-    "trace:down": "pnpm -C tools/trace trace:down",
-    "trace:init": "pnpm -C tools/trace trace:init",
-    "trace:smoke": "pnpm -C tools/trace trace:smoke",
-    "trace:status": "pnpm -C tools/trace trace:status",
-    "trace:up": "pnpm -C tools/trace trace:up",
+    "trace:down": "pnpm -C tools/pack trace:down",
+    "trace:init": "pnpm -C tools/pack trace:init",
+    "trace:smoke": "pnpm -C tools/pack trace:smoke",
+    "trace:status": "pnpm -C tools/pack trace:status",
+    "trace:up": "pnpm -C tools/pack trace:up",
     "version:sync": "pnpm -C tools/pack version:sync"
   },
   "dependencies": {
@@ -52,19 +52,19 @@
   "devDependencies": {
     "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",
+    "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "bcryptjs": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
-    "oxc-transform-react": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "taze": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vitest": "catalog:",
-    "zod": "catalog:"
+    "vitest": "catalog:"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

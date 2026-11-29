@@ -11,9 +11,7 @@ const CONSUMING_TREES = [
   'packages/db/src',
   'sdks/ui/src',
   'sdks/inkling/src',
-  'tools/instance/src',
   'tools/test/src',
-  'tools/trace/src',
   'tools/pack/src',
 ] as const
 

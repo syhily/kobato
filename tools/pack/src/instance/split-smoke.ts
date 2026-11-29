@@ -1,12 +1,18 @@
-import type { ExitState } from '@kobato/instance/process'
+import type { ExitState } from '@kobato/pack/instance/process'
 import type { ChildProcess } from 'node:child_process'
 
 import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
 import { isRecord } from '@kobato/base/utils/type-guards'
-import { fetchManual, pickFreePort, raceChildExit, scrubbedParentEnv, watchChildExit } from '@kobato/instance/process'
-import { waitForHttp } from '@kobato/instance/sea-instance'
-import { seedInstalledInstance } from '@kobato/instance/seed'
-import { makeTempDirs, smokeDatabases } from '@kobato/instance/temp'
+import {
+  fetchManual,
+  pickFreePort,
+  raceChildExit,
+  scrubbedParentEnv,
+  watchChildExit,
+} from '@kobato/pack/instance/process'
+import { waitForHttp } from '@kobato/pack/instance/sea-instance'
+import { seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import bcrypt from 'bcryptjs'
 import { spawn, spawnSync, execSync } from 'node:child_process'

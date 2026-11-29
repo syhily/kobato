@@ -7,7 +7,7 @@ helpers through `@tests/...`, plus the canonical product helpers cross-package (
 `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`, and the `DocumentFacts` fixture from
 `@kobato/ui/tests/utils/document-facts.ts` for tests that mount their own stack); React Router's `./+types/*` stays
 relative. The Playwright tree reaches its shared support through the package as well: `tests/browser/*.spec.ts` import
-`@kobato/instance/browser/*`.
+`@kobato/pack/instance/browser/*`.
 
 - **`tests/{unit,snaps}/`** — tests mirroring `apps/kobato/src/` (`routes/`, `ui/`, `seo/`, `document/`, `lib/`,
   `server/`): `src/ui/posts/filter-fields.ts` → `tests/unit/ui/posts/filter-fields.test.ts`,
@@ -29,9 +29,9 @@ relative. The Playwright tree reaches its shared support through the package as 
   real `@kobato/perimeter` forwarder in front of the real `@kobato/server` RPC app over two loopback node servers, the
   one place the two may meet). `app-it` and `app-duckdb` keep `isolate: true` because every file boots a server
   perimeter.
-- **`tests/arch/`** — the architecture/contract guards (package DAG — declared imports, src targets, the
-  `pack → instance → test` direction, and the workspace dependency graph acyclic across `dependencies` /
-  `devDependencies` / `optionalDependencies`; the module-level value-import cycle scan over every package's `src/**`
+- **`tests/arch/`** — the architecture/contract guards (package DAG — declared imports, src targets, the `pack → test`
+  direction, and the workspace dependency graph acyclic across `dependencies` / `devDependencies` /
+  `optionalDependencies`; the module-level value-import cycle scan over every package's `src/**`
   (`module-cycles.test.ts`, specifiers resolved through package exports and the app tsconfig aliases
   (`@tests/arch/workspace-specifier`), Tarjan components printed as concrete paths); the client tree's browser safety
   (`web-direction.test.ts`) and the intra-app feature graph (`admin-feature-graph.test.ts`); client bundle, i18n
@@ -47,12 +47,12 @@ relative. The Playwright tree reaches its shared support through the package as 
   `KOBATO_E2E_PUBLIC_URL` (sayaka origin, browser-facing), admin email/password — plus `KOBATO_E2E_DATABASE`, the one
   sanctioned seam for state no HTTP surface can stage (use only when no admin RPC exists; always restore). Mail never
   leaves the machine. The HTTP / oRPC helpers (`E2eClient`, `bootstrapCsrfToken`, `loginAdmin` + the `AuthFlowOutput`
-  answer, `callE2eRpc`) come from `@kobato/instance/client`. Signin is the oRPC auth flow: bootstrap CSRF →
+  answer, `callE2eRpc`) come from `@kobato/pack/instance/client`. Signin is the oRPC auth flow: bootstrap CSRF →
   `account.auth.login` → `{ type: 'redirect' | 'error' | 'success' }` — there is no document form POST.
 - **`tests/browser/`** — real-browser Playwright journeys for behavior jsdom cannot prove; admin/editor/settings
   journeys only, since the public-site journeys live in `apps/sayaka/tests/browser` (ADR-0009). Spec files import the
-  SHARED journey support from `@kobato/instance/browser/{fixtures,journey,settings-api}` — the per-tree `support/` copy
-  is gone; the Playwright config lives in `tools/instance/playwright.config.ts` (two projects, one booted pair,
+  SHARED journey support from `@kobato/pack/instance/browser/{fixtures,journey,settings-api}` — the per-tree `support/`
+  copy is gone; the Playwright config lives in `tools/pack/playwright.config.ts` (two projects, one booted pair,
   `baseURL` = the sayaka origin; the workspace and public journeys both reach the admin through sayaka's forwarded
   `/admin/*` + `/rpc/*` families). **Not part of `pnpm test`**: `pnpm run test:browser` boots a throwaway pair or
   targets `KOBATO_BROWSER_BASE_URL` (the sayaka origin); `pnpm run sea:browser [kobato-binary]` always boots the built

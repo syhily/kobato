@@ -1,4 +1,4 @@
-import { browserEnv } from '@kobato/instance/client/browser-env'
+import { browserEnv } from '@kobato/pack/instance/client/browser-env'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { defineConfig } from '@playwright/test'
 import { join } from 'node:path'
@@ -15,7 +15,7 @@ const channel = process.env.KOBATO_BROWSER_CHANNEL ?? 'chromium'
 export default defineConfig({
   testMatch: '**/*.spec.ts',
 
-  globalSetup: fileURLToPath(new URL('./src/browser/global-setup.ts', import.meta.url)),
+  globalSetup: fileURLToPath(new URL('./src/instance/browser/global-setup.ts', import.meta.url)),
   fullyParallel: false,
   workers: 1,
   retries: 0,

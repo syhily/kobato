@@ -1,4 +1,4 @@
-import { fail } from '@kobato/instance/process'
+import { fail } from '@kobato/pack/instance/process'
 import { tryRun } from '@kobato/pack/sea/exec'
 import { repoRoot, SEA_SENTINEL_FUSE } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'

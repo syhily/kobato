@@ -1,7 +1,7 @@
-import type { SmokeServer } from '@kobato/instance/sea-instance'
-import type { SmokeDatabases, TempDirs } from '@kobato/instance/temp'
+import type { SmokeServer } from '@kobato/pack/instance/sea-instance'
+import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 
-import { pickFreePort } from '@kobato/instance/process'
+import { pickFreePort } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
   bootServer,
@@ -10,9 +10,9 @@ import {
   seaInstanceEnv,
   waitForExit,
   waitForHttp,
-} from '@kobato/instance/sea-instance'
-import { relaxRateLimits, seedInstalledInstance } from '@kobato/instance/seed'
-import { makeTempDirs, smokeDatabases } from '@kobato/instance/temp'
+} from '@kobato/pack/instance/sea-instance'
+import { relaxRateLimits, seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'

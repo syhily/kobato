@@ -2,8 +2,8 @@
 
 Build and release tooling for the two-binary SEA distribution (`dist-sea/kobato` and `dist-sea/sayaka`, both from
 `pnpm run sea:build`): the SEA pipeline, the build-time Vite plugins, and the binary-suite entry scripts, which compose
-the instance driver and the Playwright support that live in `@kobato/instance` (`tools/instance/AGENTS.md`). Nothing
-here ships inside the product binaries.
+the instance driver and the Playwright support of the `src/instance/` layer (`src/instance/AGENTS.md`). Nothing here
+ships inside the product binaries.
 
 - `src/sea/` — the SEA pipeline (asset discovery/embedding, injection, smoke/probe) and the binary-suite entry scripts
   (`e2e.ts`, `browser.ts`). `sayaka-entry.ts` and `server-entry.ts` are the two injected mains (one per binary);
@@ -56,14 +56,17 @@ here ships inside the product binaries.
   server and preview) are each one call. `src/sea/paths.ts` anchors the workspace's client build on the repository root
   (`workspaceClientBuildDir()` → `apps/kobato/build/workspace/client`) — the same output the backend's
   `clientAssetsRoot()` finds beside its bundle.
-- `src/sea/{smoke,e2e,browser}.ts` — the binary-suite entry scripts — boot the PAIR through `@kobato/instance`
+- `src/sea/{smoke,e2e,browser}.ts` — the binary-suite entry scripts — boot the PAIR through the `src/instance/` layer
   (`bootSuiteInstance` / `stopSuiteInstance`, `readConvergedConfig`, the DuckDB sidecar scan) and share its process
-  primitives (`@kobato/instance/process`: `fail`, `sleep`, `pickFreePort`, `fetchManual`, `scrubbedParentEnv`,
+  primitives (`@kobato/pack/instance/process`: `fail`, `sleep`, `pickFreePort`, `fetchManual`, `scrubbedParentEnv`,
   `watchChildExit` / `raceChildExit`); `sea/exec.ts` keeps only the command runners (`run`, `tryRun`) on top of them.
-  `browser.ts` spawns
-  `pnpm --filter @kobato/instance exec playwright test --config tools/instance/playwright.config.ts`. This package
-  depends on `@kobato/instance` (and on `@kobato/test` for its own Vitest config); nothing under those two imports
-  `@kobato/pack`.
+  `browser.ts` spawns `pnpm --filter @kobato/pack exec playwright test --config tools/pack/playwright.config.ts`. This
+  package depends on `@kobato/test` for its own Vitest config; nothing under `@kobato/test` imports `@kobato/pack`.
+- `src/instance/` — everything that runs out of process: the live-instance driver (the lifecycle modules, their
+  `client/`, and `process.ts`), the shared Playwright journey support (`browser/`), and the package-root
+  `playwright.config.ts`; the `split:smoke` entry script lives here. See `src/instance/AGENTS.md`.
+- `src/trace/` — the optional DEV-only OpenObserve container tooling (`trace:up` / `trace:down` / `trace:init` /
+  `trace:status` / `trace:smoke`). See `src/trace/AGENTS.md`.
 - `vite.config.ts` — the SEA bundle config behind the `SEA_BUNDLE` loop in `src/sea/build.ts` (`server.mjs`,
   `process-worker.mjs`, `smoke-worker.mjs` for kobato, `sayaka-server.mjs` for sayaka — each bundle row carries its app,
   and per-app bundles land in per-app intermediates: `dist-sea/intermediates` vs `dist-sea/sayaka-intermediates`).
@@ -176,9 +179,9 @@ Cross-package asset-key pins live in `apps/kobato/tests/arch/`.
   smoke); `archive` tars each binary and writes + re-verifies the `.tar.gz.sha256` and bare-binary `.sha256` sidecars
   for both.
 - `pnpm run sea:e2e [kobato-binary]` / `sea:browser [kobato-binary]` / `test:browser` — the binary suites over the
-  booted pair; `pnpm run split:smoke [--sea]` (`@kobato/instance`'s script) is the ADR-0009 perimeter smoke. What each
-  boots and proves, and the binary-argument rules, are in `tools/instance/AGENTS.md`; coverage in
-  `apps/kobato/tests/AGENTS.md` and `apps/sayaka/AGENTS.md`.
+  booted pair; `pnpm run split:smoke [--sea]` (this package's script) is the ADR-0009 perimeter smoke. What each boots
+  and proves, and the binary-argument rules, are in `src/instance/AGENTS.md`; coverage in `apps/kobato/tests/AGENTS.md`
+  and `apps/sayaka/AGENTS.md`.
 
 ## Delivery targets
 

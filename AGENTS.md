@@ -30,14 +30,14 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`, `lexical`, `i18n`,
   `settings`, `catalog` — that every module of every project may import, with the direction between them pinned at
   directory level (`shared/AGENTS.md`).
-- `tools/` — dev-support packages (`test`, `instance`, `pack`, `trace`), none of which ships. Product `src/` never
-  imports a tools package. `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest
-  project table, `repo-root`) and depends on no product package; `tools/instance` holds everything that runs out of
-  process (the live-instance driver `src/*.ts` + `client/`, the process primitives, the Playwright journey support
-  `src/browser/` with `playwright.config.ts`) and depends on `tools/test`; `tools/pack` holds the SEA pipeline, the Vite
-  plugins with the front-end config factory, and the release scripts, and depends on `tools/instance` and `tools/test`.
-  Between the tooling packages the direction is `pack` → `instance` → `test`, never the reverse, and the workspace
-  dependency graph has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
+- `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
+  `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
+  and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
+  factory, and the release scripts, plus two internal layers — `src/instance/` (everything that runs out of process: the
+  live-instance driver, the process primitives, the Playwright journey support with the package-root
+  `playwright.config.ts`) and `src/trace/` (the OpenObserve DEV container tooling) — and depends on `tools/test`.
+  Between the tooling packages the direction is `pack` → `test`, never the reverse, and the workspace dependency graph
+  has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 Package shape: `package.json`, `AGENTS.md` (required), `src/` (runtime source only), `tests/` mirroring `src/`, plus
 `drizzle/` (db) or `assets|styles/` when owned; config files (`vite.config.ts`, `vitest.config.ts`, `tsconfig.json`,
@@ -48,7 +48,7 @@ Naming (pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`): `keba
 components, `use-kebab-case.ts(x)` hooks, `kebab-case-context.tsx` contexts, `*.controller.ts` controllers. Entity
 directories and wire modules plural (`posts`, `comments`); mass nouns singular (`content`, `music`, `settings`,
 `cache`). No `index.ts` barrels and no `export { X } from 'y'` re-exports — the exceptions are `sdks/inkling`'s public
-barrel and `tools/instance/src/browser/fixtures.ts`'s re-export of Playwright's `expect` beside its `test.extend`
+barrel and `tools/pack/src/instance/browser/fixtures.ts`'s re-export of Playwright's `expect` beside its `test.extend`
 fixtures. A new directory needs three or more sibling modules or a documented layer.
 
 Runtime facts:
@@ -215,9 +215,9 @@ Tests live next to the covered package — no root-level test tree.
   the explicit, ordered project table. No config glob discovery; every test file is matched exactly once and
   `e2e`/`browser` are registered nowhere (`apps/kobato/tests/arch/vitest-project-registry.test.ts`).
 - The live-instance suites (`split:smoke`, `sea:smoke`, `sea:e2e`, `sea:browser`, `trace:smoke`) boot the real
-  kobato+sayaka pair or the dev servers through the instance driver in `tools/instance/src/` and drive the browser
-  through `tools/instance/src/browser/` (`tools/instance/AGENTS.md`); the e2e and browser trees import
-  `@kobato/instance/client/*` and `@kobato/instance/browser/*`.
+  kobato+sayaka pair or the dev servers through the instance driver in `tools/pack/src/instance/` and drive the browser
+  through `tools/pack/src/instance/browser/` (`tools/pack/src/instance/AGENTS.md`); the e2e and browser trees import
+  `@kobato/pack/instance/client/*` and `@kobato/pack/instance/browser/*`.
 - Import `describe`, `it`, `expect`, `vi` from `vitest`; run through the root `test*` scripts; `pnpm test <path>` for
   path filters; never select Vitest projects on the command line.
 - Pool/isolation: every project spreads `vitestTestBase` from `@kobato/test/vitest.base.ts` — `maxWorkers: 4`,
@@ -273,5 +273,10 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
 - Only native-dynamic-library packages required at production runtime belong in the ROOT `package.json` `dependencies`:
   `@napi-rs/canvas`, `sharp`, `@duckdb/node-api`, `@kobato/font-split` (workspace addon, `nativeRequire`-only).
   Everything else is a devDependencies entry of the importing package — the SEA binary builds from the full dev install.
+  One exception: a root-run `vite-node` ENTRY file's direct bare imports resolve against the repository root's
+  `node_modules`, so every EXTERNAL package an entry imports directly is a root devDependency (today `@playwright/test`
+  and `bcryptjs` for the `tools/pack` scripts, beside `@kobato/pack` and `@kobato/test`, which the root declares for its
+  own scripts); workspace packages resolve regardless of the root manifest, and dependencies of dependencies resolve
+  through the importing package's `node_modules`.
 - Engine-upgrade protocol (drizzle-orm/kit pairing, `.mapWith(Number)` on raw integer `sql` fields, the DuckDB 2.0 peer
   exception) lives in `packages/db/AGENTS.md`.

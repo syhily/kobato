@@ -5,9 +5,9 @@ project table (`src/projects/`), `deep-freeze`, `repo-root`, `vitest.base.ts`, `
 PRODUCT-FREE — it imports no `@kobato/*` product package and declares none (`apps/kobato/tests/arch/package-dag.test.ts`
 pins every src file), so every product package — the floor package included — may depend on it for its tests without
 ever forming a workspace cycle. Everything that runs out of process — the live-instance driver, the process primitives,
-the Playwright journey support — lives in `@kobato/instance` (`tools/instance/AGENTS.md`), which depends on this package
-for `repo-root` and the Vitest base and is never imported by it. Nothing here imports `@kobato/pack` or
-`@kobato/instance`: `pack` → `instance` → `test` is the only direction between the three tooling packages.
+the Playwright journey support — lives in `@kobato/pack`'s `src/instance/` layer (`tools/pack/src/instance/AGENTS.md`),
+which depends on this package for `repo-root` and the Vitest base and is never imported by it. Nothing here imports
+`@kobato/pack`: `pack` → `test` is the only direction between the two tooling packages.
 
 A helper that models a product shape (settings bundle, DB lifecycle, oRPC caller, render helpers, lexical fixtures)
 lives in ONE canonical owner package's `tests/utils/`, imported cross-package as `@kobato/<owner>/tests/utils/<name>.ts`

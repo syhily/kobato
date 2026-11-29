@@ -1,6 +1,6 @@
-import type { O2Context, StreamInfo } from '@kobato/trace/lib'
+import type { O2Context, StreamInfo } from '@kobato/pack/trace/lib'
 
-import { isRelevantTraceStream, listStreams, RETENTION_DAYS, setRetention } from '@kobato/trace/lib'
+import { isRelevantTraceStream, listStreams, RETENTION_DAYS, setRetention } from '@kobato/pack/trace/lib'
 
 export interface RetentionReport {
   applied: number
