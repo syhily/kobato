@@ -1,6 +1,6 @@
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { canonicalizeCommentBody, previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
+import { serializedEmptyCommentBody } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
 describe('security / XSS payload — canonicalizeCommentBody', () => {
@@ -69,7 +69,7 @@ describe('the comment markdown dialect', () => {
   })
 
   it('treats a serialized Lexical state posted as the body as plain text', async () => {
-    const legacy = JSON.stringify(EMPTY_COMMENT_EDITOR_STATE)
+    const legacy = serializedEmptyCommentBody()
     const result = await canonicalizeCommentBody(legacy)
     expect(result.body).toBe(legacy)
     expect(result.content).toBe(`<p>${legacy}</p>`)

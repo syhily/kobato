@@ -14,6 +14,10 @@ export function emptyLexicalBody(): LexicalEditorState {
   return { root: element('root', []) } as LexicalEditorState
 }
 
+export function serializedEmptyCommentBody(): string {
+  return JSON.stringify({ root: element('root', [element('paragraph')]) })
+}
+
 export function lexicalBodyWith(children: unknown[]): LexicalEditorState {
   return { root: element('root', children) } as LexicalEditorState
 }

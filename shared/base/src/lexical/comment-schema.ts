@@ -13,27 +13,6 @@ export const commentEditorStateSchema = buildLexicalEditorStateSchema({
 
 export type CommentEditorState = z.infer<typeof commentEditorStateSchema>
 
-export const EMPTY_COMMENT_EDITOR_STATE: CommentEditorState = unsafeCast<CommentEditorState>({
-  root: {
-    type: 'root',
-    version: 1,
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    children: [{ type: 'paragraph', version: 1, children: [], direction: 'ltr', format: '', indent: 0 }],
-  },
-})
-
-export function safeValidateCommentEditorState(
-  value: unknown,
-): { ok: true; state: CommentEditorState } | { ok: false; error: z.ZodError } {
-  const result = commentEditorStateSchema.safeParse(value)
-  if (result.success) {
-    return { ok: true, state: result.data }
-  }
-  return { ok: false, error: result.error }
-}
-
 export function commentEditorStateTextLength(state: CommentEditorState): number {
   let total = 0
   visitLexicalNodes(state, (node) => {

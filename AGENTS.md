@@ -107,8 +107,8 @@ pipeline holds no dependency on the sayaka app; generated probe JavaScript; and 
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
 - Inkling exposes every source module as `@kobato/inkling/<path>` and imports itself that way; outside `sdks/inkling`
-  consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries (exact rows
-  of the exports map with no remaining consumer) — a deep import past those surfaces fails the arch test.
+  consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, or `/styles/*` — a deep import past those surfaces fails
+  the arch test.
 
 ## Layering
 

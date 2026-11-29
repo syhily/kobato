@@ -12,12 +12,9 @@
   use; the contract and `catalog` validate against the floor's `@kobato/base/lexical` schemas instead, ADR-0012 §1),
   `@kobato/inkling/host-cards` (side-effect registration + image node + music base class), `@kobato/inkling/styles/*`
   (the package's stylesheets by file — `index.css`, `cards.css` — imported by hosts for their URL, never re-exported
-  through the barrel), and the LEAN entries: exact-file rows (`host-composer`, `surface`, `use-editor-surface`,
-  `block-quote-aside-cycle`, `load-inkling-labels`, `labels`, `base-nodes`, `exclude-base-nodes`, `code-block-node`,
-  `code-block-transformer`, `lazy-paste-dialect`, `transformers-core`, `cardless-core-plugins`,
-  `decorate-code-block-card`) pinned as exact rows of this package's exports map — none has a consumer, and a new lean
-  entry is a deliberate public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call MUST stay
-  explicit. The barrel never re-exports host-cards (the composer and its editor island ride a lazy chunk).
+  through the barrel), and the `./*` source wildcard; the exact rows of the exports map are the structural entries only,
+  and a new one is a deliberate public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call
+  MUST stay explicit. The barrel never re-exports host-cards (the composer and its editor island ride a lazy chunk).
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.
@@ -109,9 +106,7 @@ runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
 `decorate()` goes through the injection slot: `src/nodes/card-decorate-slot.ts` (react-free) owns `registerCardDecorate`
 / `decorateCardNode`; `assemble-card-node.ts` delegates to it; the adapter is `src/nodes/decorate-card.tsx`, keeping
 headless React-free. `registerCardDecorateAdapter()` overwrites the slot and stays the barrel's explicit top-level call
-— the barrel is authoritative. A consumer that renders only a subset of cards installs a FALLBACK instead through
-`registerCardDecorateFallback` (`??=` — never overwrites an installed adapter), as in the code-block-only fallback in
-`src/nodes/decorate-code-block.tsx`.
+— the barrel is authoritative.
 
 ### Editor surfaces
 
@@ -162,10 +157,9 @@ runs under jsdom, where `withDOM` reuses the ambient window; the Node happy-dom 
 ### Comment surface — `@kobato/comments` (`sdks/comments`, ADR-0012 §1)
 
 The comment surface is its own private sdk package; its editor is Markdown-based (a toolbar textarea plus a preview tab
-backed by the public `comments.preview` procedure), and the lean entries have no consumer. What this package still
-shares with it is the headless comment Markdown profile described under "Document model" (`markdown/comment-nodes`,
-`markdown/comment-transformers`): the trimmed comment node set and the comment dialect transformers the server's
-canonicalizer runs.
+backed by the public `comments.preview` procedure). What this package still shares with it is the headless comment
+Markdown profile described under "Document model" (`markdown/comment-nodes`, `markdown/comment-transformers`): the
+trimmed comment node set and the comment dialect transformers the server's canonicalizer runs.
 
 ### Host cards (`src/host-cards/`)
 

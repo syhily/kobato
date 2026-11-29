@@ -2,8 +2,6 @@ import {
   COMMENT_LIST_MAX_DEPTH,
   commentEditorStateSchema,
   commentEditorStateTextLength,
-  EMPTY_COMMENT_EDITOR_STATE,
-  safeValidateCommentEditorState,
 } from '@kobato/base/lexical/comment-schema'
 import { describe, expect, it } from 'vitest'
 
@@ -100,25 +98,6 @@ describe('commentEditorStateSchema', () => {
   })
 })
 
-describe('safeValidateCommentEditorState', () => {
-  it('returns the parsed state on success', () => {
-    const value = state([element('paragraph', [text('hi')])])
-    const result = safeValidateCommentEditorState(value)
-    expect(result.ok).toBe(true)
-    if (result.ok) {
-      expect(result.state.root.children).toHaveLength(1)
-    }
-  })
-
-  it('returns the zod error on failure', () => {
-    const result = safeValidateCommentEditorState({ root: null })
-    expect(result.ok).toBe(false)
-    if (!result.ok) {
-      expect(result.error.issues.length).toBeGreaterThan(0)
-    }
-  })
-})
-
 describe('commentEditorStateTextLength', () => {
   it('counts text payloads the projection emits without double-counting ancestors', () => {
     const value = state([
@@ -132,7 +111,8 @@ describe('commentEditorStateTextLength', () => {
     expect(commentEditorStateTextLength(parsed)).toBe(5 + 3 + 1 + 3 + 6)
   })
 
-  it('returns 0 for the blank composer state', () => {
-    expect(commentEditorStateTextLength(EMPTY_COMMENT_EDITOR_STATE)).toBe(0)
+  it('returns 0 for a blank state', () => {
+    const parsed = commentEditorStateSchema.parse(state([element('paragraph')]))
+    expect(commentEditorStateTextLength(parsed)).toBe(0)
   })
 })

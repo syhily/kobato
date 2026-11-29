@@ -9,15 +9,11 @@ export function registerCardDecorate(impl: CardDecorateImpl): void {
   cardDecorateImpl = impl
 }
 
-export function registerCardDecorateFallback(impl: CardDecorateImpl): void {
-  cardDecorateImpl ??= impl
-}
-
 export function decorateCardNode(node: LexicalNode): ReactNode {
   if (!cardDecorateImpl) {
     throw new Error(
       `[decorateCardNode] no decorate adapter registered — card nodes render only behind an entry that calls ` +
-        `registerCardDecorateAdapter() at module top level (the React barrel and the comment composer do); ` +
+        `registerCardDecorateAdapter() at module top level (the React barrel does); ` +
         `node type "${node.getType()}" reached decorate() without that wiring`,
     )
   }

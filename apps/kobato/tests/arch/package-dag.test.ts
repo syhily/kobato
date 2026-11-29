@@ -871,34 +871,14 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('inkling exposes its pinned exact-file lean entries beside the source wildcard', () => {
-    const LEAN_ENTRIES: Record<string, string> = {
-      './host-composer': './src/components/InklingHostComposer.tsx',
-      './surface': './src/components/InklingSurface.tsx',
-      './use-editor-surface': './src/hooks/use-editor-surface.ts',
-      './block-quote-aside-cycle': './src/hooks/block-quote-aside-cycle.ts',
-      './load-inkling-labels': './src/labels/load-inkling-labels.ts',
-      './labels': './src/labels/inkling-labels.ts',
-      './base-nodes': './src/nodes/base-nodes.ts',
-      './exclude-base-nodes': './src/nodes/exclude-base-nodes.ts',
-      './code-block-node': './src/nodes/CodeBlockNode.ts',
-      './code-block-transformer': './src/markdown/code-block-transformer.ts',
-      './lazy-paste-dialect': './src/markdown/lazy-paste-dialect.ts',
-      './transformers-core': './src/markdown/transformers-core.ts',
-      './cardless-core-plugins': './src/plugins/cardless-core-plugins.tsx',
-      './decorate-code-block-card': './src/nodes/decorate-code-block.tsx',
-    }
+  it('inkling exposes no exact-file lean entries beside the source wildcard', () => {
     const exports = packageExports('sdks/inkling')
     const structural = Object.keys(exports)
-      .filter((key) => !key.includes('*') && !(key in LEAN_ENTRIES))
+      .filter((key) => !key.includes('*'))
       .sort()
-    expect(structural, 'the exact entries outside the lean set are the structural ones').toEqual(
+    expect(structural, 'the exact entries are the structural ones').toEqual(
       ['.', './host-cards', './headless', './types'].sort(),
     )
-    for (const [key, target] of Object.entries(LEAN_ENTRIES)) {
-      expect(exports[key], `the lean entry ${key} is an exact-file decision`).toBe(target)
-      expect(existsSync(`${REPO_ROOT}/sdks/inkling/${target.slice(2)}`), key).toBe(true)
-    }
     expect(exports['./*'], 'every Inkling source module is reachable to the workspace').toEqual(conditional('./src'))
   })
 
@@ -1071,23 +1051,7 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('inkling is reached only through its barrel, its pinned exact-file entries, headless, host-cards, or styles entries, or test-tree helper imports', () => {
-    const LEAN_ENTRY_SPECIFIERS = new Set([
-      '@kobato/inkling/host-composer',
-      '@kobato/inkling/surface',
-      '@kobato/inkling/use-editor-surface',
-      '@kobato/inkling/block-quote-aside-cycle',
-      '@kobato/inkling/load-inkling-labels',
-      '@kobato/inkling/labels',
-      '@kobato/inkling/base-nodes',
-      '@kobato/inkling/exclude-base-nodes',
-      '@kobato/inkling/code-block-node',
-      '@kobato/inkling/code-block-transformer',
-      '@kobato/inkling/lazy-paste-dialect',
-      '@kobato/inkling/transformers-core',
-      '@kobato/inkling/cardless-core-plugins',
-      '@kobato/inkling/decorate-code-block-card',
-    ])
+  it('inkling is reached only through its barrel, headless, host-cards, or styles entries, or test-tree helper imports', () => {
     const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
@@ -1105,7 +1069,6 @@ describe('package DAG', () => {
           specifier !== '@kobato/inkling/headless' &&
           !specifier.startsWith('@kobato/inkling/headless/') &&
           specifier !== '@kobato/inkling/host-cards' &&
-          !LEAN_ENTRY_SPECIFIERS.has(specifier) &&
           !specifier.startsWith('@kobato/inkling/styles/')
         ) {
           if (specifier.startsWith('@kobato/inkling/tests/utils/') && file.includes('/tests/')) {

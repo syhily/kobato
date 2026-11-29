@@ -1,6 +1,5 @@
 import type { CommentAndUser, CommentItem } from '@kobato/server/domains/comments/types'
 
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import { asAdminCommentsWire, asCommentItemsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import { describe, expect, it } from 'vitest'
 
@@ -79,8 +78,8 @@ describe('asCommentItemWire', () => {
     expect(wire.body).toBe('**legacy**')
   })
 
-  it('ships the empty legacy state as empty markdown', () => {
-    const wire = asCommentItemWire(makeRow({ body: JSON.stringify(EMPTY_COMMENT_EDITOR_STATE) }))
+  it('ships an empty body unchanged', () => {
+    const wire = asCommentItemWire(makeRow({ body: '' }))
     expect(wire.body).toBe('')
   })
 

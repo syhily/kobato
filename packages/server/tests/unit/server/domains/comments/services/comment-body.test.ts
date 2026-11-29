@@ -1,9 +1,9 @@
-import { EMPTY_COMMENT_EDITOR_STATE } from '@kobato/base/lexical/comment-schema'
 import {
   commentPlainText,
   isLegacyCommentState,
   toCommentMarkdown,
 } from '@kobato/server/domains/comments/services/comment-body'
+import { serializedEmptyCommentBody } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it, vi } from 'vitest'
 
 const LEGACY_BOLD_BODY = JSON.stringify({
@@ -34,7 +34,7 @@ const LEGACY_BOLD_BODY = JSON.stringify({
 describe('isLegacyCommentState', () => {
   it('detects a serialized comment editor state', () => {
     expect(isLegacyCommentState(LEGACY_BOLD_BODY)).toBe(true)
-    expect(isLegacyCommentState(JSON.stringify(EMPTY_COMMENT_EDITOR_STATE))).toBe(true)
+    expect(isLegacyCommentState(serializedEmptyCommentBody())).toBe(true)
   })
 
   it('treats markdown, non-JSON braces, and off-whitelist JSON as new-format', () => {
@@ -50,6 +50,10 @@ describe('isLegacyCommentState', () => {
 describe('toCommentMarkdown', () => {
   it('exports a legacy state to the comment markdown dialect', () => {
     expect(toCommentMarkdown(LEGACY_BOLD_BODY)).toBe('**bold** plain')
+  })
+
+  it('exports the empty legacy state to empty markdown', () => {
+    expect(toCommentMarkdown(serializedEmptyCommentBody())).toBe('')
   })
 
   it('exports a legacy state with a code block and no DOM globals installed', () => {
@@ -93,6 +97,10 @@ describe('toCommentMarkdown', () => {
 describe('commentPlainText', () => {
   it('strips markdown markers to the comment text', () => {
     expect(commentPlainText('**bold** plain')).toBe('bold plain')
+  })
+
+  it('reads the empty legacy state as empty text', () => {
+    expect(commentPlainText(serializedEmptyCommentBody())).toBe('')
   })
 
   it('reads a legacy state through the same definition', () => {
