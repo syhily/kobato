@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'

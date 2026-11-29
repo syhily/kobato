@@ -1,6 +1,6 @@
 import { makePostDetailShell, makeTag } from '@kobato/api/tests/utils/catalog'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { prerenderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { prerenderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import PostDetailRoute from '@/routes/post/detail'

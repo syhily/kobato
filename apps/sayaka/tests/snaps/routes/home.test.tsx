@@ -1,7 +1,7 @@
 import type { ClientPostWithMetadata } from '@kobato/api/floor/catalog/model'
 
 import { makePost, makePostList, makeTag } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { HomeLayoutBody } from '@/ui/post/PostListViews'

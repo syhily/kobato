@@ -1,4 +1,4 @@
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'

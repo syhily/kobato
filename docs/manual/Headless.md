@@ -218,10 +218,12 @@ the workspace to the site origin).
 ## sayaka is the reference consumer
 
 Sayaka is not a special client: it renders and serves every public URL from `publicContract` and the server assembly
-above — nothing it gets is unavailable to you. When you find a gap, it shows up in sayaka first, during development;
-public behavior is testable in one place (`pnpm run split:smoke`, the sayaka suites) however many external frontends
-exist. Framework coupling already present in the wire is accepted: listing DTOs carry `seo: MetaDescriptor[]` (React
-Router meta descriptors) — map them onto your framework's meta mechanism.
+above — nothing it gets is unavailable to you. It renders the site with its own UI (`apps/sayaka/src/ui`, forked from
+kobato's design system and free to diverge); an external frontend likewise brings its own — kobato's design system
+(`@kobato/ui`) is part of neither the contract nor the sdk. When you find a gap, it shows up in sayaka first, during
+development; public behavior is testable in one place (`pnpm run split:smoke`, the sayaka suites) however many external
+frontends exist. Framework coupling already present in the wire is accepted: listing DTOs carry `seo: MetaDescriptor[]`
+(React Router meta descriptors) — map them onto your framework's meta mechanism.
 
 ## Semantics to honor
 

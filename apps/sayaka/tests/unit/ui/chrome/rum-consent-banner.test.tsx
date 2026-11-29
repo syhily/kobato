@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen } from '@testing-library/react'
+import { renderWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'

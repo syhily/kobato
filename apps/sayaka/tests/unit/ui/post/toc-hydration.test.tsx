@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 // @vitest-environment happy-dom
 import { Writable } from 'node:stream'
 import { hydrateRoot } from 'react-dom/client'

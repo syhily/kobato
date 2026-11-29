@@ -67,7 +67,7 @@ describe('appOptimizeDeps', () => {
     expect(sayaka.include).not.toContain('@dnd-kit/core')
     expect(sayaka.include).not.toContain('react-hook-form')
     expect(sayaka.include).toContain('@kobato/inkling > @lexical/clipboard')
-    expect(sayaka.include).toContain('@kobato/ui > cn')
+    expect(sayaka.include).toContain('cn')
     expect(sayaka.include).toContain('medium-zoom/dist/pure')
   })
 

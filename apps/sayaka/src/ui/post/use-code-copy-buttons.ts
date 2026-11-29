@@ -1,5 +1,6 @@
-import { LANGUAGE_MAP } from '@kobato/ui/lib/code-languages'
 import { type RefObject, useEffect } from 'react'
+
+import { LANGUAGE_MAP } from '@/ui/design/lib/code-languages'
 
 const COPY_LABEL = 'Copy'
 const COPIED_LABEL = 'Copied'

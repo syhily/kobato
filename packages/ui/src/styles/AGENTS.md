@@ -12,8 +12,9 @@ product styles here).
   Every utility the document shell, `BrandLogo`, `Image`, the locale-sync notice, and the reload overlay use is emitted
   here, and the wire features — the `components/notifications/` family, `lib/use-logout.ts`, `lib/toast-api-error.ts` —
   and the comment surface (`CommentMarkdownEditor`, `CommentContentHtml`) are scanned like every other ui source — the
-  apps import it once per document, eagerly from `apps/kobato/src/root.tsx` and `apps/sayaka/src/root.tsx` — route-level
-  re-imports are forbidden; other consumers import it directly.
+  workspace imports it once per document, eagerly from `apps/kobato/src/root.tsx` (the demo imports it the same way;
+  sayaka's public surface compiles its own forked partials instead) — route-level re-imports are forbidden; other
+  consumers import it directly.
 - `dark-variant.css` — the single `dark` variant (`.dark` class, or `prefers-color-scheme` when unset); import it
   unlayered before any utility compile. Partials composed into app surfaces must not re-declare it
   (`apps/kobato/tests/arch/tailwind-source-ownership.test.ts`).

@@ -3,17 +3,17 @@ import type { RouteObject } from 'react-router'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
-import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { TEST_DOCUMENT_FACTS } from '@kobato/ui/tests/utils/document-facts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import PublicLayoutRoute, { ErrorBoundary } from '@/routes/layout'
+import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
+import { DocumentFactsProvider } from '@/ui/document/document-facts-context'
+import { I18nProvider } from '@/ui/document/I18nProvider'
+import { ThemeProvider } from '@/ui/document/ThemeProvider'
 
 const testQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },

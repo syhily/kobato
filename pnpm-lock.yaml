@@ -933,6 +933,9 @@ importers:
 
   apps/sayaka:
     devDependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.11(hono@4.13.23)
@@ -954,9 +957,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@napi-rs/canvas':
         specifier: 'catalog:'
         version: 1.2.1
@@ -993,6 +993,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
@@ -1023,9 +1026,15 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-intl:
+        specifier: 'catalog:'
+        version: 12.2.2(@types/react@19.3.3)(react@19.3.1)
       react-router:
         specifier: 'catalog:'
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      sonner:
+        specifier: 'catalog:'
+        version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5

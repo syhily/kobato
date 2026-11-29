@@ -3,12 +3,12 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
-import { AvatarSkeleton } from '@kobato/ui/components/avatar'
-import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
 import { useEffect, useRef, useState } from 'react'
 
 import { commentAuthorClass, commentAvatarClass } from '@/ui/comments/comment-item/presentation'
+import { AvatarSkeleton } from '@/ui/design/components/Avatar'
+import { cn } from '@/ui/design/lib/cn'
+import { useAssetsSettingsOptional } from '@/ui/document/blog-settings-context'
 
 type AvatarLoadState = 'loading' | 'loaded' | 'error'
 

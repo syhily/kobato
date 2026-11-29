@@ -38,7 +38,7 @@ function stripComments(source: string): string {
 
 const UI_ROOT = 'apps/kobato/src/ui'
 
-const WEB_SRC_ROOTS = ['packages/ui/src', 'apps/kobato/src/ui', 'packages/api/src/browser']
+const WEB_SRC_ROOTS = ['packages/ui/src', 'apps/kobato/src/ui', 'apps/sayaka/src/ui', 'packages/api/src/browser']
 
 function packageDirs(): string[] {
   const out: string[] = []

@@ -4,13 +4,13 @@ import type { ReactNode } from 'react'
 
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { Tooltip } from '@kobato/ui/components/tooltip'
-import { useSidebarSettings, useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useDocumentClock } from '@kobato/ui/lib/use-document-clock'
 import { Link } from 'react-router'
 
+import { Tooltip } from '@/ui/design/components/Tooltip'
+import { cn } from '@/ui/design/lib/cn'
+import { useSidebarSettings, useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
+import { useDocumentClock } from '@/ui/document/use-document-clock'
 import { SearchBar } from '@/ui/Search'
 
 const sidebarInnerClass = cn('mb-7 px-7 py-8', 'bg-canvas shadow-card', 'xl:sticky xl:top-[30px]')

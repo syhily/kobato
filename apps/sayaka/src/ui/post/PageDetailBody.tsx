@@ -3,12 +3,12 @@ import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/api/
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
-import { Image } from '@kobato/ui/components/Image'
-import { InklingHostBridge } from '@kobato/ui/components/InklingHostBridge'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { type ReactNode, useRef } from 'react'
 
 import { Footer } from '@/ui/chrome/Footer'
+import { Image } from '@/ui/design/components/Image'
+import { useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { InklingHostBridge } from '@/ui/document/InklingHostBridge'
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
 import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
 import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'

@@ -2,10 +2,10 @@ import type { ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/mode
 
 import { formatDate } from '@kobato/base/utils/format'
 import { localDateParts } from '@kobato/base/utils/site-date'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 
+import { cn } from '@/ui/design/lib/cn'
+import { useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
 import { postTitleClass } from '@/ui/post/postChrome'
 import { PostSquare } from '@/ui/post/PostListViews'
 

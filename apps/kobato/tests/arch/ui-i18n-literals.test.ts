@@ -114,6 +114,7 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
   { path: 'packages/server/src/domains/webmentions/verify.ts', rules: ['domain-error'] },
   { path: 'packages/server/src/render/calendar/locale.ts', rules: ['hardcoded-locale', 'han-literal'] },
   { path: 'packages/ui/src/lib/font-stacks.ts', rules: ['hardcoded-locale'] },
+  { path: 'apps/sayaka/src/ui/document/font-stacks.ts', rules: ['hardcoded-locale'] },
   {
     path: 'packages/server/src/render/feed/generator.tsx',
     rules: ['domain-error'],
@@ -219,6 +220,7 @@ describe('production sources', () => {
 
         'packages/server/src/render/calendar/locale.ts',
         'packages/ui/src/lib/font-stacks.ts',
+        'apps/sayaka/src/ui/document/font-stacks.ts',
         'packages/server/src/render/feed/generator.tsx',
         'packages/inkling/src/components/ui/LibrarySelector.tsx',
         'packages/inkling/src/nodes/FootnoteDefinitionNodeComponent.tsx',

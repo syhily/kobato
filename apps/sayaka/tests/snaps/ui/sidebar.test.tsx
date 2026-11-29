@@ -1,7 +1,7 @@
 import type { LatestComment } from '@kobato/api/contracts/public/comments'
 
 import { makePostList, makeTag } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Sidebar } from '@/ui/Sidebar'

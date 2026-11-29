@@ -2,8 +2,8 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { makeLeafContext } from '@tests/utils/comments-leaf'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CommentActions } from '@/ui/comments/comment-item/CommentActions'
@@ -22,7 +22,7 @@ vi.mock('@/ui/comments/use-comment-guest', () => ({
   }),
 }))
 
-vi.mock('@kobato/ui/components/CommentMarkdownEditor', () => ({
+vi.mock('@/ui/comments/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: ({ value }: { value: string }) => (
     <textarea data-test="comment-body-editor" data-comment-editor defaultValue={value} />
   ),

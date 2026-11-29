@@ -165,10 +165,10 @@ and `canonicalize.test.ts`'s fenced-code cases).
 ### Comment surface — `@kobato/ui` (`packages/ui`, ADR-0012 §1)
 
 The comment surface lives in kobato's own front-end package `@kobato/ui`; its editor is Markdown-based (a toolbar
-textarea plus a preview tab backed by the public `comments.preview` procedure). What this package still shares with it
-is the headless comment Markdown profile described under "Document model" (`markdown/comment-nodes`,
-`markdown/comment-transformers`): the trimmed comment node set and the comment dialect transformers the server's
-canonicalizer runs.
+textarea plus a preview tab backed by the public `comments.preview` procedure), and sayaka's public comment editor is
+its own fork of it under `apps/sayaka/src/ui/comments/`. What this package still shares with it is the headless comment
+Markdown profile described under "Document model" (`markdown/comment-nodes`, `markdown/comment-transformers`): the
+trimmed comment node set and the comment dialect transformers the server's canonicalizer runs.
 
 ### Host cards (`src/host-cards/`)
 

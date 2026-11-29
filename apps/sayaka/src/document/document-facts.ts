@@ -1,9 +1,10 @@
 import type { ContentBootstrapI18n } from '@kobato/api/contracts/public/content'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { DocumentFacts } from '@kobato/ui/lib/document-facts-context'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
+
+import type { DocumentFacts } from '@/ui/document/document-facts-context'
 
 export interface DocumentFactsSource {
   i18n?: ContentBootstrapI18n | null

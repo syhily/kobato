@@ -1,6 +1,6 @@
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { WebmentionList } from '@/ui/webmentions/WebmentionList'

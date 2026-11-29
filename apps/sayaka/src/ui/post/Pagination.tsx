@@ -1,9 +1,10 @@
-import { chipActive, chipBase, chipResting } from '@kobato/ui/components/pagination'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { computePageWindow } from '@kobato/ui/lib/pagination'
 import { MoreHorizontalIcon } from 'lucide-react'
 import { Link } from 'react-router'
+
+import { chipActive, chipBase, chipResting } from '@/ui/design/components/Pagination'
+import { cn } from '@/ui/design/lib/cn'
+import { computePageWindow } from '@/ui/design/lib/pagination'
+import { useI18n } from '@/ui/document/I18nProvider'
 
 export interface PaginationProps {
   current: number

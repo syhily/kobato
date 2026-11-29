@@ -2,7 +2,7 @@ import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 

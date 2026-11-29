@@ -1,6 +1,6 @@
 import type { Friend } from '@kobato/api/floor/catalog/model'
 
-import { renderToHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { Friends } from '@/ui/friends/Friends'

@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml } from '@tests/utils/render'
 import { Suspense } from 'react'
 import { describe, expect, it } from 'vitest'
 

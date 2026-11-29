@@ -28,12 +28,12 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
   (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`, `http/spa-shell`) — the app hands
   over the workspace build's location, nothing more. `@kobato/fonts` (`packages/fonts`) is the Rust font-slicing addon:
   the product reaches it only through `nativeRequire` with a specifier string, never an import. `@kobato/ui`
-  (`packages/ui`) is kobato's own front-end package: the design system, the document shell, the features both front-ends
-  render that call a procedure — the notifications family, `use-logout`, `toast-api-error` — the comment surface (the
-  Markdown comment editor and the content renderer, ADR-0012 §1), and the workspace's cross-domain reuse modules (the
-  `list` / `filter-bar` / `image-edit` / `form` families with their hooks, `ConfirmDialog`, the `sortable` dnd adapter).
-  `@kobato/inkling` (`packages/inkling`) is the Lexical editor with a React-free `/headless/` document model. Both are
-  kobato's own UI and editor code, never a compatibility surface for external front-ends.
+  (`packages/ui`) is kobato's own front-end package: the design system, the document shell, the wire features the
+  workspace renders that call a procedure — the notifications family, `use-logout`, `toast-api-error` — the comment
+  surface (the Markdown comment editor and the content renderer, ADR-0012 §1), and the workspace's cross-domain reuse
+  modules (the `list` / `filter-bar` / `image-edit` / `form` families with their hooks, `ConfirmDialog`, the `sortable`
+  dnd adapter). `@kobato/inkling` (`packages/inkling`) is the Lexical editor with a React-free `/headless/` document
+  model. Both are kobato's own UI and editor code, never a compatibility surface for external front-ends.
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
   and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
@@ -132,12 +132,13 @@ section pins the direction graph only — package composition rules live in each
   only — never `packages/server`, `packages/db`, or `packages/fonts` — and never an app**.
 - `packages/ui` and `packages/inkling` are kobato's own front-end packages, never a compatibility surface: `@kobato/ui`
   → `@kobato/api`, `@kobato/base`, `@kobato/inkling` (the one `InklingHostBridge` context import); `@kobato/inkling` →
-  `@kobato/api`, `@kobato/base`. `@kobato/ui` is imported by `apps/kobato`, `apps/sayaka`, and `apps/inkling-demo`;
-  `@kobato/inkling` is imported by `apps/kobato` and `apps/inkling-demo`, by `apps/sayaka` through its `/cards/*`
-  surface only (plus the `cards.css` stylesheet), and its `/headless` surface only by `packages/server` and
-  `packages/db`. `@kobato/sdk` sits beside the contract on the same step (`@kobato/base` ← `api` ← `sdk`): it imports
-  the api client and the contract's floor vocabulary, nothing else of kobato, and nothing else under `packages/` imports
-  it; `@kobato/server` implements the contract and never depends on the sdk.
+  `@kobato/api`, `@kobato/base`. `@kobato/ui` is imported by `apps/kobato` and `apps/inkling-demo`; `@kobato/inkling` is
+  imported by `apps/kobato` and `apps/inkling-demo`, by `apps/sayaka` through its `/cards/*` surface and the host
+  context (`/context/InklingHostContext`, provided by sayaka's own bridge) only (plus the `cards.css` stylesheet), and
+  its `/headless` surface only by `packages/server` and `packages/db`. `@kobato/sdk` sits beside the contract on the
+  same step (`@kobato/base` ← `api` ← `sdk`): it imports the api client and the contract's floor vocabulary, nothing
+  else of kobato, and nothing else under `packages/` imports it; `@kobato/server` implements the contract and never
+  depends on the sdk.
 - `@kobato/api` → no workspace package: the contract validates post/page bodies with its own `floor/lexical` schemas
   (ADR-0012 §1), and `@kobato/base` depends on `@kobato/api` alone — its helpers consume `@kobato/api/floor/...`.
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
@@ -151,13 +152,14 @@ section pins the direction graph only — package composition rules live in each
 - `@kobato/db` → `@kobato/api`, `@kobato/base`, inkling headless; it owns every query, transaction, native connection,
   and row model, never wire shapes.
 - Web direction: `@kobato/ui` (`packages/ui`) is the design system, the document shell, the comment surface, the
-  workspace's cross-domain reuse modules, and the features both front-ends render that call a procedure (ADR-0012 §3);
-  the workspace is the kobato app itself (`apps/kobato`: the admin, editor, and auth SPA, ADR-0012 §2), and the public
-  UI lives in `apps/sayaka/src/ui` (ADR-0009, ADR-0011 §1). `@kobato/ui` imports `@kobato/api` and React Router where a
-  feature needs them; root route data reaches shared modules only as document facts through the document shell
-  (`packages/ui/src/components/document-shell`, ADR-0011 §1). The workspace's client tree — everything under
-  `apps/kobato/src` but `server.ts` and `server/*` — imports the contract, kobato's own front-end packages, and the
-  floor package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
+  workspace's cross-domain reuse modules, and the wire features the workspace renders that call a procedure (ADR-0012
+  §3); the workspace is the kobato app itself (`apps/kobato`: the admin, editor, and auth SPA, ADR-0012 §2), and sayaka
+  owns its public UI in `apps/sayaka/src/ui` — its own fork of the ui modules it renders, free to diverge (ADR-0009,
+  ADR-0011 §1): sayaka imports no `@kobato/ui`, and the only UI kobato's two front-ends keep sharing is inkling's cards.
+  `@kobato/ui` imports `@kobato/api` and React Router where a feature needs them; root route data reaches shared modules
+  only as document facts through the document shell (`packages/ui/src/components/document-shell`, ADR-0011 §1). The
+  workspace's client tree — everything under `apps/kobato/src` but `server.ts` and `server/*` — imports the contract,
+  kobato's own front-end packages, and the floor package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
   (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the public packages, never
   sayaka, where any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is
   `apps/sayaka` — an app, not part of the floor. No web source imports `@kobato/server` in production source (kobato
@@ -169,9 +171,10 @@ section pins the direction graph only — package composition rules live in each
   reference), and everything else — `root.tsx`, `routes.ts`, `routes/`, `ui/`, `lib/`, `document/`, `seo/`, `styles/` —
   is the workspace SPA.
 - `apps/sayaka` is the public-front-end split (ADR-0009): it never imports anything from the kobato app —
-  `@kobato/server`, `@kobato/db`, the `@/...` alias, or any path under `apps/kobato` — and never touches the database;
-  it reaches `kobato` exclusively over oRPC (`createKobatoServerClient` from `@kobato/api`) and HTTP forwarding. Its
-  declared-dependency allow-list and src targets are pinned in `apps/kobato/tests/arch/package-dag.test.ts`.
+  `@kobato/server`, `@kobato/db`, `@kobato/ui`, the `@/...` alias, or any path under `apps/kobato` — and never touches
+  the database; it reaches `kobato` exclusively over oRPC (`createKobatoServerClient` from `@kobato/api`) and HTTP
+  forwarding. Its declared-dependency allow-list and src targets are pinned in
+  `apps/kobato/tests/arch/package-dag.test.ts`.
 - Refactor from architectural correctness, not minimal diff size.
 
 ## Skills
@@ -268,11 +271,12 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
   hydration mismatch). The root `LazyMotionConfig` imports eagerly; other SSR-critical DOM uses a hydration-safe
   `useSyncExternalStore` gate or an eager import. Hydration mount points in projected `body_html` are parity-pinned
   (`musicPlayerFallbackHtml` ⇔ `MusicPlayerCard` paused).
-- JS-driven animation goes only through the `@kobato/ui/components/lazy-motion` facade — never a direct runtime
-  `motion/react` import. Simple hover/state styling stays on CSS `transition-*`.
+- JS-driven animation goes only through the lazy-motion facade — `@kobato/ui/components/lazy-motion` in kobato, sayaka's
+  own fork `@/ui/design/components/LazyMotion` — never a direct runtime `motion/react` import. Simple hover/state
+  styling stays on CSS `transition-*`.
 - Never use React `<ViewTransition>` / `addTransitionType` / `document.startViewTransition` for element or navigation
-  animation — named captures paint in the `::view-transition` overlay above every z-index. The theme-switch wipe in
-  `packages/ui/src/lib/ThemeProvider.tsx` is the sole consumer.
+  animation — named captures paint in the `::view-transition` overlay above every z-index. The theme-switch wipe in each
+  front-end's own `ThemeProvider` (`packages/ui/src/lib/ThemeProvider.tsx` and sayaka's fork) is the sole consumer.
 - `isolate: false` in `vitestTestBase` is a hard constraint: never flip the default back to `isolate: true`, and never
   add `isolate: true` to a project outside `ISOLATED_PROJECTS` in
   `apps/kobato/tests/arch/vitest-project-registry.test.ts`. A file that cannot share a worker is renamed `*.iso.test.ts`

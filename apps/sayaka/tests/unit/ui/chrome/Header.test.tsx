@@ -1,6 +1,6 @@
 import type { NavigationItem } from '@kobato/api/floor/settings/types'
 
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { Header } from '@/ui/chrome/Header'

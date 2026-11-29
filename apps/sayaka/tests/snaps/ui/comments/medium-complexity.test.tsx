@@ -5,8 +5,8 @@ import type {
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { makeLeafContext } from '@tests/utils/comments-leaf'
+import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { CommentItem } from '@/ui/comments/comment-item/CommentItem'

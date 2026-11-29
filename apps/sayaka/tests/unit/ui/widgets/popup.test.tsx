@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { type ReactNode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 

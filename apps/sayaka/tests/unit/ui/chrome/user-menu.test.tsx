@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { MemoryRouter } from 'react-router'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
-const useLogoutSpy = vi.spyOn(await import('@kobato/ui/lib/use-logout'), 'useLogout')
+const useLogoutSpy = vi.spyOn(await import('@/ui/chrome/use-logout'), 'useLogout')
 useLogoutSpy.mockImplementation((() => vi.fn()) as never)
 
 afterAll(() => {

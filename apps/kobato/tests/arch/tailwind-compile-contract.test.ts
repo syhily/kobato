@@ -187,7 +187,7 @@ describe('Tailwind compile contract', () => {
     const inlineDefs = inlineStyleProperties()
     const documents: Record<string, string[]> = {
       admin: [rootSheet.css, adminSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.admin.map(readRaw)],
-      sayaka: [rootSheet.css, sayakaSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.public.map(readRaw)],
+      sayaka: [sayakaSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.public.map(readRaw)],
       demo: [rootSheet.css, demoSheet.css],
     }
     for (const [document_, texts] of Object.entries(documents)) {

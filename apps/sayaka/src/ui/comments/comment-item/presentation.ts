@@ -1,8 +1,10 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { formatDuration } from '@kobato/base/utils/format'
-import { cn } from '@kobato/ui/lib/cn'
+
+import type { I18nValue } from '@/ui/document/I18nProvider'
+
+import { cn } from '@/ui/design/lib/cn'
 
 export function asKey(value: number | string): string {
   return String(value)

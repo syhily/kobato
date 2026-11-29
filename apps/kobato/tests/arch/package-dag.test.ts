@@ -90,15 +90,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/test': [],
 
   kobato: INTERNAL_SCOPES,
-  sayaka: [
-    '@kobato/api',
-    '@kobato/base',
-    '@kobato/sdk',
-    '@kobato/inkling',
-    '@kobato/pack',
-    '@kobato/test',
-    '@kobato/ui',
-  ],
+  sayaka: ['@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling', '@kobato/pack', '@kobato/test'],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/api', '@kobato/test'],
@@ -117,7 +109,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
 
   '@kobato/test': ['@kobato/test'],
   kobato: ['kobato', '@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/server', '@kobato/ui'],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling', '@kobato/ui'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts', '@kobato/api'],

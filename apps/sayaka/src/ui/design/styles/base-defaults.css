@@ -1,0 +1,18 @@
+@layer base {
+  :root {
+    text-autospace: normal;
+  }
+
+  svg {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+}

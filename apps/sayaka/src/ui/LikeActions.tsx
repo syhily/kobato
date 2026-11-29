@@ -6,19 +6,19 @@ import type {
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { joinUrl } from '@kobato/base/utils/urls'
-import { Button } from '@kobato/ui/components/button'
-import { IconButtonContent } from '@kobato/ui/components/icon-button-content'
-import QQIcon from '@kobato/ui/icons/brand/qq.svg?react'
-import WechatIcon from '@kobato/ui/icons/brand/wechat.svg?react'
-import WeiboIcon from '@kobato/ui/icons/brand/weibo.svg?react'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useHydrated } from '@kobato/ui/lib/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
 
+import { Button } from '@/ui/design/components/Button'
+import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
+import QQIcon from '@/ui/design/icons/brand/qq.svg?react'
+import WechatIcon from '@/ui/design/icons/brand/wechat.svg?react'
+import WeiboIcon from '@/ui/design/icons/brand/weibo.svg?react'
+import { cn } from '@/ui/design/lib/cn'
+import { useHydrated } from '@/ui/design/lib/use-hydrated'
+import { useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
 export interface LikeButtonProps {

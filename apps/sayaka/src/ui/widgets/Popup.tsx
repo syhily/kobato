@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 
-import { EagerAnimatePresence, EagerMotionButton, EagerMotionDiv } from '@kobato/ui/components/lazy-motion'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { transitions } from '@kobato/ui/lib/motion'
 import { XIcon } from 'lucide-react'
 import { use, useEffect, useRef, useState } from 'react'
 import { browser, createPortal } from 'react-dom'
+
+import { EagerAnimatePresence, EagerMotionButton, EagerMotionDiv } from '@/ui/design/components/LazyMotion'
+import { cn } from '@/ui/design/lib/cn'
+import { transitions } from '@/ui/design/lib/motion'
+import { useI18n } from '@/ui/document/I18nProvider'
 
 export type PopupSize = 'sm' | 'md' | 'lg'
 

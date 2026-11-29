@@ -1,14 +1,14 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
-import { CommentMarkdownEditor } from '@kobato/ui/components/CommentMarkdownEditor'
-import { commentBodyPlainText } from '@kobato/ui/lib/comment-body-helpers'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { commentBodyPlainText } from '@/ui/comments/comment-body-helpers'
+import { CommentMarkdownEditor } from '@/ui/comments/CommentMarkdownEditor'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
+import { Button } from '@/ui/design/components/Button'
+import { useI18n } from '@/ui/document/I18nProvider'
 
 interface InlineEditFormProps {
   comment: CommentItemType

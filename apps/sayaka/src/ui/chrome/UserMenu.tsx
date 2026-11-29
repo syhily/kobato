@@ -1,7 +1,13 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
-import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
-import { Button } from '@kobato/ui/components/button'
+import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
+import { Link } from 'react-router'
+
+import type { HeaderCurrentUser } from '@/ui/chrome/Header'
+
+import { useLogout } from '@/ui/chrome/use-logout'
+import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/Avatar'
+import { Button } from '@/ui/design/components/Button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,15 +15,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@kobato/ui/components/dropdown-menu'
-import { warmNotificationsDrawerChunk } from '@kobato/ui/components/notifications/LazyNotificationsDrawer'
-import { NotificationBadge } from '@kobato/ui/components/notifications/NotificationBadge'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useLogout } from '@kobato/ui/lib/use-logout'
-import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
-import { Link } from 'react-router'
-
-import type { HeaderCurrentUser } from '@/ui/chrome/Header'
+} from '@/ui/design/components/DropdownMenu'
+import { useI18n } from '@/ui/document/I18nProvider'
+import { warmNotificationsDrawerChunk } from '@/ui/notifications/LazyNotificationsDrawer'
+import { NotificationBadge } from '@/ui/notifications/NotificationBadge'
 
 interface Props {
   currentUser: HeaderCurrentUser

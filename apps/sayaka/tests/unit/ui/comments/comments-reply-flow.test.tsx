@@ -3,18 +3,18 @@ import type { Comments as CommentsData } from '@kobato/api/contracts/public/comm
 import { makeComment } from '@kobato/api/tests/utils/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Comments } from '@/ui/comments/Comments'
+import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 
 mockTanstackQuery()
 
-vi.mock('@kobato/ui/components/CommentMarkdownEditor', () => ({
+vi.mock('@/ui/comments/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: ({ ariaLabel }: { ariaLabel: string }) => (
     <textarea data-comment-editor data-testid="composer" aria-label={ariaLabel} />
   ),

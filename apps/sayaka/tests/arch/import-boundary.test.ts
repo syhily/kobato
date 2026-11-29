@@ -26,12 +26,13 @@ function importSpecifiers(source: string): string[] {
   return specifiers
 }
 
-const BANNED_SPECIFIERS = ['@kobato/server', '@kobato/db', '@kobato/pack'] as const
+const BANNED_SPECIFIERS = ['@kobato/server', '@kobato/db', '@kobato/pack', '@kobato/ui'] as const
 
 const INKLING_ALLOWED_PREFIX = '@kobato/inkling/cards/'
+const INKLING_HOST_CONTEXT = '@kobato/inkling/context/InklingHostContext'
 
 describe('sayaka import boundary', () => {
-  it('never imports its own test tree, the kobato app, the server, the db, pack, or inkling outside the cards surface', () => {
+  it('never imports its own test tree, the kobato app, the server, the db, pack, ui, or inkling outside the cards surface', () => {
     const offenders: string[] = []
     for (const file of sourceFiles(SRC_ROOT)) {
       const source = readFileSync(full(file), 'utf8')
@@ -40,7 +41,9 @@ describe('sayaka import boundary', () => {
           specifier.startsWith('@tests/') ||
           specifier.includes('apps/kobato') ||
           BANNED_SPECIFIERS.some((banned) => specifier === banned || specifier.startsWith(`${banned}/`)) ||
-          (specifier.startsWith('@kobato/inkling') && !specifier.startsWith(INKLING_ALLOWED_PREFIX))
+          (specifier.startsWith('@kobato/inkling') &&
+            !specifier.startsWith(INKLING_ALLOWED_PREFIX) &&
+            specifier !== INKLING_HOST_CONTEXT)
         ) {
           offenders.push(`${file}: ${specifier}`)
         }

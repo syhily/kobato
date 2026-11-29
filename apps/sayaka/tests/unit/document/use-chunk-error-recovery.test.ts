@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
 import { useReloadOnChunkError } from '@/document/use-chunk-error-recovery'

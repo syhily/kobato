@@ -2,14 +2,14 @@ import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 import type { TocOpts } from '@kobato/base/lexical/toc'
 
 import { generateToC } from '@kobato/base/lexical/toc'
-import { LazyAnimatePresence, LazyMotionButton, LazyMotionDiv, LazyMotionSpan } from '@kobato/ui/components/lazy-motion'
-import { useSeoSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { transitions } from '@kobato/ui/lib/motion'
 import { ChevronLeftIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import { LazyAnimatePresence, LazyMotionButton, LazyMotionDiv, LazyMotionSpan } from '@/ui/design/components/LazyMotion'
+import { cn } from '@/ui/design/lib/cn'
+import { transitions } from '@/ui/design/lib/motion'
+import { useSeoSettingsOptional } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
 import { TocItems } from '@/ui/post/TocItems'
 
 const DEFAULT_TOC_CONFIG = {

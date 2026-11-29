@@ -18,21 +18,6 @@ const FROZEN_ADMIN_DOMAINS = new Set(['comments', 'notifications', 'users'])
 
 const FROZEN_SET_EXEMPT_PREFIXES = ['packages/ui/src/components/image-edit/'] as const
 
-const ADMIN_ONLY_REUSE_FAMILIES = [
-  'packages/ui/src/components/ConfirmDialog.tsx',
-  'packages/ui/src/components/SearchShortcutHint.tsx',
-  'packages/ui/src/components/filter-bar/',
-  'packages/ui/src/components/form/',
-  'packages/ui/src/components/image-edit/',
-  'packages/ui/src/components/list/',
-  'packages/ui/src/lib/mask.ts',
-  'packages/ui/src/lib/sortable.tsx',
-  'packages/ui/src/lib/use-admin-infinite-list.ts',
-  'packages/ui/src/lib/use-errored-src.ts',
-  'packages/ui/src/lib/use-file-upload.ts',
-  'packages/ui/src/lib/use-filter-pills.ts',
-] as const
-
 const PROCEDURE_BUILDERS = new Set(['queryOptions', 'mutationOptions', 'infiniteOptions'])
 
 const SCAN_ROOTS = ['apps/sayaka/src', 'packages/ui/src', 'packages/api/src/browser'] as const
@@ -82,27 +67,6 @@ describe('frozen first-party admin set (ADR-0009 §2)', () => {
         root,
       ).toBe(true)
     }
-  })
-
-  it('keeps the admin-only ui reuse families out of the public bundle', () => {
-    const bannedSpecifiers = ADMIN_ONLY_REUSE_FAMILIES.map((prefix) =>
-      prefix.replace('packages/ui/src/', '@kobato/ui/').replace(/\.tsx?$/, ''),
-    )
-    const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/g
-    const offenders: string[] = []
-    for (const file of sourceFiles('apps/sayaka/src')) {
-      const source = readFileSync(join(REPO_ROOT, file), 'utf8')
-      for (const match of source.matchAll(specifierRe)) {
-        const specifier = match[1]!
-        if (bannedSpecifiers.some((banned) => specifier === banned || specifier.startsWith(`${banned}/`))) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(
-      offenders,
-      'sayaka never renders the admin-only reuse families — image-edit is exempt from the frozen-set scan only because this guard holds',
-    ).toEqual([])
   })
 
   it('touches exactly the frozen admin procedures — no more, no fewer', () => {

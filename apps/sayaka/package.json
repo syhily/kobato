@@ -33,6 +33,7 @@
     "typegen": "cd ../.. && react-router typegen apps/sayaka"
   },
   "devDependencies": {
+    "@base-ui/react": "catalog:",
     "@hono/node-server": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
@@ -40,7 +41,6 @@
     "@kobato/pack": "workspace:*",
     "@kobato/sdk": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/ui": "workspace:*",
     "@napi-rs/canvas": "catalog:",
     "@number-flow/react": "catalog:",
     "@openobserve/browser-rum-slim": "catalog:",
@@ -53,6 +53,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "cn": "catalog:",
     "happy-dom": "catalog:",
     "hono": "catalog:",
     "hono-pino": "catalog:",
@@ -63,7 +64,9 @@
     "qrcode.react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-intl": "catalog:",
     "react-router": "catalog:",
+    "sonner": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
     "vite-plugin-svgr": "catalog:",

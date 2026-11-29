@@ -1,0 +1,857 @@
+@layer components {
+  .typeset {
+    --typeset-font-body: inherit;
+    --typeset-font-heading: inherit;
+    --typeset-font-mono: var(--font-code);
+    --typeset-size: 1em;
+    --typeset-leading: 1.75;
+    --typeset-flow: 1.25em;
+    --typeset-mobile-scale: 1.125;
+
+    font-family: var(--typeset-font-body);
+    font-size: calc(var(--typeset-size) * var(--typeset-mobile-scale));
+    line-height: var(--typeset-leading);
+    color: var(--color-foreground, currentColor);
+    overflow-wrap: break-word;
+    margin-trim: block-start;
+
+    @media (min-width: 48rem), print {
+      font-size: var(--typeset-size);
+    }
+
+    --typeset-muted: var(--color-muted-foreground, color-mix(in oklab, currentColor 60%, transparent));
+    --typeset-rule: var(--color-border, color-mix(in oklab, currentColor 20%, transparent));
+  }
+
+  .typeset
+    *:not(
+      :where(
+        .not-typeset,
+        .not-typeset *,
+        .not-inkling-prose,
+        .not-inkling-prose *,
+        .inkling-blockquote-alt,
+        .inkling-blockquote-alt *
+      )
+    ) {
+    &:where(p) {
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+    }
+
+    &:where(h1, h2, h3, h4, h5, h6) {
+      color: var(--color-foreground, currentColor);
+      font-family: var(--typeset-font-heading);
+      font-weight: 600;
+      margin-block-end: 0;
+    }
+    &:where(h1) {
+      font-size: 1.75em;
+      line-height: 1.3;
+      margin-block-start: var(--typeset-flow);
+    }
+    &:where(h2) {
+      font-size: 1.25em;
+      line-height: 1.4;
+      margin-block-start: calc(var(--typeset-flow) * 1.4);
+    }
+    &:where(h3) {
+      font-size: 1.125em;
+      line-height: 1.45;
+      margin-block-start: var(--typeset-flow);
+    }
+    &:where(h4) {
+      font-size: 1em;
+      line-height: 1.5;
+      margin-block-start: var(--typeset-flow);
+    }
+    &:where(h5) {
+      font-size: 0.875em;
+      line-height: 1.5;
+      font-weight: 500;
+      color: var(--typeset-muted);
+      margin-block-start: calc(var(--typeset-flow) / 0.875);
+    }
+    &:where(h6) {
+      line-height: 1.5;
+      margin-block-start: calc(var(--typeset-flow) / 0.8125);
+    }
+    &:where([id]) {
+      scroll-margin-block-start: var(--typeset-flow);
+    }
+
+    &:where(h1 + *, h2 + *, h3 + *, h4 + *, h5 + *, h6 + *) {
+      margin-block-start: 1em;
+    }
+
+    &:where(a) {
+      font-weight: 500;
+      text-decoration-line: underline;
+    }
+    &:where(a:hover) {
+      text-decoration-color: currentColor;
+    }
+    &:where(a:focus-visible) {
+      outline: 2px solid var(--color-ring, currentColor);
+      outline-offset: 2px;
+      border-radius: 0.125em;
+    }
+    &:where(:is(h1, h2, h3, h4, h5, h6) :is(a)) {
+      font-weight: inherit;
+    }
+
+    &:where(strong, b) {
+      font-weight: 600;
+    }
+    &:where(mark) {
+      color: inherit;
+      padding-block: 0.05em;
+    }
+    &:where(sup, sub) {
+      font-size: 0.75em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    &:where(sup) {
+      top: -0.5em;
+    }
+    &:where(sub) {
+      bottom: -0.25em;
+    }
+    &:where(sup a) {
+      text-decoration-line: none;
+    }
+
+    &:where(ul) {
+      list-style-type: disc;
+    }
+    &:where(ol) {
+      list-style-type: decimal;
+    }
+    &:where(ul ul) {
+      list-style-type: circle;
+    }
+    &:where(ul ul ul) {
+      list-style-type: square;
+    }
+    &:where(ul, ol) {
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+      padding-inline-start: 1.5em;
+    }
+    &:where(li) {
+      margin-block-start: 0.5em;
+      padding-inline-start: 0.4em;
+    }
+    &:where(li > p, li > ul, li > ol) {
+      margin-block-start: 0.5em;
+    }
+
+    &:where(:not(pre) > code) {
+      font-family: var(--typeset-font-mono);
+    }
+
+    &:where(pre) {
+      background-color: var(--color-muted, color-mix(in oklab, currentColor 8%, transparent));
+      font-family: var(--typeset-font-mono);
+      font-size: 0.875em;
+      line-height: 1.5;
+      tab-size: 2;
+      direction: ltr;
+      border-radius: var(--radius, 0.5em);
+      padding: 0.75em 1em;
+      overflow-x: auto;
+      margin-block-start: calc(var(--typeset-flow) / 0.875);
+      margin-block-end: 0;
+    }
+
+    &:where(blockquote) {
+      border-inline-start: 2px solid var(--typeset-rule);
+      padding-inline-start: 1em;
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+      margin-inline: 0;
+    }
+
+    &:where(hr) {
+      border: 0;
+      border-block-start: 1px solid;
+      margin-block-start: calc(var(--typeset-flow) * 2.4);
+      margin-block-end: 0;
+    }
+    &:where(hr + h1, hr + h2, hr + h3, hr + h4) {
+      margin-block-start: var(--typeset-flow);
+    }
+
+    &:where(.footnotes, [data-footnotes]) {
+      margin-block-start: calc(var(--typeset-flow) * 2);
+      border-block-start: 1px solid var(--typeset-rule);
+      padding-block-start: var(--typeset-flow);
+      font-size: 0.875em;
+      color: var(--typeset-muted);
+    }
+
+    &:where(math[display='block']) {
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-block: 0.25em;
+    }
+
+    &:where(img, video) {
+      border-radius: var(--radius, 0.5em);
+      max-width: 100%;
+      height: auto;
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+    }
+    &:where(p img) {
+      margin-block-start: 0;
+    }
+    &:where(figure) {
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+      margin-inline: 0;
+    }
+    &:where(figcaption, caption) {
+      color: var(--typeset-muted);
+      font-size: 0.875em;
+      text-align: center;
+      margin-block-start: calc(0.75em / 0.875);
+    }
+    &:where(caption) {
+      caption-side: bottom;
+    }
+
+    &:where(table) {
+      max-width: 100%;
+      font-size: 1em;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-block-end: 1px solid var(--typeset-rule);
+      margin-block-start: var(--typeset-flow);
+      margin-block-end: 0;
+    }
+
+    &:where(.typeset-scroll) {
+      overflow-x: auto;
+      margin-block-start: var(--typeset-flow);
+    }
+    &:where(.typeset-scroll > *) {
+      margin-block-start: 0;
+    }
+    &:where(.typeset-scroll table) {
+      width: max-content;
+      max-width: none;
+    }
+    &:where(thead th) {
+      font-weight: 500;
+      text-align: start;
+      white-space: nowrap;
+      padding: 0.65em 1em;
+    }
+    &:where(:is(tbody, tfoot) :is(td, th)) {
+      padding: 0.75em 1em;
+      text-align: start;
+      vertical-align: top;
+      border-block-start: 1px solid var(--typeset-rule);
+    }
+    &:where(tbody th, tfoot th) {
+      font-weight: 500;
+    }
+    &:where(th:first-child, td:first-child) {
+      padding-inline-start: 0;
+    }
+    &:where(th[align='center'], td[align='center']) {
+      text-align: center;
+    }
+    &:where(th[align='right'], td[align='right']) {
+      text-align: end;
+    }
+
+    &:where(li > blockquote, li > table, li > figure) {
+      margin-block-start: 0.5em;
+    }
+    &:where(li > pre) {
+      margin-block-start: calc(0.5em / 0.875);
+    }
+
+    @media print {
+      &:where(pre, table, blockquote, figure) {
+        break-inside: avoid;
+      }
+      &:where(h1, h2, h3, h4) {
+        break-after: avoid;
+      }
+    }
+  }
+
+  .typeset
+    > :where(:first-child):not(
+      :where(
+        .not-typeset,
+        .not-typeset *,
+        .not-inkling-prose,
+        .not-inkling-prose *,
+        .inkling-blockquote-alt,
+        .inkling-blockquote-alt *
+      )
+    ),
+  .typeset
+    > :where(:first-child)
+    > :where(:first-child):not(
+      :where(
+        .not-typeset,
+        .not-typeset *,
+        .not-inkling-prose,
+        .not-inkling-prose *,
+        .inkling-blockquote-alt,
+        .inkling-blockquote-alt *
+      )
+    ),
+  .typeset
+    :where(
+      li > :first-child,
+      blockquote > :first-child,
+      td > :first-child,
+      th > :first-child,
+      figure > :first-child,
+      figure > picture > img
+    ):not(
+      :where(
+        .not-typeset,
+        .not-typeset *,
+        .not-inkling-prose,
+        .not-inkling-prose *,
+        .inkling-blockquote-alt,
+        .inkling-blockquote-alt *
+      )
+    ) {
+    margin-block-start: 0;
+  }
+}
+
+@layer components {
+  .typeset :where(u) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .typeset :where(del, s) {
+    text-decoration: line-through;
+    color: var(--ink-3);
+  }
+
+  .typeset :where(mark) {
+    background-color: var(--surface-soft);
+    border-radius: var(--radius-sm);
+    padding-inline: 0.125em;
+  }
+
+  .typeset :where(a) {
+    color: var(--brand);
+    text-decoration-color: color-mix(in oklab, var(--brand) 40%, transparent);
+    text-underline-offset: 2px;
+  }
+
+  .typeset :where(strong, b) {
+    color: var(--ink-1);
+  }
+
+  .typeset :where(h6) {
+    font-size: 1em;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink-1);
+  }
+
+  .typeset :where(ul > li)::marker {
+    color: var(--ink-4);
+  }
+
+  .typeset :where(ol > li)::marker {
+    color: var(--ink-3);
+  }
+
+  .typeset :where(hr) {
+    border-block-start-color: var(--line);
+  }
+
+  .typeset :where(figcaption) {
+    color: var(--ink-4);
+  }
+
+  .typeset :where(.footnotes, [data-footnotes]) :where(h3) {
+    padding-left: 0;
+    font-size: 1em;
+    line-height: 1.5;
+    font-weight: 600;
+    color: inherit;
+    margin-block-start: 0;
+  }
+
+  .typeset :where(.footnotes, [data-footnotes]) :where(h3)::before {
+    content: none;
+  }
+
+  .typeset :where(pre) > :where(code) {
+    display: block;
+    min-width: 100%;
+    width: max-content;
+    padding: 0 !important;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+    box-decoration-break: unset;
+    -webkit-box-decoration-break: unset;
+  }
+
+  .typeset :where(blockquote) {
+    font-style: normal;
+    font-weight: 400;
+    background-color: var(--surface);
+    border-radius: var(--radius-sm);
+    display: flow-root;
+  }
+
+  .typeset :where(code):not(:where(pre *)) {
+    background-color: var(--code-bg);
+    color: var(--code-inline-fg);
+    border: 1px solid var(--code-inline-border);
+    padding: 0.2em 0.4em;
+    margin: 0;
+    border-radius: var(--radius-md);
+    font-size: 0.875em;
+    font-weight: 400;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .typeset :where(.inkling-math-card) :where(math) {
+    max-width: none;
+  }
+
+  .typeset :where(.inkling-math-card) {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 0.125rem;
+    -webkit-overflow-scrolling: touch;
+    text-align: center;
+    margin-block: 1.5rem;
+  }
+
+  .typeset :where(.inkling-math-card) :where(math[display='block']) {
+    margin-inline: auto;
+  }
+
+  .typeset-post {
+    --typeset-size: 1.125rem;
+    --typeset-mobile-scale: 1;
+    --typeset-leading: 1.7778;
+    --typeset-flow: 1.3333em;
+    --typeset-font-body: var(--font-serif);
+    --typeset-font-heading: var(--font-serif);
+    --typeset-table-border: color-mix(in oklab, var(--line-muted) 78%, var(--ink-4) 22%);
+    --typeset-table-header-bg: var(--surface);
+    --typeset-table-stripe: color-mix(in oklab, var(--surface-soft) 55%, var(--canvas) 45%);
+    color: var(--ink-2);
+  }
+
+  .typeset-post :where(h1, h2, h3, h4, h5) {
+    color: var(--ink-1);
+  }
+
+  .typeset-post :where(h1, h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  .typeset-post :where(h1) {
+    font-size: 1.5556em;
+    line-height: 1.3;
+    font-weight: 800;
+    margin-block-start: 0;
+  }
+  .typeset-post :where(h1 + *) {
+    margin-block-start: 0.8333em;
+  }
+
+  .typeset-post :where(h2) {
+    position: relative;
+    padding-left: 1em;
+    font-size: 1.3333em;
+    line-height: 1.32;
+    font-weight: 700;
+    margin-block-start: 1.8667em;
+  }
+  .typeset-post :where(h2)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(0.5lh - 0.4583em);
+    width: 0.25em;
+    height: 0.9167em;
+    background-color: var(--primary);
+  }
+  .typeset-post :where(h2 + *) {
+    margin-block-start: 1.0667em;
+  }
+
+  .typeset-post :where(h3) {
+    position: relative;
+    padding-left: 1.2em;
+    font-size: 1.1111em;
+    line-height: 1.38;
+    margin-block-start: 1.6667em;
+  }
+  .typeset-post :where(h3)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(0.5lh - 0.4em);
+    width: 0.25em;
+    height: 0.8em;
+    background-color: var(--primary);
+  }
+  .typeset-post :where(h3 + *) {
+    margin-block-start: 0.6667em;
+  }
+
+  .typeset-post :where(h4) {
+    position: relative;
+    padding-left: 1.3333em;
+    font-size: 1em;
+    line-height: 1.42;
+    margin-block-start: 1.7778em;
+  }
+  .typeset-post :where(h4)::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(0.5lh - 0.1389em);
+    width: 0.2778em;
+    height: 0.2778em;
+    background-color: var(--primary);
+  }
+  .typeset-post :where(h4 + *) {
+    margin-block-start: 0.4444em;
+  }
+
+  .typeset-post :where(h5) {
+    font-size: 0.8889em;
+    line-height: 1.45;
+    font-weight: 600;
+    margin-block-start: 1.6em;
+  }
+
+  .typeset-post :where(blockquote) {
+    margin-block-start: 1.6667em;
+    padding-block: 0.8889em;
+    padding-inline: 1.1111em;
+    border-inline-start: 0.2222em solid color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+
+  .typeset-post :where(ul, ol) {
+    padding-inline-start: 1.5556em;
+  }
+  .typeset-post :where(li) {
+    margin-block-start: 0.6667em;
+  }
+  .typeset-post :where(li > p, li > ul, li > ol) {
+    margin-block-start: 0.8889em;
+  }
+
+  .typeset-post :where(hr) {
+    margin-block: 3.1111em;
+  }
+  .typeset-post :where(hr + *) {
+    margin-block-start: 0;
+  }
+
+  .typeset-post :where(figure) {
+    margin-block-start: 1.7778em;
+  }
+  .typeset-post :where(figure) :where(img) {
+    margin-block-start: 0;
+  }
+  .typeset-post :where(img, video):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *)) {
+    margin-block-start: 1.7778em;
+  }
+  .typeset-post :where(p img) {
+    margin-block-start: 0;
+  }
+  .typeset-post :where(figcaption) {
+    font-size: 0.8889em;
+    line-height: 1.5;
+    margin-block-start: 1em;
+  }
+
+  .typeset-post :where(pre) {
+    position: relative;
+    color: inherit;
+    background-color: var(--code-bg);
+    padding: 1rem 1.25rem;
+    margin-top: 0 !important;
+    margin-bottom: 1rem !important;
+    border-radius: 0.375rem;
+    overflow-x: auto;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .typeset-post :where(svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .typeset-comment {
+    --typeset-size: 0.875rem;
+    --typeset-leading: 1.7143;
+    --typeset-flow: 1.1429em;
+    --typeset-font-body: var(--font-serif);
+    --typeset-font-heading: var(--font-serif);
+    color: var(--ink-2);
+  }
+
+  .typeset-comment :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--ink-1);
+  }
+
+  .typeset-comment :where(h1) {
+    font-size: 2.1429em;
+    line-height: 1.2;
+    font-weight: 800;
+    margin-block-start: 0;
+  }
+  .typeset-comment :where(h1 + *) {
+    margin-block-start: 0.8em;
+  }
+  .typeset-comment :where(h2) {
+    font-size: 1.4286em;
+    line-height: 1.4;
+    font-weight: 700;
+    margin-block-start: 1.6em;
+  }
+  .typeset-comment :where(h2 + *) {
+    margin-block-start: 0.8em;
+  }
+  .typeset-comment :where(h3) {
+    font-size: 1.2857em;
+    line-height: 1.5556;
+    margin-block-start: 1.5556em;
+  }
+  .typeset-comment :where(h3 + *) {
+    margin-block-start: 0.4444em;
+  }
+  .typeset-comment :where(h4) {
+    font-size: 1em;
+    line-height: 1.4286;
+    margin-block-start: 1.4286em;
+  }
+  .typeset-comment :where(h4 + *) {
+    margin-block-start: 0.5714em;
+  }
+  .typeset-comment :where(h5) {
+    font-size: 1em;
+    font-weight: 600;
+    margin-block-start: 1.6em;
+  }
+
+  .typeset-comment :where(blockquote) {
+    margin-block-start: 1.3333em;
+    padding-block: 1.1429em;
+    padding-inline: 1.4286em;
+    border-inline-start: 0.2857em solid color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+
+  .typeset-comment :where(ul, ol) {
+    padding-inline-start: 1.5714em;
+  }
+  .typeset-comment :where(li) {
+    margin-block-start: 0.2857em;
+  }
+  .typeset-comment :where(li > p, li > ul, li > ol) {
+    margin-block-start: 0.5714em;
+  }
+
+  .typeset-comment :where(hr) {
+    margin-block: 2.8571em;
+  }
+  .typeset-comment :where(hr + *) {
+    margin-block-start: 0;
+  }
+
+  .typeset-comment :where(pre) {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: inherit;
+    background-color: var(--code-bg);
+    padding: 0.875rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    word-break: normal;
+    overflow-wrap: normal;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@layer utilities {
+  .typeset-post :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *)) {
+    border-collapse: collapse;
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--typeset-table-border, var(--line-muted));
+    font-size: 0.8889em;
+  }
+
+  .typeset-post
+    :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *))
+    :is(thead, tfoot, tbody tr) {
+    border-width: 0;
+    border-style: none;
+  }
+
+  .typeset-post
+    :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *))
+    :is(th, td) {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--typeset-table-border, var(--line-muted));
+    padding-block: 0.75em;
+    padding-inline: 0.875em;
+  }
+
+  .typeset-post
+    :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *))
+    thead
+    th,
+  .typeset-post
+    :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *))
+    tbody
+    tr:first-child
+    th {
+    background-color: var(--typeset-table-header-bg);
+  }
+
+  .typeset-post
+    :where(table):not(:where(.not-typeset, .not-typeset *, .not-inkling-prose, .not-inkling-prose *))
+    tbody
+    tr:nth-child(even)
+    td {
+    background-color: var(--typeset-table-stripe);
+  }
+
+  .post-content .code-block-wrapper {
+    position: relative;
+    margin: 0 0 1rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .post-content .code-header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background-color: var(--surface);
+    padding: 0.5rem 1rem;
+    font-family: var(--font-code);
+    user-select: none;
+  }
+
+  .post-content .code-header .language-label {
+    pointer-events: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-1);
+    user-select: none;
+  }
+
+  .post-content .code-header .copy-code {
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-1);
+    transition:
+      transform 150ms ease-in-out,
+      color 150ms ease-in-out;
+    user-select: none;
+  }
+
+  .post-content .code-header .copy-code:hover {
+    transform: scale(1.05);
+    color: var(--brand);
+  }
+
+  .post-content .code-block-wrapper > pre {
+    margin-bottom: 0 !important;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  .footnote-preview {
+    position: fixed;
+    z-index: var(--z-tooltip);
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 1rem));
+    border-radius: var(--radius-xs);
+    background-color: var(--canvas);
+    padding: 0.375rem 0.625rem;
+    box-shadow: var(--shadow-tooltip);
+    color: var(--ink-1);
+    font-size: var(--text-admin-sm);
+    line-height: 1.6;
+    pointer-events: none;
+  }
+
+  .footnote-preview[hidden] {
+    display: none;
+  }
+
+  .footnote-preview::after {
+    content: '';
+    position: absolute;
+    left: var(--footnote-arrow-x, 50%);
+    width: 0;
+    height: 0;
+    margin-left: -6px;
+    border-style: solid;
+  }
+
+  .footnote-preview[data-side='top']::after {
+    bottom: -6px;
+    border-width: 6px 6px 0;
+    border-color: var(--canvas) transparent transparent;
+  }
+
+  .footnote-preview[data-side='bottom']::after {
+    top: -6px;
+    border-width: 0 6px 6px;
+    border-color: transparent transparent var(--canvas);
+  }
+
+  .footnote-preview :where(p) {
+    margin: 0;
+  }
+}

@@ -2,7 +2,7 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { CommentReplyForm } from '@/ui/comments/CommentReplyForm'

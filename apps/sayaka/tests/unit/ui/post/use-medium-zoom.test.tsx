@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { act, renderHook as renderDomHook } from '@testing-library/react'
+import { renderHook } from '@tests/utils/hook'
 import { createRef, type RefObject } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

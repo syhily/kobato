@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { render } from '@testing-library/react'
+import { renderHook } from '@tests/utils/hook'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 

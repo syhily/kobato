@@ -1,7 +1,7 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'

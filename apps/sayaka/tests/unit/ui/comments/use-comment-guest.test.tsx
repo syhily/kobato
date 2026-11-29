@@ -1,4 +1,4 @@
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readProfile, useCommentGuest, type CommentGuestProfile } from '@/ui/comments/use-comment-guest'

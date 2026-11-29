@@ -1,15 +1,18 @@
 # UI module conventions
 
-`@kobato/ui` is what both front-ends share (ADR-0012 §3): design tokens, base styles, shadcn/Base UI primitives, static
-icons, theme and i18n providers, the document shell, the shared document modules (settings contexts, locale sync, chunk
-recovery, `BrandLogo`, `Image`), generic presentation hooks, the features both surfaces render that call the contract —
-the notifications family, `use-logout`, `toast-api-error` — and the workspace's cross-domain reuse modules (the `list/`,
-`filter-bar/`, `image-edit/`, and `form/` component families with their hooks `use-filter-pills`,
-`use-admin-infinite-list`, `use-file-upload`, `use-errored-src`, and the `sortable` dnd adapter). It imports
-`@kobato/api`, the floor package, `@kobato/inkling` (the one host bridge), and React Router where a feature needs it; it
-never imports an app or the workspace (`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` /
-`@kobato/db`. A procedure-calling hook that imports no UI package, no message copy, and no route data is not a ui module
-but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts`).
+`@kobato/ui` is kobato's own admin front-end package (ADR-0012 §3): design tokens, base styles, shadcn/Base UI
+primitives, static icons, theme and i18n providers, the document shell, the shared document modules (settings contexts,
+locale sync, chunk recovery, `BrandLogo`, `Image`), generic presentation hooks, the wire features the workspace renders
+that call the contract — the notifications family, `use-logout`, `toast-api-error` — and the workspace's cross-domain
+reuse modules (the `list/`, `filter-bar/`, `image-edit/`, and `form/` component families with their hooks
+`use-filter-pills`, `use-admin-infinite-list`, `use-file-upload`, `use-errored-src`, and the `sortable` dnd adapter).
+Its consumers are the workspace (`apps/kobato`) and the Inkling demo; sayaka forks the modules it renders into
+`apps/sayaka/src/ui` and imports nothing from here — the only UI kobato's two front-ends share is inkling's cards. It
+imports `@kobato/api`, the floor package, `@kobato/inkling` (the one host bridge), and React Router where a feature
+needs it; it never imports an app or the workspace (`apps/kobato/tests/arch/web-direction.test.ts`), and never
+`@kobato/server` / `@kobato/db`. A procedure-calling hook that imports no UI package, no message copy, and no route data
+is not a ui module but the contract's own, under `@kobato/api/browser` (ADR-0011 §3,
+`apps/kobato/tests/arch/base-react-free.test.ts`).
 
 - `styles/` owns the generic token, typeset, and dark-variant partials plus `ui.css`, the package's own compilation
   entry, which scans every ui source — the wire features (`components/notifications/`, `lib/use-logout.ts`,
@@ -18,26 +21,26 @@ but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/
   (`src/styles/AGENTS.md`, `apps/kobato/tests/arch/tailwind-source-ownership.test.ts`).
 - `components/` contains reusable primitives, not product screens or domain orchestration; a component file never
   defines or exports a hook — a context/hook pair lives in `lib/`.
-- `components/document-shell/` is the document shell both app roots mount (`DocumentShell` renders `<html>`: language,
-  theme class, font style variables, font links, preconnects, `I18nProvider`, `ChunkReloadOverlay`, and the `head` /
-  `bodyEnd` slots the apps fill with React Router's `Meta`/`Links`/`Scripts` and their own document scripts;
+- `components/document-shell/` is the document shell the workspace root mounts (`DocumentShell` renders `<html>`:
+  language, theme class, font style variables, font links, preconnects, `I18nProvider`, `ChunkReloadOverlay`, and the
+  `head` / `bodyEnd` slots the app fills with React Router's `Meta`/`Links`/`Scripts` and its own document scripts;
   `DocumentProviders` mounts the shared provider stack — `ThemeProvider` → `BlogSettingsProvider` → `LazyMotionConfig` →
-  `LocaleSyncProvider` — reading the facts from the shell's context; `document-head.ts` is the pure head planner). Each
+  `LocaleSyncProvider` — reading the facts from the shell's context; `document-head.ts` is the pure head planner). The
   app's root `Layout` maps its loader data to `DocumentFacts` (`lib/document-facts-context`) — the shell never sees
   `content.bootstrap`'s DTO.
 - `components/InklingHostBridge.tsx` is the one sanctioned inkling touch: it reads this package's `useI18n()` /
   `useTheme()` and provides inkling's own host context (`@kobato/inkling/context/InklingHostContext`) to a subtree, so
   the editor and the cards render without importing ui. The music-player family the bridge feeds lives in
   `@kobato/inkling/cards/*`; SSR fallback parity stays pinned consumer-side.
-- `components/notifications/` is the notifications family both surfaces render: the drawer, its lazy mount and chunk
+- `components/notifications/` is the notifications family the workspace renders: the drawer, its lazy mount and chunk
   warm-up (`LazyNotificationsDrawer`), the badge, the list and detail panes, the compose dialog, and
   `notification-meta.ts`. Every procedure call goes through `orpcQuery.public.notifications.*` or the frozen
   `admin.notifications.*` set (`apps/sayaka/tests/arch/frozen-admin-set.test.ts`); the data hooks the family shares are
   the contract's own (`@kobato/api/browser/use-notifications`).
 - The workspace reuse families — the cross-domain admin building blocks the workspace features compose. They are
-  admin-only: sayaka never imports them (`apps/sayaka/tests/arch/frozen-admin-set.test.ts`). Only the `image-edit/`
-  family calls admin procedures outside the frozen first-party admin set (`UploadImageDialog` over
-  `admin.images.upload`) — it is the scan's sole exemption:
+  admin-only: sayaka forks none of them and imports no `@kobato/ui` at all
+  (`apps/sayaka/tests/arch/import-boundary.test.ts`). Only the `image-edit/` family calls admin procedures outside the
+  frozen first-party admin set (`UploadImageDialog` over `admin.images.upload`) — it is the scan's sole exemption:
   - `components/list/` — the admin list-page scaffolding: `AdminListPage` (the compound page layout: header, toolbar,
     body, page navigation, filter field), `AdminPagination` (over `components/pagination` and `lib/pagination`), and
     `AdminInfiniteListFooter` (the loading/exhausted tail). `lib/use-admin-infinite-list.ts` is the offset-paging
@@ -72,11 +75,12 @@ but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/
   `toastApiError` with a fallback to the write tab. `lib/use-comment-preview.ts` (`useCommentPreview(body, onError?)`)
   drives the preview over `orpc.public.comments.preview` — a refresh for a newer body supersedes an older in-flight one.
   `lib/comment-body-helpers.ts` (`commentBodyPlainText(markdown)`) is the display-only Markdown-to-text stripper for
-  excerpts and the blank check; `content` remains the render source. Their tests live with every other ui test under
+  excerpts and the blank check; `content` remains the render source. Sayaka's public comment editor is its own fork of
+  these modules under `apps/sayaka/src/ui/comments/`. Their tests live with every other ui test under
   `tests/unit/components/` and `tests/unit/lib/` (`ui-unit`).
-- `components/BrandLogo.tsx` (the light/dark logo pair, used by the public header, the workspace auth screens, and the
-  shell's reload overlay) and `components/Image.tsx` (transformed remote images over the settings asset host, with
-  `lib/use-image-loaded.ts` and `lib/use-thumbhash-bg.ts`) are the shared document modules.
+- `components/BrandLogo.tsx` (the light/dark logo pair, used by the workspace auth screens and the shell's reload
+  overlay — sayaka's header renders its own fork) and `components/Image.tsx` (transformed remote images over the
+  settings asset host, with `lib/use-image-loaded.ts` and `lib/use-thumbhash-bg.ts`) are the shared document modules.
 - `lib/toast-api-error.ts` — `toastApiError` / `onMutationError`: sonner toast copy by message id over API errors.
 - `lib/use-logout.ts` — the logout over `account.auth.logout`; the CSRF token comes from the document shell
   (`useDocumentCsrfToken`), never from React Router.
@@ -85,9 +89,9 @@ but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/
   outside the shell). The facts hooks shared modules use instead of reading a route: `lib/use-document-clock.ts`
   (`nowIso`, the hydration-safe document clock), `lib/use-document-csrf-token.ts`, `lib/use-document-labels.ts`. No
   module here reads React Router's `useRouteLoaderData` — root route data reaches the package only as document facts
-  through the shell each app root mounts (`apps/kobato/tests/arch/web-direction.test.ts`).
+  through the shell the workspace root mounts (`apps/kobato/tests/arch/web-direction.test.ts`).
 - `lib/viewport-zoom-lock.ts` — the refcounted iOS viewport lock (`acquireViewportZoomLock` / `releaseViewportZoomLock`
-  / `isIosWebKit`) both apps' `useIosNoZoomOnFocus` hooks hold.
+  / `isIosWebKit`) the workspace's `useIosNoZoomOnFocus` hook holds; sayaka's hook holds its own forked copy.
 - `lib/blog-settings-context.tsx` — one context per settings section (never one bundle context); adding a section =
   create the context and register it in `SECTION_CONTEXTS_ANY`.
 - `lib/LocaleSyncProvider.tsx` with its transport `lib/locale-sync.ts` — the cross-tab locale announcement: a
@@ -95,7 +99,7 @@ but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/
   other document shows a localized Reload notice. A missing/blocked API degrades to a no-op.
 - `lib/chunk-error.ts` (`isChunkLoadError`), `lib/chunk-reload.ts` (the reload store: listeners, the once-per-document
   guard, the `sessionStorage` cooldown), and `components/ChunkReloadOverlay.tsx` (subscribes to the store) are the
-  chunk-recovery family each app's `use-chunk-error-recovery` drives.
+  chunk-recovery family the workspace's `use-chunk-error-recovery` drives; sayaka's fork drives its own copy.
 - `icons/` holds the static icons (ADR-0012 §6): the social brand marks are plain `.svg` files under `icons/brand/`,
   imported as components through the `?react` suffix and assembled into `SOCIAL_NETWORK_ICONS` by `icons/brand.ts`;
   `icons/types.ts` keeps the shared icon typing. An icon is decorative by default — the `.svg` file carries
@@ -104,7 +108,8 @@ but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/
 - `lib/` is flat and role-prefixed: `use-*.ts` is a hook, `*Provider.tsx` a provider, `kebab-case-context.tsx` a
   context, `*.ts` a pure helper — `lib/motion.ts` holds the motion presets consumers pass to the `lazy-motion` facade,
   and `lib/use-now.ts` is the ticking-clock hook behind the notifications family's relative timestamps. Browser product
-  state and routes belong in the workspace (`apps/kobato`) and sayaka (`apps/sayaka`), editor glue in `@kobato/inkling`.
+  state and routes belong in the workspace (`apps/kobato`) or sayaka's own fork (`apps/sayaka/src/ui`), editor glue in
+  `@kobato/inkling`.
 - Consumers import directly from `@kobato/ui/<path>`; there is no barrel. The package imports itself through its own
   specifier (`@kobato/ui/<path>`, helpers as `@kobato/ui/tests/utils/<name>`), never a relative path.
 - Preserve SSR/hydration parity and the lazy-motion facade rules.

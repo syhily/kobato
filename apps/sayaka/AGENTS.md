@@ -70,33 +70,38 @@ domain logic.
   `public.friends.apply`, `public.notifications.*`, `public.newsletter.*`, and the signed-in own-comment writes
   (`public.comments.updateOwn` / `requestDeleteOwn` / `cancelDeleteOwn`). For signed-in workspace affordances rendered
   inside the public page — in-place comment moderation and the notifications drawer's compose/recall — sayaka and
-  `@kobato/ui` reach a FROZEN set of `admin` procedures (ADR-0009 §2): `admin.comments.{approve,edit,delete}`,
-  `admin.notifications.{sendDirect,sendBroadcast,recall}`, and `admin.users.list`. The set carries no external guarantee
-  and cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`,
-  `packages/ui/src/**`, and the api browser hooks both import (`packages/api/src/browser/**`) and fails on any other
-  `admin` touch.
+  `@kobato/ui` (the workspace's copy of the same families) reach a FROZEN set of `admin` procedures (ADR-0009 §2):
+  `admin.comments.{approve,edit,delete}`, `admin.notifications.{sendDirect,sendBroadcast,recall}`, and
+  `admin.users.list`. The set carries no external guarantee and cannot grow without a deliberate edit to its pin
+  (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`, `packages/ui/src/**`, and the api browser hooks both
+  import (`packages/api/src/browser/**`) and fails on any other `admin` touch.
 - Imports its own source as `@/...` (its `tsconfig.json` alias; sayaka is an app and exposes no `exports`) and its test
   helpers as `@tests/...`; never imports anything from the kobato app — any path under `apps/kobato` — nor
-  `@kobato/server/*` or `@kobato/db/*` (the workspace is reached through the forwarded `/admin` perimeter, never
-  imported); `src/` never imports `@kobato/pack` (vite.config may) and no `@kobato/inkling` JavaScript module outside
-  the cards surface (`@kobato/inkling/cards/*` — the detail bodies' `useMusicPlayers` hydration, mounted under
-  `@kobato/ui`'s `InklingHostBridge` so inkling's host context comes from sayaka's own providers); the other exception
-  is the stylesheet import `@kobato/inkling/styles/cards.css` in `src/styles/public.css` (it styles projected post
-  bodies, so the package stays declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
-- Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
-  ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
-  public comment surface is `@kobato/ui`'s (`components/CommentMarkdownEditor`, `components/CommentContentHtml`,
-  `lib/comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold); the workspace is
-  the kobato app (`apps/kobato`) and everything from it stays banned by
-  `apps/sayaka/tests/arch/import-boundary.test.ts`.
-- The root `Layout` renders `@kobato/ui`'s `DocumentShell` over `DocumentFacts` mapped from the root loader data
-  (`documentFactsFrom` in `src/document/document-facts.ts`): the shell owns the document element, head, fonts,
-  preconnects, `I18nProvider`, and the chunk-reload overlay; the `head` slot carries `Meta` / `Links`, the webmention
-  link, and the critical-chunk preloads, the `bodyEnd` slot `ScrollRestoration`, `Scripts`, and `RouteWarmupScript` with
-  the CSP nonce. `App` mounts `@kobato/ui`'s `DocumentProviders` (theme → settings → lazy motion → locale sync) inside
-  `QueryClientProvider`. Public modules read document facts (`Footer` / `Sidebar` via `useDocumentClock`, `UserMenu`'s
-  `useLogout` via its CSRF token) from the shell — never through `useRouteLoaderData` (the public layout route's
-  `currentUser` read in `src/routes/layout.tsx` is the one app-side exception).
+  `@kobato/server/*`, `@kobato/db/*`, or `@kobato/ui` (sayaka's UI is its own, below); `src/` never imports
+  `@kobato/pack` (vite.config may) and no `@kobato/inkling` JavaScript module outside the cards surface
+  (`@kobato/inkling/cards/*` — the detail bodies' `useMusicPlayers` hydration, mounted under sayaka's own
+  `InklingHostBridge` in `src/ui/document/` so inkling's host context comes from sayaka's own providers) and the host
+  context it provides (`@kobato/inkling/context/InklingHostContext`); the other exception is the stylesheet import
+  `@kobato/inkling/styles/cards.css` in `src/styles/public.css` (it styles projected post bodies, so the package stays
+  declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
+- Sayaka owns its entire UI layer in `src/ui/**` — the design system fork (`src/ui/design`: components, lib, the brand
+  icons, and the token/typeset/base-defaults/dark-variant stylesheets copied from `@kobato/ui` as the starting point of
+  its own design, free to diverge), the document runtime (`src/ui/document`: the document shell, providers, document
+  facts, the locale/theme/i18n stack, sayaka's own `InklingHostBridge`), the notifications family
+  (`src/ui/notifications`), the comment editor (`src/ui/comments/CommentMarkdownEditor` + `CommentContentHtml` with
+  their Markdown helpers), and the product features (`src/ui/chrome`, `src/ui/post`, …) that compose them. Nothing here
+  is imported from `@kobato/ui`; the iOS viewport lock sayaka's `useIosNoZoomOnFocus` hook holds is sayaka's own copy in
+  `src/ui/design/lib/viewport-zoom-lock.ts`. The workspace is the kobato app (`apps/kobato`) and everything from it
+  stays banned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
+- The root `Layout` renders sayaka's own `DocumentShell` (`src/ui/document/DocumentShell.tsx`) over `DocumentFacts`
+  mapped from the root loader data (`documentFactsFrom` in `src/document/document-facts.ts`): the shell owns the
+  document element, head, fonts, preconnects, `I18nProvider`, and the chunk-reload overlay; the `head` slot carries
+  `Meta` / `Links`, the webmention link, and the critical-chunk preloads, the `bodyEnd` slot `ScrollRestoration`,
+  `Scripts`, and `RouteWarmupScript` with the CSP nonce. `App` mounts sayaka's own `DocumentProviders` (theme → settings
+  → lazy motion → locale sync) inside `QueryClientProvider`. Public modules read document facts (`Footer` / `Sidebar`
+  via `useDocumentClock`, `UserMenu`'s `useLogout` via its CSRF token) from the shell — never through
+  `useRouteLoaderData` (the public layout route's `currentUser` read in `src/routes/layout.tsx` is the one app-side
+  exception).
 - The two inbound protocols are perimeter handlers, not React Router routes, so raw-body POSTs keep their limits and
   status semantics without the document pipeline's root-loader bootstrap. The handlers live in `@kobato/sdk`; each
   builds its per-request server client over `createKobatoServerClient`, and both handlers key kobato's rate limits on

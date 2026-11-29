@@ -3,14 +3,14 @@
 import { makeComment } from '@kobato/api/tests/utils/catalog'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
 import { makeLeafContext } from '@tests/utils/comments-leaf'
+import { renderWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
 import { flashCommentTarget, getCommentFlashSnapshot } from '@/ui/comments/comment-item/comment-flash'
 import { CommentRow } from '@/ui/comments/comment-item/CommentRow'
+import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 
 mockTanstackQuery()
 

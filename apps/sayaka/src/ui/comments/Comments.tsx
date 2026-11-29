@@ -8,8 +8,6 @@ import type {
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { flushSync } from 'react-dom'
@@ -27,6 +25,8 @@ import {
   useCommentsReplySlot,
   useCommentsTree,
 } from '@/ui/comments/comments-context'
+import { Button } from '@/ui/design/components/Button'
+import { useI18n } from '@/ui/document/I18nProvider'
 
 export interface CommentsProps {
   commentKey: string

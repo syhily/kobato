@@ -1,6 +1,6 @@
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
-import { renderToHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { TableOfContents } from '@/ui/post/TableOfContents'

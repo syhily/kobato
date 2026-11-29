@@ -1,7 +1,8 @@
 import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useDocumentClock } from '@kobato/ui/lib/use-document-clock'
+
+import { useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
+import { useDocumentClock } from '@/ui/document/use-document-clock'
 
 export function Footer() {
   const siteIdentity = useSiteIdentity()

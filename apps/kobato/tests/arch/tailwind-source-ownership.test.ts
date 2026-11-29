@@ -81,17 +81,22 @@ describe('Tailwind source ownership', () => {
     }
   })
 
-  it('keeps UI ui.css on the root route as the single eager document entry', () => {
-    for (const app of ['apps/kobato', 'apps/sayaka'] as const) {
-      const rootSource = readFileSync(`${app}/src/root.tsx`, 'utf8')
+  it('keeps UI ui.css on the kobato root route as the single eager document entry', () => {
+    const rootSource = readFileSync('apps/kobato/src/root.tsx', 'utf8')
 
-      expect(rootSource).toMatch(/^import '@kobato\/ui\/styles\/ui\.css'$/m)
-      expect(rootSource).not.toContain(`import('@kobato/ui/styles/ui.css')`)
-      const files = collectFiles(resolve(REPO_ROOT, `${app}/src`), (name) => /\.tsx?$/.test(name)).filter((path) =>
-        readFileSync(path, 'utf8').includes(`@kobato/ui/styles/ui.css`),
-      )
-      expect(files.map((file) => relative(REPO_ROOT, file))).toEqual([`${app}/src/root.tsx`])
-    }
+    expect(rootSource).toMatch(/^import '@kobato\/ui\/styles\/ui\.css'$/m)
+    expect(rootSource).not.toContain(`import('@kobato/ui/styles/ui.css')`)
+    const files = collectFiles(resolve(REPO_ROOT, 'apps/kobato/src'), (name) => /\.tsx?$/.test(name)).filter((path) =>
+      readFileSync(path, 'utf8').includes(`@kobato/ui/styles/ui.css`),
+    )
+    expect(files.map((file) => relative(REPO_ROOT, file))).toEqual(['apps/kobato/src/root.tsx'])
+  })
+
+  it('keeps sayaka off the UI stylesheets — its own design fork compiles its surface', () => {
+    const files = collectFiles(resolve(REPO_ROOT, 'apps/sayaka/src'), (name) => /\.tsx?$/.test(name)).filter((path) =>
+      readFileSync(path, 'utf8').includes(`@kobato/ui/styles`),
+    )
+    expect(files.map((file) => relative(REPO_ROOT, file))).toEqual([])
   })
 
   it('terminates every directive at-rule (an unterminated prelude silently swallows the next directive)', () => {
@@ -121,12 +126,8 @@ describe('Tailwind source ownership', () => {
     expect(entries).toEqual(['admin.css'])
   })
 
-  it('keeps surface entries on the reference token sheet plus the emitted base default', () => {
-    const entries = [
-      'apps/kobato/src/styles/admin.css',
-      'apps/sayaka/src/styles/public.css',
-      'apps/inkling-demo/src/styles/public.css',
-    ]
+  it('keeps the kobato and demo surface entries on the reference token sheet plus the emitted base default', () => {
+    const entries = ['apps/kobato/src/styles/admin.css', 'apps/inkling-demo/src/styles/public.css']
     for (const file of entries) {
       const source = readFileSync(resolve(REPO_ROOT, file), 'utf8')
       expect(source, `${file}: the token sheet participates via reference only`).toContain(
@@ -137,6 +138,23 @@ describe('Tailwind source ownership', () => {
         `${file}: must emit the base default after its own preflight or the sheet turns bordered elements black`,
       ).toBe(true)
     }
+  })
+
+  it('keeps the sayaka surface entry on its own token and typeset copies', () => {
+    const source = readFileSync(resolve(REPO_ROOT, 'apps/sayaka/src/styles/public.css'), 'utf8')
+    expect(
+      source,
+      'the forked token sheet is the only token emission on the public document, so it is imported non-reference',
+    ).toMatch(/^@import '\.\.\/ui\/design\/styles\/tokens\.css';$/m)
+    expect(source).toMatch(/^@import '\.\.\/ui\/design\/styles\/typeset\.css';$/m)
+    expect(
+      /^@import '\.\.\/ui\/design\/styles\/base-defaults\.css';$/m.test(source) ||
+        /^@import '\.\/base-defaults\.css';$/m.test(
+          readFileSync(resolve(REPO_ROOT, 'apps/sayaka/src/ui/design/styles/tokens.css'), 'utf8'),
+        ),
+      'sayaka: must emit the base default after its own preflight or the sheet turns bordered elements black',
+    ).toBe(true)
+    expect(source).not.toContain('@kobato/ui/styles')
   })
 
   it('keeps source partials free of their own Tailwind compile', () => {
@@ -161,9 +179,14 @@ describe('Tailwind source ownership', () => {
   })
   it('pins shared card compile tokens to the UI runtime contract', () => {
     const shared = readFileSync('packages/inkling/src/styles/cards.css', 'utf8')
-    const ui = readFileSync('packages/ui/src/styles/tailwind.css', 'utf8')
+    const tokenSheets = [
+      readFileSync('packages/ui/src/styles/tailwind.css', 'utf8'),
+      readFileSync('apps/sayaka/src/ui/design/styles/tokens.css', 'utf8'),
+    ]
     for (const match of shared.matchAll(/^\s*(--color-[\w-]+:\s*var\(--[\w-]+\));/gm)) {
-      expect(ui).toContain(match[1])
+      for (const sheet of tokenSheets) {
+        expect(sheet).toContain(match[1])
+      }
     }
   })
 })

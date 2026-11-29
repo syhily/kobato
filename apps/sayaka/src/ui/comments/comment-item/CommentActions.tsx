@@ -2,6 +2,11 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { useMutation } from '@tanstack/react-query'
+
+import { commentFlags } from '@/ui/comments/comment-item/comment-flags'
+import { commentFooterButtonClass } from '@/ui/comments/comment-item/presentation'
+import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,15 +17,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@kobato/ui/components/alert-dialog'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useMutation } from '@tanstack/react-query'
-
-import { commentFlags } from '@/ui/comments/comment-item/comment-flags'
-import { commentFooterButtonClass } from '@/ui/comments/comment-item/presentation'
-import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
+} from '@/ui/design/components/AlertDialog'
+import { cn } from '@/ui/design/lib/cn'
+import { useSiteIdentity } from '@/ui/document/blog-settings-context'
+import { useI18n } from '@/ui/document/I18nProvider'
 
 interface CommentActionsProps {
   comment: CommentItemType
