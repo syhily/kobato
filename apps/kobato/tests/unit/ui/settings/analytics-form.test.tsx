@@ -10,12 +10,11 @@ function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(<BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>{ui}</BlogSettingsProvider>))
 }
 import type { AnalyticsSettings } from '@kobato/base/settings/types'
+import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { UseFileUploadOptions } from '@/ui/shared/use-file-upload'
 
 mockTanstackQuery()
 
@@ -25,7 +24,7 @@ const hookMock = vi.hoisted(() => ({
   pending: false,
 }))
 
-const useFileUploadMod = await import('@/ui/shared/use-file-upload')
+const useFileUploadMod = await import('@kobato/ui/lib/use-file-upload')
 vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(((options: UseFileUploadOptions) => {
   hookMock.options = options
   return { upload: hookMock.upload, pending: hookMock.pending }

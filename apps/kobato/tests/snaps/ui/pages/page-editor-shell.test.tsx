@@ -1,5 +1,6 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { makeAdminPage } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
@@ -7,7 +8,6 @@ import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PageFilterFieldKey } from '@/ui/pages/filter-fields'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { PagesView } from '@/ui/pages/PagesView'
 
@@ -32,7 +32,7 @@ queryMocks.filters = [] as ActiveFilter<PageFilterFieldKey>[]
 
 queryMocks.dispatch = vi.fn()
 
-const filterPillsMod = await import('@/ui/shared/filter-bar/use-filter-pills')
+const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((({ fields }: { fields: unknown }) => ({
   filters: queryMocks.filters,
   hasFilters: queryMocks.filters.length > 0,

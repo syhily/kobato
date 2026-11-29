@@ -15,13 +15,13 @@ import {
   AlertDialogTitle,
 } from '@kobato/ui/components/alert-dialog'
 import { Button } from '@kobato/ui/components/button'
+import { type ConfirmState, ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Input } from '@kobato/ui/components/input'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { LockIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
-import { type ConfirmState, ConfirmDialog } from '@/ui/shared/ConfirmDialog'
 
 interface BackupFileListProps {
   backups: BackupFileDto[]

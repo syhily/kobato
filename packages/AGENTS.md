@@ -19,9 +19,10 @@ kobato's own packages — private, never published:
 - `server`, `db`, `fonts` — the backend: the Hono app with the boot sequence and every domain, the database layer, and
   the Rust font-slicing addon the product reaches only through `nativeRequire` with a specifier string, never an import.
   These are mounted only by `apps/kobato`, its tests, and the tools.
-- `ui`, `inkling` — the admin front-end's packages: the design system, the document shell, the wire features, and the
-  comment surface, and the Lexical editor with a React-free `/headless/` document model — kobato's own code, never a
-  compatibility surface for external front-ends.
+- `ui`, `inkling` — the admin front-end's packages: the design system, the document shell, the wire features, the
+  comment surface, and the workspace's cross-domain reuse modules (the `list` / `filter-bar` / `image-edit` / `form`
+  families and their hooks), and the Lexical editor with a React-free `/headless/` document model — kobato's own code,
+  never a compatibility surface for external front-ends.
 
 ## Direction rules
 

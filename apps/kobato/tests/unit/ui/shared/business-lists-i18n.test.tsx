@@ -3,13 +3,13 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 import type { MetingSearchHit } from '@kobato/api/contracts/admin/music'
 
+import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { PendingFriendRow } from '@/ui/friends/PendingFriendRow'
 import { SearchResultItem } from '@/ui/music/SearchResultItem'
-import { AdminInfiniteListFooter } from '@/ui/shared/list/AdminInfiniteListFooter'
 
 const HIT: MetingSearchHit = {
   source: 'netease',

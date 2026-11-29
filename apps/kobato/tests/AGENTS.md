@@ -12,7 +12,11 @@ relative. The Playwright tree reaches its shared support through the package as 
 - **`tests/{unit,snaps}/`** — tests mirroring `apps/kobato/src/` (`routes/`, `ui/`, `seo/`, `document/`, `lib/`,
   `server/`): `src/ui/posts/filter-fields.ts` → `tests/unit/ui/posts/filter-fields.test.ts`,
   `src/server/client-assets-root.ts` → `tests/unit/server/client-assets-root.test.ts`, the server middlewares the app
-  pins → `tests/unit/http/`. Each tree is one project, defined in `@kobato/test/projects/kobato-app-projects.ts`;
+  pins → `tests/unit/http/`. The `@kobato/ui` reuse modules' own tests live in `packages/ui/tests/{unit,snaps}/`;
+  `tests/{unit,snaps}/ui/shared/` keeps only the app-fixture-driven cases that exercise them through the public
+  `@kobato/ui` specifier (the business-list copy test, the `use-filter-pills` and filter-bar snaps built from the
+  domains' `filter-fields.ts`, the dialogs snaps beside the shell's) plus the `use-inkling-labels` test of the one
+  remaining `ui/shared` module. Each tree is one project, defined in `@kobato/test/projects/kobato-app-projects.ts`;
   `tests/arch/` is its own `app-arch` project. `app-unit` and `app-snaps` run on vmThreads (a fresh VM context per file,
   worker reused). Unit/snaps setup wrappers live under `tests/utils/setup/` (they import the one settings-mutation mock
   registration, `@tests/utils/settings-mutation-mock`, and own the blog-settings bundle reset; the unit wrapper also

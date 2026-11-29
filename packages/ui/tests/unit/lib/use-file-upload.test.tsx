@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 
 import { makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { useFileUpload, type UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { useFileUpload, type UseFileUploadOptions } from '@/ui/shared/use-file-upload'
 const toastMock = vi.mocked(toast)
 const t = makeTranslator('zh-CN')
 

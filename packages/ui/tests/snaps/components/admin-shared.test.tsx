@@ -1,10 +1,9 @@
+import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
+import { AdminPagination } from '@kobato/ui/components/list/AdminPagination'
+import { SearchShortcutHint } from '@kobato/ui/components/SearchShortcutHint'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-import { ConfirmDialog } from '@/ui/shared/ConfirmDialog'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
-import { AdminPagination } from '@/ui/shared/list/AdminPagination'
-import { SearchShortcutHint } from '@/ui/shared/SearchShortcutHint'
 
 describe('snapshot: AdminListPage', () => {
   it('renders header with title and description', () => {

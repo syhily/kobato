@@ -53,8 +53,9 @@ build globals of both the backend bundle and the workspace build.
   and the sanctioned external specifiers (`@kobato/ui/...`, `@kobato/api/...`, `@kobato/base/...`) — never
   `@kobato/base/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` across
   packages. The intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in
-  `tests/arch/admin-feature-graph.test.ts`: `ui/shared` is the reuse hub (never a dependent of a feature), every other
-  cross-feature edge is an audited allowlist row.
+  `tests/arch/admin-feature-graph.test.ts`: `ui/shared` keeps only the inkling-label glue (`use-inkling-labels.ts`,
+  imported by `editor` alone — the cross-domain reuse modules live in `@kobato/ui`), every other cross-feature edge is
+  an audited allowlist row.
 - The client tree is browser-safe: everything under `src/` but `src/server.ts` and `src/server/*` imports no
   `@kobato/server`, no `@kobato/db`, and no `@/server` module, value or type (pinned for the whole client tree by
   `tests/arch/web-direction.test.ts`). The test tree is the one place the app reaches the backend beyond the entry:

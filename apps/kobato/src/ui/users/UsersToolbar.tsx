@@ -1,6 +1,7 @@
 import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { Button } from '@kobato/ui/components/button'
+import { LabelledCheckbox } from '@kobato/ui/components/form/LabelledCheckbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { Separator } from '@kobato/ui/components/separator'
@@ -10,8 +11,6 @@ import { FilterIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import type { RoleFilter, SortOrder } from '@/ui/users/use-users-filters'
-
-import { LabelledCheckbox } from '@/ui/shared/form/LabelledCheckbox'
 
 const ROLE_OPTIONS: { value: RoleFilter; labelId: UiMessageId }[] = [
   { value: 'all', labelId: 'admin.users.role.all' },

@@ -1,4 +1,5 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
@@ -6,7 +7,6 @@ import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
@@ -38,7 +38,7 @@ mocks.mutation = {
 }
 
 const { buildAuditFilterFields } = await import('@/ui/audit/filter-fields')
-const filterPillsMod = await import('@/ui/shared/filter-bar/use-filter-pills')
+const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((() => ({
   filters: mocks.filters,
   hasFilters: mocks.filters.length > 0,

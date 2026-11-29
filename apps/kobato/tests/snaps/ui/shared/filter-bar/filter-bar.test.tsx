@@ -1,17 +1,21 @@
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import {
+  DateSingleFilterEditor,
+  formatDateInput,
+  parseDateInput,
+} from '@kobato/ui/components/filter-bar/date-single-editor'
+import { TextFilterEditor } from '@kobato/ui/components/filter-bar/editors'
+import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
+import { SearchableOptionList } from '@kobato/ui/components/filter-bar/option-list'
+import { FilterPill } from '@kobato/ui/components/filter-bar/pill'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
-
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { buildMyCommentFilterFields } from '@/ui/account/filter-fields'
 import { buildAuditFilterFields, type AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
 import { buildCommentFilterFields } from '@/ui/comments/filter-fields'
-import { DateSingleFilterEditor, formatDateInput, parseDateInput } from '@/ui/shared/filter-bar/date-single-editor'
-import { TextFilterEditor } from '@/ui/shared/filter-bar/editors'
-import { FilterPillBar } from '@/ui/shared/filter-bar/FilterPillBar'
-import { SearchableOptionList } from '@/ui/shared/filter-bar/option-list'
-import { FilterPill } from '@/ui/shared/filter-bar/pill'
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import type { ReactNode } from 'react'
 
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
@@ -8,7 +9,6 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 const api = vi.hoisted(() => ({
   searchPages: vi.fn(),
@@ -33,7 +33,7 @@ afterAll(() => {
 })
 
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
-const { useFilterPills } = await import('@/ui/shared/filter-bar/use-filter-pills')
+const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 

@@ -2,9 +2,11 @@
 
 `@kobato/ui` is what both front-ends share (ADR-0012 §3): design tokens, base styles, shadcn/Base UI primitives, static
 icons, theme and i18n providers, the document shell, the shared document modules (settings contexts, locale sync, chunk
-recovery, `BrandLogo`, `Image`), generic presentation hooks, and the features both surfaces render that call the
-contract — the notifications family, `use-logout`, `toast-api-error`. It imports `@kobato/api`, the floor package, and
-React Router where a feature needs it; it never imports an app or the workspace
+recovery, `BrandLogo`, `Image`), generic presentation hooks, the features both surfaces render that call the contract —
+the notifications family, `use-logout`, `toast-api-error` — and the workspace's cross-domain reuse modules (the `list/`,
+`filter-bar/`, `image-edit/`, and `form/` component families with their hooks `use-filter-pills`,
+`use-admin-infinite-list`, `use-file-upload`, `use-errored-src`, and the `sortable` dnd adapter). It imports
+`@kobato/api`, the floor package, and React Router where a feature needs it; it never imports an app or the workspace
 (`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` / `@kobato/db`. A procedure-calling hook
 that imports no UI package, no message copy, and no route data is not a ui module but the contract's own, under
 `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts`).
@@ -31,6 +33,30 @@ that imports no UI package, no message copy, and no route data is not a ui modul
   `notification-meta.ts`. Every procedure call goes through `orpcQuery.public.notifications.*` or the frozen
   `admin.notifications.*` set (`apps/sayaka/tests/arch/frozen-admin-set.test.ts`); the data hooks the family shares are
   the contract's own (`@kobato/api/browser/use-notifications`).
+- The workspace reuse families — the cross-domain admin building blocks the workspace features compose. They are
+  admin-only: sayaka never imports them (`apps/sayaka/tests/arch/frozen-admin-set.test.ts`). Only the `image-edit/`
+  family calls admin procedures outside the frozen first-party admin set (`UploadImageDialog` over
+  `admin.images.upload`) — it is the scan's sole exemption:
+  - `components/list/` — the admin list-page scaffolding: `AdminListPage` (the compound page layout: header, toolbar,
+    body, page navigation, filter field), `AdminPagination` (over `components/pagination` and `lib/pagination`), and
+    `AdminInfiniteListFooter` (the loading/exhausted tail). `lib/use-admin-infinite-list.ts` is the offset-paging
+    infinite-query adapter behind the footer's sentinel (`lib/use-infinite-scroll-sentinel`).
+  - `components/filter-bar/` — the filter-pill bar: `FilterPillBar`, `pill`, `add-button`, `editors`,
+    `date-single-editor`, `calendar-picker`, `option-list`, with the family's pure helpers beside the components
+    (`types.ts` — the `FilterFieldSpec` vocabulary, `filter-pills-reducer.ts`, `date-filter.ts`, `text-filter.ts`,
+    `status-fields.ts`). `lib/use-filter-pills.ts` is the reducer-driving hook a domain's `filter-fields.ts` plugs its
+    descriptors into.
+  - `components/image-edit/` — `UploadImageDialog` (typed-oRPC upload over `admin.images.upload` with the lazily loaded
+    `ImageEditorCanvas` crop/rotate/encode step), `CoverInputRow` (the cover-field row mounting the dialog), and
+    `lib/use-errored-src.ts` (the broken-preview latch).
+  - `components/form/` — `LabelledCheckbox`, `LabelledRadio` (+ `LabelledRadioCard`): the labelled control rows.
+  - `components/ConfirmDialog.tsx` (the alert-dialog confirm over a `ConfirmState`) and
+    `components/SearchShortcutHint.tsx` (the ⌘K/Ctrl K hint, hydration-safe through `react-dom`'s `browser` partial).
+  - `lib/sortable.tsx` — the dnd-list adapter (`useSortableRow`, `useSortableSensors`, `resolveSortableMove`,
+    `sortableIndexOf`, the `SortableDragHandle` chrome; destructure the hook result — member access trips the
+    react-compiler ref heuristic). It lives in `lib/` although it exports one component because the module is the dnd
+    adapter family, not a primitive. `lib/mask.ts` is the IP/UA display masker; `lib/use-file-upload.ts` owns file/field
+    guards, typed-oRPC submission, error unwrap, and toast choreography — never hand-roll a fetch upload.
 - The comment surface (ADR-0012 §1): `components/CommentMarkdownEditor.tsx` is the Markdown comment editor — a
   controlled editor (props `value`, `onChange`, `disabled?`, `focusOnMount?`, `id?` so a host `<label htmlFor>` works,
   `ariaLabel`, `className?`, `rows?`) rendering a toolbar of lucide icon buttons that apply a Markdown action to the

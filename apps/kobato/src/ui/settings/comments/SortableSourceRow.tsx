@@ -1,9 +1,9 @@
 import type { AvatarSource } from '@kobato/base/assets/avatar'
 
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 
 import { AVATAR_SOURCE_LABEL_IDS } from '@/ui/settings/comments/model'
-import { SortableDragHandle, useSortableRow } from '@/ui/shared/sortable'
 
 export function SortableSourceRow({ source }: { source: AvatarSource }) {
   const { t } = useI18n()

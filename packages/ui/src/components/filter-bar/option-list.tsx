@@ -1,10 +1,10 @@
+import type { FilterOptionItem, FilterOptionRenderer } from '@kobato/ui/components/filter-bar/types'
+
 import { Input } from '@kobato/ui/components/input'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
-
-import type { FilterOptionItem, FilterOptionRenderer } from '@/ui/shared/filter-bar/types'
 
 interface SearchableOptionListProps {
   options: readonly FilterOptionItem[]

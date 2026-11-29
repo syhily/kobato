@@ -10,6 +10,7 @@ import { FieldLabel } from '@kobato/ui/components/field'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { type I18nValue, useI18n } from '@kobato/ui/lib/I18nProvider'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
+import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCwIcon, UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
@@ -21,7 +22,6 @@ import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import { useFileUpload } from '@/ui/shared/use-file-upload'
 
 interface AnalyticsFormProps {
   analytics: AnalyticsSettings

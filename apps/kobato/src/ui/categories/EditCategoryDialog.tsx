@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@kobato/ui/components/dialog'
+import { CoverInputRow } from '@kobato/ui/components/image-edit/CoverInputRow'
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
 import { Textarea } from '@kobato/ui/components/textarea'
@@ -19,8 +20,6 @@ import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-
-import { CoverInputRow } from '@/ui/shared/image-edit/CoverInputRow'
 
 export interface EditCategoryDialogProps {
   category: AdminCategoryDto | null | undefined

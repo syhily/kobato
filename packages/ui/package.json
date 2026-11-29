@@ -42,6 +42,10 @@
   },
   "devDependencies": {
     "@base-ui/react": "catalog:",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/modifiers": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "@dnd-kit/utilities": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",

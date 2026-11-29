@@ -5,11 +5,10 @@ import { Skeleton } from '@kobato/ui/components/skeleton'
 import { Tooltip } from '@kobato/ui/components/tooltip'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useSortableRow } from '@kobato/ui/lib/sortable'
 import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
-
-import { useSortableRow } from '@/ui/shared/sortable'
 
 interface CategoryRowProps {
   category: AdminCategoryDto

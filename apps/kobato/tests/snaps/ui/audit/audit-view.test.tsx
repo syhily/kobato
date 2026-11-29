@@ -1,18 +1,18 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { FilterAddButton } from '@kobato/ui/components/filter-bar/add-button'
+import { FilterPill } from '@kobato/ui/components/filter-bar/pill'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 import { buildAuditFilterFields } from '@/ui/audit/filter-fields'
-import { FilterAddButton } from '@/ui/shared/filter-bar/add-button'
-import { FilterPill } from '@/ui/shared/filter-bar/pill'
 
 const queryMocks = mockTanstackQuery()
 

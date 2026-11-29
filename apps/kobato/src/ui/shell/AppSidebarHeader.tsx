@@ -1,4 +1,5 @@
 import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
+import { SearchShortcutHint } from '@kobato/ui/components/SearchShortcutHint'
 import { SidebarHeader } from '@kobato/ui/components/sidebar'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
@@ -6,7 +7,6 @@ import { SearchIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
-import { SearchShortcutHint } from '@/ui/shared/SearchShortcutHint'
 import { AdminSearchDialog } from '@/ui/shell/AdminSearchDialog'
 
 interface AppSidebarHeaderProps {

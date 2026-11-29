@@ -1,4 +1,9 @@
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import {
+  filterPillsReducer,
+  type ActiveFilter,
+  type FilterPillsAction,
+} from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -9,11 +14,6 @@ import {
   postFiltersToSearch,
   syncPostFiltersFromUrl as syncPostFiltersFromUrlBase,
 } from '@/ui/posts/filter-fields'
-import {
-  filterPillsReducer,
-  type ActiveFilter,
-  type FilterPillsAction,
-} from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 const buildPostFilterFields = (sources: Parameters<typeof buildPostFilterFieldsBase>[0]) =>
   buildPostFilterFieldsBase(sources, tZhCN)

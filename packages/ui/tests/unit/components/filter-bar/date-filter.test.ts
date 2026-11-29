@@ -1,6 +1,4 @@
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
-import { describe, expect, it } from 'vitest'
-
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
   dateFilterLabel as dateFilterLabelBase,
@@ -10,7 +8,8 @@ import {
   resolveSingleDateFilterBounds,
   SINGLE_DATE_FILTER_OPERATORS,
   singleDateFilterLabel as singleDateFilterLabelBase,
-} from '@/ui/shared/filter-bar/date-filter'
+} from '@kobato/ui/components/filter-bar/date-filter'
+import { describe, expect, it } from 'vitest'
 
 const dateFilterLabel = (value: Parameters<typeof dateFilterLabelBase>[0]) => dateFilterLabelBase(value, tZhCN)
 const singleDateFilterLabel = (value: Parameters<typeof singleDateFilterLabelBase>[0]) =>

@@ -1,12 +1,11 @@
 import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { NavigateFunction } from 'react-router'
 
+import { type ConfirmState } from '@kobato/ui/components/ConfirmDialog'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
-
-import { type ConfirmState } from '@/ui/shared/ConfirmDialog'
 
 export interface UseEditorDeleteRestoreArgs {
   entity: { id: string; title: string } | undefined

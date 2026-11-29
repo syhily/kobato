@@ -1,10 +1,9 @@
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
-import { describe, expect, it } from 'vitest'
-
 import {
   parseTextFilterValue,
   textFilterValueLabel as textFilterValueLabelBase,
-} from '@/ui/shared/filter-bar/text-filter'
+} from '@kobato/ui/components/filter-bar/text-filter'
+import { describe, expect, it } from 'vitest'
 
 const textFilterValueLabel = (
   value: Parameters<typeof textFilterValueLabelBase>[0],

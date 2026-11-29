@@ -1,7 +1,9 @@
 import type { MySessionItem } from '@kobato/api/contracts/account/self'
 
 import { orpc } from '@kobato/api/browser/client'
+import { type ConfirmState, ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
@@ -15,8 +17,6 @@ import { MySessionRow } from '@/ui/sessions/MySessionRow'
 import { SessionSortSelect } from '@/ui/sessions/SessionSortSelect'
 import { DEFAULT_MY_SORT, MY_SESSION_SORT_OPTIONS } from '@/ui/sessions/sort'
 import { useSessionSort } from '@/ui/sessions/use-session-sort'
-import { type ConfirmState, ConfirmDialog } from '@/ui/shared/ConfirmDialog'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

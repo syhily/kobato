@@ -43,7 +43,7 @@ afterAll(() => {
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 const { parseCommentFiltersFromSearchParams, useCommentsController } =
   await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@/ui/shared/filter-bar/use-filter-pills')
+const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 

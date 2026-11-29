@@ -1,4 +1,5 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
@@ -7,7 +8,6 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { CommentsView } from '@/ui/comments/CommentsView'
 

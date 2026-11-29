@@ -5,8 +5,11 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'
+import { type ConfirmState, ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { resolveSortableMove, useSortableSensors } from '@kobato/ui/lib/sortable'
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
@@ -15,9 +18,6 @@ import { toast } from 'sonner'
 
 import { CategoriesSkeleton, CategoryRow } from '@/ui/categories/CategoryRow'
 import { EditCategoryDialog } from '@/ui/categories/EditCategoryDialog'
-import { type ConfirmState, ConfirmDialog } from '@/ui/shared/ConfirmDialog'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
-import { resolveSortableMove, useSortableSensors } from '@/ui/shared/sortable'
 
 type EditTarget = AdminCategoryDto | null | undefined
 

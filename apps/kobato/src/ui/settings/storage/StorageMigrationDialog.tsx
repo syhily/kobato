@@ -3,6 +3,7 @@ import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/ui/components/dialog'
 import { FieldLabel } from '@kobato/ui/components/field'
+import { LabelledRadio } from '@kobato/ui/components/form/LabelledRadio'
 import { Input } from '@kobato/ui/components/input'
 import { RadioGroup } from '@kobato/ui/components/radio-group'
 import { Switch } from '@kobato/ui/components/switch'
@@ -10,8 +11,6 @@ import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-
-import { LabelledRadio } from '@/ui/shared/form/LabelledRadio'
 
 interface StorageMigrationDialogProps {
   open: boolean

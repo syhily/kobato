@@ -12,7 +12,7 @@ import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
 const queryMocks = mockTanstackQuery()
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
-vi.mock('@/ui/shared/image-edit/CoverInputRow', () => ({
+vi.mock('@kobato/ui/components/image-edit/CoverInputRow', () => ({
   CoverInputRow: ({ onChange }: { onChange: (value: string) => void }) => (
     <button type="button" onClick={() => onChange('/storage/images/links/new.example.com.jpg?v=456')}>
       模拟上传

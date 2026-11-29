@@ -1,5 +1,6 @@
 import { formatDateTime } from '@kobato/base/utils/format'
 import { Badge } from '@kobato/ui/components/badge'
+import { LabelledRadioCard } from '@kobato/ui/components/form/LabelledRadio'
 import { Label } from '@kobato/ui/components/label'
 import { RadioGroup } from '@kobato/ui/components/radio-group'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
@@ -15,7 +16,6 @@ import type {
 
 import { DateTimePicker } from '@/ui/editor-meta/DateTimePicker'
 import { dateToLocalInputValue } from '@/ui/editor-shell/editor-datetime'
-import { LabelledRadioCard } from '@/ui/shared/form/LabelledRadio'
 
 export interface PublishStatusRowProps {
   status: SidebarPublishStatus

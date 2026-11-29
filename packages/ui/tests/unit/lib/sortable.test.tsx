@@ -2,11 +2,10 @@
 
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { resolveSortableMove, SortableDragHandle, sortableIndexOf, useSortableRow } from '@kobato/ui/lib/sortable'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-
-import { resolveSortableMove, SortableDragHandle, sortableIndexOf, useSortableRow } from '@/ui/shared/sortable'
 
 describe('resolveSortableMove', () => {
   const rows = [{ clientId: 'a' }, { clientId: 'b' }, { clientId: 'c' }]

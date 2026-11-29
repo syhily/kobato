@@ -3,6 +3,7 @@ import type { ReactNode, Dispatch, SetStateAction } from 'react'
 import type { NavigateFunction } from 'react-router'
 
 import { Button } from '@kobato/ui/components/button'
+import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@kobato/ui/components/sheet'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Trash2Icon, Undo2Icon } from 'lucide-react'
@@ -16,7 +17,6 @@ import type {
 
 import { RevisionHistoryDrawer } from '@/ui/editor-shell/RevisionsDrawer'
 import { useEditorDeleteRestore } from '@/ui/editor-shell/use-editor-delete-restore'
-import { ConfirmDialog } from '@/ui/shared/ConfirmDialog'
 
 export interface MetaSidebarSlotProps<TMeta> {
   draft: TMeta

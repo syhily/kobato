@@ -1,11 +1,11 @@
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { Skeleton } from '@kobato/ui/components/skeleton'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useQuery } from '@tanstack/react-query'
 
 import { GROUP_META, GROUP_ORDER, TASK_CAPABILITIES } from '@/ui/jobs/meta'
 import { TaskCard } from '@/ui/jobs/TaskCard'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
 
 function TasksSkeleton() {
   return (

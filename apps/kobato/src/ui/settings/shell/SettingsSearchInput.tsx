@@ -1,10 +1,10 @@
 import { Input } from '@kobato/ui/components/input'
+import { SearchShortcutHint } from '@kobato/ui/components/SearchShortcutHint'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import { useSettingsSearchFilter } from '@/ui/settings/shell/use-settings-search'
-import { SearchShortcutHint } from '@/ui/shared/SearchShortcutHint'
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (

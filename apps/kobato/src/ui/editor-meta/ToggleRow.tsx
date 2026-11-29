@@ -1,4 +1,4 @@
-import { LabelledCheckbox } from '@/ui/shared/form/LabelledCheckbox'
+import { LabelledCheckbox } from '@kobato/ui/components/form/LabelledCheckbox'
 
 export interface ToggleRowProps {
   id: string

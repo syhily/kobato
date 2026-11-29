@@ -45,7 +45,7 @@ const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
 
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@/ui/shared/filter-bar/use-filter-pills')
+const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
 
 import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)

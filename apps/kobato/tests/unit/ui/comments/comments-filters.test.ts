@@ -1,4 +1,12 @@
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import {
+  DEFAULT_SINGLE_DATE_OPERATOR,
+  isSingleDateFilterOperator,
+  parseSingleDateFilter,
+  resolveSingleDateFilterBounds,
+  SINGLE_DATE_FILTER_OPERATORS,
+  singleDateFilterLabel as singleDateFilterLabelBase,
+} from '@kobato/ui/components/filter-bar/date-filter'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -8,14 +16,6 @@ import {
   TEXT_FILTER_OPERATORS,
   textFilterLabel as textFilterLabelBase,
 } from '@/ui/comments/filter-fields'
-import {
-  DEFAULT_SINGLE_DATE_OPERATOR,
-  isSingleDateFilterOperator,
-  parseSingleDateFilter,
-  resolveSingleDateFilterBounds,
-  SINGLE_DATE_FILTER_OPERATORS,
-  singleDateFilterLabel as singleDateFilterLabelBase,
-} from '@/ui/shared/filter-bar/date-filter'
 
 const textFilterLabel = (value: Parameters<typeof textFilterLabelBase>[0]) => textFilterLabelBase(value, tZhCN)
 const singleDateFilterLabel = (value: Parameters<typeof singleDateFilterLabelBase>[0]) =>

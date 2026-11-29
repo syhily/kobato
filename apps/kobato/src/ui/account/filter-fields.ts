@@ -1,10 +1,9 @@
 import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { FilterFieldSpec, FilterOptionItem } from '@kobato/ui/components/filter-bar/types'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { FileTextIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
-
-import type { FilterFieldSpec, FilterOptionItem } from '@/ui/shared/filter-bar/types'
 
 export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
 

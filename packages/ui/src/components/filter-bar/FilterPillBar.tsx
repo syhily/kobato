@@ -1,10 +1,9 @@
+import type { FilterPillBarProps } from '@kobato/ui/components/filter-bar/types'
+
+import { FilterAddButton } from '@kobato/ui/components/filter-bar/add-button'
+import { FilterPill } from '@kobato/ui/components/filter-bar/pill'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { XIcon } from 'lucide-react'
-
-import type { FilterPillBarProps } from '@/ui/shared/filter-bar/types'
-
-import { FilterAddButton } from '@/ui/shared/filter-bar/add-button'
-import { FilterPill } from '@/ui/shared/filter-bar/pill'
 
 export function FilterPillBar<K extends string>({
   fields,

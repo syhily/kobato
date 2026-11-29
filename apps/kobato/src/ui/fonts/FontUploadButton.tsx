@@ -12,12 +12,11 @@ import {
 } from '@kobato/ui/components/dialog'
 import { Input } from '@kobato/ui/components/input'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, UploadIcon } from 'lucide-react'
 import { type ChangeEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
-
-import { useFileUpload } from '@/ui/shared/use-file-upload'
 
 type UploadPhase =
   | { kind: 'idle' }

@@ -6,9 +6,8 @@ import { Button } from '@kobato/ui/components/button'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { maskIp } from '@kobato/ui/lib/mask'
 import { LogOutIcon, MonitorIcon } from 'lucide-react'
-
-import { maskIp } from '@/ui/shared/mask'
 
 interface MySessionRowProps {
   item: MySessionItem

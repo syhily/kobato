@@ -1,12 +1,11 @@
 import type { AdminImageKind } from '@kobato/base/assets/images'
 
-import { useReducer } from 'react'
-
 import {
   filterPillsReducer,
   type ActiveFilter,
   type FilterPillsAction,
-} from '@/ui/shared/filter-bar/filter-pills-reducer'
+} from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+import { useReducer } from 'react'
 
 export type ImageFilterField = 'q' | 'kind'
 

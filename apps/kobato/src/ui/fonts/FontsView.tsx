@@ -17,7 +17,10 @@ import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatBytes } from '@kobato/base/utils/format'
 import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@kobato/ui/components/card'
+import { ConfirmDialog, type ConfirmState } from '@kobato/ui/components/ConfirmDialog'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { SortableDragHandle, sortableIndexOf, useSortableRow, useSortableSensors } from '@kobato/ui/lib/sortable'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GripVerticalIcon, Trash2Icon, XIcon } from 'lucide-react'
@@ -38,9 +41,6 @@ import {
 } from '@/ui/fonts/dnd'
 import { MAX_SLOT_FONTS, type SlotState, useFontSlotsController } from '@/ui/fonts/font-slots'
 import { FontUploadButton } from '@/ui/fonts/FontUploadButton'
-import { ConfirmDialog, type ConfirmState } from '@/ui/shared/ConfirmDialog'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
-import { SortableDragHandle, sortableIndexOf, useSortableRow, useSortableSensors } from '@/ui/shared/sortable'
 
 const SLOT_LABEL_IDS: Record<FontSlot, UiMessageId> = {
   global: 'admin.fonts.slot.global',

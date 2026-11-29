@@ -1,13 +1,13 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ActiveImageFilter } from '@/ui/images/use-images-reducer'
 
 import { ImagesView } from '@/ui/images/ImagesView'
-import { ConfirmDialog } from '@/ui/shared/ConfirmDialog'
 
 const queryMocks = mockTanstackQuery()
 

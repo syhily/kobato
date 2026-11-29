@@ -1,14 +1,18 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { idStr } from '@kobato/base/utils/id'
+import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
+import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
+import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { Skeleton } from '@kobato/ui/components/skeleton'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
+import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
 import { SearchIcon } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
-
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { AdminCommentRow } from '@/ui/comments/AdminCommentRow'
 import { EditCommentDialog } from '@/ui/comments/EditCommentDialog'
@@ -20,11 +24,6 @@ import {
 } from '@/ui/comments/filter-fields'
 import { ReplyCommentDialog } from '@/ui/comments/ReplyCommentDialog'
 import { useCommentsController } from '@/ui/comments/use-comments-controller'
-import { ConfirmDialog } from '@/ui/shared/ConfirmDialog'
-import { FilterPillBar } from '@/ui/shared/filter-bar/FilterPillBar'
-import { useFilterPills } from '@/ui/shared/filter-bar/use-filter-pills'
-import { AdminInfiniteListFooter } from '@/ui/shared/list/AdminInfiniteListFooter'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
 
 export interface CommentsViewProps {
   currentUserName: string

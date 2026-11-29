@@ -5,15 +5,14 @@ import { orpc } from '@kobato/api/browser/client'
 import { formatNumber } from '@kobato/base/utils/format'
 import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent } from '@kobato/ui/components/card'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'
+import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
 import { useCallback, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { toast } from 'sonner'
-
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
-import { useFileUpload } from '@/ui/shared/use-file-upload'
 
 type BrandingFileSlot =
   | 'faviconSvg'

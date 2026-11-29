@@ -3,13 +3,13 @@ import type { SidebarSettings, SidebarWidget } from '@kobato/base/settings/types
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@kobato/ui/lib/sortable'
 import { useFieldArray } from 'react-hook-form'
 
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { SortableWidgetRow } from '@/ui/settings/sidebar/SortableWidgetRow'
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/shared/sortable'
 
 export function SidebarWidgetsCard({ sidebar }: { sidebar: SidebarSettings }) {
   const { t } = useI18n()

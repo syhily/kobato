@@ -1,4 +1,5 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/base/tests/utils/i18n'
@@ -7,7 +8,6 @@ import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PostFilterFieldKey } from '@/ui/posts/filter-fields'
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { PostsView } from '@/ui/posts/PostsView'
 
@@ -41,7 +41,7 @@ mocks.query = {
 }
 
 const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
-const filterPillsMod = await import('@/ui/shared/filter-bar/use-filter-pills')
+const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((() => ({
   filters: mocks.filters,
   hasFilters: mocks.filters.length > 0,

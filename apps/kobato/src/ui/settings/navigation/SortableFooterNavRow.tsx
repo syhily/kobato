@@ -5,6 +5,7 @@ import { Button } from '@kobato/ui/components/button'
 import { Label } from '@kobato/ui/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
 
 import {
@@ -13,7 +14,6 @@ import {
   TYPE_LABEL_IDS,
   type FooterNavItemRowState,
 } from '@/ui/settings/navigation/row-model'
-import { SortableDragHandle, useSortableRow } from '@/ui/shared/sortable'
 
 export function SortableFooterNavRow({
   item,

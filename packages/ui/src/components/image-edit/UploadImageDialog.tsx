@@ -1,4 +1,5 @@
 import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/images'
+import type { LockedAspect } from '@kobato/ui/components/image-edit/ImageEditorCanvas'
 
 import { orpc } from '@kobato/api/browser/client'
 import { formatBytes } from '@kobato/base/utils/format'
@@ -25,10 +26,8 @@ import {
   useRef,
   useState,
 } from 'react'
-
-import type { LockedAspect } from '@/ui/shared/image-edit/ImageEditorCanvas'
 const ImageEditorCanvas = lazy(() =>
-  import('@/ui/shared/image-edit/ImageEditorCanvas').then((m) => ({
+  import('@kobato/ui/components/image-edit/ImageEditorCanvas').then((m) => ({
     default: m.ImageEditorCanvas,
   })),
 )

@@ -10,7 +10,14 @@ components are explicit-props — no reads from sessions, route params, request 
 - **`@kobato/ui`** — the cross-surface front-end library (ADR-0012 §3). `components/` holds the design-system
   primitives, flat so `npx shadcn@latest add/diff` works (`components.json` points there); `components/document-shell/`
   is the document shell the root mounts, and `BrandLogo` / `ChunkReloadOverlay` / `Image` are the shared document
-  modules; `components/notifications/` is the notifications family. `lib/` owns `cn`, `code-languages`, `I18nProvider`,
+  modules; `components/notifications/` is the notifications family. The cross-domain admin reuse modules live there too:
+  the `components/{list,filter-bar,image-edit,form}/` families (`AdminListPage`, `AdminPagination`,
+  `AdminInfiniteListFooter`, the `FilterPillBar` family with its `filter-fields.ts` descriptor vocabulary,
+  `UploadImageDialog` / `ImageEditorCanvas` / `CoverInputRow`, the labelled controls), `ConfirmDialog`,
+  `SearchShortcutHint`, and the `lib/` hooks `use-filter-pills`, `use-admin-infinite-list`, `use-file-upload`
+  (file/field guards, typed-oRPC submission, error unwrap, and toast choreography — never hand-roll a fetch upload),
+  `use-errored-src`, plus `lib/sortable` (the one dnd-list adapter — `useSortableRow`; destructure its result, member
+  access trips the react-compiler ref heuristic) and `lib/mask`. `lib/` owns `cn`, `code-languages`, `I18nProvider`,
   `ThemeProvider`, the settings contexts (`blog-settings-context`), locale sync, the document facts context and hooks,
   generic presentation hooks, and the wire features `use-logout` and `toast-api-error`. A procedure-calling hook that
   needs no UI is the contract's own (`@kobato/api/browser/use-notifications`, which `shell/AppSidebar` reads for the
@@ -21,12 +28,10 @@ components are explicit-props — no reads from sessions, route params, request 
   read the shell's facts instead: `useDocumentCsrfToken` (`useLogout`, `AdminInstallForm`, `BackupView`),
   `useDocumentClock` (`UsersTable`), `use-inkling-labels` (the one reader of the `labels` fact), and the settings
   contexts (`useFontsSettingsOptional` in `ui/fonts/font-slots.ts`).
-- `ui/shared/` — cross-domain modules (`list/`, `filter-bar/`, `image-edit/`, `form/`); only genuinely multi-domain
-  modules stay at the root — `use-inkling-labels.ts` (`useKobatoInklingLabels`, the one reader of the document's
-  `labels` fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer reaches it
-  through here). `useFileUpload` owns file/field guards, typed-oRPC submission, error unwrap, and toast choreography —
-  never hand-roll a fetch upload. `sortable.tsx` is the one dnd-list adapter (`useSortableRow` — destructure its result;
-  member access trips the react-compiler ref heuristic).
+- `ui/shared/` — holds only `use-inkling-labels.ts` (`useKobatoInklingLabels`, the one reader of the document's `labels`
+  fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer reaches it through
+  here). It cannot join `@kobato/ui`: it imports `@kobato/inkling`, which imports `@kobato/ui`. Every other cross-domain
+  reuse module is imported from `@kobato/ui` (the families above), never from a feature directory.
 - `editor/` — the page-body composer glue: `PageBodyEditor` (the only module other admin domains import, mounting
   Inkling's public `InklingHostComposer` with the root-loader label table), `pickers/`, and the platform consumers
   (page-editor nodes/upload/picker/card-config, `music-card-picker.tsx` registering the picker dialog at module scope).

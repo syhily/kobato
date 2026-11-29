@@ -4,6 +4,7 @@ import { orpc } from '@kobato/api/browser/client'
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
 import { UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
@@ -13,7 +14,6 @@ import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import { useFileUpload } from '@/ui/shared/use-file-upload'
 
 interface FontsFormProps {
   fonts: FontsSettings

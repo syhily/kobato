@@ -1,10 +1,5 @@
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { XIcon } from 'lucide-react'
-import { useMemo } from 'react'
-
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
-import type { FilterFieldSpec, SearchFieldState } from '@/ui/shared/filter-bar/types'
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+import type { FilterFieldSpec, SearchFieldState } from '@kobato/ui/components/filter-bar/types'
 
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
@@ -12,16 +7,20 @@ import {
   parseDateFilter,
   parseSingleDateFilter,
   singleDateFilterLabel,
-} from '@/ui/shared/filter-bar/date-filter'
-import { DateSingleFilterEditor } from '@/ui/shared/filter-bar/date-single-editor'
+} from '@kobato/ui/components/filter-bar/date-filter'
+import { DateSingleFilterEditor } from '@kobato/ui/components/filter-bar/date-single-editor'
 import {
   DateRangeEditor,
   FreetextEditor,
   OptionsValueEditor,
   SearchComboboxEditor,
   TextFilterEditor,
-} from '@/ui/shared/filter-bar/editors'
-import { parseTextFilterValue, textFilterValueLabel } from '@/ui/shared/filter-bar/text-filter'
+} from '@kobato/ui/components/filter-bar/editors'
+import { parseTextFilterValue, textFilterValueLabel } from '@kobato/ui/components/filter-bar/text-filter'
+import { cn } from '@kobato/ui/lib/cn'
+import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { XIcon } from 'lucide-react'
+import { useMemo } from 'react'
 
 interface FilterPillProps<K extends string> {
   field: FilterFieldSpec<K> | undefined

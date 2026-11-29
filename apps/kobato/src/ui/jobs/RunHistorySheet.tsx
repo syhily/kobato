@@ -6,6 +6,7 @@ import { formatDuration } from '@kobato/base/utils/format'
 import { Badge } from '@kobato/ui/components/badge'
 import { Button } from '@kobato/ui/components/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@kobato/ui/components/empty'
+import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
 import {
   Sheet,
   SheetContent,
@@ -15,11 +16,10 @@ import {
   SheetTrigger,
 } from '@kobato/ui/components/sheet'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
 import { Fragment, useState } from 'react'
 
 import { RUN_STATUS_META, jobRunErrorLabelId, useFormatAdminDate } from '@/ui/jobs/meta'
-import { AdminInfiniteListFooter } from '@/ui/shared/list/AdminInfiniteListFooter'
-import { useAdminInfiniteList } from '@/ui/shared/list/use-admin-infinite-list'
 
 const PAGE_SIZE = 20
 

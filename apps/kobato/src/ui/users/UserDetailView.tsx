@@ -12,6 +12,7 @@ import { Badge } from '@kobato/ui/components/badge'
 import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/ui/components/card'
 import { CommentContentHtml } from '@kobato/ui/components/CommentContentHtml'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { Separator } from '@kobato/ui/components/separator'
 import { Skeleton } from '@kobato/ui/components/skeleton'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
@@ -21,7 +22,6 @@ import { type InfiniteData, useQuery, useQueryClient } from '@tanstack/react-que
 import { ArrowLeftIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
 import { UserEditForm } from '@/ui/users/UserEditForm'
 import { UserOperationsCard } from '@/ui/users/UserOperationsCard'
 

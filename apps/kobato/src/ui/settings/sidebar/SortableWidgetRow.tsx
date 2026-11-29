@@ -2,6 +2,7 @@ import type { SidebarSettings, SidebarWidget } from '@kobato/base/settings/types
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Controller } from 'react-hook-form'
 
 import { SettingsRow } from '@/ui/settings/SettingsSection'
@@ -9,7 +10,6 @@ import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { SettingsSwitch } from '@/ui/settings/shell/SettingsSwitch'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 import { WIDGET_HINT_IDS, WIDGET_LABEL_IDS } from '@/ui/settings/sidebar/model'
-import { SortableDragHandle, useSortableRow } from '@/ui/shared/sortable'
 
 export function SortableWidgetRow({
   widget,

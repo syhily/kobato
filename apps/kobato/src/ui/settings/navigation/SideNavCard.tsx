@@ -4,6 +4,7 @@ import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@kobato/ui/lib/sortable'
 import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
@@ -11,7 +12,6 @@ import { type SideNavRow } from '@/ui/settings/navigation/row-model'
 import { SortableSideNavRow } from '@/ui/settings/navigation/SortableSideNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/shared/sortable'
 
 export function SideNavCard({ navigation }: { navigation: NavigationSettings }) {
   const { t } = useI18n()

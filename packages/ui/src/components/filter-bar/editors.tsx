@@ -1,3 +1,13 @@
+import type { DateFilterValue } from '@kobato/ui/components/filter-bar/date-filter'
+import type { TextFilterValue } from '@kobato/ui/components/filter-bar/text-filter'
+import type {
+  FilterOptionItem,
+  OptionsFilterField,
+  SearchFieldState,
+  SearchFilterField,
+  TextFilterField,
+} from '@kobato/ui/components/filter-bar/types'
+
 import { Combobox, ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@kobato/ui/components/combobox'
 import {
   DropdownMenu,
@@ -5,24 +15,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@kobato/ui/components/dropdown-menu'
+import { DateRangeCalendarPicker } from '@kobato/ui/components/filter-bar/calendar-picker'
+import { SearchableOptionList } from '@kobato/ui/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-
-import type { DateFilterValue } from '@/ui/shared/filter-bar/date-filter'
-import type { TextFilterValue } from '@/ui/shared/filter-bar/text-filter'
-import type {
-  FilterOptionItem,
-  OptionsFilterField,
-  SearchFieldState,
-  SearchFilterField,
-  TextFilterField,
-} from '@/ui/shared/filter-bar/types'
-
-import { DateRangeCalendarPicker } from '@/ui/shared/filter-bar/calendar-picker'
-import { SearchableOptionList } from '@/ui/shared/filter-bar/option-list'
 export function OptionsValueEditor<K extends string>({
   field,
   value,

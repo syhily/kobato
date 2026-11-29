@@ -1,6 +1,5 @@
+import { filterPillsReducer, type ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import { describe, expect, it } from 'vitest'
-
-import { filterPillsReducer, type ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 type Field = 'status' | 'page' | 'author'
 

@@ -1,10 +1,9 @@
 import type { AuditLogActorDto } from '@kobato/api/contracts/admin/audit'
 import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { FilterFieldSpec, FilterOptionItem } from '@kobato/ui/components/filter-bar/types'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { CalendarIcon, ListChecksIcon, NetworkIcon, SearchIcon, UserIcon } from 'lucide-react'
-
-import type { FilterFieldSpec, FilterOptionItem } from '@/ui/shared/filter-bar/types'
 
 export type AuditLogFilterFieldKey = 'action' | 'resourceType' | 'actor' | 'ip' | 'date'
 

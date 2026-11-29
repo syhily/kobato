@@ -1,12 +1,10 @@
 import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { FilterFieldSpec, FilterQueryPatch } from '@kobato/ui/components/filter-bar/types'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { deriveStatusQueryFields } from '@kobato/ui/components/filter-bar/status-fields'
 import { ListChecksIcon, UserIcon } from 'lucide-react'
-
-import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/shared/filter-bar/types'
-
-import { deriveStatusQueryFields } from '@/ui/shared/filter-bar/status-fields'
 
 export type PageFilterFieldKey = 'status' | 'author'
 

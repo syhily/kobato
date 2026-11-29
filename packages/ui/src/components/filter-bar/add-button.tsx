@@ -1,15 +1,14 @@
+import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+import type { FilterFieldSpec, SearchFieldState } from '@kobato/ui/components/filter-bar/types'
+
 import { buttonVariants } from '@kobato/ui/components/button'
+import { DEFAULT_SINGLE_DATE_OPERATOR } from '@kobato/ui/components/filter-bar/date-filter'
+import { InlineSearchList, SearchableOptionList } from '@kobato/ui/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowLeftIcon, FunnelIcon, FunnelPlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-
-import type { ActiveFilter } from '@/ui/shared/filter-bar/filter-pills-reducer'
-import type { FilterFieldSpec, SearchFieldState } from '@/ui/shared/filter-bar/types'
-
-import { DEFAULT_SINGLE_DATE_OPERATOR } from '@/ui/shared/filter-bar/date-filter'
-import { InlineSearchList, SearchableOptionList } from '@/ui/shared/filter-bar/option-list'
 
 interface FilterAddButtonProps<K extends string> {
   fields: readonly FilterFieldSpec<K>[]

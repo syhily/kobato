@@ -1,4 +1,5 @@
 import type { MyCommentItem, MyCommentsStatus } from '@kobato/api/contracts/account/comments'
+import type { ActiveFilter, FilterPillsAction } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
@@ -9,17 +10,20 @@ import { Badge } from '@kobato/ui/components/badge'
 import { Button } from '@kobato/ui/components/button'
 import { CommentContentHtml } from '@kobato/ui/components/CommentContentHtml'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
+import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
+import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { Skeleton } from '@kobato/ui/components/skeleton'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
+import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
+import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-
-import type { ActiveFilter, FilterPillsAction } from '@/ui/shared/filter-bar/filter-pills-reducer'
 
 import { buildMyCommentFilterFields, MY_STATUS_OPTIONS, type MyCommentFilterFieldKey } from '@/ui/account/filter-fields'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
@@ -29,11 +33,6 @@ import {
   textFilterLabel,
   type TextFilterValue,
 } from '@/ui/comments/filter-fields'
-import { FilterPillBar } from '@/ui/shared/filter-bar/FilterPillBar'
-import { useFilterPills } from '@/ui/shared/filter-bar/use-filter-pills'
-import { AdminInfiniteListFooter } from '@/ui/shared/list/AdminInfiniteListFooter'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
-import { useAdminInfiniteList } from '@/ui/shared/list/use-admin-infinite-list'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

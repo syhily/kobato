@@ -1,7 +1,6 @@
 import { Card, CardContent } from '@kobato/ui/components/card'
+import { AdminPagination } from '@kobato/ui/components/list/AdminPagination'
 import { type ReactNode } from 'react'
-
-import { AdminPagination } from '@/ui/shared/list/AdminPagination'
 
 function AdminListPageRoot({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-6">{children}</div>

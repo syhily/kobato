@@ -1,6 +1,5 @@
+import { maskIp, maskUa } from '@kobato/ui/lib/mask'
 import { describe, expect, it } from 'vitest'
-
-import { maskIp, maskUa } from '@/ui/shared/mask'
 
 describe('maskIp', () => {
   it('returns null for nullish inputs', () => {

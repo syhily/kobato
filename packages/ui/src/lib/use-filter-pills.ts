@@ -1,9 +1,5 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { useQueries } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-
-import type { ActiveFilter, FilterPillsAction } from '@/ui/shared/filter-bar/filter-pills-reducer'
-import type { TextFilterValue } from '@/ui/shared/filter-bar/text-filter'
+import type { ActiveFilter, FilterPillsAction } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+import type { TextFilterValue } from '@kobato/ui/components/filter-bar/text-filter'
 import type {
   FilterFieldSpec,
   FilterOptionItem,
@@ -11,16 +7,19 @@ import type {
   FilterQueryPatch,
   SearchFieldState,
   SearchFilterField,
-} from '@/ui/shared/filter-bar/types'
+} from '@kobato/ui/components/filter-bar/types'
 
+import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   type DateFilterValue,
   parseDateFilter,
   parseSingleDateFilter,
   type SingleDateFilterValue,
-} from '@/ui/shared/filter-bar/date-filter'
-import { filterPillsReducer } from '@/ui/shared/filter-bar/filter-pills-reducer'
-import { parseTextFilterValue } from '@/ui/shared/filter-bar/text-filter'
+} from '@kobato/ui/components/filter-bar/date-filter'
+import { filterPillsReducer } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+import { parseTextFilterValue } from '@kobato/ui/components/filter-bar/text-filter'
+import { useQueries } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const SEARCH_DEBOUNCE_MS = 250
 

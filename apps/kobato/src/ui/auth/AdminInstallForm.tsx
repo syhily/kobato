@@ -9,11 +9,10 @@ import { Label } from '@kobato/ui/components/label'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useDocumentCsrfToken } from '@kobato/ui/lib/use-document-csrf-token'
+import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
 import { EyeIcon, EyeOffIcon, Loader2Icon } from 'lucide-react'
 import { type ChangeEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react'
 import { Form, useNavigation } from 'react-router'
-
-import { useFileUpload } from '@/ui/shared/use-file-upload'
 
 const inputClasses =
   'h-auth-input rounded-xl border-0 bg-muted/50 px-4 text-xl md:text-xl placeholder:text-muted-foreground/50 focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary'

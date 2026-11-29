@@ -6,6 +6,7 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@kobato/ui/lib/sortable'
 import { useQuery } from '@tanstack/react-query'
 import { Controller } from 'react-hook-form'
 
@@ -18,7 +19,6 @@ import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsSecretInput, secretFieldPatch, secretFieldStrings } from '@/ui/settings/shell/SettingsSecretInput'
 import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/shared/sortable'
 
 export function CommentsAvatarCard({ comments }: CommentsFormProps) {
   const { t } = useI18n()

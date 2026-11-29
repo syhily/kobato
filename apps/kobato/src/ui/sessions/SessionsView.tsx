@@ -3,7 +3,9 @@ import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Badge } from '@kobato/ui/components/badge'
+import { type ConfirmState, ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
+import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
@@ -17,8 +19,6 @@ import { AdminSessionRow } from '@/ui/sessions/AdminSessionRow'
 import { SessionSortSelect } from '@/ui/sessions/SessionSortSelect'
 import { DEFAULT_ADMIN_SORT, SESSION_SORT_OPTIONS } from '@/ui/sessions/sort'
 import { useSessionSort } from '@/ui/sessions/use-session-sort'
-import { type ConfirmState, ConfirmDialog } from '@/ui/shared/ConfirmDialog'
-import { AdminListPage } from '@/ui/shared/list/AdminListPage'
 
 function renderCountBadge(chunks: ReactNode[]): ReactNode {
   return <Badge variant="secondary">{chunks}</Badge>

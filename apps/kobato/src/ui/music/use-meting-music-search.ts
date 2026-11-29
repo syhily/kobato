@@ -1,9 +1,8 @@
 import type { MetingSearchHit, MetingSource, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
 import { useCallback, useMemo, useState } from 'react'
-
-import { useAdminInfiniteList } from '@/ui/shared/list/use-admin-infinite-list'
 
 export function dedupeSearchHits(pages: SearchMusicOutput[]): MetingSearchHit[] {
   const seen = new Set<string>()

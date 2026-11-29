@@ -28,10 +28,11 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
   over the workspace build's location, nothing more. `@kobato/fonts` (`packages/fonts`) is the Rust font-slicing addon:
   the product reaches it only through `nativeRequire` with a specifier string, never an import. `@kobato/ui`
   (`packages/ui`) is kobato's own front-end package: the design system, the document shell, the features both front-ends
-  render that call a procedure — the notifications family, `use-logout`, `toast-api-error` — and the comment surface
-  (the Markdown comment editor and the content renderer, ADR-0012 §1). `@kobato/inkling` (`packages/inkling`) is the
-  Lexical editor with a React-free `/headless/` document model. Both are kobato's own UI and editor code, never a
-  compatibility surface for external front-ends.
+  render that call a procedure — the notifications family, `use-logout`, `toast-api-error` — the comment surface (the
+  Markdown comment editor and the content renderer, ADR-0012 §1), and the workspace's cross-domain reuse modules (the
+  `list` / `filter-bar` / `image-edit` / `form` families with their hooks, `ConfirmDialog`, the `sortable` dnd adapter).
+  `@kobato/inkling` (`packages/inkling`) is the Lexical editor with a React-free `/headless/` document model. Both are
+  kobato's own UI and editor code, never a compatibility surface for external front-ends.
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
   and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
@@ -144,11 +145,11 @@ section pins the direction graph only — package composition rules live in each
   the package imports — and `apps/kobato/src` reaches the package through it and the SEA VFS seam alone.
 - `@kobato/db` → `@kobato/base`, inkling headless; it owns every query, transaction, native connection, and row model,
   never wire shapes.
-- Web direction: `@kobato/ui` (`packages/ui`) is the design system, the document shell, the comment surface, and the
-  features both front-ends render that call a procedure (ADR-0012 §3); the workspace is the kobato app itself
-  (`apps/kobato`: the admin, editor, and auth SPA, ADR-0012 §2), and the public UI lives in `apps/sayaka/src/ui`
-  (ADR-0009, ADR-0011 §1). `@kobato/ui` imports `@kobato/api` and React Router where a feature needs them; root route
-  data reaches shared modules only as document facts through the document shell
+- Web direction: `@kobato/ui` (`packages/ui`) is the design system, the document shell, the comment surface, the
+  workspace's cross-domain reuse modules, and the features both front-ends render that call a procedure (ADR-0012 §3);
+  the workspace is the kobato app itself (`apps/kobato`: the admin, editor, and auth SPA, ADR-0012 §2), and the public
+  UI lives in `apps/sayaka/src/ui` (ADR-0009, ADR-0011 §1). `@kobato/ui` imports `@kobato/api` and React Router where a
+  feature needs them; root route data reaches shared modules only as document facts through the document shell
   (`packages/ui/src/components/document-shell`, ADR-0011 §1). The workspace's client tree — everything under
   `apps/kobato/src` but `server.ts` and `server/*` — imports the contract, kobato's own front-end packages, and the
   floor package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka

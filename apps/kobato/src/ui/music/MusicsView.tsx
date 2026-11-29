@@ -10,6 +10,7 @@ import {
 } from '@kobato/ui/components/dropdown-menu'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
 import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
 import {
   ArrowDownAZ,
@@ -28,7 +29,6 @@ import { useNavigate } from 'react-router'
 import { AlbumCard } from '@/ui/music/AlbumCard'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions } from '@/ui/music/player/music-player-context'
-import { useAdminInfiniteList } from '@/ui/shared/list/use-admin-infinite-list'
 
 export type MusicSortBy = 'createdAt' | 'updatedAt' | 'name' | 'artist' | 'album'
 export type MusicSortOrder = 'asc' | 'desc'

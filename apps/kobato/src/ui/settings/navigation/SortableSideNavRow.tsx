@@ -4,6 +4,7 @@ import { Button } from '@kobato/ui/components/button'
 import { Field, FieldLabel } from '@kobato/ui/components/field'
 import { Label } from '@kobato/ui/components/label'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
 import { Controller } from 'react-hook-form'
 
@@ -12,7 +13,6 @@ import type { SideNavRow } from '@/ui/settings/navigation/row-model'
 import { SettingsCheckbox } from '@/ui/settings/shell/SettingsCheckbox'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-import { SortableDragHandle, useSortableRow } from '@/ui/shared/sortable'
 
 export function SortableSideNavRow({
   field,

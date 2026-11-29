@@ -5,6 +5,7 @@ import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { ROLE_LABEL_KEYS } from '@kobato/base/auth/roles'
 import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/ui/components/card'
+import { type ConfirmState, ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { Label } from '@kobato/ui/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
@@ -23,7 +24,6 @@ import {
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-import { type ConfirmState, ConfirmDialog } from '@/ui/shared/ConfirmDialog'
 import { invalidateUsersCache } from '@/ui/users/users-cache'
 
 type Role = NonNullable<AdminUserDto['role']>

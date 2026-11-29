@@ -1,14 +1,13 @@
 import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/images'
 
 import { Button } from '@kobato/ui/components/button'
+import { UploadImageDialog } from '@kobato/ui/components/image-edit/UploadImageDialog'
 import { Label } from '@kobato/ui/components/label'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { useErroredSrc } from '@kobato/ui/lib/use-errored-src'
 import { ImageOffIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
-
-import { UploadImageDialog } from '@/ui/shared/image-edit/UploadImageDialog'
-import { useErroredSrc } from '@/ui/shared/image-edit/use-errored-src'
 
 export interface CoverInputRowProps {
   label: string

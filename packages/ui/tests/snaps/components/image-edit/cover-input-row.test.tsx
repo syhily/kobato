@@ -1,9 +1,8 @@
+import { CoverInputRow } from '@kobato/ui/components/image-edit/CoverInputRow'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-import { CoverInputRow } from '@/ui/shared/image-edit/CoverInputRow'
-
-const mod_UploadImageDialog = await import('@/ui/shared/image-edit/UploadImageDialog')
+const mod_UploadImageDialog = await import('@kobato/ui/components/image-edit/UploadImageDialog')
 vi.spyOn(mod_UploadImageDialog, 'UploadImageDialog').mockImplementation((() => null) as never)
 
 afterAll(() => {

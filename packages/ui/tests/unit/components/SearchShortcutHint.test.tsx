@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 
+import { SearchShortcutHint } from '@kobato/ui/components/SearchShortcutHint'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import { SearchShortcutHint } from '@/ui/shared/SearchShortcutHint'
 
 const originalPlatform = navigator.platform
 
