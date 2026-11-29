@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { renderToStaticMarkup } from 'react-dom/server'

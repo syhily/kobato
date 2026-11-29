@@ -1,4 +1,4 @@
-import type { PublicListingLoaderData } from '@kobato/base/catalog/listing'
+import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { metaWithFallback } from '@kobato/base/catalog/seo/meta'
 import { data } from 'react-router'

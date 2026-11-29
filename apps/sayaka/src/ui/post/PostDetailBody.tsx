@@ -1,6 +1,6 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-import type { ClientTag, CommentFormUser, DetailPostShell, DraftMarker } from '@kobato/base/catalog/model'
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { ClientTag, CommentFormUser, DetailPostShell, DraftMarker } from '@kobato/api/floor/catalog/model'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'

@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'

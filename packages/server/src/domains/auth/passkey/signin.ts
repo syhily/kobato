@@ -1,6 +1,6 @@
 import type { AuthFlowResult, SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import { verifyAuthenticationResponse } from '@kobato/server/domains/auth/passkey/service'
 import { establishLoginSession } from '@kobato/server/domains/auth/primitives'

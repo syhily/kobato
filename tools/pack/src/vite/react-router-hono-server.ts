@@ -3,7 +3,7 @@ import type { Plugin, UserConfig, ViteDevServer } from 'vite'
 
 import honoDevServer from '@hono/vite-dev-server'
 import nodeAdapter from '@hono/vite-dev-server/node'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { exposeViteDevServer, forceDevMode, remoteAddressMiddleware } from '@kobato/pack/vite/hono-dev-host'
 import fs from 'node:fs'
 import path from 'node:path'

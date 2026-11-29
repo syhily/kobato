@@ -1,4 +1,4 @@
-import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
+import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

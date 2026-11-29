@@ -1,4 +1,4 @@
-import type { SocialNetwork } from '@kobato/base/settings/socials'
+import type { SocialNetwork } from '@kobato/api/floor/settings/socials'
 import type { ComponentType, SVGProps } from 'react'
 
 import GithubIcon from '@kobato/ui/icons/brand/github.svg?react'

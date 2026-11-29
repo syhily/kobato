@@ -1,6 +1,6 @@
 import type { GetObjectCommandOutput, ServiceInputTypes, ServiceOutputTypes, _Object } from '@aws-sdk/client-s3'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { AssetsSettings } from '@kobato/base/settings/types'
+import type { AssetsSettings } from '@kobato/api/floor/settings/types'
 import type {
   PutObjectInput,
   PutStreamInput,
@@ -10,8 +10,8 @@ import type {
 } from '@kobato/server/infra/storage/backend'
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

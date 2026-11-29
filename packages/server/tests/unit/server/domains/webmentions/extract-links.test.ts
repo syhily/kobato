@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { extractExternalLinks, MAX_OUTBOUND_LINKS_PER_POST } from '@kobato/server/domains/webmentions/enqueue'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

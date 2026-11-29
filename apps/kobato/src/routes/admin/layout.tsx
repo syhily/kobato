@@ -1,5 +1,5 @@
 import { orpc } from '@kobato/api/browser/client'
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { data, Outlet } from 'react-router'
 
 import type { RouteHandle } from '@/root'

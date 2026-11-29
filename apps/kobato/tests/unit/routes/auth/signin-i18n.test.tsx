@@ -5,7 +5,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'

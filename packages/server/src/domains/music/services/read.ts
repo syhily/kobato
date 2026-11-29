@@ -3,8 +3,8 @@ import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import {
   type AdminMusicListFilters,
   countAdminMusic,

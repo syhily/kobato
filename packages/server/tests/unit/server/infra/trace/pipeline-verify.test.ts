@@ -4,7 +4,7 @@ import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
   RUM_PRIVACY_PIPELINE_NAME,
-} from '@kobato/base/settings/telemetry/pipeline'
+} from '@kobato/server/floor/settings/telemetry/pipeline'
 import {
   __pipelineVerification,
   canonicalFunctionBody,

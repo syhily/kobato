@@ -1,7 +1,7 @@
-import type { AppLocalization } from '@kobato/base/settings/app-localization'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 export interface RequestContext {

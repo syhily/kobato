@@ -1,16 +1,16 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 import type { O2Client } from '@kobato/server/domains/observability/o2-client'
 
+import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
+import { isObservabilityConnectionVerified } from '@kobato/server/domains/observability/connection'
+import { throwO2Failure } from '@kobato/server/domains/observability/errors'
+import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
 import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
   RUM_PRIVACY_PIPELINE_NAME,
   RUM_STREAM_NAME,
-} from '@kobato/base/settings/telemetry/pipeline'
-import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
-import { isObservabilityConnectionVerified } from '@kobato/server/domains/observability/connection'
-import { throwO2Failure } from '@kobato/server/domains/observability/errors'
-import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
+} from '@kobato/server/floor/settings/telemetry/pipeline'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

@@ -1,4 +1,4 @@
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export interface AdminCredentials {
   baseUrl: string

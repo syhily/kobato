@@ -1,7 +1,7 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { z } from 'zod'
 
 export interface TimeZoneItem {

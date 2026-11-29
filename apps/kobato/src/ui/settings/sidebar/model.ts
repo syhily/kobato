@@ -1,7 +1,7 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { CustomQuote, DailyQuoteSource, SidebarWidgetType } from '@kobato/base/settings/types'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { CustomQuote, DailyQuoteSource, SidebarWidgetType } from '@kobato/api/floor/settings/types'
 
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export const WIDGET_LABEL_IDS = {
   search: 'admin.settings.sidebar.widget.search.label',

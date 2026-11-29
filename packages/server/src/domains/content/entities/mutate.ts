@@ -8,7 +8,7 @@ import type {
   UpsertMetaInputBase,
 } from '@kobato/server/domains/content/entities/descriptor'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   createEntityWithSlug,
   restoreEntityReclaimingSlug,

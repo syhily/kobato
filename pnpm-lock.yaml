@@ -672,9 +672,9 @@ importers:
 
   apps/inkling-demo:
     devDependencies:
-      '@kobato/base':
+      '@kobato/api':
         specifier: workspace:*
-        version: link:../../packages/base
+        version: link:../../packages/api
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../packages/inkling
@@ -1041,9 +1041,9 @@ importers:
 
   packages/api:
     devDependencies:
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../base
+      '@formatjs/icu-messageformat-parser':
+        specifier: 'catalog:'
+        version: 3.5.23
       '@orpc/client':
         specifier: 'catalog:'
         version: 1.16.7(@opentelemetry/api@1.10.0)
@@ -1065,9 +1065,18 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
+      lexical:
+        specifier: 'catalog:'
+        version: 0.53.0(typescript@7.0.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
+      react-intl:
+        specifier: 'catalog:'
+        version: 12.2.2(@types/react@19.3.3)(react@19.3.1)
+      react-router:
+        specifier: 'catalog:'
+        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1080,12 +1089,12 @@ importers:
       '@date-fns/tz':
         specifier: 'catalog:'
         version: 1.5.0
-      '@formatjs/icu-messageformat-parser':
-        specifier: 'catalog:'
-        version: 3.5.23
       '@formatjs/intl':
         specifier: 'catalog:'
         version: 6.2.1
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../api
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1107,9 +1116,6 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)
-      lexical:
-        specifier: 'catalog:'
-        version: 0.53.0(typescript@7.0.2)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.2(@types/react@19.3.3)(react@19.3.1)
@@ -1134,6 +1140,9 @@ importers:
       '@duckdbfan/drizzle-duckdb':
         specifier: 'catalog:'
         version: 3.0.0-rc.4(@duckdb/node-api@2.0.1-r.1)(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../api
       '@kobato/base':
         specifier: workspace:*
         version: link:../base
@@ -1161,9 +1170,9 @@ importers:
 
   packages/fonts:
     devDependencies:
-      '@kobato/base':
+      '@kobato/api':
         specifier: workspace:*
-        version: link:../base
+        version: link:../api
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1215,6 +1224,9 @@ importers:
       '@codemirror/view':
         specifier: ^6.44.2
         version: 6.44.2
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../api
       '@kobato/base':
         specifier: workspace:*
         version: link:../base
@@ -1368,9 +1380,6 @@ importers:
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../base
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1644,6 +1653,9 @@ importers:
       '@hono/vite-dev-server':
         specifier: 'catalog:'
         version: 0.26.1(hono@4.13.23)
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../../packages/api
       '@kobato/base':
         specifier: workspace:*
         version: link:../../packages/base

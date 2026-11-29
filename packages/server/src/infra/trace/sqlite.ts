@@ -1,4 +1,4 @@
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { isVitest } from '@kobato/server/infra/config'
 import { redactBoundValues } from '@kobato/server/infra/db/query-diagnostics'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'

@@ -1,7 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { z } from 'zod'
 

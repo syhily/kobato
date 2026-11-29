@@ -2,8 +2,8 @@ import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
 import type { AvatarImageInput, AvatarImageOutput } from '@kobato/api/contracts/public/avatar'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
 import {
   defaultAvatarPath,
   resolveAvatarForEmail,

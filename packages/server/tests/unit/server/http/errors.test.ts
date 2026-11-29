@@ -1,6 +1,6 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { rateLimitBucketMessages } from '@kobato/base/settings/rate-limit-bucket'
+import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'

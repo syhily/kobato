@@ -2,8 +2,8 @@ import type { AuthSigninViewAction, AuthStatusOutput } from '@kobato/api/contrac
 import type { AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 
 import { AUTH_SIGNIN_VIEW_ACTIONS, AUTH_STATUS_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'
+import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
-import { safeRedirectPath } from '@kobato/base/utils/safe-url'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { logout } from '@kobato/server/domains/auth/primitives'
 import { handleCredentialLogin } from '@kobato/server/domains/auth/services/credential'

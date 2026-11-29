@@ -6,7 +6,7 @@ import {
   MIN_PASSWORD_LENGTH,
   PASSWORD_COMPLEXITY_RE,
   passwordWithinBcryptLimit,
-} from '@kobato/base/auth/security'
+} from '@kobato/api/floor/auth/security'
 import {
   findUserByEmail,
   findUserById,

@@ -1,4 +1,4 @@
-import type { AssetsSettings, BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { AssetsSettings, BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { Readable } from 'node:stream'

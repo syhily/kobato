@@ -1,8 +1,8 @@
 import type { HomeExtra } from '@kobato/api/contracts/public/content'
-import type { PublicListingLoaderData } from '@kobato/base/catalog/listing'
+import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { metaWithFallback } from '@kobato/base/catalog/seo/meta'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { data } from 'react-router'
 
 import { getSayakaContext } from '@/server/request-context'

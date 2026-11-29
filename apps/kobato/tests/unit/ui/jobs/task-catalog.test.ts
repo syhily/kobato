@@ -1,6 +1,6 @@
 import { TASK_CATALOG } from '@kobato/api/contracts/admin/jobs'
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
-import { makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { TASK_CAPABILITIES } from '@/ui/jobs/meta'

@@ -1,4 +1,4 @@
-import { canonicalContentLanguage } from '@kobato/base/i18n/content-language'
+import { canonicalContentLanguage } from '@kobato/api/floor/i18n/content-language'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 

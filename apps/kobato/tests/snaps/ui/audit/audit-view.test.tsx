@@ -1,7 +1,7 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
-import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { FilterAddButton } from '@kobato/ui/components/filter-bar/add-button'
 import { FilterPill } from '@kobato/ui/components/filter-bar/pill'

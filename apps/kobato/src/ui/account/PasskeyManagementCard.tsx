@@ -1,8 +1,8 @@
 import type { PublicKeyCredentialCreationOptionsJSON } from '@simplewebauthn/browser'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/ui/components/card'
 import { Input } from '@kobato/ui/components/input'

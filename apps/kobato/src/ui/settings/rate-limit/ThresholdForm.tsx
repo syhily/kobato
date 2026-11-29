@@ -1,8 +1,8 @@
-import type { RateLimitBucket, RateLimitSettings } from '@kobato/base/settings/types'
+import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 
-import { rateLimitBucketSchema } from '@kobato/base/settings/rate-limit-bucket'
-import { rateLimitBounds, rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { rateLimitBucketSchema } from '@kobato/api/floor/settings/rate-limit-bucket'
+import { rateLimitBounds, rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@kobato/ui/components/table'
 import { cn } from '@kobato/ui/lib/cn'

@@ -1,9 +1,9 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import type { FragmentInstance, Ref } from 'react'
 
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { ROLE_LABEL_KEYS } from '@kobato/base/auth/roles'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate, formatShowDate } from '@kobato/base/utils/site-date'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'

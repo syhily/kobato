@@ -1,4 +1,4 @@
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import {
   TRADITIONAL_YI_TERM_MAP,
   auspiciousLabel,

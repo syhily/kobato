@@ -1,7 +1,7 @@
 import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { ReactNode } from 'react'
 
-import { SOLUTION_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
+import { SOLUTION_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import {

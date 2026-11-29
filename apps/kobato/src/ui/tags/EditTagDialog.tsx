@@ -1,7 +1,7 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { Button } from '@kobato/ui/components/button'
 import {
   Dialog,

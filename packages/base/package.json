@@ -9,8 +9,8 @@
   },
   "devDependencies": {
     "@date-fns/tz": "catalog:",
-    "@formatjs/icu-messageformat-parser": "catalog:",
     "@formatjs/intl": "catalog:",
+    "@kobato/api": "workspace:*",
     "@kobato/test": "workspace:*",
     "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
@@ -18,7 +18,6 @@
     "dompurify": "catalog:",
     "happy-dom": "catalog:",
     "jsdom": "catalog:",
-    "lexical": "catalog:",
     "react-intl": "catalog:",
     "react-router": "catalog:",
     "sharp": "catalog:",

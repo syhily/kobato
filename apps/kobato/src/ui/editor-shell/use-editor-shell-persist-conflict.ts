@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
 import { useCallback, useState } from 'react'

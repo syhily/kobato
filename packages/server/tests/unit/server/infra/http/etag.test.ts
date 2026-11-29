@@ -1,4 +1,4 @@
-import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import {
   type DetailEtagInput,
   type RepresentationFingerprint,

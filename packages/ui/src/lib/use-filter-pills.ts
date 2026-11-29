@@ -9,7 +9,7 @@ import type {
   SearchFilterField,
 } from '@kobato/ui/components/filter-bar/types'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   type DateFilterValue,
   parseDateFilter,

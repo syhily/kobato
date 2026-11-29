@@ -1,5 +1,5 @@
 import { idString, isoDateTime, safeBoolean } from '@kobato/api/contracts/primitives'
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { z } from 'zod'
 
 export const markdownHeadingDto = z.object({

@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger } from '@kobato/server/infra/logger'

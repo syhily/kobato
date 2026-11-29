@@ -1,4 +1,4 @@
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { SidebarMenuItem } from '@kobato/ui/components/sidebar'
 import { Switch } from '@kobato/ui/components/switch'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

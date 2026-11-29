@@ -1,5 +1,5 @@
 import type { AdminCommentWire } from '@kobato/api/contracts/admin/comments'
-import type { Assert, Equals } from '@kobato/base/utils/type-equals'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 import type { PendingCommentRow } from '@kobato/db/sqlite/operations/engagement/comment'
 import type { AdminComment, CommentAndUser, CommentItem } from '@kobato/server/domains/comments/types'
 import type { z } from 'zod'

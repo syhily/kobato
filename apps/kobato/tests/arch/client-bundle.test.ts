@@ -23,7 +23,6 @@ const CLIENT_LAYERS = [
   'packages/inkling/src/hooks',
   'packages/inkling/src/labels',
   'packages/inkling/src/components',
-  'packages/base/src/assets',
   'packages/base/src/auth',
   'packages/base/src/distribution',
   'packages/base/src/i18n',
@@ -31,6 +30,12 @@ const CLIENT_LAYERS = [
   'packages/base/src/sanitize',
   'packages/base/src/settings',
   'packages/base/src/utils',
+  'packages/api/src/floor/assets',
+  'packages/api/src/floor/auth',
+  'packages/api/src/floor/i18n',
+  'packages/api/src/floor/lexical',
+  'packages/api/src/floor/settings',
+  'packages/api/src/floor/utils',
 ]
 
 const NODE_BUILTINS = [
@@ -263,7 +268,6 @@ const I18N_SCANNED_ROOTS = [
   'packages/api/src/browser',
   'packages/base/src/catalog/seo',
   'packages/inkling/src',
-  'packages/base/src/assets',
   'packages/base/src/auth',
   'packages/base/src/distribution',
   'packages/base/src/i18n',
@@ -271,6 +275,12 @@ const I18N_SCANNED_ROOTS = [
   'packages/base/src/sanitize',
   'packages/base/src/settings',
   'packages/base/src/utils',
+  'packages/api/src/floor/assets',
+  'packages/api/src/floor/auth',
+  'packages/api/src/floor/i18n',
+  'packages/api/src/floor/lexical',
+  'packages/api/src/floor/settings',
+  'packages/api/src/floor/utils',
 ]
 
 const I18N_SCANNED_ROOT_FILES = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx']
@@ -295,7 +305,7 @@ const I18N_CATALOG_RULE: ServerOnlyImportRule = {
     /^\.\/messages\//,
     /(^|\/)server\/infra\/i18n(\.ts)?$/,
   ],
-  owners: ['packages/base/src/i18n/catalog.ts'],
+  owners: ['packages/api/src/floor/i18n/catalog.ts'],
 }
 
 function collectI18nViolations(filePaths: readonly string[]): string[] {
@@ -314,24 +324,25 @@ describe('i18n bundle boundary', () => {
       writeFileSync(
         leak,
         [
-          "import { uiMessagesFor } from '@kobato/base/i18n/catalog'",
-          "import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'",
+          "import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'",
+          "import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'",
           "import { createServerTranslator } from '@kobato/server/infra/i18n'",
-          'export const send = () => import("@kobato/base/i18n/catalog")',
+          'export const send = () => import("@kobato/api/floor/i18n/catalog")',
         ].join('\n'),
       )
       writeFileSync(
         typesOnly,
-        ["import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'", 'export type Id = UiMessageId'].join(
-          '\n',
-        ),
+        [
+          "import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'",
+          'export type Id = UiMessageId',
+        ].join('\n'),
       )
 
       const violations = collectI18nViolations([leak, typesOnly])
       expect(violations).toHaveLength(4)
       for (const specifier of [
-        '@kobato/base/i18n/catalog',
-        '@kobato/base/i18n/messages/ui/zh-CN',
+        '@kobato/api/floor/i18n/catalog',
+        '@kobato/api/floor/i18n/messages/ui/zh-CN',
         '@kobato/server/infra/i18n',
       ]) {
         expect(
@@ -356,7 +367,7 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
     /^\.\/inkling-labels\//,
   ],
   owners: [
-    'packages/base/src/i18n/inkling-labels.ts',
+    'packages/api/src/floor/i18n/inkling-labels.ts',
 
     'packages/inkling/src/labels/load-inkling-labels.ts',
   ],
@@ -374,7 +385,7 @@ describe('inkling label bundle boundary', () => {
     const source = readFileSync(join(PROJECT_ROOT, INKLING_LABEL_LOADER), 'utf-8')
     expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
     for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
-      expect(source).toContain(`import('@kobato/base/i18n/inkling-labels/${locale}')`)
+      expect(source).toContain(`import('@kobato/api/floor/i18n/inkling-labels/${locale}')`)
     }
   })
 
@@ -399,17 +410,17 @@ describe('inkling label bundle boundary', () => {
       writeFileSync(
         leak,
         [
-          "import { kobatoInklingLabelsZhTW } from '@kobato/base/i18n/inkling-labels/zh-TW'",
-          "import { inklingLabelsFor } from '@kobato/base/i18n/inkling-labels'",
+          "import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
+          "import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'",
           "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
-          'export const load = () => import("@kobato/base/i18n/inkling-labels/zh-HK")',
+          'export const load = () => import("@kobato/api/floor/i18n/inkling-labels/zh-HK")',
           'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
         ].join('\n'),
       )
       writeFileSync(
         typesOnly,
         [
-          "import type { KobatoInklingLabelKey } from '@kobato/base/i18n/inkling-labels/en-US'",
+          "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
           'export type Key = KobatoInklingLabelKey',
         ].join('\n'),
       )
@@ -417,10 +428,10 @@ describe('inkling label bundle boundary', () => {
       const violations = collectServerOnlyImportViolations([leak, typesOnly], INKLING_LABEL_RULE)
       expect(violations).toHaveLength(4)
       for (const specifier of [
-        '@kobato/base/i18n/inkling-labels/zh-TW',
-        '@kobato/base/i18n/inkling-labels',
+        '@kobato/api/floor/i18n/inkling-labels/zh-TW',
+        '@kobato/api/floor/i18n/inkling-labels',
         './i18n/inkling-labels/zh-CN',
-        '@kobato/base/i18n/inkling-labels/zh-HK',
+        '@kobato/api/floor/i18n/inkling-labels/zh-HK',
       ]) {
         expect(
           violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),

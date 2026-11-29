@@ -1,5 +1,5 @@
-import { uiMessagesFor } from '@kobato/base/i18n/catalog'
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 

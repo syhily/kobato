@@ -1,5 +1,5 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
-import type { StorageDriver } from '@kobato/base/settings/types'
+import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow, NewMusic } from '@kobato/db/sqlite/types'
 import type { ProviderTrack } from '@kobato/server/domains/music/providers/types'

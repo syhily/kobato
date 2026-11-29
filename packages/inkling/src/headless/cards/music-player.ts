@@ -1,6 +1,6 @@
 import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
-import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
+import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import {
   absolutizeAssetSrcForFeed,
   type CardRenderContext,

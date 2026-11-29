@@ -1,5 +1,5 @@
 import type { BackupFileDto } from '@kobato/api/contracts/admin/backup'
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { serializeKobatoRpcQueryInput } from '@kobato/api/client/rpc-serialization'
 import { ADMIN_BACKUP_DOWNLOAD_RPC_PATH } from '@kobato/api/rpc/admin/backup'

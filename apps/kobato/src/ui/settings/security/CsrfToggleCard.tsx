@@ -1,4 +1,4 @@
-import type { SecuritySettings } from '@kobato/base/settings/types'
+import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

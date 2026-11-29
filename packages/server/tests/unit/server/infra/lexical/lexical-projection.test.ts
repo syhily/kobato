@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import {
   computeBodyProjections,
   computeCommentContentProjection,

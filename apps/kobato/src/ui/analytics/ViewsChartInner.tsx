@@ -1,5 +1,5 @@
 import type { ViewsPoint } from '@kobato/api/contracts/admin/analytics'
-import type { TimeUnit } from '@kobato/base/utils/date-range'
+import type { TimeUnit } from '@kobato/api/floor/utils/date-range'
 
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'
 import { formatNumber } from '@kobato/base/utils/format'

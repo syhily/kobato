@@ -1,7 +1,7 @@
 import {
   observabilityValidationMessages,
   observabilityWriteSchema as baseObservabilityWriteSchema,
-} from '@kobato/base/settings/sections/observability'
+} from '@kobato/api/floor/settings/sections/observability'
 import {
   isSecureObservabilityOrigin,
   normalizeObservabilityOrigin,

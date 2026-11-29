@@ -1,6 +1,6 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { formatDuration } from '@kobato/base/utils/format'
 
 export const INTL_PROBE_INSTANT = new Date('2026-01-02T15:04:05.000Z')

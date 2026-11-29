@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   WARMUP_GLOBAL_EXCLUDED_PATTERNS,
   type RouteManifest,
@@ -10,7 +11,6 @@ import {
   parseClientManifest,
   type WarmupManifest,
 } from '@kobato/base/distribution/warmup-manifest'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

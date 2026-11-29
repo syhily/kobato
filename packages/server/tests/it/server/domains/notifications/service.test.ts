@@ -1,7 +1,7 @@
-import type { Role } from '@kobato/base/auth/roles'
+import type { Role } from '@kobato/api/floor/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import {
   createNotificationWithRecipients,

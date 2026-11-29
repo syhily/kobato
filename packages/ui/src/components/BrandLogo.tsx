@@ -1,6 +1,6 @@
 import type { ImgHTMLAttributes } from 'react'
 
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 

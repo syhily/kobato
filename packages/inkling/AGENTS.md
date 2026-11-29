@@ -3,18 +3,19 @@
 ## Overview
 
 - `packages/inkling/src/` is kobato's rich-text editor (Lexical 0.53, React 19). It owns the stored document model's
-  read side (`src/headless/`, React-free — the wire schemas themselves are the floor's `@kobato/base/lexical`) and the
-  kobato host cards (`src/host-cards/`); the comment surface lives in `@kobato/ui` (`packages/ui`, ADR-0012 §1). It
-  imports only `@kobato/ui` and `@kobato/base` (`distribution`, `assets`, `sanitize`, `utils`, `lexical`, `i18n`) —
-  never contracts, server, db, or web.
+  read side (`src/headless/`, React-free — the ARTICLE wire schemas themselves are the contract floor's
+  `@kobato/api/floor/lexical`) and the kobato host cards (`src/host-cards/`); the comment surface lives in `@kobato/ui`
+  (`packages/ui`, ADR-0012 §1). It imports only `@kobato/api` (the contract floor: `floor/{assets,i18n,lexical,utils}`),
+  `@kobato/ui`, and `@kobato/base` (`distribution`, `lexical`) — never contracts, server, db, or web.
 - Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel `src/index.ts`),
   `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface `server`/`db` may
-  use; the contract and `catalog` validate against the floor's `@kobato/base/lexical` schemas instead, ADR-0012 §1),
-  `@kobato/inkling/host-cards` (side-effect registration + image node + music base class), `@kobato/inkling/styles/*`
-  (the package's stylesheets by file — `index.css`, `cards.css` — imported by hosts for their URL, never re-exported
-  through the barrel), and the `./*` source wildcard; the exact rows of the exports map are the structural entries only,
-  and a new one is a deliberate public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call
-  MUST stay explicit. The barrel never re-exports host-cards (the composer and its editor island ride a lazy chunk).
+  use; the contract and `catalog` validate against the contract floor's `@kobato/api/floor/lexical` schemas instead,
+  ADR-0012 §1), `@kobato/inkling/host-cards` (side-effect registration + image node + music base class),
+  `@kobato/inkling/styles/*` (the package's stylesheets by file — `index.css`, `cards.css` — imported by hosts for their
+  URL, never re-exported through the barrel), and the `./*` source wildcard; the exact rows of the exports map are the
+  structural entries only, and a new one is a deliberate public-surface decision. The barrel's top-level
+  `registerCardDecorateAdapter()` call MUST stay explicit. The barrel never re-exports host-cards (the composer and its
+  editor island ride a lazy chunk).
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.
@@ -83,9 +84,9 @@ runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
   honouring `{ replace }` pairs; `blockQuoteAsideCycle` (`hooks/`) is the composer-root Ctrl+Q capture the page editor
   mounts.
 - `loadInklingLabels(locale)` is the ONE sanctioned dynamic import of a kobato overlay table
-  (`@kobato/base/i18n/inkling-labels/<locale>`): one chunk per locale, no static table import anywhere in the client
-  (`apps/kobato/tests/arch/client-bundle.test.ts`). Reading the same tables off a consumer's root route is host glue and
-  lives in the host (`apps/kobato/src/ui/shared/use-inkling-labels`).
+  (`@kobato/api/floor/i18n/inkling-labels/<locale>`): one chunk per locale, no static table import anywhere in the
+  client (`apps/kobato/tests/arch/client-bundle.test.ts`). Reading the same tables off a consumer's root route is host
+  glue and lives in the host (`apps/kobato/src/ui/shared/use-inkling-labels`).
 
 ### Card pipeline
 
@@ -120,12 +121,13 @@ headless React-free. `registerCardDecorateAdapter()` overwrites the slot and sta
 ### Document model (`src/headless/`)
 
 React-free by construction. The stored body's wire schemas are the floor's, not the editor's (ADR-0012 §1):
-`@kobato/base/lexical` owns the ARTICLE/COMMENT zod schemas, the node whitelist, the node walk, the dialect
-normalisation, the URL policy, and the stored heading shape, and Inkling imports them like every other consumer. What
-stays here is the editor's own read side: the save-pipeline readers (`collect`, `artifacts`, `equivalence`) and `cards/`
-(host-card specs + render helpers, incl. `musicPlayerFallbackHtml`). The server's save/projection pipeline CONSUMES this
-model; the feed downgrade + defensive host-card substitution live server-side
-(`packages/server/src/infra/lexical/projection-state.ts`) and import back into `/headless` — never the reverse.
+`@kobato/api/floor/lexical` owns the ARTICLE zod schema, the node whitelist, the dialect normalisation, the URL policy,
+and the stored heading shape; `@kobato/base/lexical` keeps the COMMENT schema, the node walk, and `toc` — and Inkling
+imports them like every other consumer. What stays here is the editor's own read side: the save-pipeline readers
+(`collect`, `artifacts`, `equivalence`) and `cards/` (host-card specs + render helpers, incl.
+`musicPlayerFallbackHtml`). The server's save/projection pipeline CONSUMES this model; the feed downgrade + defensive
+host-card substitution live server-side (`packages/server/src/infra/lexical/projection-state.ts`) and import back into
+`/headless` — never the reverse.
 
 `headless/comment-markdown.ts` is the comment Markdown profile: `markdownToCommentState(markdown)` parses a comment body
 on a headless editor that registers ONLY the trimmed comment node set (`markdown/comment-nodes` — the base nodes minus

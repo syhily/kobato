@@ -1,6 +1,6 @@
-import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
+import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
 import { RouterContextProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'

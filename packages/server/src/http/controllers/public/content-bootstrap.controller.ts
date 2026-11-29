@@ -1,8 +1,8 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
+import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import { contentBootstrapContract } from '@kobato/api/rpc/public/content'
-import { uiMessagesForScope } from '@kobato/base/i18n/catalog'
-import { inklingLabelsFor } from '@kobato/base/i18n/inkling-labels'
 import { parseThemeCookie } from '@kobato/base/utils/theme-cookie'
 import { resolveFontsForRender } from '@kobato/server/domains/fonts/services/render'
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'

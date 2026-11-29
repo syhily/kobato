@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { EDITOR_BASE_NODES, excludeBaseNodes } from '@kobato/inkling'
 import { describe, expect, it } from 'vitest'
 

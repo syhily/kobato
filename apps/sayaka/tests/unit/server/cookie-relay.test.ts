@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 

@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'

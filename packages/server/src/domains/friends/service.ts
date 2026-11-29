@@ -1,14 +1,14 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
-import type { Friend } from '@kobato/base/catalog/model'
+import type { Friend } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FriendRow } from '@kobato/db/sqlite/types'
 
-import { isOnSiteOrigin } from '@kobato/base/assets/asset-url'
+import { isOnSiteOrigin } from '@kobato/api/floor/assets/asset-url'
 import {
   extractFriendHostSafe,
   friendPosterStoragePath,
   friendPosterStoragePathFromUrl,
-} from '@kobato/base/assets/images'
+} from '@kobato/api/floor/assets/images'
 import { findImagesByStoragePaths, updateImageStoragePath } from '@kobato/db/sqlite/operations/content/image'
 import {
   type AdminFriendsListFilters,

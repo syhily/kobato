@@ -5,7 +5,7 @@ import '@kobato/ui/styles/ui.css'
 import '@/styles/public.css'
 import type { ReactNode } from 'react'
 
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
 import { Links, Outlet, Scripts } from 'react-router'
 

@@ -1,4 +1,4 @@
-import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { formatDuration } from '@kobato/base/utils/format'
 import {
   INTL_LOCALE_EXPECTATIONS,

@@ -1,8 +1,8 @@
-import type { BlogSettingsBundle, SettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle, SettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { getSupportedTimeZones } from '@kobato/api/floor/settings/timezones'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
-import { getSupportedTimeZones } from '@kobato/base/settings/timezones'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { projectSectionForAdmin } from '@kobato/server/domains/settings/services/admin-projection'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'

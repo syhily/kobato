@@ -1,5 +1,5 @@
 import { honeypotField, idString, isoDateTime, successDto } from '@kobato/api/contracts/primitives'
-import { httpUrlOrEmptyStringSchema } from '@kobato/base/utils/url-schema'
+import { httpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
 import { z } from 'zod'
 
 export const COMMENT_BODY_MAX_CHARS = 40_000

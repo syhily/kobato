@@ -1,8 +1,8 @@
 import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
-import { getImageSrcset } from '@kobato/base/assets/images'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { getImageSrcset } from '@kobato/api/floor/assets/images'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   absolutizeAssetSrcForFeed,
   type CardRenderContext,

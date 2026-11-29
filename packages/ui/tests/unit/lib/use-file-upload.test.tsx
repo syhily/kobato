@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { useFileUpload, type UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'

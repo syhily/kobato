@@ -11,7 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 const { brandingRouter } = await import('@kobato/server/http/controllers/public/branding.controller')
 
 import type { BrandingAssetInput } from '@kobato/api/contracts/public/branding'
-import type { BrandingObjectRef } from '@kobato/base/settings/types'
+import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
 const db = getTestDb()
 

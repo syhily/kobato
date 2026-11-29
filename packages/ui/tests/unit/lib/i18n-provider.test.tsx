@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
-import type { UiMessages } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { render } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

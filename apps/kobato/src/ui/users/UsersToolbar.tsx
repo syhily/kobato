@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { Button } from '@kobato/ui/components/button'
 import { LabelledCheckbox } from '@kobato/ui/components/form/LabelledCheckbox'

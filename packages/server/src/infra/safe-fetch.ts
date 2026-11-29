@@ -1,8 +1,8 @@
 import type { SafeFetchOperation } from '@kobato/server/infra/trace/sanitize'
 import type { LookupAddress, LookupOptions } from 'node:dns'
 
+import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { isBlockedFetchHost } from '@kobato/base/auth/network'
-import { tryParseUrl } from '@kobato/base/utils/safe-url'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { lookup } from 'node:dns/promises'
 import { isIP, type LookupFunction } from 'node:net'

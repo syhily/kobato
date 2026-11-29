@@ -1,8 +1,8 @@
 import type { MetricRow } from '@kobato/api/contracts/admin/analytics'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'
 import { formatNumber } from '@kobato/base/utils/format'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { VisSingleContainer, VisTooltip, VisTopoJSONMap, VisTopoJSONMapSelectors } from '@unovis/react'
 import { WorldMapTopoJSON } from '@unovis/ts/maps.js'

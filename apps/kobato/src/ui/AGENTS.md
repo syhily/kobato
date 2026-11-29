@@ -74,8 +74,8 @@ Token rules (merge groups, dark tiers) live in `packages/ui/src/styles/AGENTS.md
 
 ## Content editors
 
-- Storage: Lexical states (`@kobato/base/lexical/schema` posts/pages, `comment-schema` comments). The friends grid is
-  the `page.show_friends` toggle, not a body block.
+- Storage: Lexical states (`@kobato/api/floor/lexical/schema` posts/pages, `comment-schema` comments). The friends grid
+  is the `page.show_friends` toggle, not a body block.
 - `PageBodyEditor` mounts Inkling's public `InklingHostComposer` (the `@kobato/ui` locale/theme binding) over
   `useEditorSurface`, `blockQuoteAsideCycle`, and `excludeBaseNodes`, handing it the root-loader table through
   `labels={useKobatoInklingLabels()}`; kobato glue (host cards, `KobatoImageNode`, upload/picker wiring) lives in

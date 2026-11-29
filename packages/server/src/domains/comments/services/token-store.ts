@@ -4,8 +4,8 @@ import type {
   CommentTokenCookieEntry,
 } from '@kobato/server/domains/comments/services/comment-token'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import {
   findLiveOneTimeTokenPayloads,
   insertOneTimeToken,

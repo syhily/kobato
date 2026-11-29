@@ -1,6 +1,6 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 import { extractZodIssues } from '@kobato/server/domains/content/services/lexical/zod-issues'

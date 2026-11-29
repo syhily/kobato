@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { StagedBackup } from '@kobato/server/domains/backup/services/restore'
 import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   claimEncryptedUploadForDecrypt,
   endDecryptClaim,

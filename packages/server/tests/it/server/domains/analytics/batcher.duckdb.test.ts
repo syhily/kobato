@@ -1,6 +1,6 @@
 import type { AnalyticsHandle, DuckDbEngine } from '@kobato/db/duckdb/connection'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { engineOf } from '@kobato/db/duckdb/connection'
 import {
   __adoptAnalyticsHandleForTests,

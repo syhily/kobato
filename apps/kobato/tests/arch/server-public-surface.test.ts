@@ -17,6 +17,9 @@ const CONSUMING_TREES = [
 
 const SERVER_PUBLIC_SURFACE: readonly string[] = [
   '@kobato/server/bootstrap/start-kobato',
+  '@kobato/server/floor/settings/telemetry/logs',
+  '@kobato/server/floor/settings/telemetry/metrics',
+  '@kobato/server/floor/settings/telemetry/pipeline',
   '@kobato/server/infra/image/process-pool',
   '@kobato/server/infra/sea/sea',
   '@kobato/server/infra/sea/sea-bootstrap',

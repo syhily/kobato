@@ -1,8 +1,8 @@
 import type { JsonValue } from '@kobato/server/infra/json'
 import type { Dirent } from 'node:fs'
 
-import { CACHE_DECLARATIONS } from '@kobato/base/settings/cache-registry'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isInMemoryPath } from '@kobato/db/sqlite/database'
 import { serverConfig } from '@kobato/server/infra/config'
 import { Buffer } from 'node:buffer'

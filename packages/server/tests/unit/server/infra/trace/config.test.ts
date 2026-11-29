@@ -1,4 +1,4 @@
-import { frontendRumBootstrapSchema } from '@kobato/base/settings/telemetry/rum'
+import { frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import {
   deriveOtlpUrls,

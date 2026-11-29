@@ -5,7 +5,7 @@ import type {
 } from '@kobato/server/infra/trace/config'
 import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
 
-import { TRACE_LOG_STREAM } from '@kobato/base/settings/telemetry/logs'
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __resetLogSinkForTests, pushLogLine } from '@kobato/server/infra/logger/sink'
 import {

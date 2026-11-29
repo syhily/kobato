@@ -1,8 +1,8 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Image, SKRSContext2D } from '@napi-rs/canvas'
 
+import { isHttpUrl, redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { isHttpUrl, redactUrlForLog } from '@kobato/base/utils/safe-url'
 import { compressImage } from '@kobato/server/infra/image/compress'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { ensureCanvasFont, type FontSlot } from '@kobato/server/render/canvas-fonts'

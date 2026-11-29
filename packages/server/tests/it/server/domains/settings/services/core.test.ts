@@ -1,8 +1,7 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -13,6 +12,7 @@ import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
 } from '@kobato/server/domains/settings/services/section-changes'
+import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

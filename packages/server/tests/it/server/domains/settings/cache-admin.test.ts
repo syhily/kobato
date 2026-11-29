@@ -1,4 +1,4 @@
-import type { ClearCacheTarget } from '@kobato/base/settings/cache-bucket'
+import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'

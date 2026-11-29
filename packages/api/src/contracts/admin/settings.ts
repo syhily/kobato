@@ -1,6 +1,6 @@
-import type { SettingsBundle, SecretMasks } from '@kobato/base/settings/types'
+import type { SettingsBundle, SecretMasks } from '@kobato/api/floor/settings/types'
 
-import { type SettingsSection, SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
+import { type SettingsSection, SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { z } from 'zod'
 
 export const adminSettingsBootstrapOutputSchema = z.object({

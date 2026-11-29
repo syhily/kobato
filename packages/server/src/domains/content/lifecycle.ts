@@ -1,13 +1,13 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import type { ContentType, PublishLatestResult, SaveDraftResult } from '@kobato/server/domains/content/schemas/revision'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
-import { compactLexicalEditorState } from '@kobato/base/lexical/dialect'
+import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import {
   findContentById,
   findLatestDraft,

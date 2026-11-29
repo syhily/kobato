@@ -1,7 +1,7 @@
-import type { GravatarMirrorUrl } from '@kobato/base/assets/gravatar'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { GravatarMirrorUrl } from '@kobato/api/floor/assets/gravatar'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { GRAVATAR_MIRROR_URLS } from '@kobato/base/assets/gravatar'
+import { GRAVATAR_MIRROR_URLS } from '@kobato/api/floor/assets/gravatar'
 
 const MIRROR_LABEL_KEYS = {
   'https://www.gravatar.com/avatar': 'admin.settings.comments.avatar.mirrorPreset.gravatarOfficial',

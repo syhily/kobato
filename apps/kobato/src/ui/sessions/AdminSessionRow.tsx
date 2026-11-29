@@ -1,7 +1,7 @@
 import type { AdminSessionItem } from '@kobato/api/contracts/admin/users'
 
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/base/auth/roles'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
 import { Badge } from '@kobato/ui/components/badge'

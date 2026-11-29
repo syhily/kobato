@@ -2,8 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { RequestContext } from '@kobato/server/http/request-context'
 
 import { getClientAddress } from '@kobato/api/client/client-address'
-import { createLazyAppSnapshot } from '@kobato/base/settings/app-localization'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   buildCsrfCookieHeader,
@@ -15,6 +14,7 @@ import {
 } from '@kobato/server/domains/auth/csrf'
 import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
 import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/auth/session-storage'
+import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { isExempt as isCookieExemptPath } from '@kobato/server/http/request/cookie-exempt'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
 import { extractRequestFacts, normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'

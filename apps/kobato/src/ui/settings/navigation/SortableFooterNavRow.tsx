@@ -1,6 +1,6 @@
-import type { FooterNavItem } from '@kobato/base/settings/types'
+import type { FooterNavItem } from '@kobato/api/floor/settings/types'
 
-import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/base/settings/socials'
+import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/api/floor/settings/socials'
 import { Button } from '@kobato/ui/components/button'
 import { Label } from '@kobato/ui/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'

@@ -2,7 +2,7 @@ import type { KobatoServerClient } from '@kobato/api/client/create-server-client
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 

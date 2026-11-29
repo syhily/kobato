@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AnyMetaRow } from '@kobato/db/sqlite/operations/content/entity-meta'
 import type { PageMetaRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { likeEscape } from '@kobato/db/sqlite/like-escape'
 import { promotedEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'

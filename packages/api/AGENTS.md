@@ -1,10 +1,10 @@
 # `@kobato/api`
 
 The API SDK: the Zod wire vocabulary (`src/contracts/`), the oRPC procedure metadata (`src/rpc/`) composed from it, the
-React-free client transport (`src/client/`), and the built-in frontend's browser assembly (`src/browser/`). An
-endpoint's wire schema and procedure metadata are declared here and only here; controllers in `@kobato/server` implement
-them through the `implement*` bases in `packages/server/src/http/orpc-base.ts` and own no schema or route metadata of
-their own.
+React-free client transport (`src/client/`), the built-in frontend's browser assembly (`src/browser/`), and the contract
+floor (`src/floor/`). An endpoint's wire schema and procedure metadata are declared here and only here; controllers in
+`@kobato/server` implement them through the `implement*` bases in `packages/server/src/http/orpc-base.ts` and own no
+schema or route metadata of their own.
 
 ## Layout
 
@@ -125,9 +125,25 @@ their own.
   nested inside an envelope object is silently dropped by the JSON serializer — pinned by
   `tests/unit/client/create-server-client.test.ts`. `client-address.ts` is the visitor-address derivation both
   perimeters share — a pure function over the web `Request` (loopback/trusted-proxy-gated proxy-header resolution), with
-  the IP/CIDR grammar from `@kobato/base/auth/trusted-proxy`. `is-bot.ts` is the User-Agent bot heuristic shared by the
-  analytics domains and sayaka's entry server (moved here from `@kobato/server` so sayaka consumes it without crossing
-  the server boundary).
+  the IP/CIDR grammar from `@kobato/api/floor/auth/trusted-proxy`. `is-bot.ts` is the User-Agent bot heuristic shared by
+  the analytics domains and sayaka's entry server (moved here from `@kobato/server` so sayaka consumes it without
+  crossing the server boundary).
+- `src/floor/` — the contract floor: the modules the contract (or something the contract needs) imports, plus the wire's
+  message vocabulary, kept beside the contract so it imports no workspace package — `assets/` (the site-owned asset-URL
+  grammar and the image/avatar/font vocabulary), `auth/` (role vocabulary, password policy, trusted-proxy grammar),
+  `catalog/` (the public read models and the route-level listing loader data), `i18n/` (the locale tables, the UI
+  message catalogs `messages/ui/*`, the catalog selectors and scope vocabulary, the inkling label tables,
+  content-language), `lexical/` (the stored body's ARTICLE wire schema, the node whitelists, dialect, sanitize-url,
+  headings — ADR-0012 §1), `settings/` (the 19 Section schemas/defaults and their registry, the cache declaration layer,
+  the presentation/socials/rate-limit/timezone vocabulary, the RUM browser bootstrap), and `utils/` (the
+  safe-url/url-schema and type-guard primitives). Runtime-isomorphic and React-free like every layer outside
+  `src/browser/`, and self-contained: a floor module imports no workspace package (pinned by
+  `apps/kobato/tests/arch/package-dag.test.ts`). The UI message catalogs live with the contract because their ids are
+  the wire's error vocabulary — `ORPCError.data` descriptors and domain error copy name them, and every surface's tests
+  translate through them. The server-only half (secrets, the server message catalogs, the projections, representation
+  scopes, the telemetry protocol) is `@kobato/server/floor`; the shared isomorphic helpers (`sanitize`, `distribution`,
+  the CSP/snapshot/getters shell, `fallback-messages`/`format-message`, comment-schema/toc/walk, the SEO meta builders,
+  the display `format` facade) remain `@kobato/base`, whose one kobato dependency is this package.
 - `src/browser/` — the built-in frontend's browser assembly, and the ONLY UI-bound, ambient part of the package:
   `client.ts` is the browser singleton (`orpc` + `setCsrfToken` — the CSRF token store and the same-origin `/rpc` URL
   default, delegating to `createKobatoClient`), `orpc-query.ts` the TanStack Query binding (`orpcQuery`),
@@ -139,21 +155,21 @@ their own.
 
 ## Rules
 
-- Allowed deps: `@orpc/contract` (rpc + client), `@orpc/client` (client only), and the floor package `@kobato/base`
-  (`auth`, `assets`, `utils`, `lexical`, `catalog`, `settings`, `i18n`) — the floor only, never an sdk; the contract
-  validates post/page bodies with the floor's `@kobato/base/lexical` schemas (ADR-0012 §1). Comment bodies are plain
-  Markdown strings bounded by `COMMENT_BODY_MAX_CHARS` (40,000 chars): `comment.getRaw` returns the stored Markdown, and
-  the anonymous `public.comments.preview` answers the prerendered HTML projection without persisting — the caller's
-  renderer sanitizes it, and the procedure is rate limited separately from posting (its own keyed `resource` budget).
-  `src/browser/` additionally imports `@orpc/react-query`, `@tanstack/react-query`, and `react` (`use-notifications`'
-  `useCallback`), and its one floor import is `@kobato/base/utils/type-guards` (`use-notifications`' `isRecord`).
-  `@types/react` is declared only to pin `@orpc/react-query`'s and `@tanstack/react-query`'s peer resolution to the
-  workspace's single React copy, and `react` is that pin plus a runtime import of `use-notifications` — `src/browser/`
-  is the one tree that imports `react`, and no module outside it does. `src/contracts/` imports no `@orpc/*` package and
-  never imports `src/rpc/` or `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
+- Allowed deps: `@orpc/contract` (rpc + client), `@orpc/client` (client only) — and no workspace package: the package is
+  self-contained and declares no `@kobato/base` (`apps/kobato/tests/arch/package-dag.test.ts`); the contract validates
+  post/page bodies with its own `floor/lexical` schemas (ADR-0012 §1). Comment bodies are plain Markdown strings bounded
+  by `COMMENT_BODY_MAX_CHARS` (40,000 chars): `comment.getRaw` returns the stored Markdown, and the anonymous
+  `public.comments.preview` answers the prerendered HTML projection without persisting — the caller's renderer sanitizes
+  it, and the procedure is rate limited separately from posting (its own keyed `resource` budget). `src/browser/`
+  additionally imports `@orpc/react-query`, `@tanstack/react-query`, and `react` (`use-notifications`' `useCallback`),
+  and its one floor import is `@kobato/api/floor/utils/type-guards` (`use-notifications`' `isRecord`). `@types/react` is
+  declared only to pin `@orpc/react-query`'s and `@tanstack/react-query`'s peer resolution to the workspace's single
+  React copy, and `react` is that pin plus a runtime import of `use-notifications` — `src/browser/` is the one tree that
+  imports `react`, and no module outside it does. `src/contracts/` imports no `@orpc/*` package and never imports
+  `src/rpc/` or `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - A browser hook imports the contract, the client, and TanStack Query — never a UI package (`@kobato/ui` and
-  `@kobato/inkling`), never message copy (the `@kobato/base/i18n` message catalogs `messages/*`, the fallback catalog
-  `fallback-messages`, and the label tables `inkling-labels/*`), never a consumer's route data (React Router);
+  `@kobato/inkling`), never message copy (the `@kobato/api/floor/i18n` message catalogs `messages/*` and label tables
+  `inkling-labels/*`, `@kobato/base/i18n/fallback-messages`), never a consumer's route data (React Router);
   `toast-api-error` (sonner, message ids) fails it and stays out, and so does the document clock, which is a
   `@kobato/ui` hook over document facts (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts` — its tripwire
   proves every entry of the ban list, type-only imports included).
@@ -161,7 +177,10 @@ their own.
   client layers use only the isomorphic web platform — never browser-only globals or ambient mutable state;
   `globalThis.fetch` is only the default fetch adapter. `src/browser/` is the one exemption and never grows a second
   (`apps/kobato/tests/arch/base-react-free.test.ts`).
-- No barrel `index.ts`, no `export { X } from 'y'` re-exports; consumers import `@kobato/api/<module>.ts`.
+- No barrel `index.ts`, no `export { X } from 'y'` re-exports; consumers import `@kobato/api/<module>.ts`. `exports`
+  maps `./*` onto `src/` and `./tests/*` onto `tests/` with explicit `.ts` targets, never the conditional wildcard —
+  Vite's config loader hands this package to plain Node (the front-end configs reach `floor/utils/unsafe-cast` through
+  `@kobato/pack/vite/*`).
 - Auth, CSRF, rate limits, tracing, and the `HandlerContext` stay server-side: a contract carries only transport-visible
   metadata, never behavior.
 - Tests: `tests/unit/` (`api-unit`, defined with its `api-iso-unit` twin in `@kobato/test/projects/api-projects.ts`)
@@ -170,7 +189,8 @@ their own.
   `tests/unit/client/` pins the transport factory, the real-transport public seam (`public-client.test.ts`), and wire
   error decoding; `tests/unit/browser/` pins the browser singleton assembly and the notifications data hook's read-state
   cache patch (`use-notifications.test.ts`, a real `QueryClient` — mock-free, so it runs in `api-unit`, not the `-iso-`
-  twin). The server-side full-tree parity test and `apps/kobato/tests/arch/public-api-contract.test.ts` pin the
+  twin); `tests/unit/floor/` pins the contract floor's modules beside their subjects, importing no workspace package but
+  this one. The server-side full-tree parity test and `apps/kobato/tests/arch/public-api-contract.test.ts` pin the
   surfaces. `tests/utils/catalog.ts` is the workspace-canonical content and DTO fixture; `tests/utils/notifications.ts`
   is the workspace-canonical notification cache fixture (the row factory and the tab seed/read helpers that
   `use-notifications.test.ts` and `@kobato/ui`'s drawer read-state test share); `tests/utils/stub-kobato.ts` is the

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isSea } from '@kobato/server/infra/sea/sea'
 import fs from 'node:fs'
 import { isMainThread } from 'node:worker_threads'

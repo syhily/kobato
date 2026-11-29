@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 

@@ -1,5 +1,5 @@
-import { assetsValidationMessages, assetsWriteSchema } from '@kobato/base/settings/sections/assets'
-import { securitySchema, securityValidationMessages } from '@kobato/base/settings/sections/security'
+import { assetsValidationMessages, assetsWriteSchema } from '@kobato/api/floor/settings/sections/assets'
+import { securitySchema, securityValidationMessages } from '@kobato/api/floor/settings/sections/security'
 import { zodIssueToWire } from '@kobato/server/infra/http/error-descriptor'
 import { describe, expect, it } from 'vitest'
 

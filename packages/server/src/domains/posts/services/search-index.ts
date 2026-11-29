@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { removePostSearchIndex, upsertPostSearchIndex } from '@kobato/db/sqlite/operations/content/post-search'
 import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
 

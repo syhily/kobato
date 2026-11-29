@@ -1,4 +1,4 @@
-import type { Friend } from '@kobato/base/catalog/model'
+import type { Friend } from '@kobato/api/floor/catalog/model'
 
 import { shuffle } from '@kobato/base/utils/sampling'
 import { Image } from '@kobato/ui/components/Image'

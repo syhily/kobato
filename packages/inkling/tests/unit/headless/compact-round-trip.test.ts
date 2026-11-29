@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { compactLexicalEditorState } from '@kobato/base/lexical/dialect'
+import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { DEFAULT_NODES, createHeadlessEditor } from '@kobato/inkling'
 import { withDOM } from '@lexical/headless/dom'
 import { describe, expect, it } from 'vitest'

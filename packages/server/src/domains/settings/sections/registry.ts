@@ -1,9 +1,9 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { SectionMeta } from '@kobato/base/settings/sections/registry'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
 
-import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
-import { SECTION_REGISTRY as SHARED_SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY as SHARED_SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
 import { DomainError } from '@kobato/server/infra/http/errors'
 

@@ -40,7 +40,9 @@ function classify(serverPath: string): Classified {
   if (serverPath.startsWith('domains/')) {
     return { layer: 'domains', domain: serverPath.slice('domains/'.length).split('/')[0] }
   }
-  const layer = ['infra', 'http', 'render', 'bootstrap', 'assets'].find((entry) => serverPath.startsWith(`${entry}/`))
+  const layer = ['infra', 'http', 'render', 'bootstrap', 'assets', 'floor'].find((entry) =>
+    serverPath.startsWith(`${entry}/`),
+  )
   return layer === undefined ? { layer: null, domain: null } : { layer, domain: null }
 }
 
@@ -129,6 +131,22 @@ describe('server layers', () => {
       ),
     )
     expect(offenders, 'infra is the technical-leaf layer — it must know no upper module').toEqual([])
+  })
+
+  it('floor imports no infra/domains/http/render/bootstrap module', () => {
+    const banned = new Set(['infra', 'domains', 'http', 'render', 'bootstrap'])
+    const offenders = offendersOf(
+      scanned.filter(
+        (entry) =>
+          entry.source.layer === 'floor' &&
+          entry.target !== null &&
+          entry.target.layer !== null &&
+          banned.has(entry.target.layer),
+      ),
+    )
+    expect(offenders, 'floor is the server-only vocabulary layer — it must know no other layer of the package').toEqual(
+      [],
+    )
   })
 
   it('domains import no bootstrap/http/render module', () => {

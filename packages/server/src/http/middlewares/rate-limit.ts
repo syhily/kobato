@@ -1,4 +1,4 @@
-import type { RateLimitBucket, RateLimitSettings } from '@kobato/base/settings/types'
+import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context } from 'hono'
 

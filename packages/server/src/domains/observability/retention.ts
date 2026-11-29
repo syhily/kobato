@@ -2,11 +2,11 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import type { O2StreamType } from '@kobato/server/domains/observability/o2-client'
 
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { TRACE_LOG_STREAM } from '@kobato/base/settings/telemetry/logs'
-import { isTraceMetricStreamName } from '@kobato/base/settings/telemetry/metrics'
-import { RUM_STREAM_NAME } from '@kobato/base/settings/telemetry/pipeline'
 import { isObservabilityConnectionVerified } from '@kobato/server/domains/observability/connection'
 import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
+import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
+import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('observability.retention')

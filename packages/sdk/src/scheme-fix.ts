@@ -1,7 +1,7 @@
 import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
-import { matchesTrustedProxy } from '@kobato/base/auth/trusted-proxy'
+import { matchesTrustedProxy } from '@kobato/api/floor/auth/trusted-proxy'
 import { getDirectRemoteAddress, isLoopbackAddress } from '@kobato/sdk/visitor-address'
 import { createMiddleware } from 'hono/factory'
 

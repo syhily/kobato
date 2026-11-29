@@ -1,8 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { createApiApp } from '@kobato/server/http/app'

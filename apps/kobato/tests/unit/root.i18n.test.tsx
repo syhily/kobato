@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import type { ReactNode } from 'react'
 
+import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { DEFAULT_LOCALE } from '@kobato/base/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/base/i18n/messages/ui/zh-TW'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

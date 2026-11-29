@@ -1,6 +1,9 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { MetaDescriptor } from 'react-router'
 
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
 import {
   bundleFromMatches,
   i18nFromMatches,
@@ -11,9 +14,6 @@ import {
   seoForPost,
 } from '@kobato/base/catalog/seo/meta'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/base/i18n/messages/ui/zh-TW'
 import { setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 

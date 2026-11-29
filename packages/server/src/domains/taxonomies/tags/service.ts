@@ -1,10 +1,10 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
-import type { Tag } from '@kobato/base/catalog/model'
+import type { Tag } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { TagRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import {
   type AdminTagsListFilters,
   countAdminTags,

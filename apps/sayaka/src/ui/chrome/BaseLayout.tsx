@@ -1,4 +1,4 @@
-import type { NavigationItem } from '@kobato/base/settings/types'
+import type { NavigationItem } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
 import { useUnreadNotificationCount } from '@kobato/api/browser/use-notifications'

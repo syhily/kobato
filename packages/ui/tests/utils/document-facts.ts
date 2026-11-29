@@ -1,6 +1,6 @@
 import type { DocumentFacts } from '@kobato/ui/lib/document-facts-context'
 
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 
 export const TEST_DOCUMENT_FACTS: DocumentFacts = {

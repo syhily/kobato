@@ -1,4 +1,4 @@
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 export interface TocItem extends MarkdownHeading {
   children: TocItem[]

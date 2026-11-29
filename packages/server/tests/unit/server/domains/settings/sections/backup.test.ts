@@ -1,4 +1,4 @@
-import { backupSchema } from '@kobato/base/settings/sections/backup'
+import { backupSchema } from '@kobato/api/floor/settings/sections/backup'
 import { describe, expect, it } from 'vitest'
 
 describe('contract/backup-schema', () => {

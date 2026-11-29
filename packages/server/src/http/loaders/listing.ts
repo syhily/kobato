@@ -1,9 +1,9 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import type { ListingExtraArgs, ListingPageLoaderData } from '@kobato/base/catalog/listing'
-import type { ListingPostCard } from '@kobato/base/catalog/model'
+import type { ListingExtraArgs, ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
+import type { ListingPostCard } from '@kobato/api/floor/catalog/model'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { FeedLinkOptions } from '@kobato/base/catalog/seo/meta'
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'

@@ -9,7 +9,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 function renderUi(ui: ReactElement, locale: AppLocale = 'zh-CN') {
   return render(wrapWithI18n(ui, { locale }))
 }
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CommentsLoaderShape } from '@kobato/base/settings/projection'
 
 import { projectCommentsForAdmin } from '@kobato/base/settings/projection'

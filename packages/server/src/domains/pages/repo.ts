@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewPageMeta, PageMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,

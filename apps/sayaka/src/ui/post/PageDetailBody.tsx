@@ -1,6 +1,6 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/base/catalog/model'
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/api/floor/catalog/model'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { Image } from '@kobato/ui/components/Image'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'

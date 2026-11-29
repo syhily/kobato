@@ -1,4 +1,4 @@
-import type { Post, PostVisibilityOptions } from '@kobato/base/catalog/model'
+import type { Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PublicPostFilters } from '@kobato/db/sqlite/operations/content/post'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'

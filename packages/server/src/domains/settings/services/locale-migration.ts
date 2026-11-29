@@ -1,9 +1,9 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { DEFAULT_LOCALE, isKnownLocaleValue, normalizeAppLocale } from '@kobato/base/i18n/locales'
-import { generalSection } from '@kobato/base/settings/sections/general'
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { DEFAULT_LOCALE, isKnownLocaleValue, normalizeAppLocale } from '@kobato/api/floor/i18n/locales'
+import { generalSection } from '@kobato/api/floor/settings/sections/general'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { getLogger } from '@kobato/server/infra/logger'
 

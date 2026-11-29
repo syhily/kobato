@@ -1,9 +1,9 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { APP_VERSION } from '@kobato/base/distribution/app'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import {
   __resetCacheCountersForTests,
   bumpCounter,

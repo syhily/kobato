@@ -1,7 +1,7 @@
 import type { Stage, SuiteOptions } from '@kobato/fonts/scripts/bench/suite/options'
 import type { BenchmarkResults, ResolvedFont, SuiteContext } from '@kobato/fonts/scripts/bench/suite/types'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runCommand } from '@kobato/fonts/scripts/bench/command'
 import { measureLoadingTime } from '@kobato/fonts/scripts/bench/suite/loading-time'
 import { STAGES } from '@kobato/fonts/scripts/bench/suite/options'

@@ -1,8 +1,8 @@
 import type { AccountUpdateProfileInput, LoginMethod } from '@kobato/api/contracts/account/self'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { ROLE_LABEL_KEYS } from '@kobato/base/auth/roles'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
 import { Badge } from '@kobato/ui/components/badge'

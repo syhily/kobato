@@ -1,4 +1,4 @@
-import type { NavigationItem } from '@kobato/base/settings/types'
+import type { NavigationItem } from '@kobato/api/floor/settings/types'
 
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'

@@ -1,5 +1,5 @@
-import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/base/i18n/locales'
-import { generalSchema } from '@kobato/base/settings/sections/general'
+import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
+import { generalSchema } from '@kobato/api/floor/settings/sections/general'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'

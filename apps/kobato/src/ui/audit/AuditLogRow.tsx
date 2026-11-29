@@ -1,6 +1,6 @@
 import type { AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
-import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/base/auth/roles'
+import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/api/floor/auth/roles'
 import { sanitizeHtml } from '@kobato/base/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Badge } from '@kobato/ui/components/badge'

@@ -1,8 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'

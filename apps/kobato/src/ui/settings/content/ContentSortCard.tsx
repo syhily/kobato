@@ -1,4 +1,4 @@
-import type { ContentSettings } from '@kobato/base/settings/types'
+import type { ContentSettings } from '@kobato/api/floor/settings/types'
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'

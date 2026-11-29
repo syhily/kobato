@@ -11,8 +11,8 @@ function renderUi(ui: ReactElement) {
 }
 import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
+import { mailDefaults } from '@kobato/api/floor/settings/sections/mail'
 import { projectMailForAdmin } from '@kobato/base/settings/projection'
-import { mailDefaults } from '@kobato/base/settings/sections/mail'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'

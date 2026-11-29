@@ -13,8 +13,8 @@ A helper that models a product shape (settings bundle, DB lifecycle, oRPC caller
 lives in ONE canonical owner package's `tests/utils/`, imported cross-package as `@kobato/<owner>/tests/utils/<name>.ts`
 — the one sanctioned cross-package `tests/` edge (`apps/kobato/tests/arch/package-dag.test.ts`). Product-coupled
 fixtures must not move back here. Canonical fixture owners: `@kobato/base/tests/utils/blog-settings.ts`,
-`@kobato/base/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts`
-is the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
+`@kobato/api/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts` is
+the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
 `createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/sdk`'s relay tests and sayaka's
 resource/protocol pins share; sayaka keeps only its request-context glue in `apps/sayaka/tests/utils/stub-kobato.ts`),
 `@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web render helper

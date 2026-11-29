@@ -1,5 +1,5 @@
-import { isValidTrustedProxyEntry } from '@kobato/base/auth/trusted-proxy'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { isSea } from '@kobato/server/infra/sea/sea'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'

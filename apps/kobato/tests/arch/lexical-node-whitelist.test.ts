@@ -1,6 +1,6 @@
+import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
-import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
 import { COMMENT_EDITOR_NODES } from '@kobato/inkling/headless'
 import { describe, expect, it } from 'vitest'
 

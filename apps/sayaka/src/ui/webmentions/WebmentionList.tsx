@@ -1,6 +1,6 @@
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
-import { tryParseUrl } from '@kobato/base/utils/safe-url'
+import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

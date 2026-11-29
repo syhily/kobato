@@ -2,7 +2,7 @@ import type {
   CommentItemWire as CommentItemType,
   Comments as CommentsData,
 } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser } from '@kobato/base/catalog/model'
+import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'

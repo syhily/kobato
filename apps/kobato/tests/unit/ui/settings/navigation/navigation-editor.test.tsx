@@ -8,7 +8,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
-import type { NavigationSettings } from '@kobato/base/settings/types'
+import type { NavigationSettings } from '@kobato/api/floor/settings/types'
 
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

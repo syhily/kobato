@@ -4,23 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tests/*": {
-      "types": [
-        "./tests/*.ts",
-        "./tests/*.tsx"
-      ],
-      "default": "./tests/*"
-    },
-    "./*": {
-      "types": [
-        "./src/*.ts",
-        "./src/*.tsx"
-      ],
-      "default": "./src/*"
-    }
+    "./tests/*": "./tests/*.ts",
+    "./*": "./src/*.ts"
   },
   "devDependencies": {
-    "@kobato/base": "workspace:*",
+    "@formatjs/icu-messageformat-parser": "catalog:",
     "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
     "@orpc/react-query": "catalog:",
@@ -28,7 +16,10 @@
     "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "lexical": "catalog:",
     "react": "catalog:",
+    "react-intl": "catalog:",
+    "react-router": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   }

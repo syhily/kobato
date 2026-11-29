@@ -1,8 +1,8 @@
 import type { RegistrationResponseJSON } from '@simplewebauthn/server'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { idFromString } from '@kobato/base/utils/id'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'

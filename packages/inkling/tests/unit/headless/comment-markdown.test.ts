@@ -1,9 +1,9 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
+import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
-import { COMMENT_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { commentStateToMarkdown, markdownToCommentState } from '@kobato/inkling/headless/comment-markdown'
 import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'

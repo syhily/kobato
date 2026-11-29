@@ -1,4 +1,4 @@
-import type { BrandingObjectRef, SiteAssetBranding } from '@kobato/base/settings/types'
+import type { BrandingObjectRef, SiteAssetBranding } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { resolveSiteAsset } from '@kobato/server/domains/assets/services/routes'

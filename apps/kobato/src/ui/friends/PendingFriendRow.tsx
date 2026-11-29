@@ -1,7 +1,7 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/base/assets/images'
-import { safeHref } from '@kobato/base/utils/safe-url'
+import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/api/floor/assets/images'
+import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { Badge } from '@kobato/ui/components/badge'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, ExternalLinkIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'

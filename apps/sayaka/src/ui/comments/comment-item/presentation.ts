@@ -1,4 +1,4 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { formatDuration } from '@kobato/base/utils/format'

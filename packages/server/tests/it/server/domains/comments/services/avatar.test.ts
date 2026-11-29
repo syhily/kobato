@@ -1,7 +1,7 @@
-import type { AvatarSource } from '@kobato/base/assets/avatar'
+import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 
-import { GRAVATAR_MIRROR_URLS } from '@kobato/base/assets/gravatar'
-import { encodedEmail } from '@kobato/base/auth/security'
+import { GRAVATAR_MIRROR_URLS } from '@kobato/api/floor/assets/gravatar'
+import { encodedEmail } from '@kobato/api/floor/auth/security'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'

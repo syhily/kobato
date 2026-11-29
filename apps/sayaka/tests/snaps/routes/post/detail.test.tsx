@@ -1,5 +1,4 @@
-import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
-import { toDetailPostShell } from '@kobato/base/catalog/projection'
+import { makePostDetailShell, makeTag } from '@kobato/api/tests/utils/catalog'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { prerenderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
@@ -9,16 +8,14 @@ import PostDetailRoute from '@/routes/post/detail'
 describe('snapshot: routes/public/post/detail', () => {
   it('renders the post detail route', async () => {
     const Route = asRoute(PostDetailRoute)
-    const post = toDetailPostShell(
-      makePost({
-        slug: 'hello',
-        title: 'Hello world',
-        permalink: '/posts/hello',
-        date: new Date('2024-01-01T00:00:00.000Z'),
-        toc: true,
-        headings: [{ depth: 2, slug: 'intro', text: 'Intro' }],
-      }),
-    )
+    const post = makePostDetailShell({
+      slug: 'hello',
+      title: 'Hello world',
+      permalink: '/posts/hello',
+      date: new Date('2024-01-01T00:00:00.000Z'),
+      toc: true,
+      headings: [{ depth: 2, slug: 'intro', text: 'Intro' }],
+    })
     const visibleTags = [makeTag({ name: 'typescript', slug: 'typescript' })]
     const html = stableHtml(
       await prerenderInRouter(

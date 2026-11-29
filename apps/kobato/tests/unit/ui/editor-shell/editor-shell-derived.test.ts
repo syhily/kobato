@@ -1,4 +1,4 @@
-import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/base/lexical/schema'
+import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
 import { describe, expect, it } from 'vitest'
 
 import type { EditorShellDetail, EntityLike, RevisionLike } from '@/ui/editor-shell/editor-shell-types'

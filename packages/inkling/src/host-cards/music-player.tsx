@@ -1,5 +1,5 @@
-import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
-import { isSafeUrl } from '@kobato/base/lexical/sanitize-url'
+import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
+import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
 import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
 import {
   hasMusicPlayerMeta,

@@ -1,4 +1,4 @@
-import { isKnownLocaleValue } from '@kobato/base/i18n/locales'
+import { isKnownLocaleValue } from '@kobato/api/floor/i18n/locales'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { parseAst } from 'vite'
@@ -44,7 +44,11 @@ const COPY_TEXT =
 
 const HAN_TEXT = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 
-const COPY_STORE_PREFIXES = ['packages/base/src/i18n/messages/', 'packages/base/src/i18n/inkling-labels/']
+const COPY_STORE_PREFIXES = [
+  'packages/api/src/floor/i18n/messages/ui/',
+  'packages/server/src/floor/i18n/messages/server/',
+  'packages/api/src/floor/i18n/inkling-labels/',
+]
 
 const COPY_STORE_FILES = new Set(['packages/base/src/i18n/fallback-messages.ts'])
 

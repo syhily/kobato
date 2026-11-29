@@ -1,4 +1,4 @@
-import type { ClientCategory } from '@kobato/base/catalog/model'
+import type { ClientCategory } from '@kobato/api/floor/catalog/model'
 
 import { Image } from '@kobato/ui/components/Image'
 import { cn } from '@kobato/ui/lib/cn'

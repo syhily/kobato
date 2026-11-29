@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'

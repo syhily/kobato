@@ -1,8 +1,8 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
-import type { Role } from '@kobato/base/auth/roles'
+import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { describe, expect, it, vi } from 'vitest'
 
 import { awaitRootBootstrap, loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'

@@ -1,5 +1,5 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { formatDate } from '@kobato/base/utils/format'
 import { Image } from '@kobato/ui/components/Image'

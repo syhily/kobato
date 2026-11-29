@@ -1,6 +1,6 @@
 import type { RumBeforeSend, RumEvent, RumEventDomainContext } from '@openobserve/browser-rum-slim'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import type { RumBudgetStore } from '@/rum/rum-budget'
 import type { RumRouteContext } from '@/rum/rum-route'

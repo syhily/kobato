@@ -6,7 +6,7 @@ import type {
   NavigationSettings,
   SecuritySettings,
   SocialItem,
-} from '@kobato/base/settings/types'
+} from '@kobato/api/floor/settings/types'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'

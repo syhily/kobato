@@ -7,7 +7,14 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
-import type { ClientCategory, ClientPage, ClientPost, ClientTag } from '@kobato/base/catalog/model'
+import type {
+  ClientCategory,
+  ClientPage,
+  ClientPost,
+  ClientTag,
+  DetailPageShell,
+  DetailPostShell,
+} from '@kobato/api/floor/catalog/model'
 
 import { afterEach } from 'vitest'
 
@@ -93,6 +100,46 @@ export function makePage(overrides: Partial<ClientPage> = {}): ClientPage {
     slug,
     permalink: overrides.permalink ?? `/${slug}`,
     headings: overrides.headings ?? [],
+    ...overrides,
+  }
+}
+
+export function makePostDetailShell(overrides: Partial<DetailPostShell> = {}): DetailPostShell {
+  const slug = overrides.slug ?? nextId('post')
+  return {
+    id: overrides.id ?? nextNumericId(),
+    title: overrides.title ?? `Post ${slug}`,
+    summary: overrides.summary ?? 'summary',
+    cover: overrides.cover ?? '/images/cover.png',
+    permalink: overrides.permalink ?? `/posts/${slug}`,
+    category: overrides.category ?? 'general',
+    tags: overrides.tags ?? [],
+    date: overrides.date ?? new Date('2024-01-01T00:00:00.000Z'),
+    comments: overrides.comments ?? true,
+    toc: overrides.toc ?? true,
+    showUpdated: overrides.showUpdated ?? false,
+    contentLanguage: overrides.contentLanguage ?? null,
+    headings: overrides.headings ?? [],
+    slug,
+    ...overrides,
+  }
+}
+
+export function makePageDetailShell(overrides: Partial<DetailPageShell> = {}): DetailPageShell {
+  const slug = overrides.slug ?? nextId('page')
+  return {
+    id: overrides.id ?? nextNumericId(),
+    title: overrides.title ?? `Page ${slug}`,
+    summary: overrides.summary ?? '',
+    cover: overrides.cover ?? '/images/cover.png',
+    permalink: overrides.permalink ?? `/${slug}`,
+    date: overrides.date ?? new Date('2024-01-01T00:00:00.000Z'),
+    comments: overrides.comments ?? false,
+    toc: overrides.toc ?? false,
+    showUpdated: overrides.showUpdated ?? false,
+    contentLanguage: overrides.contentLanguage ?? null,
+    headings: overrides.headings ?? [],
+    slug,
     ...overrides,
   }
 }

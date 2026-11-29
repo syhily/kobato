@@ -9,7 +9,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(<BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>{ui}</BlogSettingsProvider>))
 }
-import type { AnalyticsSettings } from '@kobato/base/settings/types'
+import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
 import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'

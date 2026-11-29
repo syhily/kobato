@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AuthFlowResult } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
-import { DEFAULT_LOCALE, type AppLocale } from '@kobato/base/i18n/locales'
+import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { hasAdmin, hashAdminPassword } from '@kobato/db/sqlite/operations/identity/user'
 import { installInitialAdminWithSections } from '@kobato/db/sqlite/operations/identity/user-workflow'
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'

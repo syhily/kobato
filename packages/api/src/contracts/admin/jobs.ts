@@ -1,8 +1,8 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { storageMigrationStatusDto } from '@kobato/api/contracts/admin/storage'
 import { isoDateTime } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { z } from 'zod'
 
 export const JOB_RUN_TRIGGERS = ['scheduled', 'manual'] as const

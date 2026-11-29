@@ -2,7 +2,7 @@ import type { EnrichedAccessEvent } from '@kobato/db/duckdb/access-events'
 import type { AnalyticsWriter } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { appendAccessEvents } from '@kobato/db/duckdb/access-events'
 import { appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
 import { ANALYTICS_DEAD_LETTER_PATH } from '@kobato/server/infra/data-paths'

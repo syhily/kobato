@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { RouteObject } from 'react-router'
 
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'

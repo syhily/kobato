@@ -1,4 +1,4 @@
-import type { DateRange, PresetKey, TimeUnit } from '@kobato/base/utils/date-range'
+import type { DateRange, PresetKey, TimeUnit } from '@kobato/api/floor/utils/date-range'
 
 export const METRIC_TYPES = [
   'country',

@@ -1,4 +1,4 @@
-import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/base/assets/asset-url'
+import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/api/floor/assets/asset-url'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { ActionFailure } from '@kobato/server/infra/http/errors'

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { FontsSettings } from '@kobato/base/settings/types'
+import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'

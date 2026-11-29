@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { FilterFieldSpec, FilterOptionItem } from '@kobato/ui/components/filter-bar/types'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 

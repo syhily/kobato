@@ -4,7 +4,7 @@ import type { EntityType } from '@kobato/db/sqlite/target'
 import type { ContentRow, NewPageMeta, NewPostMeta } from '@kobato/db/sqlite/types'
 import type { NodeSQLiteDatabase } from 'drizzle-orm/node-sqlite'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { metaTableFor, SlugOccupiedError } from '@kobato/db/sqlite/operations/content/entity-meta'

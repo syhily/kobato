@@ -1,4 +1,4 @@
-import { CONTENT_LANGUAGE_MAX_LENGTH, isContentLanguageInput } from '@kobato/base/i18n/content-language'
+import { CONTENT_LANGUAGE_MAX_LENGTH, isContentLanguageInput } from '@kobato/api/floor/i18n/content-language'
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

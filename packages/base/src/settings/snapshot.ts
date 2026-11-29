@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 type Storage = Readonly<{
   blogSettingsSnapshot: BlogSettingsBundle | null

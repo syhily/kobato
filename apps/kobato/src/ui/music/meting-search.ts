@@ -1,5 +1,5 @@
 import type { AdminMusicDto, MetingSearchHit, MetingSource } from '@kobato/api/contracts/admin/music'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 export const SOURCE_OPTIONS = [
   { value: 'netease', labelId: 'admin.musics.source.netease' },

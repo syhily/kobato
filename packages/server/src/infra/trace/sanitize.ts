@@ -1,6 +1,6 @@
 import type { SpanAttributeValue, SpanAttributes } from '@kobato/server/infra/trace/facade'
 
-import { CACHE_BUCKET_IDS } from '@kobato/base/settings/cache-bucket'
+import { CACHE_BUCKET_IDS } from '@kobato/api/floor/settings/cache-bucket'
 
 const SPAN_ATTRIBUTE_KEYS: ReadonlySet<string> = new Set([
   'http.request.method',

@@ -1,6 +1,6 @@
-import type { DateRange, PresetKey } from '@kobato/base/utils/date-range'
+import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
 
-import { PRESET_KEYS, computeDateRange } from '@kobato/base/utils/date-range'
+import { PRESET_KEYS, computeDateRange } from '@kobato/api/floor/utils/date-range'
 import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

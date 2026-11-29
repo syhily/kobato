@@ -1,5 +1,5 @@
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { APP_REPOSITORY } from '@kobato/base/distribution/app'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import { through } from '@kobato/server/infra/cache/registry'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

@@ -1,4 +1,4 @@
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'

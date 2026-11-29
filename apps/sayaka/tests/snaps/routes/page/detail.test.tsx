@@ -1,5 +1,4 @@
-import { makePage } from '@kobato/api/tests/utils/catalog'
-import { toDetailPageShell } from '@kobato/base/catalog/projection'
+import { makePageDetailShell } from '@kobato/api/tests/utils/catalog'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
@@ -9,16 +8,14 @@ import PageDetailRoute from '@/routes/page/detail'
 describe('snapshot: routes/public/page/detail', () => {
   it('renders the page detail route', () => {
     const Route = asRoute(PageDetailRoute)
-    const page = toDetailPageShell(
-      makePage({
-        slug: 'about',
-        title: 'About',
-        permalink: '/about',
-        date: new Date('2024-01-01T00:00:00.000Z'),
-        toc: false,
-        comments: false,
-      }),
-    )
+    const page = makePageDetailShell({
+      slug: 'about',
+      title: 'About',
+      permalink: '/about',
+      date: new Date('2024-01-01T00:00:00.000Z'),
+      toc: false,
+      comments: false,
+    })
     const html = stableHtml(
       renderInRouter(
         <Route
@@ -48,16 +45,14 @@ describe('snapshot: routes/public/page/detail', () => {
 
   it('renders the friend grid and the application form when showFriends is on', () => {
     const Route = asRoute(PageDetailRoute)
-    const page = toDetailPageShell(
-      makePage({
-        slug: 'links',
-        title: 'Links',
-        permalink: '/links',
-        date: new Date('2024-01-01T00:00:00.000Z'),
-        toc: false,
-        comments: false,
-      }),
-    )
+    const page = makePageDetailShell({
+      slug: 'links',
+      title: 'Links',
+      permalink: '/links',
+      date: new Date('2024-01-01T00:00:00.000Z'),
+      toc: false,
+      comments: false,
+    })
     const html = stableHtml(
       renderInRouter(
         <Route

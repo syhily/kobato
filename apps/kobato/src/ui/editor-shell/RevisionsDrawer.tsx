@@ -1,5 +1,5 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatDateTime } from '@kobato/base/utils/format'

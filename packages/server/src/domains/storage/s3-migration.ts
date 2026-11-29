@@ -1,4 +1,4 @@
-import type { AssetsSettings, StorageDriver } from '@kobato/base/settings/types'
+import type { AssetsSettings, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
@@ -12,8 +12,8 @@ import {
   type StorageMigrationStatus,
   type StorageMigrationVerification,
 } from '@kobato/api/contracts/admin/storage'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   cancelStorageMigrationRow,
   completeStorageMigrationRow,

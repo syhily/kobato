@@ -1,8 +1,8 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { SettingsSectionPatch } from '@kobato/base/settings/types'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/api/browser/client'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation } from '@tanstack/react-query'

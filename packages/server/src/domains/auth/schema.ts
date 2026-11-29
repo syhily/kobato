@@ -1,9 +1,9 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { newPasswordSchema } from '@kobato/api/contracts/account/self'
-import { MAX_PASSWORD_LENGTH } from '@kobato/base/auth/security'
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
-import { httpUrlOrEmptyStringSchema } from '@kobato/base/utils/url-schema'
+import { MAX_PASSWORD_LENGTH } from '@kobato/api/floor/auth/security'
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { httpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
 import { z } from 'zod'
 
 export const authValidationMessages = {

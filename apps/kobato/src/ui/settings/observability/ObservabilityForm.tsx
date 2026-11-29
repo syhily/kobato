@@ -1,4 +1,4 @@
-import type { ObservabilitySettings } from '@kobato/base/settings/types'
+import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

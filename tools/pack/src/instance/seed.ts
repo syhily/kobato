@@ -1,5 +1,5 @@
-import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { readFile } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
 

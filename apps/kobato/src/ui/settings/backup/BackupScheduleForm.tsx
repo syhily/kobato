@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { BackupSettings } from '@kobato/base/settings/types'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { BackupSettings } from '@kobato/api/floor/settings/types'
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'

@@ -1,4 +1,4 @@
-import type { SidebarSettings } from '@kobato/base/settings/types'
+import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { Button } from '@kobato/ui/components/button'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'

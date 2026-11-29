@@ -1,10 +1,10 @@
 import type { FontSlot } from '@kobato/api/contracts/admin/fonts'
-import type { FontsSettings } from '@kobato/base/settings/types'
+import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
 
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { deleteFontRowById, findFontById, findFontRowsByIds } from '@kobato/db/sqlite/operations/system/font'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { deleteFontPackage } from '@kobato/server/domains/fonts/storage'

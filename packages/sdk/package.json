@@ -22,7 +22,6 @@
   },
   "devDependencies": {
     "@kobato/api": "workspace:*",
-    "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",
     "@orpc/contract": "catalog:",
     "hono": "catalog:",

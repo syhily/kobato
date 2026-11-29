@@ -1,4 +1,4 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
 export type SectionChangeHandler = () => void | Promise<void>
 

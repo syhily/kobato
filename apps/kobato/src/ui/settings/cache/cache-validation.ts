@@ -1,4 +1,4 @@
-import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
+import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { PREFIX_PATTERN, RESERVED_PREFIXES, SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'

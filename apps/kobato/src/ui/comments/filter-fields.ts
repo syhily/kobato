@@ -1,10 +1,10 @@
 import type { AdminCommentStatus, CommentTextMatch } from '@kobato/api/contracts/admin/comments'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { FilterFieldSpec } from '@kobato/ui/components/filter-bar/types'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { resolveSingleDateFilterBounds } from '@kobato/ui/components/filter-bar/date-filter'
 import { parseTextFilterValue, textFilterValueLabel } from '@kobato/ui/components/filter-bar/text-filter'
 import { CalendarIcon, FileTextIcon, ListChecksIcon, SearchIcon, UserIcon } from 'lucide-react'

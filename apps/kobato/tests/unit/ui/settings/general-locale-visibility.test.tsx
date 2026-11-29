@@ -1,4 +1,4 @@
-import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 // @vitest-environment happy-dom

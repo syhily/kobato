@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
 import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'

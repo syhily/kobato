@@ -1,4 +1,4 @@
-import type { ClearCacheTarget } from '@kobato/base/settings/cache-bucket'
+import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'

@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 import type { z } from 'zod'
 
@@ -8,8 +8,8 @@ import {
   type ErrorMessageParams,
   zodIssueParams,
 } from '@kobato/api/contracts/primitives'
-import { BASE_LOCALE } from '@kobato/base/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
+import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export const RAW_MESSAGE_KEY = 'error.api.rawMessage'

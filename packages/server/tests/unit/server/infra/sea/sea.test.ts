@@ -1,6 +1,6 @@
 import type sharpDefault from 'sharp'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   getEmbeddedAsset,
   isSea,

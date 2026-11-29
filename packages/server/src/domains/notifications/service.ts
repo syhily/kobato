@@ -5,14 +5,14 @@ import type {
   NotificationTab,
   ThreadMessageDto,
 } from '@kobato/api/contracts/public/notifications'
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 import type { SystemNotificationMessage } from '@kobato/server/domains/notifications/message'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { DEFAULT_LOCALE } from '@kobato/base/i18n/locales'
+import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import {
   countUnreadNotifications,
   createNotificationWithRecipients,

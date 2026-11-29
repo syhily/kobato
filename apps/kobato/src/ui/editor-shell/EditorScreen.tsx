@@ -1,6 +1,6 @@
 import type { SaveBodyInput, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { NavigateFunction } from 'react-router'
 
 import { cn } from '@kobato/ui/lib/cn'

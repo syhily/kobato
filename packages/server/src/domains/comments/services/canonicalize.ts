@@ -1,12 +1,12 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   commentEditorStateSchema,
   commentEditorStateTextLength,
   isCommentEditorStateBlank,
 } from '@kobato/base/lexical/comment-schema'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/inkling/headless'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 import { decideContentLengthGate } from '@kobato/server/domains/comments/services/policy'

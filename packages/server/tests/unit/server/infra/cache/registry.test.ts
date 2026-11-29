@@ -18,8 +18,8 @@ const fileStoreMock = vi.hoisted(() => ({
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
 import { APP_VERSION } from '@kobato/base/distribution/app'
-import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import {
   __resetCacheCountersForTests,

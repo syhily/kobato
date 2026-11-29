@@ -145,9 +145,9 @@ type ForbiddenImportRule = {
 const BROWSER_HOOK_FORBIDDEN_IMPORTS: readonly ForbiddenImportRule[] = [
   { scope: '@kobato/ui' },
   { scope: '@kobato/inkling' },
-  { scope: '@kobato/base/i18n/messages' },
+  { scope: '@kobato/api/floor/i18n/messages' },
   { scope: '@kobato/base/i18n/fallback-messages' },
-  { scope: '@kobato/base/i18n/inkling-labels' },
+  { scope: '@kobato/api/floor/i18n/inkling-labels' },
   { scope: 'react-router' },
 ]
 
@@ -170,7 +170,7 @@ const BROWSER_HOOK_TRIPWIRE_CASES = [
     banned: true,
   },
   { file: 'inkling-headless.ts', specifier: '@kobato/inkling/headless/collect', typeOnly: true, banned: true },
-  { file: 'i18n-messages.ts', specifier: '@kobato/base/i18n/messages/ui/en-US', typeOnly: true, banned: true },
+  { file: 'i18n-messages.ts', specifier: '@kobato/api/floor/i18n/messages/ui/en-US', typeOnly: true, banned: true },
   {
     file: 'i18n-fallback-messages.ts',
     specifier: '@kobato/base/i18n/fallback-messages',
@@ -179,18 +179,98 @@ const BROWSER_HOOK_TRIPWIRE_CASES = [
   },
   {
     file: 'i18n-inkling-labels.ts',
-    specifier: '@kobato/base/i18n/inkling-labels/zh-CN',
+    specifier: '@kobato/api/floor/i18n/inkling-labels/zh-CN',
     typeOnly: false,
     banned: true,
   },
   { file: 'react-router.ts', specifier: 'react-router', typeOnly: false, banned: true },
 ] as const
 
+function maskStringLiterals(source: string): string {
+  const chars = source.split('')
+  function blank(from: number, to: number): void {
+    for (let index = from; index < to; index += 1) {
+      if (chars[index] !== '\n') {
+        chars[index] = ' '
+      }
+    }
+  }
+  function scanQuoted(start: number, quote: string): number {
+    let index = start + 1
+    while (index < source.length) {
+      const char = source[index]!
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === quote) {
+        return index + 1
+      }
+      if (char === '\n') {
+        return index
+      }
+      index += 1
+    }
+    return index
+  }
+  function scanCode(start: number): number {
+    let index = start
+    let depth = 0
+    while (index < source.length) {
+      const char = source[index]!
+      if (char === '{') {
+        depth += 1
+      } else if (char === '}') {
+        if (depth === 0) {
+          return index
+        }
+        depth -= 1
+      } else if (char === "'" || char === '"') {
+        const end = scanQuoted(index, char)
+        blank(index, end)
+        index = end
+        continue
+      } else if (char === '`') {
+        index = scanTemplate(index)
+        continue
+      }
+      index += 1
+    }
+    return index
+  }
+  function scanTemplate(start: number): number {
+    let chunkStart = start
+    let index = start + 1
+    while (index < source.length) {
+      const char = source[index]!
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === '`') {
+        blank(chunkStart, index + 1)
+        return index + 1
+      }
+      if (char === '$' && source[index + 1] === '{') {
+        blank(chunkStart, index)
+        index = scanCode(index + 2) + 1
+        chunkStart = index
+        continue
+      }
+      index += 1
+    }
+    blank(chunkStart, index)
+    return index
+  }
+  scanCode(0)
+  return chars.join('')
+}
+
 function ambientViolations(files: readonly string[]): string[] {
   const violations: string[] = []
   for (const filePath of files) {
     const rel = relativePath(filePath)
-    const source = readFileSync(filePath, 'utf8')
+    const source = maskStringLiterals(readFileSync(filePath, 'utf8'))
     for (const match of source.matchAll(GLOBAL_THIS_ACCESS)) {
       if (DEFAULT_FETCH_ADAPTERS.has(rel) && match[1] === 'fetch') {
         continue
@@ -255,6 +335,32 @@ describe('arch: the browser assembly is the only UI-bound, ambient part of the a
       ambientViolations(apiUiRuntimeFreeFiles),
       'module-level ambient state and browser globals belong in packages/api/src/browser only',
     ).toEqual([])
+  })
+
+  it('maskStringLiterals self-test: blanks string data, keeps template ${...} expressions', () => {
+    const scan = (source: string): string[] => {
+      const fixtureRoot = mkdtempSync(join(tmpdir(), 'mask-string-literals-'))
+      try {
+        const filePath = join(fixtureRoot, 'fixture.ts')
+        writeFileSync(filePath, source)
+        return ambientViolations([filePath])
+      } finally {
+        rmSync(fixtureRoot, { recursive: true, force: true })
+      }
+    }
+
+    const templateExpression = scan('const url = `${window.location.href}`\n')
+    expect(templateExpression).toHaveLength(1)
+    expect(templateExpression[0]).toMatch(/-> window\.$/)
+
+    expect(
+      scan("const copy = 'injected into every browser batch; it never reaches a document. Rotate it'\n"),
+      'a static string literal is data, not a browser-global access',
+    ).toEqual([])
+
+    const nested = scan('const label = `${`prose window. ${navigator.userAgent}`}`\n')
+    expect(nested, 'the nested static chunk is blanked; its expression stays code').toHaveLength(1)
+    expect(nested[0]).toMatch(/-> navigator\.$/)
   })
 
   it('is a leaf in the workspace graph: the rest of the api SDK, the server, the db, and the floor package never import it', () => {

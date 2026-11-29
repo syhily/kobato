@@ -1,4 +1,4 @@
-import { isRecord } from '@kobato/base/utils/type-guards'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { E2eClient, bootstrapCsrfToken, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
 import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
 import { SmtpCapture, extractMagicLinkPath, extractOtpCode } from '@kobato/server/tests/utils/smtp-capture'

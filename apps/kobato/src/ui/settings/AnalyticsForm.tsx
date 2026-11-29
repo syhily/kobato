@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { AnalyticsSettings } from '@kobato/base/settings/types'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/api/browser/client'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'

@@ -1,5 +1,5 @@
-import type { AdminImageKind } from '@kobato/base/assets/images'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { AdminImageKind } from '@kobato/api/floor/assets/images'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'

@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 export type StatusQueryFields<F extends Record<string, unknown>> = {
   deletedStatus: 'all' | 'deleted' | 'normal'

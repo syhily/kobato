@@ -79,7 +79,7 @@ describe('requestContextMiddleware', () => {
     const { app } = await buildApp()
     const { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } =
       await import('@kobato/base/tests/utils/blog-settings')
-    const { resolveAppLocalization } = await import('@kobato/base/settings/app-localization')
+    const { resolveAppLocalization } = await import('@kobato/server/floor/settings/app-localization')
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
     app.get('/', (c) => {

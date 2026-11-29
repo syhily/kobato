@@ -16,7 +16,7 @@ const db = { delete: vi.fn(() => ({ where })) }
 const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/server/infra/job-registry')
 const { sweepExpiredKvEntries } = await import('@kobato/server/infra/cache/kv-maintenance')
 const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-utils')
-const { CACHE_DECLARATIONS } = await import('@kobato/base/settings/cache-registry')
+const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-registry')
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 

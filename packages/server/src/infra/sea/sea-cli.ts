@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   SEA_CLIENT_ASSET_PREFIX,
   SEA_DRIZZLE_ASSET_PREFIX,
@@ -5,7 +6,6 @@ import {
   SEA_NATIVE_ASSET_PREFIX,
   SEA_SMOKE_WORKER_BUNDLE_KEY,
 } from '@kobato/base/distribution/sea-assets'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { rollbackBinary } from '@kobato/server/infra/sea/binary-rollback'
 import {

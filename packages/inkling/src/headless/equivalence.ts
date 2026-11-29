@@ -1,7 +1,7 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
-import { isRecord } from '@kobato/base/utils/type-guards'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
 
 type Json = string | number | boolean | null | { [k: string]: Json } | Json[]

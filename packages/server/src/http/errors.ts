@@ -1,13 +1,13 @@
 import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { RequestContext } from '@kobato/server/http/request-context'
 import type { DomainErrorIssue } from '@kobato/server/infra/http/errors'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 import type { Context } from 'hono'
 
-import { DEFAULT_LOCALE } from '@kobato/base/i18n/locales'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   apiErrorData,
   codeForStatus,

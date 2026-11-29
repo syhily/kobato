@@ -9,7 +9,7 @@ import type {
 import type { LimitOffset } from '@kobato/server/domains/content/pagination'
 import type { AdminListEngagement, AdminListResult } from '@kobato/server/domains/content/services/admin-list'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   findContentById,
   findLatestRevision,

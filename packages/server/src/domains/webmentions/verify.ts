@@ -1,4 +1,4 @@
-import { tryParseUrl } from '@kobato/base/utils/safe-url'
+import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { DomainError } from '@kobato/server/infra/http/errors'
 
 const ANCHOR_HREF_RE = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi

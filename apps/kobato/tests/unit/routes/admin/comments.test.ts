@@ -1,4 +1,4 @@
-import { rootMatchesWithI18n, tZhCN } from '@kobato/base/tests/utils/i18n'
+import { rootMatchesWithI18n, tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { meta } from '@/routes/admin/comments'

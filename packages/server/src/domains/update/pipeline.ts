@@ -1,8 +1,8 @@
 import type { UpdateJobState } from '@kobato/api/contracts/admin/update'
 import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { APP_REPOSITORY } from '@kobato/base/distribution/app'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

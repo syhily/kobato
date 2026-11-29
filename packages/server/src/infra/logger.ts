@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isVitest, NODE_ENV, serverConfig, type ServerConfig } from '@kobato/server/infra/config'
 import { pushLogLine } from '@kobato/server/infra/logger/sink'
 import { Writable } from 'node:stream'

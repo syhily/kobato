@@ -3,12 +3,12 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   resetBlogSettingsForTests,
   setBlogSettingsBundleForTests,
   TEST_BLOG_SETTINGS_BUNDLE,
 } from '@kobato/base/tests/utils/blog-settings'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'

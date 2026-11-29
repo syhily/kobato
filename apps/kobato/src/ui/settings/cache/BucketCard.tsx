@@ -1,9 +1,9 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
-import type { CacheSettings } from '@kobato/base/settings/types'
+import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
+import type { CacheSettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { formatBytes } from '@kobato/base/utils/format'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

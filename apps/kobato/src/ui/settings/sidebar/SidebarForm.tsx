@@ -1,4 +1,4 @@
-import type { SidebarSettings } from '@kobato/base/settings/types'
+import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { DailyQuoteCard } from '@/ui/settings/sidebar/DailyQuoteCard'
 import { SidebarWidgetsCard } from '@/ui/settings/sidebar/SidebarWidgetsCard'

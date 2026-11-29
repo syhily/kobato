@@ -1,8 +1,8 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { createPromiseMemo } from '@kobato/base/utils/memo'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import {
   SHIKI_SUPPORTED_LANGUAGES,

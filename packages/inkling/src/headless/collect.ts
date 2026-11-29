@@ -1,8 +1,8 @@
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/inkling/utils/heading-id-tracker'
 import { slugify as slugifyHeadingText } from '@kobato/inkling/utils/slugify'
 

@@ -1,8 +1,8 @@
 import type { HomeExtra } from '@kobato/api/contracts/public/content'
-import type { PublicListingLoaderData } from '@kobato/base/catalog/listing'
+import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, loaderData, loaderHeaders } from '@kobato/api/tests/utils/stub-kobato'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { makeSayakaLoaderArgs, STUB_ANALYTICS_EVENT_ID } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 

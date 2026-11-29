@@ -1,4 +1,4 @@
-import type { SidebarSettings, SidebarWidget } from '@kobato/base/settings/types'
+import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/types'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'

@@ -2,10 +2,14 @@
 
 import type { ReactElement, MouseEvent } from 'react'
 
+import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
+import {
+  MUSIC_PLAYER_NODE_TYPE,
+  SOLUTION_NODE_TYPE,
+  TWO_COLUMN_NODE_TYPE,
+} from '@kobato/api/floor/lexical/node-whitelist'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { inklingLabelsFor } from '@kobato/base/i18n/inkling-labels'
-import { MUSIC_PLAYER_NODE_TYPE, SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
-import { tZhCN, makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { tZhCN, makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { createHeadlessEditor } from '@kobato/inkling'
 import { MUSIC_PLAYER_META_KEYS } from '@kobato/inkling/headless/artifacts'
 import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'

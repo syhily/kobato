@@ -1,12 +1,12 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { JsonValue } from '@kobato/server/infra/json'
 import type { ZodType } from 'zod'
 
-import { isTunableCacheBucket } from '@kobato/base/settings/cache-bucket'
-import { CACHE_DECLARATIONS } from '@kobato/base/settings/cache-registry'
+import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
+import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   bumpGeneration,
   getItemRawWithExpiry,

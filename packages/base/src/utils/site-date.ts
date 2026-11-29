@@ -1,7 +1,7 @@
 import type { SiteDateParts } from '@kobato/base/utils/format'
 
 import { TZDate } from '@date-fns/tz'
-import { normalizeAppLocale } from '@kobato/base/i18n/locales'
+import { normalizeAppLocale } from '@kobato/api/floor/i18n/locales'
 import { dateFnsLocaleFor, formatRecentDate, siteDateParts } from '@kobato/base/utils/format'
 import { createBoundedMap } from '@kobato/base/utils/memo'
 import { format as formatZonedDate } from 'date-fns'

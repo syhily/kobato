@@ -1,5 +1,5 @@
 import { idString, isoDateTime, safeBoolean } from '@kobato/api/contracts/primitives'
-import { CONTENT_LANGUAGE_MAX_LENGTH } from '@kobato/base/i18n/content-language'
+import { CONTENT_LANGUAGE_MAX_LENGTH } from '@kobato/api/floor/i18n/content-language'
 import { z } from 'zod'
 
 export const slugSchema = z

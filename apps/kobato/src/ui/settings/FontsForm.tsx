@@ -1,4 +1,4 @@
-import type { FontsSettings } from '@kobato/base/settings/types'
+import type { FontsSettings } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/api/browser/client'
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'

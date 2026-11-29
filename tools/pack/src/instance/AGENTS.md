@@ -8,13 +8,13 @@ their `client/`, and `process.ts`) and the Playwright journey support (`browser/
 `@kobato/pack/instance/browser/<name>`). It is the out-of-process half of the former `@kobato/test`; the in-process
 Vitest infrastructure (fixtures, doubles, setups, the project table, `repo-root`, `vitest.base`, `vitest.define`) lives
 in `@kobato/test` (`tools/test/AGENTS.md`), which the package depends on for exactly those. The layer reaches
-`@kobato/base/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the `@kobato/base/utils`
-sub-tree, `@kobato/test`, and its own modules, and imports them as `@kobato/pack/instance/<path>`
-(`apps/kobato/tests/arch/package-dag.test.ts` pins both trees: the driver imports only `@kobato/base/settings`,
-`@kobato/base/utils`, `@kobato/test/repo-root`, and its own modules; the browser support imports `@playwright/test`,
-`@kobato/base/utils`, the driver's `client/`, and its own modules; the driver never reaches the browser support).
-Nothing under `@kobato/test` imports this layer: `pack` → `test` is the only direction between the two tooling packages.
-Keep every module importable with zero side effects.
+`@kobato/api/floor/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the
+`@kobato/api/floor/utils` sub-tree, `@kobato/test`, and its own modules, and imports them as
+`@kobato/pack/instance/<path>` (`apps/kobato/tests/arch/package-dag.test.ts` pins both trees: the driver imports only
+`@kobato/api/floor/settings`, `@kobato/api/floor/utils`, `@kobato/test/repo-root`, and its own modules; the browser
+support imports `@playwright/test`, `@kobato/api/floor/utils`, the driver's `client/`, and its own modules; the driver
+never reaches the browser support). Nothing under `@kobato/test` imports this layer: `pack` → `test` is the only
+direction between the two tooling packages. Keep every module importable with zero side effects.
 
 ## Instance driver (the layer's root modules, `client/`, `process.ts`)
 
@@ -70,8 +70,8 @@ admin through the workspace origin.
 
 - `process.ts` (the process primitives every CLI script shares: `fail` (the one print-and-exit failure helper), `sleep`,
   `pickFreePort`, `fetchManual`, `scrubbedParentEnv`, `watchChildExit` / `raceChildExit`) and the driver import only
-  `@kobato/base/settings`, `@kobato/base/utils`, `@kobato/test/repo-root`, and their own modules — they drive built
-  artifacts and running processes, never a source graph, and never reach `browser/`, the SEA pipeline, or the Vite
+  `@kobato/api/floor/settings`, `@kobato/api/floor/utils`, `@kobato/test/repo-root`, and their own modules — they drive
+  built artifacts and running processes, never a source graph, and never reach `browser/`, the SEA pipeline, or the Vite
   plugins (pinned by `apps/kobato/tests/arch/package-dag.test.ts`).
 - The config file always lives inside the per-run temp root; config vars never come from the parent env (env > file
   would silently override the converged file); seeding only touches a STOPPED database; every boot pairs with a stop
@@ -88,7 +88,7 @@ admin through the workspace origin.
   console/hydration probes), `settings-api.ts` (admin HTTP staging over `client/`), `fixtures.ts` (the `test`/`expect`
   factory both apps' specs import), `global-setup.ts` (the one Playwright global setup both projects share — stages one
   post and resets the general-settings baseline through the sayaka-forwarded admin). It imports `@playwright/test`,
-  `@kobato/base/utils`, the driver's `client/`, and its own modules; the driver never imports it (pinned).
+  `@kobato/api/floor/utils`, the driver's `client/`, and its own modules; the driver never imports it (pinned).
 - `playwright.config.ts` — the real-browser journey runner config: two projects over ONE booted pair — kobato's
   workspace journeys in `apps/kobato/tests/browser/` and sayaka's public journeys in `apps/sayaka/tests/browser/`, each
   with its own `testDir` and output dir, one shared `globalSetup` (`browser/global-setup.ts`), and `baseURL` = the

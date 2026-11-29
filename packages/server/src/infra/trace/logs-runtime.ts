@@ -5,7 +5,7 @@ import type { LogRecord, SeverityNumber } from '@opentelemetry/api'
 import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
 
 import { APP_VERSION } from '@kobato/base/distribution/app'
-import { TRACE_LOG_STREAM } from '@kobato/base/settings/telemetry/logs'
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { observeExporter } from '@kobato/server/infra/trace/export-health'
 import { projectLogLine } from '@kobato/server/infra/trace/log-record'
 import { traceResourceAttributes } from '@kobato/server/infra/trace/resource'

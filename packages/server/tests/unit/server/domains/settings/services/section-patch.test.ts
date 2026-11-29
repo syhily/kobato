@@ -1,7 +1,7 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
-import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { assertSectionPatchKeys } from '@kobato/server/domains/settings/services/section-patch'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it } from 'vitest'

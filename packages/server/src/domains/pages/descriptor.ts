@@ -1,10 +1,10 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-import type { Page } from '@kobato/base/catalog/model'
+import type { Page } from '@kobato/api/floor/catalog/model'
 import type { NewPageMeta, PageMetaRow } from '@kobato/db/sqlite/types'
 import type { MetaEntityDescriptor } from '@kobato/server/domains/content/entities/descriptor'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,

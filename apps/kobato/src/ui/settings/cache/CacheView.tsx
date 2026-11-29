@@ -1,6 +1,6 @@
 import type { ReservedCacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { CacheBucketId, CacheBucketSlot, ClearCacheTarget } from '@kobato/base/settings/cache-bucket'
-import type { CacheSettings } from '@kobato/base/settings/types'
+import type { CacheBucketId, CacheBucketSlot, ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
+import type { CacheSettings } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/api/browser/client'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'

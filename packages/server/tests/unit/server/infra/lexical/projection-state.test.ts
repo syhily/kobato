@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/inkling/headless/cards/music-player'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

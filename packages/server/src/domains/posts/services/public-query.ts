@@ -1,8 +1,7 @@
-import type { ClientPost, ListingPostCard, Post, PostVisibilityOptions } from '@kobato/base/catalog/model'
+import type { ClientPost, ListingPostCard, Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { toListingPostCard } from '@kobato/base/catalog/projection'
 import { idFromString } from '@kobato/base/utils/id'
 import {
   countPublicPosts as countPublicPostsOp,
@@ -15,6 +14,7 @@ import {
 import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { buildPublicPostFilters, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
+import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 
 export type { PublicPostFilters, SitemapPostRow }
 

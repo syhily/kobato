@@ -6,7 +6,7 @@ import type {
   ViewsDto,
   ViewsPoint as WireViewsPoint,
 } from '@kobato/api/contracts/admin/analytics'
-import type { Assert, Equals } from '@kobato/base/utils/type-equals'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 import type {
   CountersSummary,
   HeatmapCell,

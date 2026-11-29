@@ -1,4 +1,4 @@
-import type { ContentSettings } from '@kobato/base/settings/types'
+import type { ContentSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 

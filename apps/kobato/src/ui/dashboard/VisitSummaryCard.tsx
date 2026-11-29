@@ -1,5 +1,5 @@
 import type { CountersDto, ViewsDto, ViewsPoint } from '@kobato/api/contracts/admin/analytics'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatNumber } from '@kobato/base/utils/format'

@@ -1,4 +1,4 @@
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { generateToC } from '@kobato/base/lexical/toc'
 import { describe, expect, it } from 'vitest'

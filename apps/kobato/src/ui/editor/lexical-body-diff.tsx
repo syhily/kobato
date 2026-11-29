@@ -1,4 +1,4 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalNodeTextContent } from '@kobato/base/lexical/walk'
 import { lexicalNodeFingerprint } from '@kobato/inkling/headless/equivalence'

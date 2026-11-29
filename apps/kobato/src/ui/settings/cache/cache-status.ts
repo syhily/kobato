@@ -1,4 +1,4 @@
-import type { ClearCacheTarget } from '@kobato/base/settings/cache-bucket'
+import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
 export interface ClearStatus {
   state: 'idle' | 'pending' | 'success' | 'error'

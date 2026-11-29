@@ -1,6 +1,6 @@
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createHeadlessEditor, type SerializedEditorState, useEditorBodyReset } from '@kobato/inkling'
 import { EDITOR_BASE_NODES } from '@kobato/inkling/nodes/base-nodes'
 import { act, renderHook } from '@testing-library/react'

@@ -1,7 +1,7 @@
-import type { StorageDriver } from '@kobato/base/settings/types'
+import type { StorageDriver } from '@kobato/api/floor/settings/types'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { localBackend } from '@kobato/server/infra/storage/backends/local'
 import { s3Backend } from '@kobato/server/infra/storage/backends/s3'
 

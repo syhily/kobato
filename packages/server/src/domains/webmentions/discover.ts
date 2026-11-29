@@ -1,6 +1,6 @@
 import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
 
-import { isHttpUrl } from '@kobato/base/utils/safe-url'
+import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
 import { isHtmlContentType } from '@kobato/server/domains/webmentions/content-type'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 

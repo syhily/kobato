@@ -1,4 +1,4 @@
-import type { ServerMessageId } from '@kobato/base/i18n/messages/server/en-US'
+import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
 import type { MailTransport, SendOptions, SendResult } from '@kobato/server/infra/email/types'
 
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'

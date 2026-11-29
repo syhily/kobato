@@ -1,6 +1,6 @@
-import type { BackupSettings, CommentsSettings, MailSettings } from '@kobato/base/settings/types'
+import type { BackupSettings, CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
 
-import { AVATAR_SOURCES } from '@kobato/base/assets/avatar'
+import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
 import { z } from 'zod'
 
 export type BrandingSlotStatus = z.infer<typeof brandingSlotStatusSchema>

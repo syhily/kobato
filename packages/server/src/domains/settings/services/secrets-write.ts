@@ -1,8 +1,8 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { Setting } from '@kobato/db/sqlite/types'
 
-import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
 import { isRecord } from '@kobato/server/domains/settings/services/section-patch'
+import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 
 export function applySectionPatch(

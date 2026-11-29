@@ -1,4 +1,4 @@
-import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
+import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 import type {
   FrontendRumRelay,
   ServerTraceRuntimeConfig,

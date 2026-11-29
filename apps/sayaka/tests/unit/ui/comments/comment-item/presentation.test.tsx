@@ -1,4 +1,4 @@
-import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

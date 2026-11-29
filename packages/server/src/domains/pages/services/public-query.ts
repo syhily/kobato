@@ -1,8 +1,8 @@
-import type { Page } from '@kobato/base/catalog/model'
+import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
 import {

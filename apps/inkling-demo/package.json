@@ -22,7 +22,7 @@
     "typegen": "cd ../.. && react-router typegen apps/inkling-demo"
   },
   "devDependencies": {
-    "@kobato/base": "workspace:*",
+    "@kobato/api": "workspace:*",
     "@kobato/inkling": "workspace:*",
     "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",

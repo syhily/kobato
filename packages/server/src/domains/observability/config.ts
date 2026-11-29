@@ -1,4 +1,4 @@
-import type { ObservabilitySettings } from '@kobato/base/settings/types'
+import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 import type { TraceRuntimeSettings } from '@kobato/server/infra/trace/config'
 
 import { secretHmac } from '@kobato/server/infra/crypto/secret-encryption'

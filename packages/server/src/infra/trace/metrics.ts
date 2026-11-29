@@ -1,4 +1,4 @@
-import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
+import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { MetricAttributes } from '@kobato/server/infra/trace/facade'
 import type {
   DbEngine,
@@ -8,7 +8,7 @@ import type {
   RumRelayOutcome,
 } from '@kobato/server/infra/trace/sanitize'
 
-import { TRACE_METRIC_NAMES } from '@kobato/base/settings/telemetry/metrics'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import { sanitizeAttributeValue } from '@kobato/server/infra/trace/sanitize'
 

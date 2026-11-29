@@ -3,7 +3,7 @@ import type { ActiveFilter, FilterPillsAction } from '@kobato/ui/components/filt
 import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
 import { Badge } from '@kobato/ui/components/badge'

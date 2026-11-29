@@ -1,4 +1,4 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
 import { renderToStaticMarkup } from 'react-dom/server'

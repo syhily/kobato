@@ -1,9 +1,9 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
+import { isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { isSidebarWidgetEnabled } from '@kobato/base/settings/presentation'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { latestComments } from '@kobato/server/domains/comments/services/public-query'
 

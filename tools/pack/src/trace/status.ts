@@ -1,4 +1,3 @@
-import { RUM_PRIVACY_PIPELINE_NAME } from '@kobato/base/settings/telemetry/pipeline'
 import {
   containerExists,
   containerRunning,
@@ -12,6 +11,7 @@ import {
   stateFilePath,
   waitForOpenObserve,
 } from '@kobato/pack/trace/lib'
+import { RUM_PRIVACY_PIPELINE_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 
 async function main(): Promise<void> {
   const state = await readState()

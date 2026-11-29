@@ -3,9 +3,8 @@
 The sdk for an application standing in front of a kobato backend (ADR-0009's headless deployment, ADR-0012 §5): the Hono
 layer with the forwarding of `/rpc`, `/admin`, and `/editor` to kobato, the two inbound protocol relays (RUM intake,
 Webmention receive), the trusted-proxy visitor address, and the scheme fix. It depends on `@kobato/api` and nothing else
-of kobato but the floor package; `@kobato/server` implements the contract and never depends on the sdk. Consumed by
-`apps/sayaka`, which maps its `SAYAKA_*` configuration into the options and composes the middlewares in
-`configurePerimeter`.
+of kobato; `@kobato/server` implements the contract and never depends on the sdk. Consumed by `apps/sayaka`, which maps
+its `SAYAKA_*` configuration into the options and composes the middlewares in `configurePerimeter`.
 
 ## Contract
 
@@ -42,9 +41,10 @@ of kobato but the floor package; `@kobato/server` implements the contract and ne
   `visitorAddress`, `getDirectRemoteAddress`, `isLoopbackAddress`; `src/forward.ts`: `isForwardedPath`,
   `buildForwardedRequestHeaders`, `stripHopByHopResponseHeaders`).
 - Imports `@kobato/api` (the server client, the request-timeout metadata, the visitor-address derivation, the
-  observability contract), `@kobato/base` (`auth/trusted-proxy`, `utils/unsafe-cast`), `hono`, and `@orpc/contract`
-  (`ORPCError` in the webmention relay) — the sdk direction `@kobato/base` ← `api` ← `sdk`, never `packages/server`,
-  `packages/db`, or `packages/fonts`, never an app (`apps/kobato/tests/arch/package-dag.test.ts`).
+  observability contract, and the floor vocabulary `floor/auth/trusted-proxy` + `floor/utils/unsafe-cast`), `hono`, and
+  `@orpc/contract` (`ORPCError` in the webmention relay) — the sdk sits beside the contract on the `@kobato/base` ←
+  `api` ← `sdk` step and declares `@kobato/api` alone, never `packages/server`, `packages/db`, or `packages/fonts`,
+  never an app (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 ## Tests
 

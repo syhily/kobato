@@ -1,4 +1,4 @@
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'

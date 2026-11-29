@@ -1,6 +1,6 @@
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { isPublicMessageKey } from '@kobato/base/i18n/catalog-scope'
+import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { contentBootstrap } from '@kobato/server/http/controllers/public/content-bootstrap.controller'
 import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'

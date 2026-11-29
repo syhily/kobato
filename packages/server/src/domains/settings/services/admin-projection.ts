@@ -1,7 +1,9 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { BlogSettingsBundle, SecretMasks } from '@kobato/base/settings/types'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { BlogSettingsBundle, SecretMasks } from '@kobato/api/floor/settings/types'
 import type { z } from 'zod'
 
+import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import {
   assetsLoaderShapeSchema,
   backupLoaderShapeSchema,
@@ -12,8 +14,6 @@ import {
   projectCommentsForAdmin,
   projectMailForAdmin,
 } from '@kobato/base/settings/projection'
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/base/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

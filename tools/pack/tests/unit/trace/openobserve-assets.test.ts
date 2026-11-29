@@ -1,8 +1,11 @@
-import { TRACE_LOG_STREAM } from '@kobato/base/settings/telemetry/logs'
-import { TRACE_METRIC_NAMES, TRACE_METRIC_STREAM_PREFIXES } from '@kobato/base/settings/telemetry/metrics'
-import { RUM_PRIVACY_PIPELINE_DESCRIPTION, RUM_PRIVACY_VRL_SHA256 } from '@kobato/base/settings/telemetry/pipeline'
 import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/sea/paths'
 import { LOG_STREAM, O2_IMAGE, RETENTION_DAYS, stateDirectory } from '@kobato/pack/trace/lib'
+import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
+import { TRACE_METRIC_NAMES, TRACE_METRIC_STREAM_PREFIXES } from '@kobato/server/floor/settings/telemetry/metrics'
+import {
+  RUM_PRIVACY_PIPELINE_DESCRIPTION,
+  RUM_PRIVACY_VRL_SHA256,
+} from '@kobato/server/floor/settings/telemetry/pipeline'
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useSidebar } from '@kobato/ui/lib/sidebar-context'

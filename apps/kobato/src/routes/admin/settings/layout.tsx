@@ -1,4 +1,4 @@
-import type { SecretMasks, SettingsBundle } from '@kobato/base/settings/types'
+import type { SecretMasks, SettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/api/browser/client'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

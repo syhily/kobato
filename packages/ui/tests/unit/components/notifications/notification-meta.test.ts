@@ -1,4 +1,4 @@
-import { makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { formatNotificationTime, notificationMeta } from '@kobato/ui/components/notifications/notification-meta'
 import { MegaphoneIcon, MessageSquareIcon, ShieldAlertIcon, WrenchIcon } from 'lucide-react'
 import { describe, expect, it } from 'vitest'

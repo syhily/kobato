@@ -1,4 +1,4 @@
-import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import {
   buildDefaultSectionPayloads,
   SECTION_REGISTRY,

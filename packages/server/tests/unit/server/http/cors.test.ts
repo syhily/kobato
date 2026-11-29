@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/base/settings/snapshot'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'

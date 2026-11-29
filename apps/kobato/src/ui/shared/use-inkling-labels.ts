@@ -1,4 +1,4 @@
-import type { KobatoInklingLabelKey } from '@kobato/base/i18n/inkling-labels/en-US'
+import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'
 import type { InklingHostMenuLabelKey, InklingLabels, InklingLabelsInput } from '@kobato/inkling'
 
 import { useDocumentLabels } from '@kobato/ui/lib/use-document-labels'

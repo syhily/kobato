@@ -1,10 +1,10 @@
-import type { BrandingObjectRef, StorageDriver } from '@kobato/base/settings/types'
+import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BinarySlot, SvgSlot } from '@kobato/server/assets/defaults'
 
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createBoundedMap } from '@kobato/base/utils/memo'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { BINARY_SLOTS, SVG_SLOTS } from '@kobato/server/assets/defaults'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'

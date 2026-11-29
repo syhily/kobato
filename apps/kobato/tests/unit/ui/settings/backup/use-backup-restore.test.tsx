@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act, waitFor } from '@testing-library/react'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

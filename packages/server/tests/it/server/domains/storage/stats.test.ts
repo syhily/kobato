@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle, BrandingObjectRef } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle, BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'

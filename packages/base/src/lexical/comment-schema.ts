@@ -1,7 +1,7 @@
-import { COMMENT_NODE_TYPES } from '@kobato/base/lexical/node-whitelist'
-import { buildLexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { buildLexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { z } from 'zod'
 
 export const COMMENT_LIST_MAX_DEPTH = 4

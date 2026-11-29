@@ -1,5 +1,5 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'

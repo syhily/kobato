@@ -4,11 +4,11 @@ import type {
   ReplyCommentInput,
   ReplyCommentOutput,
 } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser } from '@kobato/base/catalog/model'
+import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { Button } from '@kobato/ui/components/button'
 import { CommentMarkdownEditor } from '@kobato/ui/components/CommentMarkdownEditor'
 import { Input } from '@kobato/ui/components/input'

@@ -1,6 +1,6 @@
-import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { type FeedLinkOptions, routeMeta } from '@kobato/base/catalog/seo/meta'
 import { pagePath } from '@kobato/server/domains/content/urls'

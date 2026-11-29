@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { I18nMessages } from '@kobato/ui/lib/I18nProvider'
 import type { ReactNode } from 'react'
 

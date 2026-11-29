@@ -1,4 +1,4 @@
-import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
   dateFilterLabel as dateFilterLabelBase,

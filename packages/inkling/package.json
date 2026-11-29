@@ -48,6 +48,7 @@
     "@codemirror/lang-javascript": "catalog:",
     "@codemirror/language": "catalog:",
     "@codemirror/view": "catalog:",
+    "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",
     "@kobato/ui": "workspace:*",

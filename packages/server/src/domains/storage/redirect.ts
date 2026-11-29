@@ -1,5 +1,5 @@
 import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'

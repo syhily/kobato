@@ -1,7 +1,7 @@
-import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/api/floor/settings/types'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { LOCAL_QUOTES } from '@kobato/server/render/calendar/local-quotes'

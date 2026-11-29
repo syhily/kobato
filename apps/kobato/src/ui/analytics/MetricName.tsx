@@ -1,5 +1,5 @@
 import type { MetricType } from '@kobato/api/contracts/admin/analytics'
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ComponentType } from 'react'
 
 import { formatDisplayName } from '@kobato/base/utils/format'

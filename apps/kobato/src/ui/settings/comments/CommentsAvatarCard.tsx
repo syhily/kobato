@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { CommentsLoaderShape } from '@kobato/base/settings/projection'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'

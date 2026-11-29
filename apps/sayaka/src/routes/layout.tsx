@@ -1,5 +1,5 @@
-import { isRecord } from '@kobato/base/utils/type-guards'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Outlet, useLocation, useMatches, useRouteLoaderData } from 'react-router'
 
 import type { RouteHandle } from '@/root'

@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { computeBodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { escapeCdataPayload, sanitizeFeedHtml } from '@kobato/server/render/feed/generator'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

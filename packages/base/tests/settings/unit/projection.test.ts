@@ -1,4 +1,4 @@
-import type { CommentsSettings, MailSettings } from '@kobato/base/settings/types'
+import type { CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
 
 import { projectAssetsForAdmin, projectCommentsForAdmin, projectMailForAdmin } from '@kobato/base/settings/projection'
 import { describe, expect, it } from 'vitest'

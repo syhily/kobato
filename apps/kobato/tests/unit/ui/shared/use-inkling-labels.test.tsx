@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { kobatoInklingLabelsZhCN } from '@kobato/base/i18n/inkling-labels/zh-CN'
-import { kobatoInklingLabelsZhTW } from '@kobato/base/i18n/inkling-labels/zh-TW'
+import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
+import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
 import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
 import { documentFactsFor } from '@kobato/ui/tests/utils/document-facts'
 import { render } from '@testing-library/react'

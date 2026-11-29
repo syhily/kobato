@@ -1,4 +1,4 @@
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

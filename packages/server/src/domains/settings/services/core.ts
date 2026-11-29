@@ -1,14 +1,14 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { SectionMeta } from '@kobato/base/settings/sections/registry'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
 
+import { securitySection } from '@kobato/api/floor/settings/sections/security'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isValidPasskeyDomain } from '@kobato/base/auth/network'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { securitySection } from '@kobato/base/settings/sections/security'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
 import {
   SECTION_REGISTRY,

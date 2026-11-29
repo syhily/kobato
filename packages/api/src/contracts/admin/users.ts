@@ -1,8 +1,8 @@
-import type { Role } from '@kobato/base/auth/roles'
+import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { loginMethodSchema, type AccountSessionDto } from '@kobato/api/contracts/account/self'
 import { clearable, idString, isoDateTime, mergePatchInput } from '@kobato/api/contracts/primitives'
-import { optionalHttpUrlSchema } from '@kobato/base/utils/url-schema'
+import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
 import { z } from 'zod'
 
 export const adminUserDto = z.object({

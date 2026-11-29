@@ -1,9 +1,9 @@
-import type { ClientTag } from '@kobato/base/catalog/model'
-import type { AppLocalization } from '@kobato/base/settings/app-localization'
-import type { SidebarSettings } from '@kobato/base/settings/types'
+import type { ClientTag } from '@kobato/api/floor/catalog/model'
+import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
-import { getSidebarWidgetCount } from '@kobato/base/settings/presentation'
+import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { sampleSize } from '@kobato/base/utils/sampling'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 

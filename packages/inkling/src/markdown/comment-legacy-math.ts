@@ -1,8 +1,8 @@
+import type { LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
-import type { LexicalNodeJson } from '@kobato/base/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 
 type MutableNode = Record<string, unknown> & { type: string; children?: LexicalNodeJson[] }
 

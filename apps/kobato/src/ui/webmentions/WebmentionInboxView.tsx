@@ -1,9 +1,9 @@
 import type { AdminWebmentionWire } from '@kobato/api/contracts/admin/webmentions'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { orpc } from '@kobato/api/browser/client'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { tryParseUrl } from '@kobato/base/utils/safe-url'
+import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Badge, type BadgeProps } from '@kobato/ui/components/badge'
 import { Button } from '@kobato/ui/components/button'

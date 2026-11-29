@@ -1,8 +1,8 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser, DraftMarker } from '@kobato/base/catalog/model'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { MarkdownHeading } from '@kobato/base/lexical/headings'
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { CommentFormUser, DraftMarker } from '@kobato/api/floor/catalog/model'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { sanitizeHtml } from '@kobato/base/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/base/utils/site-date'

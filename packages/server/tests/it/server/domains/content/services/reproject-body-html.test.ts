@@ -1,4 +1,4 @@
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'

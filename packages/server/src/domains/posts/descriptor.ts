@@ -1,13 +1,13 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { Post } from '@kobato/base/catalog/model'
+import type { Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ContentRow, NewPostMeta, PostMetaRow } from '@kobato/db/sqlite/types'
 import type { MetaEntityDescriptor } from '@kobato/server/domains/content/entities/descriptor'
 
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { idFromString } from '@kobato/base/utils/id'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,

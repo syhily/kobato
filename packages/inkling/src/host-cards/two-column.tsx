@@ -2,7 +2,7 @@ import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/node
 import type { EditorState, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
+import { TWO_COLUMN_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import {

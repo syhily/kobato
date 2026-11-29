@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'

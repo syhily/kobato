@@ -1,6 +1,6 @@
-import { uiMessagesFor } from '@kobato/base/i18n/catalog'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { formatUiMessage } from '@kobato/base/i18n/format-message'
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
 import { createIntl, createIntlCache } from 'react-intl'
 import { describe, expect, it } from 'vitest'
 

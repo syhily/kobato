@@ -1,10 +1,10 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { tryParseUrl } from '@kobato/base/utils/safe-url'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
 import { wirePostPublishHook } from '@kobato/server/domains/posts/publish-hooks'

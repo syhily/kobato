@@ -1,6 +1,6 @@
 import { orpc } from '@kobato/api/browser/client'
 import { isApiAccepted } from '@kobato/api/client/error'
-import { DEFAULT_LOCALE, type AppLocale } from '@kobato/base/i18n/locales'
+import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { formatBytes } from '@kobato/base/utils/format'
 import { Button } from '@kobato/ui/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@kobato/ui/components/dialog'

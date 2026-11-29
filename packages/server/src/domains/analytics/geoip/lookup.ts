@@ -1,6 +1,6 @@
 import type { City, ReaderModel } from '@maxmind/geoip2-node'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { serverConfig } from '@kobato/server/infra/config'
 import { MAXMIND_DB_PATH, isPathInside } from '@kobato/server/infra/data-paths'
 import { deleteDevHostValue, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'

@@ -1,7 +1,7 @@
-import type { SocialNetwork } from '@kobato/base/settings/socials'
-import type { NavigationItem } from '@kobato/base/settings/types'
+import type { SocialNetwork } from '@kobato/api/floor/settings/socials'
+import type { NavigationItem } from '@kobato/api/floor/settings/types'
 
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { BrandLogo } from '@kobato/ui/components/BrandLogo'
 import { Button } from '@kobato/ui/components/button'
 import { IconButtonContent } from '@kobato/ui/components/icon-button-content'

@@ -3,7 +3,6 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
-import { resolveAppLocalization } from '@kobato/base/settings/app-localization'
 import { formatBytes } from '@kobato/base/utils/format'
 import {
   findImagesByStoragePaths,
@@ -12,6 +11,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/image'
 import { type ImageKindSpec, buildObjectKey } from '@kobato/server/domains/images/key'
 import { toAdminImageDto } from '@kobato/server/domains/images/services/admin-read'
+import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'

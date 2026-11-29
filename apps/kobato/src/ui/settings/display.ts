@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
 export type SettingsNavGroup = 'site' | 'content' | 'service' | 'system'
 

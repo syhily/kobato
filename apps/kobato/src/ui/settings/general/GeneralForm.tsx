@@ -1,4 +1,4 @@
-import type { SiteIdentitySettings } from '@kobato/base/settings/types'
+import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { GeneralAuthorCard } from '@/ui/settings/general/GeneralAuthorCard'
 import { GeneralFooterCard } from '@/ui/settings/general/GeneralFooterCard'

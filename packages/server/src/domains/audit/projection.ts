@@ -2,8 +2,8 @@ import type { auditLog } from '@kobato/db/sqlite/schema/config'
 import type { z } from 'zod'
 
 import { auditLogItemDto } from '@kobato/api/contracts/admin/audit'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { isRecord } from '@kobato/base/utils/type-guards'
 import { maskIp, maskUserAgent, stripL3Markers } from '@kobato/server/domains/audit/privacy'
 
 export function parseDate(dateStr: string | undefined): Date | undefined {

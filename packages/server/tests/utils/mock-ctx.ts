@@ -1,9 +1,9 @@
-import type { AppLocalization } from '@kobato/base/settings/app-localization'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { createLazyAppSnapshot } from '@kobato/base/settings/app-localization'
+import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 
 export interface MockCtxOptions {

@@ -1,4 +1,4 @@
-import type { ListingPostCard, ListingPostCardWithMetadata } from '@kobato/base/catalog/model'
+import type { ListingPostCard, ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/model'
 import type { ReactNode } from 'react'
 
 import { formatShowDate } from '@kobato/base/utils/site-date'

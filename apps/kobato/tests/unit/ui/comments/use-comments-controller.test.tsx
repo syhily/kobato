@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { makeAdminComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { tZhCN } from '@kobato/base/tests/utils/i18n'
+import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { type SingleDateFilterValue } from '@kobato/ui/components/filter-bar/date-filter'
 import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
 import { renderHook } from '@kobato/ui/tests/utils/hook'

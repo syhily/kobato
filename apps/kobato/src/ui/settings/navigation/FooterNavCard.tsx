@@ -1,4 +1,4 @@
-import type { FooterNavItem, NavigationSettings, SocialItem } from '@kobato/base/settings/types'
+import type { FooterNavItem, NavigationSettings, SocialItem } from '@kobato/api/floor/settings/types'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'

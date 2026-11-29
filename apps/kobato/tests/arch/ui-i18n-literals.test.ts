@@ -15,13 +15,15 @@ const SCAN_ROOTS = [
   'packages/server/src',
   'packages/api/src/contracts',
   'packages/api/src/browser',
+  'packages/api/src/floor',
   'packages/base/src',
   'packages/ui/src',
 ] as const
 
 const ALLOWLIST: readonly ScanAllowlistEntry[] = [
-  { path: 'packages/base/src/i18n/locales.ts', rules: ['hardcoded-locale', 'han-literal'] },
-  { path: 'packages/base/src/i18n/catalog.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/api/src/floor/i18n/locales.ts', rules: ['hardcoded-locale', 'han-literal'] },
+  { path: 'packages/api/src/floor/i18n/catalog.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/server/src/floor/i18n/server-catalog.ts', rules: ['hardcoded-locale'] },
   { path: 'packages/base/src/utils/format.ts', rules: ['hardcoded-locale'] },
   { path: 'apps/sayaka/src/ui/LikeActions.tsx', rules: ['hardcoded-locale'], text: 'zh_cn' },
   {
@@ -99,7 +101,7 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
   { path: 'packages/ui/src/components/SearchShortcutHint.tsx', rules: ['jsx-text'], text: 'K' },
   { path: 'apps/kobato/src/ui/users/UserDetailView.tsx', rules: ['jsx-text'], text: 'Passkey' },
   { path: 'apps/kobato/src/ui/users/UserEditForm.tsx', rules: ['jsx-attribute'], text: 'https://example.com' },
-  { path: 'packages/base/src/i18n/inkling-labels.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/api/src/floor/i18n/inkling-labels.ts', rules: ['hardcoded-locale'] },
   { path: 'packages/inkling/src/labels/load-inkling-labels.ts', rules: ['hardcoded-locale'] },
   { path: 'apps/kobato/src/ui/editor-shell/RevisionsDrawer.tsx', rules: ['jsx-text'], text: 'R' },
   { path: 'apps/kobato/src/ui/editor/pickers/ImageLibraryPicker.tsx', rules: ['jsx-text'], text: '×' },
@@ -148,9 +150,9 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
     rules: ['han-literal'],
     text: '🎵 此文章包含音乐播放器，请访问原文收听。',
   },
-  { path: 'packages/base/src/settings/presentation.ts', rules: ['han-literal'], text: '尾声礼记' },
-  { path: 'packages/base/src/settings/socials.ts', rules: ['han-literal'], text: '微博' },
-  { path: 'packages/base/src/settings/socials.ts', rules: ['han-literal'], text: '微信' },
+  { path: 'packages/api/src/floor/settings/presentation.ts', rules: ['han-literal'], text: '尾声礼记' },
+  { path: 'packages/api/src/floor/settings/socials.ts', rules: ['han-literal'], text: '微博' },
+  { path: 'packages/api/src/floor/settings/socials.ts', rules: ['han-literal'], text: '微信' },
 ]
 
 function rules(source: string, file = 'fixture.tsx'): string[] {
@@ -176,8 +178,8 @@ describe('production sources', () => {
     expect(result.allowlisted.length).toBeGreaterThan(0)
     expect(new Set(result.allowlisted.map((violation) => violation.file))).toEqual(
       new Set([
-        'packages/base/src/i18n/locales.ts',
-        'packages/base/src/i18n/catalog.ts',
+        'packages/api/src/floor/i18n/locales.ts',
+        'packages/api/src/floor/i18n/catalog.ts',
         'packages/base/src/utils/format.ts',
         'apps/sayaka/src/ui/LikeActions.tsx',
         'apps/sayaka/src/ui/comments/CommentReplyForm.tsx',
@@ -203,7 +205,7 @@ describe('production sources', () => {
         'apps/kobato/src/ui/users/UserDetailView.tsx',
         'apps/kobato/src/ui/users/UserEditForm.tsx',
 
-        'packages/base/src/i18n/inkling-labels.ts',
+        'packages/api/src/floor/i18n/inkling-labels.ts',
         'packages/inkling/src/labels/load-inkling-labels.ts',
         'apps/kobato/src/ui/editor-shell/RevisionsDrawer.tsx',
         'apps/kobato/src/ui/editor/pickers/ImageLibraryPicker.tsx',
@@ -225,6 +227,7 @@ describe('production sources', () => {
         'packages/inkling/src/components/ui/EmojiPickerPortal.tsx',
         'packages/server/src/domains/auth/primitives.ts',
         'packages/server/src/domains/settings/services/admin-projection.ts',
+        'packages/server/src/floor/i18n/server-catalog.ts',
         'packages/base/src/utils/slug-char-map.ts',
         'packages/server/src/infra/sea/intl-probe.ts',
         'packages/server/src/infra/config.ts',
@@ -232,8 +235,8 @@ describe('production sources', () => {
         'packages/inkling/src/host-cards/menu-matches.ts',
         'packages/inkling/src/headless/cards/solution.ts',
         'packages/inkling/src/headless/cards/music-player.ts',
-        'packages/base/src/settings/presentation.ts',
-        'packages/base/src/settings/socials.ts',
+        'packages/api/src/floor/settings/presentation.ts',
+        'packages/api/src/floor/settings/socials.ts',
       ]),
     )
   })
@@ -249,16 +252,16 @@ describe('production sources', () => {
   it('reaches every file under the roots, including nested catalogs', { timeout: 120_000 }, () => {
     const { scannedFiles } = scanProduction()
 
-    expect(scannedFiles).toContain('packages/base/src/i18n/locales.ts')
-    expect(scannedFiles).toContain('packages/base/src/i18n/messages/ui/en-US.ts')
-    expect(scannedFiles).toContain('packages/base/src/i18n/messages/server/zh-TW.ts')
+    expect(scannedFiles).toContain('packages/api/src/floor/i18n/locales.ts')
+    expect(scannedFiles).toContain('packages/api/src/floor/i18n/messages/ui/en-US.ts')
+    expect(scannedFiles).toContain('packages/server/src/floor/i18n/messages/server/zh-TW.ts')
 
     expect(scannedFiles).toEqual(
       expect.arrayContaining([
         'apps/kobato/src/ui/settings/display.ts',
-        'packages/base/src/settings/cache-bucket.ts',
-        'packages/base/src/settings/cache-registry.ts',
-        'packages/base/src/auth/roles.ts',
+        'packages/api/src/floor/settings/cache-bucket.ts',
+        'packages/api/src/floor/settings/cache-registry.ts',
+        'packages/api/src/floor/auth/roles.ts',
         'packages/base/src/utils/site-date.ts',
         'apps/kobato/src/ui/analytics/time-labels.ts',
         'apps/kobato/src/ui/editor-shell/wall-clock.ts',
@@ -294,8 +297,8 @@ describe('production sources', () => {
         'packages/server/src/domains/auth/passkey/service.ts',
         'packages/server/src/domains/auth/session-guard.ts',
         'packages/server/src/domains/auth/schema.ts',
-        'packages/base/src/settings/sections/assets.ts',
-        'packages/base/src/settings/sections/security.ts',
+        'packages/api/src/floor/settings/sections/assets.ts',
+        'packages/api/src/floor/settings/sections/security.ts',
         'packages/server/src/domains/settings/services/section-patch.ts',
         'packages/server/src/http/middlewares/hono-rbac.ts',
         'packages/server/src/http/middlewares/rate-limit.ts',
@@ -304,10 +307,10 @@ describe('production sources', () => {
         'packages/server/src/http/localized-http-exception.ts',
         'packages/server/src/http/controllers/admin/settings.controller.ts',
 
-        'packages/base/src/settings/sections/assets.ts',
-        'packages/base/src/settings/sections/comments.ts',
-        'packages/base/src/settings/sections/security.ts',
-        'packages/base/src/settings/sections/backup.ts',
+        'packages/api/src/floor/settings/sections/assets.ts',
+        'packages/api/src/floor/settings/sections/comments.ts',
+        'packages/api/src/floor/settings/sections/security.ts',
+        'packages/api/src/floor/settings/sections/backup.ts',
         'packages/server/src/domains/taxonomies/shared.ts',
         'packages/server/src/domains/taxonomies/categories/services/mutate.ts',
         'packages/server/src/domains/content/lifecycle.ts',
@@ -354,7 +357,7 @@ describe('production sources', () => {
 
         'packages/server/src/domains/analytics/geoip/update.ts',
         'packages/server/src/domains/update/pipeline.ts',
-        'packages/base/src/utils/url-schema.ts',
+        'packages/api/src/floor/utils/url-schema.ts',
 
         'apps/kobato/src/ui/settings/comments/CommentsAvatarCard.tsx',
         'packages/server/src/infra/email/sender.ts',

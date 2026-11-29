@@ -1,6 +1,6 @@
-import type { BrandingObjectRef } from '@kobato/base/settings/types'
+import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'

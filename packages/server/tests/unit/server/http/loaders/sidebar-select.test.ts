@@ -1,10 +1,10 @@
-import type { AppLocalization } from '@kobato/base/settings/app-localization'
-import type { SidebarSettings } from '@kobato/base/settings/types'
+import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
-import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
 import { selectSidebarTags, sidebarSelection, sidebarSelectionSeed } from '@kobato/server/http/loaders/sidebar-select'
 import { describe, expect, it } from 'vitest'
 

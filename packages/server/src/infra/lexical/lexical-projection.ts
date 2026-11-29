@@ -1,4 +1,4 @@
-import type { LexicalEditorState, LexicalNodeJson } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 import type { LexicalStateToHtmlOptions } from '@kobato/inkling/headless'
 
 import {
@@ -6,10 +6,10 @@ import {
   MUSIC_PLAYER_NODE_TYPE,
   SOLUTION_NODE_TYPE,
   TWO_COLUMN_NODE_TYPE,
-} from '@kobato/base/lexical/node-whitelist'
+} from '@kobato/api/floor/lexical/node-whitelist'
+import { resolveFootnotesSectionTitle } from '@kobato/api/floor/settings/presentation'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { resolveFootnotesSectionTitle } from '@kobato/base/settings/presentation'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/inkling/headless'
 import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
 import {

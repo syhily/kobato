@@ -47,7 +47,7 @@
     "test": "cargo test"
   },
   "devDependencies": {
-    "@kobato/base": "workspace:*",
+    "@kobato/api": "workspace:*",
     "@kobato/test": "workspace:*",
     "@napi-rs/cli": "catalog:",
     "@playwright/test": "catalog:",

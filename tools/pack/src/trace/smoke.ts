@@ -1,9 +1,7 @@
 import type { O2Context, TraceState } from '@kobato/pack/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
-import { TRACE_METRIC_STREAMS } from '@kobato/base/settings/telemetry/metrics'
-import { RUM_PRIVACY_FUNCTION_NAME, RUM_PRIVACY_PIPELINE_NAME } from '@kobato/base/settings/telemetry/pipeline'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
 import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
 import {
@@ -42,6 +40,8 @@ import {
   warn,
 } from '@kobato/pack/trace/lib'
 import { applyRetention } from '@kobato/pack/trace/provision'
+import { TRACE_METRIC_STREAMS } from '@kobato/server/floor/settings/telemetry/metrics'
+import { RUM_PRIVACY_FUNCTION_NAME, RUM_PRIVACY_PIPELINE_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { chromium } from '@playwright/test'
 import bcrypt from 'bcryptjs'

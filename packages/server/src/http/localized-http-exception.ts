@@ -1,5 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'

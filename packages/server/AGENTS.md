@@ -12,11 +12,19 @@ server/
 ├── bootstrap/  # Composition root: startKobato, engine lifecycles and wire* seams.
 ├── infra/      # Technical primitives — zero business knowledge (src/infra/AGENTS.md).
 ├── domains/    # Self-contained business modules (one folder per domain).
+├── floor/      # The server's own former floor modules (secrets, server catalogs, projections — below).
 ├── http/       # HTTP perimeter (oRPC + Hono).
 └── render/     # Output products (RSS/Atom, OG, calendar, SEO).
 ```
 
 ## Layer graph (`apps/kobato/tests/arch/server-layers.test.ts`)
+
+- `floor/` is the server's half of the old floor package: `catalog/projection` (the detail/listing projections),
+  `i18n/server-catalog` + `i18n/messages/server/*` (the server message catalogs and their selectors), `settings/secrets`
+  (`SECRET_FIELDS`, redaction, mask metadata), `settings/app-localization`, `settings/representation-scopes`, and
+  `settings/telemetry/*` (the OpenObserve stream/metric/pipeline identity). It imports no `infra/`, `domains/`, `http/`,
+  `render/`, or `bootstrap/` module (pinned); every other layer may import it. The contract-vocabulary half lives in
+  `@kobato/api/floor`, the shared isomorphic helpers in `@kobato/base`.
 
 - Only `bootstrap/` may know every layer. `bootstrap/start-kobato.ts` is the composition root: `startKobato(options)`
   builds the app, wraps its fetch handler (`http/leaked-response.ts`) before anything binds it, listens (or adopts the
@@ -256,8 +264,8 @@ Two embedded engines, zero services:
 ## Configuration & install gate
 
 - Source of truth: the `setting` table, one JSON row per section; the 19 Section schemas/defaults live in
-  `@kobato/base/settings/sections`, the server registry adds write validation. Adding a section = one shared Section
-  module + one registry line.
+  `@kobato/api/floor/settings/sections`, the server registry adds write validation. Adding a section = one shared
+  Section module + one registry line.
 - SSR reads via `requireBlogSettingsSection('<key>')`; UI uses per-section hooks and MUST NOT read the whole bundle.
 - Install: `/admin/setup` creates the first admin and seeds defaults; `honoInstallGateMiddleware` gates on "has
   admin" == "installed" and exempts `/admin/assets/` (an uninstalled instance must still serve its own setup shell

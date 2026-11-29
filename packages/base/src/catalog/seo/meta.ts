@@ -1,15 +1,15 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { BlogSettingsBundle, SiteAssetBranding } from '@kobato/base/settings/types'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { BlogSettingsBundle, SiteAssetBranding } from '@kobato/api/floor/settings/types'
 import type { MetaDescriptor } from 'react-router'
 
+import { isSupportedLocale, toOpenGraphLocale } from '@kobato/api/floor/i18n/locales'
+import { brandingVersionSuffix, extractXHandle } from '@kobato/api/floor/settings/presentation'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ogImagePathForSlug } from '@kobato/base/catalog/seo/og-image'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { isSupportedLocale, toOpenGraphLocale } from '@kobato/base/i18n/locales'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { brandingVersionSuffix, extractXHandle } from '@kobato/base/settings/presentation'
-import { isRecord } from '@kobato/base/utils/type-guards'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { joinUrl } from '@kobato/base/utils/urls'
 
 export interface SeoI18n {

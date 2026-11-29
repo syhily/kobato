@@ -1,4 +1,4 @@
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { DocumentFacts, DocumentFontFace } from '@kobato/ui/lib/document-facts-context'
 
 import { defaultFontStackFor } from '@kobato/ui/lib/font-stacks'

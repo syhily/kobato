@@ -1,13 +1,13 @@
 import type { LatestComment } from '@kobato/api/contracts/public/comments'
-import type { BlogSettingsBundle } from '@kobato/base/settings/types'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { CommentAndUser, CommentItem, Comments } from '@kobato/server/domains/comments/types'
 
-import { hasAtLeast } from '@kobato/base/auth/roles'
+import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { getSidebarWidgetCount } from '@kobato/base/settings/presentation'
 import { idFromString } from '@kobato/base/utils/id'
 import {
   commentFingerprintRows,

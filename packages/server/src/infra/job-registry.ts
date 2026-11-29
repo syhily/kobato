@@ -1,6 +1,6 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'

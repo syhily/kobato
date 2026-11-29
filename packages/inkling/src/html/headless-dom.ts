@@ -1,6 +1,6 @@
 import type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
 
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 export const HEADLESS_DOM_MISSING_MESSAGE =
   'inkling headless HTML conversion needs a DOM: pass options.dom or run where a global ' +

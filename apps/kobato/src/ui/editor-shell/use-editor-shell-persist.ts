@@ -1,8 +1,8 @@
 import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { NavigateFunction } from 'react-router'
 
-import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/base/lexical/schema'
+import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
 import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'

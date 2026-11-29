@@ -1,8 +1,8 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
-import { avatarImageUrl } from '@kobato/base/assets/avatar'
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
-import { safeHref } from '@kobato/base/utils/safe-url'
+import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { AvatarSkeleton } from '@kobato/ui/components/avatar'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'

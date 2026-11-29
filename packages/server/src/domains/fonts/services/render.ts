@@ -1,5 +1,5 @@
-import type { ResolvedFont, ResolvedFonts } from '@kobato/base/assets/fonts'
-import type { FontsSettings } from '@kobato/base/settings/types'
+import type { ResolvedFont, ResolvedFonts } from '@kobato/api/floor/assets/fonts'
+import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { findFontsByIds, resolveSlotOrder } from '@kobato/server/domains/fonts/services/read'

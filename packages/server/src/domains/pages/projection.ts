@@ -1,5 +1,5 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-import type { Page } from '@kobato/base/catalog/model'
+import type { Page } from '@kobato/api/floor/catalog/model'
 import type { ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
 
 import { toAdminMetaDto } from '@kobato/server/domains/content/entities/projection'

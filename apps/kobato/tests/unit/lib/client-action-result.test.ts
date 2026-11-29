@@ -1,8 +1,9 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
-import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { serverMessagesFor, uiMessagesFor } from '@kobato/base/i18n/catalog'
+import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { authFlowMessage } from '@kobato/server/domains/auth/services/shared'
+import { serverMessagesFor } from '@kobato/server/floor/i18n/server-catalog'
 import { describe, expect, it } from 'vitest'
 
 import { toClientActionResult } from '@/lib/client-action-result'

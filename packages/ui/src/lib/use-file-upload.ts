@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ToastTranslator } from '@kobato/ui/lib/toast-api-error'
 
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'

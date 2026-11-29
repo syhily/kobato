@@ -1,4 +1,4 @@
-import type { SeoSettings } from '@kobato/base/settings/types'
+import type { SeoSettings } from '@kobato/api/floor/settings/types'
 
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 

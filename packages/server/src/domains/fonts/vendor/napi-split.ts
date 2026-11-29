@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getLogger } from '@kobato/server/infra/logger'
 import { FONTS_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/sea/native-require'
 

@@ -1,5 +1,5 @@
-import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'

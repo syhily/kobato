@@ -1,4 +1,4 @@
-import type { LexicalEditorState } from '@kobato/base/lexical/schema'
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
 import { visitLexicalNodes } from '@kobato/base/lexical/walk'

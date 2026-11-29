@@ -1,4 +1,4 @@
-import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
+import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import {

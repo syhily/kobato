@@ -1,5 +1,5 @@
-import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
-import { makeTranslator } from '@kobato/base/tests/utils/i18n'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { NAV_GROUP_LABEL_KEYS, SECTION_DISPLAY } from '@/ui/settings/display'

@@ -10,14 +10,14 @@ package under `packages/fonts`.
   Vite plugins and the front-end config factory (`src/vite/`), release automation, plus two internal layers —
   `src/instance/` (everything that runs out of process: the live-instance driver, the process primitives, and the shared
   Playwright journey support, with `playwright.config.ts` at the package root) and `src/trace/` (the OpenObserve DEV
-  container tooling). The instance layer depends on `@kobato/test` and may reach `@kobato/base/settings` and
-  `@kobato/base/utils` to stage and drive a booted instance.
+  container tooling). The instance layer depends on `@kobato/test` and may reach `@kobato/api/floor/settings` and
+  `@kobato/api/floor/utils` to stage and drive a booted instance.
 
 ## Boundary rules
 
 - **Product src never depends on tools** — not even type-only (`apps/kobato/tests/arch/package-dag.test.ts`). Tools may
-  depend on product packages (`pack`'s instance layer reaches `@kobato/base/settings` and `@kobato/base/utils` for the
-  driver; both layers reach the floor package), never the reverse.
+  depend on product packages (`pack`'s instance layer reaches `@kobato/api/floor/settings` and `@kobato/api/floor/utils`
+  for the driver; both layers reach the contract's floor vocabulary), never the reverse.
 - **No cycle of any kind** in the workspace dependency graph — `dependencies`, `devDependencies`, and
   `optionalDependencies` edges together (`apps/kobato/tests/arch/package-dag.test.ts` builds the graph from every
   workspace `package.json` and fails with the cycle printed; pnpm's install stays warning-free). Every cycle is

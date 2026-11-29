@@ -1,7 +1,7 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 
-import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
 import { isDeepStrictEqual } from 'node:util'
 

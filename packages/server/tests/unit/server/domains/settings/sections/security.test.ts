@@ -1,4 +1,4 @@
-import { securitySchema } from '@kobato/base/settings/sections/security'
+import { securitySchema } from '@kobato/api/floor/settings/sections/security'
 import { describe, expect, it } from 'vitest'
 
 describe('securitySchema', () => {

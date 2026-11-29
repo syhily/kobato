@@ -7,10 +7,10 @@ import type {
 } from '@kobato/api/contracts/public/images'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { imagesContract } from '@kobato/api/rpc/public/images'
 import { APP_VERSION } from '@kobato/base/distribution/app'
 import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import { joinUrl } from '@kobato/base/utils/urls'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { resolveImageRef } from '@kobato/server/domains/images/services/resolve'

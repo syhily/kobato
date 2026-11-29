@@ -1,8 +1,8 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
-import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/base/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
-import { rateLimitBucketMessages } from '@kobato/base/settings/rate-limit-bucket'
+import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import {
   descriptorFor,
   descriptorMessage,

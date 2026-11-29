@@ -8,7 +8,7 @@ during the admin connection test. Nothing here writes `kobato.config.json`. Full
 - `{up,down,init,provision,status}.ts` — container lifecycle; `smoke.ts` — the end-to-end signal check, which boots the
   three DEV servers through `@kobato/pack/instance/dev-instance`, signs in and stages through
   `@kobato/pack/instance/client`, and takes its ports and sleeps from `@kobato/pack/instance/process`.
-- Protocol names come from `@kobato/base/settings/telemetry`; dashboard/VRL assets are read from
+- Protocol names come from `@kobato/server/floor/settings/telemetry`; dashboard/VRL assets are read from
   `packages/server/src/domains/observability/assets` (never copied).
 
 ## Commands

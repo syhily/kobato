@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { ContentSettings } from '@kobato/base/settings/types'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { ContentSettings } from '@kobato/api/floor/settings/types'
 
 export interface ContentFormProps {
   content: ContentSettings

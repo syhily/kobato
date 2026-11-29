@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   CHUNKS_SENTINEL,
   WARMUP_GLOBAL_EXCLUDED_PATTERNS,
@@ -10,7 +11,6 @@ import {
   parseClientManifest,
   type WarmupManifest,
 } from '@kobato/base/distribution/warmup-manifest'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { build } from 'vite'

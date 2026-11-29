@@ -1,15 +1,15 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
-import type { AppLocalization } from '@kobato/base/settings/app-localization'
-import type { BlogSettingsBundle, RateLimitBucket, RateLimitSettings } from '@kobato/base/settings/types'
+import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { BlogSettingsBundle, RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
 import type { CommentTokenCookie } from '@kobato/server/domains/comments/services/comment-token'
+import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import type { AnyContractRouter } from '@orpc/contract'
 import type { z } from 'zod'
 
-import { hasAtLeast, type Role } from '@kobato/base/auth/roles'
+import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   parseCommentTokensCookie,

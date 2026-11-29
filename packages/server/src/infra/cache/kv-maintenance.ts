@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { CACHE_DECLARATIONS } from '@kobato/base/settings/cache-registry'
+import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { purgeExpiredOneTimeTokens } from '@kobato/db/sqlite/operations/identity/otp'
 import { purgeExpiredSessions } from '@kobato/db/sqlite/operations/identity/session'
 import { sweepBucket } from '@kobato/server/infra/cache/file-store'

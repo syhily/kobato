@@ -1,6 +1,6 @@
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { FALLBACK_MESSAGE_IDS, fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
-import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
 import { describe, expect, it } from 'vitest'
 
 describe('i18n/fallback-messages', () => {

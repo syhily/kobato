@@ -1,4 +1,4 @@
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')
 const DEV_HOST_STATE_SLOT = Symbol.for('kobato.server.dev-host-state')

@@ -1,9 +1,9 @@
-import type { SettingsSection } from '@kobato/base/settings/sections'
-import type { SettingsSectionPatch } from '@kobato/base/settings/types'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 import type { z } from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { getLogger } from '@kobato/ui/lib/logger'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'

@@ -1,4 +1,4 @@
-import { observabilityDefaults, observabilitySchema } from '@kobato/base/settings/sections/observability'
+import { observabilityDefaults, observabilitySchema } from '@kobato/api/floor/settings/sections/observability'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
 import { describe, expect, it } from 'vitest'
 

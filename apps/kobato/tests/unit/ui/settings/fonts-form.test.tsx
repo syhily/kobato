@@ -8,7 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
-import type { FontsSettings } from '@kobato/base/settings/types'
+import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 
 import { MemoryRouter } from 'react-router'

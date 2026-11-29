@@ -1,4 +1,4 @@
-import type { AvatarSource } from '@kobato/base/assets/avatar'
+import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
