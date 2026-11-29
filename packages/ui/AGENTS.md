@@ -94,7 +94,7 @@ that imports no UI package, no message copy, and no route data is not a ui modul
   `use-notifications`, the notifications reads with the read-state cache patch — come from
   `@kobato/api/browser/use-notifications`. The TanStack Query binding stays at that seam: production source here imports
   neither `@orpc/react-query` nor `@orpc/client`.
-- The singleton's assembly (CSRF token store, same-origin `/rpc` URL) is documented in `sdks/api/AGENTS.md`.
+- The singleton's assembly (CSRF token store, same-origin `/rpc` URL) is documented in `packages/api/AGENTS.md`.
 
 ## Rules
 

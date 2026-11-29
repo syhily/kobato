@@ -4,7 +4,7 @@ import { vitestTestBase } from '@kobato/test/vitest.base'
 import { testDefine } from '@kobato/test/vitest.define'
 import { configDefaults, defineConfig } from 'vitest/config'
 
-const UNIT_TREE = 'sdks/api/tests/unit'
+const UNIT_TREE = 'packages/api/tests/unit'
 const UNIT_SETUP = '@kobato/test/setup/node'
 
 export const apiProjects = [

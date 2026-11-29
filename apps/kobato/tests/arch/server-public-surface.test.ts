@@ -7,7 +7,7 @@ const REPO_ROOT = process.cwd()
 const CONSUMING_TREES = [
   'apps/kobato/src',
   'apps/inkling-demo/src',
-  'sdks/api/src',
+  'packages/api/src',
   'packages/db/src',
   'packages/ui/src',
   'packages/inkling/src',

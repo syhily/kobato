@@ -10,7 +10,7 @@ const SOURCE_DIRS = [
   'packages/inkling/src',
   'packages/db/src',
   'packages/server/src',
-  'sdks/api/src/contracts',
+  'packages/api/src/contracts',
   'packages/base/src',
   'packages/ui/src',
 ].map((dir) => join(PROJECT_ROOT, dir))

@@ -2,7 +2,7 @@
 
 ## Workspace
 
-pnpm monorepo with four top-level code roots (`docs/` holds prose, gitignored `data/` holds runtime state):
+pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `data/` holds runtime state):
 
 - `apps/` — deployable apps: `kobato` (the backend and the workspace in one app, ADR-0012 §2: the `@kobato/server` Hono
   app that `src/server.ts` boots through `startKobato` and default-exports, and the workspace it serves — the admin,
@@ -13,24 +13,25 @@ pnpm monorepo with four top-level code roots (`docs/` holds prose, gitignored `d
   the other's directory), `sayaka` (the public-front-end split from ADR-0009: a React Router 8 SSR app that serves the
   public document perimeter and forwards `/rpc/*` and `/admin/*`+`/editor/*` to `kobato`), and `inkling-demo`
   (standalone Inkling playground, a React Router 8 **SPA** project like the workspace — `pnpm demo`, port 4323).
-- `sdks/` — the public surface (ADR-0012 §1), holding exactly one package: `api` (`@kobato/api`, the contract the server
-  implements — the oRPC procedure metadata, the client transport, and the browser assembly) (`sdks/AGENTS.md`).
-- `packages/` — private product packages, never published: `packages/base` (`@kobato/base`), the dependency floor
-  (ADR-0012 §1) — nine isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`,
-  `lexical`, `i18n`, `settings`, `catalog` — that every module of every project may import, with the direction between
-  them pinned at directory level (`packages/base/AGENTS.md`) — plus `@kobato/server`, `@kobato/db`, `@kobato/sdk`,
-  `@kobato/ui`, and `@kobato/inkling`. `@kobato/server` owns the backend's boot sequence (`bootstrap/start-kobato`) and
-  the workspace-serving Hono app (`http/kobato-app`, `http/spa-shell`) — the app hands over the workspace build's
-  location, nothing more. `@kobato/sdk` (`packages/sdk`) is the sdk for an application standing in front of a kobato
-  backend — the Hono layer with the forwarding, the two inbound protocol relays, the visitor address, and the scheme
-  fix, configured through options, never an environment variable (ADR-0012 §5): it depends on `@kobato/api` and nothing
-  else of kobato but the floor; the server implements the contract and never depends on the sdk. `@kobato/fonts`
-  (`packages/fonts`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
-  specifier string, never an import. `@kobato/ui` (`packages/ui`) is kobato's own front-end package: the design system,
-  the document shell, the features both front-ends render that call a procedure — the notifications family,
-  `use-logout`, `toast-api-error` — and the comment surface (the Markdown comment editor and the content renderer,
-  ADR-0012 §1). `@kobato/inkling` (`packages/inkling`) is the Lexical editor with a React-free `/headless/` document
-  model. Both are kobato's own UI and editor code, never a compatibility surface for external front-ends.
+- `packages/` — the product packages (`packages/AGENTS.md` is the umbrella). The two PUBLIC packages — the ones an
+  external user imports and that will be published (ADR-0012 §1): `packages/api` (`@kobato/api`, the contract the server
+  implements — the oRPC procedure metadata, the client transport, and the browser assembly) and `packages/sdk`
+  (`@kobato/sdk`, the sdk for an application standing in front of a kobato backend — the Hono layer with the forwarding,
+  the two inbound protocol relays, the visitor address, and the scheme fix, configured through options, never an
+  environment variable (ADR-0012 §5): it depends on `@kobato/api` and nothing else of kobato but the floor; the server
+  implements the contract and never depends on the sdk). The rest are private product packages, never published:
+  `packages/base` (`@kobato/base`), the dependency floor (ADR-0012 §1) — nine isomorphic React-free directories —
+  `utils`, `auth`, `assets`, `distribution`, `sanitize`, `lexical`, `i18n`, `settings`, `catalog` — that every module of
+  every project may import, with the direction between them pinned at directory level (`packages/base/AGENTS.md`) — plus
+  `@kobato/server`, `@kobato/db`, `@kobato/ui`, and `@kobato/inkling`. `@kobato/server` owns the backend's boot sequence
+  (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`, `http/spa-shell`) — the app hands
+  over the workspace build's location, nothing more. `@kobato/fonts` (`packages/fonts`) is the Rust font-slicing addon:
+  the product reaches it only through `nativeRequire` with a specifier string, never an import. `@kobato/ui`
+  (`packages/ui`) is kobato's own front-end package: the design system, the document shell, the features both front-ends
+  render that call a procedure — the notifications family, `use-logout`, `toast-api-error` — and the comment surface
+  (the Markdown comment editor and the content renderer, ADR-0012 §1). `@kobato/inkling` (`packages/inkling`) is the
+  Lexical editor with a React-free `/headless/` document model. Both are kobato's own UI and editor code, never a
+  compatibility surface for external front-ends.
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
   and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
@@ -121,7 +122,7 @@ section pins the direction graph only — package composition rules live in each
   level (the directory DAG lives in `packages/base/AGENTS.md`).
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **`packages/base` may
   be imported by every module; `packages/server`, `packages/db`, and `packages/fonts` are mounted only by `apps/kobato`,
-  its tests, and the tools**; **`sdks/` holds exactly one package, the contract `@kobato/api`, which imports
+  its tests, and the tools**; **the public packages are `@kobato/api` and `@kobato/sdk`: `packages/api` imports
   `packages/base` and never another `packages/*` package or an app, and `@kobato/sdk` imports `@kobato/api` and
   `packages/base` — never `packages/server`, `packages/db`, or `packages/fonts` — and never an app**.
 - `packages/ui` and `packages/inkling` are kobato's own front-end packages, never a compatibility surface: `@kobato/ui`
@@ -129,15 +130,15 @@ section pins the direction graph only — package composition rules live in each
   `apps/kobato`, `apps/sayaka`, `apps/inkling-demo`, and `packages/inkling`; `@kobato/inkling` is imported by
   `apps/kobato` and `apps/inkling-demo`, and its `/headless` surface only by `packages/server` and `packages/db` (sayaka
   imports no inkling JS — only its `cards.css` stylesheet). `@kobato/sdk` sits beside the contract on the same step
-  (`@kobato/base` ← `api` ← `sdk`): it imports the api client and the floor package, nothing else of kobato, and no sdks
-  package imports it; `@kobato/server` implements the contract and never depends on the sdk.
+  (`@kobato/base` ← `api` ← `sdk`): it imports the api client and the floor package, nothing else of kobato, and nothing
+  else under `packages/` imports it; `@kobato/server` implements the contract and never depends on the sdk.
 - `@kobato/api` → `@kobato/base` only: the contract validates post/page bodies with the floor's `@kobato/base/lexical`
   schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
   binding, and the contract's data hooks (`use-notifications`); a browser hook imports the contract, the client, and
   TanStack Query — never a UI package, never message copy, never a consumer's route data (ADR-0011 §3,
   `apps/kobato/tests/arch/base-react-free.test.ts`). `@kobato/server`, `@kobato/db`, and
-  `sdks/api/src/{contracts,rpc,client}` never import it.
+  `packages/api/src/{contracts,rpc,client}` never import it.
 - `@kobato/server` → `db`, `api`, `@kobato/base`, and Inkling only via `/headless`; never `ui` or `@kobato/sdk` in
   `src/`. `bootstrap/start-kobato` is its composition root — the one module that knows every layer, which nothing inside
   the package imports — and `apps/kobato/src` reaches the package through it and the SEA VFS seam alone.
@@ -151,11 +152,12 @@ section pins the direction graph only — package composition rules live in each
   (`packages/ui/src/components/document-shell`, ADR-0011 §1). The workspace's client tree — everything under
   `apps/kobato/src` but `server.ts` and `server/*` — imports the contract, kobato's own front-end packages, and the
   floor package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
-  (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the sdks, never sayaka, where
-  any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is `apps/sayaka` — an app,
-  not part of the floor. No web source imports `@kobato/server` in production source (kobato allows it in its backend
-  entry and tests-only; the workspace's test tree reaches both backend packages in the files `apps/kobato/AGENTS.md`
-  names, declared as test dependencies only). The browser oRPC client is typed exclusively through `@kobato/api`.
+  (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the public packages, never
+  sayaka, where any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is
+  `apps/sayaka` — an app, not part of the floor. No web source imports `@kobato/server` in production source (kobato
+  allows it in its backend entry and tests-only; the workspace's test tree reaches both backend packages in the files
+  `apps/kobato/AGENTS.md` names, declared as test dependencies only). The browser oRPC client is typed exclusively
+  through `@kobato/api`.
 - `apps/kobato/src` holds the backend entry and the workspace side by side: `server.ts` calls `startKobato` and
   default-exports the app, `server/*` holds the two app-side seams (the workspace build's location, the Vite dev server
   reference), and everything else — `root.tsx`, `routes.ts`, `routes/`, `ui/`, `lib/`, `document/`, `seo/`, `styles/` —

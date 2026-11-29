@@ -776,7 +776,7 @@ importers:
         version: 2.1.11(hono@4.13.23)
       '@kobato/api':
         specifier: workspace:*
-        version: link:../../sdks/api
+        version: link:../../packages/api
       '@kobato/base':
         specifier: workspace:*
         version: link:../../packages/base
@@ -935,7 +935,7 @@ importers:
         version: 2.1.11(hono@4.13.23)
       '@kobato/api':
         specifier: workspace:*
-        version: link:../../sdks/api
+        version: link:../../packages/api
       '@kobato/base':
         specifier: workspace:*
         version: link:../../packages/base
@@ -1032,6 +1032,42 @@ importers:
       vite-plugin-svgr:
         specifier: 'catalog:'
         version: 5.2.0(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  packages/api:
+    devDependencies:
+      '@kobato/base':
+        specifier: workspace:*
+        version: link:../base
+      '@orpc/client':
+        specifier: 'catalog:'
+        version: 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/contract':
+        specifier: 'catalog:'
+        version: 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/react-query':
+        specifier: 'catalog:'
+        version: 1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+      '@orpc/server':
+        specifier: 'catalog:'
+        version: 1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1331,7 +1367,7 @@ importers:
     devDependencies:
       '@kobato/api':
         specifier: workspace:*
-        version: link:../../sdks/api
+        version: link:../api
       '@kobato/base':
         specifier: workspace:*
         version: link:../base
@@ -1367,7 +1403,7 @@ importers:
         version: 0.26.1(hono@4.13.23)
       '@kobato/api':
         specifier: workspace:*
-        version: link:../../sdks/api
+        version: link:../api
       '@kobato/base':
         specifier: workspace:*
         version: link:../base
@@ -1517,7 +1553,7 @@ importers:
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@kobato/api':
         specifier: workspace:*
-        version: link:../../sdks/api
+        version: link:../api
       '@kobato/base':
         specifier: workspace:*
         version: link:../base
@@ -1587,42 +1623,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  sdks/api:
-    devDependencies:
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../../packages/base
-      '@orpc/client':
-        specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/contract':
-        specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/react-query':
-        specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
-      '@orpc/server':
-        specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)
-      '@tanstack/react-query':
-        specifier: 'catalog:'
-        version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.3
-      react:
-        specifier: 'catalog:'
-        version: 19.3.1
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
 
   tools/pack:
     devDependencies:

@@ -13,8 +13,8 @@ const SCAN_ROOTS = [
   'packages/inkling/src',
   'packages/db/src',
   'packages/server/src',
-  'sdks/api/src/contracts',
-  'sdks/api/src/browser',
+  'packages/api/src/contracts',
+  'packages/api/src/browser',
   'packages/base/src',
   'packages/ui/src',
 ] as const

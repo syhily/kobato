@@ -7,11 +7,11 @@ import { describe, expect, it } from 'vitest'
 const PROJECT_ROOT = process.cwd()
 const FLOOR_SRC_ROOTS = [join(PROJECT_ROOT, 'packages/base', 'src')]
 
-const API_SRC_ROOT = join(PROJECT_ROOT, 'sdks/api/src')
+const API_SRC_ROOT = join(PROJECT_ROOT, 'packages/api/src')
 const API_BROWSER_ASSEMBLY_ROOT = join(API_SRC_ROOT, 'browser')
 const DEFAULT_FETCH_ADAPTERS = new Set([
-  'sdks/api/src/client/create-client.ts',
-  'sdks/api/src/client/create-server-client.ts',
+  'packages/api/src/client/create-client.ts',
+  'packages/api/src/client/create-server-client.ts',
 ])
 const WORKSPACE_SRC_ROOTS = REPO_PACKAGES.map((pkg) => join(PROJECT_ROOT, pkg.dir, 'src')).filter((srcDir) =>
   existsSync(srcDir),
@@ -103,7 +103,7 @@ function importViolations(files: readonly string[], matches: (specifier: string)
 }
 
 const contractsFiles: string[] = []
-walk(join(PROJECT_ROOT, 'sdks/api/src/contracts'), (filePath) => contractsFiles.push(filePath))
+walk(join(PROJECT_ROOT, 'packages/api/src/contracts'), (filePath) => contractsFiles.push(filePath))
 
 describe('arch: the floor package and the api SDK are UI-runtime-free outside the browser assembly', () => {
   it('discovers the floor package src tree', () => {
@@ -205,28 +205,28 @@ function ambientViolations(files: readonly string[]): string[] {
 }
 
 describe('arch: the browser assembly is the only UI-bound, ambient part of the api SDK', () => {
-  it('exempts exactly sdks/api/src/browser from the UI-runtime-free file set', () => {
+  it('exempts exactly packages/api/src/browser from the UI-runtime-free file set', () => {
     const exempt = listSourceFiles(API_BROWSER_ASSEMBLY_ROOT).map(relativePath).sort()
     expect(exempt).toEqual([
-      'sdks/api/src/browser/client.ts',
-      'sdks/api/src/browser/orpc-query.ts',
-      'sdks/api/src/browser/query-client.ts',
-      'sdks/api/src/browser/use-notifications.ts',
+      'packages/api/src/browser/client.ts',
+      'packages/api/src/browser/orpc-query.ts',
+      'packages/api/src/browser/query-client.ts',
+      'packages/api/src/browser/use-notifications.ts',
     ])
-    expect(apiUiRuntimeFreeFiles.map(relativePath)).not.toContain('sdks/api/src/browser/client.ts')
+    expect(apiUiRuntimeFreeFiles.map(relativePath)).not.toContain('packages/api/src/browser/client.ts')
   })
 
   it('imports no @orpc/react-query or @tanstack/react-query outside the browser assembly', () => {
     expect(
       importViolations(apiUiRuntimeFreeFiles, isReactQueryBinding),
-      'TanStack / oRPC React bindings belong in sdks/api/src/browser only',
+      'TanStack / oRPC React bindings belong in packages/api/src/browser only',
     ).toEqual([])
   })
 
   it('imports no UI package (the Inkling barrel and every entry included), no message copy, and no React Router — a browser hook takes the contract, the client, and TanStack Query only (ADR-0011 §3)', () => {
     expect(
       importViolations(listSourceFiles(API_BROWSER_ASSEMBLY_ROOT), isForbiddenBrowserHookImport),
-      "sdks/api/src/browser holds the contract's data hooks: never a UI package, never message copy, never a consumer's route data",
+      "packages/api/src/browser holds the contract's data hooks: never a UI package, never message copy, never a consumer's route data",
     ).toEqual([])
   })
 
@@ -253,7 +253,7 @@ describe('arch: the browser assembly is the only UI-bound, ambient part of the a
   it('is ambient-free outside the browser assembly — the only globalThis access is the default fetch adapter', () => {
     expect(
       ambientViolations(apiUiRuntimeFreeFiles),
-      'module-level ambient state and browser globals belong in sdks/api/src/browser only',
+      'module-level ambient state and browser globals belong in packages/api/src/browser only',
     ).toEqual([])
   })
 
@@ -275,14 +275,14 @@ describe('arch: the browser assembly is the only UI-bound, ambient part of the a
       .map(relativePath)
       .sort()
     expect(importSites, 'the TanStack Query binding of the oRPC client lives in one module').toEqual([
-      'sdks/api/src/browser/orpc-query.ts',
+      'packages/api/src/browser/orpc-query.ts',
     ])
   })
 })
 
 describe('arch: the api contracts layer stays transport-free', () => {
   it('discovers the contracts src tree', () => {
-    expect(contractsFiles.length, 'the wire vocabulary lives under sdks/api/src/contracts').toBeGreaterThan(20)
+    expect(contractsFiles.length, 'the wire vocabulary lives under packages/api/src/contracts').toBeGreaterThan(20)
   })
 
   it('imports no @orpc/* package — schema-only consumers never pull the RPC runtime', () => {

@@ -52,7 +52,6 @@ describe('test setup ownership', () => {
     const wrappers = [
       ...collectSetupEntries(join(REPO_ROOT, 'apps')),
       ...collectSetupEntries(join(REPO_ROOT, 'packages')),
-      ...collectSetupEntries(join(REPO_ROOT, 'sdks')),
     ].sort()
 
     expect(wrappers.length).toBeGreaterThan(10)
@@ -68,7 +67,6 @@ describe('test setup ownership', () => {
     const entries = [
       ...collectSetupEntries(join(REPO_ROOT, 'apps')),
       ...collectSetupEntries(join(REPO_ROOT, 'packages')),
-      ...collectSetupEntries(join(REPO_ROOT, 'sdks')),
     ]
     for (const file of [...entries, ...BASE_SETUPS.map((name) => `${BASE_SETUP_DIR}/${name}`)]) {
       const source = readRepoFile(file)

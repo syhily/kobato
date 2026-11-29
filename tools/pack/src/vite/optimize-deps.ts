@@ -11,7 +11,7 @@ const workspacePackageSchema = z.object({
 
 const DEPENDENCY_OWNER_DIRS = [
   'apps/kobato',
-  'sdks/api',
+  'packages/api',
   'packages/db',
   'packages/ui',
   'packages/server',

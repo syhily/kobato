@@ -73,8 +73,8 @@ domain logic.
   `@kobato/ui` reach a FROZEN set of `admin` procedures (ADR-0009 §2): `admin.comments.{approve,edit,delete}`,
   `admin.notifications.{sendDirect,sendBroadcast,recall}`, and `admin.users.list`. The set carries no external guarantee
   and cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`,
-  `packages/ui/src/**`, and the api browser hooks both import (`sdks/api/src/browser/**`) and fails on any other `admin`
-  touch.
+  `packages/ui/src/**`, and the api browser hooks both import (`packages/api/src/browser/**`) and fails on any other
+  `admin` touch.
 - Imports its own source as `@/...` (its `tsconfig.json` alias; sayaka is an app and exposes no `exports`) and its test
   helpers as `@tests/...`; never imports anything from the kobato app — any path under `apps/kobato` — nor
   `@kobato/server/*` or `@kobato/db/*` (the workspace is reached through the forwarded `/admin` perimeter, never

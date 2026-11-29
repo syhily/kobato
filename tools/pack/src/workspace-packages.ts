@@ -16,7 +16,7 @@ export function workspacePackagePaths(root: string): string[] {
       }
     }
   }
-  for (const base of ['apps', 'packages', 'sdks', 'tools']) {
+  for (const base of ['apps', 'packages', 'tools']) {
     if (existsSync(resolve(root, base, 'package.json'))) {
       paths.push(`${base}/package.json`)
     }
