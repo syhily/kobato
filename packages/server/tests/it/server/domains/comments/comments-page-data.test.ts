@@ -31,8 +31,12 @@ const POST_ONE_UPSERT = { type: 'post' as const, ownerId: 3 }
 
 const mockDb = {} as Database
 
-function delay<T>(value: T, ms: number): Promise<T> {
-  return new Promise((resolve) => setTimeout(() => resolve(value), ms))
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise
+  })
+  return { promise, resolve }
 }
 
 beforeEach(() => {
@@ -41,31 +45,44 @@ beforeEach(() => {
 })
 
 describe('services/comments/page-data — comments/critical split', () => {
-  it('loadComments + queryLikes + loadSidebarData + fingerprint run in parallel (≤100ms wall clock for 50ms each)', async () => {
-    loadCommentsSpy.mockImplementation(() => delay({ count: 0, roots_count: 0, comments: [] }, 50))
-    queryLikes.mockImplementation(() => delay(0, 50))
-    commentThreadFingerprint.mockImplementation(() => delay('comments-fingerprint', 50))
-    loadSidebarData.mockImplementation(() =>
-      delay(
-        {
-          recentPosts: [],
-          recentComments: [],
-          pendingComments: [],
-          tags: [],
-          isAdmin: false,
-        } as unknown as Awaited<ReturnType<typeof sidebar.loadSidebarData>>,
-        50,
-      ),
-    )
+  it('loadComments + queryLikes + loadSidebarData + fingerprint are all in flight before any of them resolves', async () => {
+    const commentsGate = deferred<Awaited<ReturnType<typeof commentPublicQuery.loadComments>>>()
+    const likesGate = deferred<number>()
+    const sidebarGate = deferred<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>()
+    const fingerprintGate = deferred<string>()
+    loadCommentsSpy.mockImplementation(() => commentsGate.promise)
+    queryLikes.mockImplementation(() => likesGate.promise)
+    loadSidebarData.mockImplementation(() => sidebarGate.promise)
+    commentThreadFingerprint.mockImplementation(() => fingerprintGate.promise)
 
-    const start = Date.now()
-    await Promise.all([
+    const loaders = Promise.all([
       loadCommentsAndItems(mockDb, regularSession(), POST_TIMING),
       loadDetailPageCritical(mockDb, regularSession(), POST_TIMING, TEST_BLOG_SETTINGS_BUNDLE),
     ])
-    const elapsed = Date.now() - start
 
-    expect(elapsed).toBeLessThan(100)
+    await vi.waitFor(() => {
+      expect(loadCommentsSpy).toHaveBeenCalledOnce()
+      expect(queryLikes).toHaveBeenCalledOnce()
+      expect(loadSidebarData).toHaveBeenCalledOnce()
+      expect(commentThreadFingerprint).toHaveBeenCalledOnce()
+    })
+
+    commentsGate.resolve({ count: 0, roots_count: 0, comments: [] })
+    likesGate.resolve(0)
+    sidebarGate.resolve({
+      recentPosts: [],
+      recentComments: [],
+      pendingComments: [],
+      tags: [],
+      isAdmin: false,
+    } as unknown as Awaited<ReturnType<typeof sidebar.loadSidebarData>>)
+    fingerprintGate.resolve('comments-fingerprint')
+
+    const [{ commentItems }, critical] = await loaders
+
+    expect(commentItems).toEqual([])
+    expect(critical.likes).toBe(0)
+    expect(critical.commentsFingerprint).toBe('comments-fingerprint')
   })
 
   it('skips parseComments entirely when there are zero comments (short-circuit)', async () => {
