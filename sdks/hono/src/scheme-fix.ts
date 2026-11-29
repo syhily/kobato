@@ -1,11 +1,11 @@
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { matchesTrustedProxy } from '@kobato/base/auth/trusted-proxy'
-import { getDirectRemoteAddress, isLoopbackAddress } from '@kobato/perimeter/visitor-address'
+import { getDirectRemoteAddress, isLoopbackAddress } from '@kobato/hono/visitor-address'
 import { createMiddleware } from 'hono/factory'
 
-type SchemeFixOptions = Pick<KobatoPerimeterOptions, 'trustedProxies'>
+type SchemeFixOptions = Pick<KobatoHonoOptions, 'trustedProxies'>
 
 const VALID_PROTOCOLS = new Set(['http', 'https'])
 

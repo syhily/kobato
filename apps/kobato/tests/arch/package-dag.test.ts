@@ -83,7 +83,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/base': ['@kobato/test'],
 
   '@kobato/api': ['@kobato/base', '@kobato/test'],
-  '@kobato/perimeter': ['@kobato/api', '@kobato/base', '@kobato/test'],
+  '@kobato/hono': ['@kobato/api', '@kobato/base', '@kobato/test'],
   '@kobato/db': ['@kobato/inkling', '@kobato/test', '@kobato/base'],
 
   '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', '@kobato/base'],
@@ -96,9 +96,9 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/api',
     '@kobato/base',
     '@kobato/comments',
+    '@kobato/hono',
     '@kobato/inkling',
     '@kobato/pack',
-    '@kobato/perimeter',
     '@kobato/test',
     '@kobato/ui',
   ],
@@ -114,7 +114,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/base': ['@kobato/base'],
 
   '@kobato/api': ['@kobato/api', '@kobato/base'],
-  '@kobato/perimeter': ['@kobato/perimeter', '@kobato/api', '@kobato/base'],
+  '@kobato/hono': ['@kobato/hono', '@kobato/api', '@kobato/base'],
   '@kobato/db': ['@kobato/db', '@kobato/inkling', '@kobato/base'],
   '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/base'],
   '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
@@ -129,7 +129,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/server',
     '@kobato/ui',
   ],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/perimeter', '@kobato/ui'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/hono', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/font-split': ['@kobato/font-split'],
@@ -608,7 +608,7 @@ describe('package DAG', () => {
   it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/']
     const offenders: string[] = []
-    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/perimeter/src']) {
+    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/hono/src']) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
@@ -620,9 +620,9 @@ describe('package DAG', () => {
     expect(offenders, 'the public surface never reaches the private packages or an app').toEqual([])
   })
 
-  it('@kobato/perimeter takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
+  it('@kobato/hono takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('sdks/perimeter/src')) {
+    for (const file of sourceFiles('sdks/hono/src')) {
       const source = readSource(file)
       if (source.includes('process.env') || source.includes('import.meta.env')) {
         offenders.push(file)
@@ -630,7 +630,7 @@ describe('package DAG', () => {
     }
     expect(
       offenders,
-      'the perimeter reads no process.env or import.meta.env — sayaka maps SAYAKA_* into the options',
+      'the Hono layer reads no process.env or import.meta.env — sayaka maps SAYAKA_* into the options',
     ).toEqual([])
   })
 
@@ -983,7 +983,7 @@ describe('package DAG', () => {
       '@kobato/api',
       '@kobato/comments',
       '@kobato/db',
-      '@kobato/perimeter',
+      '@kobato/hono',
       '@kobato/server',
       '@kobato/ui',
       '@kobato/inkling',

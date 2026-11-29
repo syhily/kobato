@@ -1,5 +1,5 @@
 {
-  "name": "@kobato/perimeter",
+  "name": "@kobato/hono",
   "version": "8.2.2-dev",
   "private": true,
   "type": "module",

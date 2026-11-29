@@ -2,7 +2,7 @@ import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { buildCspHeader, siteUsesHttps } from '@kobato/base/settings/csp'
-import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
+import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
 import { createMiddleware } from 'hono/factory'
@@ -12,7 +12,7 @@ import { RouterContextProvider } from 'react-router'
 
 import type { Env } from '@/server/hono-env'
 
-import { kobatoPerimeterOptions, sayakaConfig } from '@/server/config'
+import { kobatoHonoOptions, sayakaConfig } from '@/server/config'
 import { cookieRelay } from '@/server/cookie-relay'
 import { ACCEPT_CH_HEADER } from '@/server/csp'
 import { getLogger, rootLogger } from '@/server/logger'
@@ -23,7 +23,7 @@ import { honoWpDecoyMiddleware } from '@/server/wp-decoy'
 
 const log = getLogger('perimeter')
 
-const perimeter = createKobatoPerimeter<Env>(kobatoPerimeterOptions)
+const perimeter = createKobatoHono<Env>(kobatoHonoOptions)
 
 export function onSayakaError(error: unknown, c: Context<Env>): Response {
   log.error('Unhandled perimeter error', {

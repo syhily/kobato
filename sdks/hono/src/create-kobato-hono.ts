@@ -1,13 +1,13 @@
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
-import { createForwardKobatoFamilies } from '@kobato/perimeter/forward'
-import { createRumIntakeRelay } from '@kobato/perimeter/rum-intake'
-import { createSchemeFix } from '@kobato/perimeter/scheme-fix'
-import { getDirectRemoteAddress, visitorAddress } from '@kobato/perimeter/visitor-address'
-import { createWebmentionReceive } from '@kobato/perimeter/webmention-receive'
+import { createForwardKobatoFamilies } from '@kobato/hono/forward'
+import { createRumIntakeRelay } from '@kobato/hono/rum-intake'
+import { createSchemeFix } from '@kobato/hono/scheme-fix'
+import { getDirectRemoteAddress, visitorAddress } from '@kobato/hono/visitor-address'
+import { createWebmentionReceive } from '@kobato/hono/webmention-receive'
 
-export interface KobatoPerimeter<E extends BlankEnv = BlankEnv> {
+export interface KobatoHono<E extends BlankEnv = BlankEnv> {
   schemeFix: MiddlewareHandler<E>
   forwardKobatoFamilies: MiddlewareHandler<E>
   rumIntakeRelay: MiddlewareHandler<E>
@@ -16,9 +16,7 @@ export interface KobatoPerimeter<E extends BlankEnv = BlankEnv> {
   getDirectRemoteAddress: (c: { env: unknown }) => string | undefined
 }
 
-export function createKobatoPerimeter<E extends BlankEnv = BlankEnv>(
-  options: KobatoPerimeterOptions,
-): KobatoPerimeter<E> {
+export function createKobatoHono<E extends BlankEnv = BlankEnv>(options: KobatoHonoOptions): KobatoHono<E> {
   return {
     schemeFix: createSchemeFix(options),
     forwardKobatoFamilies: createForwardKobatoFamilies(options),

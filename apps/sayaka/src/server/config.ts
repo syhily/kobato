@@ -1,4 +1,4 @@
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@kobato/api/client/request-timeout'
 import { isValidTrustedProxyEntry } from '@kobato/base/auth/trusted-proxy'
@@ -73,7 +73,7 @@ export function parseSayakaConfig(env: Record<string, string | undefined>, isDev
 
 export const sayakaConfig = parseSayakaConfig(process.env, import.meta.env.DEV)
 
-export const kobatoPerimeterOptions: KobatoPerimeterOptions = {
+export const kobatoHonoOptions: KobatoHonoOptions = {
   kobatoOrigin: sayakaConfig.kobatoOrigin,
   kobatoRpcUrl: sayakaConfig.kobatoRpcUrl,
   requestTimeoutMs: sayakaConfig.kobatoTimeoutMs,

@@ -2,7 +2,7 @@
 
 ## Workspace
 
-pnpm monorepo with four top-level code roots (ADR-0012 §1; `docs/` holds prose, gitignored `data/` holds runtime state):
+pnpm monorepo with four top-level code roots (`docs/` holds prose, gitignored `data/` holds runtime state):
 
 - `apps/` — deployable apps: `kobato` (the backend and the workspace in one app, ADR-0012 §2: the `@kobato/server` Hono
   app that `src/server.ts` boots through `startKobato` and default-exports, and the workspace it serves — the admin,
@@ -17,10 +17,10 @@ pnpm monorepo with four top-level code roots (ADR-0012 §1; `docs/` holds prose,
   (the contract, the oRPC procedure metadata, the client transport, and the browser assembly), `ui` (`@kobato/ui`, the
   design system, the document shell, and the features both front-ends render that call a procedure — the notifications
   family, `use-logout`, `toast-api-error`), `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
-  `/headless/` document model), and `perimeter` (`@kobato/perimeter`, the Hono layer in front of a kobato backend —
-  forwarding, the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never
-  an environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface — the
-  Markdown comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
+  `/headless/` document model), and `hono` (`@kobato/hono`, the Hono layer in front of a kobato backend — forwarding,
+  the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never an
+  environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface — the Markdown
+  comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
 - `packages/` — private product packages, never published: `packages/base` (`@kobato/base`), the dependency floor
   (ADR-0012 §1) — nine isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`,
   `lexical`, `i18n`, `settings`, `catalog` — that every module of every project may import, with the direction between
@@ -124,8 +124,8 @@ section pins the direction graph only — package composition rules live in each
 - `sdks/` direction: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the two
   top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
   above; `@kobato/inkling` → `ui`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `base`, never
-  `@kobato/inkling`. `@kobato/perimeter` sits beside `ui` on the same step (`@kobato/base` ← `api` ← `perimeter`): it
-  imports the api client and the floor package, and no sdk imports it.
+  `@kobato/inkling`. `@kobato/hono` sits beside `ui` on the same step (`@kobato/base` ← `api` ← `hono`): it imports the
+  api client and the floor package, and no sdk imports it.
 - `@kobato/api` → `@kobato/base` only: the contract validates post/page bodies with the floor's `@kobato/base/lexical`
   schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
@@ -231,9 +231,9 @@ Tests live next to the covered package — no root-level test tree.
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
   `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree and framework entries: `ui/**`, `routes.ts`,
-  `root.tsx`, `entry.server.tsx`), `api`, `perimeter`, `db`, `server`, and `@kobato/base`. The product UI trees —
-  everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit
-  outside the workspace coverage thresholds by design.
+  `root.tsx`, `entry.server.tsx`), `api`, `hono`, `db`, `server`, and `@kobato/base`. The product UI trees — everything
+  under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit outside the
+  workspace coverage thresholds by design.
 
 ## Git
 

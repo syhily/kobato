@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { visitorAddress } from '@kobato/perimeter/visitor-address'
+import { visitorAddress } from '@kobato/hono/visitor-address'
 import { describe, expect, it } from 'vitest'
 
 const NO_TRUSTED_PROXIES: string[] = []

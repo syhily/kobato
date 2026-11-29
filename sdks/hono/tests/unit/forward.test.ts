@@ -1,21 +1,18 @@
 // @vitest-environment node
-import type { KobatoPerimeterOptions, PerimeterLogger } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/hono/options'
 
 import {
   buildForwardedRequestHeaders,
   createForwardKobatoFamilies,
   isForwardedPath,
   stripHopByHopResponseHeaders,
-} from '@kobato/perimeter/forward'
+} from '@kobato/hono/forward'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const silentLogger: PerimeterLogger = { error: () => {} }
+const silentLogger: HonoLayerLogger = { error: () => {} }
 
-const FORWARD_OPTIONS: Pick<
-  KobatoPerimeterOptions,
-  'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'
-> = {
+const FORWARD_OPTIONS: Pick<KobatoHonoOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'> = {
   kobatoOrigin: 'http://127.0.0.1:4321',
   requestTimeoutMs: 20,
   trustedProxies: [],

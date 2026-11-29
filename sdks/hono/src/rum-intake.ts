@@ -1,12 +1,12 @@
 import type { RumIntakeOutput } from '@kobato/api/contracts/public/observability'
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { RUM_INTAKE_PATH } from '@kobato/api/contracts/public/observability'
-import { createRelayClient, readCappedBody } from '@kobato/perimeter/relay-shared'
+import { createRelayClient, readCappedBody } from '@kobato/hono/relay-shared'
 import { createMiddleware } from 'hono/factory'
 
-type RumIntakeOptions = Pick<KobatoPerimeterOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
+type RumIntakeOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
 const MAX_BATCH_BYTES = 1024 * 1024
 

@@ -32,8 +32,8 @@ domain logic.
   `X-Kobato-Analytics-Event` (constant `ANALYTICS_EVENT_HEADER` in `@kobato/api/client/analytics-event`), and returns it
   in loader data as `eid` — kobato's `extractRequestFacts` adopts it when syntactically a UUID, so the server-side page
   view and the browser's device-environment beacon share one join key.
-- Forwarding is FINAL (ADR-0009 §9) and lives in `@kobato/perimeter` (ADR-0012 §5): `/rpc/*`, `/admin/*`, `/editor/*`
-  proxy to kobato with streamed bodies, `redirect: 'manual'`, inbound spoofable proxy headers dropped and re-derived
+- Forwarding is FINAL (ADR-0009 §9) and lives in `@kobato/hono` (ADR-0012 §5): `/rpc/*`, `/admin/*`, `/editor/*` proxy
+  to kobato with streamed bodies, `redirect: 'manual'`, inbound spoofable proxy headers dropped and re-derived
   (`X-Forwarded-For` from sayaka's own visitor address, `X-Forwarded-Proto` from the scheme-fixed request URL; every
   `x-forwarded-*` inbound header is dropped by prefix), hop-by-hop headers stripped both directions. The upstream fetch
   is bounded by the same response-header timeout as the API client — `requestTimeoutMsForUrl` over
@@ -45,15 +45,15 @@ domain logic.
   body the fetch client decoded must never be forwarded under a stale encoding label. No other request ever reaches
   kobato as a forwarded pass-through (`tests/arch/public-surface.test.ts` pins the family list in the package and the
   absence of any forwarding module in sayaka's source).
-- Scheme fix and visitor address are `@kobato/perimeter` middlewares/helpers too, composed from the one factory:
-  `src/server/config.ts` maps `SAYAKA_*` into `kobatoPerimeterOptions` (`kobatoOrigin`, `kobatoRpcUrl`,
-  `requestTimeoutMs`, `trustedProxies`, `getLogger`) and `configurePerimeter` composes
-  `createKobatoPerimeter<Env>(kobatoPerimeterOptions)` — the scheme fix before the forwarded families, the two relays
-  after. The scheme fix trusts `X-Forwarded-Proto` / `Forwarded: proto=` only from loopback or `SAYAKA_TRUSTED_PROXIES`
-  peers. Address headers use the same gate as kobato's `getClientAddress`: a loopback peer IS trusted (the same-host
-  reverse-proxy topology), otherwise the peer must match `SAYAKA_TRUSTED_PROXIES`; untrusted peers are used verbatim and
-  their headers ignored. The document pipeline (`buildLoadContext`) reads the visitor address through the factory's
-  bound `visitorAddress` / `getDirectRemoteAddress`.
+- Scheme fix and visitor address are `@kobato/hono` middlewares/helpers too, composed from the one factory:
+  `src/server/config.ts` maps `SAYAKA_*` into `kobatoHonoOptions` (`kobatoOrigin`, `kobatoRpcUrl`, `requestTimeoutMs`,
+  `trustedProxies`, `getLogger`) and `configurePerimeter` composes `createKobatoHono<Env>(kobatoHonoOptions)` — the
+  scheme fix before the forwarded families, the two relays after. The scheme fix trusts `X-Forwarded-Proto` /
+  `Forwarded: proto=` only from loopback or `SAYAKA_TRUSTED_PROXIES` peers. Address headers use the same gate as
+  kobato's `getClientAddress`: a loopback peer IS trusted (the same-host reverse-proxy topology), otherwise the peer
+  must match `SAYAKA_TRUSTED_PROXIES`; untrusted peers are used verbatim and their headers ignored. The document
+  pipeline (`buildLoadContext`) reads the visitor address through the factory's bound `visitorAddress` /
+  `getDirectRemoteAddress`.
 - Configuration lives entirely in `src/server/config.ts` (`SAYAKA_HOST`, `SAYAKA_PORT`, `SAYAKA_KOBATO_RPC_URL`,
   `SAYAKA_KOBATO_TIMEOUT_MS`, `SAYAKA_TRUSTED_PROXIES`; zod-validated, fail fast in production). No other sayaka module
   reads `process.env` (the vendored `src/server/hono/` glue excepted).
@@ -95,7 +95,7 @@ domain logic.
   `useLogout` via its CSRF token) from the shell — never through `useRouteLoaderData` (the public layout route's
   `currentUser` read in `src/routes/layout.tsx` is the one app-side exception).
 - The two inbound protocols are perimeter handlers, not React Router routes, so raw-body POSTs keep their limits and
-  status semantics without the document pipeline's root-loader bootstrap. The handlers live in `@kobato/perimeter`; each
+  status semantics without the document pipeline's root-loader bootstrap. The handlers live in `@kobato/hono`; each
   builds its per-request server client over `createKobatoServerClient`, and both handlers key kobato's rate limits on
   the forwarded visitor address:
   - `rumIntakeRelay` answers `POST /api/rum/intake/*` — the one foreign protocol sayaka speaks (ADR-0009 §8). It sets
@@ -191,8 +191,8 @@ domain logic.
 - Resource-route parity pins: `tests/unit/routes/feed.test.ts`, `sitemap-xml.test.ts`, `site-files.test.ts`,
   `images-og.test.ts`, `images-calendar.test.ts`, `images-avatar.test.ts`, `branding-asset.test.ts`,
   `media-resources.test.ts`, `tests/unit/server/unwrap-resource.test.ts`, and the two inbound-protocol pins (now the
-  package's `sdks/perimeter/tests/unit/rum-intake.test.ts` and `webmention-receive.test.ts`) drive every relocated
-  public resource and protocol through the stub-Kobato harness — the generic kobato stub lives in
+  package's `sdks/hono/tests/unit/rum-intake.test.ts` and `webmention-receive.test.ts`) drive every relocated public
+  resource and protocol through the stub-Kobato harness — the generic kobato stub lives in
   `@kobato/api/tests/utils/stub-kobato` (`createStubKobato`, `installStubKobatoFetch`, the bootstrap fixture, the call
   log; the protocol handlers use its `installStubKobatoFetch` seam, which rides the REAL `createKobatoServerClient`
   transport over a stubbed `globalThis.fetch`), while sayaka's `tests/utils/stub-kobato.ts` keeps only the

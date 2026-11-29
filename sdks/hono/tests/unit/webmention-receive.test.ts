@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
-import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
+import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
 import { ORPCError } from '@orpc/contract'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -20,7 +20,7 @@ function stubReceive(handler: (input: Record<string, unknown>) => unknown): Inst
 }
 
 function relayApp(): Hono {
-  const perimeter = createKobatoPerimeter({
+  const honoLayer = createKobatoHono({
     kobatoOrigin: 'http://kobato.test',
     kobatoRpcUrl: 'http://kobato.test/rpc',
     requestTimeoutMs: 30_000,
@@ -28,7 +28,7 @@ function relayApp(): Hono {
     getLogger: () => ({ error: () => {} }),
   })
   const app = new Hono()
-  app.use('*', perimeter.webmentionReceive)
+  app.use('*', honoLayer.webmentionReceive)
   app.all('*', (c) => c.json({ fell: 'through' }, 404))
   return app
 }
@@ -65,7 +65,7 @@ afterEach(() => {
   stub = null
 })
 
-describe('Webmention receive perimeter handler', () => {
+describe('Webmention receive Hono layer handler', () => {
   it('answers the captured 202 pending body when the procedure accepts', async () => {
     const stubbed = stubReceive(() => ({ kind: 'accepted' }))
     const res = await postWebmention({
@@ -230,7 +230,7 @@ describe('Webmention receive perimeter handler', () => {
     ['GET', '/webmention'],
     ['POST', '/webmentions'],
     ['POST', '/webmention/extra'],
-  ])('leaves %s %s to the rest of the perimeter', async (method, path) => {
+  ])('leaves %s %s to the rest of the Hono layer', async (method, path) => {
     const stubbed = stubReceive(() => ({ kind: 'accepted' }))
     const res = await relayApp().request(path, { method }, {
       incoming: { socket: { remoteAddress: '203.0.113.9' } },

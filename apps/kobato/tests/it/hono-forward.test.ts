@@ -3,7 +3,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
-import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
+import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
@@ -34,7 +34,7 @@ beforeAll(async () => {
     )
   })
 
-  const perimeter = createKobatoPerimeter({
+  const honoLayer = createKobatoHono({
     kobatoOrigin: `http://127.0.0.1:${backendPort}`,
     kobatoRpcUrl: `http://127.0.0.1:${backendPort}/rpc`,
     requestTimeoutMs: 30_000,
@@ -42,7 +42,7 @@ beforeAll(async () => {
     getLogger: () => ({ error: () => undefined }),
   })
   const sayaka = new Hono()
-  sayaka.use(perimeter.forwardKobatoFamilies)
+  sayaka.use(honoLayer.forwardKobatoFamilies)
   const frontPort = await new Promise<number>((resolve) => {
     front = serve({ fetch: sayaka.fetch, port: 0, hostname: '127.0.0.1', overrideGlobalObjects: false }, (info) =>
       resolve(info.port),

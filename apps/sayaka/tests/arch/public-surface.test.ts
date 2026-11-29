@@ -20,7 +20,7 @@ function sourceFiles(root: string, out: string[] = []): string[] {
   return out
 }
 
-const FORWARDER_FILE = 'sdks/perimeter/src/forward.ts'
+const FORWARDER_FILE = 'sdks/hono/src/forward.ts'
 const FORWARDER_FAMILIES = "const FORWARDED_FAMILIES = ['/rpc', '/admin', '/editor'] as const"
 
 const ROUTES_FILE = 'apps/sayaka/src/routes.ts'
@@ -68,7 +68,7 @@ describe('sayaka public surface — forwarding is final', () => {
     expect(read(FORWARDER_FILE)).toContain(FORWARDER_FAMILIES)
   })
 
-  it('keeps no forwarding module of its own — the forwarder is @kobato/perimeter', () => {
+  it('keeps no forwarding module of its own — the forwarder is @kobato/hono', () => {
     const forwarders = sourceFiles('apps/sayaka/src').filter((file) => read(file).includes('forwardToKobato'))
     expect(forwarders).toEqual([])
     expect(existsSync(join(REPO_ROOT, 'apps/sayaka/src/server/forward.ts'))).toBe(false)

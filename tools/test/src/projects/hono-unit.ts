@@ -3,17 +3,17 @@ import { vitestTestBase } from '@kobato/test/vitest.base'
 import { testDefine } from '@kobato/test/vitest.define'
 import { defineConfig } from 'vitest/config'
 
-export const PERIMETER_UNIT_INCLUDE = ['sdks/perimeter/tests/unit/**/*.test.{js,jsx,ts,tsx}'] as const
+export const HONO_UNIT_INCLUDE = ['sdks/hono/tests/unit/**/*.test.{js,jsx,ts,tsx}'] as const
 
-export function perimeterUnitProject() {
+export function honoUnitProject() {
   return defineConfig({
     root: REPO_ROOT,
     resolve: { tsconfigPaths: true },
     define: testDefine,
     test: {
       ...vitestTestBase,
-      name: 'perimeter-unit',
-      include: [...PERIMETER_UNIT_INCLUDE],
+      name: 'hono-unit',
+      include: [...HONO_UNIT_INCLUDE],
     },
   })
 }

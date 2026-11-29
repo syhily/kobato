@@ -1,12 +1,12 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 import type { Context } from 'hono'
 import type { BlankEnv } from 'hono/types'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { getDirectRemoteAddress, visitorAddress } from '@kobato/perimeter/visitor-address'
+import { getDirectRemoteAddress, visitorAddress } from '@kobato/hono/visitor-address'
 
-type RelayClientOptions = Pick<KobatoPerimeterOptions, 'kobatoRpcUrl' | 'trustedProxies'>
+type RelayClientOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies'>
 
 export function createRelayClient<E extends BlankEnv>(
   c: Context<E>,

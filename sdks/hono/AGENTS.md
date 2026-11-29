@@ -1,4 +1,4 @@
-# `@kobato/perimeter`
+# `@kobato/hono`
 
 The Hono layer every front-end standing in front of a kobato backend needs (ADR-0009's headless deployment, ADR-0012
 §5): forwarding of `/rpc`, `/admin`, and `/editor` to kobato, the two inbound protocol relays (RUM intake, Webmention
@@ -9,16 +9,15 @@ receive), the trusted-proxy visitor address, and the scheme fix. A public sdk pa
 ## Contract
 
 - **The package takes its facts as options and never reads an environment variable** (`process.env`, `import.meta.env`).
-  `KobatoPerimeterOptions` (`src/options.ts`): `kobatoOrigin` (the backend's scheme+host origin the forwarded families
+  `KobatoHonoOptions` (`src/options.ts`): `kobatoOrigin` (the backend's scheme+host origin the forwarded families
   target), `kobatoRpcUrl` (the full RPC URL the relay client calls), `requestTimeoutMs` (the response-header timeout
   bounding the upstream fetch), `trustedProxies` (IP/CIDR entries beyond loopback that may carry proxy headers), and
-  `getLogger(scope)` returning the package's minimal `PerimeterLogger` shape (`error` only) — the package never imports
+  `getLogger(scope)` returning the package's minimal `HonoLayerLogger` shape (`error` only) — the package never imports
   pino or a consumer's logger module.
-- **One factory** (`src/create-kobato-perimeter.ts`): `createKobatoPerimeter(options)` returns the four middlewares —
-  `schemeFix`, `forwardKobatoFamilies`, `rumIntakeRelay`, `webmentionReceive` — plus the bound
-  `visitorAddress(request, directPeer)` and the pure `getDirectRemoteAddress(c)`. The middlewares are generic over
-  Hono's environment (`E extends BlankEnv`) so a consumer's `Hono<Env>` composes them; they read no consumer context
-  variables.
+- **One factory** (`src/create-kobato-hono.ts`): `createKobatoHono(options)` returns the four middlewares — `schemeFix`,
+  `forwardKobatoFamilies`, `rumIntakeRelay`, `webmentionReceive` — plus the bound `visitorAddress(request, directPeer)`
+  and the pure `getDirectRemoteAddress(c)`. The middlewares are generic over Hono's environment (`E extends BlankEnv`)
+  so a consumer's `Hono<Env>` composes them; they read no consumer context variables.
 - Wire behaviour is pinned by `apps/sayaka/tests/arch/public-surface.test.ts` and must stay byte-for-byte: the forwarded
   family list, the inbound header stripping (hop-by-hop, spoofable proxy headers dropped and re-derived —
   `x-forwarded-for` from the visitor address, `x-forwarded-proto` from the scheme-fixed request URL, every inbound
@@ -43,12 +42,12 @@ receive), the trusted-proxy visitor address, and the scheme fix. A public sdk pa
   `buildForwardedRequestHeaders`, `stripHopByHopResponseHeaders`).
 - Imports `@kobato/api` (the server client, the request-timeout metadata, the visitor-address derivation, the
   observability contract), `@kobato/base` (`auth/trusted-proxy`, `utils/unsafe-cast`), `hono`, and `@orpc/contract`
-  (`ORPCError` in the webmention relay) — the sdk direction `@kobato/base` ← `api` ← `perimeter`, never `packages/*`,
-  never an app (`apps/kobato/tests/arch/package-dag.test.ts`).
+  (`ORPCError` in the webmention relay) — the sdk direction `@kobato/base` ← `api` ← `hono`, never `packages/*`, never
+  an app (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 ## Tests
 
-`tests/unit/` mirrors `src/` and runs under the `perimeter-unit` Vitest project (`tests/vitest.config.ts`, node,
-threads), built by the `perimeterUnitProject` factory in `@kobato/test/projects/perimeter-unit.ts`. The relay tests ride
-the generic kobato stub from `@kobato/api/tests/utils/stub-kobato` (`installStubKobatoFetch` — the real
-`createKobatoServerClient` transport over a stubbed `globalThis.fetch`). Run with `pnpm test sdks/perimeter`.
+`tests/unit/` mirrors `src/` and runs under the `hono-unit` Vitest project (`tests/vitest.config.ts`, node, threads),
+built by the `honoUnitProject` factory in `@kobato/test/projects/hono-unit.ts`. The relay tests ride the generic kobato
+stub from `@kobato/api/tests/utils/stub-kobato` (`installStubKobatoFetch` — the real `createKobatoServerClient`
+transport over a stubbed `globalThis.fetch`). Run with `pnpm test sdks/hono`.

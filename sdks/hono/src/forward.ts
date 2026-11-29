@@ -1,12 +1,12 @@
-import type { KobatoPerimeterOptions, PerimeterLogger } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/hono/options'
 import type { Context } from 'hono'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { boundedUpstreamSignal, requestTimeoutMsForUrl } from '@kobato/api/client/request-timeout'
-import { getDirectRemoteAddress, visitorAddress } from '@kobato/perimeter/visitor-address'
+import { getDirectRemoteAddress, visitorAddress } from '@kobato/hono/visitor-address'
 import { createMiddleware } from 'hono/factory'
 
-type ForwardOptions = Pick<KobatoPerimeterOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'>
+type ForwardOptions = Pick<KobatoHonoOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'>
 
 const FORWARDED_FAMILIES = ['/rpc', '/admin', '/editor'] as const
 
@@ -99,7 +99,7 @@ export function stripHopByHopResponseHeaders(upstream: Headers): Headers {
 async function forwardToKobato<E extends BlankEnv>(
   c: Context<E>,
   options: ForwardOptions,
-  log: PerimeterLogger,
+  log: HonoLayerLogger,
 ): Promise<Response> {
   const inbound = new URL(c.req.raw.url)
   const target = `${options.kobatoOrigin}${inbound.pathname}${inbound.search}`

@@ -12,10 +12,9 @@ UMBRELLA directory — not a package, with no manifest and no test tree of its o
   (`inkling/AGENTS.md`).
 - `comments/` — `@kobato/comments` (private, never published): the comment surface — the Markdown comment editor and the
   content renderer — importing the api browser assembly and `@kobato/ui`, never Inkling (`comments/AGENTS.md`).
-- `perimeter/` — `@kobato/perimeter`: the Hono layer every front-end standing in front of a kobato backend needs —
-  forwarding of `/rpc`, `/admin`, and `/editor`, the two inbound protocol relays (RUM intake, Webmention receive), the
-  trusted-proxy visitor address, and the scheme fix — taking its facts as options, never an environment variable
-  (`perimeter/AGENTS.md`).
+- `hono/` — `@kobato/hono`: the Hono layer every front-end standing in front of a kobato backend needs — forwarding of
+  `/rpc`, `/admin`, and `/editor`, the two inbound protocol relays (RUM intake, Webmention receive), the trusted-proxy
+  visitor address, and the scheme fix — taking its facts as options, never an environment variable (`hono/AGENTS.md`).
 
 Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`):
 
@@ -25,7 +24,7 @@ Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/packag
 
 Direction among the sdks: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the
 two top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
-above. `@kobato/perimeter` sits beside `ui` on the same step: `@kobato/base` ← `api` ← `perimeter`; no sdk imports it.
+above. `@kobato/hono` sits beside `ui` on the same step: `@kobato/base` ← `api` ← `hono`; no sdk imports it.
 `@kobato/api` imports `@kobato/base` only: the contract validates post/page bodies with the floor's
 `@kobato/base/lexical` schemas (ADR-0012 §1). `@kobato/ui` imports `@kobato/api`, the floor package, and React Router
 where a feature needs it; it never imports an app or the workspace (ADR-0012 §3).

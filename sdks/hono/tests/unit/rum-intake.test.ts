@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
-import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
+import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -12,7 +12,7 @@ function stubIntake(handler: (input: Record<string, unknown>) => unknown): Insta
 }
 
 function relayApp(): Hono {
-  const perimeter = createKobatoPerimeter({
+  const honoLayer = createKobatoHono({
     kobatoOrigin: 'http://kobato.test',
     kobatoRpcUrl: 'http://kobato.test/rpc',
     requestTimeoutMs: 30_000,
@@ -20,7 +20,7 @@ function relayApp(): Hono {
     getLogger: () => ({ error: () => {} }),
   })
   const app = new Hono()
-  app.use('*', perimeter.rumIntakeRelay)
+  app.use('*', honoLayer.rumIntakeRelay)
   app.all('*', (c) => c.json({ fell: 'through' }, 404))
   return app
 }
@@ -38,7 +38,7 @@ afterEach(() => {
   stub = null
 })
 
-describe('RUM intake perimeter handler', () => {
+describe('RUM intake Hono layer handler', () => {
   it('re-emits the captured disabled 404 through the procedure envelope', async () => {
     const stub = stubIntake(() => ({ kind: 'error', status: 404, message: 'RUM intake is disabled' }))
     const res = await postRum('/api/rum/intake/rum/v1/default/rum?o2-api-key=forged', { body: '{"type":"view"}' })
@@ -190,7 +190,7 @@ describe('RUM intake perimeter handler', () => {
     ['POST', '/api/rum/intake'],
     ['POST', '/api/rum/other'],
     ['POST', '/api/rum/intakes/rum/v1/default/rum'],
-  ])('leaves %s %s to the rest of the perimeter', async (method, path) => {
+  ])('leaves %s %s to the rest of the Hono layer', async (method, path) => {
     const stubbed = stubIntake(() => OK_ACCEPTED)
     const res = await relayApp().request(path, { method }, {
       incoming: { socket: { remoteAddress: '203.0.113.9' } },

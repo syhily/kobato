@@ -1,11 +1,11 @@
-import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
+import type { KobatoHonoOptions } from '@kobato/hono/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
-import { createRelayClient, readCappedBody } from '@kobato/perimeter/relay-shared'
+import { createRelayClient, readCappedBody } from '@kobato/hono/relay-shared'
 import { ORPCError } from '@orpc/contract'
 import { createMiddleware } from 'hono/factory'
 
-type WebmentionOptions = Pick<KobatoPerimeterOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
+type WebmentionOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
 const MAX_FORM_BODY_BYTES = 16 * 1024
 
