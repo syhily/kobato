@@ -18,7 +18,7 @@ const FROZEN_ADMIN_DOMAINS = new Set(['comments', 'notifications', 'users'])
 
 const PROCEDURE_BUILDERS = new Set(['queryOptions', 'mutationOptions', 'infiniteOptions'])
 
-const SCAN_ROOTS = ['apps/sayaka/src', 'sdks/ui/src', 'sdks/api/src/browser'] as const
+const SCAN_ROOTS = ['apps/sayaka/src', 'packages/ui/src', 'sdks/api/src/browser'] as const
 
 const ADMIN_TOUCH = /\borpc(?:Query)?\.admin\.([A-Za-z]\w*)\.([A-Za-z]\w*)(?:\.([A-Za-z]\w*))?/g
 

@@ -292,13 +292,13 @@ describe('module cycles', () => {
       'apps/sayaka/src/server/config.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/headless')!)).toBe(
-      'sdks/inkling/src/headless/index.ts',
+      'packages/inkling/src/headless/index.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/ui/components/button')!)).toBe(
-      'sdks/ui/src/components/button.tsx',
+      'packages/ui/src/components/button.tsx',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base/index')!)).toBe(
-      'sdks/inkling/src/nodes/base/index.ts',
+      'packages/inkling/src/nodes/base/index.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/pack/instance/temp')!)).toBe(
       'tools/pack/src/instance/temp.ts',

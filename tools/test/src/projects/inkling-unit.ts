@@ -6,9 +6,9 @@ import { testDefine } from '@kobato/test/vitest.define'
 import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 
-export const INKLING_UNIT_INCLUDE = ['sdks/inkling/tests/unit/**/*.test.{js,jsx,ts,tsx}'] as const
+export const INKLING_UNIT_INCLUDE = ['packages/inkling/tests/unit/**/*.test.{js,jsx,ts,tsx}'] as const
 
-const SETUP_FILE = path.resolve(REPO_ROOT, 'sdks/inkling/tests/setup.ts')
+const SETUP_FILE = path.resolve(REPO_ROOT, 'packages/inkling/tests/setup.ts')
 
 export function inklingUnitProject(plugins: Array<Plugin | Plugin[]>) {
   return defineConfig({

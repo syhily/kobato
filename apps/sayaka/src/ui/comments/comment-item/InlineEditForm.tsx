@@ -1,9 +1,9 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
-import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
 import { Button } from '@kobato/ui/components/button'
+import { CommentMarkdownEditor } from '@kobato/ui/components/CommentMarkdownEditor'
+import { commentBodyPlainText } from '@kobato/ui/lib/comment-body-helpers'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'

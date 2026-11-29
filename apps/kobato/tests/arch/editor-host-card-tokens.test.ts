@@ -4,8 +4,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const editorCss = readFileSync(resolve(process.cwd(), 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
-const inklingCss = readFileSync(resolve(process.cwd(), 'sdks/inkling/src/styles/index.css'), 'utf8')
-const tailwindCss = readFileSync(resolve(process.cwd(), 'sdks/ui/src/styles/tailwind.css'), 'utf8')
+const inklingCss = readFileSync(resolve(process.cwd(), 'packages/inkling/src/styles/index.css'), 'utf8')
+const tailwindCss = readFileSync(resolve(process.cwd(), 'packages/ui/src/styles/tailwind.css'), 'utf8')
 
 const restoreRule = /\.kobato-page-editor\s+\[data-inkling-card='[^']+'\][^{]*\{([^}]*)\}/.exec(editorCss)
 

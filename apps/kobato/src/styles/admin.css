@@ -3,7 +3,6 @@
 @import '@kobato/ui/styles/tailwind.css' reference;
 @import '@kobato/ui/styles/base-defaults.css';
 @import '@kobato/inkling/styles/cards.css';
-@import '@kobato/comments/styles/comments.css';
 @import '../ui/styles/admin.css';
 
 @source '../routes/admin';

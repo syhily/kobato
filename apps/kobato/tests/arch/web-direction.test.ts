@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 
-const UI_ROOT = 'sdks/ui/src'
+const UI_ROOT = 'packages/ui/src'
 const WORKSPACE_UI_ROOT = 'apps/kobato/src/ui'
 const API_BROWSER_ROOT = 'sdks/api/src/browser'
 const APP_SOURCE_ROOT = 'apps/kobato/src'

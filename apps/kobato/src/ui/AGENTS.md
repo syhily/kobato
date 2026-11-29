@@ -14,7 +14,7 @@ components are explicit-props — no reads from sessions, route params, request 
   `ThemeProvider`, the settings contexts (`blog-settings-context`), locale sync, the document facts context and hooks,
   generic presentation hooks, and the wire features `use-logout` and `toast-api-error`. A procedure-calling hook that
   needs no UI is the contract's own (`@kobato/api/browser/use-notifications`, which `shell/AppSidebar` reads for the
-  unread badge). The comment editor is `@kobato/comments` (`CommentMarkdownEditor`); no module in this tree or in
+  unread badge). The comment editor is `@kobato/ui`'s (`components/CommentMarkdownEditor`); no module in this tree or in
   `@kobato/ui` reads the root loader for document facts — the root maps it into the document shell
   (`@kobato/ui/components/document-shell`), and the only `useRouteLoaderData` calls under `apps/kobato/src` and
   `apps/sayaka/src` are the two roots' own `Layout`s and sayaka's `routes/layout.tsx` (`currentUser`). Workspace modules
@@ -39,7 +39,7 @@ components are explicit-props — no reads from sessions, route params, request 
 - `editor-meta/` — the post/page meta form family (presentation/controllers only); `account/`, `music/` (+
   `music/player/`), `branding/` — product domains; `settings/` has its own AGENTS.md.
 
-Token rules (merge groups, dark tiers) live in `sdks/ui/src/styles/AGENTS.md`.
+Token rules (merge groups, dark tiers) live in `packages/ui/src/styles/AGENTS.md`.
 
 ## File naming
 
@@ -79,9 +79,9 @@ Token rules (merge groups, dark tiers) live in `sdks/ui/src/styles/AGENTS.md`.
   shell's `labels` fact; it is read only through `ui/shared/use-inkling-labels` (over `@kobato/ui`'s
   `useDocumentLabels`) — never by a shared or Inkling module.
 - Editor copy lives in `admin.editor.*`. The entity noun never crosses a shared boundary as text: configs carry
-  `entityLabelId` (`UiMessageId`) resolved via ICU `select`. The comment editor is `@kobato/comments`
-  (`CommentMarkdownEditor`, `CommentContentHtml`, `comment-body-helpers`); admin dialogs mount it controlled with
-  `value`/`onChange`.
+  `entityLabelId` (`UiMessageId`) resolved via ICU `select`. The comment editor is `@kobato/ui`'s
+  (`components/CommentMarkdownEditor`, `components/CommentContentHtml`, `lib/comment-body-helpers`); admin dialogs mount
+  it controlled with `value`/`onChange`.
 
 ## Page meta toggles
 

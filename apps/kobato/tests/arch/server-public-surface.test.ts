@@ -9,8 +9,8 @@ const CONSUMING_TREES = [
   'apps/inkling-demo/src',
   'sdks/api/src',
   'packages/db/src',
-  'sdks/ui/src',
-  'sdks/inkling/src',
+  'packages/ui/src',
+  'packages/inkling/src',
   'tools/test/src',
   'tools/pack/src',
 ] as const

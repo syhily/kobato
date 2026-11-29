@@ -73,7 +73,7 @@ domain logic.
   `@kobato/ui` reach a FROZEN set of `admin` procedures (ADR-0009 §2): `admin.comments.{approve,edit,delete}`,
   `admin.notifications.{sendDirect,sendBroadcast,recall}`, and `admin.users.list`. The set carries no external guarantee
   and cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`,
-  `sdks/ui/src/**`, and the api browser hooks both import (`sdks/api/src/browser/**`) and fails on any other `admin`
+  `packages/ui/src/**`, and the api browser hooks both import (`sdks/api/src/browser/**`) and fails on any other `admin`
   touch.
 - Imports its own source as `@/...` (its `tsconfig.json` alias; sayaka is an app and exposes no `exports`) and its test
   helpers as `@tests/...`; never imports anything from the kobato app — any path under `apps/kobato` — nor
@@ -83,9 +83,10 @@ domain logic.
   post bodies, so the package stays declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
   ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
-  public comment surface is the `@kobato/comments` package (`CommentMarkdownEditor`, `CommentContentHtml`,
-  `comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold); the workspace is the
-  kobato app (`apps/kobato`) and everything from it stays banned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
+  public comment surface is `@kobato/ui`'s (`components/CommentMarkdownEditor`, `components/CommentContentHtml`,
+  `lib/comment-body-helpers`, and the iOS viewport lock both apps' `useIosNoZoomOnFocus` hooks hold); the workspace is
+  the kobato app (`apps/kobato`) and everything from it stays banned by
+  `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - The root `Layout` renders `@kobato/ui`'s `DocumentShell` over `DocumentFacts` mapped from the root loader data
   (`documentFactsFrom` in `src/document/document-facts.ts`): the shell owns the document element, head, fonts,
   preconnects, `I18nProvider`, and the chunk-reload overlay; the `head` slot carries `Meta` / `Links`, the webmention

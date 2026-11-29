@@ -40,7 +40,6 @@
     "@hono/node-server": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
-    "@kobato/comments": "workspace:*",
     "@kobato/db": "workspace:*",
     "@kobato/inkling": "workspace:*",
     "@kobato/pack": "workspace:*",

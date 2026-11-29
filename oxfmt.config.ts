@@ -32,15 +32,15 @@ export default defineConfig({
     ],
   },
   sortTailwindcss: {
-    stylesheet: './sdks/ui/src/styles/ui.css',
+    stylesheet: './packages/ui/src/styles/ui.css',
     functions: ['cn'],
     preserveWhitespace: true,
   },
   overrides: [
     {
-      files: ['sdks/inkling/src/**', 'apps/inkling-demo/**'],
+      files: ['packages/inkling/src/**', 'apps/inkling-demo/**'],
       sortTailwindcss: {
-        stylesheet: './sdks/inkling/src/styles/index.css',
+        stylesheet: './packages/inkling/src/styles/index.css',
         functions: ['clsx'],
         preserveWhitespace: true,
       },

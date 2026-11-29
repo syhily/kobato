@@ -2,9 +2,8 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { idStr } from '@kobato/base/utils/id'
-import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
-import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
 import { Button } from '@kobato/ui/components/button'
+import { CommentMarkdownEditor } from '@kobato/ui/components/CommentMarkdownEditor'
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import {
   DialogTitle,
 } from '@kobato/ui/components/dialog'
 import { Label } from '@kobato/ui/components/label'
+import { commentBodyPlainText } from '@kobato/ui/lib/comment-body-helpers'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { useMutation } from '@tanstack/react-query'

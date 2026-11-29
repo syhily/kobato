@@ -38,12 +38,14 @@ version X talk to backend at version X" is the whole compatibility story. Minimu
   needs React and TanStack Query.
 - The floor directories your renderer reads: `@kobato/base/catalog` for the listing/read models, `@kobato/base/lexical`
   for the stored body's schemas and facts.
-- `@kobato/comments` — the comment surface: comment bodies are Markdown strings over the wire (the server stores the
-  Markdown itself beside the rendered HTML; the Lexical state is only the in-memory render step, validated through
-  `@kobato/base/lexical/comment-schema`). `CommentMarkdownEditor` composes a body with a Markdown toolbar and a
-  server-rendered preview tab (`comments.preview`, rate limited separately from posting), `CommentContentHtml` renders a
-  stored one, and `comment-body-helpers` reads its plain text. It is a React surface depending on `@kobato/api` (the
-  preview procedure) and `@kobato/ui`.
+- Comments over the contract: a comment body is a Markdown string on the wire (the server stores the Markdown itself
+  beside the rendered HTML; the Lexical state is only the in-memory render step, validated through
+  `@kobato/base/lexical/comment-schema`). Your frontend composes a body as a Markdown string, prerenders it through
+  `comments.preview` (rate limited separately from posting), and renders a stored comment's sanitized HTML — the
+  built-in comment editor (`CommentMarkdownEditor` composing a body with a Markdown toolbar and a server-rendered
+  preview tab, `CommentContentHtml` rendering a stored one, `comment-body-helpers` reading its plain text), the design
+  system, and the editor are kobato's own front-end packages (`@kobato/ui`, `@kobato/inkling`), not part of the external
+  surface.
 - `@kobato/sdk` — the Hono layer in front of kobato (ADR-0012 §5), for a front-end that stands in front of the backend
   the way sayaka does: `createKobatoHono(options)` returns the middlewares that forward `/rpc/*`, `/admin/*`, and
   `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped and re-derived,

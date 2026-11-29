@@ -1,6 +1,6 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
-import { CommentContentHtml } from '@kobato/comments/CommentContentHtml'
+import { CommentContentHtml } from '@kobato/ui/components/CommentContentHtml'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { XIcon } from 'lucide-react'

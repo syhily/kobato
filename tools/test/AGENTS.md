@@ -21,11 +21,11 @@ resource/protocol pins share; sayaka keeps only its request-context glue in `app
 — QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over the test facts,
 so a test using it mounts no provider itself), `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`,
 `@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts` fixture the canonical render helper mounts — a test
-rendering a facts reader through the other helpers mounts `DocumentFactsProvider` itself, as `sdks/ui/tests/AGENTS.md`
-says), and the server harnesses under `@kobato/server/tests/utils/` (session, mail capture, integration DBs, request
-context). The settings-mutation mock is the kobato app's own: `apps/kobato/tests/utils/settings-mutation-mock.ts`
-registers `useSettingsMutation` at module scope the way `mock-react-query` registers TanStack Query, and the app's unit
-and snaps setups import it for that side effect.
+rendering a facts reader through the other helpers mounts `DocumentFactsProvider` itself, as
+`packages/ui/tests/AGENTS.md` says), and the server harnesses under `@kobato/server/tests/utils/` (session, mail
+capture, integration DBs, request context). The settings-mutation mock is the kobato app's own:
+`apps/kobato/tests/utils/settings-mutation-mock.ts` registers `useSettingsMutation` at module scope the way
+`mock-react-query` registers TanStack Query, and the app's unit and snaps setups import it for that side effect.
 
 ## Import surface
 
@@ -35,9 +35,9 @@ hand-count `../` hops), `vitest-base` (`vitestTestBase`, the pool/worker/isolati
 `maxWorkers: 4`, `isolate: false` — workers are reused, never restarted per file), `web-streams`
 (`installWebStreamGlobals`, the vmThreads web-stream shim), `dom-globals` (`installDomGlobals`, the DOM-surface
 fallbacks — the web-streams shim, then DOMParser, ResizeObserver, IntersectionObserver, and the in-memory `localStorage`
-— the one shared layer the inkling and comments setup wrappers install), and `vitest.define` (`testDefine`, the
-compile-time `__APP_*__` constants). No file-list scanners here and none may be added: project membership is expressed
-by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
+— the one shared layer the inkling setup wrapper installs), and `vitest.define` (`testDefine`, the compile-time
+`__APP_*__` constants). No file-list scanners here and none may be added: project membership is expressed by include
+globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
 
 ## Project registry
 
@@ -46,7 +46,7 @@ by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test
 projects (`base-unit`, `base-snaps`) glob its mirrored directory tests (`packages/base/tests/**/{unit,snaps}/**`); each
 module group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*`
 twins); single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path
-— `comments-unit` and `sdk-unit` share the factory pattern (`commentsUnitProject(plugins)` / `sdkUnitProject()` in their
+— `inkling-unit` and `sdk-unit` share the factory pattern (`inklingUnitProject(plugins)` / `sdkUnitProject()` in their
 `projects/<name>-unit.ts`). Each app owns its projects in `projects/<app>-app-projects.ts`: `kobato-app-projects.ts`
 covers the kobato app's six trees — `app-arch` on the product-free Node setup, `app-unit` / `app-snaps` on vmThreads
 over `apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM wrappers with the settings-mutation mock and the blog-settings

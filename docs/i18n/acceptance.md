@@ -69,7 +69,7 @@ pnpm test packages/base/tests/i18n/unit
 pnpm test packages/server/tests/unit/server/infra/email
 
 # Language switch / cross-tab
-pnpm test apps/kobato/tests/unit/ui/settings sdks/ui/tests/unit/lib/locale-sync.test.ts
+pnpm test apps/kobato/tests/unit/ui/settings packages/ui/tests/unit/lib/locale-sync.test.ts
 
 # Feed / calendar / settings snapshots
 pnpm test packages/server/tests/it/server/http packages/server/tests/it/server/domains/settings

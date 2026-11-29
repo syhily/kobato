@@ -38,7 +38,7 @@ function stripComments(source: string): string {
 
 const UI_ROOT = 'apps/kobato/src/ui'
 
-const WEB_SRC_ROOTS = ['sdks/ui/src', 'apps/kobato/src/ui', 'sdks/api/src/browser']
+const WEB_SRC_ROOTS = ['packages/ui/src', 'apps/kobato/src/ui', 'sdks/api/src/browser']
 
 function packageDirs(): string[] {
   const out: string[] = []
@@ -112,9 +112,8 @@ describe('structure conventions', () => {
     const roots = [
       'apps/kobato/src',
       'packages/server/src',
-      'sdks/ui/src',
-      'sdks/inkling/src',
-      'sdks/comments/src',
+      'packages/ui/src',
+      'packages/inkling/src',
       'packages/db/src',
       'sdks/api/src',
       'packages/base/src',
@@ -135,23 +134,23 @@ describe('structure conventions', () => {
   })
 
   it('keeps UI primitives free of hook definitions', () => {
-    const root = `${REPO_ROOT}/sdks/ui/src/components`
+    const root = `${REPO_ROOT}/packages/ui/src/components`
     const offenders = walk(root)
       .filter((file) => /\.tsx?$/.test(file))
       .filter((file) => /(?:export\s+)?function\s+use[A-Z]/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(REPO_ROOT, file))
-    expect(offenders, 'a context/hook pair lives in sdks/ui/src/lib, never in components/').toEqual([])
+    expect(offenders, 'a context/hook pair lives in packages/ui/src/lib, never in components/').toEqual([])
   })
 
   it('keeps inkling test helpers out of test trees and tests out of helper dirs', () => {
-    const helperRoot = `${REPO_ROOT}/sdks/inkling/tests/utils`
+    const helperRoot = `${REPO_ROOT}/packages/inkling/tests/utils`
     const testFiles = walk(helperRoot).filter((file) => /\.test\.tsx?$/.test(file))
     expect(
       testFiles.map((file) => relative(REPO_ROOT, file)),
       'tests/utils/ holds helpers only',
     ).toEqual([])
 
-    const strayTestDirs = dirsOf(`${REPO_ROOT}/sdks/inkling/tests`).filter((dir) =>
+    const strayTestDirs = dirsOf(`${REPO_ROOT}/packages/inkling/tests`).filter((dir) =>
       /(?:^|\/)(?:test-utils|utils\/utils)$/.test(dir),
     )
     expect(strayTestDirs, 'tree-local helpers are one `test-helpers.ts`, never a test-utils/ dir').toEqual([])

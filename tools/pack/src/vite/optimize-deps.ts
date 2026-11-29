@@ -13,11 +13,10 @@ const DEPENDENCY_OWNER_DIRS = [
   'apps/kobato',
   'sdks/api',
   'packages/db',
-  'sdks/ui',
+  'packages/ui',
   'packages/server',
   'packages/base',
-  'sdks/inkling',
-  'sdks/comments',
+  'packages/inkling',
 ]
 
 const OPTIMIZE_INCLUDE_ENTRIES = [

@@ -34,7 +34,7 @@ queryMocks.infinite = {
 
 queryMocks.queryClient = { invalidateQueries: vi.fn() }
 
-vi.mock('@kobato/comments/CommentMarkdownEditor', () => ({
+vi.mock('@kobato/ui/components/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: () => <div data-testid="comment-body-editor">CommentMarkdownEditor</div>,
 }))
 

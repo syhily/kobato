@@ -7,8 +7,8 @@ const REPO_ROOT = process.cwd()
 const SCAN_ROOTS = ['apps', 'packages', 'sdks', 'tools']
 
 const EXEMPT_PREFIXES = [
-  'sdks/inkling/src/nodes/base/',
-  'sdks/inkling/src/utils/draggable/',
+  'packages/inkling/src/nodes/base/',
+  'packages/inkling/src/utils/draggable/',
   'packages/server/src/domains/fonts/vendor/',
   'packages/db/drizzle/',
   'apps/kobato/.react-router/',

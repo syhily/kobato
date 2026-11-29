@@ -341,7 +341,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['sdks/inkling/**', 'apps/inkling-demo/**'],
+      files: ['packages/inkling/**', 'apps/inkling-demo/**'],
       rules: {
         'oxc/no-barrel-file': 'off',
         'import/no-cycle': 'off',

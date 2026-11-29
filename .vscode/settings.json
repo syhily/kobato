@@ -40,7 +40,7 @@
     "*.css": "tailwindcss"
   },
   "npm.scriptRunner": "pnpm",
-  "tailwindCSS.experimental.configFile": "sdks/ui/src/styles/ui.css",
+  "tailwindCSS.experimental.configFile": "packages/ui/src/styles/ui.css",
   "tailwindCSS.classFunctions": ["cn"],
   "tailwindCSS.includeLanguages": {
     "mdx": "html"

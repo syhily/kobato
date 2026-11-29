@@ -5,12 +5,12 @@
 `@source` is forbidden by `apps/kobato/tests/arch/tailwind-source-ownership.test.ts` (which also pins: partials carry no
 `@import 'tailwindcss'`, no module imports them directly, and the workspace holds exactly one entry).
 
-- `admin.css` composes `@kobato/inkling/styles/cards.css` + `@kobato/comments/styles/comments.css` + the app-local admin
-  partial (`../ui/styles/admin.css`, a relative import), scanning `routes/admin`, `routes/auth`, `routes/editor`,
-  `root.tsx`. `cards.css` is Inkling's product-token partial, composed by every surface: it scans the host cards;
-  `comments.css` is the comment surface's equivalent, scanning `sdks/comments/src`. Together they emit the product-token
-  chrome (`border-line`, `border-brand`, `ring-brand/40`) that cannot be emitted from Inkling's own theme. The public
-  compilation (`public.css` + `cursors.css`) is `apps/sayaka`'s (ADR-0009).
+- `admin.css` composes `@kobato/inkling/styles/cards.css` + the app-local admin partial (`../ui/styles/admin.css`, a
+  relative import), scanning `routes/admin`, `routes/auth`, `routes/editor`, `root.tsx`. `cards.css` is Inkling's
+  product-token partial, composed by every surface: it scans the host cards and emits the product-token chrome
+  (`border-line`, `border-brand`, `ring-brand/40`) that cannot be emitted from Inkling's own theme; the comment editor's
+  chrome is covered by `@kobato/ui`'s own `ui.css` scan of the package's sources. The public compilation (`public.css` +
+  `cursors.css`) is `apps/sayaka`'s (ADR-0009).
 - The admin partial itself lives in `src/ui/styles/` beside the UI tree it scans: it scans `..` (the whole `src/ui`
   tree) and owns the admin zoom/scrollbar utilities — unlayered host rules only, never a compilation entry (no
   `@import 'tailwindcss'`, no top-level cascade-layer order declaration, no UI reference). The public-surface partials

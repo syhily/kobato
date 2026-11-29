@@ -78,7 +78,6 @@ const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/base', '@kobato/ui', '@kobato/test'],
-  '@kobato/comments': ['@kobato/base', '@kobato/ui', '@kobato/api', '@kobato/test'],
 
   '@kobato/base': ['@kobato/test'],
 
@@ -95,7 +94,6 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   sayaka: [
     '@kobato/api',
     '@kobato/base',
-    '@kobato/comments',
     '@kobato/sdk',
     '@kobato/inkling',
     '@kobato/pack',
@@ -109,7 +107,6 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/base'],
-  '@kobato/comments': ['@kobato/comments', '@kobato/api', '@kobato/ui', '@kobato/base'],
   '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/base'],
   '@kobato/base': ['@kobato/base'],
 
@@ -120,16 +117,8 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
 
   '@kobato/test': ['@kobato/test'],
-  kobato: [
-    'kobato',
-    '@kobato/api',
-    '@kobato/base',
-    '@kobato/comments',
-    '@kobato/inkling',
-    '@kobato/server',
-    '@kobato/ui',
-  ],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/sdk', '@kobato/ui'],
+  kobato: ['kobato', '@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/server', '@kobato/ui'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts'],
@@ -149,9 +138,9 @@ const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/arch/client-bundle.test.ts',
   'apps/kobato/tests/arch/comment-closure.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
-  'sdks/inkling/tests/unit/nodes/card-layering-imports.test.ts',
-  'sdks/inkling/tests/unit/utils/utils-import-guard.test.ts',
-  'sdks/ui/tests/unit/contract/dark-variant.test.ts',
+  'packages/inkling/tests/unit/nodes/card-layering-imports.test.ts',
+  'packages/inkling/tests/unit/utils/utils-import-guard.test.ts',
+  'packages/ui/tests/unit/contract/dark-variant.test.ts',
 ])
 
 function resolveInternalScope(specifier: string): string | undefined {
@@ -602,10 +591,10 @@ describe('package DAG', () => {
     expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
   })
 
-  it('the sdks and the sdk package never import a private backend package or an app (ADR-0012 §1 rule 1)', () => {
+  it("the contract, kobato's own front-end packages, and the sdk package never import a private backend package or an app (ADR-0012 §1 rule 1)", () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
-    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'packages/sdk/src']) {
+    for (const tree of ['sdks/api/src', 'packages/ui/src', 'packages/inkling/src', 'packages/sdk/src']) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
@@ -614,7 +603,23 @@ describe('package DAG', () => {
         }
       }
     }
-    expect(offenders, 'the public surface and the sdk never reach the private packages or an app').toEqual([])
+    expect(
+      offenders,
+      'the contract, the front-end packages, and the sdk never reach the private packages or an app',
+    ).toEqual([])
+  })
+
+  it("sdks/ holds exactly one package, the contract; kobato's own front-end packages live under packages/", () => {
+    expect(
+      REPO_PACKAGES.filter((pkg) => pkg.dir.startsWith('sdks/')).map((pkg) => pkg.dir),
+      'sdks/ is the public surface: the contract alone',
+    ).toEqual(['sdks/api'])
+    for (const dir of ['packages/ui', 'packages/inkling']) {
+      expect(
+        REPO_PACKAGES.some((pkg) => pkg.dir === dir),
+        `${dir} is kobato's own front-end package`,
+      ).toBe(true)
+    }
   })
 
   it('@kobato/sdk takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
@@ -883,7 +888,7 @@ describe('package DAG', () => {
   })
 
   it('inkling exposes no exact-file lean entries beside the source wildcard', () => {
-    const exports = packageExports('sdks/inkling')
+    const exports = packageExports('packages/inkling')
     const structural = Object.keys(exports)
       .filter((key) => !key.includes('*'))
       .sort()
@@ -996,7 +1001,7 @@ describe('package DAG', () => {
   })
 
   it('db and ui expose bounded package surfaces', () => {
-    for (const dir of ['packages/db', 'sdks/ui']) {
+    for (const dir of ['packages/db', 'packages/ui']) {
       const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
         exports: Record<string, string>
       }
@@ -1006,7 +1011,7 @@ describe('package DAG', () => {
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
     expect(packageExports('packages/base')['./tests/*'], 'packages/base').toEqual('./tests/*.ts')
-    for (const dir of ['sdks/api', 'packages/server', 'sdks/ui', 'sdks/inkling', 'sdks/comments']) {
+    for (const dir of ['sdks/api', 'packages/server', 'packages/ui', 'packages/inkling']) {
       expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
   })
@@ -1017,7 +1022,6 @@ describe('package DAG', () => {
       'sayaka',
       '@kobato/base',
       '@kobato/api',
-      '@kobato/comments',
       '@kobato/db',
       '@kobato/sdk',
       '@kobato/server',
@@ -1058,7 +1062,7 @@ describe('package DAG', () => {
     const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
-      if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/') || file === whiteBoxHostPin) {
+      if (file.startsWith('apps/inkling-demo/') || file.startsWith('packages/inkling/') || file === whiteBoxHostPin) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {
