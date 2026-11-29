@@ -7,7 +7,7 @@ contract — the notifications family, `use-logout`, `toast-api-error`. It impor
 React Router where a feature needs it; it never imports an app or the workspace
 (`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` / `@kobato/db`. A procedure-calling hook
 that imports no UI package, no message copy, and no route data is not a ui module but the contract's own, under
-`@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/shared-react-free.test.ts`).
+`@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts`).
 
 - `styles/` owns the generic token, typeset, and dark-variant partials plus `ui.css`, the package's own compilation
   entry, which scans every ui source — the wire features (`components/notifications/`, `lib/use-logout.ts`,

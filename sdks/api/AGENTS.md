@@ -150,17 +150,17 @@ their own.
   `@types/react` is declared only to pin `@orpc/react-query`'s and `@tanstack/react-query`'s peer resolution to the
   workspace's single React copy, and `react` is that pin plus a runtime import of `use-notifications` — `src/browser/`
   is the one tree that imports `react`, and no module outside it does. `src/contracts/` imports no `@orpc/*` package and
-  never imports `src/rpc/` or `src/client/` (`apps/kobato/tests/arch/shared-react-free.test.ts`).
+  never imports `src/rpc/` or `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - A browser hook imports the contract, the client, and TanStack Query — never a UI package (`@kobato/ui` and
   `@kobato/inkling`), never message copy (the `@kobato/base/i18n` message catalogs `messages/*`, the fallback catalog
   `fallback-messages`, and the label tables `inkling-labels/*`), never a consumer's route data (React Router);
   `toast-api-error` (sonner, message ids) fails it and stays out, and so does the document clock, which is a
-  `@kobato/ui` hook over document facts (ADR-0011 §3, `apps/kobato/tests/arch/shared-react-free.test.ts` — its tripwire
+  `@kobato/ui` hook over document facts (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts` — its tripwire
   proves every entry of the ban list, type-only imports included).
 - Runtime-isomorphic and React-free outside `src/browser/`: no node/DOM-only APIs, no logger. The contract, rpc, and
   client layers use only the isomorphic web platform — never browser-only globals or ambient mutable state;
   `globalThis.fetch` is only the default fetch adapter. `src/browser/` is the one exemption and never grows a second
-  (`apps/kobato/tests/arch/shared-react-free.test.ts`).
+  (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - No barrel `index.ts`, no `export { X } from 'y'` re-exports; consumers import `@kobato/api/<module>.ts`.
 - Auth, CSRF, rate limits, tracing, and the `HandlerContext` stay server-side: a contract carries only transport-visible
   metadata, never behavior.

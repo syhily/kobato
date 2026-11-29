@@ -42,7 +42,7 @@ const WEB_SRC_ROOTS = ['sdks/ui/src', 'apps/kobato/src/ui', 'sdks/api/src/browse
 
 function packageDirs(): string[] {
   const out: string[] = []
-  for (const root of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
+  for (const root of ['apps', 'packages', 'sdks', 'tools']) {
     for (const file of walk(`${REPO_ROOT}/${root}`)) {
       if (file.endsWith('/package.json') && !file.includes('/node_modules/')) {
         out.push(file.slice(0, -'/package.json'.length))
@@ -68,7 +68,7 @@ describe('structure conventions', () => {
 
   it('keeps configuration and test files out of src', () => {
     const offenders: string[] = []
-    for (const root of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
+    for (const root of ['apps', 'packages', 'sdks', 'tools']) {
       for (const file of walk(`${REPO_ROOT}/${root}`)) {
         if (!file.includes('/src/') || file.includes('/node_modules/')) {
           continue
@@ -117,7 +117,7 @@ describe('structure conventions', () => {
       'sdks/comments/src',
       'packages/db/src',
       'sdks/api/src',
-      'shared/src',
+      'packages/base/src',
     ]
     const offenders: string[] = []
     for (const root of roots) {
@@ -293,7 +293,7 @@ describe('structure conventions', () => {
     const contractRoot = `${REPO_ROOT}/sdks/api/src/contracts`
     const referenced = new Set<string>()
     const specifier = /@kobato\/api\/contracts\/(?:(?:public|account|admin)\/)?[a-z0-9-]+/g
-    const sourceFiles = ['packages', 'apps', 'sdks', 'shared'].flatMap((root) =>
+    const sourceFiles = ['packages', 'apps', 'sdks'].flatMap((root) =>
       walk(`${REPO_ROOT}/${root}`).filter((file) => /\.tsx?$/.test(file)),
     )
     for (const file of sourceFiles) {

@@ -6,7 +6,7 @@ describe('workspacePackagePaths', () => {
   const paths = workspacePackagePaths(REPO_ROOT)
 
   it('covers every workspace package, including a base that is itself a package', () => {
-    expect(paths).toContain('shared/package.json')
+    expect(paths).toContain('packages/base/package.json')
     expect(paths).toContain('tools/pack/package.json')
     expect(paths).toContain('apps/kobato/package.json')
   })

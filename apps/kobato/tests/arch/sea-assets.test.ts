@@ -21,7 +21,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const SHARED_MODULE = 'shared/src/distribution/sea-assets.ts'
+const BASE_MODULE = 'packages/base/src/distribution/sea-assets.ts'
 
 const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] = [
   {
@@ -171,7 +171,7 @@ describe('contract: SEA embedded-asset keys', () => {
     for (const { file, forbiddenLiterals } of PARTIES) {
       const source = readSource(file)
       for (const literal of forbiddenLiterals) {
-        expect(source, `${file} must not hardcode ${literal} (owned by ${SHARED_MODULE})`).not.toContain(literal)
+        expect(source, `${file} must not hardcode ${literal} (owned by ${BASE_MODULE})`).not.toContain(literal)
       }
     }
   })
@@ -192,7 +192,7 @@ describe('contract: SEA embedded-asset keys', () => {
   })
 
   it('pins the asset codec union in the shared module', () => {
-    const source = readSource(SHARED_MODULE)
+    const source = readSource(BASE_MODULE)
     expect(source).toMatch(/export type SeaAssetCodec = 'zstd' \| 'none'/)
   })
 

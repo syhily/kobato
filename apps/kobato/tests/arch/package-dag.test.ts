@@ -52,12 +52,12 @@ const IGNORE_DIRS = new Set([
   'tmp',
 ])
 
-const SHARED_TREES = [
-  ['src', 'shared/src'],
-  ['tests', 'shared/tests'],
+const BASE_TREES = [
+  ['src', 'packages/base/src'],
+  ['tests', 'packages/base/tests'],
 ] as const
 const BASE_DIRECTORIES = ['assets', 'auth', 'distribution', 'lexical', 'sanitize', 'utils'] as const
-const SHARED_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
+const BASE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
   i18n: [],
   utils: ['i18n'],
   auth: ['i18n'],
@@ -435,14 +435,14 @@ describe('package DAG', () => {
 
   it('the directories of the floor package import only along the pinned direction', () => {
     const offenders: string[] = []
-    for (const [tree, root] of SHARED_TREES) {
+    for (const [tree, root] of BASE_TREES) {
       const seen = new Set<string>()
       for (const file of sourceFiles(root)) {
         const directory = file.slice(root.length + 1).split('/')[0]!
         seen.add(directory)
         const allowed =
           (tree === 'tests' && !file.includes('.test.') ? TESTS_FIXTURE_DIRECTORY_TARGETS[directory] : undefined) ??
-          SHARED_DIRECTORY_TARGETS[directory]
+          BASE_DIRECTORY_TARGETS[directory]
         if (allowed === undefined) {
           offenders.push(`${file}: not under a pinned floor directory`)
           continue
@@ -473,7 +473,7 @@ describe('package DAG', () => {
         }
       }
       expect([...seen].sort(), `every pinned floor directory has a ${tree} tree`).toEqual(
-        Object.keys(SHARED_DIRECTORY_TARGETS).sort(),
+        Object.keys(BASE_DIRECTORY_TARGETS).sort(),
       )
     }
     expect(
@@ -637,7 +637,7 @@ describe('package DAG', () => {
   it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0012 §1 rule 2)', () => {
     const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/font-split']
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       const importer = packageDirOf(file)
       for (const specifier of importSpecifiers(readSource(file))) {
         const target = privateTargets.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
@@ -722,7 +722,7 @@ describe('package DAG', () => {
 
   it('the @/ app alias appears only inside the three app packages', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       if (APP_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
@@ -737,7 +737,7 @@ describe('package DAG', () => {
 
   it('the @tests alias appears only inside the app test trees', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       if (APP_TEST_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
@@ -783,7 +783,7 @@ describe('package DAG', () => {
 
   it('every workspace specifier in source, test, and config trees resolves through package exports or its app tsconfig aliases', () => {
     const offenders: string[] = []
-    const files = sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools').concat(
+    const files = sourceFiles('apps', 'packages', 'sdks', 'tools').concat(
       readdirSync(REPO_ROOT).filter((name) => name.endsWith('.config.ts')),
     )
     for (const file of files) {
@@ -809,7 +809,7 @@ describe('package DAG', () => {
   })
 
   it('every package a Vite, Vitest, or Playwright config reaches resolves under plain Node', () => {
-    const configs = sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')
+    const configs = sourceFiles('apps', 'packages', 'sdks', 'tools')
       .concat(readdirSync(REPO_ROOT).filter((name) => CONFIG_FILE.test(name)))
       .filter((file) => CONFIG_FILE.test(file))
     expect(configs.length, 'the walk must find the real config files').toBeGreaterThan(5)
@@ -915,7 +915,7 @@ describe('package DAG', () => {
   it('nothing imports the playground', () => {
     expect(packageExports('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/inkling-demo' || specifier.startsWith('@kobato/inkling-demo/')) {
           offenders.push(`${file}: ${specifier}`)
@@ -927,7 +927,7 @@ describe('package DAG', () => {
 
   it('package test aliases stay in their own tree, or reach only cross-package tests/utils helpers', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       const importingFromTestTree = file.includes('/tests/')
       for (const specifier of importSpecifiers(readSource(file))) {
         const match = /^@kobato\/([^/]+)\/tests(?:\/(.+))?$/.exec(specifier)
@@ -969,7 +969,7 @@ describe('package DAG', () => {
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    expect(packageExports('shared')['./tests/*'], 'shared').toEqual('./tests/*.ts')
+    expect(packageExports('packages/base')['./tests/*'], 'packages/base').toEqual('./tests/*.ts')
     for (const dir of ['sdks/api', 'packages/server', 'sdks/ui', 'sdks/inkling', 'sdks/comments']) {
       expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
@@ -1010,7 +1010,7 @@ describe('package DAG', () => {
   it('no private inkling alias remains: the editor imports itself through its own package specifier', () => {
     const needle = ['inkling', 'internal'].join('-')
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       if (file !== 'apps/kobato/tests/arch/package-dag.test.ts' && readSource(file).includes(needle)) {
         offenders.push(file)
       }
@@ -1021,7 +1021,7 @@ describe('package DAG', () => {
   it('inkling is reached only through its barrel, headless, host-cards, or styles entries, or test-tree helper imports', () => {
     const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/') || file === whiteBoxHostPin) {
         continue
       }

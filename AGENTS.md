@@ -2,7 +2,7 @@
 
 ## Workspace
 
-pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose, gitignored `data/` holds runtime state):
+pnpm monorepo with four top-level code roots (ADR-0012 §1; `docs/` holds prose, gitignored `data/` holds runtime state):
 
 - `apps/` — deployable apps: `kobato` (the backend and the workspace in one app, ADR-0012 §2: the `@kobato/server` Hono
   app that `src/server.ts` boots through `startKobato` and default-exports, and the workspace it serves — the admin,
@@ -21,15 +21,14 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   forwarding, the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never
   an environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface — the
   Markdown comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
-- `packages/` — private product packages, never published: `@kobato/server` and `@kobato/db`. `@kobato/server` owns the
-  backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
+- `packages/` — private product packages, never published: `packages/base` (`@kobato/base`), the dependency floor
+  (ADR-0012 §1) — nine isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`,
+  `lexical`, `i18n`, `settings`, `catalog` — that every module of every project may import, with the direction between
+  them pinned at directory level (`packages/base/AGENTS.md`) — plus `@kobato/server` and `@kobato/db`. `@kobato/server`
+  owns the backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
   `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
   (`packages/font-split`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
   specifier string, never an import.
-- `shared/` — the dependency floor (ADR-0012 §1): ONE package `@kobato/base` at the `shared/` root itself, nine
-  isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`, `lexical`, `i18n`,
-  `settings`, `catalog` — that every module of every project may import, with the direction between them pinned at
-  directory level (`shared/AGENTS.md`).
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
   and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
@@ -116,11 +115,12 @@ pipeline holds no dependency on the sayaka app; generated probe JavaScript; and 
 Dependency declarations are the enforcement; the graphs are pinned by the arch tests in `apps/kobato/tests/arch/`. This
 section pins the direction graph only — package composition rules live in each package's own `AGENTS.md`.
 
-- `@kobato/base` (`shared/`) is the dependency floor: nine directories whose direction is pinned at directory level (the
-  directory DAG lives in `shared/AGENTS.md`).
-- Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **an sdk package
-  never imports `packages/*` or an app**; **nothing imports `packages/*`** except the app that mounts it
-  (`apps/kobato`), its tests, and the tools.
+- `@kobato/base` (`packages/base/`) is the dependency floor: nine directories whose direction is pinned at directory
+  level (the directory DAG lives in `packages/base/AGENTS.md`).
+- Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **`packages/base` may
+  be imported by every module; `packages/server`, `packages/db`, and `packages/font-split` are mounted only by
+  `apps/kobato`, its tests, and the tools**; **an sdk imports `packages/base` and never another `packages/*` package or
+  an app**.
 - `sdks/` direction: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the two
   top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
   above; `@kobato/inkling` → `ui`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `base`, never
@@ -131,7 +131,7 @@ section pins the direction graph only — package composition rules live in each
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
   binding, and the contract's data hooks (`use-notifications`); a browser hook imports the contract, the client, and
   TanStack Query — never a UI package, never message copy, never a consumer's route data (ADR-0011 §3,
-  `apps/kobato/tests/arch/shared-react-free.test.ts`). `@kobato/server`, `@kobato/db`, and
+  `apps/kobato/tests/arch/base-react-free.test.ts`). `@kobato/server`, `@kobato/db`, and
   `sdks/api/src/{contracts,rpc,client}` never import it.
 - `@kobato/server` → `db`, `api`, `@kobato/base`, and Inkling only via `/headless`; never `ui` in `src/`.
   `bootstrap/start-kobato` is its composition root — the one module that knows every layer, which nothing inside the

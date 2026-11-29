@@ -1,7 +1,7 @@
 import { createInflight } from '@kobato/server/infra/cache/inflight'
 import { describe, expect, it } from 'vitest'
 
-describe('shared/inflight — createInflight', () => {
+describe('infra/cache/inflight — createInflight', () => {
   it('dedupes concurrent calls for the same key into a single promise', async () => {
     const inflight = createInflight<number>()
     let runs = 0

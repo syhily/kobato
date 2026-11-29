@@ -15,7 +15,7 @@ const PUBLIC_ENTRY_DIRS = ['apps/sayaka/src/routes'] as const
 const SERVER_ONLY_PREFIXES = ['packages/server/src/'] as const
 
 const DECLARED_WORKSPACE_KEYS: Record<string, readonly string[]> = {
-  'shared/src/settings/sections/observability.ts': [
+  'packages/base/src/settings/sections/observability.ts': [
     'admin.settings.observability.error.endpointInvalid',
     'admin.settings.observability.error.endpointHttps',
     'admin.settings.observability.error.organizationInvalid',

@@ -16,14 +16,14 @@ const SCAN_ROOTS = [
   'packages/server/src',
   'sdks/api/src/contracts',
   'sdks/api/src/browser',
-  'shared/src',
+  'packages/base/src',
   'sdks/ui/src',
 ] as const
 
 const ALLOWLIST: readonly ScanAllowlistEntry[] = [
-  { path: 'shared/src/i18n/locales.ts', rules: ['hardcoded-locale', 'han-literal'] },
-  { path: 'shared/src/i18n/catalog.ts', rules: ['hardcoded-locale'] },
-  { path: 'shared/src/utils/format.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/base/src/i18n/locales.ts', rules: ['hardcoded-locale', 'han-literal'] },
+  { path: 'packages/base/src/i18n/catalog.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/base/src/utils/format.ts', rules: ['hardcoded-locale'] },
   { path: 'apps/sayaka/src/ui/LikeActions.tsx', rules: ['hardcoded-locale'], text: 'zh_cn' },
   {
     path: 'apps/sayaka/src/ui/comments/CommentReplyForm.tsx',
@@ -100,7 +100,7 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
   { path: 'apps/kobato/src/ui/shared/SearchShortcutHint.tsx', rules: ['jsx-text'], text: 'K' },
   { path: 'apps/kobato/src/ui/users/UserDetailView.tsx', rules: ['jsx-text'], text: 'Passkey' },
   { path: 'apps/kobato/src/ui/users/UserEditForm.tsx', rules: ['jsx-attribute'], text: 'https://example.com' },
-  { path: 'shared/src/i18n/inkling-labels.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/base/src/i18n/inkling-labels.ts', rules: ['hardcoded-locale'] },
   { path: 'sdks/inkling/src/labels/load-inkling-labels.ts', rules: ['hardcoded-locale'] },
   { path: 'apps/kobato/src/ui/editor-shell/RevisionsDrawer.tsx', rules: ['jsx-text'], text: 'R' },
   { path: 'apps/kobato/src/ui/editor/pickers/ImageLibraryPicker.tsx', rules: ['jsx-text'], text: '×' },
@@ -138,7 +138,7 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
     rules: ['domain-error'],
     text: 'admin projection shape validation failed (…): … …',
   },
-  { path: 'shared/src/utils/slug-char-map.ts', rules: ['hardcoded-locale'] },
+  { path: 'packages/base/src/utils/slug-char-map.ts', rules: ['hardcoded-locale'] },
   { path: 'packages/server/src/infra/sea/intl-probe.ts', rules: ['hardcoded-locale', 'han-literal'] },
   { path: 'packages/server/src/infra/config.ts', rules: ['han-literal'] },
   { path: 'packages/server/src/infra/sea/binary-rollback.ts', rules: ['han-literal'] },
@@ -149,9 +149,9 @@ const ALLOWLIST: readonly ScanAllowlistEntry[] = [
     rules: ['han-literal'],
     text: '🎵 此文章包含音乐播放器，请访问原文收听。',
   },
-  { path: 'shared/src/settings/presentation.ts', rules: ['han-literal'], text: '尾声礼记' },
-  { path: 'shared/src/settings/socials.ts', rules: ['han-literal'], text: '微博' },
-  { path: 'shared/src/settings/socials.ts', rules: ['han-literal'], text: '微信' },
+  { path: 'packages/base/src/settings/presentation.ts', rules: ['han-literal'], text: '尾声礼记' },
+  { path: 'packages/base/src/settings/socials.ts', rules: ['han-literal'], text: '微博' },
+  { path: 'packages/base/src/settings/socials.ts', rules: ['han-literal'], text: '微信' },
 ]
 
 function rules(source: string, file = 'fixture.tsx'): string[] {
@@ -177,9 +177,9 @@ describe('production sources', () => {
     expect(result.allowlisted.length).toBeGreaterThan(0)
     expect(new Set(result.allowlisted.map((violation) => violation.file))).toEqual(
       new Set([
-        'shared/src/i18n/locales.ts',
-        'shared/src/i18n/catalog.ts',
-        'shared/src/utils/format.ts',
+        'packages/base/src/i18n/locales.ts',
+        'packages/base/src/i18n/catalog.ts',
+        'packages/base/src/utils/format.ts',
         'apps/sayaka/src/ui/LikeActions.tsx',
         'apps/sayaka/src/ui/comments/CommentReplyForm.tsx',
         'apps/sayaka/src/ui/friends/FriendApplyForm.tsx',
@@ -204,7 +204,7 @@ describe('production sources', () => {
         'apps/kobato/src/ui/users/UserDetailView.tsx',
         'apps/kobato/src/ui/users/UserEditForm.tsx',
 
-        'shared/src/i18n/inkling-labels.ts',
+        'packages/base/src/i18n/inkling-labels.ts',
         'sdks/inkling/src/labels/load-inkling-labels.ts',
         'apps/kobato/src/ui/editor-shell/RevisionsDrawer.tsx',
         'apps/kobato/src/ui/editor/pickers/ImageLibraryPicker.tsx',
@@ -226,15 +226,15 @@ describe('production sources', () => {
         'sdks/inkling/src/components/ui/EmojiPickerPortal.tsx',
         'packages/server/src/domains/auth/primitives.ts',
         'packages/server/src/domains/settings/services/admin-projection.ts',
-        'shared/src/utils/slug-char-map.ts',
+        'packages/base/src/utils/slug-char-map.ts',
         'packages/server/src/infra/sea/intl-probe.ts',
         'packages/server/src/infra/config.ts',
         'packages/server/src/infra/sea/binary-rollback.ts',
         'sdks/inkling/src/host-cards/menu-matches.ts',
         'sdks/inkling/src/headless/cards/solution.ts',
         'sdks/inkling/src/headless/cards/music-player.ts',
-        'shared/src/settings/presentation.ts',
-        'shared/src/settings/socials.ts',
+        'packages/base/src/settings/presentation.ts',
+        'packages/base/src/settings/socials.ts',
       ]),
     )
   })
@@ -242,25 +242,25 @@ describe('production sources', () => {
   it('excludes whole-file content libraries before reading or parsing them', () => {
     const { skippedFiles, scannedFiles } = scanProduction()
 
-    expect(skippedFiles).toEqual(['shared/src/i18n/fallback-messages.ts'])
+    expect(skippedFiles).toEqual(['packages/base/src/i18n/fallback-messages.ts'])
     expect(scannedFiles).toContain('packages/server/src/render/calendar/local-quotes.ts')
-    expect(scannedFiles).not.toContain('shared/src/i18n/fallback-messages.ts')
+    expect(scannedFiles).not.toContain('packages/base/src/i18n/fallback-messages.ts')
   })
 
   it('reaches every file under the roots, including nested catalogs', { timeout: 120_000 }, () => {
     const { scannedFiles } = scanProduction()
 
-    expect(scannedFiles).toContain('shared/src/i18n/locales.ts')
-    expect(scannedFiles).toContain('shared/src/i18n/messages/ui/en-US.ts')
-    expect(scannedFiles).toContain('shared/src/i18n/messages/server/zh-TW.ts')
+    expect(scannedFiles).toContain('packages/base/src/i18n/locales.ts')
+    expect(scannedFiles).toContain('packages/base/src/i18n/messages/ui/en-US.ts')
+    expect(scannedFiles).toContain('packages/base/src/i18n/messages/server/zh-TW.ts')
 
     expect(scannedFiles).toEqual(
       expect.arrayContaining([
         'apps/kobato/src/ui/settings/display.ts',
-        'shared/src/settings/cache-bucket.ts',
-        'shared/src/settings/cache-registry.ts',
-        'shared/src/auth/roles.ts',
-        'shared/src/utils/site-date.ts',
+        'packages/base/src/settings/cache-bucket.ts',
+        'packages/base/src/settings/cache-registry.ts',
+        'packages/base/src/auth/roles.ts',
+        'packages/base/src/utils/site-date.ts',
         'apps/kobato/src/ui/analytics/time-labels.ts',
         'apps/kobato/src/ui/editor-shell/wall-clock.ts',
         'apps/kobato/src/ui/settings/cache/cache-formatters.ts',
@@ -295,8 +295,8 @@ describe('production sources', () => {
         'packages/server/src/domains/auth/passkey/service.ts',
         'packages/server/src/domains/auth/session-guard.ts',
         'packages/server/src/domains/auth/schema.ts',
-        'shared/src/settings/sections/assets.ts',
-        'shared/src/settings/sections/security.ts',
+        'packages/base/src/settings/sections/assets.ts',
+        'packages/base/src/settings/sections/security.ts',
         'packages/server/src/domains/settings/services/section-patch.ts',
         'packages/server/src/http/middlewares/hono-rbac.ts',
         'packages/server/src/http/middlewares/rate-limit.ts',
@@ -305,10 +305,10 @@ describe('production sources', () => {
         'packages/server/src/http/localized-http-exception.ts',
         'packages/server/src/http/controllers/admin/settings.controller.ts',
 
-        'shared/src/settings/sections/assets.ts',
-        'shared/src/settings/sections/comments.ts',
-        'shared/src/settings/sections/security.ts',
-        'shared/src/settings/sections/backup.ts',
+        'packages/base/src/settings/sections/assets.ts',
+        'packages/base/src/settings/sections/comments.ts',
+        'packages/base/src/settings/sections/security.ts',
+        'packages/base/src/settings/sections/backup.ts',
         'packages/server/src/domains/taxonomies/shared.ts',
         'packages/server/src/domains/taxonomies/categories/services/mutate.ts',
         'packages/server/src/domains/content/lifecycle.ts',
@@ -355,7 +355,7 @@ describe('production sources', () => {
 
         'packages/server/src/domains/analytics/geoip/update.ts',
         'packages/server/src/domains/update/pipeline.ts',
-        'shared/src/utils/url-schema.ts',
+        'packages/base/src/utils/url-schema.ts',
 
         'apps/kobato/src/ui/settings/comments/CommentsAvatarCard.tsx',
         'packages/server/src/infra/email/sender.ts',
@@ -500,7 +500,7 @@ describe('scanner rules', () => {
   it('skips a content store before the parser sees it', () => {
     const invalid = 'this is not valid TypeScript {{{'
     expect(() => scanSourceForI18nLiterals(invalid, 'src/not-a-content-store.ts')).toThrow()
-    expect(scanSourceForI18nLiterals(invalid, 'shared/src/i18n/fallback-messages.ts')).toEqual([])
+    expect(scanSourceForI18nLiterals(invalid, 'packages/base/src/i18n/fallback-messages.ts')).toEqual([])
   })
 
   it('stays fast on a large file with thousands of late hits', { timeout: 60_000 }, () => {
@@ -525,11 +525,13 @@ describe('scanner rules', () => {
 describe('allowlist', () => {
   const violations = scanSourceForI18nLiterals(
     "export const a = 'zh-CN'\nexport const b = 'zh-TW'\nexport function C() { return <p>保存</p> }\n",
-    'shared/src/i18n/sample.tsx',
+    'packages/base/src/i18n/sample.tsx',
   )
 
   it('exempts only the listed rule for a path', () => {
-    const result = applyAllowlist(violations, [{ path: 'shared/src/i18n/sample.tsx', rules: ['hardcoded-locale'] }])
+    const result = applyAllowlist(violations, [
+      { path: 'packages/base/src/i18n/sample.tsx', rules: ['hardcoded-locale'] },
+    ])
 
     expect(result.allowlisted).toHaveLength(2)
     expect(result.violations.map((violation) => violation.rule)).toEqual(['jsx-text'])
@@ -542,7 +544,9 @@ describe('allowlist', () => {
   })
 
   it('narrows to an exact snippet when one is given', () => {
-    const result = applyAllowlist(violations, [{ path: 'shared/src/i18n', rules: ['hardcoded-locale'], text: 'zh-TW' }])
+    const result = applyAllowlist(violations, [
+      { path: 'packages/base/src/i18n', rules: ['hardcoded-locale'], text: 'zh-TW' },
+    ])
 
     expect(result.allowlisted.map((violation) => violation.text)).toEqual(['zh-TW'])
     expect(result.violations).toHaveLength(2)

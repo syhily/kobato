@@ -31,8 +31,8 @@ type InlineProject = {
 }
 
 const PINNED_INLINE_PROJECT_NAMES = [
-  'shared-unit',
-  'shared-snaps',
+  'base-unit',
+  'base-snaps',
   'ui-unit',
   'ui-snaps',
   'db-unit',
@@ -100,7 +100,7 @@ const OUT_OF_DEFAULT_TEST_TREES = [
 ] as const
 
 const SKIPPED_TREE_DIRS = new Set(['node_modules', '__snapshots__', 'e2e', 'browser'])
-const WORKSPACE_BASES = ['apps', 'packages', 'sdks', 'shared', 'tools'] as const
+const WORKSPACE_BASES = ['apps', 'packages', 'sdks', 'tools'] as const
 
 const MOCK_REGISTERING_HELPERS = ['mock-react-query', 'settings-mutation-mock'] as const
 const MOCK_CALL = /^\s*vi\.(?:do)?mock\(/m

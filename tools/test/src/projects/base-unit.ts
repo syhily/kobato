@@ -12,9 +12,9 @@ export default defineConfig({
   define: testDefine,
   test: {
     ...vitestTestBase,
-    name: 'shared-unit',
-    include: ['shared/tests/**/unit/**/*.test.{ts,tsx}'],
+    name: 'base-unit',
+    include: ['packages/base/tests/**/unit/**/*.test.{ts,tsx}'],
     exclude: [...configDefaults.exclude],
-    setupFiles: [path.resolve(REPO_ROOT, 'shared/tests/utils/setup/unit.ts')],
+    setupFiles: [path.resolve(REPO_ROOT, 'packages/base/tests/utils/setup/unit.ts')],
   },
 })

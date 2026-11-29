@@ -9,7 +9,7 @@ import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/m
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it } from 'vitest'
 
-describe('shared/src/i18n/content-language — canonicalization', () => {
+describe('packages/base/src/i18n/content-language — canonicalization', () => {
   it('canonicalizes case and script subtags', () => {
     expect(canonicalContentLanguage('zh-hant-tw')).toBe('zh-Hant-TW')
     expect(canonicalContentLanguage('  ja  ')).toBe('ja')

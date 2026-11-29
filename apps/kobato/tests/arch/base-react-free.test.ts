@@ -5,7 +5,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const PROJECT_ROOT = process.cwd()
-const SHARED_SRC_ROOTS = [join(PROJECT_ROOT, 'shared', 'src')]
+const FLOOR_SRC_ROOTS = [join(PROJECT_ROOT, 'packages/base', 'src')]
 
 const API_SRC_ROOT = join(PROJECT_ROOT, 'sdks/api/src')
 const API_BROWSER_ASSEMBLY_ROOT = join(API_SRC_ROOT, 'browser')
@@ -45,7 +45,7 @@ const apiSourceFiles = listSourceFiles(API_SRC_ROOT)
 const apiUiRuntimeFreeFiles = apiSourceFiles.filter((filePath) => !isInside(API_BROWSER_ASSEMBLY_ROOT, filePath))
 
 const sourceFiles: string[] = []
-for (const root of SHARED_SRC_ROOTS) {
+for (const root of FLOOR_SRC_ROOTS) {
   walk(root, (filePath) => sourceFiles.push(filePath))
 }
 sourceFiles.push(...apiUiRuntimeFreeFiles)
@@ -108,9 +108,9 @@ walk(join(PROJECT_ROOT, 'sdks/api/src/contracts'), (filePath) => contractsFiles.
 describe('arch: the floor package and the api SDK are UI-runtime-free outside the browser assembly', () => {
   it('discovers the floor package src tree', () => {
     expect(
-      SHARED_SRC_ROOTS.map((dir) => relativePath(dir)).sort(),
+      FLOOR_SRC_ROOTS.map((dir) => relativePath(dir)).sort(),
       'expected the one floor package src tree — it collapsed, grew, or moved',
-    ).toEqual(['shared/src'])
+    ).toEqual(['packages/base/src'])
   })
 
   it('has no .tsx source files', () => {

@@ -1,16 +1,16 @@
 # `@kobato/base` — the dependency floor
 
-One package at the `shared/` root holding nine directories: the six base directories (`utils`, `auth`, `assets`,
+One package at `packages/base` holding nine directories: the six base directories (`utils`, `auth`, `assets`,
 `distribution`, `sanitize`, `lexical`), `i18n`, `settings`, and `catalog`. A module is
 `@kobato/base/<directory>/<module>`, and a module inside the package imports another the same way — never relatively.
 Each directory is a cohesive family; nothing lands at the root of `src/`, and no module moves directory. The test
-projects (`shared-unit`, `shared-snaps`) are defined in `tools/test/src/projects/`.
+projects (`base-unit`, `base-snaps`) are defined in `tools/test/src/projects/`.
 
 ## Umbrella rules (every directory)
 
 - **Runtime-isomorphic, React-free.** No `node:*` value imports, no DOM-only APIs, no direct `process.env`, no
   `console.*`, no React (components, hooks, JSX, or `react`/`react-dom` value OR type imports) —
-  `apps/kobato/tests/arch/shared-react-free.test.ts`. The one sanctioned node dependency is `@kobato/base/sanitize`'s
+  `apps/kobato/tests/arch/base-react-free.test.ts`. The one sanctioned node dependency is `@kobato/base/sanitize`'s
   `engine.node.ts` (jsdom), swapped to `engine.browser.ts` in the client bundle.
 - **Junk-drawer guard.** A module lands in this package only with a REAL cross-package consumer (two or more product
   packages) or inside an already-cohesive directory family. A single-consumer module belongs to that consumer.
@@ -30,8 +30,8 @@ Pinned at directory level by `apps/kobato/tests/arch/package-dag.test.ts`:
 - `lexical` imports `utils` only (`unsafe-cast` — the one sanctioned edge among the six base directories).
 - `settings` imports `i18n` and the six base directories — never `catalog`, never `@kobato/api`.
 - `catalog` imports `settings`, `i18n`, and the six base directories — never an sdk.
-- No directory imports an sdk (`@kobato/api`, `ui`, `inkling`, `comments`, `perimeter`), a `packages/*` module, or an
-  app. `tests/utils` is the fixture bucket: its helpers stage `i18n` and `settings`.
+- No directory imports an sdk (`@kobato/api`, `ui`, `inkling`, `comments`, `perimeter`), another `packages/*` module, or
+  an app. `tests/utils` is the fixture bucket: its helpers stage `i18n` and `settings`.
 
 Outside the package, Inkling (`@kobato/inkling`) → ui + base. Wire vocabulary (per-domain Zod schemas + DTOs) lives in
 `@kobato/api/contracts`.
@@ -138,12 +138,11 @@ label tables).
 - `uiMessagesForScope(locale, scope)` is memoized and frozen; public scope is the `PUBLIC_MESSAGE_PREFIXES` allowlist
   (`apps/kobato/tests/arch/public-message-namespaces.test.ts`). The `inkling-labels` aggregator is a server-only value
   import; no client module statically imports a table (`apps/kobato/tests/arch/client-bundle.test.ts`).
-- Tests: `tests/i18n/unit/` (`shared-unit`) — key parity + ICU shape parity (`catalog.test.ts`,
-  `inkling-labels.test.ts`) and translation completeness (no blank value, no value identical to the English baseline, no
-  Chinese in the baseline) over ui, server, and inkling (`catalog-completeness.test.ts`; a key that legitimately keeps
-  the English text is listed there, never left implicit). `tests/utils/i18n.ts` is the WORKSPACE-canonical translator
-  fixture (`makeTranslator`, `tZhCN`, `rootMatchesWithI18n`) — import it cross-package as
-  `@kobato/base/tests/utils/i18n`, never keep a copy.
+- Tests: `tests/i18n/unit/` (`base-unit`) — key parity + ICU shape parity (`catalog.test.ts`, `inkling-labels.test.ts`)
+  and translation completeness (no blank value, no value identical to the English baseline, no Chinese in the baseline)
+  over ui, server, and inkling (`catalog-completeness.test.ts`; a key that legitimately keeps the English text is listed
+  there, never left implicit). `tests/utils/i18n.ts` is the WORKSPACE-canonical translator fixture (`makeTranslator`,
+  `tZhCN`, `rootMatchesWithI18n`) — import it cross-package as `@kobato/base/tests/utils/i18n`, never keep a copy.
 
 ## `settings/`
 
@@ -173,7 +172,7 @@ The isomorphic settings model and its single source of truth.
   eviction, or lifecycle logic here — those live in `@kobato/server/src/infra/cache`. The admin `cache` Section
   (`sections/cache.ts`) and the admin clear-cache contract read the declarations.
 - Never `@kobato/api`, server, db, web, UI, `catalog`, or React.
-- Tests: `tests/settings/unit/` (`shared-unit`). `tests/utils/blog-settings.ts` is the WORKSPACE-canonical settings
+- Tests: `tests/settings/unit/` (`base-unit`). `tests/utils/blog-settings.ts` is the WORKSPACE-canonical settings
   fixture — import it cross-package as `@kobato/base/tests/utils/blog-settings`, never keep a copy.
   `tests/utils/setup/{unit,snaps}.ts` owns the shared projects' settings reset wrappers. Server write/hydration/secret
   tests remain in `packages/server/tests`.
@@ -197,8 +196,8 @@ the server's feed/OG renderers.
 - Does not own oRPC inputs, mutation DTOs, database rows, React, or server queries; never depends on the api contracts.
 - Imports `settings`, `i18n`, and the six base directories (values — including `lexical` for the stored body and heading
   shapes); `MetaDescriptor` (type-only). Runtime-isomorphic and React-free like every directory here; never an sdk.
-- Tests: `tests/catalog/unit/` + `tests/catalog/snaps/` (`shared-unit` / `shared-snaps`). The workspace-canonical
-  content fixture lives in `@kobato/api/tests/utils/catalog.ts`.
+- Tests: `tests/catalog/unit/` + `tests/catalog/snaps/` (`base-unit` / `base-snaps`). The workspace-canonical content
+  fixture lives in `@kobato/api/tests/utils/catalog.ts`.
 
 ## Client API usage
 

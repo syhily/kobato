@@ -12,8 +12,8 @@ export default defineConfig({
   define: testDefine,
   test: {
     ...vitestTestBase,
-    name: 'shared-snaps',
-    include: ['shared/tests/**/snaps/**/*.test.{ts,tsx}'],
-    setupFiles: [path.resolve(REPO_ROOT, 'shared/tests/utils/setup/snaps.ts')],
+    name: 'base-snaps',
+    include: ['packages/base/tests/**/snaps/**/*.test.{ts,tsx}'],
+    setupFiles: [path.resolve(REPO_ROOT, 'packages/base/tests/utils/setup/snaps.ts')],
   },
 })

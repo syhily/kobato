@@ -2,7 +2,6 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'tools/*'
-  - 'shared'
   - 'sdks/*'
 
 catalog:

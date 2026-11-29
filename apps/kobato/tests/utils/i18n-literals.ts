@@ -44,9 +44,9 @@ const COPY_TEXT =
 
 const HAN_TEXT = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 
-const COPY_STORE_PREFIXES = ['shared/src/i18n/messages/', 'shared/src/i18n/inkling-labels/']
+const COPY_STORE_PREFIXES = ['packages/base/src/i18n/messages/', 'packages/base/src/i18n/inkling-labels/']
 
-const COPY_STORE_FILES = new Set(['shared/src/i18n/fallback-messages.ts'])
+const COPY_STORE_FILES = new Set(['packages/base/src/i18n/fallback-messages.ts'])
 
 export function isContentStoreFile(file: string): boolean {
   return COPY_STORE_FILES.has(file)

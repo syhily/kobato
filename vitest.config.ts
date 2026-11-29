@@ -18,7 +18,7 @@ export default defineConfig({
         'sdks/perimeter/src/**/*.{ts,tsx}',
         'packages/db/src/**/*.{ts,tsx}',
         'packages/server/src/**/*.{ts,tsx}',
-        'shared/src/**/*.{ts,tsx}',
+        'packages/base/src/**/*.{ts,tsx}',
       ],
       exclude: [
         '**/*.d.ts',

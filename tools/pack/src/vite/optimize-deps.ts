@@ -15,7 +15,7 @@ const DEPENDENCY_OWNER_DIRS = [
   'packages/db',
   'sdks/ui',
   'packages/server',
-  'shared',
+  'packages/base',
   'sdks/inkling',
   'sdks/comments',
 ]

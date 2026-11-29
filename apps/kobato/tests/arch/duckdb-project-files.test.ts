@@ -142,7 +142,7 @@ describe('duckdb test naming', () => {
 
 function walkTestRoots(): string[] {
   const roots: string[] = []
-  for (const base of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
+  for (const base of ['apps', 'packages', 'sdks', 'tools']) {
     const baseDir = join(REPO_ROOT, base)
     if (!existsSync(baseDir)) {
       continue

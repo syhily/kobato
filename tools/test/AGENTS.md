@@ -44,7 +44,7 @@ by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test
 
 `projects/registry.ts` exports `allTestProjects`, the ordered table the root `vitest.config.ts` spreads into
 `test.projects` (pinned by `apps/kobato/tests/arch/vitest-project-registry.test.ts`). Placement: the floor package's two
-projects (`shared-unit`, `shared-snaps`) glob its mirrored directory tests (`shared/tests/**/{unit,snaps}/**`); each
+projects (`base-unit`, `base-snaps`) glob its mirrored directory tests (`packages/base/tests/**/{unit,snaps}/**`); each
 module group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*`
 twins); single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path
 — `comments-unit` and `perimeter-unit` share the factory pattern (`commentsUnitProject(plugins)` /

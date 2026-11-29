@@ -17,21 +17,21 @@ const CLIENT_LAYERS = [
   'apps/sayaka/src/rum',
   'sdks/api/src/contracts',
   'sdks/api/src/browser',
-  'shared/src/catalog/seo',
+  'packages/base/src/catalog/seo',
   'sdks/comments/src',
   'sdks/inkling/src/headless',
   'sdks/inkling/src/host-cards',
   'sdks/inkling/src/hooks',
   'sdks/inkling/src/labels',
   'sdks/inkling/src/components',
-  'shared/src/assets',
-  'shared/src/auth',
-  'shared/src/distribution',
-  'shared/src/i18n',
-  'shared/src/lexical',
-  'shared/src/sanitize',
-  'shared/src/settings',
-  'shared/src/utils',
+  'packages/base/src/assets',
+  'packages/base/src/auth',
+  'packages/base/src/distribution',
+  'packages/base/src/i18n',
+  'packages/base/src/lexical',
+  'packages/base/src/sanitize',
+  'packages/base/src/settings',
+  'packages/base/src/utils',
 ]
 
 const NODE_BUILTINS = [
@@ -89,7 +89,7 @@ const NODE_ONLY_PACKAGES: readonly NodeOnlyPackage[] = [
   {
     name: 'jsdom',
     reason: 'server-side DOM for the sanitize engine and inkling headless projections',
-    allowedIn: ['shared/src/sanitize/engine.node.ts'],
+    allowedIn: ['packages/base/src/sanitize/engine.node.ts'],
   },
   { name: 'shiki', reason: 'server-side syntax highlighting' },
   { name: 'katex', reason: 'server-side math rendering' },
@@ -262,17 +262,17 @@ const I18N_SCANNED_ROOTS = [
   'apps/kobato/src/routes',
   'sdks/api/src/contracts',
   'sdks/api/src/browser',
-  'shared/src/catalog/seo',
+  'packages/base/src/catalog/seo',
   'sdks/inkling/src',
   'sdks/comments/src',
-  'shared/src/assets',
-  'shared/src/auth',
-  'shared/src/distribution',
-  'shared/src/i18n',
-  'shared/src/lexical',
-  'shared/src/sanitize',
-  'shared/src/settings',
-  'shared/src/utils',
+  'packages/base/src/assets',
+  'packages/base/src/auth',
+  'packages/base/src/distribution',
+  'packages/base/src/i18n',
+  'packages/base/src/lexical',
+  'packages/base/src/sanitize',
+  'packages/base/src/settings',
+  'packages/base/src/utils',
 ]
 
 const I18N_SCANNED_ROOT_FILES = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx']
@@ -297,7 +297,7 @@ const I18N_CATALOG_RULE: ServerOnlyImportRule = {
     /^\.\/messages\//,
     /(^|\/)server\/infra\/i18n(\.ts)?$/,
   ],
-  owners: ['shared/src/i18n/catalog.ts'],
+  owners: ['packages/base/src/i18n/catalog.ts'],
 }
 
 function collectI18nViolations(filePaths: readonly string[]): string[] {
@@ -358,7 +358,7 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
     /^\.\/inkling-labels\//,
   ],
   owners: [
-    'shared/src/i18n/inkling-labels.ts',
+    'packages/base/src/i18n/inkling-labels.ts',
 
     'sdks/inkling/src/labels/load-inkling-labels.ts',
   ],
