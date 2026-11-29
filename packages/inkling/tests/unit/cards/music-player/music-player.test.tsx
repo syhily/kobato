@@ -1,18 +1,16 @@
-// @vitest-environment happy-dom
-
 import type { CardRenderContext } from '@kobato/inkling/headless/cards/card-html'
 
-import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
+import { __resetProgrammaticVolumeSupportForTests } from '@kobato/inkling/cards/use-music-playback'
 import {
   MUSIC_PLAYER_CARD_CLASSES,
   type MusicPlayerCardMeta,
   musicPlayerFallbackHtml,
   renderMusicPlayerCard,
 } from '@kobato/inkling/headless/cards/music-player'
+import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
+import { stubMatchMedia } from '@kobato/inkling/tests/utils/stub-match-media'
 import { diffHtmlStructures, structureFromHtml } from '@kobato/test/dom-structure'
-import { MusicPlayerCard } from '@kobato/ui/components/music-player/music-player'
-import { __resetProgrammaticVolumeSupportForTests } from '@kobato/ui/lib/use-music-playback'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -54,13 +52,14 @@ const baseMeta: MusicPlayerCardMeta = {
 }
 
 beforeAll(() => {
+  stubMatchMedia()
   Object.defineProperty(window.HTMLMediaElement.prototype, 'play', { configurable: true, value: playMock })
   Object.defineProperty(window.HTMLMediaElement.prototype, 'pause', { configurable: true, value: pauseMock })
 })
 
-describe('ui/public/music-player/music-player', () => {
+describe('cards/music-player/music-player', () => {
   it('renders name, artist, cover, and the paused initial times', () => {
-    const html = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     expect(html).toContain('Test Song')
     expect(html).toContain('Test Artist')
     expect(html).toContain('https://example.com/cover.jpg')
@@ -69,26 +68,26 @@ describe('ui/public/music-player/music-player', () => {
   })
 
   it('renders the glyph placeholder when cover is missing', () => {
-    const html = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} cover={undefined} />))
+    const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} cover={undefined} />))
     expect(html).toContain('🎵')
     expect(html).not.toContain('<img')
   })
 
   it('renders the lyrics toggle only when lrc is present', () => {
-    const withLrc = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const withLrc = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     expect(withLrc).toContain('aria-label="歌词"')
-    const withoutLrc = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} lrc={undefined} />))
+    const withoutLrc = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} lrc={undefined} />))
     expect(withoutLrc).not.toContain('aria-label="歌词"')
   })
 
   it('starts playing when the cover button is clicked', () => {
-    const { getByLabelText } = render(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const { getByLabelText } = render(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     fireEvent.click(getByLabelText('播放'))
     expect(playMock).toHaveBeenCalled()
   })
 
   it('expands the lyrics panel on toggle and seeks on line click', () => {
-    const { getByLabelText, getByText, queryByText } = render(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const { getByLabelText, getByText, queryByText } = render(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     expect(queryByText('First line')).toBeNull()
 
     fireEvent.click(getByLabelText('歌词'))
@@ -96,9 +95,7 @@ describe('ui/public/music-player/music-player', () => {
   })
 
   it('localizes its control labels (en-US)', () => {
-    const html = renderToStaticMarkup(
-      wrapWithI18n(<MusicPlayerCard {...base} />, { locale: 'en-US', messages: uiMessagesEnUS }),
-    )
+    const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />, { locale: 'en-US' }))
     expect(html).toContain('aria-label="Play"')
     expect(html).toContain('aria-label="Lyrics"')
     expect(html).toContain('aria-label="Mute"')
@@ -106,7 +103,7 @@ describe('ui/public/music-player/music-player', () => {
   })
 
   it('keeps the volume slider collapsed until hover/focus on fine pointers', () => {
-    const html = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     expect(html).toContain('aria-label="音量"')
     expect(html).toContain('group-hover/volume:w-20')
   })
@@ -123,7 +120,7 @@ describe('ui/public/music-player/music-player', () => {
       dispatchEvent: () => false,
     }))
     try {
-      const { getByLabelText } = render(wrapWithI18n(<MusicPlayerCard {...base} />))
+      const { getByLabelText } = render(wrapWithInklingHost(<MusicPlayerCard {...base} />))
       const container = getByLabelText('音量').parentElement
       expect(container?.className).toContain('w-20')
       expect(container?.className).not.toContain('w-0')
@@ -141,7 +138,7 @@ describe('ui/public/music-player/music-player', () => {
     })
     __resetProgrammaticVolumeSupportForTests()
     try {
-      const html = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} />))
+      const html = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
       expect(html).not.toContain('aria-label="音量"')
       expect(html).toContain('aria-label="静音"')
     } finally {
@@ -153,7 +150,7 @@ describe('ui/public/music-player/music-player', () => {
   })
 
   it('renders a paused initial skeleton structurally identical to the export fallback markup', () => {
-    const playerHtml = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} />))
+    const playerHtml = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} />))
     const fallbackHtml = musicPlayerFallbackHtml(baseMeta, (value) => value)
     const diffs = diffHtmlStructures(playerHtml, fallbackHtml, {
       prune: ['link', 'button', 'svg', 'img', '.absolute', '[class*="group/volume"]'],
@@ -176,7 +173,7 @@ describe('ui/public/music-player/music-player', () => {
 
   it('renders the no-cover glyph fallback with the surviving skeleton still aligned', () => {
     const noCoverMeta: MusicPlayerCardMeta = { ...baseMeta, cover: '' }
-    const playerHtml = renderToStaticMarkup(wrapWithI18n(<MusicPlayerCard {...base} cover={undefined} />))
+    const playerHtml = renderToStaticMarkup(wrapWithInklingHost(<MusicPlayerCard {...base} cover={undefined} />))
     const fallbackHtml = musicPlayerFallbackHtml(noCoverMeta, escapeText)
     const diffs = diffHtmlStructures(playerHtml, fallbackHtml, {
       prune: ['button', 'svg', 'img', '.absolute', '[class*="group/volume"]', '[aria-hidden]'],

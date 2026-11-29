@@ -1,18 +1,19 @@
 # Inkling demo
 
 `apps/inkling-demo` is the standalone playground for `@kobato/inkling` (`pnpm demo`, port 4323). It imports the editor
-through its public entries (`@kobato/inkling`, `@kobato/inkling/headless*`) and the design system through `@kobato/ui`;
-it is not part of the product build.
+through its public entries (`@kobato/inkling`, `@kobato/inkling/headless*`, `@kobato/inkling/cards/*`) and
+`@kobato/ui`'s stylesheets (never its JS); it is not part of the product build.
 
 - React Router 8 **SPA** project like the workspace (`react-router.config.ts` — `appDirectory: 'src'`, `ssr: false`,
   `routeDiscovery: { mode: 'initial' }`), so the build output is `build/client` as for every app. `src/root.tsx` is the
   document (charset, the iOS viewport meta, title, `Links`; body: `Navigator` + `Outlet` + `Scripts`, wrapped in
-  `@kobato/ui`'s `I18nProvider` with the full `en-US` UI catalog — mounted once per document, which the music-player
-  card's `useI18n()` requires) and imports the demo's stylesheets eagerly in one place; `src/routes.ts` holds the eight
-  playground routes under `src/routes/` — `_index`, `basic`, `minimal`, `multiplayer` (`DemoApp` and its `editorType` /
-  `isMultiplayer` props), `designsandbox`, `contentrestricted`, `html-output`, `music-player`. Every route module is its
-  own lazy chunk, the music-player's included. The routes moved from hash URLs (`/#/basic`) to path URLs (`/basic`) —
-  that change is intended.
+  inkling's own `InklingHostProvider` — locale `en-US`, a `react-intl` translator over the `en-US` UI catalog, resolved
+  theme `light` — which the music-player card's `useInklingI18n()` requires; the music-player route re-provides the
+  context with its own dark toggle) and imports the demo's stylesheets eagerly in one place; `src/routes.ts` holds the
+  eight playground routes under `src/routes/` — `_index`, `basic`, `minimal`, `multiplayer` (`DemoApp` and its
+  `editorType` / `isMultiplayer` props), `designsandbox`, `contentrestricted`, `html-output`, `music-player`. Every
+  route module is its own lazy chunk, the music-player's included. The routes moved from hash URLs (`/#/basic`) to path
+  URLs (`/basic`) — that change is intended.
 - `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4323, the demo's own
   `__APP_*__` identity, `svgr` trailing, `allowedHosts` on both the dev server and the preview. `vite.node.config.ts` is
   the `generate:content` runner's config — the front-end config's React Router plugin cannot host vite-node.

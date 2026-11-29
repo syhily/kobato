@@ -1,10 +1,10 @@
-import { formatAudioDuration } from '@kobato/ui/components/music-player/format-time'
-import { LyricsPanel } from '@kobato/ui/components/music-player/lyrics'
-import { ScrubBar } from '@kobato/ui/components/music-player/scrub-bar'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
-import { useMusicPlayback } from '@kobato/ui/lib/use-music-playback'
+import { formatAudioDuration } from '@kobato/inkling/cards/music-player/format-time'
+import { LyricsPanel } from '@kobato/inkling/cards/music-player/lyrics'
+import { ScrubBar } from '@kobato/inkling/cards/music-player/scrub-bar'
+import { useMusicPlayback } from '@kobato/inkling/cards/use-music-playback'
+import { useInklingI18n } from '@kobato/inkling/context/InklingHostContext'
+import { useMediaQuery } from '@kobato/inkling/hooks/useMediaQuery'
+import { cn } from 'cn'
 import { ListMusicIcon, Loader2Icon, PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { type SyntheticEvent, useState } from 'react'
 export type MusicPlayerCardProps = {
@@ -19,7 +19,7 @@ export type MusicPlayerCardProps = {
 const stopEvent = (event: SyntheticEvent) => event.stopPropagation()
 
 export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: MusicPlayerCardProps) {
-  const { t } = useI18n()
+  const { t } = useInklingI18n()
   const playback = useMusicPlayback({ src: url })
   const [lyricsOpen, setLyricsOpen] = useState(false)
   const isCoarsePointer = useMediaQuery('(hover: none)')

@@ -20,7 +20,7 @@ const SOURCE_PARTIALS = [
 const WEB_PARTIAL_REQUIRED_SOURCES = {
   'apps/sayaka/src/ui/styles/public.css': ['..'],
   'apps/kobato/src/ui/styles/admin.css': ['..'],
-  'packages/inkling/src/styles/cards.css': ['../headless/cards', '../host-cards'],
+  'packages/inkling/src/styles/cards.css': ['../cards', '../headless/cards', '../host-cards'],
 } as const
 
 function collectFiles(root: string, matches: (fileName: string) => boolean): string[] {

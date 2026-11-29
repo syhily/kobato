@@ -2,9 +2,10 @@ import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
 import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/api/floor/catalog/model'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
+import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
 import { Image } from '@kobato/ui/components/Image'
+import { InklingHostBridge } from '@kobato/ui/components/InklingHostBridge'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'
 import { type ReactNode, useRef } from 'react'
 
 import { Footer } from '@/ui/chrome/Footer'
@@ -28,7 +29,15 @@ export interface PageDetailBodyProps {
   children?: ReactNode
 }
 
-export function PageDetailBody({
+export function PageDetailBody(props: PageDetailBodyProps) {
+  return (
+    <InklingHostBridge>
+      <PageDetailBodyContent {...props} />
+    </InklingHostBridge>
+  )
+}
+
+function PageDetailBodyContent({
   page,
   headings,
   bodyHtml,

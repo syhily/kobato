@@ -1,15 +1,12 @@
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
+import type { InklingHostWrapOptions } from '@kobato/inkling/tests/utils/host'
 import type { ComponentProps } from 'react'
 
-import { THEME_COOKIE } from '@kobato/base/utils/theme-cookie'
 import { InklingHostComposer } from '@kobato/inkling'
+import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
-import { stubMatchMedia } from '@kobato/inkling/tests/utils/stub-match-media'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const composerProps: { current: InklingComposerProps | null } = { current: null }
 
@@ -22,28 +19,23 @@ vi.mock('@kobato/inkling/components/InklingComposerBase', () => ({
 
 type ComposerProps = ComponentProps<typeof InklingHostComposer>
 
-function renderComposer(props: Partial<ComposerProps> = {}, locale: AppLocale = 'zh-CN') {
+function renderComposer(props: Partial<ComposerProps> = {}, options: InklingHostWrapOptions = {}) {
   render(
-    wrapWithI18n(
-      <ThemeProvider>
-        <InklingHostComposer nodes={[]} initialEditorState={emptyLexicalBody()} {...props}>
-          <div data-testid="surface-child" />
-        </InklingHostComposer>
-      </ThemeProvider>,
-      { locale },
+    wrapWithInklingHost(
+      <InklingHostComposer nodes={[]} initialEditorState={emptyLexicalBody()} {...props}>
+        <div data-testid="surface-child" />
+      </InklingHostComposer>,
+      options,
     ),
   )
 }
 
-beforeAll(stubMatchMedia)
-
 beforeEach(() => {
   composerProps.current = null
-  localStorage.clear()
 })
 
 describe('InklingHostComposer — host constants', () => {
-  it('binds the active locale and the resolved theme, and leaves absent labels to the composer defaults', () => {
+  it('binds the host locale and the resolved theme, and leaves absent labels to the composer defaults', () => {
     renderComposer()
     expect(composerProps.current?.wordCountLanguage).toBe('zh-CN')
     expect(composerProps.current?.emojiLocale).toBe('zh')
@@ -51,19 +43,18 @@ describe('InklingHostComposer — host constants', () => {
     expect(composerProps.current?.labels).toBeUndefined()
   })
 
-  it('switches the word-count language and the emoji locale with the locale', () => {
-    renderComposer({}, 'en-US')
+  it('switches the word-count language and the emoji locale with the host locale', () => {
+    renderComposer({}, { locale: 'en-US' })
     expect(composerProps.current?.wordCountLanguage).toBe('en-US')
     expect(composerProps.current?.emojiLocale).toBe('en')
 
-    renderComposer({}, 'zh-HK')
+    renderComposer({}, { locale: 'zh-HK' })
     expect(composerProps.current?.wordCountLanguage).toBe('zh-HK')
     expect(composerProps.current?.emojiLocale).toBe('zh-hant')
   })
 
-  it('flips darkMode with the resolved theme', () => {
-    localStorage.setItem(THEME_COOKIE, 'dark')
-    renderComposer()
+  it('flips darkMode with the host resolved theme', () => {
+    renderComposer({}, { resolvedTheme: 'dark' })
     expect(composerProps.current?.darkMode).toBe(true)
   })
 

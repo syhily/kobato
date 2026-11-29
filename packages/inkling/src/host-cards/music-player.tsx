@@ -1,6 +1,8 @@
 import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
+import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
 import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { useInklingI18n, type InklingTranslate } from '@kobato/inkling/context/InklingHostContext'
 import {
   hasMusicPlayerMeta,
   MUSIC_PLAYER_CARD_CLASSES,
@@ -14,8 +16,6 @@ import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { MusicPlayerCard } from '@kobato/ui/components/music-player/music-player'
-import { useI18n, type I18nValue } from '@kobato/ui/lib/I18nProvider'
 import { Music2Icon } from 'lucide-react'
 
 export const BaseMusicPlayerNode = class extends generateDecoratorNode({
@@ -38,7 +38,7 @@ export function musicCardToolbarItems(
     onReplace: () => void
     onRemove: () => void
   },
-  t: I18nValue['t'],
+  t: InklingTranslate,
 ): CardToolbarItem[] {
   return [
     {
@@ -65,7 +65,7 @@ export function musicCardToolbarItems(
 }
 
 export function MusicPlayerCardComponent({ meta, nodeKey }: { meta: MusicPlayerCardMeta; nodeKey: string }) {
-  const { t } = useI18n()
+  const { t } = useInklingI18n()
   const picker = useCardPicker()
   const { editor } = useCardChrome(nodeKey, isMusicPlayerCardNode)
 

@@ -114,8 +114,8 @@ probe JavaScript; and import-scanner test fixtures.
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
 - Inkling exposes every source module as `@kobato/inkling/<path>` and imports itself that way; outside
-  `packages/inkling` consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, or `/styles/*` — a deep import past
-  those surfaces fails the arch test.
+  `packages/inkling` consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/cards/*`,
+  `/context/InklingHostContext`, or `/styles/*` — a deep import past those surfaces fails the arch test.
 
 ## Layering
 
@@ -131,13 +131,13 @@ section pins the direction graph only — package composition rules live in each
   workspace package — its `src/floor/` is self-contained — and never an app, and `@kobato/sdk` imports `@kobato/api`
   only — never `packages/server`, `packages/db`, or `packages/fonts` — and never an app**.
 - `packages/ui` and `packages/inkling` are kobato's own front-end packages, never a compatibility surface: `@kobato/ui`
-  → `@kobato/api`, `@kobato/base`; `@kobato/inkling` → `@kobato/api`, `@kobato/ui`, `@kobato/base`. `@kobato/ui` is
-  imported by `apps/kobato`, `apps/sayaka`, `apps/inkling-demo`, and `packages/inkling`; `@kobato/inkling` is imported
-  by `apps/kobato` and `apps/inkling-demo`, and its `/headless` surface only by `packages/server` and `packages/db`
-  (sayaka imports no inkling JS — only its `cards.css` stylesheet). `@kobato/sdk` sits beside the contract on the same
-  step (`@kobato/base` ← `api` ← `sdk`): it imports the api client and the contract's floor vocabulary, nothing else of
-  kobato, and nothing else under `packages/` imports it; `@kobato/server` implements the contract and never depends on
-  the sdk.
+  → `@kobato/api`, `@kobato/base`, `@kobato/inkling` (the one `InklingHostBridge` context import); `@kobato/inkling` →
+  `@kobato/api`, `@kobato/base`. `@kobato/ui` is imported by `apps/kobato`, `apps/sayaka`, and `apps/inkling-demo`;
+  `@kobato/inkling` is imported by `apps/kobato` and `apps/inkling-demo`, by `apps/sayaka` through its `/cards/*`
+  surface only (plus the `cards.css` stylesheet), and its `/headless` surface only by `packages/server` and
+  `packages/db`. `@kobato/sdk` sits beside the contract on the same step (`@kobato/base` ← `api` ← `sdk`): it imports
+  the api client and the contract's floor vocabulary, nothing else of kobato, and nothing else under `packages/` imports
+  it; `@kobato/server` implements the contract and never depends on the sdk.
 - `@kobato/api` → no workspace package: the contract validates post/page bodies with its own `floor/lexical` schemas
   (ADR-0012 §1), and `@kobato/base` depends on `@kobato/api` alone — its helpers consume `@kobato/api/floor/...`.
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query

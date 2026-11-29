@@ -3,8 +3,7 @@ import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 
 import { toEmojiLocale } from '@kobato/api/floor/i18n/locales'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useTheme } from '@kobato/ui/lib/ThemeProvider'
+import { useInklingI18n, useInklingTheme } from '@kobato/inkling/context/InklingHostContext'
 
 export interface InklingHostComposerProps extends Omit<
   InklingComposerProps,
@@ -14,8 +13,8 @@ export interface InklingHostComposerProps extends Omit<
 }
 
 const InklingHostComposer = ({ labels, ...props }: InklingHostComposerProps) => {
-  const { locale } = useI18n()
-  const { resolvedTheme } = useTheme()
+  const { locale } = useInklingI18n()
+  const { resolvedTheme } = useInklingTheme()
   return (
     <InklingComposerBase
       {...props}

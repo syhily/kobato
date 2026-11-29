@@ -4,6 +4,7 @@ import type { InklingHostComposerProps } from '@kobato/inkling'
 
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -29,9 +30,14 @@ vi.mock('@kobato/inkling', async (importOriginal) => {
 })
 
 function renderPageEditor() {
-  renderWithI18n(<PageBodyEditor initialBody={emptyLexicalBody()} bodyKey="page-1" onBodyChange={() => {}} />, {
-    locale: 'zh-CN',
-  })
+  renderWithI18n(
+    <ThemeProvider>
+      <PageBodyEditor initialBody={emptyLexicalBody()} bodyKey="page-1" onBodyChange={() => {}} />
+    </ThemeProvider>,
+    {
+      locale: 'zh-CN',
+    },
+  )
 }
 
 beforeEach(() => {

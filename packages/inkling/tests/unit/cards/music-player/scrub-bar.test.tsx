@@ -1,10 +1,8 @@
-// @vitest-environment happy-dom
-
-import { ScrubBar } from '@kobato/ui/components/music-player/scrub-bar'
+import { ScrubBar } from '@kobato/inkling/cards/music-player/scrub-bar'
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-describe('ui/public/music-player/scrub-bar', () => {
+describe('cards/music-player/scrub-bar', () => {
   it('exposes slider semantics with the current percentage', () => {
     const { getByRole } = render(<ScrubBar ariaLabel="播放进度" value={0.4} onSeek={() => {}} />)
     const slider = getByRole('slider')

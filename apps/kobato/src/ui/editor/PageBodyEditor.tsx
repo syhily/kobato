@@ -4,6 +4,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { InklingEditor, InklingHostComposer, blockQuoteAsideCycle, useEditorSurface } from '@kobato/inkling'
 import { Button } from '@kobato/ui/components/button'
+import { InklingHostBridge } from '@kobato/ui/components/InklingHostBridge'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useHydrated } from '@kobato/ui/lib/use-hydrated'
 import { FocusIcon } from 'lucide-react'
@@ -66,24 +67,26 @@ function PageBodyEditorClient({ initialBody, bodyKey, onBodyChange, disabled, he
     >
       <div data-kobato-editor-scroll="" className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         {header}
-        <InklingHostComposer
-          nodes={PAGE_EDITOR_NODES}
-          initialEditorState={mountedInitialState}
-          labels={inklingLabels}
-          fileUploader={pageEditorFileUploader}
-          cardConfig={cardConfig}
-          dragScrollContainerSelector="[data-kobato-editor-scroll]"
-        >
-          <InklingEditor
-            readOnly={disabled === true}
-            focusMode={focusMode}
-            registerAPI={registerAPI}
-            onChange={handleChange}
-            placeholderText={t('admin.editor.body.placeholder')}
-            placeholderClassName="kobato-page-placeholder"
-            contentEditableClassName="typeset typeset-post"
-          />
-        </InklingHostComposer>
+        <InklingHostBridge>
+          <InklingHostComposer
+            nodes={PAGE_EDITOR_NODES}
+            initialEditorState={mountedInitialState}
+            labels={inklingLabels}
+            fileUploader={pageEditorFileUploader}
+            cardConfig={cardConfig}
+            dragScrollContainerSelector="[data-kobato-editor-scroll]"
+          >
+            <InklingEditor
+              readOnly={disabled === true}
+              focusMode={focusMode}
+              registerAPI={registerAPI}
+              onChange={handleChange}
+              placeholderText={t('admin.editor.body.placeholder')}
+              placeholderClassName="kobato-page-placeholder"
+              contentEditableClassName="typeset typeset-post"
+            />
+          </InklingHostComposer>
+        </InklingHostBridge>
       </div>
       <div className="absolute right-3 bottom-3 z-30">
         <Button

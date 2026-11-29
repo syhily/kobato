@@ -1,4 +1,4 @@
-import { parseLrc } from '@kobato/ui/components/music-player/lrc'
+import { parseLrc } from '@kobato/inkling/cards/music-player/lrc'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMemo, useRef, useEffect } from 'react'

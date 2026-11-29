@@ -1,4 +1,4 @@
-import { cn } from '@kobato/ui/lib/cn'
+import { cn } from 'cn'
 import {
   useCallback,
   useRef,

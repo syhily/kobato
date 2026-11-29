@@ -1,12 +1,10 @@
-// @vitest-environment happy-dom
-
-import { safeMediaSrc, useMusicPlayers } from '@kobato/ui/lib/use-music-players'
-import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { safeMediaSrc, useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
+import { renderHookWithInklingHost } from '@kobato/inkling/tests/utils/host'
 import { act } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
-const musicPlayerMod = await import('@kobato/ui/components/music-player/music-player')
+const musicPlayerMod = await import('@kobato/inkling/cards/music-player/music-player')
 vi.spyOn(musicPlayerMod, 'MusicPlayerCard').mockImplementation((({
   url,
   name,
@@ -70,7 +68,7 @@ describe('useMusicPlayers', () => {
     const { container, ref } = mountContainer(html)
 
     await act(async () => {
-      renderHookWithI18n(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
       await Promise.resolve()
     })
 
@@ -85,7 +83,7 @@ describe('useMusicPlayers', () => {
   it('keeps the empty placeholder for mount points without a URL', async () => {
     const { container, ref } = mountContainer('<div class="aplayer" data-id="7"></div>')
     await act(async () => {
-      renderHookWithI18n(() => useMusicPlayers(ref, '<div class="aplayer" data-id="7"></div>'))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, '<div class="aplayer" data-id="7"></div>'))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')).toBeNull()
@@ -93,7 +91,7 @@ describe('useMusicPlayers', () => {
   })
 
   it('no-ops when no mount points exist', () => {
-    expect(() => renderHookWithI18n(() => useMusicPlayers({ current: null }, ''))).not.toThrow()
+    expect(() => renderHookWithInklingHost(() => useMusicPlayers({ current: null }, ''))).not.toThrow()
   })
 
   it('skips a mount point whose data-url is not an http(s) / same-origin URL', async () => {
@@ -103,7 +101,7 @@ describe('useMusicPlayers', () => {
       '<div class="aplayer" data-name="ProtocolRelative" data-url="//evil.example/x.mp3"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithI18n(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')).toBeNull()
@@ -115,7 +113,7 @@ describe('useMusicPlayers', () => {
       '<div class="aplayer" data-name="Song" data-url="https://cdn/x.mp3" data-cover="javascript:alert(1)"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithI18n(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
       await Promise.resolve()
     })
     const player = container.querySelector('[data-stub-player]')
@@ -127,7 +125,7 @@ describe('useMusicPlayers', () => {
     const html = '<div class="aplayer" data-name="Song" data-url="https://cdn/x.mp3"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithI18n(() => useMusicPlayers(ref, 'rescan-key'))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, 'rescan-key'))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')?.getAttribute('data-url')).toBe('https://cdn/x.mp3')
@@ -144,7 +142,9 @@ describe('useMusicPlayers', () => {
 
     let rerender: (props: { html: string }) => void
     await act(async () => {
-      ;({ rerender } = renderHookWithI18n(({ html }) => useMusicPlayers(ref, html), { initialProps: { html: htmlA } }))
+      ;({ rerender } = renderHookWithInklingHost(({ html }) => useMusicPlayers(ref, html), {
+        initialProps: { html: htmlA },
+      }))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')?.getAttribute('data-url')).toBe('https://cdn/old.mp3')

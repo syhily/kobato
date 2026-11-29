@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { SOLUTION_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { useInklingI18n } from '@kobato/inkling/context/InklingHostContext'
 import {
   renderSolutionCard,
   SOLUTION_CARD_BEGIN_TEXT,
@@ -17,7 +18,6 @@ import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decor
 import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ListTreeIcon } from 'lucide-react'
 
 const solutionNestedEditors = [
@@ -49,7 +49,7 @@ export function SolutionCardView({ children }: { children?: ReactNode }) {
 }
 
 function SolutionCardComponent({ node }: { node: SolutionCardNode }) {
-  const { t } = useI18n()
+  const { t } = useInklingI18n()
   if (!node.__contentEditor) {
     return null
   }

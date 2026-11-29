@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { TWO_COLUMN_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { useInklingI18n } from '@kobato/inkling/context/InklingHostContext'
 import {
   renderTwoColumnCard,
   TWO_COLUMN_CARD_CLASSES,
@@ -17,7 +18,6 @@ import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decor
 import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Columns2Icon } from 'lucide-react'
 
 const twoColumnNestedEditors = [
@@ -84,7 +84,7 @@ export function TwoColumnCardView({ left, right }: { left?: ReactNode; right?: R
 }
 
 function TwoColumnCardComponent({ node }: { node: TwoColumnCardNode }) {
-  const { t } = useI18n()
+  const { t } = useInklingI18n()
   if (!node.__leftEditor || !node.__rightEditor) {
     return null
   }

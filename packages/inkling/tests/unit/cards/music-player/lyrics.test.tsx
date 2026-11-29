@@ -1,9 +1,9 @@
-import { parseLrc } from '@kobato/ui/components/music-player/lrc'
-import { LyricsPanel } from '@kobato/ui/components/music-player/lyrics'
+import { parseLrc } from '@kobato/inkling/cards/music-player/lrc'
+import { LyricsPanel } from '@kobato/inkling/cards/music-player/lyrics'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-describe('ui/public/music-player/lyrics', () => {
+describe('cards/music-player/lyrics', () => {
   describe('parseLrc', () => {
     it('returns empty array for undefined input', () => {
       expect(parseLrc(undefined)).toEqual([])

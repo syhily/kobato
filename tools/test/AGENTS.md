@@ -17,9 +17,10 @@ fixtures must not move back here. Canonical fixture owners: `@kobato/base/tests/
 the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
 `createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/sdk`'s relay tests and sayaka's
 resource/protocol pins share; sayaka keeps only its request-context glue in `apps/sayaka/tests/utils/stub-kobato.ts`),
-`@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web render helper
-— QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over the test facts,
-so a test using it mounts no provider itself), `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`,
+`@kobato/inkling/tests/utils/lexical.ts`, `@kobato/inkling/tests/utils/host.tsx` (the inkling host-context wrapper over
+`@kobato/api/tests/utils/i18n`'s `makeTranslator`), `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web
+render helper — QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over
+the test facts, so a test using it mounts no provider itself), `@kobato/ui/tests/utils/{i18n-render,hook}.tsx`,
 `@kobato/ui/tests/utils/document-facts.ts` (the `DocumentFacts` fixture the canonical render helper mounts — a test
 rendering a facts reader through the other helpers mounts `DocumentFactsProvider` itself, as
 `packages/ui/tests/AGENTS.md` says), and the server harnesses under `@kobato/server/tests/utils/` (session, mail

@@ -1,5 +1,5 @@
-import { parseLrc } from '@kobato/ui/components/music-player/lrc'
-import { cn } from '@kobato/ui/lib/cn'
+import { parseLrc } from '@kobato/inkling/cards/music-player/lrc'
+import { cn } from 'cn'
 import { useEffect, useMemo, useRef } from 'react'
 
 export type LyricsPanelProps = {

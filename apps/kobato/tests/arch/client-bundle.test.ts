@@ -20,6 +20,8 @@ const CLIENT_LAYERS = [
   'packages/base/src/catalog/seo',
   'packages/inkling/src/headless',
   'packages/inkling/src/host-cards',
+  'packages/inkling/src/cards',
+  'packages/inkling/src/context',
   'packages/inkling/src/hooks',
   'packages/inkling/src/labels',
   'packages/inkling/src/components',

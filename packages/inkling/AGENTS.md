@@ -5,24 +5,26 @@
 - `packages/inkling/src/` is kobato's rich-text editor (Lexical 0.53, React 19). It owns the stored document model's
   read side (`src/headless/`, React-free — the ARTICLE wire schemas themselves are the contract floor's
   `@kobato/api/floor/lexical`) and the kobato host cards (`src/host-cards/`); the comment surface lives in `@kobato/ui`
-  (`packages/ui`, ADR-0012 §1). It imports only `@kobato/api` (the contract floor: `floor/{assets,i18n,lexical,utils}`),
-  `@kobato/ui`, and `@kobato/base` (`distribution`, `lexical`) — never contracts, server, db, or web.
+  (`packages/ui`, ADR-0012 §1). It imports only `@kobato/api` (the contract floor: `floor/{assets,i18n,lexical,utils}`)
+  and `@kobato/base` (`distribution`, `lexical`) — never contracts, server, db, or web.
 - Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel `src/index.ts`),
   `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface `server`/`db` may
   use; the contract and `catalog` validate against the contract floor's `@kobato/api/floor/lexical` schemas instead,
   ADR-0012 §1), `@kobato/inkling/host-cards` (side-effect registration + image node + music base class),
-  `@kobato/inkling/styles/*` (the package's stylesheets by file — `index.css`, `cards.css` — imported by hosts for their
-  URL, never re-exported through the barrel), and the `./*` source wildcard; the exact rows of the exports map are the
-  structural entries only, and a new one is a deliberate public-surface decision. The barrel's top-level
-  `registerCardDecorateAdapter()` call MUST stay explicit. The barrel never re-exports host-cards (the composer and its
-  editor island ride a lazy chunk).
+  `@kobato/inkling/cards/*` (the rendered card family hosts mount — the music-player card and the `.aplayer[data-*]`
+  hydration), `@kobato/inkling/styles/*` (the package's stylesheets by file — `index.css`, `cards.css` — imported by
+  hosts for their URL, never re-exported through the barrel), and the `./*` source wildcard; the exact rows of the
+  exports map are the structural entries only, and a new one is a deliberate public-surface decision. The barrel's
+  top-level `registerCardDecorateAdapter()` call MUST stay explicit. The barrel never re-exports host-cards (the
+  composer and its editor island ride a lazy chunk).
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.
   Composer-owned Providers wrap the composer itself — Providers under `children` are invisible to cards and nested
   editors. Freeze the extension per mount via a lazy `useState` initializer. `InklingHostComposer` is the composer a
   host mounts: it renders `InklingComposerBase` directly (nodes required — no `DEFAULT_NODES` fallback), reads locale
-  and dark mode from `@kobato/ui`'s `useI18n` / `useTheme` and takes `labels` as an explicit prop — the one place that
+  and dark mode from inkling's own host context (`useInklingI18n` / `useInklingTheme` over `context/InklingHostContext`,
+  provided by the host through `InklingHostProvider`) and takes `labels` as an explicit prop — the one place that
   binding lives, never a host copy.
 
 ## Essential commands
@@ -55,7 +57,9 @@ floods tests with `TS2339` means the lint type checker's cached program is stale
 - `src/index.ts` exports the editor's full API, not today's consumer subset — "unused in kobato" is not dead surface.
   Extend it only with deliberately-public API, single-sourced in `src/shared-exports.ts`: today that also covers the
   editor platform a host consumes — `InklingHostComposer`, `useEditorSurface` (+ `useEditorBodyReset`),
-  `excludeBaseNodes`, `blockQuoteAsideCycle`, and `loadInklingLabels`.
+  `excludeBaseNodes`, `blockQuoteAsideCycle`, and `loadInklingLabels` — and the host-context surface
+  (`InklingHostProvider`, `useInklingHost`, `useInklingI18n`, `useInklingTheme` with their types) a host provides and
+  the cards read.
 
 ## Architecture
 
@@ -66,15 +70,15 @@ card**, **artifact slot**, **render-time meta**.
 
 `nodes/` is the model core; `components/` renders it, `plugins/` + `transforms/` mutate it, `context/` carries state,
 `hooks/` is React glue, `services/` the machines, `html/` + `markdown/` the serialization planes, `headless/` the
-React-free model, `host-cards/` the kobato assemblies. `headless/` is the one hard floor: React-free at the
-runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
+React-free model, `host-cards/` the kobato assemblies, `cards/` the rendered card family hosts mount. `headless/` is the
+one hard floor: React-free at the runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
 
 ### Editor platform (`InklingHostComposer`, `hooks/`, `nodes/exclude-base-nodes.ts`, `labels/load-inkling-labels.ts`)
 
 - `InklingHostComposer` is the host-facing composer: it renders `InklingComposerBase` directly — NOT the
   `InklingComposer` wrapper, whose `nodes` default (`DEFAULT_NODES`) would pull the full card set into every host's
-  closure — and owns the `@kobato/ui` binding: `useI18n().locale` drives `wordCountLanguage` and `emojiLocale`,
-  `useTheme().resolvedTheme` drives `darkMode`, and `labels` is an explicit prop. `nodes` stays REQUIRED on
+  closure — and owns the host-context binding: `useInklingI18n().locale` drives `wordCountLanguage` and `emojiLocale`,
+  `useInklingTheme().resolvedTheme` drives `darkMode`, and `labels` is an explicit prop. `nodes` stays REQUIRED on
   `InklingComposerBase`: omitting it fails typecheck, which is what keeps the card node set out of a host's closure. The
   workspace page composer mounts it; a host never re-implements the binding.
 - `useEditorSurface` composes `useEditorBodyReset`: the mount-time seed (`prepareSeed`), the `bodyKey` reseed, the
@@ -171,7 +175,7 @@ canonicalizer runs.
 - The kobato assemblies: `music-player.tsx`, `solution.tsx`, `two-column.tsx` (entry-local base classes via
   `generateDecoratorNode` — a DISTINCT class per dist entry), `kobato-image-node.tsx`, `menu-matches.ts`, and the
   load-bearing `index.ts` (registers every card at module scope). Card chrome i18n reads `admin.editor.cards.*` through
-  `@kobato/ui`'s `useI18n()`.
+  inkling's own `useInklingI18n()`.
 - The music card ships WITHOUT a picker — the dialog is host data flow; the admin editor registers it via
   `registerCardPicker(MUSIC_PLAYER_NODE_TYPE, ...)` in `apps/kobato/src/ui/editor/music-card-picker.tsx`.
 - `defineCard` (`src/nodes/cards/host-cards.ts`) validates, assembles, registers, and stores the raw spec
@@ -180,6 +184,17 @@ canonicalizer runs.
 - `getHostCardNodes()` returns every registered class in registration order — hosts spread it into
   `<InklingComposer nodes>`. Labels: host entries use `labelKey` `host.<name>`, resolved as `menu.host.<name>.label`/
   `.desc` through `<InklingComposer labels>`; spec text is the fallback.
+
+### Cards (`src/cards/`)
+
+The rendered card family hosts mount outside the editor: `cards/music-player/` (the `MusicPlayerCard`, `LyricsPanel`,
+`ScrubBar`, the LRC parser, and `format-time`) plus `cards/use-music-playback.ts` (the playback hook) and
+`cards/use-music-players.tsx` (the projected-body hydration hook that mounts `MusicPlayerCard` onto `.aplayer[data-*]`
+mount points over `safeMediaSrc`-gated URLs, re-providing the host context into each detached root). Its paused skeleton
+stays structurally identical to the headless `musicPlayerFallbackHtml` — pinned by
+`tests/unit/cards/music-player/music-player.test.tsx` (`diffHtmlStructures`). The family reads the host context
+(`useInklingI18n`, `useMediaQuery` from `src/hooks/`); it never imports `@kobato/ui`. The same card is what the
+`host-cards` music canvas renders and what sayaka's detail bodies hydrate.
 
 ### Pick seam
 
@@ -219,10 +234,11 @@ canonicalizer runs.
   keeps only card rhythm, nested-editor chrome variants, and the accent re-scope.
 - `src/styles/index.css` is the package's complete Tailwind entry; consumers never add Inkling paths to their `@source`.
   The one sanctioned surface scan of Inkling code is `src/styles/cards.css` — Inkling's own product-token partial,
-  composed by every surface entry: it scans the host cards, whose product-token chrome (`border-line`, `border-brand`,
-  `ring-brand/40`) has no theme token in Inkling's own compile; the comment surface needs no equivalent partial — its
-  editor chrome is covered by `@kobato/ui`'s own `ui.css` scan of the package's sources. The page canvas sheet is the
-  workspace's `apps/kobato/src/ui/styles/inkling-editor.css`.
+  composed by every surface entry: it scans the rendered cards (`../cards`), the headless card markup, and the host
+  cards, whose product-token chrome (`border-line`, `border-brand`, `ring-brand/40`) has no theme token in Inkling's own
+  compile; the comment surface needs no equivalent partial — its editor chrome is covered by `@kobato/ui`'s own `ui.css`
+  scan of the package's sources. The page canvas sheet is the workspace's
+  `apps/kobato/src/ui/styles/inkling-editor.css`.
 - Chrome arbitrary values are authored in rem, never px (canvas runs `zoom: 2/3` on a 15px root); web's host adapters
   bridge tokens (`--inkling-accent-color` ← `--brand`).
 - `@kobato/inkling/headless` is the server bundle's ONLY editor import; the barrel's shared contract is single-sourced

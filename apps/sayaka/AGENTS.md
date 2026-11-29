@@ -78,9 +78,11 @@ domain logic.
 - Imports its own source as `@/...` (its `tsconfig.json` alias; sayaka is an app and exposes no `exports`) and its test
   helpers as `@tests/...`; never imports anything from the kobato app — any path under `apps/kobato` — nor
   `@kobato/server/*` or `@kobato/db/*` (the workspace is reached through the forwarded `/admin` perimeter, never
-  imported); `src/` never imports `@kobato/pack` (vite.config may) and no `@kobato/inkling` JavaScript module — the one
-  exception is the stylesheet import `@kobato/inkling/styles/cards.css` in `src/styles/public.css` (it styles projected
-  post bodies, so the package stays declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
+  imported); `src/` never imports `@kobato/pack` (vite.config may) and no `@kobato/inkling` JavaScript module outside
+  the cards surface (`@kobato/inkling/cards/*` — the detail bodies' `useMusicPlayers` hydration, mounted under
+  `@kobato/ui`'s `InklingHostBridge` so inkling's host context comes from sayaka's own providers); the other exception
+  is the stylesheet import `@kobato/inkling/styles/cards.css` in `src/styles/public.css` (it styles projected post
+  bodies, so the package stays declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns the public UI layer in `src/ui/**` (the former `@kobato/web-public` tree, dissolved and deleted per
   ADR-0009) and MAY import `@kobato/ui` — including its wire features (the notifications family, `use-logout`); the
   public comment surface is `@kobato/ui`'s (`components/CommentMarkdownEditor`, `components/CommentContentHtml`,

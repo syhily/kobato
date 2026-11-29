@@ -3,13 +3,19 @@ import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'
 import '@kobato/ui/styles/ui.css'
 import '@/styles/public.css'
+import type { InklingHostValue, InklingTranslate } from '@kobato/inkling'
 import type { ReactNode } from 'react'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
+import { InklingHostProvider } from '@kobato/inkling'
+import { createIntl, createIntlCache } from 'react-intl'
 import { Links, Outlet, Scripts } from 'react-router'
 
 import Navigator from '@/components/Navigator'
+
+const intl = createIntl({ locale: 'en-US', messages: uiMessagesEnUS }, createIntlCache())
+const t: InklingTranslate = (id, params) => intl.formatMessage({ id }, params) as string
+const hostValue: InklingHostValue = { locale: 'en-US', t, resolvedTheme: 'light' }
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
@@ -34,9 +40,9 @@ export function HydrateFallback() {
 
 export default function App() {
   return (
-    <I18nProvider locale="en-US" messages={uiMessagesEnUS}>
+    <InklingHostProvider value={hostValue}>
       <Navigator />
       <Outlet />
-    </I18nProvider>
+    </InklingHostProvider>
   )
 }

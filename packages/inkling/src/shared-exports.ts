@@ -41,6 +41,19 @@ export { default as InklingComposableEditor } from '@kobato/inkling/components/I
 export { default as InklingHostComposer } from '@kobato/inkling/components/InklingHostComposer'
 export type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'
 export { default as InklingSurface } from '@kobato/inkling/components/InklingSurface'
+export {
+  InklingHostProvider,
+  useInklingHost,
+  useInklingI18n,
+  useInklingTheme,
+} from '@kobato/inkling/context/InklingHostContext'
+export type {
+  InklingHostProviderProps,
+  InklingHostValue,
+  InklingResolvedTheme,
+  InklingTranslate,
+  InklingTranslateParams,
+} from '@kobato/inkling/context/InklingHostContext'
 export { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 export { CORE_PLUGINS, default as CorePlugins } from '@kobato/inkling/plugins/CorePlugins'
 export type { CorePluginEntry, CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'

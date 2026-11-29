@@ -76,7 +76,7 @@ const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
 const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/api', '@kobato/base', '@kobato/ui', '@kobato/test'],
+  '@kobato/inkling': ['@kobato/api', '@kobato/base', '@kobato/test'],
 
   '@kobato/base': ['@kobato/api', '@kobato/test'],
 
@@ -85,7 +85,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/db': ['@kobato/api', '@kobato/inkling', '@kobato/test', '@kobato/base'],
 
   '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', '@kobato/base'],
-  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/test'],
+  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/test'],
 
   '@kobato/test': [],
 
@@ -105,7 +105,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 }
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/inkling', '@kobato/api', '@kobato/ui', '@kobato/base'],
+  '@kobato/inkling': ['@kobato/inkling', '@kobato/api', '@kobato/base'],
   '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/api'],
   '@kobato/base': ['@kobato/base', '@kobato/api'],
 
@@ -113,11 +113,11 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/sdk': ['@kobato/sdk', '@kobato/api'],
   '@kobato/db': ['@kobato/db', '@kobato/api', '@kobato/inkling', '@kobato/base'],
   '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/base'],
-  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
+  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/inkling'],
 
   '@kobato/test': ['@kobato/test'],
   kobato: ['kobato', '@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/server', '@kobato/ui'],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/ui'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts', '@kobato/api'],
@@ -1096,7 +1096,7 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('inkling is reached only through its barrel, headless, host-cards, or styles entries, or test-tree helper imports', () => {
+  it('inkling is reached only through its barrel, headless, host-cards, cards, styles, or host-context entries, or test-tree helper imports', () => {
     const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {
@@ -1114,6 +1114,8 @@ describe('package DAG', () => {
           specifier !== '@kobato/inkling/headless' &&
           !specifier.startsWith('@kobato/inkling/headless/') &&
           specifier !== '@kobato/inkling/host-cards' &&
+          !specifier.startsWith('@kobato/inkling/cards/') &&
+          specifier !== '@kobato/inkling/context/InklingHostContext' &&
           !specifier.startsWith('@kobato/inkling/styles/')
         ) {
           if (specifier.startsWith('@kobato/inkling/tests/utils/') && file.includes('/tests/')) {
@@ -1121,6 +1123,25 @@ describe('package DAG', () => {
           }
           offenders.push(`${file}: ${specifier} (deep import past the entry surfaces)`)
         }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('ui imports inkling only for the host bridge context', () => {
+    const offenders: string[] = []
+    for (const file of sourceFiles('packages/ui/src')) {
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (!specifier.startsWith('@kobato/inkling')) {
+          continue
+        }
+        if (
+          file === 'packages/ui/src/components/InklingHostBridge.tsx' &&
+          specifier === '@kobato/inkling/context/InklingHostContext'
+        ) {
+          continue
+        }
+        offenders.push(`${file}: ${specifier} (ui reaches inkling only through InklingHostBridge)`)
       }
     }
     expect(offenders).toEqual([])

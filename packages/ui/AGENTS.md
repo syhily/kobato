@@ -6,10 +6,10 @@ recovery, `BrandLogo`, `Image`), generic presentation hooks, the features both s
 the notifications family, `use-logout`, `toast-api-error` — and the workspace's cross-domain reuse modules (the `list/`,
 `filter-bar/`, `image-edit/`, and `form/` component families with their hooks `use-filter-pills`,
 `use-admin-infinite-list`, `use-file-upload`, `use-errored-src`, and the `sortable` dnd adapter). It imports
-`@kobato/api`, the floor package, and React Router where a feature needs it; it never imports an app or the workspace
-(`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` / `@kobato/db`. A procedure-calling hook
-that imports no UI package, no message copy, and no route data is not a ui module but the contract's own, under
-`@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts`).
+`@kobato/api`, the floor package, `@kobato/inkling` (the one host bridge), and React Router where a feature needs it; it
+never imports an app or the workspace (`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` /
+`@kobato/db`. A procedure-calling hook that imports no UI package, no message copy, and no route data is not a ui module
+but the contract's own, under `@kobato/api/browser` (ADR-0011 §3, `apps/kobato/tests/arch/base-react-free.test.ts`).
 
 - `styles/` owns the generic token, typeset, and dark-variant partials plus `ui.css`, the package's own compilation
   entry, which scans every ui source — the wire features (`components/notifications/`, `lib/use-logout.ts`,
@@ -25,9 +25,10 @@ that imports no UI package, no message copy, and no route data is not a ui modul
   `LocaleSyncProvider` — reading the facts from the shell's context; `document-head.ts` is the pure head planner). Each
   app's root `Layout` maps its loader data to `DocumentFacts` (`lib/document-facts-context`) — the shell never sees
   `content.bootstrap`'s DTO.
-- `components/music-player/` is the one sanctioned product-component family (card, lyrics, scrub bar, LRC parser); the
-  family is shared by sayaka's projected-body hydration and inkling's host-card preview. SSR fallback parity stays
-  pinned consumer-side.
+- `components/InklingHostBridge.tsx` is the one sanctioned inkling touch: it reads this package's `useI18n()` /
+  `useTheme()` and provides inkling's own host context (`@kobato/inkling/context/InklingHostContext`) to a subtree, so
+  the editor and the cards render without importing ui. The music-player family the bridge feeds lives in
+  `@kobato/inkling/cards/*`; SSR fallback parity stays pinned consumer-side.
 - `components/notifications/` is the notifications family both surfaces render: the drawer, its lazy mount and chunk
   warm-up (`LazyNotificationsDrawer`), the badge, the list and detail panes, the compose dialog, and
   `notification-meta.ts`. Every procedure call goes through `orpcQuery.public.notifications.*` or the frozen
@@ -95,8 +96,6 @@ that imports no UI package, no message copy, and no route data is not a ui modul
 - `lib/chunk-error.ts` (`isChunkLoadError`), `lib/chunk-reload.ts` (the reload store: listeners, the once-per-document
   guard, the `sessionStorage` cooldown), and `components/ChunkReloadOverlay.tsx` (subscribes to the store) are the
   chunk-recovery family each app's `use-chunk-error-recovery` drives.
-- `lib/use-music-players.tsx` holds the projected-body hydration hook that mounts `MusicPlayerCard` onto
-  `.aplayer[data-*]` mount points over `safeMediaSrc`-gated URLs, with its unit tests under `tests/unit/lib/`.
 - `icons/` holds the static icons (ADR-0012 §6): the social brand marks are plain `.svg` files under `icons/brand/`,
   imported as components through the `?react` suffix and assembled into `SOCIAL_NETWORK_ICONS` by `icons/brand.ts`;
   `icons/types.ts` keeps the shared icon typing. An icon is decorative by default — the `.svg` file carries

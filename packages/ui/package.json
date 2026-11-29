@@ -48,6 +48,7 @@
     "@dnd-kit/utilities": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
+    "@kobato/inkling": "workspace:*",
     "@kobato/test": "workspace:*",
     "@orpc/client": "catalog:",
     "@tanstack/react-query": "catalog:",

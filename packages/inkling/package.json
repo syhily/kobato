@@ -25,6 +25,13 @@
     "./types": "./types/index.d.ts",
     "./styles/*": "./src/styles/*",
     "./assets/*": "./src/assets/*",
+    "./cards/*": {
+      "types": [
+        "./src/cards/*.ts",
+        "./src/cards/*.tsx"
+      ],
+      "default": "./src/cards/*"
+    },
     "./tests/*": {
       "types": [
         "./tests/*.ts",
@@ -51,7 +58,6 @@
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/ui": "workspace:*",
     "@lexical/clipboard": "catalog:",
     "@lexical/headless": "catalog:",
     "@lexical/html": "catalog:",
@@ -75,6 +81,7 @@
     "@uiw/codemirror-extensions-basic-setup": "catalog:",
     "@uiw/react-codemirror": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "cn": "catalog:",
     "dompurify": "catalog:",
     "emoji-picker-react": "catalog:",
     "fast-average-color": "catalog:",

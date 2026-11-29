@@ -48,7 +48,7 @@ import {
 } from '@kobato/inkling/host-cards'
 import { lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { getHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'
 import { JSDOM } from 'jsdom'
@@ -100,11 +100,11 @@ function normalized(html: string): string {
 }
 
 function renderHtml(node: ReactElement): string {
-  return renderToStaticMarkup(wrapWithI18n(node))
+  return renderToStaticMarkup(wrapWithInklingHost(node))
 }
 
 function renderClient(ui: ReactElement) {
-  return render(wrapWithI18n(ui))
+  return render(wrapWithInklingHost(ui))
 }
 
 function outerHtml(output: { element: unknown }): string {
@@ -216,12 +216,12 @@ describe('host card parity — music-player', () => {
   it('localizes the pick placeholder', () => {
     const empty: MusicPlayerCardMeta = { playerId: '', name: '', artist: '', cover: '', audioUrl: '', lyric: '' }
     const unresolved = renderToStaticMarkup(
-      wrapWithI18n(<MusicPlayerCardComponent meta={empty} nodeKey="test-key" />, { locale: 'en-US' }),
+      wrapWithInklingHost(<MusicPlayerCardComponent meta={empty} nodeKey="test-key" />, { locale: 'en-US' }),
     )
     expect(unresolved).toContain('Music player · click to choose a song')
 
     const pending = renderToStaticMarkup(
-      wrapWithI18n(<MusicPlayerCardComponent meta={{ ...empty, playerId: 'p9' }} nodeKey="test-key" />),
+      wrapWithInklingHost(<MusicPlayerCardComponent meta={{ ...empty, playerId: 'p9' }} nodeKey="test-key" />),
     )
     expect(pending).toContain('音乐播放器 · p9（保存时解析）')
   })

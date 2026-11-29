@@ -1,7 +1,8 @@
+import { InklingHostProvider, useInklingHost } from '@kobato/inkling'
+import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
+import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
 import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/inkling/headless/cards/music-player'
-import { MusicPlayerCard } from '@kobato/ui/components/music-player/music-player'
-import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 const SAMPLE_LRC = `[ti:SoundHelix Song 1]
 [ar:T. Schürger]
@@ -88,6 +89,11 @@ function HydratedMounts({ samples }: { samples: Sample[] }) {
 
 export default function MusicPlayerDemo() {
   const [dark, setDark] = useState(false)
+  const host = useInklingHost()
+  const hostValue = useMemo(
+    () => ({ ...host, resolvedTheme: dark ? ('dark' as const) : ('light' as const) }),
+    [host, dark],
+  )
 
   useEffect(() => {
     const root = document.documentElement
@@ -101,57 +107,59 @@ export default function MusicPlayerDemo() {
   }, [])
 
   return (
-    <div className={dark ? 'dark' : ''}>
-      <div className="min-h-screen bg-surface-body text-ink-1">
-        <div className="mx-auto max-w-2xl px-4 py-10">
-          <div className="mb-4 flex items-center justify-between">
-            <h1 className="text-xl font-semibold">MusicPlayerCard Demo</h1>
-            <button
-              type="button"
-              className="rounded-md border border-line px-3 py-1.5 text-sm text-ink-3 transition-colors hover:text-ink-1"
-              onClick={() => setDark((value) => !value)}
-            >
-              {dark ? '☀️ 浅色' : '🌙 暗色'}
-            </button>
+    <InklingHostProvider value={hostValue}>
+      <div className={dark ? 'dark' : ''}>
+        <div className="min-h-screen bg-surface-body text-ink-1">
+          <div className="mx-auto max-w-2xl px-4 py-10">
+            <div className="mb-4 flex items-center justify-between">
+              <h1 className="text-xl font-semibold">MusicPlayerCard Demo</h1>
+              <button
+                type="button"
+                className="rounded-md border border-line px-3 py-1.5 text-sm text-ink-3 transition-colors hover:text-ink-1"
+                onClick={() => setDark((value) => !value)}
+              >
+                {dark ? '☀️ 浅色' : '🌙 暗色'}
+              </button>
+            </div>
+
+            <article className="bg-canvas p-6 shadow-card md:p-8">
+              <header className="mb-6">
+                <h2 className="mb-2 text-2xl font-bold">一篇文章里的音乐播放器</h2>
+                <p className="text-sm text-ink-4">2026-09-12 · 演示</p>
+              </header>
+
+              <div className="typeset typeset-post">
+                <p>
+                  这是一个最小化的文章页
+                  DEMO，用来打磨新的音乐播放器卡片样式。下面第一组是直接渲染的播放器，覆盖有歌词、无歌词、无封面三种状态。
+                </p>
+              </div>
+
+              <section className="my-6 space-y-4">
+                {SAMPLES.map((sample) => (
+                  <MusicPlayerCard key={sample.url} {...sample} />
+                ))}
+              </section>
+
+              <div className="typeset typeset-post">
+                <p>
+                  下面一组走真实的水合路径：先渲染与 SSR 一致的静态 fallback 标记（
+                  <code>.aplayer[data-*]</code> 挂载点），再由 <code>useMusicPlayers</code>
+                  增强为可交互播放器。注意观察替换瞬间是否有布局跳动。
+                </p>
+              </div>
+
+              <section className="my-6">
+                <HydratedMounts samples={SAMPLES} />
+              </section>
+
+              <div className="typeset typeset-post">
+                <p>文章到这里就结束了。播放器样式确认后，将进入第二阶段：替换公开页与编辑器画布中的旧实现。</p>
+              </div>
+            </article>
           </div>
-
-          <article className="bg-canvas p-6 shadow-card md:p-8">
-            <header className="mb-6">
-              <h2 className="mb-2 text-2xl font-bold">一篇文章里的音乐播放器</h2>
-              <p className="text-sm text-ink-4">2026-09-12 · 演示</p>
-            </header>
-
-            <div className="typeset typeset-post">
-              <p>
-                这是一个最小化的文章页
-                DEMO，用来打磨新的音乐播放器卡片样式。下面第一组是直接渲染的播放器，覆盖有歌词、无歌词、无封面三种状态。
-              </p>
-            </div>
-
-            <section className="my-6 space-y-4">
-              {SAMPLES.map((sample) => (
-                <MusicPlayerCard key={sample.url} {...sample} />
-              ))}
-            </section>
-
-            <div className="typeset typeset-post">
-              <p>
-                下面一组走真实的水合路径：先渲染与 SSR 一致的静态 fallback 标记（
-                <code>.aplayer[data-*]</code> 挂载点），再由 <code>useMusicPlayers</code>
-                增强为可交互播放器。注意观察替换瞬间是否有布局跳动。
-              </p>
-            </div>
-
-            <section className="my-6">
-              <HydratedMounts samples={SAMPLES} />
-            </section>
-
-            <div className="typeset typeset-post">
-              <p>文章到这里就结束了。播放器样式确认后，将进入第二阶段：替换公开页与编辑器画布中的旧实现。</p>
-            </div>
-          </article>
         </div>
       </div>
-    </div>
+    </InklingHostProvider>
   )
 }

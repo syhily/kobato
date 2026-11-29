@@ -30,14 +30,14 @@ components are explicit-props — no reads from sessions, route params, request 
   contexts (`useFontsSettingsOptional` in `ui/fonts/font-slots.ts`).
 - `ui/shared/` — holds only `use-inkling-labels.ts` (`useKobatoInklingLabels`, the one reader of the document's `labels`
   fact — the root loader's `i18n.inklingLabels` mapped into the document shell; the page composer reaches it through
-  here). It cannot join `@kobato/ui`: it imports `@kobato/inkling`, which imports `@kobato/ui`. Every other cross-domain
-  reuse module is imported from `@kobato/ui` (the families above), never from a feature directory.
+  here). It cannot join `@kobato/ui`: it is editor glue that imports `@kobato/inkling`. Every other cross-domain reuse
+  module is imported from `@kobato/ui` (the families above), never from a feature directory.
 - `editor/` — the page-body composer glue: `PageBodyEditor` (the only module other admin domains import, mounting
-  Inkling's public `InklingHostComposer` with the root-loader label table), `pickers/`, and the platform consumers
-  (page-editor nodes/upload/picker/card-config, `music-card-picker.tsx` registering the picker dialog at module scope).
-  Decorate chrome and `exportDOM` markup share the spec's constants (parity pinned by
-  `apps/kobato/tests/unit/ui/editor/cards/`); spec `menu[].label`/`desc` are English fallbacks, the slash menu localizes
-  through `labelKey`, card chrome reads `admin.editor.cards.*`.
+  Inkling's public `InklingHostComposer` inside `@kobato/ui`'s `InklingHostBridge` with the root-loader label table),
+  `pickers/`, and the platform consumers (page-editor nodes/upload/picker/card-config, `music-card-picker.tsx`
+  registering the picker dialog at module scope). Decorate chrome and `exportDOM` markup share the spec's constants
+  (parity pinned by `apps/kobato/tests/unit/ui/editor/cards/`); spec `menu[].label`/`desc` are English fallbacks, the
+  slash menu localizes through `labelKey`, card chrome reads `admin.editor.cards.*`.
 - `editor-shell/` — draft/publish orchestration: `useEditorShellState` orchestrates both shells (extend it, never add
   shared state); `useAutosave` is the sole baseline owner behind `setBaseline`; `Post/PageEditorShell.tsx` are
   config-only; `Post/PageEditorRoute.tsx` delegate to `EditorRouteLoader`.
@@ -76,13 +76,13 @@ Token rules (merge groups, dark tiers) live in `packages/ui/src/styles/AGENTS.md
 
 - Storage: Lexical states (`@kobato/api/floor/lexical/schema` posts/pages, `comment-schema` comments). The friends grid
   is the `page.show_friends` toggle, not a body block.
-- `PageBodyEditor` mounts Inkling's public `InklingHostComposer` (the `@kobato/ui` locale/theme binding) over
-  `useEditorSurface`, `blockQuoteAsideCycle`, and `excludeBaseNodes`, handing it the root-loader table through
-  `labels={useKobatoInklingLabels()}`; kobato glue (host cards, `KobatoImageNode`, upload/picker wiring) lives in
-  `ui/editor/`. Host hooks sit under `.kobato-page-editor` in `apps/kobato/src/ui/styles/inkling-editor.css`. The
-  locale's Inkling label table arrives as root-loader data (`i18n.inklingLabels`) that the root maps into the document
-  shell's `labels` fact; it is read only through `ui/shared/use-inkling-labels` (over `@kobato/ui`'s
-  `useDocumentLabels`) — never by a shared or Inkling module.
+- `PageBodyEditor` mounts Inkling's public `InklingHostComposer` inside `@kobato/ui`'s `InklingHostBridge` (which feeds
+  inkling's own host context from the shell's locale/theme) over `useEditorSurface`, `blockQuoteAsideCycle`, and
+  `excludeBaseNodes`, handing it the root-loader table through `labels={useKobatoInklingLabels()}`; kobato glue (host
+  cards, `KobatoImageNode`, upload/picker wiring) lives in `ui/editor/`. Host hooks sit under `.kobato-page-editor` in
+  `apps/kobato/src/ui/styles/inkling-editor.css`. The locale's Inkling label table arrives as root-loader data
+  (`i18n.inklingLabels`) that the root maps into the document shell's `labels` fact; it is read only through
+  `ui/shared/use-inkling-labels` (over `@kobato/ui`'s `useDocumentLabels`) — never by a shared or Inkling module.
 - Editor copy lives in `admin.editor.*`. The entity noun never crosses a shared boundary as text: configs carry
   `entityLabelId` (`UiMessageId`) resolved via ICU `select`. The comment editor is `@kobato/ui`'s
   (`components/CommentMarkdownEditor`, `components/CommentContentHtml`, `lib/comment-body-helpers`); admin dialogs mount
