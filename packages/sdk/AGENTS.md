@@ -42,8 +42,8 @@ its `SAYAKA_*` configuration into the options and composes the middlewares in `c
   `buildForwardedRequestHeaders`, `stripHopByHopResponseHeaders`).
 - Imports `@kobato/api` (the server client, the request-timeout metadata, the visitor-address derivation, the
   observability contract, and the floor vocabulary `floor/auth/trusted-proxy` + `floor/utils/unsafe-cast`), `hono`, and
-  `@orpc/contract` (`ORPCError` in the webmention relay) — the sdk sits beside the contract on the `@kobato/base` ←
-  `api` ← `sdk` step and declares `@kobato/api` alone, never `packages/server`, `packages/db`, or `packages/fonts`,
+  `@orpc/contract` (`ORPCError` in the webmention relay) — the sdk sits beside the contract on the `api` ← `sdk` step
+  (beside `api` ← `base`) and declares `@kobato/api` alone, never `packages/server`, `packages/db`, or `packages/fonts`,
   never an app (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 ## Tests

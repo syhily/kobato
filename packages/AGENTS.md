@@ -36,5 +36,5 @@ Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/packag
 
 `@kobato/base` depends on `@kobato/api` alone: its helpers consume the contract's floor vocabulary
 (`@kobato/api/floor/...`), and the contract validates post/page bodies with its own `floor/lexical` schemas (ADR-0012
-§1). `@kobato/sdk` sits beside the contract on the same step — `@kobato/base` ← `api` ← `sdk` — and nothing else under
-`packages/` imports it; the server implements the contract and never depends on the sdk.
+§1). `@kobato/sdk` sits beside the contract on the same step — `api` ← `sdk`, beside `api` ← `base` — and nothing else
+under `packages/` imports it; the server implements the contract and never depends on the sdk.

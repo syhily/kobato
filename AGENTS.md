@@ -136,9 +136,9 @@ section pins the direction graph only — package composition rules live in each
   imported by `apps/kobato` and `apps/inkling-demo`, by `apps/sayaka` through its `/cards/*` surface and the host
   context (`/context/InklingHostContext`, provided by sayaka's own bridge) only (plus the `cards.css` stylesheet), and
   its `/headless` surface only by `packages/server` and `packages/db`. `@kobato/sdk` sits beside the contract on the
-  same step (`@kobato/base` ← `api` ← `sdk`): it imports the api client and the contract's floor vocabulary, nothing
-  else of kobato, and nothing else under `packages/` imports it; `@kobato/server` implements the contract and never
-  depends on the sdk.
+  same step (`api` ← `sdk`, beside `api` ← `base`): it imports the api client and the contract's floor vocabulary,
+  nothing else of kobato, and nothing else under `packages/` imports it; `@kobato/server` implements the contract and
+  never depends on the sdk.
 - `@kobato/api` → no workspace package: the contract validates post/page bodies with its own `floor/lexical` schemas
   (ADR-0012 §1), and `@kobato/base` depends on `@kobato/api` alone — its helpers consume `@kobato/api/floor/...`.
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
