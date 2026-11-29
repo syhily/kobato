@@ -10,6 +10,7 @@ import type {
 } from '@simplewebauthn/server'
 
 import { isValidPasskeyDomain } from '@kobato/base/auth/network'
+import { requireBlogSettingsBundle } from '@kobato/base/settings/getters'
 import { tryParseUrl } from '@kobato/base/utils/safe-url'
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
@@ -28,7 +29,6 @@ import { findSafeUserById, findUserByEmail } from '@kobato/db/sqlite/operations/
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsBundle } from '@kobato/settings/getters'
 import {
   generateAuthenticationOptions as swaGenerateAuthenticationOptions,
   generateRegistrationOptions as swaGenerateRegistrationOptions,

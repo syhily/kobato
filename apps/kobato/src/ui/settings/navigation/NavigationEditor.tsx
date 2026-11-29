@@ -1,4 +1,4 @@
-import type { NavigationSettings, SocialItem } from '@kobato/settings/types'
+import type { NavigationSettings, SocialItem } from '@kobato/base/settings/types'
 
 import { FooterNavCard } from '@/ui/settings/navigation/FooterNavCard'
 import { SideNavCard } from '@/ui/settings/navigation/SideNavCard'

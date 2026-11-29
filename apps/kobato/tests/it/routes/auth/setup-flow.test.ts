@@ -153,7 +153,7 @@ describe('integration: /admin/setup full install flow', () => {
       expect(scopes.has(scope)).toBe(true)
     }
 
-    const { getBlogSettingsBundleSync } = await import('@kobato/settings/getters')
+    const { getBlogSettingsBundleSync } = await import('@kobato/base/settings/getters')
     expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe('My Blog')
     expect(getBlogSettingsBundleSync()?.siteIdentity?.locale).toBe('en-US')
 

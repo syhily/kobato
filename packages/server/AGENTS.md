@@ -1,9 +1,9 @@
 # Server conventions
 
 `packages/server/src/` (`@kobato/server`) knows no frontend framework: it imports NO `react-router` (pinned by the arch
-test), and besides `@kobato/db`, `@kobato/api`, the shared leaves, and `@kobato/inkling` through `/headless` it imports
-no other workspace package — never `@kobato/ui`. There is no `createSsrCaller` and no React Router mount — every
-frontend caller reaches the apiRouter over HTTP (`/rpc/*`), and the package owns the backend's boot sequence
+test), and besides `@kobato/db`, `@kobato/api`, `@kobato/base`, and `@kobato/inkling` through `/headless` it imports no
+other workspace package — never `@kobato/ui`. There is no `createSsrCaller` and no React Router mount — every frontend
+caller reaches the apiRouter over HTTP (`/rpc/*`), and the package owns the backend's boot sequence
 (`bootstrap/start-kobato.ts`) and the Hono app that serves the workspace shell (`http/kobato-app.ts`).
 
 ```
@@ -147,7 +147,7 @@ CSP, `Accept-CH`, or Webmention `Link` — kobato no longer renders documents.
   throws a `Response` for control flow (pinned by `apps/kobato/tests/arch/server-layers.test.ts`). Detail/listing ETags
   fingerprint their payloads (`postEtag`/`pageEtag`/`listingEtag`); a served document records exactly one page view, a
   304 never; sidebar "random" widgets are DETERMINISTIC per representation (a per-request CSPRNG would break the ETag).
-- `buildCspHeader` — hoisted into `@kobato/settings/csp`, imported by this pipeline and sayaka's perimeter — is the
+- `buildCspHeader` — hoisted into `@kobato/base/settings/csp`, imported by this pipeline and sayaka's perimeter — is the
   single CSP builder and NEVER widens `connect-src`; the OpenObserve origin appears in no policy, document, or CORS
   entry (browser RUM relays through sayaka's same-origin `/api/rum/intake` handler, which calls the
   `observability.rumIntake` procedure). The SPA shell handler (`http/spa-shell.ts`) applies it with a per-request nonce
@@ -256,8 +256,8 @@ Two embedded engines, zero services:
 ## Configuration & install gate
 
 - Source of truth: the `setting` table, one JSON row per section; the 19 Section schemas/defaults live in
-  `@kobato/settings/sections`, the server registry adds write validation. Adding a section = one shared Section module +
-  one registry line.
+  `@kobato/base/settings/sections`, the server registry adds write validation. Adding a section = one shared Section
+  module + one registry line.
 - SSR reads via `requireBlogSettingsSection('<key>')`; UI uses per-section hooks and MUST NOT read the whole bundle.
 - Install: `/admin/setup` creates the first admin and seeds defaults; `honoInstallGateMiddleware` gates on "has
   admin" == "installed" and exempts `/admin/assets/` (an uninstalled instance must still serve its own setup shell

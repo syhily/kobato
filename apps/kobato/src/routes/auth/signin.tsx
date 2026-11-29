@@ -1,5 +1,5 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { orpc } from '@kobato/api/browser/client'
 import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/auth'

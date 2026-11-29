@@ -9,11 +9,11 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 function renderUi(ui: ReactElement, locale: AppLocale = 'zh-CN') {
   return render(wrapWithI18n(ui, { locale }))
 }
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { CommentsLoaderShape } from '@kobato/settings/projection'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { CommentsLoaderShape } from '@kobato/base/settings/projection'
 
-import { projectCommentsForAdmin } from '@kobato/settings/projection'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { projectCommentsForAdmin } from '@kobato/base/settings/projection'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'

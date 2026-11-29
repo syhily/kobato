@@ -1,5 +1,5 @@
+import type { AppLocale } from '@kobato/base/i18n/locales'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
-import type { AppLocale } from '@kobato/i18n/locales'
 
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -11,7 +11,7 @@ function warnLines() {
 const { __resetNotificationMessageWarningsForTests, encodeNotificationDescriptor, resolveNotificationMessage } =
   await import('@kobato/server/domains/notifications/message')
 const { createServerTranslator } = await import('@kobato/server/infra/i18n')
-const { SUPPORTED_LOCALES } = await import('@kobato/i18n/locales')
+const { SUPPORTED_LOCALES } = await import('@kobato/base/i18n/locales')
 
 function row(overrides: Partial<NotificationRow>): NotificationRow {
   return {

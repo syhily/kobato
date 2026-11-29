@@ -1,5 +1,5 @@
+import type { AppLocale } from '@kobato/base/i18n/locales'
 import type { TimeUnit } from '@kobato/base/utils/date-range'
-import type { AppLocale } from '@kobato/i18n/locales'
 
 import { formatDate, formatDateTime } from '@kobato/base/utils/format'
 

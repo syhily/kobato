@@ -1,7 +1,7 @@
-import type { BlogSettingsBundle, CustomQuote } from '@kobato/settings/types'
+import type { BlogSettingsBundle, CustomQuote } from '@kobato/base/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { parseISO } from 'date-fns'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'

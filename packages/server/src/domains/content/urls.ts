@@ -1,5 +1,5 @@
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { joinUrl } from '@kobato/base/utils/urls'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 export function searchRootPath(query: string): string {
   return `/search/${encodeURIComponent(query)}`

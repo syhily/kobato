@@ -1,9 +1,9 @@
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { Link, Text } from '@kobato/server/infra/email/render'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
 import { light } from '@kobato/server/infra/email/templates/styles/tokens'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 interface Props {
   t: ServerTranslator

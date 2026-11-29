@@ -1,5 +1,5 @@
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
 
 interface GateEntry {
   token: object

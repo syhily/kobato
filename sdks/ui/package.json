@@ -44,8 +44,6 @@
     "@base-ui/react": "catalog:",
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
-    "@kobato/i18n": "workspace:*",
-    "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
     "@orpc/client": "catalog:",
     "@tanstack/react-query": "catalog:",

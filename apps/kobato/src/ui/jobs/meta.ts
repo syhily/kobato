@@ -1,6 +1,6 @@
 import type { JobRunErrorCode, JobRunStatus, JobSummaryDto, TaskGroup } from '@kobato/api/contracts/admin/jobs'
 import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { BadgeProps } from '@kobato/ui/components/badge'
 
 import { formatLocalDate } from '@kobato/base/utils/site-date'

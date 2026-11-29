@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/settings/projection'
+import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'

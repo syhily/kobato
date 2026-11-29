@@ -1,8 +1,8 @@
 import { APP_VERSION } from '@kobato/base/distribution/app'
+import { getBlogSettingsSnapshotSync } from '@kobato/base/settings/getters'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
-import { getBlogSettingsSnapshotSync } from '@kobato/settings/getters'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

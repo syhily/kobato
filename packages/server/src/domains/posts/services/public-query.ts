@@ -1,9 +1,9 @@
-import type { ClientPost, ListingPostCard, Post, PostVisibilityOptions } from '@kobato/catalog/model'
+import type { ClientPost, ListingPostCard, Post, PostVisibilityOptions } from '@kobato/base/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
+import { toListingPostCard } from '@kobato/base/catalog/projection'
 import { idFromString } from '@kobato/base/utils/id'
-import { toListingPostCard } from '@kobato/catalog/projection'
 import {
   countPublicPosts as countPublicPostsOp,
   listPostMetasBySlugs,

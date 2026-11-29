@@ -3,7 +3,7 @@ import type { Role } from '@kobato/base/auth/roles'
 
 import { orpc } from '@kobato/api/browser/client'
 import { hasAtLeast } from '@kobato/base/auth/roles'
-import { formatUiMessage } from '@kobato/i18n/format-message'
+import { formatUiMessage } from '@kobato/base/i18n/format-message'
 import { data, redirect } from 'react-router'
 
 const SIGNIN_PATH = '/admin/signin'

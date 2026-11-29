@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { DateRange as DayPickerRange } from 'react-day-picker'
 
 import { type DateRange, type PresetKey, PRESET_KEYS } from '@kobato/base/utils/date-range'

@@ -1,0 +1,28 @@
+{
+  "name": "@kobato/base",
+  "version": "8.2.2-dev",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts",
+    "./tests/*": "./tests/*.ts"
+  },
+  "devDependencies": {
+    "@date-fns/tz": "catalog:",
+    "@formatjs/icu-messageformat-parser": "catalog:",
+    "@formatjs/intl": "catalog:",
+    "@kobato/test": "workspace:*",
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "date-fns": "catalog:",
+    "dompurify": "catalog:",
+    "happy-dom": "catalog:",
+    "jsdom": "catalog:",
+    "lexical": "catalog:",
+    "react-intl": "catalog:",
+    "react-router": "catalog:",
+    "sharp": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  }
+}

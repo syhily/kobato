@@ -672,9 +672,9 @@ importers:
 
   apps/inkling-demo:
     devDependencies:
-      '@kobato/i18n':
+      '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/i18n
+        version: link:../../shared
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
@@ -779,19 +779,13 @@ importers:
         version: link:../../sdks/api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/catalog':
-        specifier: workspace:*
-        version: link:../../shared/catalog
+        version: link:../../shared
       '@kobato/comments':
         specifier: workspace:*
         version: link:../../sdks/comments
       '@kobato/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
@@ -807,9 +801,6 @@ importers:
       '@kobato/server':
         specifier: workspace:*
         version: link:../../packages/server
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -953,16 +944,10 @@ importers:
         version: link:../../sdks/api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/catalog':
-        specifier: workspace:*
-        version: link:../../shared/catalog
+        version: link:../../shared
       '@kobato/comments':
         specifier: workspace:*
         version: link:../../sdks/comments
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
@@ -975,9 +960,6 @@ importers:
       '@kobato/perimeter':
         specifier: workspace:*
         version: link:../../sdks/perimeter
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1079,13 +1061,10 @@ importers:
         version: 3.0.0-rc.4(@duckdb/node-api@2.0.1-r.1)(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(valibot@1.5.0(typescript@7.0.2))(zod@4.6.7))
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
+        version: link:../../shared
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1109,7 +1088,7 @@ importers:
     devDependencies:
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1160,22 +1139,13 @@ importers:
         version: link:../../sdks/api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/catalog':
-        specifier: workspace:*
-        version: link:../../shared/catalog
+        version: link:../../shared
       '@kobato/db':
         specifier: workspace:*
         version: link:../db
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1313,16 +1283,7 @@ importers:
     devDependencies:
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/catalog':
-        specifier: workspace:*
-        version: link:../../shared/catalog
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
+        version: link:../../shared
       '@orpc/client':
         specifier: 'catalog:'
         version: 1.16.7(@opentelemetry/api@1.10.0)
@@ -1361,10 +1322,7 @@ importers:
         version: link:../api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1427,10 +1385,7 @@ importers:
         version: 6.44.2
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1583,7 +1538,7 @@ importers:
         version: link:../api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1607,13 +1562,7 @@ importers:
         version: link:../api
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../../shared/i18n
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1681,14 +1630,20 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  shared/base:
+  shared:
     devDependencies:
       '@date-fns/tz':
         specifier: 'catalog:'
         version: 1.5.0
-      '@kobato/i18n':
+      '@formatjs/icu-messageformat-parser':
+        specifier: 'catalog:'
+        version: 3.5.23
+      '@formatjs/intl':
+        specifier: 'catalog:'
+        version: 6.2.1
+      '@kobato/test':
         specifier: workspace:*
-        version: link:../i18n
+        version: link:../tools/test
       '@types/jsdom':
         specifier: 'catalog:'
         version: 30.0.0
@@ -1701,69 +1656,24 @@ importers:
       dompurify:
         specifier: 'catalog:'
         version: 3.5.0
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)
       lexical:
         specifier: 'catalog:'
         version: 0.53.0(typescript@7.0.2)
-      sharp:
-        specifier: 'catalog:'
-        version: 0.35.6(@types/node@26.6.11)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-
-  shared/catalog:
-    devDependencies:
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../base
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../settings
-      react-router:
-        specifier: 'catalog:'
-        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  shared/i18n:
-    devDependencies:
-      '@formatjs/icu-messageformat-parser':
-        specifier: 'catalog:'
-        version: 3.5.23
-      '@formatjs/intl':
-        specifier: 'catalog:'
-        version: 6.2.1
-      happy-dom:
-        specifier: 'catalog:'
-        version: 21.0.4
       react-intl:
         specifier: 'catalog:'
         version: 12.2.2(@types/react@19.3.3)(react@19.3.1)
-      vitest:
+      react-router:
         specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  shared/settings:
-    devDependencies:
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../base
-      '@kobato/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
+        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.6(@types/node@26.6.11)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1778,10 +1688,7 @@ importers:
         version: 2.0.1-r.1
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
+        version: link:../../shared
       '@kobato/test':
         specifier: workspace:*
         version: link:../test
@@ -1805,7 +1712,7 @@ importers:
         version: 0.26.1(hono@4.13.23)
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
+        version: link:../../shared
       '@kobato/instance':
         specifier: workspace:*
         version: link:../instance
@@ -1892,16 +1799,13 @@ importers:
     devDependencies:
       '@kobato/base':
         specifier: workspace:*
-        version: link:../../shared/base
+        version: link:../../shared
       '@kobato/instance':
         specifier: workspace:*
         version: link:../instance
       '@kobato/pack':
         specifier: workspace:*
         version: link:../pack
-      '@kobato/settings':
-        specifier: workspace:*
-        version: link:../../shared/settings
       '@kobato/test':
         specifier: workspace:*
         version: link:../test

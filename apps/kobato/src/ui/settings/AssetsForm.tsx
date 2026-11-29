@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useWatch } from 'react-hook-form'

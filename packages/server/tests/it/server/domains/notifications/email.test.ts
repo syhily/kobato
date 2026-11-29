@@ -1,9 +1,10 @@
 import type { Role } from '@kobato/base/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
 import {
   notifyAdmins,
   replyToThread,
@@ -14,7 +15,6 @@ import {
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
 function emailLogs(level: 'warn' | 'error') {

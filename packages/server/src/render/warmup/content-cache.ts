@@ -1,11 +1,11 @@
 import { APP_VERSION } from '@kobato/base/distribution/app'
+import { resolveAppLocalization } from '@kobato/base/settings/app-localization'
+import { getBlogSettingsSnapshotSync } from '@kobato/base/settings/getters'
 import { type OgWarmTarget, wireContentRenderWarmup } from '@kobato/server/domains/content/render-warmup'
 import { through } from '@kobato/server/infra/cache/registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
-import { resolveAppLocalization } from '@kobato/settings/app-localization'
-import { getBlogSettingsSnapshotSync } from '@kobato/settings/getters'
 import { format } from 'date-fns'
 
 const log = getLogger('render.warmup')

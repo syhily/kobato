@@ -1,8 +1,8 @@
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { RumClientIdentity } from '@kobato/settings/sections/observability'
-import type { ObservabilitySettings } from '@kobato/settings/types'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { RumClientIdentity } from '@kobato/base/settings/sections/observability'
+import type { ObservabilitySettings } from '@kobato/base/settings/types'
 
 import { formatDateTime } from '@kobato/base/utils/format'
 import { FieldLabel } from '@kobato/ui/components/field'

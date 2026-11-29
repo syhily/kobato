@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 export const EMPTY_STATE_LINE_IDS: ReadonlyArray<UiMessageId> = [
   'admin.welcome.empty.line1',

@@ -1,10 +1,10 @@
-import type { SecretFieldConfig } from '@kobato/settings/secrets'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { SecretFieldConfig } from '@kobato/base/settings/secrets'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
-import { representationRevisionsFor, SETTINGS_SECRET_FIELD_NAMES } from '@kobato/settings/representation-scopes'
-import { SECRET_FIELDS } from '@kobato/settings/secrets'
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/settings/sections'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { representationRevisionsFor, SETTINGS_SECRET_FIELD_NAMES } from '@kobato/base/settings/representation-scopes'
+import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
+import { SECTION_TO_BUNDLE_KEY } from '@kobato/base/settings/sections'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 const secretBy = (maskKey: SecretFieldConfig['maskKey']) => SECRET_FIELDS.find((c) => c.maskKey === maskKey)!

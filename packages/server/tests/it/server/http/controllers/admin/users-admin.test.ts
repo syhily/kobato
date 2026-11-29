@@ -1,5 +1,6 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -10,7 +11,6 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

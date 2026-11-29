@@ -1,6 +1,6 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { CacheBucketId } from '@kobato/settings/cache-bucket'
-import type { CacheSettings } from '@kobato/settings/types'
+import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
+import type { CacheSettings } from '@kobato/base/settings/types'
 
 import { formatBytes } from '@kobato/base/utils/format'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

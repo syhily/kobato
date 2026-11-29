@@ -1,8 +1,8 @@
 import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { buildCspHeader, siteUsesHttps } from '@kobato/base/settings/csp'
 import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
-import { buildCspHeader, siteUsesHttps } from '@kobato/settings/csp'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
 import { createMiddleware } from 'hono/factory'

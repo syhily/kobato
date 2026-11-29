@@ -1,5 +1,5 @@
 import type { LatestComment } from '@kobato/api/contracts/public/comments'
-import type { ClientTag, SidebarPostLink } from '@kobato/catalog/model'
+import type { ClientTag, SidebarPostLink } from '@kobato/base/catalog/model'
 import type { ReactNode } from 'react'
 
 import { safeHref } from '@kobato/base/utils/safe-url'

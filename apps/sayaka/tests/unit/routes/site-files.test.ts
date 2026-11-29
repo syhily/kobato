@@ -1,4 +1,4 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
 import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

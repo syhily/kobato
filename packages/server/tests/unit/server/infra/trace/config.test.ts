@@ -1,3 +1,4 @@
+import { frontendRumBootstrapSchema } from '@kobato/base/settings/telemetry/rum'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import {
   deriveOtlpUrls,
@@ -6,7 +7,6 @@ import {
   resolveTraceConfig,
   type TraceRuntimeSettings,
 } from '@kobato/server/infra/trace/config'
-import { frontendRumBootstrapSchema } from '@kobato/settings/telemetry/rum'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const BASE: TraceRuntimeSettings = {

@@ -1,6 +1,8 @@
 import type { O2Context, TraceState } from '@kobato/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
+import { TRACE_METRIC_STREAMS } from '@kobato/base/settings/telemetry/metrics'
+import { RUM_PRIVACY_FUNCTION_NAME, RUM_PRIVACY_PIPELINE_NAME } from '@kobato/base/settings/telemetry/pipeline'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/instance/client/http'
 import { callE2eRpc } from '@kobato/instance/client/rpc'
@@ -14,8 +16,6 @@ import {
 } from '@kobato/instance/dev-instance'
 import { pickFreePort, sleep } from '@kobato/instance/process'
 import { seedInstalledInstance } from '@kobato/instance/seed'
-import { TRACE_METRIC_STREAMS } from '@kobato/settings/telemetry/metrics'
-import { RUM_PRIVACY_FUNCTION_NAME, RUM_PRIVACY_PIPELINE_NAME } from '@kobato/settings/telemetry/pipeline'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/trace/lexical-fixtures'
 import {
   buildState,

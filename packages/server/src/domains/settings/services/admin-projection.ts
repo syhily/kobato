@@ -1,10 +1,7 @@
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { BlogSettingsBundle, SecretMasks } from '@kobato/settings/types'
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { BlogSettingsBundle, SecretMasks } from '@kobato/base/settings/types'
 import type { z } from 'zod'
 
-import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
 import {
   assetsLoaderShapeSchema,
   backupLoaderShapeSchema,
@@ -14,9 +11,12 @@ import {
   projectBackupForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
-} from '@kobato/settings/projection'
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
+} from '@kobato/base/settings/projection'
+import { SECTION_TO_BUNDLE_KEY } from '@kobato/base/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
+import { messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
+import { DomainError } from '@kobato/server/infra/http/errors'
 
 const SECTION_OUTPUT_SCHEMAS: Partial<Record<SettingsSection, z.ZodType>> = {
   assets: assetsLoaderShapeSchema,

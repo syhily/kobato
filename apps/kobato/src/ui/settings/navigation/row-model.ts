@@ -1,8 +1,8 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { SocialNetwork } from '@kobato/settings/socials'
-import type { FooterNavItem } from '@kobato/settings/types'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { SocialNetwork } from '@kobato/base/settings/socials'
+import type { FooterNavItem } from '@kobato/base/settings/types'
 
-import { SOCIAL_NETWORKS } from '@kobato/settings/socials'
+import { SOCIAL_NETWORKS } from '@kobato/base/settings/socials'
 
 export interface SideNavRow {
   clientId: string

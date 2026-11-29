@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/settings/projection'
+import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
 import { orpc } from '@kobato/api/browser/client'
 import { Button } from '@kobato/ui/components/button'

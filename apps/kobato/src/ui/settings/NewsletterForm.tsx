@@ -1,4 +1,4 @@
-import type { NewsletterSettings } from '@kobato/settings/types'
+import type { NewsletterSettings } from '@kobato/base/settings/types'
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

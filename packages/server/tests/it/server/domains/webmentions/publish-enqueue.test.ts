@@ -1,5 +1,6 @@
 import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { pickDueWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
@@ -8,7 +9,6 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { lexicalBodyWith } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

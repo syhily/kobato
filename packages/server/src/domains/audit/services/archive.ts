@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ArchiveResult, CleanupResult } from '@kobato/server/domains/audit/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
   deleteAuditLogsByIds,
   listAuditArchiveDaysBefore,
@@ -11,7 +12,6 @@ import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { getLogger } from '@kobato/server/infra/logger'
 import { backendFor } from '@kobato/server/infra/storage/registry'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { createGzip } from 'node:zlib'
 
 const log = getLogger('audit.archive')

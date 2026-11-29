@@ -7,7 +7,7 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { CommentItemWire } from '@kobato/api/contracts/public/comments'
-import type { ClientCategory, ClientPage, ClientPost, ClientTag } from '@kobato/catalog/model'
+import type { ClientCategory, ClientPage, ClientPost, ClientTag } from '@kobato/base/catalog/model'
 
 import { afterEach } from 'vitest'
 

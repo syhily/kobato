@@ -1,13 +1,13 @@
 import type { WebmentionReceiveOutput } from '@kobato/api/contracts/public/webmentions'
 
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
+import { isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { isWebmentionReceiveEnabled } from '@kobato/settings/getters'
 
 const INVALID_WEBMENTION_MESSAGE = 'Invalid webmention request: source and target must be valid http(s) URLs'
 const DISABLED_WEBMENTION_MESSAGE = 'This endpoint no longer accepts webmentions'

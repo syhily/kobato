@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
 import { getLogger } from '@kobato/ui/lib/logger'

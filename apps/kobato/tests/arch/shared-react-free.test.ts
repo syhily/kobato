@@ -5,10 +5,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const PROJECT_ROOT = process.cwd()
-const SHARED_SRC_ROOTS = readdirSync(join(PROJECT_ROOT, 'shared'), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => join(PROJECT_ROOT, 'shared', entry.name, 'src'))
-  .filter((srcDir) => existsSync(srcDir))
+const SHARED_SRC_ROOTS = [join(PROJECT_ROOT, 'shared', 'src')]
 
 const API_SRC_ROOT = join(PROJECT_ROOT, 'sdks/api/src')
 const API_BROWSER_ASSEMBLY_ROOT = join(API_SRC_ROOT, 'browser')
@@ -108,28 +105,25 @@ function importViolations(files: readonly string[], matches: (specifier: string)
 const contractsFiles: string[] = []
 walk(join(PROJECT_ROOT, 'sdks/api/src/contracts'), (filePath) => contractsFiles.push(filePath))
 
-describe('arch: the shared leaf packages and the api SDK are UI-runtime-free outside the browser assembly', () => {
-  it('discovers the shared leaf src trees automatically', () => {
+describe('arch: the floor package and the api SDK are UI-runtime-free outside the browser assembly', () => {
+  it('discovers the floor package src tree', () => {
     expect(
       SHARED_SRC_ROOTS.map((dir) => relativePath(dir)).sort(),
-      'expected exactly the four documented leaves (ADR-0011 §6) — the umbrella collapsed, grew, or moved',
-    ).toEqual(['shared/base/src', 'shared/catalog/src', 'shared/i18n/src', 'shared/settings/src'])
+      'expected the one floor package src tree — it collapsed, grew, or moved',
+    ).toEqual(['shared/src'])
   })
 
   it('has no .tsx source files', () => {
     const tsxFiles = sourceFiles.filter((filePath) => filePath.endsWith('.tsx'))
     expect(
       tsxFiles.map(relativePath),
-      `React components found in the shared leaf packages or the api SDK (move them to apps/kobato/src/ui):\n${tsxFiles.map(relativePath).join('\n')}`,
+      `React components found in the floor package or the api SDK (move them to apps/kobato/src/ui):\n${tsxFiles.map(relativePath).join('\n')}`,
     ).toEqual([])
   })
 
   it('never imports react / react-dom (value or type)', () => {
     const violations = importViolations(sourceFiles, isReactSpecifier)
-    expect(
-      violations,
-      `react imports found in the shared leaf packages or the api SDK:\n${violations.join('\n')}`,
-    ).toEqual([])
+    expect(violations, `react imports found in the floor package or the api SDK:\n${violations.join('\n')}`).toEqual([])
   })
 })
 
@@ -152,9 +146,9 @@ const BROWSER_HOOK_FORBIDDEN_IMPORTS: readonly ForbiddenImportRule[] = [
   { scope: '@kobato/ui' },
   { scope: '@kobato/inkling' },
   { scope: '@kobato/comments' },
-  { scope: '@kobato/i18n/messages' },
-  { scope: '@kobato/i18n/fallback-messages' },
-  { scope: '@kobato/i18n/inkling-labels' },
+  { scope: '@kobato/base/i18n/messages' },
+  { scope: '@kobato/base/i18n/fallback-messages' },
+  { scope: '@kobato/base/i18n/inkling-labels' },
   { scope: 'react-router' },
 ]
 
@@ -172,9 +166,19 @@ const BROWSER_HOOK_TRIPWIRE_CASES = [
   { file: 'inkling-barrel.ts', specifier: '@kobato/inkling', typeOnly: false, banned: true },
   { file: 'comments-surface.ts', specifier: '@kobato/comments/CommentMarkdownEditor', typeOnly: false, banned: true },
   { file: 'inkling-headless.ts', specifier: '@kobato/inkling/headless/collect', typeOnly: true, banned: true },
-  { file: 'i18n-messages.ts', specifier: '@kobato/i18n/messages/ui/en-US', typeOnly: true, banned: true },
-  { file: 'i18n-fallback-messages.ts', specifier: '@kobato/i18n/fallback-messages', typeOnly: false, banned: true },
-  { file: 'i18n-inkling-labels.ts', specifier: '@kobato/i18n/inkling-labels/zh-CN', typeOnly: false, banned: true },
+  { file: 'i18n-messages.ts', specifier: '@kobato/base/i18n/messages/ui/en-US', typeOnly: true, banned: true },
+  {
+    file: 'i18n-fallback-messages.ts',
+    specifier: '@kobato/base/i18n/fallback-messages',
+    typeOnly: false,
+    banned: true,
+  },
+  {
+    file: 'i18n-inkling-labels.ts',
+    specifier: '@kobato/base/i18n/inkling-labels/zh-CN',
+    typeOnly: false,
+    banned: true,
+  },
   { file: 'react-router.ts', specifier: 'react-router', typeOnly: false, banned: true },
 ] as const
 
@@ -249,7 +253,7 @@ describe('arch: the browser assembly is the only UI-bound, ambient part of the a
     ).toEqual([])
   })
 
-  it('is a leaf in the workspace graph: the rest of the api SDK, the server, the db, and the shared leaves never import it', () => {
+  it('is a leaf in the workspace graph: the rest of the api SDK, the server, the db, and the floor package never import it', () => {
     const consumers = [...sourceFiles, ...NON_BROWSER_CONSUMER_ROOTS.flatMap((root) => listSourceFiles(root))]
     expect(
       importViolations(consumers, isBrowserAssemblySpecifier),

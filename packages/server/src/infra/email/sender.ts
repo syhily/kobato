@@ -1,7 +1,8 @@
-import type { ServerMessageId } from '@kobato/i18n/messages/server/en-US'
+import type { ServerMessageId } from '@kobato/base/i18n/messages/server/en-US'
 import type { MailTransport, SendOptions, SendResult } from '@kobato/server/infra/email/types'
 
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { render } from '@kobato/server/infra/email/render'
 import AuthorInvite from '@kobato/server/infra/email/templates/AuthorInvite'
 import PasswordReset from '@kobato/server/infra/email/templates/PasswordReset'
@@ -11,7 +12,6 @@ import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { MailgunTransport } from '@kobato/server/infra/email/transports/mailgun'
 import { SmtpTransport } from '@kobato/server/infra/email/transports/smtp'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 import { createHash } from 'node:crypto'
 
 const log = getLogger('email')

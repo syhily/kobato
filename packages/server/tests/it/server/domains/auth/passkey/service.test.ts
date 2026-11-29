@@ -1,11 +1,11 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

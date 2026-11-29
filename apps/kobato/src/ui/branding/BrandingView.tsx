@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/settings/projection'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/base/settings/projection'
 
 import { orpc } from '@kobato/api/browser/client'
 import { formatNumber } from '@kobato/base/utils/format'

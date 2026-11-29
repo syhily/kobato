@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
-import type { FontsSettings } from '@kobato/settings/types'
+import type { FontsSettings } from '@kobato/base/settings/types'
 import type { ReactNode } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'

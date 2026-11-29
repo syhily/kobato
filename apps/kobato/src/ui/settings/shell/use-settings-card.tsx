@@ -1,5 +1,5 @@
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { SettingsSectionPatch } from '@kobato/settings/types'
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SettingsSectionPatch } from '@kobato/base/settings/types'
 import type { z } from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/primitives'

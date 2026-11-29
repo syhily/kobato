@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'

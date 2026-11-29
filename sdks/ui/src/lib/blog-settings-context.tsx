@@ -1,4 +1,4 @@
-import type { BundleKey } from '@kobato/settings/sections'
+import type { BundleKey } from '@kobato/base/settings/sections'
 import type {
   AssetsSettings,
   BlogSettingsBundle,
@@ -9,9 +9,9 @@ import type {
   SidebarSettings,
   SiteIdentitySettings,
   SocialsSettings,
-} from '@kobato/settings/types'
+} from '@kobato/base/settings/types'
 
-import { BUNDLE_KEYS } from '@kobato/settings/sections'
+import { BUNDLE_KEYS } from '@kobato/base/settings/sections'
 import { createContext, type Context, type ReactNode, use } from 'react'
 
 function makeCtx<T>(displayName: string): Context<T | undefined> {

@@ -1,7 +1,7 @@
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const sendAdminNotification = vi

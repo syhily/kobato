@@ -2,7 +2,7 @@ import { ORPCError } from '@orpc/client'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 const toastMock = vi.mocked(toast)
-import { makeTranslator } from '@kobato/i18n/tests/utils/i18n'
+import { makeTranslator } from '@kobato/base/tests/utils/i18n'
 import { onMutationError, toastApiError } from '@kobato/ui/lib/toast-api-error'
 
 const tZhCN = makeTranslator('zh-CN')

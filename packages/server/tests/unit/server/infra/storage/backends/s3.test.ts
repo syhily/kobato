@@ -1,6 +1,6 @@
-import type { AssetsSettings, BlogSettingsBundle } from '@kobato/settings/types'
+import type { AssetsSettings, BlogSettingsBundle } from '@kobato/base/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -55,11 +55,11 @@ vi.mock('@aws-sdk/client-s3', () => {
   }
 })
 
-let snapshotSlot: (typeof import('@kobato/settings/snapshot'))['BLOG_SETTINGS_SNAPSHOT_SLOT'] | null = null
+let snapshotSlot: (typeof import('@kobato/base/settings/snapshot'))['BLOG_SETTINGS_SNAPSHOT_SLOT'] | null = null
 
 async function importBackend() {
   vi.resetModules()
-  const snapshot = await import('@kobato/settings/snapshot')
+  const snapshot = await import('@kobato/base/settings/snapshot')
   snapshotSlot = snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
   snapshot.BLOG_SETTINGS_SNAPSHOT_SLOT.writeHydration(Promise.resolve(TEST_BLOG_SETTINGS_BUNDLE))

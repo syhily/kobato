@@ -9,11 +9,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
-import type { MailLoaderShape } from '@kobato/settings/projection'
+import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
-import { projectMailForAdmin } from '@kobato/settings/projection'
-import { mailDefaults } from '@kobato/settings/sections/mail'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { projectMailForAdmin } from '@kobato/base/settings/projection'
+import { mailDefaults } from '@kobato/base/settings/sections/mail'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

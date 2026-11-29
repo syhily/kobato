@@ -1,4 +1,4 @@
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
 import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/sea/self-update-gate'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
@@ -20,9 +20,7 @@ function toPosix(path: string): string {
 const PACKAGE_SRC_ROOTS: Record<string, string> = {
   server: 'packages/server/src',
   api: 'sdks/api/src',
-  base: 'shared/base/src',
-  i18n: 'shared/i18n/src',
-  settings: 'shared/settings/src',
+  base: 'shared/src',
 }
 
 function resolveSpecifier(fromFile: string, specifier: string): string | null {
@@ -70,7 +68,7 @@ describe('server/infra/sea/self-update-gate — zero-side-effect import contract
     expect(closure.size).toBeGreaterThan(3)
     expect(closure.has(ENTRY)).toBe(true)
     expect(closure.has('packages/server/src/infra/sea/sea.ts')).toBe(true)
-    expect(closure.has('shared/i18n/src/messages/ui/en-US.ts')).toBe(true)
+    expect(closure.has('shared/src/i18n/messages/ui/en-US.ts')).toBe(true)
 
     for (const banned of BANNED) {
       expect(closure.has(banned), `${ENTRY} must not import ${banned} (directly or transitively)`).toBe(false)
@@ -79,7 +77,7 @@ describe('server/infra/sea/self-update-gate — zero-side-effect import contract
 
   it('reads the English baseline directly instead of the server translator', () => {
     const source = readFileSync(resolve(process.cwd(), ENTRY), 'utf8')
-    expect(source).toMatch(/import\s*\{[^}]*uiMessagesEnUS[^}]*\}\s*from\s*'@kobato\/i18n\/messages\/ui\/en-US/)
+    expect(source).toMatch(/import\s*\{[^}]*uiMessagesEnUS[^}]*\}\s*from\s*'@kobato\/base\/i18n\/messages\/ui\/en-US/)
     expect(source).not.toContain('@kobato/server/infra/i18n')
     expect(source).not.toContain('@kobato/server/infra/http/error-descriptor')
   })

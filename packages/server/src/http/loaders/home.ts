@@ -1,11 +1,13 @@
 import type { ContentRedirectSignal, HomeExtra } from '@kobato/api/contracts/public/content'
-import type { ListingPageLoaderData } from '@kobato/catalog/listing'
-import type { ClientPost, ListingPostCard } from '@kobato/catalog/model'
+import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
+import type { ClientPost, ListingPostCard } from '@kobato/base/catalog/model'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { isSidebarWidgetEnabled } from '@kobato/base/settings/presentation'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { selectFeaturePosts, selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
 import { countPublicPosts, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/services/public-query'
@@ -14,8 +16,6 @@ import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
 import { listingLoader } from '@kobato/server/http/loaders/listing'
 import { loadSidebarData } from '@kobato/server/http/loaders/sidebar'
 import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/loaders/sidebar-select'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
-import { isSidebarWidgetEnabled } from '@kobato/settings/presentation'
 
 function homeMergeTailWhenLessThan(homePageSize: number): number {
   return Math.max(0, homePageSize - 2)

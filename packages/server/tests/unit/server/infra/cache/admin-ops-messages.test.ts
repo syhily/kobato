@@ -1,6 +1,6 @@
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'

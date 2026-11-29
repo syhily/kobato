@@ -1,5 +1,5 @@
 import { makePage } from '@kobato/api/tests/utils/catalog'
-import { toDetailPageShell } from '@kobato/catalog/projection'
+import { toDetailPageShell } from '@kobato/base/catalog/projection'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'

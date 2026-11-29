@@ -1,5 +1,5 @@
 import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
-import { toDetailPostShell } from '@kobato/catalog/projection'
+import { toDetailPostShell } from '@kobato/base/catalog/projection'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { prerenderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'

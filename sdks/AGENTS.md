@@ -22,9 +22,9 @@ Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/packag
 1. **An sdk package never imports `packages/*` or an app.**
 2. **Nothing imports `packages/*`** except the app that mounts it, its tests, and the tools.
 
-Direction among the sdks: `shared/*` ← `api` ← `ui` ← `inkling` and `shared/*` ← `api` ← `ui` ← `comments` — the two top
-packages never import each other, and an sdk imports the shared leaves and the sdk packages below it, never one above.
-`@kobato/perimeter` sits beside `ui` on the same step: `shared/*` ← `api` ← `perimeter`; no sdk imports it.
-`@kobato/api` imports the shared leaves only: the contract validates post/page bodies with the floor's
-`@kobato/base/lexical` schemas (ADR-0012 §1). `@kobato/ui` imports `@kobato/api`, the shared leaves, and React Router
+Direction among the sdks: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the
+two top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
+above. `@kobato/perimeter` sits beside `ui` on the same step: `@kobato/base` ← `api` ← `perimeter`; no sdk imports it.
+`@kobato/api` imports `@kobato/base` only: the contract validates post/page bodies with the floor's
+`@kobato/base/lexical` schemas (ADR-0012 §1). `@kobato/ui` imports `@kobato/api`, the floor package, and React Router
 where a feature needs it; it never imports an app or the workspace (ADR-0012 §3).

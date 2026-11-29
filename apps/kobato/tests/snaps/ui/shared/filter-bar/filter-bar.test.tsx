@@ -1,4 +1,4 @@
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'
 

@@ -36,8 +36,8 @@ version X talk to backend at version X" is the whole compatibility story. Minimu
   (ADR-0011 §3): the oRPC browser singleton (`browser/client`), the TanStack Query binding and `QueryClient` factory
   (`browser/orpc-query`, `browser/query-client`), and `browser/use-notifications` over `public.notifications.*`; it
   needs React and TanStack Query.
-- The shared leaves your renderer reads: `@kobato/catalog` for the listing/read models, `@kobato/base/lexical` for the
-  stored body's schemas and facts.
+- The floor directories your renderer reads: `@kobato/base/catalog` for the listing/read models, `@kobato/base/lexical`
+  for the stored body's schemas and facts.
 - `@kobato/comments` — the comment surface: comment bodies are Markdown strings over the wire (the server stores the
   Markdown itself beside the rendered HTML; the Lexical state is only the in-memory render step, validated through
   `@kobato/base/lexical/comment-schema`). `CommentMarkdownEditor` composes a body with a Markdown toolbar and a

@@ -1,4 +1,4 @@
-import { brandingVersionSuffix } from '@kobato/settings/presentation'
+import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import { SidebarHeader } from '@kobato/ui/components/sidebar'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

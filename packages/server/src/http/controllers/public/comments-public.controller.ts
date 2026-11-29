@@ -1,6 +1,7 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { commentsPublicContract } from '@kobato/api/rpc/public/comments'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { idFromString } from '@kobato/base/utils/id'
 import { findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
@@ -27,7 +28,6 @@ import {
 } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryCommentPostRateLimitByEmail } from '@kobato/server/infra/rate-limit'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 const impl = implementPublic(commentsPublicContract)
 

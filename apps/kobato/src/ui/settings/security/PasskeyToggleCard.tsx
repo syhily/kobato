@@ -1,4 +1,4 @@
-import type { SecuritySettings } from '@kobato/settings/types'
+import type { SecuritySettings } from '@kobato/base/settings/types'
 
 import { isValidPasskeyDomain } from '@kobato/base/auth/network'
 import { FieldLabel } from '@kobato/ui/components/field'

@@ -1,7 +1,7 @@
 import type { DetailPageComments, LatestComment } from '@kobato/api/contracts/public/comments'
 import type { ResolvedFonts } from '@kobato/base/assets/fonts'
 import type { Role } from '@kobato/base/auth/roles'
-import type { ListingPageLoaderData } from '@kobato/catalog/listing'
+import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
 import type {
   Category,
   ClientTag,
@@ -13,12 +13,12 @@ import type {
   ListingPostCard,
   ListingPostCardWithMetadata,
   SidebarPostLink,
-} from '@kobato/catalog/model'
-import type { KobatoInklingLabelTable } from '@kobato/i18n/inkling-labels/en-US'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+} from '@kobato/base/catalog/model'
+import type { KobatoInklingLabelTable } from '@kobato/base/i18n/inkling-labels/en-US'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { frontendRumBootstrapSchema } from '@kobato/settings/telemetry/rum'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { frontendRumBootstrapSchema } from '@kobato/base/settings/telemetry/rum'
 import { z } from 'zod'
 
 export const contentRedirectSignalSchema = z.object({

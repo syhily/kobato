@@ -5,8 +5,8 @@
 - `sdks/inkling/src/` is kobato's rich-text editor (Lexical 0.53, React 19). It owns the stored document model's read
   side (`src/headless/`, React-free — the wire schemas themselves are the floor's `@kobato/base/lexical`) and the kobato
   host cards (`src/host-cards/`); the comment surface is `@kobato/comments` (`sdks/comments`, ADR-0012 §1). It imports
-  only `@kobato/ui`, `@kobato/i18n`, and `@kobato/base` (`distribution`, `assets`, `sanitize`, `utils`, `lexical`) —
-  never contracts, server, db, or web.
+  only `@kobato/ui` and `@kobato/base` (`distribution`, `assets`, `sanitize`, `utils`, `lexical`, `i18n`) — never
+  contracts, server, db, or web.
 - Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel `src/index.ts`),
   `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface `server`/`db` may
   use; the contract and `catalog` validate against the floor's `@kobato/base/lexical` schemas instead, ADR-0012 §1),
@@ -83,7 +83,7 @@ runtime-closure level (`tests/unit/headless/headless-boundary.test.ts`).
   honouring `{ replace }` pairs; `blockQuoteAsideCycle` (`hooks/`) is the composer-root Ctrl+Q capture the page editor
   mounts.
 - `loadInklingLabels(locale)` is the ONE sanctioned dynamic import of a kobato overlay table
-  (`@kobato/i18n/inkling-labels/<locale>`): one chunk per locale, no static table import anywhere in the client
+  (`@kobato/base/i18n/inkling-labels/<locale>`): one chunk per locale, no static table import anywhere in the client
   (`apps/kobato/tests/arch/client-bundle.test.ts`). Reading the same tables off a consumer's root route is host glue and
   lives in the host (`apps/kobato/src/ui/shared/use-inkling-labels`).
 

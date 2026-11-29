@@ -1,8 +1,8 @@
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { serverConfig } from '@kobato/server/infra/config'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 
 const CSRF_SESSION_KEY = 'csrfToken'

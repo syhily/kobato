@@ -1,6 +1,6 @@
+import type { AssetsSettings, StorageDriver } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
-import type { AssetsSettings, StorageDriver } from '@kobato/settings/types'
 
 import {
   isStorageMigrationInFlightPhase,
@@ -12,6 +12,7 @@ import {
   type StorageMigrationStatus,
   type StorageMigrationVerification,
 } from '@kobato/api/contracts/admin/storage'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   cancelStorageMigrationRow,
@@ -37,7 +38,6 @@ import {
 } from '@kobato/server/infra/storage/backends/s3'
 import { contentTypeForKey, visibilityForKey } from '@kobato/server/infra/storage/key-policy'
 import { backendFor } from '@kobato/server/infra/storage/registry'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 const log = getLogger('storage.migration.task')
 

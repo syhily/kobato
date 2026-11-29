@@ -1,10 +1,10 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { MetaDescriptor } from 'react-router'
 
-import { fallbackMessages } from '@kobato/i18n/fallback-messages'
-import { uiMessagesZhCN } from '@kobato/i18n/messages/ui/zh-CN'
-import { uiMessagesZhTW } from '@kobato/i18n/messages/ui/zh-TW'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
+import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { uiMessagesZhTW } from '@kobato/base/i18n/messages/ui/zh-TW'
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 import { titleMeta } from '@/seo/title-meta'

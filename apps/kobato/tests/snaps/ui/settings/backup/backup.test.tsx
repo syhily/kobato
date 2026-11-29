@@ -1,5 +1,5 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { BackupLoaderShape } from '@kobato/settings/projection'
+import type { BackupLoaderShape } from '@kobato/base/settings/projection'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'

@@ -1,10 +1,10 @@
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { buildSitemapXml } from '@kobato/server/render/seo/sitemap'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 

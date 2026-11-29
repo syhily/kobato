@@ -1,11 +1,13 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SectionMeta } from '@kobato/base/settings/sections/registry'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { SectionMeta } from '@kobato/settings/sections/registry'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { isValidPasskeyDomain } from '@kobato/base/auth/network'
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { securitySection } from '@kobato/base/settings/sections/security'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
 import {
@@ -26,8 +28,6 @@ import { descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/error-
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { securitySection } from '@kobato/settings/sections/security'
 
 const log = getLogger('settings.service')
 

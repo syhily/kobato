@@ -1,4 +1,4 @@
-import { projectAssetsForAdmin } from '@kobato/settings/projection'
+import { projectAssetsForAdmin } from '@kobato/base/settings/projection'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { titleMeta } from '@/seo/title-meta'

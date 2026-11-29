@@ -1,6 +1,6 @@
 import type { UpsertPageMetaInput } from '@kobato/api/contracts/admin/pages'
 
-import { isContentLanguageInput } from '@kobato/i18n/content-language'
+import { isContentLanguageInput } from '@kobato/base/i18n/content-language'
 
 import type { PageMetaDraft } from '@/ui/pages/page-meta'
 

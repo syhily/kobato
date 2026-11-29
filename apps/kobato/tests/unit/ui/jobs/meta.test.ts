@@ -1,4 +1,4 @@
-import { makeTranslator } from '@kobato/i18n/tests/utils/i18n'
+import { makeTranslator } from '@kobato/base/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import {

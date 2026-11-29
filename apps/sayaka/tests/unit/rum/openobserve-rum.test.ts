@@ -1,4 +1,4 @@
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 
 import { APP_VERSION } from '@kobato/base/distribution/app'
 import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'

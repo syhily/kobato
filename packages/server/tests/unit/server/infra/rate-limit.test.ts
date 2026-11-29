@@ -1,3 +1,5 @@
+import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import {
   tryRateLimit,
@@ -28,8 +30,6 @@ import {
   __resetRateLimitsForTests,
   type RateLimitResult,
 } from '@kobato/server/infra/rate-limit'
-import { rateLimitDefaults } from '@kobato/settings/rate-limit-defaults'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sampleBucket = { windowSeconds: 60, maxAttempts: 3 }

@@ -1,5 +1,5 @@
 import type { HomeExtra } from '@kobato/api/contracts/public/content'
-import type { PublicListingLoaderData } from '@kobato/catalog/listing'
+import type { PublicListingLoaderData } from '@kobato/base/catalog/listing'
 
 import { createStubKobato, loaderData, loaderHeaders } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

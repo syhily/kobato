@@ -1,5 +1,5 @@
-import { rateLimitDefaults } from '@kobato/settings/rate-limit-defaults'
-import { RATE_LIMIT_BUCKET_KEYS } from '@kobato/settings/sections/rate-limit'
+import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
+import { RATE_LIMIT_BUCKET_KEYS } from '@kobato/base/settings/sections/rate-limit'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

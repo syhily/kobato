@@ -1,12 +1,12 @@
+import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/base/i18n/locales'
+import { generalSchema } from '@kobato/base/settings/sections/general'
+import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
-import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/i18n/locales'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { generalSchema } from '@kobato/settings/sections/general'
-import { resetBlogSettingsForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

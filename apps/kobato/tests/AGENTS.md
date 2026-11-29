@@ -61,8 +61,8 @@ relative. The Playwright tree reaches its shared support through the package as 
   worker, files serial; never point an external target at production.
 
 Cross-cutting integration tests live inside the owning package's `tests/it/` under the primary domain — there is no
-`features/` bucket. Cross-leaf contract pins live in `tests/arch/`, never beside the moved trees. Artifacts and the HTML
-report land under the ignored `tmp/`.
+`features/` bucket. Cross-package contract pins live in `tests/arch/`, never beside the moved trees. Artifacts and the
+HTML report land under the ignored `tmp/`.
 
 ```bash
 pnpm run test:duckdb

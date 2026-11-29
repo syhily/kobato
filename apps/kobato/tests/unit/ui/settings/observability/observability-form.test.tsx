@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
-import type { ObservabilitySettings } from '@kobato/settings/types'
+import type { ObservabilitySettings } from '@kobato/base/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'

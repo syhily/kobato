@@ -1,13 +1,13 @@
 import type { ContentNotModifiedSignal, ContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { contentListingsContract } from '@kobato/api/rpc/public/content'
-import { toListingPostCard } from '@kobato/catalog/projection'
+import { toListingPostCard } from '@kobato/base/catalog/projection'
 import { trackPageView } from '@kobato/server/domains/analytics/track'
 import {
   countPublicPosts,

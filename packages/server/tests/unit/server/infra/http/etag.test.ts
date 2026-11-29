@@ -1,3 +1,4 @@
+import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
 import {
   type DetailEtagInput,
   type RepresentationFingerprint,
@@ -11,7 +12,6 @@ import {
   representationFromLocalization,
   weakEtag,
 } from '@kobato/server/infra/http/etag'
-import { representationRevisionsFor } from '@kobato/settings/representation-scopes'
 import { describe, expect, it, vi } from 'vitest'
 
 describe('server/infra/http/etag — weakEtag', () => {

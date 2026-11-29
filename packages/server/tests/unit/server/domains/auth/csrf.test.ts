@@ -1,3 +1,4 @@
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import {
   buildCsrfCookieHeader,
   deriveStatelessCsrfToken,
@@ -10,7 +11,6 @@ import {
   CSRF_HEADER,
 } from '@kobato/server/domains/auth/csrf'
 import { makeSession } from '@kobato/server/tests/utils/session'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function seedCsrfSettings(csrf: { enabled: boolean; exemptPaths: string[] }): void {

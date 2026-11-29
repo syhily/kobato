@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/settings/projection'
+import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

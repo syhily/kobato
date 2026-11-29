@@ -1,10 +1,10 @@
-import type { BrandingObjectRef } from '@kobato/settings/types'
+import type { BrandingObjectRef } from '@kobato/base/settings/types'
 
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mem = makeMemoryBackend()

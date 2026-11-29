@@ -1,4 +1,4 @@
-import type { NavigationSettings } from '@kobato/settings/types'
+import type { NavigationSettings } from '@kobato/base/settings/types'
 
 import { Button } from '@kobato/ui/components/button'
 import { Field, FieldLabel } from '@kobato/ui/components/field'

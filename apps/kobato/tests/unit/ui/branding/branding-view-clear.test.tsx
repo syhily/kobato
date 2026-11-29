@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { AssetsLoaderShape } from '@kobato/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen, waitFor } from '@testing-library/react'

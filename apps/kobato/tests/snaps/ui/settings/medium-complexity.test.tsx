@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/settings/projection'
+import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/base/settings/projection'
 import type {
   AnalyticsSettings,
   ContentSettings,
@@ -10,7 +10,7 @@ import type {
   SidebarSettings,
   SiteIdentitySettings,
   SocialsSettings,
-} from '@kobato/settings/types'
+} from '@kobato/base/settings/types'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'

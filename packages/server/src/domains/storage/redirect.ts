@@ -1,9 +1,9 @@
 import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 export const STORAGE_REDIRECT_CACHE_CONTROL = 'public, max-age=300'
 

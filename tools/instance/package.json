@@ -12,7 +12,6 @@
   "devDependencies": {
     "@duckdb/node-api": "catalog:",
     "@kobato/base": "workspace:*",
-    "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",

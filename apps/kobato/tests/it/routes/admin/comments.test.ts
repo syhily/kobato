@@ -1,4 +1,4 @@
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { parseCommentFiltersFromSearchParams as parseCommentFilters } from '@/ui/comments/use-comments-controller'

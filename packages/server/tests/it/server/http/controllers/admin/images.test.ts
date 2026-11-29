@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { image } from '@kobato/db/sqlite/schema/media'
@@ -10,7 +11,6 @@ import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@ko
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'

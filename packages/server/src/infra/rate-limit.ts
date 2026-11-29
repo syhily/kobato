@@ -1,8 +1,8 @@
-import type { RateLimitBucket, RateLimitSettings } from '@kobato/settings/types'
+import type { RateLimitBucket, RateLimitSettings } from '@kobato/base/settings/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { rateLimitDefaults } from '@kobato/base/settings/rate-limit-defaults'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { rateLimitDefaults } from '@kobato/settings/rate-limit-defaults'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
 

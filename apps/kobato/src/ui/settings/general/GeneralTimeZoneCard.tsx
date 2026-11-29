@@ -1,6 +1,6 @@
-import type { SiteIdentitySettings } from '@kobato/settings/types'
+import type { SiteIdentitySettings } from '@kobato/base/settings/types'
 
-import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES, type AppLocale } from '@kobato/i18n/locales'
+import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES, type AppLocale } from '@kobato/base/i18n/locales'
 import { ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@kobato/ui/components/combobox'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

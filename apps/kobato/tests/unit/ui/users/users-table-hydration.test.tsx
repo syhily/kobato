@@ -1,6 +1,6 @@
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { uiMessagesZhCN } from '@kobato/i18n/messages/ui/zh-CN'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
 import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
 import { documentFactsFor } from '@kobato/ui/tests/utils/document-facts'

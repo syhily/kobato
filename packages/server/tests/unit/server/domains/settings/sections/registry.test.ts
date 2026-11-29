@@ -1,9 +1,9 @@
+import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
 import {
   buildDefaultSectionPayloads,
   SECTION_REGISTRY,
   validateSectionDefaults,
 } from '@kobato/server/domains/settings/sections/registry'
-import { SETTINGS_SECTIONS } from '@kobato/settings/sections'
 import { describe, expect, it } from 'vitest'
 
 const CORRUPT_LIMITS_MESSAGE =

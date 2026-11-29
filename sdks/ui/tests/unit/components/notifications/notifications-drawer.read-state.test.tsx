@@ -2,7 +2,7 @@
 
 import type { ReactElement, ReactNode } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react'

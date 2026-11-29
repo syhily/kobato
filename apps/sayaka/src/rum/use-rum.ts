@@ -1,6 +1,6 @@
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 
-import { frontendRumBootstrapSchema } from '@kobato/settings/telemetry/rum'
+import { frontendRumBootstrapSchema } from '@kobato/base/settings/telemetry/rum'
 import { useEffect } from 'react'
 import { useMatches } from 'react-router'
 

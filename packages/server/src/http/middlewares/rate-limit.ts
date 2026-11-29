@@ -1,5 +1,5 @@
+import type { RateLimitBucket, RateLimitSettings } from '@kobato/base/settings/types'
 import type { Env } from '@kobato/server/http/hono-env'
-import type { RateLimitBucket, RateLimitSettings } from '@kobato/settings/types'
 import type { Context } from 'hono'
 
 import { localizedHttpException } from '@kobato/server/http/localized-http-exception'

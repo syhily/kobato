@@ -1,6 +1,6 @@
-import type { BlogSettingsBundle, SecretMasks } from '@kobato/settings/types'
+import type { BlogSettingsBundle, SecretMasks } from '@kobato/base/settings/types'
 
-import { SECRET_FIELDS } from '@kobato/settings/secrets'
+import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
 
 export function computeSecretMasks(bundle: BlogSettingsBundle): SecretMasks {
   const masks: SecretMasks = {

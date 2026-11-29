@@ -1,4 +1,4 @@
-import { isKnownLocaleValue } from '@kobato/i18n/locales'
+import { isKnownLocaleValue } from '@kobato/base/i18n/locales'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { parseAst } from 'vite'
@@ -44,9 +44,9 @@ const COPY_TEXT =
 
 const HAN_TEXT = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 
-const COPY_STORE_PREFIXES = ['shared/i18n/src/messages/', 'shared/i18n/src/inkling-labels/']
+const COPY_STORE_PREFIXES = ['shared/src/i18n/messages/', 'shared/src/i18n/inkling-labels/']
 
-const COPY_STORE_FILES = new Set(['shared/i18n/src/fallback-messages.ts'])
+const COPY_STORE_FILES = new Set(['shared/src/i18n/fallback-messages.ts'])
 
 export function isContentStoreFile(file: string): boolean {
   return COPY_STORE_FILES.has(file)

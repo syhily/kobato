@@ -2,14 +2,14 @@
 
 import type { ReactElement } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
 
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(<BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>{ui}</BlogSettingsProvider>))
 }
-import type { AnalyticsSettings } from '@kobato/settings/types'
+import type { AnalyticsSettings } from '@kobato/base/settings/types'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'

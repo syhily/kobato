@@ -1,6 +1,6 @@
 // @vitest-environment node
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
-import type { ListingPageLoaderData } from '@kobato/catalog/listing'
+import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { RouterContextProvider } from 'react-router'

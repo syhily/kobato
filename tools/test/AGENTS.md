@@ -3,17 +3,17 @@
 `@kobato/test` is the Vitest infrastructure of the workspace: fixtures and doubles, the shared setups, the Vitest
 project table (`src/projects/`), `deep-freeze`, `repo-root`, `vitest.base.ts`, `vitest.define.ts` and their like. It is
 PRODUCT-FREE — it imports no `@kobato/*` product package and declares none (`apps/kobato/tests/arch/package-dag.test.ts`
-pins every src file), so every product package and every shared leaf may depend on it for its tests without ever forming
-a workspace cycle. Everything that runs out of process — the live-instance driver, the process primitives, the
-Playwright journey support — lives in `@kobato/instance` (`tools/instance/AGENTS.md`), which depends on this package for
-`repo-root` and the Vitest base and is never imported by it. Nothing here imports `@kobato/pack` or `@kobato/instance`:
-`pack` → `instance` → `test` is the only direction between the three tooling packages.
+pins every src file), so every product package — the floor package included — may depend on it for its tests without
+ever forming a workspace cycle. Everything that runs out of process — the live-instance driver, the process primitives,
+the Playwright journey support — lives in `@kobato/instance` (`tools/instance/AGENTS.md`), which depends on this package
+for `repo-root` and the Vitest base and is never imported by it. Nothing here imports `@kobato/pack` or
+`@kobato/instance`: `pack` → `instance` → `test` is the only direction between the three tooling packages.
 
 A helper that models a product shape (settings bundle, DB lifecycle, oRPC caller, render helpers, lexical fixtures)
 lives in ONE canonical owner package's `tests/utils/`, imported cross-package as `@kobato/<owner>/tests/utils/<name>.ts`
 — the one sanctioned cross-package `tests/` edge (`apps/kobato/tests/arch/package-dag.test.ts`). Product-coupled
-fixtures must not move back here. Canonical fixture owners: `@kobato/settings/tests/utils/blog-settings.ts`,
-`@kobato/i18n/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts`
+fixtures must not move back here. Canonical fixture owners: `@kobato/base/tests/utils/blog-settings.ts`,
+`@kobato/base/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts`
 is the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
 `createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/perimeter`'s relay tests and
 sayaka's resource/protocol pins share; sayaka keeps only its request-context glue in
@@ -43,12 +43,11 @@ by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test
 ## Project registry
 
 `projects/registry.ts` exports `allTestProjects`, the ordered table the root `vitest.config.ts` spreads into
-`test.projects` (pinned by `apps/kobato/tests/arch/vitest-project-registry.test.ts`). Placement: multi-leaf projects
-glob every leaf (`shared/*/tests/{unit,snaps}/**` — a new leaf joins automatically; `base`'s tests sit one directory
-deeper, under `tests/<directory>/`, so the same projects also glob `shared/*/tests/*/{unit,snaps}/**`); each module
-group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*` twins);
-single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path —
-`comments-unit` and `perimeter-unit` share the factory pattern (`commentsUnitProject(plugins)` /
+`test.projects` (pinned by `apps/kobato/tests/arch/vitest-project-registry.test.ts`). Placement: the floor package's two
+projects (`shared-unit`, `shared-snaps`) glob its mirrored directory tests (`shared/tests/**/{unit,snaps}/**`); each
+module group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*`
+twins); single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path
+— `comments-unit` and `perimeter-unit` share the factory pattern (`commentsUnitProject(plugins)` /
 `perimeterUnitProject()` in their `projects/<name>-unit.ts`). Each app owns its projects in
 `projects/<app>-app-projects.ts`: `kobato-app-projects.ts` covers the kobato app's six trees — `app-arch` on the
 product-free Node setup, `app-unit` / `app-snaps` on vmThreads over `apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM

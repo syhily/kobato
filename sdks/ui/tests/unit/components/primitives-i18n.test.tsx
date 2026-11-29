@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('sonner', async (importOriginal) => importOriginal<typeof import('sonner')>())
 
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 
 import { Dialog, DialogContent, DialogTitle } from '@kobato/ui/components/dialog'
 import {

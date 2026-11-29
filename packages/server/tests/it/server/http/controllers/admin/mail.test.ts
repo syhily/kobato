@@ -1,6 +1,6 @@
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 

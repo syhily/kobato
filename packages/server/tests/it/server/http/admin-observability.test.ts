@@ -1,6 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -18,8 +20,6 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { resetBlogSettingsForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

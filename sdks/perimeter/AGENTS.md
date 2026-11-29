@@ -43,8 +43,8 @@ receive), the trusted-proxy visitor address, and the scheme fix. A public sdk pa
   `buildForwardedRequestHeaders`, `stripHopByHopResponseHeaders`).
 - Imports `@kobato/api` (the server client, the request-timeout metadata, the visitor-address derivation, the
   observability contract), `@kobato/base` (`auth/trusted-proxy`, `utils/unsafe-cast`), `hono`, and `@orpc/contract`
-  (`ORPCError` in the webmention relay) — the sdk direction `shared/*` ← `api` ← `perimeter`, never `packages/*`, never
-  an app (`apps/kobato/tests/arch/package-dag.test.ts`).
+  (`ORPCError` in the webmention relay) — the sdk direction `@kobato/base` ← `api` ← `perimeter`, never `packages/*`,
+  never an app (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 ## Tests
 

@@ -1,14 +1,14 @@
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SecretMasks, SettingsBundle } from '@kobato/base/settings/types'
 import type { Assert, Equals } from '@kobato/base/utils/type-equals'
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { SecretMasks, SettingsBundle } from '@kobato/settings/types'
 
 import {
   projectAssetsForAdmin,
   projectBackupForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
-} from '@kobato/settings/projection'
-import { SETTINGS_SECTIONS } from '@kobato/settings/sections'
+} from '@kobato/base/settings/projection'
+import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { type ReactNode, Children, Fragment, useCallback, useEffect, useRef } from 'react'

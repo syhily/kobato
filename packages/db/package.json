@@ -41,7 +41,6 @@
     "@duckdbfan/drizzle-duckdb": "catalog:",
     "@kobato/base": "workspace:*",
     "@kobato/inkling": "workspace:*",
-    "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
     "@types/node": "catalog:",
     "bcryptjs": "catalog:",

@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   buildAuditLogWhere,
@@ -20,7 +21,6 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()

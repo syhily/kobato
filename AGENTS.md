@@ -26,9 +26,10 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
   `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
   (`packages/font-split`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
   specifier string, never an import.
-- `shared/` — the dependency floor (ADR-0012 §1): four isomorphic React-free leaves — `base`, `i18n`, `settings`,
-  `catalog` — that every module of every project may import and that import only their own leaves in one direction,
-  `i18n` ← `base` ← `settings` ← `catalog` (`shared/AGENTS.md`).
+- `shared/` — the dependency floor (ADR-0012 §1): ONE package `@kobato/base` at the `shared/` root itself, nine
+  isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`, `lexical`, `i18n`,
+  `settings`, `catalog` — that every module of every project may import, with the direction between them pinned at
+  directory level (`shared/AGENTS.md`).
 - `tools/` — dev-support packages (`test`, `instance`, `pack`, `trace`), none of which ships. Product `src/` never
   imports a tools package. `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest
   project table, `repo-root`) and depends on no product package; `tools/instance` holds everything that runs out of
@@ -115,35 +116,35 @@ pipeline holds no dependency on the sayaka app; generated probe JavaScript; and 
 Dependency declarations are the enforcement; the graphs are pinned by the arch tests in `apps/kobato/tests/arch/`. This
 section pins the direction graph only — package composition rules live in each package's own `AGENTS.md`.
 
-- `shared/*` leaves — `i18n` ← `base` ← `settings` ← `catalog` — are the dependency floor (the leaf DAG lives in
-  `shared/AGENTS.md`).
+- `@kobato/base` (`shared/`) is the dependency floor: nine directories whose direction is pinned at directory level (the
+  directory DAG lives in `shared/AGENTS.md`).
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **an sdk package
   never imports `packages/*` or an app**; **nothing imports `packages/*`** except the app that mounts it
   (`apps/kobato`), its tests, and the tools.
-- `sdks/` direction: `shared/*` ← `api` ← `ui` ← `inkling` and `shared/*` ← `api` ← `ui` ← `comments` — the two top
-  packages never import each other, and an sdk imports the shared leaves and the sdk packages below it, never one above;
-  `@kobato/inkling` → `ui`, `i18n`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `i18n`, `base`,
-  never `@kobato/inkling`. `@kobato/perimeter` sits beside `ui` on the same step (`shared/*` ← `api` ← `perimeter`): it
-  imports the api client and the shared leaves, and no sdk imports it.
-- `@kobato/api` → the shared leaves only: the contract validates post/page bodies with the floor's
-  `@kobato/base/lexical` schemas (ADR-0012 §1).
+- `sdks/` direction: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the two
+  top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
+  above; `@kobato/inkling` → `ui`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `base`, never
+  `@kobato/inkling`. `@kobato/perimeter` sits beside `ui` on the same step (`@kobato/base` ← `api` ← `perimeter`): it
+  imports the api client and the floor package, and no sdk imports it.
+- `@kobato/api` → `@kobato/base` only: the contract validates post/page bodies with the floor's `@kobato/base/lexical`
+  schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
   binding, and the contract's data hooks (`use-notifications`); a browser hook imports the contract, the client, and
   TanStack Query — never a UI package, never message copy, never a consumer's route data (ADR-0011 §3,
   `apps/kobato/tests/arch/shared-react-free.test.ts`). `@kobato/server`, `@kobato/db`, and
   `sdks/api/src/{contracts,rpc,client}` never import it.
-- `@kobato/server` → `db`, `api`, the shared leaves, and Inkling only via `/headless`; never `ui` in `src/`.
+- `@kobato/server` → `db`, `api`, `@kobato/base`, and Inkling only via `/headless`; never `ui` in `src/`.
   `bootstrap/start-kobato` is its composition root — the one module that knows every layer, which nothing inside the
   package imports — and `apps/kobato/src` reaches the package through it and the SEA VFS seam alone.
-- `@kobato/db` → `settings`, `base`, inkling headless; it owns every query, transaction, native connection, and row
-  model, never wire shapes.
+- `@kobato/db` → `@kobato/base`, inkling headless; it owns every query, transaction, native connection, and row model,
+  never wire shapes.
 - Web direction: `@kobato/ui` (`sdks/ui`) is the design system, the document shell, and the features both front-ends
   render that call a procedure (ADR-0012 §3); the workspace is the kobato app itself (`apps/kobato`: the admin, editor,
   and auth SPA, ADR-0012 §2), and the public UI lives in `apps/sayaka/src/ui` (ADR-0009, ADR-0011 §1). `@kobato/ui`
   imports `@kobato/api` and React Router where a feature needs them; root route data reaches shared modules only as
   document facts through the document shell (`sdks/ui/src/components/document-shell`, ADR-0011 §1). The workspace's
-  client tree — everything under `apps/kobato/src` but `server.ts` and `server/*` — imports the sdks and the shared
-  leaves and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
+  client tree — everything under `apps/kobato/src` but `server.ts` and `server/*` — imports the sdks and the floor
+  package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
   (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the sdks, never sayaka, where
   any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is `apps/sayaka` — an app,
   not a leaf. No web source imports `@kobato/server` in production source (kobato allows it in its backend entry and
@@ -208,8 +209,8 @@ Tests live next to the covered package — no root-level test tree.
 - Single-purpose rule: unit (pure logic, mocks) → `tests/unit/<mirrored-path>.test.ts`; integration (DB / real RPC) →
   `tests/it/`; snapshots → `tests/snaps/`. One file never mixes purposes. Tests that spin up the real DuckDB engine live
   in `tests/it/` named `*.duckdb.test.ts`; the suffix routes them into the owning package's `-duckdb` project
-  (`pnpm test:duckdb`; they also run under `pnpm test`). `shared/base` mirrors each of its five directories under its
-  name — `tests/<directory>/unit/<mirrored-path>.test.ts`.
+  (`pnpm test:duckdb`; they also run under `pnpm test`). `@kobato/base` mirrors each of its nine directories under its
+  name — `tests/<directory>/unit/<mirrored-path>.test.ts` (catalog also `tests/catalog/snaps/`).
 - Project registration: the root `vitest.config.ts` spreads `allTestProjects` from `@kobato/test/projects/registry` —
   the explicit, ordered project table. No config glob discovery; every test file is matched exactly once and
   `e2e`/`browser` are registered nowhere (`apps/kobato/tests/arch/vitest-project-registry.test.ts`).
@@ -230,9 +231,9 @@ Tests live next to the covered package — no root-level test tree.
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
   `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree and framework entries: `ui/**`, `routes.ts`,
-  `root.tsx`, `entry.server.tsx`), `api`, `perimeter`, `db`, `server`, and `shared/*`. The product UI trees — everything
-  under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit outside the
-  workspace coverage thresholds by design.
+  `root.tsx`, `entry.server.tsx`), `api`, `perimeter`, `db`, `server`, and `@kobato/base`. The product UI trees —
+  everything under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit
+  outside the workspace coverage thresholds by design.
 
 ## Git
 

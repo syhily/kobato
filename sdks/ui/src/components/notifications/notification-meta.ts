@@ -1,5 +1,5 @@
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { LucideIcon } from 'lucide-react'
 
 import { type NotificationDto, JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/public/notifications'

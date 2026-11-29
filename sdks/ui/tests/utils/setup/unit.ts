@@ -1,5 +1,5 @@
 import '@kobato/test/setup/dom'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 import { afterEach } from 'vitest'
 

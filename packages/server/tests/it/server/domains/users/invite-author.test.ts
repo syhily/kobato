@@ -1,9 +1,9 @@
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { SmtpCapture } from '@kobato/server/tests/utils/smtp-capture'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-import type { ClientPostWithMetadata } from '@kobato/catalog/model'
+import type { ClientPostWithMetadata } from '@kobato/base/catalog/model'
 
 import { makePost } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter, renderToHtml } from '@kobato/ui/tests/utils/render'

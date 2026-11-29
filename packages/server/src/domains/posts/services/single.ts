@@ -1,4 +1,4 @@
-import type { Post } from '@kobato/catalog/model'
+import type { Post } from '@kobato/base/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 

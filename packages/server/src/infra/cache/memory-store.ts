@@ -1,4 +1,4 @@
-import type { CacheBucketId } from '@kobato/settings/cache-bucket'
+import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
 
 import { Buffer } from 'node:buffer'
 

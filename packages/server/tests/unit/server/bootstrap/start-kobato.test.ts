@@ -153,7 +153,7 @@ vi.mock('@kobato/server/infra/db/maintenance', () => ({}))
 const { startKobato } = await import('@kobato/server/bootstrap/start-kobato')
 const { __installDevHostStateForTests, __resetDevHostStateForTests, readDevHostFlag, writeDevHostFlag } =
   await import('@kobato/server/infra/dev-host-state')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/settings/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
 
 const ASSETS_ROOT = '/tmp/workspace-client'
 

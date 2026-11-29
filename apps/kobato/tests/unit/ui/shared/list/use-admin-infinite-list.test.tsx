@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'

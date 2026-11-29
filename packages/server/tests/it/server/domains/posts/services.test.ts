@@ -1,7 +1,8 @@
+import type { SidebarSettings } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
-import type { SidebarSettings } from '@kobato/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -17,7 +18,6 @@ import {
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
 import { adminUser } from '@kobato/server/tests/utils/session'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -502,8 +502,8 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     expect(out).toEqual([])
   })
   it('returns pinned posts first when featureEnabled=true', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/settings/snapshot')
-    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/settings/tests/utils/blog-settings')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/base/settings/snapshot')
+    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {
@@ -524,8 +524,8 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     }
   })
   it('falls back to recent posts when fewer than 3 are pinned', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/settings/snapshot')
-    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/settings/tests/utils/blog-settings')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/base/settings/snapshot')
+    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {

@@ -1,4 +1,4 @@
-import type { PublicListingLoaderData } from '@kobato/catalog/listing'
+import type { PublicListingLoaderData } from '@kobato/base/catalog/listing'
 
 import { createStubKobato, loaderData, loaderHeaders, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

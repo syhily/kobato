@@ -1,6 +1,7 @@
 import type { Role } from '@kobato/base/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
 import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import {
   createNotificationWithRecipients,
@@ -9,7 +10,6 @@ import {
 import { listThreadParticipantIds } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   getThread,

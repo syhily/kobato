@@ -1,5 +1,5 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-import type { Post } from '@kobato/catalog/model'
+import type { Post } from '@kobato/base/catalog/model'
 import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { toAdminMetaDto } from '@kobato/server/domains/content/entities/projection'

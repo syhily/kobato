@@ -1,4 +1,4 @@
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 
 import { formatDate, formatDateTime } from '@kobato/base/utils/format'
 import { calendarWallClockDate } from '@kobato/ui/components/calendar'

@@ -1,4 +1,4 @@
-import type { BackupLoaderShape } from '@kobato/settings/projection'
+import type { BackupLoaderShape } from '@kobato/base/settings/projection'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'

@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
 import { comment } from '@kobato/db/sqlite/schema/comment'
@@ -6,7 +7,6 @@ import { user } from '@kobato/db/sqlite/schema/user'
 import { latestComments, loadComments } from '@kobato/server/domains/comments/services/public-query'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminSession, regularSession } from '@kobato/server/tests/utils/session'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

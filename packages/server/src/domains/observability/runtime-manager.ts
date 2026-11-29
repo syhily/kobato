@@ -2,6 +2,7 @@ import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observab
 import type { TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ExportFailure } from '@kobato/server/infra/trace/export-health'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
   observabilityConnectionFingerprint,
   observabilityRuntimeFingerprint,
@@ -12,7 +13,6 @@ import { onDevHostDispose, readDevHostFlag, writeDevHostFlag } from '@kobato/ser
 import { getLogger } from '@kobato/server/infra/logger'
 import { logTraceDiagnostics, resolveTraceConfig, traceEnvironment } from '@kobato/server/infra/trace/config'
 import { lastExportFailure } from '@kobato/server/infra/trace/export-health'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 
 const log = getLogger('observability')
 

@@ -1,5 +1,5 @@
 import type { GravatarMirrorUrl } from '@kobato/base/assets/gravatar'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { GRAVATAR_MIRROR_URLS } from '@kobato/base/assets/gravatar'
 

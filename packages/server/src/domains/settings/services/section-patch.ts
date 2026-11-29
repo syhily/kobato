@@ -1,8 +1,8 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { SettingsSection } from '@kobato/settings/sections'
+import type { SettingsSection } from '@kobato/base/settings/sections'
 
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
 import { z } from 'zod'
 
 export const INVALID_SETTINGS_DESCRIPTOR = {

@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   listWebmentionInbox,
@@ -8,7 +9,6 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention, webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
 import { processWebmentionInboxRow, runWebmentionInboxBatch } from '@kobato/server/domains/webmentions/inbox'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'

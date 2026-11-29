@@ -17,16 +17,21 @@ const CLIENT_LAYERS = [
   'apps/sayaka/src/rum',
   'sdks/api/src/contracts',
   'sdks/api/src/browser',
-  'shared/catalog/src/seo',
+  'shared/src/catalog/seo',
   'sdks/comments/src',
   'sdks/inkling/src/headless',
   'sdks/inkling/src/host-cards',
   'sdks/inkling/src/hooks',
   'sdks/inkling/src/labels',
   'sdks/inkling/src/components',
-  'shared/base/src',
-  'shared/i18n/src',
-  'shared/settings/src',
+  'shared/src/assets',
+  'shared/src/auth',
+  'shared/src/distribution',
+  'shared/src/i18n',
+  'shared/src/lexical',
+  'shared/src/sanitize',
+  'shared/src/settings',
+  'shared/src/utils',
 ]
 
 const NODE_BUILTINS = [
@@ -84,7 +89,7 @@ const NODE_ONLY_PACKAGES: readonly NodeOnlyPackage[] = [
   {
     name: 'jsdom',
     reason: 'server-side DOM for the sanitize engine and inkling headless projections',
-    allowedIn: ['shared/base/src/sanitize/engine.node.ts'],
+    allowedIn: ['shared/src/sanitize/engine.node.ts'],
   },
   { name: 'shiki', reason: 'server-side syntax highlighting' },
   { name: 'katex', reason: 'server-side math rendering' },
@@ -257,12 +262,17 @@ const I18N_SCANNED_ROOTS = [
   'apps/kobato/src/routes',
   'sdks/api/src/contracts',
   'sdks/api/src/browser',
-  'shared/catalog/src/seo',
+  'shared/src/catalog/seo',
   'sdks/inkling/src',
   'sdks/comments/src',
-  'shared/base/src',
-  'shared/i18n/src',
-  'shared/settings/src',
+  'shared/src/assets',
+  'shared/src/auth',
+  'shared/src/distribution',
+  'shared/src/i18n',
+  'shared/src/lexical',
+  'shared/src/sanitize',
+  'shared/src/settings',
+  'shared/src/utils',
 ]
 
 const I18N_SCANNED_ROOT_FILES = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx']
@@ -287,7 +297,7 @@ const I18N_CATALOG_RULE: ServerOnlyImportRule = {
     /^\.\/messages\//,
     /(^|\/)server\/infra\/i18n(\.ts)?$/,
   ],
-  owners: ['shared/i18n/src/catalog.ts'],
+  owners: ['shared/src/i18n/catalog.ts'],
 }
 
 function collectI18nViolations(filePaths: readonly string[]): string[] {
@@ -306,22 +316,26 @@ describe('i18n bundle boundary', () => {
       writeFileSync(
         leak,
         [
-          "import { uiMessagesFor } from '@kobato/i18n/catalog'",
-          "import { uiMessagesZhCN } from '@kobato/i18n/messages/ui/zh-CN'",
+          "import { uiMessagesFor } from '@kobato/base/i18n/catalog'",
+          "import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'",
           "import { createServerTranslator } from '@kobato/server/infra/i18n'",
-          'export const send = () => import("@kobato/i18n/catalog")',
+          'export const send = () => import("@kobato/base/i18n/catalog")',
         ].join('\n'),
       )
       writeFileSync(
         typesOnly,
-        ["import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'", 'export type Id = UiMessageId'].join(
+        ["import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'", 'export type Id = UiMessageId'].join(
           '\n',
         ),
       )
 
       const violations = collectI18nViolations([leak, typesOnly])
       expect(violations).toHaveLength(4)
-      for (const specifier of ['@kobato/i18n/catalog', '@kobato/i18n/messages/ui/zh-CN', '@kobato/server/infra/i18n']) {
+      for (const specifier of [
+        '@kobato/base/i18n/catalog',
+        '@kobato/base/i18n/messages/ui/zh-CN',
+        '@kobato/server/infra/i18n',
+      ]) {
         expect(
           violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
           `expected a violation naming leak.ts and '${specifier}'`,
@@ -344,7 +358,7 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
     /^\.\/inkling-labels\//,
   ],
   owners: [
-    'shared/i18n/src/inkling-labels.ts',
+    'shared/src/i18n/inkling-labels.ts',
 
     'sdks/inkling/src/labels/load-inkling-labels.ts',
   ],
@@ -362,7 +376,7 @@ describe('inkling label bundle boundary', () => {
     const source = readFileSync(join(PROJECT_ROOT, INKLING_LABEL_LOADER), 'utf-8')
     expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
     for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
-      expect(source).toContain(`import('@kobato/i18n/inkling-labels/${locale}')`)
+      expect(source).toContain(`import('@kobato/base/i18n/inkling-labels/${locale}')`)
     }
   })
 
@@ -387,17 +401,17 @@ describe('inkling label bundle boundary', () => {
       writeFileSync(
         leak,
         [
-          "import { kobatoInklingLabelsZhTW } from '@kobato/i18n/inkling-labels/zh-TW'",
-          "import { inklingLabelsFor } from '@kobato/i18n/inkling-labels'",
+          "import { kobatoInklingLabelsZhTW } from '@kobato/base/i18n/inkling-labels/zh-TW'",
+          "import { inklingLabelsFor } from '@kobato/base/i18n/inkling-labels'",
           "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
-          'export const load = () => import("@kobato/i18n/inkling-labels/zh-HK")',
+          'export const load = () => import("@kobato/base/i18n/inkling-labels/zh-HK")',
           'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
         ].join('\n'),
       )
       writeFileSync(
         typesOnly,
         [
-          "import type { KobatoInklingLabelKey } from '@kobato/i18n/inkling-labels/en-US'",
+          "import type { KobatoInklingLabelKey } from '@kobato/base/i18n/inkling-labels/en-US'",
           'export type Key = KobatoInklingLabelKey',
         ].join('\n'),
       )
@@ -405,10 +419,10 @@ describe('inkling label bundle boundary', () => {
       const violations = collectServerOnlyImportViolations([leak, typesOnly], INKLING_LABEL_RULE)
       expect(violations).toHaveLength(4)
       for (const specifier of [
-        '@kobato/i18n/inkling-labels/zh-TW',
-        '@kobato/i18n/inkling-labels',
+        '@kobato/base/i18n/inkling-labels/zh-TW',
+        '@kobato/base/i18n/inkling-labels',
         './i18n/inkling-labels/zh-CN',
-        '@kobato/i18n/inkling-labels/zh-HK',
+        '@kobato/base/i18n/inkling-labels/zh-HK',
       ]) {
         expect(
           violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),

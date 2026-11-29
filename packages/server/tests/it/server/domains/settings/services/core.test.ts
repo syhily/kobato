@@ -1,5 +1,9 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
+import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
@@ -12,10 +16,6 @@ import {
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { SECRET_FIELDS } from '@kobato/settings/secrets'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
-import { resetBlogSettingsForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 

@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { extractApiErrorMessage } from '@kobato/api/client/error'
 import { toast } from 'sonner'

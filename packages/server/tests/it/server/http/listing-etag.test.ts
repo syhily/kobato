@@ -1,7 +1,9 @@
 import type { LexicalEditorState } from '@kobato/base/lexical/schema'
-import type { AppLocalization } from '@kobato/settings/app-localization'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { AppLocalization } from '@kobato/base/settings/app-localization'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
+import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -12,8 +14,6 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { representationRevisionsFor } from '@kobato/settings/representation-scopes'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,6 +1,7 @@
-import type { BlogSettingsBundle, SettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle, SettingsBundle } from '@kobato/base/settings/types'
 
 import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
+import { getSupportedTimeZones } from '@kobato/base/settings/timezones'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { projectSectionForAdmin } from '@kobato/server/domains/settings/services/admin-projection'
@@ -11,7 +12,6 @@ import { isStorageMigrationActive } from '@kobato/server/domains/storage/s3-migr
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { safeBigInt } from '@kobato/server/infra/coerce'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { getSupportedTimeZones } from '@kobato/settings/timezones'
 
 const impl = implementAdmin(adminSettingsContract)
 

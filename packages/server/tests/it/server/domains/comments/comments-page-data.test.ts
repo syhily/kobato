@@ -1,8 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const commentShared = await import('@kobato/server/domains/comments/services/shared')

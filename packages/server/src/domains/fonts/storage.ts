@@ -1,4 +1,4 @@
-import type { StorageDriver } from '@kobato/settings/types'
+import type { StorageDriver } from '@kobato/base/settings/types'
 
 import { DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'

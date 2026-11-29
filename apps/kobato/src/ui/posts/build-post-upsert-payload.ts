@@ -1,6 +1,6 @@
 import type { UpsertPostMetaInput } from '@kobato/api/contracts/admin/posts'
 
-import { isContentLanguageInput } from '@kobato/i18n/content-language'
+import { isContentLanguageInput } from '@kobato/base/i18n/content-language'
 
 import type { PostMetaDraft } from '@/ui/posts/post-meta'
 

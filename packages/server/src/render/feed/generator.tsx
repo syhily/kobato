@@ -1,11 +1,13 @@
-import type { Page, Post } from '@kobato/catalog/model'
+import type { Page, Post } from '@kobato/base/catalog/model'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { ogImagePathForSlug } from '@kobato/base/catalog/seo/og-image'
 import { sanitizeHtmlString } from '@kobato/base/sanitize/sanitize-html'
+import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import { joinUrl } from '@kobato/base/utils/urls'
-import { ogImagePathForSlug } from '@kobato/catalog/seo/og-image'
 import { findCategoriesByNames } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { resolveBodyHtmlFeed } from '@kobato/server/domains/content/services/body-html'
 import { selectFeedPosts } from '@kobato/server/domains/posts/services/feed'
@@ -15,8 +17,6 @@ import {
 } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/settings/getters'
-import { brandingVersionSuffix } from '@kobato/settings/presentation'
 import { Feed } from 'feed'
 
 export interface FeedOptions {

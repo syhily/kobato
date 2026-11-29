@@ -1,4 +1,4 @@
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
 import type { ComponentProps } from 'react'
 

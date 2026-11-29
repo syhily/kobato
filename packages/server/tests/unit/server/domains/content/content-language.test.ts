@@ -4,12 +4,12 @@ import {
   CONTENT_LANGUAGE_MAX_LENGTH,
   canonicalContentLanguage,
   isContentLanguageInput,
-} from '@kobato/i18n/content-language'
+} from '@kobato/base/i18n/content-language'
 import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { describe, expect, it } from 'vitest'
 
-describe('shared/i18n/content-language — canonicalization', () => {
+describe('shared/src/i18n/content-language — canonicalization', () => {
   it('canonicalizes case and script subtags', () => {
     expect(canonicalContentLanguage('zh-hant-tw')).toBe('zh-Hant-TW')
     expect(canonicalContentLanguage('  ja  ')).toBe('ja')

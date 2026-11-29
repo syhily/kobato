@@ -1,4 +1,4 @@
-import type { SecuritySettings } from '@kobato/settings/types'
+import type { SecuritySettings } from '@kobato/base/settings/types'
 
 import { CorsPolicyCard } from '@/ui/settings/security/CorsPolicyCard'
 import { CsrfExemptPathsCard } from '@/ui/settings/security/CsrfExemptPathsCard'

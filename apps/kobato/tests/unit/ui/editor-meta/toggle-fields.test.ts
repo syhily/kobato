@@ -1,6 +1,6 @@
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
-import { makeTranslator } from '@kobato/i18n/tests/utils/i18n'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
+import { makeTranslator } from '@kobato/base/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { PAGE_META_TOGGLE_FIELDS } from '@/ui/pages/page-meta'

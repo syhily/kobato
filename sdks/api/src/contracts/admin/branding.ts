@@ -1,4 +1,4 @@
-import type { BrandingObjectRef } from '@kobato/settings/types'
+import type { BrandingObjectRef } from '@kobato/base/settings/types'
 
 import { fileSchema } from '@kobato/api/contracts/primitives'
 import { z } from 'zod'

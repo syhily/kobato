@@ -7,6 +7,8 @@ import {
   SOLUTION_NODE_TYPE,
   TWO_COLUMN_NODE_TYPE,
 } from '@kobato/base/lexical/node-whitelist'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { resolveFootnotesSectionTitle } from '@kobato/base/settings/presentation'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/inkling/headless'
 import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
@@ -32,8 +34,6 @@ import {
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
-import { resolveFootnotesSectionTitle } from '@kobato/settings/presentation'
 import katex from 'katex'
 
 export interface BodyProjections {

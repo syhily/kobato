@@ -1,5 +1,5 @@
-import type { RumClientIdentity } from '@kobato/settings/sections/observability'
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
+import type { RumClientIdentity } from '@kobato/base/settings/sections/observability'
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 
 import { getLogger } from '@kobato/server/infra/logger'
 import {

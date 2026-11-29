@@ -1,12 +1,12 @@
+import type { AppLocalization } from '@kobato/base/settings/app-localization'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
 import type { RequestContext } from '@kobato/server/http/request-context'
-import type { AppLocalization } from '@kobato/settings/app-localization'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { createLazyAppSnapshot } from '@kobato/base/settings/app-localization'
 import { extractRequestFacts, normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
 import { regularSession } from '@kobato/server/tests/utils/session'
-import { createLazyAppSnapshot } from '@kobato/settings/app-localization'
 
 type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
   Partial<Pick<AppLocalization, 'timeFormat' | 'revision' | 'revisions'>>

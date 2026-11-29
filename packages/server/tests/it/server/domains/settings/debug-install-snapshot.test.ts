@@ -1,7 +1,7 @@
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

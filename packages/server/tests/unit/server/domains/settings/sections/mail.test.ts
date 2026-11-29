@@ -1,4 +1,4 @@
-import { mailSchema } from '@kobato/settings/sections/mail'
+import { mailSchema } from '@kobato/base/settings/sections/mail'
 import { describe, expect, it } from 'vitest'
 
 describe('settings/sections/mail', () => {

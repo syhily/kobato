@@ -1,4 +1,4 @@
-import type { Post, PostVisibilityOptions } from '@kobato/catalog/model'
+import type { Post, PostVisibilityOptions } from '@kobato/base/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { buildPublicPostFilters, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'

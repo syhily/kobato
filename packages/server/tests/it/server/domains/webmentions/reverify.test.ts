@@ -1,3 +1,4 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmention } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { pickWebmentionsDueForReverify } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
@@ -12,7 +13,6 @@ import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/we
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'

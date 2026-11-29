@@ -1,4 +1,6 @@
 import { APP_VERSION } from '@kobato/base/distribution/app'
+import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/base/settings/getters'
+import { representationRevisionsFor } from '@kobato/base/settings/representation-scopes'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { liveEntityWhere } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { content } from '@kobato/db/sqlite/schema/content'
@@ -12,8 +14,6 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/settings/getters'
-import { representationRevisionsFor } from '@kobato/settings/representation-scopes'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

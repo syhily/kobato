@@ -1,5 +1,10 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import {
+  resetBlogSettingsForTests,
+  setBlogSettingsBundleForTests,
+  TEST_BLOG_SETTINGS_BUNDLE,
+} from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -20,11 +25,6 @@ import {
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import {
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-  TEST_BLOG_SETTINGS_BUNDLE,
-} from '@kobato/settings/tests/utils/blog-settings'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

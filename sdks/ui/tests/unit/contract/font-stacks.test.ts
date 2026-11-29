@@ -1,4 +1,4 @@
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
 import { DEFAULT_FONT_STACKS } from '@kobato/ui/lib/font-stacks'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

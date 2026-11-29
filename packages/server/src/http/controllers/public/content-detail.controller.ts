@@ -2,6 +2,7 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { contentDetailContract } from '@kobato/api/rpc/public/content'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { idFromString } from '@kobato/base/utils/id'
 import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
@@ -13,7 +14,6 @@ import { loadPostPreview } from '@kobato/server/http/loaders/post-detail'
 import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/loaders/sidebar-select'
 import { implementPublic } from '@kobato/server/http/orpc-base'
 import { etagHeaderMatches, pageEtag, postEtag, representationFromLocalization } from '@kobato/server/infra/http/etag'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 const impl = implementPublic(contentDetailContract)
 

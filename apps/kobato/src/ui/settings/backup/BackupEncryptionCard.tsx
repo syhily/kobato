@@ -1,4 +1,4 @@
-import type { BackupLoaderShape } from '@kobato/settings/projection'
+import type { BackupLoaderShape } from '@kobato/base/settings/projection'
 
 import { FieldLabel } from '@kobato/ui/components/field'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

@@ -1,7 +1,7 @@
-import { uiMessagesForScope } from '@kobato/i18n/catalog'
-import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/i18n/catalog-scope'
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
+import { uiMessagesForScope } from '@kobato/base/i18n/catalog'
+import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/base/i18n/catalog-scope'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
 import { resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -15,7 +15,7 @@ const PUBLIC_ENTRY_DIRS = ['apps/sayaka/src/routes'] as const
 const SERVER_ONLY_PREFIXES = ['packages/server/src/'] as const
 
 const DECLARED_WORKSPACE_KEYS: Record<string, readonly string[]> = {
-  'shared/settings/src/sections/observability.ts': [
+  'shared/src/settings/sections/observability.ts': [
     'admin.settings.observability.error.endpointInvalid',
     'admin.settings.observability.error.endpointHttps',
     'admin.settings.observability.error.organizationInvalid',

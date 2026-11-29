@@ -1,6 +1,8 @@
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -16,8 +18,6 @@ import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@ko
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

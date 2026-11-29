@@ -1,8 +1,11 @@
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { CacheBucketId } from '@kobato/base/settings/cache-bucket'
 import type { JsonValue } from '@kobato/server/infra/json'
-import type { CacheBucketId } from '@kobato/settings/cache-bucket'
 import type { ZodType } from 'zod'
 
+import { isTunableCacheBucket } from '@kobato/base/settings/cache-bucket'
+import { CACHE_DECLARATIONS } from '@kobato/base/settings/cache-registry'
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   bumpGeneration,
@@ -26,9 +29,6 @@ import {
 import { getLogger } from '@kobato/server/infra/logger'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
-import { isTunableCacheBucket } from '@kobato/settings/cache-bucket'
-import { CACHE_DECLARATIONS } from '@kobato/settings/cache-registry'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 

@@ -1,5 +1,5 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
-import type { SiteIdentitySettings } from '@kobato/settings/types'
+import type { SiteIdentitySettings } from '@kobato/base/settings/types'
 import type { FragmentInstance, Ref } from 'react'
 
 import { avatarImageUrl } from '@kobato/base/assets/avatar'

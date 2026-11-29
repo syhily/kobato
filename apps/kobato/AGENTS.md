@@ -10,7 +10,7 @@ never through a package name and never through the working directory. The feeds,
 manifest.webmanifest, and the `/tags` + `/search` 301s are sayaka's, and every public resource (images, storage,
 embedded fonts, branding assets, the Webmention receive, the RUM intake) is a `public.*` procedure pair that sayaka
 serves. The public site lives in `apps/sayaka` and reaches kobato over oRPC and the two forwarded path families; it
-imports nothing from this app. Backend in `@kobato/server`, contracts in `@kobato/api`, the shared leaves in `shared`.
+imports nothing from this app. Backend in `@kobato/server`, contracts in `@kobato/api`, the floor package in `shared`.
 `apps/kobato/package.json` is the version source of truth for every package and for the `__APP_*__` build globals of
 both the backend bundle and the workspace build.
 
@@ -50,11 +50,11 @@ both the backend bundle and the workspace build.
   adapters in `ui/styles/`. See `src/ui/AGENTS.md` (+ `src/ui/settings/AGENTS.md`) for the layer contract. The oRPC
   client is typed by `ContractRouterClient<typeof apiContract>` from `@kobato/api` (reached through
   `@kobato/api/browser/client`); wire DTO shapes come from `@kobato/api/contracts`. Imports use `@/...` inside the tree
-  and the sanctioned external specifiers (`@kobato/ui/...`, `@kobato/api/...`, the shared leaves) — never
-  `@kobato/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` across packages.
-  The intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in `tests/arch/admin-feature-graph.test.ts`:
-  `ui/shared` is the reuse hub (never a dependent of a feature), every other cross-feature edge is an audited allowlist
-  row.
+  and the sanctioned external specifiers (`@kobato/ui/...`, `@kobato/api/...`, `@kobato/base/...`) — never
+  `@kobato/base/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` across
+  packages. The intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in
+  `tests/arch/admin-feature-graph.test.ts`: `ui/shared` is the reuse hub (never a dependent of a feature), every other
+  cross-feature edge is an audited allowlist row.
 - The client tree is browser-safe: everything under `src/` but `src/server.ts` and `src/server/*` imports no
   `@kobato/server`, no `@kobato/db`, and no `@/server` module, value or type (pinned for the whole client tree by
   `tests/arch/web-direction.test.ts`). The test tree is the one place the app reaches the backend beyond the entry:
@@ -74,8 +74,8 @@ both the backend bundle and the workspace build.
   `authErrorPayload` / `authMessagePayload`, `clientAuthFlowError`, `isCsrfFailure`), `guard-loader`
   (`guardLoader('<role>')`), `orpc-error` (`isOrpcErrorWithCode`), `route-status` (`notFound()` — React Router 8 has no
   `notFound` export).
-- `src/seo/` — the typed route-meta factory over `@kobato/catalog/seo` builders (app-owned because it feeds the `meta`
-  route export).
+- `src/seo/` — the typed route-meta factory over `@kobato/base/catalog/seo` builders (app-owned because it feeds the
+  `meta` route export).
 - `src/document/` — document-level behavior mounted once by the root: `use-chunk-error-recovery`, `use-ios-no-zoom`, and
   `document-facts` (`documentFactsFrom`, the root loader data → `DocumentFacts` mapping the root `Layout` hands the
   document shell).

@@ -1,7 +1,7 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
 
 export interface RpcBodyLimit {
   path: string

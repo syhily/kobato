@@ -1,11 +1,11 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
-import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   TEST_BLOG_SETTINGS_BUNDLE,
   resetBlogSettingsForTests,
   setBlogSettingsBundleForTests,
-} from '@kobato/settings/tests/utils/blog-settings'
+} from '@kobato/base/tests/utils/blog-settings'
+import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const clientMock = vi.hoisted(() => ({

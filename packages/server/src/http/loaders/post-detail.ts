@@ -1,9 +1,9 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import type { DetailPostShell, DraftMarker, Post } from '@kobato/catalog/model'
+import type { DetailPostShell, DraftMarker, Post } from '@kobato/base/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import { toClientPost, toDetailPostShell } from '@kobato/catalog/projection'
+import { toClientPost, toDetailPostShell } from '@kobato/base/catalog/projection'
 import { loadDraftPreviewBySlug } from '@kobato/server/domains/content/lifecycle'
 import { canonicalPostPath } from '@kobato/server/domains/content/urls'
 import { postLifecycleAdapter } from '@kobato/server/domains/posts/services/lifecycle-adapter'

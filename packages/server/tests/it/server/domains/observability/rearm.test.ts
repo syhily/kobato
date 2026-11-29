@@ -1,6 +1,8 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
@@ -10,8 +12,6 @@ import {
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { resetBlogSettingsForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runtimeMock = {

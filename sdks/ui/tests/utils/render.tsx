@@ -1,9 +1,9 @@
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 import type { ReactElement, ReactNode } from 'react'
 
-import { uiMessagesFor } from '@kobato/i18n/catalog'
-import { uiMessagesZhCN } from '@kobato/i18n/messages/ui/zh-CN'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { uiMessagesFor } from '@kobato/base/i18n/catalog'
+import { uiMessagesZhCN } from '@kobato/base/i18n/messages/ui/zh-CN'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
 import { I18nProvider } from '@kobato/ui/lib/I18nProvider'

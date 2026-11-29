@@ -1,5 +1,5 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import type { DetailPageShell, DraftMarker, Page } from '@kobato/catalog/model'
+import type { DetailPageShell, DraftMarker, Page } from '@kobato/base/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 

@@ -1,17 +1,17 @@
+import type { BundleKey, SettingsSection } from '@kobato/base/settings/sections'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BundleKey, SettingsSection } from '@kobato/settings/sections'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
+import { BUNDLE_KEYS, SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
+import { sectionFromScope, SETTINGS_SCOPE_PREFIX } from '@kobato/base/settings/sections/registry'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/base/settings/snapshot'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { buildDefaultSectionPayloads, SECTION_REGISTRY } from '@kobato/server/domains/settings/sections/registry'
 import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/services/locale-migration'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { getLogger } from '@kobato/server/infra/logger'
-import { SECRET_FIELDS } from '@kobato/settings/secrets'
-import { BUNDLE_KEYS, SETTINGS_SECTIONS } from '@kobato/settings/sections'
-import { sectionFromScope, SETTINGS_SCOPE_PREFIX } from '@kobato/settings/sections/registry'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/settings/snapshot'
 
 const log = getLogger('settings.snapshot')
 

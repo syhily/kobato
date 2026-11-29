@@ -1,5 +1,5 @@
 import type { AdminCommentStatus, CommentTextMatch } from '@kobato/api/contracts/admin/comments'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'

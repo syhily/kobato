@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { RateLimitSettings } from '@kobato/settings/types'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { RateLimitSettings } from '@kobato/base/settings/types'
 
 export type BucketKey = keyof RateLimitSettings
 

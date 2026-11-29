@@ -1,7 +1,8 @@
+import type { BrandingObjectRef, StorageDriver } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BinarySlot, SvgSlot } from '@kobato/server/assets/defaults'
-import type { BrandingObjectRef, StorageDriver } from '@kobato/settings/types'
 
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { createBoundedMap } from '@kobato/base/utils/memo'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
@@ -12,7 +13,6 @@ import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
 import { createHash } from 'node:crypto'
 
 const log = getLogger('branding.storage')

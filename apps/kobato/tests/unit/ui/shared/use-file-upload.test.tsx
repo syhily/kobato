@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { makeTranslator } from '@kobato/i18n/tests/utils/i18n'
+import { makeTranslator } from '@kobato/base/tests/utils/i18n'
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

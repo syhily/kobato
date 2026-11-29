@@ -3,7 +3,7 @@
 `@kobato/ui` is what both front-ends share (ADR-0012 §3): design tokens, base styles, shadcn/Base UI primitives, static
 icons, theme and i18n providers, the document shell, the shared document modules (settings contexts, locale sync, chunk
 recovery, `BrandLogo`, `Image`), generic presentation hooks, and the features both surfaces render that call the
-contract — the notifications family, `use-logout`, `toast-api-error`. It imports `@kobato/api`, the shared leaves, and
+contract — the notifications family, `use-logout`, `toast-api-error`. It imports `@kobato/api`, the floor package, and
 React Router where a feature needs it; it never imports an app or the workspace
 (`apps/kobato/tests/arch/web-direction.test.ts`), and never `@kobato/server` / `@kobato/db`. A procedure-calling hook
 that imports no UI package, no message copy, and no route data is not a ui module but the contract's own, under

@@ -1,4 +1,4 @@
-import type { SecuritySettings } from '@kobato/settings/types'
+import type { SecuritySettings } from '@kobato/base/settings/types'
 
 import { Button } from '@kobato/ui/components/button'
 import { FieldLabel } from '@kobato/ui/components/field'

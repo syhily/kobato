@@ -1,5 +1,5 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { createCaptureMailFixture, parseMail } from '@kobato/server/tests/utils/capture-mail'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 
 const { sendConfirmSubscription } = await import('@kobato/server/domains/newsletter/email')

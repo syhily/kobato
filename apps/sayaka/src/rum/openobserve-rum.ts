@@ -1,10 +1,10 @@
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 import type { DatadogRum, RumInitConfiguration } from '@openobserve/browser-rum-slim'
 
 import { orpc } from '@kobato/api/browser/client'
 import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
 import { APP_VERSION } from '@kobato/base/distribution/app'
-import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/settings/telemetry/rum'
+import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/base/settings/telemetry/rum'
 import { getLogger } from '@kobato/ui/lib/logger'
 
 import type { RumBudgetSnapshot, RumBudgetStore } from '@/rum/rum-budget'

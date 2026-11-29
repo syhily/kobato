@@ -1,4 +1,4 @@
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
 import {
   ActionFailure,
   DOMAIN_ERROR_CODES,

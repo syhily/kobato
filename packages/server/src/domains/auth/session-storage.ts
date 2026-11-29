@@ -1,6 +1,7 @@
 import type { Role } from '@kobato/base/auth/roles'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { idFromString } from '@kobato/base/utils/id'
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
@@ -8,7 +9,6 @@ import { deleteSessionById, readLiveSessionData, upsertSession } from '@kobato/d
 import { serverConfig } from '@kobato/server/infra/config'
 import { createSignedCookie } from '@kobato/server/infra/http/signed-cookie'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 
 const log = getLogger('auth.session-storage')
 

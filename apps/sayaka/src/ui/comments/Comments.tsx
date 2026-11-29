@@ -5,7 +5,7 @@ import type {
   LoadCommentsOutput,
   MyCommentsOutput,
 } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser } from '@kobato/catalog/model'
+import type { CommentFormUser } from '@kobato/base/catalog/model'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'

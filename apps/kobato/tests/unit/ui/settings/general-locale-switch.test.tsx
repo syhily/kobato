@@ -1,7 +1,7 @@
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { SiteIdentitySettings } from '@kobato/settings/types'
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SiteIdentitySettings } from '@kobato/base/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 // @vitest-environment happy-dom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'

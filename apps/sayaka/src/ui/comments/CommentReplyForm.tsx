@@ -4,13 +4,13 @@ import type {
   ReplyCommentInput,
   ReplyCommentOutput,
 } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser } from '@kobato/catalog/model'
+import type { CommentFormUser } from '@kobato/base/catalog/model'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
+import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import { commentBodyPlainText } from '@kobato/comments/comment-body-helpers'
 import { CommentMarkdownEditor } from '@kobato/comments/CommentMarkdownEditor'
-import { brandingVersionSuffix } from '@kobato/settings/presentation'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'

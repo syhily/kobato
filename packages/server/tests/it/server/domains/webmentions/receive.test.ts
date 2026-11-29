@@ -1,10 +1,10 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { receiveWebmention } from '@kobato/server/domains/webmentions/receive'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

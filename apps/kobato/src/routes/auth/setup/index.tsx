@@ -1,9 +1,9 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { orpc } from '@kobato/api/browser/client'
-import { DEFAULT_LOCALE } from '@kobato/i18n/locales'
+import { DEFAULT_LOCALE } from '@kobato/base/i18n/locales'
 import { BrandLogo } from '@kobato/ui/components/BrandLogo'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useState } from 'react'

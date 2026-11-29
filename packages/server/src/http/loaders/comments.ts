@@ -1,9 +1,9 @@
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
-import type { CommentFormUser } from '@kobato/catalog/model'
+import type { CommentFormUser } from '@kobato/base/catalog/model'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'

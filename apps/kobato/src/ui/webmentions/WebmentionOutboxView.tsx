@@ -1,5 +1,5 @@
 import type { AdminWebmentionOutboxWire } from '@kobato/api/contracts/admin/webmentions'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatLocalDate } from '@kobato/base/utils/site-date'

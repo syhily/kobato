@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'

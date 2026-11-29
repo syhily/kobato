@@ -1,3 +1,4 @@
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -8,7 +9,6 @@ import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/servi
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

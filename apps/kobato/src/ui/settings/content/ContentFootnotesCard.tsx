@@ -1,6 +1,6 @@
-import type { ContentSettings } from '@kobato/settings/types'
+import type { ContentSettings } from '@kobato/base/settings/types'
 
-import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '@kobato/settings/presentation'
+import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '@kobato/base/settings/presentation'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 
 import { SettingsRow } from '@/ui/settings/SettingsSection'

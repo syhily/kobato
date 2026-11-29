@@ -2,7 +2,7 @@
 
 import type { InklingHostComposerProps } from '@kobato/inkling'
 
-import { kobatoInklingLabelsZhCN } from '@kobato/i18n/inkling-labels/zh-CN'
+import { kobatoInklingLabelsZhCN } from '@kobato/base/i18n/inkling-labels/zh-CN'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'

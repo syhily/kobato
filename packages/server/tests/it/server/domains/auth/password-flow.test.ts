@@ -1,7 +1,8 @@
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -22,7 +23,6 @@ import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/serv
 import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mail'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import bcrypt from 'bcryptjs'
 import { and, eq, sql } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

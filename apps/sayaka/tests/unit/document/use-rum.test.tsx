@@ -1,4 +1,4 @@
-import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
+import type { FrontendRumBootstrap } from '@kobato/base/settings/telemetry/rum'
 
 import { renderHook, waitFor } from '@testing-library/react'
 // @vitest-environment jsdom

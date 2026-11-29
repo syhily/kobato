@@ -1,4 +1,5 @@
 import { TZDate } from '@date-fns/tz'
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { onDevHostDispose, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
@@ -7,7 +8,6 @@ import { DomainError } from '@kobato/server/infra/http/errors'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { addDays, addMonths, isAfter } from 'date-fns'
 
 export function computeNextRun(

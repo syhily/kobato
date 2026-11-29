@@ -117,8 +117,7 @@ describe('structure conventions', () => {
       'sdks/comments/src',
       'packages/db/src',
       'sdks/api/src',
-      'shared/base/src',
-      'shared/settings/src',
+      'shared/src',
     ]
     const offenders: string[] = []
     for (const root of roots) {

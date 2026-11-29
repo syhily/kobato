@@ -1,4 +1,9 @@
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
+import {
+  resetBlogSettingsForTests,
+  setBlogSettingsBundleForTests,
+  TEST_BLOG_SETTINGS_BUNDLE,
+} from '@kobato/base/tests/utils/blog-settings'
 import { parseCommentTokensCookie } from '@kobato/server/domains/comments/services/comment-token'
 import {
   authedProc,
@@ -13,11 +18,6 @@ import {
 import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import {
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-  TEST_BLOG_SETTINGS_BUNDLE,
-} from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'

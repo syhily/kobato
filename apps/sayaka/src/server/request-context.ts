@@ -1,7 +1,7 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
 import type { KobatoResourceStream } from '@kobato/api/client/resource-stream'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { LoaderFunctionArgs, RouterContextProvider } from 'react-router'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'

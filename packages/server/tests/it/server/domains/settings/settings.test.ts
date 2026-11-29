@@ -1,6 +1,8 @@
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -10,8 +12,6 @@ import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/set
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
-import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db: Database = getTestDb()

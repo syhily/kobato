@@ -1,5 +1,5 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
-import type { CustomQuote, DailyQuoteSource, SidebarWidgetType } from '@kobato/settings/types'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
+import type { CustomQuote, DailyQuoteSource, SidebarWidgetType } from '@kobato/base/settings/types'
 
 import { isRecord } from '@kobato/base/utils/type-guards'
 

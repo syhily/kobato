@@ -52,24 +52,24 @@ const IGNORE_DIRS = new Set([
   'tmp',
 ])
 
-const SHARED_SPLIT = ['@kobato/base', '@kobato/catalog', '@kobato/i18n', '@kobato/settings'] as const
-
-const API_SHARED_DEPS = ['@kobato/base', '@kobato/catalog', '@kobato/settings', '@kobato/i18n'] as const
-
-const BASE_TREES = [
-  ['src', 'shared/base/src'],
-  ['tests', 'shared/base/tests'],
+const SHARED_TREES = [
+  ['src', 'shared/src'],
+  ['tests', 'shared/tests'],
 ] as const
-const BASE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
-  auth: ['@kobato/i18n'],
+const BASE_DIRECTORIES = ['assets', 'auth', 'distribution', 'lexical', 'sanitize', 'utils'] as const
+const SHARED_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
+  i18n: [],
+  utils: ['i18n'],
+  auth: ['i18n'],
   assets: [],
   distribution: [],
-  lexical: [],
   sanitize: [],
-  utils: ['@kobato/i18n'],
+  lexical: ['utils'],
+  settings: ['i18n', ...BASE_DIRECTORIES],
+  catalog: ['settings', 'i18n', ...BASE_DIRECTORIES],
 }
-const BASE_CROSS_DIRECTORY_ALLOWLIST: Record<string, readonly string[]> = {
-  lexical: ['@kobato/base/utils/'],
+const TESTS_FIXTURE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
+  utils: ['i18n', 'settings'],
 }
 
 const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
@@ -77,36 +77,30 @@ const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
 const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/test'],
-  '@kobato/comments': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/api', '@kobato/test'],
+  '@kobato/inkling': ['@kobato/base', '@kobato/ui', '@kobato/test'],
+  '@kobato/comments': ['@kobato/base', '@kobato/ui', '@kobato/api', '@kobato/test'],
 
-  '@kobato/base': ['@kobato/i18n', '@kobato/test'],
-  '@kobato/catalog': ['@kobato/settings', '@kobato/i18n', '@kobato/base', '@kobato/test'],
-  '@kobato/i18n': ['@kobato/test'],
-  '@kobato/settings': ['@kobato/i18n', '@kobato/base', '@kobato/test'],
+  '@kobato/base': ['@kobato/test'],
 
-  '@kobato/api': [...API_SHARED_DEPS, '@kobato/test'],
+  '@kobato/api': ['@kobato/base', '@kobato/test'],
   '@kobato/perimeter': ['@kobato/api', '@kobato/base', '@kobato/test'],
-  '@kobato/db': ['@kobato/settings', '@kobato/inkling', '@kobato/test', '@kobato/base'],
+  '@kobato/db': ['@kobato/inkling', '@kobato/test', '@kobato/base'],
 
-  '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', ...SHARED_SPLIT],
-  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/settings', '@kobato/i18n', '@kobato/test'],
+  '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', '@kobato/base'],
+  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/test'],
 
   '@kobato/test': [],
-  '@kobato/instance': ['@kobato/settings', '@kobato/base', '@kobato/test'],
+  '@kobato/instance': ['@kobato/base', '@kobato/test'],
 
   kobato: INTERNAL_SCOPES,
   sayaka: [
     '@kobato/api',
     '@kobato/base',
-    '@kobato/catalog',
     '@kobato/comments',
-    '@kobato/i18n',
     '@kobato/inkling',
     '@kobato/instance',
     '@kobato/pack',
     '@kobato/perimeter',
-    '@kobato/settings',
     '@kobato/test',
     '@kobato/ui',
   ],
@@ -117,45 +111,29 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
 }
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
-  '@kobato/comments': ['@kobato/comments', '@kobato/api', '@kobato/ui', '@kobato/i18n', '@kobato/base'],
-  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/i18n'],
-  '@kobato/base': ['@kobato/base', '@kobato/i18n'],
-  '@kobato/catalog': ['@kobato/catalog', '@kobato/settings', '@kobato/i18n', '@kobato/base'],
-  '@kobato/i18n': ['@kobato/i18n'],
-  '@kobato/settings': ['@kobato/settings', '@kobato/i18n', '@kobato/base'],
+  '@kobato/inkling': ['@kobato/inkling', '@kobato/ui', '@kobato/base'],
+  '@kobato/comments': ['@kobato/comments', '@kobato/api', '@kobato/ui', '@kobato/base'],
+  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/base'],
+  '@kobato/base': ['@kobato/base'],
 
-  '@kobato/api': ['@kobato/api', ...API_SHARED_DEPS],
+  '@kobato/api': ['@kobato/api', '@kobato/base'],
   '@kobato/perimeter': ['@kobato/perimeter', '@kobato/api', '@kobato/base'],
-  '@kobato/db': ['@kobato/db', '@kobato/settings', '@kobato/inkling', '@kobato/base'],
-  '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', ...SHARED_SPLIT],
-  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/settings', '@kobato/i18n'],
+  '@kobato/db': ['@kobato/db', '@kobato/inkling', '@kobato/base'],
+  '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/base'],
+  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
 
   '@kobato/test': ['@kobato/test'],
-  '@kobato/instance': ['@kobato/instance', '@kobato/settings', '@kobato/base', '@kobato/test'],
+  '@kobato/instance': ['@kobato/instance', '@kobato/base', '@kobato/test'],
   kobato: [
     'kobato',
     '@kobato/api',
     '@kobato/base',
-    '@kobato/catalog',
     '@kobato/comments',
-    '@kobato/i18n',
     '@kobato/inkling',
     '@kobato/server',
-    '@kobato/settings',
     '@kobato/ui',
   ],
-  sayaka: [
-    'sayaka',
-    '@kobato/api',
-    '@kobato/base',
-    '@kobato/catalog',
-    '@kobato/comments',
-    '@kobato/i18n',
-    '@kobato/perimeter',
-    '@kobato/settings',
-    '@kobato/ui',
-  ],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/perimeter', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/trace': INTERNAL_SCOPES,
@@ -458,43 +436,59 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the directories inside base import workspace packages only along the pinned direction', () => {
+  it('the directories of the floor package import only along the pinned direction', () => {
     const offenders: string[] = []
-    for (const [tree, root] of BASE_TREES) {
+    for (const [tree, root] of SHARED_TREES) {
       const seen = new Set<string>()
       for (const file of sourceFiles(root)) {
         const directory = file.slice(root.length + 1).split('/')[0]!
         seen.add(directory)
-        const allowed = BASE_DIRECTORY_TARGETS[directory]
+        const allowed =
+          (tree === 'tests' && !file.includes('.test.') ? TESTS_FIXTURE_DIRECTORY_TARGETS[directory] : undefined) ??
+          SHARED_DIRECTORY_TARGETS[directory]
         if (allowed === undefined) {
-          offenders.push(`${file}: not under a pinned base directory`)
+          offenders.push(`${file}: not under a pinned floor directory`)
           continue
         }
         for (const specifier of importSpecifiers(readSource(file))) {
           if (specifier === `@kobato/base/${directory}` || specifier.startsWith(`@kobato/base/${directory}/`)) {
             continue
           }
-          if ((BASE_CROSS_DIRECTORY_ALLOWLIST[directory] ?? []).some((prefix) => specifier.startsWith(prefix))) {
+          if (tree === 'tests' && specifier.startsWith('@kobato/base/tests/')) {
+            continue
+          }
+          if (tree === 'tests' && (specifier === '@kobato/test' || specifier.startsWith('@kobato/test/'))) {
+            continue
+          }
+          if (
+            allowed.some((dir) => specifier === `@kobato/base/${dir}` || specifier.startsWith(`@kobato/base/${dir}/`))
+          ) {
             continue
           }
           const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
-          if (target !== undefined && !allowed.includes(target)) {
+          if (target !== undefined) {
             offenders.push(
-              `${file}: ${specifier} (base/${directory} may import only ${allowed.length > 0 ? allowed.join(', ') : 'its own modules'})`,
+              `${file}: ${specifier} (${directory} may import only ${
+                allowed.length > 0 ? allowed.map((dir) => `base/${dir}`).join(', ') : 'its own modules'
+              })`,
             )
           }
         }
       }
-      expect([...seen].sort(), `every pinned base directory has a ${tree} tree`).toEqual(
-        Object.keys(BASE_DIRECTORY_TARGETS).sort(),
+      expect([...seen].sort(), `every pinned floor directory has a ${tree} tree`).toEqual(
+        Object.keys(SHARED_DIRECTORY_TARGETS).sort(),
       )
     }
     expect(
       offenders,
-      'base holds six directories that keep their names: auth and utils reach only i18n; lexical reaches no workspace ' +
-        'package beyond the one sanctioned cross-directory edge to base/utils (unsafe-cast); assets, distribution, and ' +
-        'sanitize reach no workspace package; and no directory, in src or tests, reaches another directory of base ' +
-        'beyond that edge, nor settings, catalog, the api, or anything above the floor',
+      'the floor package holds nine directories — i18n, the six base directories (assets, auth, distribution, lexical, ' +
+        'sanitize, utils), settings, and catalog. i18n reaches no other directory; utils and auth reach only i18n; ' +
+        'assets, distribution, and sanitize reach no other directory; lexical reaches only utils (the one sanctioned ' +
+        'cross-directory edge, unsafe-cast); settings reaches i18n and the six base directories, never catalog; catalog ' +
+        'reaches settings, i18n, and the six base directories; and no directory, in src or tests, reaches an sdk, a ' +
+        'packages/* module, or an app. The helper files under tests/utils (no .test. in the name) are the fixture ' +
+        'bucket: they stage i18n and settings, while the test files beside them follow the utils directory rule; the ' +
+        'test trees ride @kobato/test and the package’s own tests/utils helpers',
     ).toEqual([])
   })
 
@@ -502,10 +496,10 @@ describe('package DAG', () => {
     const offenders: string[] = []
     for (const file of DRIVER_FILES) {
       for (const [specifier, target] of workspaceTargetsOf(file)) {
-        if (target === undefined || target === '@kobato/settings') {
+        if (target === undefined) {
           continue
         }
-        if (target === '@kobato/base' && /^@kobato\/base\/utils(?:\/|$)/.test(specifier)) {
+        if (target === '@kobato/base' && /^@kobato\/base\/(?:settings|utils)(?:\/|$)/.test(specifier)) {
           continue
         }
         if (target === '@kobato/instance' && !DRIVER_BROWSER_SPECIFIER.test(specifier)) {
@@ -520,7 +514,7 @@ describe('package DAG', () => {
     expect(
       offenders,
       'tools/instance/src/*.ts (the lifecycle half and client/ with process.ts) drive running processes: they import only ' +
-        '@kobato/settings, @kobato/base/utils, @kobato/test/repo-root, and their own modules',
+        '@kobato/base/settings, @kobato/base/utils, @kobato/test/repo-root, and their own modules',
     ).toEqual([])
   })
 
@@ -984,15 +978,8 @@ describe('package DAG', () => {
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    for (const dir of [
-      'shared/settings',
-      'shared/i18n',
-      'sdks/api',
-      'packages/server',
-      'sdks/ui',
-      'sdks/inkling',
-      'sdks/comments',
-    ]) {
+    expect(packageExports('shared')['./tests/*'], 'shared').toEqual('./tests/*.ts')
+    for (const dir of ['sdks/api', 'packages/server', 'sdks/ui', 'sdks/inkling', 'sdks/comments']) {
       expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
   })
@@ -1001,7 +988,7 @@ describe('package DAG', () => {
     const rootAnchored = new Set([
       'kobato',
       'sayaka',
-      ...SHARED_SPLIT,
+      '@kobato/base',
       '@kobato/api',
       '@kobato/comments',
       '@kobato/db',

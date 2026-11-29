@@ -78,8 +78,8 @@ describe('requestContextMiddleware', () => {
   it('pins the settings bundle and localization from ONE snapshot capture', async () => {
     const { app } = await buildApp()
     const { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } =
-      await import('@kobato/settings/tests/utils/blog-settings')
-    const { resolveAppLocalization } = await import('@kobato/settings/app-localization')
+      await import('@kobato/base/tests/utils/blog-settings')
+    const { resolveAppLocalization } = await import('@kobato/base/settings/app-localization')
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
     app.get('/', (c) => {

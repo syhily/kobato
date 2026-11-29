@@ -30,7 +30,6 @@
     "@kobato/base": "workspace:*",
     "@kobato/instance": "workspace:*",
     "@kobato/pack": "workspace:*",
-    "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",

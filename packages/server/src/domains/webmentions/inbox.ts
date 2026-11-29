@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionInboxRow } from '@kobato/db/sqlite/types'
 
+import { getBlogSettingsBundleSync, isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
 import {
   clearWebmentionInbox,
   deleteWebmentionInbox,
@@ -14,7 +15,6 @@ import { truncateFailureMessage, webmentionBackoffMs } from '@kobato/server/doma
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync, isWebmentionReceiveEnabled } from '@kobato/settings/getters'
 
 const log = getLogger('webmentions.inbox')
 

@@ -1,8 +1,9 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-import type { Page } from '@kobato/catalog/model'
+import type { Page } from '@kobato/base/catalog/model'
 import type { NewPageMeta, PageMetaRow } from '@kobato/db/sqlite/types'
 import type { MetaEntityDescriptor } from '@kobato/server/domains/content/entities/descriptor'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import {
   findEntityMetaById,
@@ -18,7 +19,6 @@ import { warmContentRenderCaches } from '@kobato/server/domains/content/render-w
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { toAdminPageDto, toCmsPage } from '@kobato/server/domains/pages/projection'
 import { assertPageExists, type PageMetaWriteInput } from '@kobato/server/domains/pages/services/shared'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 function pageOgTarget(meta: PageMetaRow) {
   return {

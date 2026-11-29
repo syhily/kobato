@@ -1,11 +1,13 @@
 import type { LatestComment } from '@kobato/api/contracts/public/comments'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { CommentAndUser, CommentItem, Comments } from '@kobato/server/domains/comments/types'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { hasAtLeast } from '@kobato/base/auth/roles'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { getSidebarWidgetCount } from '@kobato/base/settings/presentation'
 import { idFromString } from '@kobato/base/utils/id'
 import {
   commentFingerprintRows,
@@ -23,8 +25,6 @@ import { userSession } from '@kobato/server/domains/auth/primitives'
 import { toLatestComment } from '@kobato/server/domains/comments/projection'
 import { ensureCommentPage } from '@kobato/server/domains/comments/services/shared'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
-import { getSidebarWidgetCount } from '@kobato/settings/presentation'
 import { createHash } from 'node:crypto'
 
 const log = getLogger('comments.parse')

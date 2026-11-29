@@ -1,8 +1,8 @@
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { ServerMessageId } from '@kobato/i18n/messages/server/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { ServerMessageId } from '@kobato/base/i18n/messages/server/en-US'
 
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { serverMessagesEnUS } from '@kobato/i18n/messages/server/en-US'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { serverMessagesEnUS } from '@kobato/base/i18n/messages/server/en-US'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { type ReactNode, Fragment, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

@@ -2,10 +2,10 @@ import type { FriendRow } from '@kobato/db/sqlite/types'
 import type { AdminNotificationRow } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import type { SendResult } from '@kobato/server/infra/email/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { sendAdminNotification } from '@kobato/server/infra/email/admin-notification'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { emailTranslator } from '@kobato/server/infra/email/translator'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 import { createElement } from 'react'
 
 export async function sendNewFriendApplication(friend: FriendRow): Promise<SendResult> {

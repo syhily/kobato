@@ -1,8 +1,8 @@
-import type { SettingsSection } from '@kobato/settings/sections'
-import type { SiteIdentitySettings } from '@kobato/settings/types'
+import type { SettingsSection } from '@kobato/base/settings/sections'
+import type { SiteIdentitySettings } from '@kobato/base/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { publishLocaleChange } from '@kobato/ui/lib/locale-sync'
 import { LocaleSyncProvider } from '@kobato/ui/lib/LocaleSyncProvider'

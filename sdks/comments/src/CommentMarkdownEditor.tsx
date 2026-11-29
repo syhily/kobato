@@ -1,4 +1,4 @@
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { LucideIcon } from 'lucide-react'
 
 import { applyMarkdownAction, MARKDOWN_ACTIONS, type MarkdownAction } from '@kobato/comments/comment-markdown-insert'

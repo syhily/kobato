@@ -1,5 +1,6 @@
 import type { GetObjectCommandOutput, ServiceInputTypes, ServiceOutputTypes, _Object } from '@aws-sdk/client-s3'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { AssetsSettings } from '@kobato/base/settings/types'
 import type {
   PutObjectInput,
   PutStreamInput,
@@ -7,16 +8,15 @@ import type {
   StoredObjectMeta,
   StreamWithMeta,
 } from '@kobato/server/infra/storage/backend'
-import type { AssetsSettings } from '@kobato/settings/types'
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 import { createHash } from 'node:crypto'
 import { Readable, Transform } from 'node:stream'
 

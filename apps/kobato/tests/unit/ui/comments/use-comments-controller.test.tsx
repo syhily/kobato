@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { makeAdminComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'

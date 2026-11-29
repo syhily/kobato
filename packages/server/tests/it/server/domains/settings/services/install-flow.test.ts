@@ -1,10 +1,10 @@
+import { SETTINGS_SECTIONS } from '@kobato/base/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { SETTINGS_SECTIONS } from '@kobato/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
 import { asc } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 

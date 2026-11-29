@@ -1,7 +1,7 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'

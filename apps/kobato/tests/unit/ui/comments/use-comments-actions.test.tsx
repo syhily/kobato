@@ -4,7 +4,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import type { ReactNode } from 'react'
 
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
-import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { tZhCN } from '@kobato/base/tests/utils/i18n'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'

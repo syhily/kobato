@@ -8,9 +8,9 @@ source graph; the modules sit directly under `src/` so the package's one wildcar
 `@kobato/instance/browser/<name>`) the way every other tools package does. It is the out-of-process half of the former
 `@kobato/test`; the in-process Vitest infrastructure (fixtures, doubles, setups, the project table, `repo-root`,
 `vitest.base`, `vitest.define`) stayed in `@kobato/test` (`tools/test/AGENTS.md`), which this package depends on for
-exactly those. It reaches `@kobato/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the
+exactly those. It reaches `@kobato/base/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage), the
 `@kobato/base/utils` sub-tree, `@kobato/test`, and its own modules, and imports them as `@kobato/instance/<path>`
-(`apps/kobato/tests/arch/package-dag.test.ts` pins both trees: the driver imports only `@kobato/settings`,
+(`apps/kobato/tests/arch/package-dag.test.ts` pins both trees: the driver imports only `@kobato/base/settings`,
 `@kobato/base/utils`, `@kobato/test/repo-root`, and its own modules; the browser support imports `@playwright/test`,
 `@kobato/base/utils`, the driver's `client/`, and its own modules; the driver never reaches the browser support).
 Nothing here imports `@kobato/pack`: `pack` → `instance` → `test` is the only direction between the three tooling
@@ -69,7 +69,7 @@ all three dev servers through `dev-instance.ts` and drives the admin through the
 
 - `src/process.ts` (the process primitives every CLI script shares: `fail` (the one print-and-exit failure helper),
   `sleep`, `pickFreePort`, `fetchManual`, `scrubbedParentEnv`, `watchChildExit` / `raceChildExit`) and the driver import
-  only `@kobato/settings`, `@kobato/base/utils`, `@kobato/test/repo-root`, and their own modules — they drive built
+  only `@kobato/base/settings`, `@kobato/base/utils`, `@kobato/test/repo-root`, and their own modules — they drive built
   artifacts and running processes, never a source graph, and never reach `src/browser/`, the SEA pipeline, or the Vite
   plugins (pinned by `apps/kobato/tests/arch/package-dag.test.ts`).
 - The config file always lives inside the per-run temp root; config vars never come from the parent env (env > file

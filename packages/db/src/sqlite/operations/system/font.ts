@@ -1,6 +1,6 @@
+import type { StorageDriver } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { FontRow, NewFont } from '@kobato/db/sqlite/types'
-import type { StorageDriver } from '@kobato/settings/types'
 
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { font } from '@kobato/db/sqlite/schema/font'

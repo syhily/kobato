@@ -216,6 +216,9 @@ function allDiskTestFiles(): string[] {
     if (!existsSync(baseDir)) {
       continue
     }
+    if (existsSync(join(baseDir, 'package.json'))) {
+      roots.push(join(baseDir, 'tests'))
+    }
     for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.name === 'node_modules') {
         continue

@@ -5,6 +5,7 @@ import type {
 } from '@kobato/server/infra/trace/config'
 import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-logs'
 
+import { TRACE_LOG_STREAM } from '@kobato/base/settings/telemetry/logs'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __resetLogSinkForTests, pushLogLine } from '@kobato/server/infra/logger/sink'
 import {
@@ -15,7 +16,6 @@ import {
 } from '@kobato/server/infra/trace/facade'
 import { buildLogPipeline } from '@kobato/server/infra/trace/logs-runtime'
 import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
-import { TRACE_LOG_STREAM } from '@kobato/settings/telemetry/logs'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
 import { SeverityNumber } from '@opentelemetry/api'
 import { ExportResultCode } from '@opentelemetry/core'

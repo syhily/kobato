@@ -1,7 +1,7 @@
-import type { BlogSettingsBundle, FontsSettings } from '@kobato/settings/types'
+import type { BlogSettingsBundle, FontsSettings } from '@kobato/base/settings/types'
 import type { ReactNode } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { DocumentProviders } from '@kobato/ui/components/document-shell/DocumentProviders'
 import { BlogSettingsProvider, useFontsSettings, useFontsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'

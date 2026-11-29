@@ -1,10 +1,12 @@
-import type { ClientPost, SidebarPostLink } from '@kobato/catalog/model'
+import type { ClientPost, SidebarPostLink } from '@kobato/base/catalog/model'
+import type { SidebarSettings } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
-import type { SidebarSettings } from '@kobato/settings/types'
 
+import { toSidebarPostLink } from '@kobato/base/catalog/projection'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { getSidebarWidgetCount } from '@kobato/base/settings/presentation'
 import { shuffle } from '@kobato/base/utils/sampling'
-import { toSidebarPostLink } from '@kobato/catalog/projection'
 import {
   listLiveVisiblePostIds,
   listLiveVisiblePostMetasWithCover,
@@ -16,8 +18,6 @@ import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/ca
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { hydratePostImages, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
 import { toClientPostFromMeta } from '@kobato/server/domains/posts/repos/shared'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
-import { getSidebarWidgetCount } from '@kobato/settings/presentation'
 
 const FEATURE_POST_COUNT = 3
 

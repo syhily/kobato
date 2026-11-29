@@ -1,7 +1,7 @@
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,7 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 const { brandingRouter } = await import('@kobato/server/http/controllers/public/branding.controller')
 
 import type { BrandingAssetInput } from '@kobato/api/contracts/public/branding'
-import type { BrandingObjectRef } from '@kobato/settings/types'
+import type { BrandingObjectRef } from '@kobato/base/settings/types'
 
 const db = getTestDb()
 

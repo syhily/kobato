@@ -108,8 +108,8 @@ describe('web direction', () => {
     ).toEqual([])
   })
 
-  it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/catalog/seo', () => {
-    expect(offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, API_BROWSER_ROOT], ['@kobato/catalog/seo'])).toEqual([])
+  it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/base/catalog/seo', () => {
+    expect(offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, API_BROWSER_ROOT], ['@kobato/base/catalog/seo'])).toEqual([])
   })
 
   it('keeps root route data behind the document shell: no web package module or api browser hook reads useRouteLoaderData', () => {

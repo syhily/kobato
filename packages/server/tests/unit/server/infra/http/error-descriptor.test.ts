@@ -1,7 +1,8 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
-import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
+import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/base/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
+import { rateLimitBucketMessages } from '@kobato/base/settings/rate-limit-bucket'
 import {
   descriptorFor,
   descriptorMessage,
@@ -13,7 +14,6 @@ import {
   zodIssuesToWire,
 } from '@kobato/server/infra/http/error-descriptor'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { rateLimitBucketMessages } from '@kobato/settings/rate-limit-bucket'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 

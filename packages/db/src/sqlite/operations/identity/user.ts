@@ -2,9 +2,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { LoginMethod } from '@kobato/db/sqlite/schema/user'
 import type { NewUser, User } from '@kobato/db/sqlite/types'
 
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import bcrypt from 'bcryptjs'
 import { and, count, eq, inArray, isNull, ne, or } from 'drizzle-orm'
 

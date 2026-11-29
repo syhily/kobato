@@ -1,6 +1,6 @@
-import type { SocialItem, SocialsSettings } from '@kobato/settings/types'
+import type { SocialItem, SocialsSettings } from '@kobato/base/settings/types'
 
-import { type SocialNetwork, SOCIAL_NETWORKS, getSocialNetworkMeta } from '@kobato/settings/socials'
+import { type SocialNetwork, SOCIAL_NETWORKS, getSocialNetworkMeta } from '@kobato/base/settings/socials'
 import { Label } from '@kobato/ui/components/label'
 import { SOCIAL_NETWORK_ICONS } from '@kobato/ui/icons/brand'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'

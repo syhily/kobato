@@ -1,10 +1,10 @@
 import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 
+import { formatUiMessage, type UiMessageTable } from '@kobato/base/i18n/format-message'
 import { isRecord } from '@kobato/base/utils/type-guards'
-import { formatUiMessage, type UiMessageTable } from '@kobato/i18n/format-message'
 import { ORPCError } from '@orpc/client'
 import { data, redirect } from 'react-router'
 

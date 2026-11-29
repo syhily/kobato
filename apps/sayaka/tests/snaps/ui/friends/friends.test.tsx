@@ -1,4 +1,4 @@
-import type { Friend } from '@kobato/catalog/model'
+import type { Friend } from '@kobato/base/catalog/model'
 
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { describe, expect, it } from 'vitest'

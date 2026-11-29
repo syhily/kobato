@@ -1,5 +1,6 @@
-import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/settings/types'
+import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/base/settings/types'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -9,7 +10,6 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'

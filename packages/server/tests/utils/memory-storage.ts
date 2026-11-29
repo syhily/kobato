@@ -1,3 +1,4 @@
+import type { StorageDriver } from '@kobato/base/settings/types'
 import type {
   PutObjectInput,
   PutStreamInput,
@@ -5,7 +6,6 @@ import type {
   StoredObjectMeta,
   StreamWithMeta,
 } from '@kobato/server/infra/storage/backend'
-import type { StorageDriver } from '@kobato/settings/types'
 
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'

@@ -1,16 +1,16 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import type { ListingExtraArgs, ListingPageLoaderData } from '@kobato/catalog/listing'
-import type { ListingPostCard } from '@kobato/catalog/model'
-import type { FeedLinkOptions } from '@kobato/catalog/seo/meta'
+import type { ListingExtraArgs, ListingPageLoaderData } from '@kobato/base/catalog/listing'
+import type { ListingPostCard } from '@kobato/base/catalog/model'
+import type { FeedLinkOptions } from '@kobato/base/catalog/seo/meta'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/services/public-query'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/loaders/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 export interface ListingMetadataFlags {
   likes?: boolean

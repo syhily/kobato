@@ -1,8 +1,8 @@
 import type { UpdateJobStatus } from '@kobato/api/contracts/admin/update'
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { AppLocale } from '@kobato/i18n/locales'
+import type { AppLocale } from '@kobato/base/i18n/locales'
 
-import { DEFAULT_LOCALE } from '@kobato/i18n/locales'
+import { DEFAULT_LOCALE } from '@kobato/base/i18n/locales'
 import { runSelfUpdate } from '@kobato/server/domains/update/pipeline'
 import { carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

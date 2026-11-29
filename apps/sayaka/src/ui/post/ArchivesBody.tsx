@@ -1,4 +1,4 @@
-import type { ListingPostCardWithMetadata } from '@kobato/catalog/model'
+import type { ListingPostCardWithMetadata } from '@kobato/base/catalog/model'
 
 import { formatDate } from '@kobato/base/utils/format'
 import { localDateParts } from '@kobato/base/utils/site-date'

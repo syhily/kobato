@@ -1,14 +1,14 @@
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { UiMessageId } from '@kobato/base/i18n/messages/ui/en-US'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
-import type { UiMessageId } from '@kobato/i18n/messages/ui/en-US'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { z } from 'zod'
 
 import { type ErrorMessageDescriptor, type ErrorMessageParams, zodIssueParams } from '@kobato/api/contracts/primitives'
+import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 
 export type AuthFlowError = Extract<AuthFlowResult, { type: 'error' }>
 export type AuthFlowSuccess = Extract<AuthFlowResult, { type: 'success' }>

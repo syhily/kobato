@@ -1,12 +1,13 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import type { ListingPageLoaderData } from '@kobato/catalog/listing'
+import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
+import type { AppLocale } from '@kobato/base/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocale } from '@kobato/i18n/locales'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
-import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { SEARCH_KEYWORD_MAX_LENGTH, isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { toClientPost, toListingPostCard } from '@kobato/catalog/projection'
+import { toClientPost, toListingPostCard } from '@kobato/base/catalog/projection'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { pagePath, searchRootPath } from '@kobato/server/domains/content/urls'
 import { getClientPostsWithMetadata, getPostsBySlugs } from '@kobato/server/domains/posts/services/public-query'
@@ -14,7 +15,6 @@ import { searchPostOptions, searchPosts } from '@kobato/server/domains/posts/ser
 import { parseListingPage } from '@kobato/server/http/loaders/pagination'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 export interface SearchLoaderOptions {
   keyword: string | undefined

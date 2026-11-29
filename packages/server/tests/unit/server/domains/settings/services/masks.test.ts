@@ -1,8 +1,8 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
+import { SECRET_FIELDS } from '@kobato/base/settings/secrets'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { SECRET_FIELDS } from '@kobato/settings/secrets'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { deepFreeze } from '@kobato/test/deep-freeze'
 import { describe, expect, it } from 'vitest'
 

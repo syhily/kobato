@@ -1,3 +1,4 @@
+import { SECTION_REGISTRY } from '@kobato/base/settings/sections/registry'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -10,7 +11,6 @@ import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@ko
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { SECTION_REGISTRY } from '@kobato/settings/sections/registry'
 import { call, ORPCError } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

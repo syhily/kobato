@@ -1,5 +1,6 @@
 import type { CalendarImageOutput, OgImageOutput } from '@kobato/api/contracts/public/images'
 
+import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { image as imageTable } from '@kobato/db/sqlite/schema/media'
@@ -11,7 +12,6 @@ import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-st
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'

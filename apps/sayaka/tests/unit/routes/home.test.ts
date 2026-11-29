@@ -1,4 +1,4 @@
-import type { ListingPageLoaderData } from '@kobato/catalog/listing'
+import type { ListingPageLoaderData } from '@kobato/base/catalog/listing'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'

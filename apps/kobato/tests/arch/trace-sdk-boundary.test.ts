@@ -11,10 +11,7 @@ const SOURCE_DIRS = [
   'packages/db/src',
   'packages/server/src',
   'sdks/api/src/contracts',
-  'shared/base/src',
-  'shared/catalog/src',
-  'shared/i18n/src',
-  'shared/settings/src',
+  'shared/src',
   'sdks/ui/src',
 ].map((dir) => join(PROJECT_ROOT, dir))
 
@@ -102,10 +99,10 @@ describe('trace SDK source boundary', () => {
       join(PROJECT_ROOT, 'packages/server/src/infra/trace/resource.ts'),
       join(PROJECT_ROOT, 'packages/server/src/infra/trace/log-record.ts'),
       join(PROJECT_ROOT, 'packages/server/src/infra/logger/sink.ts'),
-      join(PROJECT_ROOT, 'shared/settings/src/telemetry/rum.ts'),
-      join(PROJECT_ROOT, 'shared/settings/src/telemetry/logs.ts'),
-      join(PROJECT_ROOT, 'shared/settings/src/telemetry/metrics.ts'),
-      join(PROJECT_ROOT, 'shared/settings/src/telemetry/pipeline.ts'),
+      join(PROJECT_ROOT, 'shared/src/settings/telemetry/rum.ts'),
+      join(PROJECT_ROOT, 'shared/src/settings/telemetry/logs.ts'),
+      join(PROJECT_ROOT, 'shared/src/settings/telemetry/metrics.ts'),
+      join(PROJECT_ROOT, 'shared/src/settings/telemetry/pipeline.ts'),
     ]
 
     expect(collectTelemetryViolations(protectedModules)).toEqual([])

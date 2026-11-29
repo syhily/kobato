@@ -1,8 +1,8 @@
 import { adminSendBroadcastInput, adminSendDirectInput } from '@kobato/api/contracts/admin/notifications'
 import { replyNotificationInput } from '@kobato/api/contracts/public/notifications'
-import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
-import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
-import { makeTranslator } from '@kobato/i18n/tests/utils/i18n'
+import { SUPPORTED_LOCALES } from '@kobato/base/i18n/locales'
+import { uiMessagesEnUS } from '@kobato/base/i18n/messages/ui/en-US'
+import { makeTranslator } from '@kobato/base/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/

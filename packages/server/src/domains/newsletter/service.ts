@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findSubscriberByConfirmTokenHash,
   findSubscriberByEmail,
@@ -14,7 +15,6 @@ import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 const log = getLogger('newsletter.service')
 

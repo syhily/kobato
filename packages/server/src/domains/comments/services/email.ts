@@ -6,6 +6,7 @@ import type { SendResult } from '@kobato/server/infra/email/types'
 
 import { escapeHtml } from '@kobato/base/sanitize/escape-html'
 import { sanitizeHtmlString } from '@kobato/base/sanitize/sanitize-html'
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { findEntitySlugTitle } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { commentPlainText } from '@kobato/server/domains/comments/services/comment-body'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
@@ -17,7 +18,6 @@ import ApprovedComment from '@kobato/server/infra/email/templates/ApprovedCommen
 import NewReply from '@kobato/server/infra/email/templates/NewReply'
 import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { getLogger } from '@kobato/server/infra/logger'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 import { createElement } from 'react'
 
 const log = getLogger('comments.email')

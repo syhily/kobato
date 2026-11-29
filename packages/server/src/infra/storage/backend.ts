@@ -1,5 +1,5 @@
+import type { StorageDriver } from '@kobato/base/settings/types'
 import type { ObjectVisibility } from '@kobato/server/infra/storage/key-policy'
-import type { StorageDriver } from '@kobato/settings/types'
 import type { Readable } from 'node:stream'
 
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'

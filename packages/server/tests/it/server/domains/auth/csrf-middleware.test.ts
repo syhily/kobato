@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { makeSession } from '@kobato/server/tests/utils/session'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 const PROCEDURE_ROUTES: readonly string[] = [

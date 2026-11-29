@@ -4,6 +4,7 @@ import type { ResolvedNotificationMessage } from '@kobato/server/domains/notific
 import type { SendResult } from '@kobato/server/infra/email/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
+import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findUserEmailsByIds,
   findUserNamesByIds,
@@ -15,7 +16,6 @@ import { sendEmail } from '@kobato/server/infra/email/sender'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { emailTranslator } from '@kobato/server/infra/email/translator'
 import { getLogger } from '@kobato/server/infra/logger'
-import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/settings/getters'
 import { createElement } from 'react'
 
 const log = getLogger('notifications.email')

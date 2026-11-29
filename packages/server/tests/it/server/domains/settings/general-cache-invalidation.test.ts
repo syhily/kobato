@@ -1,4 +1,5 @@
 import { APP_VERSION } from '@kobato/base/distribution/app'
+import { resolveAppLocalization } from '@kobato/base/settings/app-localization'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
@@ -8,7 +9,6 @@ import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/fi
 import * as cacheRegistry from '@kobato/server/infra/cache/registry'
 import { get, set } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { resolveAppLocalization } from '@kobato/settings/app-localization'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -49,7 +49,6 @@
     "@codemirror/language": "catalog:",
     "@codemirror/view": "catalog:",
     "@kobato/base": "workspace:*",
-    "@kobato/i18n": "workspace:*",
     "@kobato/test": "workspace:*",
     "@kobato/ui": "workspace:*",
     "@lexical/clipboard": "catalog:",

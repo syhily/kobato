@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionOutboxRow } from '@kobato/db/sqlite/types'
 
+import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   markWebmentionOutboxRetry,
   markWebmentionOutboxSent,
@@ -13,7 +14,6 @@ import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { truncateFailureMessage, webmentionBackoffMs } from '@kobato/server/domains/webmentions/retry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
-import { requireBlogSettingsSection } from '@kobato/settings/getters'
 
 const log = getLogger('webmentions.outbox')
 

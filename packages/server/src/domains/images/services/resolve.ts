@@ -1,6 +1,6 @@
+import type { StorageDriver } from '@kobato/base/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
-import type { StorageDriver } from '@kobato/settings/types'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/base/assets/asset-url'
 import { findImagesByStoragePaths } from '@kobato/db/sqlite/operations/content/image'

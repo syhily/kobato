@@ -1,6 +1,6 @@
-import type { BlogSettingsBundle } from '@kobato/settings/types'
+import type { BlogSettingsBundle } from '@kobato/base/settings/types'
 
-import { brandingVersionSuffix } from '@kobato/settings/presentation'
+import { brandingVersionSuffix } from '@kobato/base/settings/presentation'
 import { createHash } from 'node:crypto'
 
 const ASSET_CACHE_CONTROL = 'public, max-age=3600, must-revalidate'

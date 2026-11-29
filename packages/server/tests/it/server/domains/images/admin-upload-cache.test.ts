@@ -4,8 +4,8 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/settings/tests/utils/blog-settings')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/settings/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
 
 const cache = await import('@kobato/server/domains/images/services/resolve')
 const adminRead = await import('@kobato/server/domains/images/services/admin-read')
