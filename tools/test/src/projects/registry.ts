@@ -12,7 +12,7 @@ export const commentsUnitConfigPath = 'sdks/comments/tests/vitest.config.ts'
 export const honoUnitConfigPath = 'sdks/hono/tests/vitest.config.ts'
 export const demoUnitConfigPath = 'apps/inkling-demo/tests/vitest.config.ts'
 export const packUnitConfigPath = 'tools/pack/tests/unit/vitest.config.ts'
-export const fontSplitUnitConfigPath = 'packages/font-split/tests/unit/vitest.config.ts'
+export const fontsUnitConfigPath = 'packages/fonts/tests/unit/vitest.config.ts'
 
 export const allTestProjects = [
   baseUnitProject,
@@ -28,5 +28,5 @@ export const allTestProjects = [
   honoUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
-  fontSplitUnitConfigPath,
+  fontsUnitConfigPath,
 ]

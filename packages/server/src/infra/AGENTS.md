@@ -63,8 +63,8 @@ the generic static-asset cache middleware lives in `http/middlewares/cache.ts`.
 
 - Import native packages through their owning packages — `sharp` and `@napi-rs/canvas` directly, the DuckDB engine
   through `@kobato/db/duckdb/self-check`; server code never imports `@duckdb/node-api` itself. The font-slicing addon is
-  the one workspace native: `domains/fonts/vendor/napi-split.ts` loads it through `nativeRequire(FONT_SPLIT_ADDON_SPEC)`
-  — a specifier string, never a static import.
+  the one workspace native: `domains/fonts/vendor/napi-split.ts` loads it through `nativeRequire(FONTS_ADDON_SPEC)` — a
+  specifier string, never a static import.
 - A `requireExternal('sharp' | ...)` call site hides the package from the bundler and crashes under SEA
   (`requireExternal` remains only as `nativeRequire`'s resolver) — banned by the boundaries contract test.
 - SEA-safe file reads go through `seaAssetPath` (raw assets, main thread only) or `getEmbeddedAsset` (packed

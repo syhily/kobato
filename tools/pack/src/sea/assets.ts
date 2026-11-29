@@ -4,7 +4,7 @@ import {
   SEA_MANIFEST_KEY,
   SEA_NATIVE_ASSET_PREFIX,
   SEA_NATIVE_DUCKDB_ADDON_KEY,
-  SEA_NATIVE_FONT_SPLIT_ADDON_KEY,
+  SEA_NATIVE_FONTS_ADDON_KEY,
   SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY,
   SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY,
   SEA_NATIVE_META_SHARP_PACKAGE_KEY,
@@ -268,11 +268,11 @@ async function addNativeAssets(assets: Map<string, string>, files: ManifestFileE
   await addAsset(assets, files, SEA_NATIVE_DUCKDB_ADDON_KEY, stagedDuckdbAddon, ctx)
   await addAsset(assets, files, `${SEA_NATIVE_ASSET_PREFIX}${libduckdbName}`, join(duckdbPkg.root, libduckdbName), ctx)
 
-  const fontSplitAddon = join(resolvePackageRoot('@kobato/font-split'), 'font-split.node')
-  if (!existsSync(fontSplitAddon)) {
-    fail(`@kobato/font-split addon missing: ${fontSplitAddon}. Run pnpm --filter @kobato/font-split run build first.`)
+  const fontsAddon = join(resolvePackageRoot('@kobato/fonts'), 'fonts.node')
+  if (!existsSync(fontsAddon)) {
+    fail(`@kobato/fonts addon missing: ${fontsAddon}. Run pnpm --filter @kobato/fonts run build first.`)
   }
-  await addAsset(assets, files, SEA_NATIVE_FONT_SPLIT_ADDON_KEY, fontSplitAddon, ctx)
+  await addAsset(assets, files, SEA_NATIVE_FONTS_ADDON_KEY, fontsAddon, ctx)
 
   await addAsset(assets, files, SEA_NATIVE_META_SHARP_PACKAGE_KEY, join(sharpPkg.root, 'package.json'), ctx)
   const sharpVersions = join(sharpPkg.root, 'versions.json')

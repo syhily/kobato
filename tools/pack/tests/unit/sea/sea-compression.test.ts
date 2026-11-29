@@ -214,7 +214,7 @@ describe('tools/pack/src/sea/assets — shouldPackAsset packing policy', () => {
     expect(shouldPackAsset('natives/sharp.node')).toBe(true)
     expect(shouldPackAsset('natives/skia.node')).toBe(true)
     expect(shouldPackAsset('natives/libvips-cpp.dylib')).toBe(true)
-    expect(shouldPackAsset('natives/font-split.node')).toBe(true)
+    expect(shouldPackAsset('natives/fonts.node')).toBe(true)
   })
 
   it('keeps every VFS-read asset raw — a packed payload is unreadable through node:fs', () => {

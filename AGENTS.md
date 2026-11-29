@@ -26,8 +26,8 @@ pnpm monorepo with four top-level code roots (`docs/` holds prose, gitignored `d
   `lexical`, `i18n`, `settings`, `catalog` — that every module of every project may import, with the direction between
   them pinned at directory level (`packages/base/AGENTS.md`) — plus `@kobato/server` and `@kobato/db`. `@kobato/server`
   owns the backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
-  `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/font-split`
-  (`packages/font-split`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
+  `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/fonts`
+  (`packages/fonts`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
   specifier string, never an import.
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
@@ -118,9 +118,8 @@ section pins the direction graph only — package composition rules live in each
 - `@kobato/base` (`packages/base/`) is the dependency floor: nine directories whose direction is pinned at directory
   level (the directory DAG lives in `packages/base/AGENTS.md`).
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **`packages/base` may
-  be imported by every module; `packages/server`, `packages/db`, and `packages/font-split` are mounted only by
-  `apps/kobato`, its tests, and the tools**; **an sdk imports `packages/base` and never another `packages/*` package or
-  an app**.
+  be imported by every module; `packages/server`, `packages/db`, and `packages/fonts` are mounted only by `apps/kobato`,
+  its tests, and the tools**; **an sdk imports `packages/base` and never another `packages/*` package or an app**.
 - `sdks/` direction: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the two
   top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
   above; `@kobato/inkling` → `ui`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `base`, never
@@ -187,9 +186,9 @@ backend (`KOBATO_DEV_BACKEND_URL`, default `http://127.0.0.1:4320`). `pnpm run d
 4322; sayaka forwards `/rpc/*` and `/admin/*`+`/editor/*` to a single target — in dev the workspace origin, which serves
 both through its proxy (`SAYAKA_KOBATO_RPC_URL`, default `http://127.0.0.1:4321/rpc`).
 
-`pnpm run bench:font-split` is local-only (`packages/font-split/scripts/bench/`): it regenerates
-`packages/font-split/BENCHMARK.md`, its charts and `benchmark/results.json` from the production fonts. Rerun it when a
-font-split change is meant to move those numbers and commit the regenerated files with it.
+`pnpm run bench:fonts` is local-only (`packages/fonts/scripts/bench/`): it regenerates `packages/fonts/BENCHMARK.md`,
+its charts and `benchmark/results.json` from the production fonts. Rerun it when a fonts change is meant to move those
+numbers and commit the regenerated files with it.
 
 `pnpm run lint` is the one static gate: it runs `react-router typegen` for the three React Router apps
 (`pnpm -C apps/kobato typegen`, `pnpm -C apps/sayaka typegen`, `pnpm -C apps/inkling-demo typegen` — each script `cd`s
@@ -271,9 +270,9 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
 - Each package declares every external package it imports — an undeclared import fails typecheck. Workspace links are
   `"workspace:*"`.
 - Only native-dynamic-library packages required at production runtime belong in the ROOT `package.json` `dependencies`:
-  `@napi-rs/canvas`, `sharp`, `@duckdb/node-api`, `@kobato/font-split` (workspace addon, `nativeRequire`-only).
-  Everything else is a devDependencies entry of the importing package — the SEA binary builds from the full dev install.
-  One exception: a root-run `vite-node` ENTRY file's direct bare imports resolve against the repository root's
+  `@napi-rs/canvas`, `sharp`, `@duckdb/node-api`, `@kobato/fonts` (workspace addon, `nativeRequire`-only). Everything
+  else is a devDependencies entry of the importing package — the SEA binary builds from the full dev install. One
+  exception: a root-run `vite-node` ENTRY file's direct bare imports resolve against the repository root's
   `node_modules`, so every EXTERNAL package an entry imports directly is a root devDependency (today `@playwright/test`
   and `bcryptjs` for the `tools/pack` scripts, beside `@kobato/pack` and `@kobato/test`, which the root declares for its
   own scripts); workspace packages resolve regardless of the root manifest, and dependencies of dependencies resolve

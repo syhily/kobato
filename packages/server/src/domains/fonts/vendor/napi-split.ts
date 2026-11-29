@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { getLogger } from '@kobato/server/infra/logger'
-import { FONT_SPLIT_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/sea/native-require'
+import { FONTS_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/sea/native-require'
 
 const log = getLogger('fonts.napi-split')
 
@@ -24,7 +24,7 @@ export interface FontSplitOutputFile {
 
 export class FontSplitRejectedError extends Error {
   constructor(options?: { cause?: unknown }) {
-    super('font-split rejected the font', options)
+    super('fonts rejected the font', options)
     this.name = 'FontSplitRejectedError'
   }
 }
@@ -50,12 +50,11 @@ function loadBinding(): NativeBinding {
     return cached
   }
   try {
-    cached = unsafeCast<NativeBinding>(nativeRequire(FONT_SPLIT_ADDON_SPEC))
+    cached = unsafeCast<NativeBinding>(nativeRequire(FONTS_ADDON_SPEC))
   } catch (error) {
-    throw new Error(
-      'font-split native addon is unavailable — build it with `pnpm --filter @kobato/font-split run build`',
-      { cause: error },
-    )
+    throw new Error('fonts native addon is unavailable — build it with `pnpm --filter @kobato/fonts run build`', {
+      cause: error,
+    })
   }
   return cached
 }

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bench:font-split": "pnpm -C packages/font-split bench:font-split",
+    "bench:fonts": "pnpm -C packages/fonts bench:fonts",
     "build": "pnpm -C apps/kobato build && pnpm -C apps/sayaka build",
     "bump": "taze && pnpm update",
     "db:gen": "pnpm -C packages/db db:gen && pnpm -C packages/db db:gen:duckdb",
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@duckdb/node-api": "catalog:",
-    "@kobato/font-split": "workspace:*",
+    "@kobato/fonts": "workspace:*",
     "@napi-rs/canvas": "catalog:",
     "sharp": "catalog:"
   },

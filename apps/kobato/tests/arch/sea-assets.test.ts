@@ -3,7 +3,7 @@ import {
   SEA_DRIZZLE_ASSET_PREFIX,
   SEA_MANIFEST_KEY,
   SEA_NATIVE_ASSET_PREFIX,
-  SEA_NATIVE_FONT_SPLIT_ADDON_KEY,
+  SEA_NATIVE_FONTS_ADDON_KEY,
   SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY,
   SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY,
   SEA_NATIVE_META_SHARP_PACKAGE_KEY,
@@ -36,7 +36,7 @@ const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] 
       'SEA_NATIVE_SHARP_ADDON_KEY',
       'SEA_NATIVE_SKIA_ADDON_KEY',
       'SEA_NATIVE_SKIA_ICU_KEY',
-      'SEA_NATIVE_FONT_SPLIT_ADDON_KEY',
+      'SEA_NATIVE_FONTS_ADDON_KEY',
       'SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY',
       'SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY',
       'SEA_NATIVE_META_SHARP_PACKAGE_KEY',
@@ -51,7 +51,7 @@ const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] 
       `'natives/sharp.node'`,
       `'natives/skia.node'`,
       `'natives/icudtl.dat'`,
-      `'natives/font-split.node'`,
+      `'natives/fonts.node'`,
       `'natives-meta/`,
       `'observability/`,
     ],
@@ -83,7 +83,7 @@ const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] 
       'SEA_NATIVE_ASSET_PREFIX',
       'SEA_NATIVE_SHARP_ADDON_KEY',
       'SEA_NATIVE_SKIA_ADDON_KEY',
-      'SEA_NATIVE_FONT_SPLIT_ADDON_KEY',
+      'SEA_NATIVE_FONTS_ADDON_KEY',
       'SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY',
       'SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY',
       'SEA_NATIVE_META_SHARP_PACKAGE_KEY',
@@ -93,7 +93,7 @@ const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] 
       `'natives/'`,
       `'natives/sharp.node'`,
       `'natives/skia.node'`,
-      `'natives/font-split.node'`,
+      `'natives/fonts.node'`,
       `'natives-meta/libvips-versions.json'`,
       `'natives-meta/libvips-package.json'`,
       `'natives-meta/sharp-platform-package.json'`,
@@ -147,7 +147,7 @@ describe('contract: SEA embedded-asset keys', () => {
     expect(SEA_NATIVE_SHARP_ADDON_KEY).toBe('natives/sharp.node')
     expect(SEA_NATIVE_SKIA_ADDON_KEY).toBe('natives/skia.node')
     expect(SEA_NATIVE_SKIA_ICU_KEY).toBe('natives/icudtl.dat')
-    expect(SEA_NATIVE_FONT_SPLIT_ADDON_KEY).toBe('natives/font-split.node')
+    expect(SEA_NATIVE_FONTS_ADDON_KEY).toBe('natives/fonts.node')
     expect(SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY).toBe('natives-meta/libvips-versions.json')
     expect(SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY).toBe('natives-meta/libvips-package.json')
     expect(SEA_NATIVE_META_SHARP_PACKAGE_KEY).toBe('natives-meta/sharp-platform-package.json')

@@ -104,7 +104,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   ],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
-  '@kobato/font-split': ['@kobato/test', '@kobato/base'],
+  '@kobato/fonts': ['@kobato/test', '@kobato/base'],
 }
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
@@ -132,7 +132,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/hono', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
-  '@kobato/font-split': ['@kobato/font-split'],
+  '@kobato/fonts': ['@kobato/fonts'],
 }
 
 const SRC_IMPORT_EXCEPTIONS: readonly { file: string; specifier: string }[] = []
@@ -585,28 +585,25 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('no source tree imports the font-split addon package', () => {
+  it('no source tree imports the fonts addon package', () => {
     const offenders: string[] = []
     for (const pkg of REPO_PACKAGES) {
-      if (pkg.name === '@kobato/font-split') {
+      if (pkg.name === '@kobato/fonts') {
         continue
       }
       for (const file of sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of importSpecifiers(readSource(file))) {
-          if (specifier === '@kobato/font-split' || specifier.startsWith('@kobato/font-split/')) {
+          if (specifier === '@kobato/fonts' || specifier.startsWith('@kobato/fonts/')) {
             offenders.push(`${file}: ${specifier}`)
           }
         }
       }
     }
-    expect(
-      offenders,
-      'the addon is reached only through nativeRequire(FONT_SPLIT_ADDON_SPEC), never an import',
-    ).toEqual([])
+    expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
   })
 
   it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
-    const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/']
+    const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
     for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/hono/src']) {
       for (const file of sourceFiles(tree)) {
@@ -635,7 +632,7 @@ describe('package DAG', () => {
   })
 
   it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0012 §1 rule 2)', () => {
-    const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/font-split']
+    const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/fonts']
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
       const importer = packageDirOf(file)

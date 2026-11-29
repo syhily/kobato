@@ -12,7 +12,7 @@ describe('workspacePackagePaths', () => {
   })
 
   it('never descends into a package directory', () => {
-    expect(paths).not.toContain('packages/font-split/benchmark/package.json')
+    expect(paths).not.toContain('packages/fonts/benchmark/package.json')
   })
 
   it('returns each manifest once, sorted', () => {

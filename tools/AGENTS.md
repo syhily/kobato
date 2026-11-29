@@ -1,8 +1,8 @@
 # Tools umbrella conventions
 
 `tools/` holds the development-support workspace packages (`tools/<name>` ↔ `@kobato/<specifier>`). Nothing here ships
-in the product (ADR-0011 §7): the one package that used to live here and does ship, `@kobato/font-split`, is a product
-package under `packages/font-split`.
+in the product (ADR-0011 §7): the one package that used to live here and does ship, `@kobato/fonts`, is a product
+package under `packages/fonts`.
 
 - `test` — everything an in-process test needs: Vitest fixtures/doubles, shared setup, the multi-package project
   definitions, `repo-root`, the Vitest base. PRODUCT-FREE: it depends on no product package and no other tools package.

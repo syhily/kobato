@@ -329,7 +329,7 @@ export default defineConfig({
       },
     },
     {
-      files: ['tools/pack/**/*.ts', 'packages/font-split/scripts/**/*.ts'],
+      files: ['tools/pack/**/*.ts', 'packages/fonts/scripts/**/*.ts'],
       rules: {
         'no-console': 'off',
         'typescript/no-unsafe-argument': 'off',

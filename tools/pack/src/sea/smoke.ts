@@ -89,7 +89,7 @@ function isExpectedNativeFile(name: string): boolean {
     name === 'sharp.node' ||
     name === 'skia.node' ||
     name === 'duckdb.node' ||
-    name === 'font-split.node' ||
+    name === 'fonts.node' ||
     name === 'duckdb.dll' ||
     name === 'icudtl.dat' ||
     name.startsWith('libvips') ||
@@ -119,10 +119,10 @@ async function checkNativesLayout(cacheDir: string) {
     !names.includes('sharp.node') ||
     !names.includes('skia.node') ||
     !names.includes('duckdb.node') ||
-    !names.includes('font-split.node')
+    !names.includes('fonts.node')
   ) {
     throw new Error(
-      `sharp.node / skia.node / duckdb.node / font-split.node missing from the extraction: ${names.join(', ')}`,
+      `sharp.node / skia.node / duckdb.node / fonts.node missing from the extraction: ${names.join(', ')}`,
     )
   }
   if (process.platform === 'win32' && !names.includes('icudtl.dat')) {

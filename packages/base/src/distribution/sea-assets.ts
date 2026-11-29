@@ -22,7 +22,7 @@ export const SEA_NATIVE_SKIA_ICU_KEY = 'natives/icudtl.dat'
 
 export const SEA_NATIVE_DUCKDB_ADDON_KEY = 'natives/duckdb.node'
 
-export const SEA_NATIVE_FONT_SPLIT_ADDON_KEY = 'natives/font-split.node'
+export const SEA_NATIVE_FONTS_ADDON_KEY = 'natives/fonts.node'
 
 export const SEA_OBSERVABILITY_ASSET_PREFIX = 'observability/'
 

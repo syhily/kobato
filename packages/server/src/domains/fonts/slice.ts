@@ -27,7 +27,7 @@ export async function sliceFont(sourceBuffer: Uint8Array, options: SliceOptions 
 
   const css = findOutput(outputs, 'result.css')
   if (!css) {
-    throw new Error('font-split did not emit result.css — the JS↔napi contract may have drifted')
+    throw new Error('fonts did not emit result.css — the JS↔napi contract may have drifted')
   }
   const chunks = outputs.filter(isWoff2File)
 

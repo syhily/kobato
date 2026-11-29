@@ -19,8 +19,8 @@ UMBRELLA directory — not a package, with no manifest and no test tree of its o
 Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`):
 
 1. **An sdk imports `packages/base` and never another `packages/*` package or an app.**
-2. **`packages/base` may be imported by every module; `packages/server`, `packages/db`, and `packages/font-split` are
-   mounted only by `apps/kobato`, its tests, and the tools.**
+2. **`packages/base` may be imported by every module; `packages/server`, `packages/db`, and `packages/fonts` are mounted
+   only by `apps/kobato`, its tests, and the tools.**
 
 Direction among the sdks: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the
 two top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one

@@ -64,7 +64,7 @@ describe('sliceFont — failures', () => {
   })
 
   it('does not disguise an unavailable addon as a bad font', async () => {
-    vi.mocked(fontSplit).mockRejectedValue(new Error('font-split native addon is unavailable'))
+    vi.mocked(fontSplit).mockRejectedValue(new Error('fonts native addon is unavailable'))
 
     const rejection = await sliceFont(new Uint8Array([1])).then(
       () => undefined,
@@ -73,6 +73,6 @@ describe('sliceFont — failures', () => {
 
     expect(rejection).toBeInstanceOf(Error)
     expect(rejection).not.toBeInstanceOf(FontSplitRejectedError)
-    expect(rejection).toMatchObject({ message: 'font-split native addon is unavailable' })
+    expect(rejection).toMatchObject({ message: 'fonts native addon is unavailable' })
   })
 })

@@ -24,10 +24,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/font-split
-      - run: pnpm --filter @kobato/font-split run build
-      - run: pnpm --filter @kobato/font-split run test
-      - run: pnpm --filter @kobato/font-split run lint
+          workspaces: packages/fonts
+      - run: pnpm --filter @kobato/fonts run build
+      - run: pnpm --filter @kobato/fonts run test
+      - run: pnpm --filter @kobato/fonts run lint
       - run: pnpm run fmt:check
       - run: pnpm run lint
       - name: standalone editor playground
@@ -58,8 +58,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         if: github.event_name == 'pull_request'
         with:
-          workspaces: packages/font-split
-      - run: pnpm --filter @kobato/font-split run build
+          workspaces: packages/fonts
+      - run: pnpm --filter @kobato/fonts run build
         if: github.event_name == 'pull_request'
       - run: command -v patchelf >/dev/null || sudo apt-get install -y patchelf
         if: github.event_name == 'pull_request'

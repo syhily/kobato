@@ -77,7 +77,7 @@ function isServerSideModule(file: string): boolean {
 describe('web direction', () => {
   it('keeps @kobato/ui below every consumer: no ui module imports an app, the backend packages, or a private package', () => {
     expect(
-      offendersImporting([UI_ROOT], ['@kobato/server', '@kobato/db', '@kobato/font-split', '@/', '@tests/']),
+      offendersImporting([UI_ROOT], ['@kobato/server', '@kobato/db', '@kobato/fonts', '@/', '@tests/']),
       'the shared front-end library imports @kobato/api, the shared leaves, and React Router — never an app or a packages/* package (ADR-0012 §1/§3)',
     ).toEqual([])
   })

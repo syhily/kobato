@@ -86,9 +86,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/font-split
+          workspaces: packages/fonts
           key: ${{ matrix.target }}
-      - run: pnpm --filter @kobato/font-split run build
+      - run: pnpm --filter @kobato/fonts run build
       - run: command -v patchelf >/dev/null || sudo apt-get install -y patchelf
         if: runner.os == 'Linux'
       - run: pnpm run sea:build
@@ -128,9 +128,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: packages/font-split
+          workspaces: packages/fonts
           key: linux-x64
-      - run: pnpm --filter @kobato/font-split run build
+      - run: pnpm --filter @kobato/fonts run build
       - run: command -v patchelf >/dev/null || sudo apt-get install -y patchelf
       - run: pnpm run sea:build
       - run: pnpm run sea:smoke dist-sea/kobato
