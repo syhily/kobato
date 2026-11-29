@@ -127,9 +127,9 @@ code blocks through `src/nodes/decorate-code-block.tsx` without loading the barr
 React-free by construction. The stored body's wire schemas are the floor's, not the editor's (ADR-0012 §1):
 `@kobato/base/lexical` owns the ARTICLE/COMMENT zod schemas, the node whitelist, the node walk, the dialect
 normalisation, the URL policy, and the stored heading shape, and Inkling imports them like every other consumer. What
-stays here is the editor's own read side: the save-pipeline readers (`collect`, `toc`, `artifacts`, `equivalence`) and
-`cards/` (host-card specs + render helpers, incl. `musicPlayerFallbackHtml`). The server's save/projection pipeline
-CONSUMES this model; the feed downgrade + defensive host-card substitution live server-side
+stays here is the editor's own read side: the save-pipeline readers (`collect`, `artifacts`, `equivalence`) and `cards/`
+(host-card specs + render helpers, incl. `musicPlayerFallbackHtml`). The server's save/projection pipeline CONSUMES this
+model; the feed downgrade + defensive host-card substitution live server-side
 (`packages/server/src/infra/lexical/projection-state.ts`) and import back into `/headless` — never the reverse.
 
 `headless/comment-markdown.ts` is the comment Markdown profile: `markdownToCommentState(markdown)` parses a comment body

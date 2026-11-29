@@ -25,7 +25,8 @@ umbrella package.json, test directory, barrel, or way to import "shared" as one 
   passkey RP checks), `assets` (asset-URL grammar, image kinds, avatar rule, Gravatar mirror), `distribution`
   (`__APP_*__` identity, SEA asset keys, route-warmup manifest contract), `sanitize` (isomorphic DOMPurify stack,
   `escape-html`), `lexical` (the stored document body's wire vocabulary — the editor-state and comment zod schemas, the
-  node whitelist, the node walk, dialect normalisation, the URL policy, the stored heading shape; ADR-0012 §1).
+  node whitelist, the node walk, dialect normalisation, the URL policy, the stored heading shape, and the
+  table-of-contents tree builder over it; ADR-0012 §1).
 - `i18n` — locale contract, ICU catalogs, `catalog-scope`, `fallback-messages`, `inkling-labels`.
 - `settings` — Section schema/default/secret registry, admin projections, `snapshot` slot, representation scopes, cache
   bucket declarations, RUM client identity, `telemetry/`.

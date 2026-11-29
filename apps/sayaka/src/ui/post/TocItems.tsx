@@ -1,4 +1,4 @@
-import type { TocItem } from '@kobato/inkling/headless/toc'
+import type { TocItem } from '@kobato/base/lexical/toc'
 
 import { memo } from 'react'
 

@@ -154,7 +154,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/catalog',
     '@kobato/comments',
     '@kobato/i18n',
-    '@kobato/inkling',
     '@kobato/perimeter',
     '@kobato/settings',
     '@kobato/ui',

@@ -26,10 +26,10 @@ function importSpecifiers(source: string): string[] {
   return specifiers
 }
 
-const BANNED_SPECIFIERS = ['@kobato/server', '@kobato/db', '@kobato/pack'] as const
+const BANNED_SPECIFIERS = ['@kobato/server', '@kobato/db', '@kobato/pack', '@kobato/inkling'] as const
 
 describe('sayaka import boundary', () => {
-  it('never imports its own test tree, the kobato app, the server, the db, or pack', () => {
+  it('never imports its own test tree, the kobato app, the server, the db, pack, or inkling', () => {
     const offenders: string[] = []
     for (const file of sourceFiles(SRC_ROOT)) {
       const source = readFileSync(full(file), 'utf8')
