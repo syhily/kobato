@@ -19,9 +19,9 @@ import { z } from 'zod'
 const COMMENT_MAX_BLOCKS = 200
 const COMMENT_MAX_HTTP_URLS = 3
 
-function parseCommentMarkdown(markdown: string): CommentEditorState {
+async function parseCommentMarkdown(markdown: string): Promise<CommentEditorState> {
   try {
-    return markdownToCommentState(markdown)
+    return await markdownToCommentState(markdown)
   } catch (error) {
     if (error instanceof z.ZodError) {
       throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.bodyInvalid'))
@@ -31,7 +31,7 @@ function parseCommentMarkdown(markdown: string): CommentEditorState {
 }
 
 async function renderCommentContent(markdown: string): Promise<string> {
-  const parsed = parseCommentMarkdown(markdown)
+  const parsed = await parseCommentMarkdown(markdown)
 
   if (parsed.root.children.length > COMMENT_MAX_BLOCKS) {
     throw new DomainError('BAD_REQUEST', descriptorFor('comments.error.tooLongRetry'))

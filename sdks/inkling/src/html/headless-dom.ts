@@ -1,5 +1,7 @@
 import type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
 
+import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
+
 export const HEADLESS_DOM_MISSING_MESSAGE =
   'inkling headless HTML conversion needs a DOM: pass options.dom or run where a global ' +
   'window.document exists — the jsdom fallback failed to load, which means this bundle/environment ' +
@@ -39,5 +41,31 @@ export async function resolveHeadlessDom(injected?: ExportDOMDom, load: LoadJsdo
     return await cachedDefaultDom
   } catch (error) {
     throw new Error(HEADLESS_DOM_MISSING_MESSAGE, { cause: error })
+  }
+}
+
+export function withHeadlessDom<T>(window: ExportDOMDom['window'], fn: () => T): T {
+  if (globalThis.window !== undefined) {
+    return fn()
+  }
+  const full = unsafeCast<typeof globalThis>(window)
+  const previous = {
+    window: globalThis.window,
+    document: globalThis.document,
+    DOMParser: globalThis.DOMParser,
+    MutationObserver: globalThis.MutationObserver,
+    getComputedStyle: globalThis.getComputedStyle,
+  }
+  Object.assign(globalThis, {
+    window: full,
+    document: full.document,
+    DOMParser: full.DOMParser,
+    MutationObserver: full.MutationObserver,
+    getComputedStyle: full.getComputedStyle.bind(full),
+  })
+  try {
+    return fn()
+  } finally {
+    Object.assign(globalThis, previous)
   }
 }

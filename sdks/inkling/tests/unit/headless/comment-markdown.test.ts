@@ -61,9 +61,9 @@ function collectLinks(state: CommentEditorState): LinkShape[] {
 }
 
 describe('markdownToCommentState', () => {
-  it('produces only comment node types and a state the comment schema accepts', () => {
+  it('produces only comment node types and a state the comment schema accepts', async () => {
     for (const markdown of [...DIALECT_CASES, ...UNSUPPORTED_CASES]) {
-      const state = markdownToCommentState(markdown)
+      const state = await markdownToCommentState(markdown)
       const types = collectTypes(state)
       expect(types.length, markdown).toBeGreaterThan(0)
       for (const type of types) {
@@ -73,57 +73,57 @@ describe('markdownToCommentState', () => {
     }
   })
 
-  it('a blank line separates two paragraphs', () => {
-    const state = markdownToCommentState('paragraph one\n\nparagraph two')
+  it('a blank line separates two paragraphs', async () => {
+    const state = await markdownToCommentState('paragraph one\n\nparagraph two')
     expect(state.root.children.map((child) => child.type)).toEqual(['paragraph', 'paragraph'])
   })
 
-  it('a single newline inside a paragraph becomes a linebreak node', () => {
-    const state = markdownToCommentState('first line\nsecond line')
+  it('a single newline inside a paragraph becomes a linebreak node', async () => {
+    const state = await markdownToCommentState('first line\nsecond line')
     expect(state.root.children).toHaveLength(1)
     expect(collectTypes(state)).toContain('linebreak')
   })
 
-  it('a heading stays literal text', () => {
-    const state = markdownToCommentState('# heading')
+  it('a heading stays literal text', async () => {
+    const state = await markdownToCommentState('# heading')
     expect(collectTypes(state)).toEqual(['paragraph', 'extended-text'])
     expect(collectTexts(state)).toEqual(['# heading'])
     expect(commentStateToMarkdown(state)).toBe('# heading')
   })
 
-  it('a GFM table stays literal text', () => {
+  it('a GFM table stays literal text', async () => {
     const markdown = '| a | b |\n| - | - |\n| 1 | 2 |'
-    const state = markdownToCommentState(markdown)
+    const state = await markdownToCommentState(markdown)
     expect(collectTypes(state)).not.toContain('table')
     expect(commentStateToMarkdown(state)).toBe(markdown)
   })
 
-  it('an image produces no image node and re-exports verbatim', () => {
+  it('an image produces no image node and re-exports verbatim', async () => {
     const markdown = '![alt](src)'
-    const state = markdownToCommentState(markdown)
+    const state = await markdownToCommentState(markdown)
     expect(collectTypes(state)).not.toContain('image')
     expect(commentStateToMarkdown(state)).toBe(markdown)
   })
 
-  it('raw HTML stays literal text and exports without raw HTML', () => {
-    const state = markdownToCommentState('<b>x</b>')
+  it('raw HTML stays literal text and exports without raw HTML', async () => {
+    const state = await markdownToCommentState('<b>x</b>')
     expect(collectTexts(state)).toEqual(['<b>x</b>'])
     const exported = commentStateToMarkdown(state)
     expect(exported).not.toContain('<b>')
-    expect(commentStateToMarkdown(markdownToCommentState(exported))).toBe(exported)
+    expect(commentStateToMarkdown(await markdownToCommentState(exported))).toBe(exported)
   })
 })
 
 describe('comment dialect round-trip', () => {
   it.each(DIALECT_CASES.map((markdown, index) => [index, markdown] as const))(
     'case %i re-exports verbatim',
-    (_index, markdown) => {
-      expect(commentStateToMarkdown(markdownToCommentState(markdown))).toBe(markdown)
+    async (_index, markdown) => {
+      expect(commentStateToMarkdown(await markdownToCommentState(markdown))).toBe(markdown)
     },
   )
 
-  it('a fenced code block imports with its language', () => {
-    const state = markdownToCommentState('```ts\nconst a = 1\n```')
+  it('a fenced code block imports with its language', async () => {
+    const state = await markdownToCommentState('```ts\nconst a = 1\n```')
     expect(state.root.children).toHaveLength(1)
     const block = unsafeCast<{ code: string; language: string }>(state.root.children[0])
     expect(block.code).toBe('const a = 1')
@@ -298,9 +298,9 @@ describe('commentStateToMarkdown legacy shapes', () => {
     expect(exported).toContain('```math\n\\int_0^1 x\\,dx\n```')
   })
 
-  it('re-imports the export to a state that exports the same markdown', () => {
+  it('re-imports the export to a state that exports the same markdown', async () => {
     const exported = commentStateToMarkdown(LEGACY_COMMENT)
-    const reimported = markdownToCommentState(exported)
+    const reimported = await markdownToCommentState(exported)
     expect(commentEditorStateSchema.safeParse(reimported).success).toBe(true)
     expect(collectTypes(reimported)).not.toContain('math')
     expect(collectTypes(reimported)).not.toContain('math-inline')
@@ -309,14 +309,14 @@ describe('commentStateToMarkdown legacy shapes', () => {
 })
 
 describe('markdownToCommentState autolinks', () => {
-  it('links a bare scheme URL and exports it as a markdown link', () => {
-    const state = markdownToCommentState('see https://example.com now')
+  it('links a bare scheme URL and exports it as a markdown link', async () => {
+    const state = await markdownToCommentState('see https://example.com now')
     expect(collectLinks(state)).toEqual([{ url: 'https://example.com', text: 'https://example.com' }])
     expect(commentStateToMarkdown(state)).toBe('see [https://example.com](https://example.com) now')
   })
 
-  it('links www. hosts, emails, and bare domains with the composer rules', () => {
-    const state = markdownToCommentState('www.example.com/x and a@b.com and example.com')
+  it('links www. hosts, emails, and bare domains with the composer rules', async () => {
+    const state = await markdownToCommentState('www.example.com/x and a@b.com and example.com')
     expect(collectLinks(state)).toEqual([
       { url: 'http://www.example.com/x', text: 'www.example.com/x' },
       { url: 'mailto:a@b.com', text: 'a@b.com' },
@@ -324,27 +324,27 @@ describe('markdownToCommentState autolinks', () => {
     ])
   })
 
-  it('strips trailing punctuation and an unbalanced closing bracket from the match', () => {
-    const state = markdownToCommentState('visit https://example.com/test).')
+  it('strips trailing punctuation and an unbalanced closing bracket from the match', async () => {
+    const state = await markdownToCommentState('visit https://example.com/test).')
     expect(collectLinks(state)).toEqual([{ url: 'https://example.com/test', text: 'https://example.com/test' }])
     expect(collectTexts(state)).toContain(').')
   })
 
-  it('does not link the text of a markdown link again', () => {
-    const state = markdownToCommentState('[docs](https://example.com)')
+  it('does not link the text of a markdown link again', async () => {
+    const state = await markdownToCommentState('[docs](https://example.com)')
     expect(collectTypes(state)).toEqual(['paragraph', 'link', 'extended-text'])
     expect(collectLinks(state)).toEqual([{ url: 'https://example.com', text: 'docs' }])
   })
 
-  it('does not link inside a fenced code block', () => {
-    const state = markdownToCommentState('```ts\nconst url = "https://example.com"\n```')
+  it('does not link inside a fenced code block', async () => {
+    const state = await markdownToCommentState('```ts\nconst url = "https://example.com"\n```')
     expect(collectLinks(state)).toEqual([])
     expect(collectTypes(state)).toEqual(['codeblock'])
   })
 
-  it('stores linked bare URLs as link nodes, never autolink nodes', () => {
+  it('stores linked bare URLs as link nodes, never autolink nodes', async () => {
     for (const markdown of [...DIALECT_CASES, ...UNSUPPORTED_CASES]) {
-      expect(collectTypes(markdownToCommentState(markdown)), markdown).not.toContain('autolink')
+      expect(collectTypes(await markdownToCommentState(markdown)), markdown).not.toContain('autolink')
     }
   })
 })
@@ -358,21 +358,21 @@ describe('markdownToCommentState list depth gate', () => {
     return lines.join('\n')
   }
 
-  it('the last accepted depth returns a valid state', () => {
-    const state = markdownToCommentState(nestedList(4))
+  it('the last accepted depth returns a valid state', async () => {
+    const state = await markdownToCommentState(nestedList(4))
     expect(commentEditorStateSchema.safeParse(state).success).toBe(true)
   })
 
-  it('the first rejected depth throws the schema ZodError', () => {
-    expect(() => markdownToCommentState(nestedList(5))).toThrow(ZodError)
+  it('the first rejected depth throws the schema ZodError', async () => {
+    await expect(markdownToCommentState(nestedList(5))).rejects.toThrow(ZodError)
   })
 })
 
 describe('idempotence', () => {
-  it('export, re-import, and export again yields the same markdown', () => {
+  it('export, re-import, and export again yields the same markdown', async () => {
     for (const markdown of [...DIALECT_CASES, ...UNSUPPORTED_CASES]) {
-      const exported = commentStateToMarkdown(markdownToCommentState(markdown))
-      expect(commentStateToMarkdown(markdownToCommentState(exported)), markdown).toBe(exported)
+      const exported = commentStateToMarkdown(await markdownToCommentState(markdown))
+      expect(commentStateToMarkdown(await markdownToCommentState(exported)), markdown).toBe(exported)
     }
   })
 })

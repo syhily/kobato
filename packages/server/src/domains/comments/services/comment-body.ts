@@ -24,6 +24,6 @@ export function toCommentMarkdown(body: string): string {
   return legacy === null ? body : commentStateToMarkdown(legacy)
 }
 
-export function commentPlainText(body: string): string {
-  return lexicalStateToPlainText(markdownToCommentState(toCommentMarkdown(body)))
+export async function commentPlainText(body: string): Promise<string> {
+  return lexicalStateToPlainText(await markdownToCommentState(toCommentMarkdown(body)))
 }

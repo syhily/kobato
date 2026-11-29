@@ -26,12 +26,12 @@ function sanitizeCommentEmailHtml(html: string): string {
   return sanitizeHtmlString(html, 'comment-email')
 }
 
-function commentBodyEmailHtml(comment: { body: string; content: string | null }): string {
+async function commentBodyEmailHtml(comment: { body: string; content: string | null }): Promise<string> {
   if (comment.content !== null && comment.content !== '') {
     return sanitizeCommentEmailHtml(comment.content)
   }
   try {
-    return escapeHtml(commentPlainText(comment.body))
+    return escapeHtml(await commentPlainText(comment.body))
   } catch {
     return ''
   }
@@ -51,7 +51,7 @@ export async function sendNewComment(
   target: EntityTarget,
 ): Promise<SendResult> {
   const entity = await resolveEntity(db, target)
-  const commentHtml = commentBodyEmailHtml(commentInfo)
+  const commentHtml = await commentBodyEmailHtml(commentInfo)
   const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping new-comment email: target entity not found', { target })
@@ -79,8 +79,8 @@ export async function sendNewReply(
   target: EntityTarget,
 ): Promise<SendResult> {
   const entity = await resolveEntity(db, target)
-  const sourceHtml = commentBodyEmailHtml(source)
-  const replyHtml = commentBodyEmailHtml(reply)
+  const sourceHtml = await commentBodyEmailHtml(source)
+  const replyHtml = await commentBodyEmailHtml(reply)
   const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping reply email: target entity not found', { target })
@@ -111,7 +111,7 @@ export async function sendApprovedComment(
   target: EntityTarget,
 ): Promise<SendResult> {
   const entity = await resolveEntity(db, target)
-  const commentHtml = commentBodyEmailHtml(comment)
+  const commentHtml = await commentBodyEmailHtml(comment)
   const t = emailTranslator()
   if (entity === null) {
     log.warn('Skipping approval email: target entity not found', { target })

@@ -3,13 +3,13 @@ import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor } from 'lexical'
 
 import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
+import { resolveHeadlessDom, withHeadlessDom } from '@kobato/inkling/html/headless-dom'
 import { CODE_FENCE } from '@kobato/inkling/markdown/code-fence-transformer'
 import { downgradeLegacyCommentMath } from '@kobato/inkling/markdown/comment-legacy-math'
 import { COMMENT_EDITOR_NODES } from '@kobato/inkling/markdown/comment-nodes'
 import { COMMENT_MARKDOWN_TRANSFORMERS } from '@kobato/inkling/markdown/comment-transformers'
 import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '@kobato/inkling/transforms/autolink'
 import { createHeadlessEditor } from '@lexical/headless'
-import { withDOM } from '@lexical/headless/dom'
 import { $createLinkNode, $isAutoLinkNode, registerAutoLink } from '@lexical/link'
 import { $convertFromMarkdownString, $convertToMarkdownString } from '@lexical/markdown'
 import { $getRoot, $isElementNode } from 'lexical'
@@ -61,8 +61,9 @@ function importCommentMarkdown(editor: LexicalEditor, markdown: string): void {
   }
 }
 
-export function markdownToCommentState(markdown: string): CommentEditorState {
-  return withDOM(() => {
+export async function markdownToCommentState(markdown: string): Promise<CommentEditorState> {
+  const dom = await resolveHeadlessDom()
+  return withHeadlessDom(dom.window, () => {
     const editor = createCommentProfileEditor()
     importCommentMarkdown(editor, markdown)
 

@@ -138,21 +138,23 @@ five-level nested list parses fine but fails validation). Bare URLs still autoli
 `autolinkUrl`; `transforms/` is the React-free layer the headless closure may import, `plugins/` is the React layer)
 around the import update, then converts every produced `autolink` node to a `link` node — the only link shape the stored
 data and the HTML projection know. `commentStateToMarkdown(state)` applies the legacy-math downgrade
-(`markdown/comment-legacy-math`) first, then exports with the same transformers. `markdownToCommentState` runs under
-`withDOM` from `@lexical/headless/dom`: a card node created by the import (this profile's fenced-code block) serializes
-its nested editor through `exportDOM` (`exportJSON` → `serializeNestedEditorHtml` → `$generateHtmlFromNodes` →
-`document.createElement`), which throws when Node has no DOM. `withDOM` installs a happy-dom window on `globalThis`
-(`window`, `document`, `DOMParser`, `MutationObserver`, `getComputedStyle`) for the duration of a SYNCHRONOUS callback
-and restores the previous values — nothing asynchronous may run inside it, and the profile functions are synchronous for
-that reason. `commentStateToMarkdown` runs with no DOM — a parsed state carries no nested editor and the markdown export
+(`markdown/comment-legacy-math`) first, then exports with the same transformers. `markdownToCommentState` is async: it
+resolves the shared headless jsdom through `resolveHeadlessDom` (`html/headless-dom`) and runs the import inside
+`withHeadlessDom`, which installs the five globals Lexical's `exportDOM` path reads (`window`, `document`, `DOMParser`,
+`MutationObserver`, `getComputedStyle`) on `globalThis` for the duration of a SYNCHRONOUS callback and restores the
+previous values — nothing asynchronous may run inside the callback. The DOM is needed because a card node created by the
+import (this profile's fenced-code block) serializes its nested editor through `exportDOM` (`exportJSON` →
+`serializeNestedEditorHtml` → `$generateHtmlFromNodes` → `document.createElement`), which throws when Node has no DOM.
+`commentStateToMarkdown` is synchronous and DOM-free — a parsed state carries no nested editor and the markdown export
 is pure model-to-text, proven with the five DOM globals stubbed out in
 `packages/server/tests/unit/server/domains/comments/services/comment-body.test.ts`. Both functions and
 `COMMENT_EDITOR_NODES` are re-exported from the `/headless` barrel; the server's comment canonicalizer and legacy-row
 seam consume them, and `apps/kobato/tests/arch/lexical-node-whitelist.test.ts` derives the comment node manifest from
 `COMMENT_EDITOR_NODES`. Newline semantics: a blank line separates paragraphs, a single newline inside a paragraph
 imports as a `linebreak` node and exports as `\n` (`tests/unit/headless/comment-markdown.test.ts` — inkling's own suite
-runs under jsdom, where `withDOM` reuses the ambient window; the Node happy-dom path is exercised by the server-unit
-`packages/server/tests/unit/server/domains/comments/services/canonicalize.test.ts` fenced-code cases).
+runs under jsdom, where `resolveHeadlessDom` returns the ambient window; the Node jsdom path is exercised by the
+server-unit `packages/server/tests/unit/server/domains/comments/services/comment-body.test.ts` fenced-code resolve test
+and `canonicalize.test.ts`'s fenced-code cases).
 
 ### Comment surface — `@kobato/comments` (`sdks/comments`, ADR-0012 §1)
 
@@ -230,11 +232,9 @@ trimmed comment node set and the comment dialect transformers the server's canon
   eager).
 - Base node classes never reuse DOM global names (`Base*Node`). React Compiler runs on the layer.
 - The headless HTML API lazily imports jsdom only behind `src/html/headless-dom.ts`; `lexicalStateToHtml` owns the
-  render recipe. No second jsdom importer. The comment Markdown profile takes its DOM from `withDOM`
-  (`@lexical/headless/dom`, happy-dom) instead, so Node consumers receive happy-dom through `@lexical/headless`, which
-  the backend build inlines (`noExternal: true` in `apps/kobato/vite.backend.config.ts`), beside the jsdom the headless
-  HTML API already inlines — both are pure-JS code inside the bundle, so the SEA pipeline needs no asset entry for
-  either.
+  render recipe. No second jsdom importer. The same module serves the comment Markdown profile its DOM:
+  `resolveHeadlessDom` caches one jsdom instance, and `withHeadlessDom` installs its window on `globalThis` for the
+  synchronous Lexical export path, so the server bundle carries exactly one DOM implementation.
 
 ## Testing
 

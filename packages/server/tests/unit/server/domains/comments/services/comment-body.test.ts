@@ -1,3 +1,4 @@
+import { markdownToCommentState } from '@kobato/inkling/headless'
 import {
   commentPlainText,
   isLegacyCommentState,
@@ -95,15 +96,22 @@ describe('toCommentMarkdown', () => {
 })
 
 describe('commentPlainText', () => {
-  it('strips markdown markers to the comment text', () => {
-    expect(commentPlainText('**bold** plain')).toBe('bold plain')
+  it('strips markdown markers to the comment text', async () => {
+    expect(await commentPlainText('**bold** plain')).toBe('bold plain')
   })
 
-  it('reads the empty legacy state as empty text', () => {
-    expect(commentPlainText(serializedEmptyCommentBody())).toBe('')
+  it('reads the empty legacy state as empty text', async () => {
+    expect(await commentPlainText(serializedEmptyCommentBody())).toBe('')
   })
 
-  it('reads a legacy state through the same definition', () => {
-    expect(commentPlainText(LEGACY_BOLD_BODY)).toBe('bold plain')
+  it('reads a legacy state through the same definition', async () => {
+    expect(await commentPlainText(LEGACY_BOLD_BODY)).toBe('bold plain')
+  })
+})
+
+describe('markdownToCommentState through the headless DOM', () => {
+  it('resolves a fenced code block in a Node environment', async () => {
+    const state = await markdownToCommentState('```ts\nconst a = 1\n```')
+    expect(state.root.children).toHaveLength(1)
   })
 })
