@@ -627,9 +627,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:tools/tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -687,9 +684,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@kobato/ui':
         specifier: workspace:*
         version: link:../../sdks/ui
@@ -819,9 +813,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@kobato/ui':
         specifier: workspace:*
         version: link:../../sdks/ui
@@ -990,9 +981,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@kobato/ui':
         specifier: workspace:*
         version: link:../../sdks/ui
@@ -1101,9 +1089,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -1128,9 +1113,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@napi-rs/cli':
         specifier: 'catalog:'
         version: 3.11.1(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.11)
@@ -1197,9 +1179,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@maxmind/geoip2-node':
         specifier: 'catalog:'
         version: 7.1.0
@@ -1344,9 +1323,6 @@ importers:
       '@kobato/settings':
         specifier: workspace:*
         version: link:../../shared/settings
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@orpc/client':
         specifier: 'catalog:'
         version: 1.16.7(@opentelemetry/api@1.10.0)
@@ -1392,9 +1368,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@kobato/ui':
         specifier: workspace:*
         version: link:../ui
@@ -1461,9 +1434,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@kobato/ui':
         specifier: workspace:*
         version: link:../ui
@@ -1617,9 +1587,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@orpc/contract':
         specifier: 'catalog:'
         version: 1.16.7(@opentelemetry/api@1.10.0)
@@ -1650,9 +1617,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@orpc/client':
         specifier: 'catalog:'
         version: 1.16.7(@opentelemetry/api@1.10.0)
@@ -1725,9 +1689,6 @@ importers:
       '@kobato/i18n':
         specifier: workspace:*
         version: link:../i18n
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       '@types/jsdom':
         specifier: 'catalog:'
         version: 30.0.0
@@ -1767,9 +1728,6 @@ importers:
       '@kobato/settings':
         specifier: workspace:*
         version: link:../settings
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       react-router:
         specifier: 'catalog:'
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1785,9 +1743,6 @@ importers:
       '@formatjs/intl':
         specifier: 'catalog:'
         version: 6.2.1
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
@@ -1809,9 +1764,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../../tools/tsconfig
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1833,9 +1785,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1866,9 +1815,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@react-router/dev':
         specifier: 'catalog:'
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
@@ -1902,9 +1848,6 @@ importers:
       '@date-fns/tz':
         specifier: 'catalog:'
         version: 1.5.0
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@opentelemetry/sdk-metrics':
         specifier: 'catalog:'
         version: 3.1.1(@opentelemetry/api@1.10.0)
@@ -1962,9 +1905,6 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../test
-      '@kobato/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1986,8 +1926,6 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
-
-  tools/tsconfig: {}
 
 packages:
 

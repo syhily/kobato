@@ -32,7 +32,6 @@
     "@kobato/pack": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "bcryptjs": "catalog:",

@@ -27,7 +27,6 @@
     "@kobato/instance": "workspace:*",
     "@kobato/server": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@react-router/dev": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",

@@ -23,7 +23,6 @@
     "@kobato/base": "workspace:*",
     "@kobato/i18n": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "vitest": "catalog:",
     "zod": "catalog:"
   }

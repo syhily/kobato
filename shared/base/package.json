@@ -10,7 +10,6 @@
   "devDependencies": {
     "@date-fns/tz": "catalog:",
     "@kobato/i18n": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
     "date-fns": "catalog:",

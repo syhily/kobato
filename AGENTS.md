@@ -29,10 +29,10 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
 - `shared/` — the dependency floor (ADR-0012 §1): four isomorphic React-free leaves — `base`, `i18n`, `settings`,
   `catalog` — that every module of every project may import and that import only their own leaves in one direction,
   `i18n` ← `base` ← `settings` ← `catalog` (`shared/AGENTS.md`).
-- `tools/` — dev-support packages (`tsconfig`, `test`, `instance`, `pack`, `trace`), none of which ships. Product `src/`
-  never imports a tools package. `tools/test` holds everything an in-process test needs (fixtures and doubles, the
-  Vitest project table, `repo-root`) and depends on no product package; `tools/instance` holds everything that runs out
-  of process (the live-instance driver `src/*.ts` + `client/`, the process primitives, the Playwright journey support
+- `tools/` — dev-support packages (`test`, `instance`, `pack`, `trace`), none of which ships. Product `src/` never
+  imports a tools package. `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest
+  project table, `repo-root`) and depends on no product package; `tools/instance` holds everything that runs out of
+  process (the live-instance driver `src/*.ts` + `client/`, the process primitives, the Playwright journey support
   `src/browser/` with `playwright.config.ts`) and depends on `tools/test`; `tools/pack` holds the SEA pipeline, the Vite
   plugins with the front-end config factory, and the release scripts, and depends on `tools/instance` and `tools/test`.
   Between the tooling packages the direction is `pack` → `instance` → `test`, never the reverse, and the workspace
@@ -40,8 +40,8 @@ pnpm monorepo with five top-level code roots (ADR-0012 §1; `docs/` holds prose,
 
 Package shape: `package.json`, `AGENTS.md` (required), `src/` (runtime source only), `tests/` mirroring `src/`, plus
 `drizzle/` (db) or `assets|styles/` when owned; config files (`vite.config.ts`, `vitest.config.ts`, `tsconfig.json`,
-`drizzle.config.ts`) live at the package root. `tools/` packages carry `package.json`, `AGENTS.md`, `src/` (except
-config-only `tsconfig`), with `tests/` optional.
+`drizzle.config.ts`) live at the package root. `tools/` packages carry `package.json`, `AGENTS.md`, `src/`, with
+`tests/` optional.
 
 Naming (pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`): `kebab-case.ts` modules, `PascalCase.tsx`
 components, `use-kebab-case.ts(x)` hooks, `kebab-case-context.tsx` contexts, `*.controller.ts` controllers. Entity
@@ -92,14 +92,14 @@ A comment must describe the present, never a past state of the tree (`apps/kobat
 ## Import conventions
 
 All imports are absolute and module specifiers omit `.ts`/`.tsx`. A workspace package resolves through its own
-`package.json` `exports` — the one mechanism for the type checker, Vite, Vitest, and vite-node; the base
-`@kobato/tsconfig/tsconfig.base.json` carries compiler options only, no `paths`. Each app's `tsconfig.json` owns its
-aliases — source as `@/...`, test helpers as `@tests/...` (`apps/kobato`, `apps/sayaka`; the demo declares `@/...` only)
-— so `@/...` always means the importing app. Everything else is `@kobato/<package>/...`: a package imports itself
-through its own specifier and its helpers as `@kobato/<name>/tests/<path>`. A wildcard export over a code tree is the
-conditional `{ types: ["./*.ts", "./*.tsx"], default: "./*" }` — the `types` targets carry the extension because the
-type checker probes nothing, `default` lets the bundlers probe — and a directory entry that lands on an `index.ts` names
-it (`.../index`) for the same reason. No relative specifiers in source or tests — exceptions: React Router generated
+`package.json` `exports` — the one mechanism for the type checker, Vite, Vitest, and vite-node; the root
+`tsconfig.base.json` carries compiler options only, no `paths`. Each app's `tsconfig.json` owns its aliases — source as
+`@/...`, test helpers as `@tests/...` (`apps/kobato`, `apps/sayaka`; the demo declares `@/...` only) — so `@/...` always
+means the importing app. Everything else is `@kobato/<package>/...`: a package imports itself through its own specifier
+and its helpers as `@kobato/<name>/tests/<path>`. A wildcard export over a code tree is the conditional
+`{ types: ["./*.ts", "./*.tsx"], default: "./*" }` — the `types` targets carry the extension because the type checker
+probes nothing, `default` lets the bundlers probe — and a directory entry that lands on an `index.ts` names it
+(`.../index`) for the same reason. No relative specifiers in source or tests — exceptions: React Router generated
 `./+types/*`; the SEA pipeline's two build-output entries (`tools/pack/src/sea/server-entry.ts` → kobato's
 `build/server/index.js`, `sayaka-entry.ts` → sayaka's) and `sayaka-entry.ts`'s tools-internal `./sayaka-sea-cli`, so the
 pipeline holds no dependency on the sayaka app; generated probe JavaScript; and import-scanner test fixtures.

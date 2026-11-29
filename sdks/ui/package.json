@@ -47,7 +47,6 @@
     "@kobato/i18n": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@orpc/client": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@testing-library/jest-dom": "catalog:",

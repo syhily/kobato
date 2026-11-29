@@ -49,7 +49,6 @@
   "devDependencies": {
     "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@napi-rs/cli": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",

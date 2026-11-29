@@ -26,7 +26,6 @@
     "@kobato/inkling": "workspace:*",
     "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
     "@lexical/headless": "catalog:",
     "@lexical/link": "catalog:",

@@ -23,7 +23,6 @@
     "@kobato/api": "workspace:*",
     "@kobato/base": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@orpc/contract": "catalog:",
     "hono": "catalog:",
     "vitest": "catalog:"

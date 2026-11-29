@@ -51,7 +51,6 @@
     "@kobato/base": "workspace:*",
     "@kobato/i18n": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
     "@lexical/clipboard": "catalog:",
     "@lexical/headless": "catalog:",

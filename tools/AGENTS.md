@@ -4,8 +4,6 @@
 in the product (ADR-0011 §7): the one package that used to live here and does ship, `@kobato/font-split`, is a product
 package under `packages/font-split`.
 
-- `tsconfig` — configuration-only: `tsconfig.base.json`, the compiler options every package extends; it declares no
-  `paths` — packages resolve through their `exports`, each app owns its aliases.
 - `test` — everything an in-process test needs: Vitest fixtures/doubles, shared setup, the multi-package project
   definitions, `repo-root`, the Vitest base. PRODUCT-FREE: it depends on no product package and no other tools package.
 - `instance` — everything that runs out of process: the live-instance driver (`src/*.ts` + `client/`), the process

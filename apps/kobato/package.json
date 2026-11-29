@@ -51,7 +51,6 @@
     "@kobato/server": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
     "@lexical/react": "catalog:",
     "@number-flow/react": "catalog:",

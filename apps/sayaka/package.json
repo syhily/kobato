@@ -45,7 +45,6 @@
     "@kobato/perimeter": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@kobato/ui": "workspace:*",
     "@napi-rs/canvas": "catalog:",
     "@number-flow/react": "catalog:",

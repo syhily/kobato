@@ -11,7 +11,6 @@ import { dirname as posixDirname, normalize as posixNormalize } from 'node:path/
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
-const CONFIG_PACKAGE = '@kobato/tsconfig'
 
 const APP_DIRS = ['apps/kobato', 'apps/sayaka', 'apps/inkling-demo'] as const
 
@@ -78,7 +77,6 @@ const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
 const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
-  '@kobato/tsconfig': [],
   '@kobato/inkling': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/test'],
   '@kobato/comments': ['@kobato/base', '@kobato/i18n', '@kobato/ui', '@kobato/api', '@kobato/test'],
 
@@ -381,9 +379,6 @@ describe('package DAG', () => {
     for (const pkg of REPO_PACKAGES) {
       const allowed = ALLOWED_DECLARED_INTERNAL_DEPS[pkg.name]!
       for (const dep of declaredInternalDeps(pkg.name)) {
-        if (dep === CONFIG_PACKAGE) {
-          continue
-        }
         if (dep === pkg.name) {
           offenders.push(`${pkg.dir}/package.json declares itself`)
         } else if (!allowed.includes(dep)) {
@@ -416,11 +411,6 @@ describe('package DAG', () => {
             actual.add(target)
           }
         }
-      }
-
-      const tsconfig = `${REPO_ROOT}/${pkg.dir}/tsconfig.json`
-      if (existsSync(tsconfig) && readFileSync(tsconfig, 'utf8').includes(`${CONFIG_PACKAGE}/`)) {
-        actual.add(CONFIG_PACKAGE)
       }
 
       for (const target of actual) {
@@ -776,7 +766,7 @@ describe('package DAG', () => {
   })
 
   it('the base tsconfig carries no path table, and only the app tsconfigs declare aliases', () => {
-    const base = JSON.parse(readFileSync(`${REPO_ROOT}/tools/tsconfig/tsconfig.base.json`, 'utf8')) as {
+    const base = JSON.parse(readFileSync(`${REPO_ROOT}/tsconfig.base.json`, 'utf8')) as {
       compilerOptions: { paths?: unknown }
     }
     expect(base.compilerOptions.paths, 'workspace packages resolve through their package exports').toBeUndefined()

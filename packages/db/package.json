@@ -43,7 +43,6 @@
     "@kobato/inkling": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "bcryptjs": "catalog:",
     "drizzle-kit": "1.0.0-rc.6",

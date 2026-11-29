@@ -35,7 +35,6 @@
     "@kobato/inkling": "workspace:*",
     "@kobato/settings": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/tsconfig": "workspace:*",
     "@maxmind/geoip2-node": "catalog:",
     "@napi-rs/canvas": "catalog:",
     "@opentelemetry/api": "catalog:",
