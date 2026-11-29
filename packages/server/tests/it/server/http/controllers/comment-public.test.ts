@@ -582,7 +582,7 @@ describe('commentsRouter.preview', () => {
     })
   })
 
-  it('is rate limited like a reply, ahead of input validation', async () => {
+  it('is not blocked by an exhausted comment-post bucket', async () => {
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: {
@@ -592,9 +592,34 @@ describe('commentsRouter.preview', () => {
     })
     try {
       const ctx = makePublicCtx({ db })
-      await expect(call(commentsRouter.preview, { body: '' }, { context: ctx })).rejects.toMatchObject({
+      await expect(call(commentsRouter.replyComment, makeValidReplyInput(), { context: ctx })).rejects.toMatchObject({
         code: 'TOO_MANY_REQUESTS',
       })
+      const res = await call(commentsRouter.preview, { body: '**still** allowed' }, { context: ctx })
+      expect(res.content).toBe('<p><strong>still</strong> allowed</p>')
+    } finally {
+      setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
+      __resetRateLimitsForTests()
+    }
+  })
+
+  it('is rate limited under its own key while a reply is still accepted', async () => {
+    setBlogSettingsBundleForTests({
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      rateLimit: {
+        ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!,
+        resource: { windowSeconds: 60, maxAttempts: 0 },
+      },
+    })
+    try {
+      const ctx = makePublicCtx({ db })
+      await expect(call(commentsRouter.preview, { body: 'blocked' }, { context: ctx })).rejects.toMatchObject({
+        code: 'TOO_MANY_REQUESTS',
+      })
+      const pid = await seedPost('preview-own-budget')
+      await seedMetricRow('post', pid, 'pub-reply')
+      const res = await call(commentsRouter.replyComment, makeValidReplyInput(), { context: ctx })
+      expect(res.comment).toMatchObject({ name: 'Alice', isPending: true })
     } finally {
       setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
       __resetRateLimitsForTests()

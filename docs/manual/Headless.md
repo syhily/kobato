@@ -39,10 +39,11 @@ version X talk to backend at version X" is the whole compatibility story. Minimu
 - The shared leaves your renderer reads: `@kobato/catalog` for the listing/read models, `@kobato/base/lexical` for the
   stored body's schemas and facts.
 - `@kobato/comments` — the comment surface: comment bodies are Markdown strings over the wire (the server stores the
-  canonicalized Lexical state, gated by `@kobato/base/lexical/comment-schema`). `CommentMarkdownEditor` composes a body
-  with a Markdown toolbar and a server-rendered preview tab (`comments.preview`), `CommentContentHtml` renders a stored
-  one, and `comment-body-helpers` reads its plain text. It is a React surface depending on `@kobato/api` (the preview
-  procedure) and `@kobato/ui`.
+  Markdown itself beside the rendered HTML; the Lexical state is only the in-memory render step, validated through
+  `@kobato/base/lexical/comment-schema`). `CommentMarkdownEditor` composes a body with a Markdown toolbar and a
+  server-rendered preview tab (`comments.preview`, rate limited separately from posting), `CommentContentHtml` renders a
+  stored one, and `comment-body-helpers` reads its plain text. It is a React surface depending on `@kobato/api` (the
+  preview procedure) and `@kobato/ui`.
 - `@kobato/perimeter` — the Hono layer in front of kobato (ADR-0012 §5), for a front-end that stands in front of the
   backend the way sayaka does: `createKobatoPerimeter(options)` returns the middlewares that forward `/rpc/*`,
   `/admin/*`, and `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped

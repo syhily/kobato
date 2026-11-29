@@ -42,6 +42,8 @@ that imports no UI package, no message copy, and no route data is not a ui modul
   (`nowIso`, the hydration-safe document clock), `lib/use-document-csrf-token.ts`, `lib/use-document-labels.ts`. No
   module here reads React Router's `useRouteLoaderData` — root route data reaches the package only as document facts
   through the shell each app root mounts (`apps/kobato/tests/arch/web-direction.test.ts`).
+- `lib/viewport-zoom-lock.ts` — the refcounted iOS viewport lock (`acquireViewportZoomLock` / `releaseViewportZoomLock`
+  / `isIosWebKit`) both apps' `useIosNoZoomOnFocus` hooks hold.
 - `lib/blog-settings-context.tsx` — one context per settings section (never one bundle context); adding a section =
   create the context and register it in `SECTION_CONTEXTS_ANY`.
 - `lib/LocaleSyncProvider.tsx` with its transport `lib/locale-sync.ts` — the cross-tab locale announcement: a

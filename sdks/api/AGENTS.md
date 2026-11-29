@@ -144,13 +144,13 @@ their own.
   validates post/page bodies with the floor's `@kobato/base/lexical` schemas (ADR-0012 §1). Comment bodies are plain
   Markdown strings bounded by `COMMENT_BODY_MAX_CHARS` (40,000 chars): `comment.getRaw` returns the stored Markdown, and
   the anonymous `public.comments.preview` answers the prerendered HTML projection without persisting — the caller's
-  renderer sanitizes it. `src/browser/` additionally imports `@orpc/react-query`, `@tanstack/react-query`, and `react`
-  (`use-notifications`' `useCallback`), and its one shared-leaf import is `@kobato/base/utils/type-guards`
-  (`use-notifications`' `isRecord`). `@types/react` is declared only to pin `@orpc/react-query`'s and
-  `@tanstack/react-query`'s peer resolution to the workspace's single React copy, and `react` is that pin plus a runtime
-  import of `use-notifications` — `src/browser/` is the one tree that imports `react`, and no module outside it does.
-  `src/contracts/` imports no `@orpc/*` package and never imports `src/rpc/` or `src/client/`
-  (`apps/kobato/tests/arch/shared-react-free.test.ts`).
+  renderer sanitizes it, and the procedure is rate limited separately from posting (its own keyed `resource` budget).
+  `src/browser/` additionally imports `@orpc/react-query`, `@tanstack/react-query`, and `react` (`use-notifications`'
+  `useCallback`), and its one shared-leaf import is `@kobato/base/utils/type-guards` (`use-notifications`' `isRecord`).
+  `@types/react` is declared only to pin `@orpc/react-query`'s and `@tanstack/react-query`'s peer resolution to the
+  workspace's single React copy, and `react` is that pin plus a runtime import of `use-notifications` — `src/browser/`
+  is the one tree that imports `react`, and no module outside it does. `src/contracts/` imports no `@orpc/*` package and
+  never imports `src/rpc/` or `src/client/` (`apps/kobato/tests/arch/shared-react-free.test.ts`).
 - A browser hook imports the contract, the client, and TanStack Query — never a UI package (`@kobato/ui` and
   `@kobato/inkling`), never message copy (the `@kobato/i18n` message catalogs `messages/*`, the fallback catalog
   `fallback-messages`, and the label tables `inkling-labels/*`), never a consumer's route data (React Router);

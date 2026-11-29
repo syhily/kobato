@@ -2,9 +2,8 @@
 
 The comment surface (ADR-0012 §1): the Markdown comment editor (`src/CommentMarkdownEditor.tsx`), the read-only comment
 content renderer (`src/CommentContentHtml.tsx`), the editor's pure Markdown helpers (`src/comment-markdown-insert.ts`,
-`src/comment-body-helpers.ts`), the preview-fetch hook (`src/use-comment-preview.ts`), and the refcounted iOS viewport
-lock (`src/viewport-zoom-lock.ts`). Private sdk package — never published; consumed by the workspace (`apps/kobato`) and
-the public site (`apps/sayaka`) through `@kobato/comments/*`.
+`src/comment-body-helpers.ts`), and the preview-fetch hook (`src/use-comment-preview.ts`). Private sdk package — never
+published; consumed by the workspace (`apps/kobato`) and the public site (`apps/sayaka`) through `@kobato/comments/*`.
 
 ## Contract
 
@@ -27,8 +26,6 @@ the public site (`apps/sayaka`) through `@kobato/comments/*`.
 - `comment-body-helpers.ts` (`commentBodyPlainText(markdown)`) is the display-only Markdown-to-text stripper for
   excerpts and the blank check; `content` remains the render source.
 - `CommentContentHtml` renders the stored `content` HTML through `@kobato/base/sanitize`'s `'comment'` preset.
-- `viewport-zoom-lock.ts` is the refcounted iOS viewport lock (`acquireViewportZoomLock` / `releaseViewportZoomLock` /
-  `isIosWebKit`) both apps' `useIosNoZoomOnFocus` hooks hold.
 - `styles/comments.css` is the package's one product-token `@source` partial (scans `../src`), composed by the admin and
   public surface entries.
 

@@ -22,6 +22,7 @@ import {
   commentTokenCookie,
   localizedOrpcError,
   implementPublic,
+  rateLimitByIp,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -117,7 +118,7 @@ const edit = impl
     return { comment: asCommentItemWire(updated) }
   })
 
-const preview = replyImpl.preview.handler(async ({ input }) => {
+const preview = impl.preview.use(rateLimitByIp('comment-preview', 'resource')).handler(async ({ input }) => {
   const content = await previewCommentContent(input.body)
   return { content }
 })

@@ -61,10 +61,11 @@ feature files. Once a subdirectory exists (`services/`, `repos/`), the root file
 - `comments/`: a comment's wire `body` is its Markdown source (`COMMENT_BODY_MAX_CHARS` bound in the contract).
   `services/canonicalize.ts` parses it through Inkling's headless `markdownToCommentState`, gates it (block/link/length
   limits, blank check), and stores the prerendered `content` HTML beside the unchanged Markdown; `previewCommentContent`
-  is the same render without persistence, answering `public.comments.preview`. `services/comment-body.ts` is the
-  legacy-row seam: `isLegacyCommentState` detects a serialized Lexical state, `toCommentMarkdown` converts it back to
-  Markdown, and `commentPlainText` extracts plain text through the same seam. `services/backfill-markdown.ts` converts
-  legacy rows in id-ordered CAS pages at boot (best-effort logging, skipped under Vitest).
+  is the same render without persistence, answering `public.comments.preview`, which draws on its own keyed budget
+  (`rateLimitByIp('comment-preview', 'resource')`) separate from the comment-post limiter. `services/comment-body.ts` is
+  the legacy-row seam: `isLegacyCommentState` detects a serialized Lexical state, `toCommentMarkdown` converts it back
+  to Markdown, and `commentPlainText` extracts plain text through the same seam. `services/backfill-markdown.ts`
+  converts legacy rows in id-ordered CAS pages at boot (best-effort logging, skipped under Vitest).
 - Outbound webmentions are `webmention_outbox` rows (UNIQUE(source,target)) driven by a sequential single-worker loop:
   `sent` rows never re-send; a later republish only raises `nextRetryAt`.
 
