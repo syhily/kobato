@@ -1,8 +1,9 @@
 import type { HostCard } from '@kobato/inkling/nodes/cards/host-cards'
 import type { Klass, LexicalNode, SerializedEditorState } from 'lexical'
 
-import { codeBlockFence, stripFenceLines } from '@kobato/inkling/markdown/card-shortcuts'
-import { FENCE_END_REGEXP, FENCE_IMPORT_REGEXP } from '@kobato/inkling/markdown/grammar'
+import { stripFenceLines } from '@kobato/inkling/markdown/card-shortcuts'
+import { CODE_FENCE } from '@kobato/inkling/markdown/code-fence-transformer'
+import { FENCE_END_REGEXP } from '@kobato/inkling/markdown/grammar'
 import { DEFAULT_TRANSFORMERS } from '@kobato/inkling/markdown/transformers'
 import { MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
 import { assembleCardNodeOnce } from '@kobato/inkling/nodes/assemble-card-node'
@@ -16,7 +17,6 @@ import {
   createCardTransformer,
 } from '@kobato/inkling/nodes/cards/card-markdown-transformers'
 import { getHostCards } from '@kobato/inkling/nodes/cards/host-card-registry'
-import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { resolveGfmPipeTableLines } from '@kobato/inkling/nodes/table/table-facts'
 import {
   $createTableCellNode,
@@ -76,22 +76,6 @@ export const CARD_TRANSFORMERS: Transformer[] = [
   ...MARKDOWN_CARDS.flatMap((card) => (card.markdownTransformer ? [card.markdownTransformer] : [])),
   MARKDOWN_CARD_TRANSFORMER,
 ]
-
-const CODE_FENCE: MultilineElementTransformer = {
-  dependencies: [CodeBlockNode],
-  export: (node) => {
-    if (!$isCodeBlockNode(node)) {
-      return null
-    }
-    return codeBlockFence(node.language, node.code)
-  },
-  regExpEnd: FENCE_END_REGEXP,
-  regExpStart: FENCE_IMPORT_REGEXP,
-  replace: (rootNode, _children, startMatch, _endMatch, linesInBetween, _isImport) => {
-    rootNode.append($createCodeBlockNode({ code: stripFenceLines(linesInBetween), language: startMatch[1] }))
-  },
-  type: 'multiline-element',
-}
 
 const TABLE_ROW_REG_EXP = /^\|(.+)\|\s*$/
 

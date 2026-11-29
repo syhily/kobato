@@ -132,6 +132,24 @@ stays here is the editor's own read side: the save-pipeline readers (`collect`, 
 CONSUMES this model; the feed downgrade + defensive host-card substitution live server-side
 (`packages/server/src/infra/lexical/projection-state.ts`) and import back into `/headless` — never the reverse.
 
+`headless/comment-markdown.ts` is the comment Markdown profile: `markdownToCommentState(markdown)` parses a comment body
+on a headless editor that registers ONLY the trimmed comment node set (`markdown/comment-nodes` — the base nodes minus
+headings, asides, and tables, plus `CodeBlockNode`; no host cards, no card registry) with the comment dialect
+transformers (`markdown/comment-transformers`) plus the multiline code fence (`markdown/code-fence-transformer`, shared
+with `markdown/round-trip`), then validates the result against the floor's `commentEditorStateSchema` and throws the
+schema's `ZodError` when the floor rejects it — reachable through the list-depth limit (`COMMENT_LIST_MAX_DEPTH` = 4: a
+five-level nested list parses fine but fails validation). Bare URLs keep the composer's autolink behaviour: the import
+registers `registerAutoLink` with the shared matchers (`transforms/autolink` — `INKLING_AUTOLINK_MATCHERS`,
+`AUTOLINK_SEPARATOR`, `autolinkUrl`; `transforms/` is the React-free layer the headless closure may import, `plugins/`
+is the React layer) around the import update, then converts every produced `autolink` node to a `link` node — the only
+link shape the stored data and the HTML projection know. `commentStateToMarkdown(state)` applies the legacy-math
+downgrade (`markdown/comment-legacy-math`) first, then exports with the same transformers. Both functions and the two
+lists are re-exported from the `/headless` barrel. Nothing consumes the two functions yet; the composer's twin lists in
+`@kobato/comments/editor/**` are the live ones, pinned equal to the profile's by
+`sdks/comments/tests/unit/editor/comment-profile-parity.test.ts`. Newline semantics: a blank line separates paragraphs,
+a single newline inside a paragraph imports as a `linebreak` node and exports as `\n`
+(`tests/unit/headless/comment-markdown.test.ts`).
+
 ### Comment surface — `@kobato/comments` (`sdks/comments`, ADR-0012 §4)
 
 The comment surface is its own private sdk package; this package keeps only the LEAN entries it consumes (the exact-file

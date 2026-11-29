@@ -46,4 +46,7 @@ surface through its own `@kobato/comments/*` specifiers and Inkling through the 
 test mocks `@kobato/inkling/host-composer` / `@kobato/inkling/surface` rather than mounting a live editor. The
 card-rendering spec (`tests/unit/CommentBodyEditor.cards.test.tsx`) mounts the live composer and must NOT import
 `@kobato/inkling/tests/utils/test-editor.ts` — that helper's top-level `registerCardDecorateAdapter()` would mask the
-entry's own fallback registration. Run with `pnpm test sdks/comments`.
+entry's own fallback registration. `tests/unit/editor/comment-profile-parity.test.ts` pins that the comment Markdown
+profile in `@kobato/inkling/headless` (`markdownToCommentState` / `commentStateToMarkdown`, with its node and
+transformer lists) stays equal to this package's `editor/comment-editor-nodes` and
+`editor/comment-markdown-transformers`. Run with `pnpm test sdks/comments`.

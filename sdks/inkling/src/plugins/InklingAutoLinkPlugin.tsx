@@ -1,4 +1,4 @@
-import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '@kobato/inkling/plugins/behaviour/autolink'
+import { AUTOLINK_SEPARATOR, INKLING_AUTOLINK_MATCHERS } from '@kobato/inkling/transforms/autolink'
 import { AutoLinkNode, registerAutoLink } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'

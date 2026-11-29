@@ -1,12 +1,12 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   AUTOLINK_SEPARATOR,
   autolinkUrl,
   INKLING_AUTOLINK_MATCHERS,
   stripUrlTrailingPunctuation,
-} from '@kobato/inkling/plugins/behaviour/autolink'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+} from '@kobato/inkling/transforms/autolink'
 import { $createLinkNode, $isAutoLinkNode, $isLinkNode, AutoLinkNode, LinkNode, registerAutoLink } from '@lexical/link'
 import { $createParagraphNode, $createTextNode, $getRoot, $isTextNode, createEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
