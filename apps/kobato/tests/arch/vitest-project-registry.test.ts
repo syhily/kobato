@@ -1,16 +1,16 @@
 import { COMMENTS_UNIT_INCLUDE } from '@kobato/test/projects/comments-unit'
 import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
-import { HONO_UNIT_INCLUDE } from '@kobato/test/projects/hono-unit'
 import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
 import {
   allTestProjects,
   commentsUnitConfigPath,
   demoUnitConfigPath,
   fontsUnitConfigPath,
-  honoUnitConfigPath,
+  sdkUnitConfigPath,
   inklingUnitConfigPath,
   packUnitConfigPath,
 } from '@kobato/test/projects/registry'
+import { SDK_UNIT_INCLUDE } from '@kobato/test/projects/sdk-unit'
 import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
 import { vitestTestBase } from '@kobato/test/vitest.base'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -60,7 +60,7 @@ const PINNED_INLINE_PROJECT_NAMES = [
 const PINNED_CONFIG_PATH_ENTRIES = [
   inklingUnitConfigPath,
   commentsUnitConfigPath,
-  honoUnitConfigPath,
+  sdkUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   fontsUnitConfigPath,
@@ -138,7 +138,7 @@ function configPathIncludes(): Array<readonly [readonly string[], string]> {
   return [
     [INKLING_UNIT_INCLUDE, 'inkling-unit'],
     [COMMENTS_UNIT_INCLUDE, 'comments-unit'],
-    [HONO_UNIT_INCLUDE, 'hono-unit'],
+    [SDK_UNIT_INCLUDE, 'sdk-unit'],
     [DEMO_UNIT_INCLUDE, 'demo-unit'],
     [PACK_UNIT_INCLUDE, 'pack-unit'],
     [FONTS_UNIT_INCLUDE, 'fonts-unit'],
@@ -293,7 +293,7 @@ describe('vitest project registry', () => {
     const sourceChecks: Array<[string, string]> = [
       [inklingUnitConfigPath, 'inklingUnitProject('],
       [commentsUnitConfigPath, 'commentsUnitProject('],
-      [honoUnitConfigPath, 'honoUnitProject('],
+      [sdkUnitConfigPath, 'sdkUnitProject('],
       [demoUnitConfigPath, 'demoUnitProject('],
       [packUnitConfigPath, 'PACK_UNIT_INCLUDE'],
       [fontsUnitConfigPath, 'FONTS_UNIT_INCLUDE'],
@@ -309,7 +309,7 @@ describe('vitest project registry', () => {
       'vitest.config.ts',
       'tools/test/src/projects/inkling-unit.ts',
       'tools/test/src/projects/comments-unit.ts',
-      'tools/test/src/projects/hono-unit.ts',
+      'tools/test/src/projects/sdk-unit.ts',
       'tools/test/src/projects/demo-unit.ts',
     ]) {
       expect(readFileSync(join(REPO_ROOT, path), 'utf8'), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)

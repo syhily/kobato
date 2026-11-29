@@ -3,7 +3,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
-import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
+import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'

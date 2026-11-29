@@ -1,7 +1,8 @@
 {
-  "name": "@kobato/hono",
+  "name": "@kobato/sdk",
   "version": "8.2.2-dev",
   "private": true,
+  "description": "The sdk for an application standing in front of a kobato backend",
   "type": "module",
   "exports": {
     "./tests/*": {

@@ -15,7 +15,7 @@ lives in ONE canonical owner package's `tests/utils/`, imported cross-package as
 fixtures must not move back here. Canonical fixture owners: `@kobato/base/tests/utils/blog-settings.ts`,
 `@kobato/base/tests/utils/i18n.ts`, `@kobato/api/tests/utils/{catalog,notifications,stub-kobato}.ts` (`stub-kobato.ts`
 is the generic kobato-backend double — stubbed procedures behind a real oRPC `RPCHandler`, ridden by the REAL
-`createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/hono`'s relay tests and sayaka's
+`createKobatoServerClient` transport over a stubbed `globalThis.fetch` — which `@kobato/sdk`'s relay tests and sayaka's
 resource/protocol pins share; sayaka keeps only its request-context glue in `apps/sayaka/tests/utils/stub-kobato.ts`),
 `@kobato/inkling/tests/utils/lexical.ts`, `@kobato/ui/tests/utils/render.tsx` (the workspace-canonical web render helper
 — QueryClientProvider → ThemeProvider → settings bundle → `DocumentFactsProvider` → `I18nProvider` over the test facts,
@@ -46,12 +46,12 @@ by include globs alone (directory purpose + the `*.duckdb.test.ts` / `*.iso.test
 projects (`base-unit`, `base-snaps`) glob its mirrored directory tests (`packages/base/tests/**/{unit,snaps}/**`); each
 module group has ONE multi-project owner (`{api,db,server}-projects.ts`, which also owns its `*-duckdb` and `-iso-*`
 twins); single-project packages keep a package-local `tests/**/vitest.config.ts` on `vitestTestBase`, referenced by path
-— `comments-unit` and `hono-unit` share the factory pattern (`commentsUnitProject(plugins)` / `honoUnitProject()` in
-their `projects/<name>-unit.ts`). Each app owns its projects in `projects/<app>-app-projects.ts`:
-`kobato-app-projects.ts` covers the kobato app's six trees — `app-arch` on the product-free Node setup, `app-unit` /
-`app-snaps` on vmThreads over `apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM wrappers with the settings-mutation
-mock and the blog-settings bundle), the forks-pool `app-tz-unit` for the one runtime-`TZ` write, and the isolated
-`app-it` / `app-duckdb`; `sayaka-app-projects.ts` — `sayaka-unit` / `sayaka-snaps` point their setups at
+— `comments-unit` and `sdk-unit` share the factory pattern (`commentsUnitProject(plugins)` / `sdkUnitProject()` in their
+`projects/<name>-unit.ts`). Each app owns its projects in `projects/<app>-app-projects.ts`: `kobato-app-projects.ts`
+covers the kobato app's six trees — `app-arch` on the product-free Node setup, `app-unit` / `app-snaps` on vmThreads
+over `apps/kobato/tests/utils/setup/{unit,snaps}.ts` (DOM wrappers with the settings-mutation mock and the blog-settings
+bundle), the forks-pool `app-tz-unit` for the one runtime-`TZ` write, and the isolated `app-it` / `app-duckdb`;
+`sayaka-app-projects.ts` — `sayaka-unit` / `sayaka-snaps` point their setups at
 `apps/sayaka/tests/utils/setup/{unit,snaps}.ts`: DOM/vmThreads wrappers with the blog-settings bundle, no server/db
 seams; `sayaka-it` runs `apps/sayaka/tests/it` — the public route loaders driven through the stub-Kobato harness — on
 the default `threads` pool behind `setup/it.ts`, the Node base with the blog-settings bundle, with 30 s test and 120 s

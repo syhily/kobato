@@ -14,21 +14,22 @@ pnpm monorepo with four top-level code roots (`docs/` holds prose, gitignored `d
   public document perimeter and forwards `/rpc/*` and `/admin/*`+`/editor/*` to `kobato`), and `inkling-demo`
   (standalone Inkling playground, a React Router 8 **SPA** project like the workspace — `pnpm demo`, port 4323).
 - `sdks/` — the public surface (ADR-0012 §1): the packages an external user imports and that will be published — `api`
-  (the contract, the oRPC procedure metadata, the client transport, and the browser assembly), `ui` (`@kobato/ui`, the
-  design system, the document shell, and the features both front-ends render that call a procedure — the notifications
-  family, `use-logout`, `toast-api-error`), `inkling` (`@kobato/inkling`, the Lexical editor with a React-free
-  `/headless/` document model), and `hono` (`@kobato/hono`, the Hono layer in front of a kobato backend — forwarding,
-  the two inbound protocol relays, the visitor address, the scheme fix — configured through options, never an
-  environment variable, ADR-0012 §5) — plus `comments` (`@kobato/comments`, the private comment surface — the Markdown
-  comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
+  (`@kobato/api`, the contract the server implements: the oRPC procedure metadata, the client transport, and the browser
+  assembly), `ui` (`@kobato/ui`, the design system, the document shell, and the features both front-ends render that
+  call a procedure — the notifications family, `use-logout`, `toast-api-error`), `inkling` (`@kobato/inkling`, the
+  Lexical editor with a React-free `/headless/` document model), and `comments` (`@kobato/comments`, the private comment
+  surface — the Markdown comment editor and the content renderer, ADR-0012 §1) (`sdks/AGENTS.md`).
 - `packages/` — private product packages, never published: `packages/base` (`@kobato/base`), the dependency floor
   (ADR-0012 §1) — nine isomorphic React-free directories — `utils`, `auth`, `assets`, `distribution`, `sanitize`,
   `lexical`, `i18n`, `settings`, `catalog` — that every module of every project may import, with the direction between
-  them pinned at directory level (`packages/base/AGENTS.md`) — plus `@kobato/server` and `@kobato/db`. `@kobato/server`
-  owns the backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app (`http/kobato-app`,
-  `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/fonts`
-  (`packages/fonts`) is the Rust font-slicing addon: the product reaches it only through `nativeRequire` with a
-  specifier string, never an import.
+  them pinned at directory level (`packages/base/AGENTS.md`) — plus `@kobato/server`, `@kobato/db`, and `@kobato/sdk`.
+  `@kobato/server` owns the backend's boot sequence (`bootstrap/start-kobato`) and the workspace-serving Hono app
+  (`http/kobato-app`, `http/spa-shell`) — the app hands over the workspace build's location, nothing more. `@kobato/sdk`
+  (`packages/sdk`) is the sdk for an application standing in front of a kobato backend — the Hono layer with the
+  forwarding, the two inbound protocol relays, the visitor address, and the scheme fix, configured through options,
+  never an environment variable (ADR-0012 §5): it depends on `@kobato/api` and nothing else of kobato but the floor; the
+  server implements the contract and never depends on the sdk. `@kobato/fonts` (`packages/fonts`) is the Rust
+  font-slicing addon: the product reaches it only through `nativeRequire` with a specifier string, never an import.
 - `tools/` — dev-support packages (`test`, `pack`), none of which ships. Product `src/` never imports a tools package.
   `tools/test` holds everything an in-process test needs (fixtures and doubles, the Vitest project table, `repo-root`)
   and depends on no product package; `tools/pack` holds the SEA pipeline, the Vite plugins with the front-end config
@@ -119,12 +120,15 @@ section pins the direction graph only — package composition rules live in each
   level (the directory DAG lives in `packages/base/AGENTS.md`).
 - Two rules carry the roots (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`): **`packages/base` may
   be imported by every module; `packages/server`, `packages/db`, and `packages/fonts` are mounted only by `apps/kobato`,
-  its tests, and the tools**; **an sdk imports `packages/base` and never another `packages/*` package or an app**.
+  its tests, and the tools**; **an sdks package imports `packages/base` and never another `packages/*` package or an
+  app, and `@kobato/sdk` imports `@kobato/api` and `packages/base` — never `packages/server`, `packages/db`, or
+  `packages/fonts` — and never an app**.
 - `sdks/` direction: `@kobato/base` ← `api` ← `ui` ← `inkling` and `@kobato/base` ← `api` ← `ui` ← `comments` — the two
   top packages never import each other, and an sdk imports the floor package and the sdk packages below it, never one
   above; `@kobato/inkling` → `ui`, `base`; `@kobato/comments` → `api` (the browser assembly), `ui`, `base`, never
-  `@kobato/inkling`. `@kobato/hono` sits beside `ui` on the same step (`@kobato/base` ← `api` ← `hono`): it imports the
-  api client and the floor package, and no sdk imports it.
+  `@kobato/inkling`. `@kobato/sdk` sits beside `ui` on the same step (`@kobato/base` ← `api` ← `sdk`): it imports the
+  api client and the floor package, nothing else of kobato, and no sdks package imports it; `@kobato/server` implements
+  the contract and never depends on the sdk.
 - `@kobato/api` → `@kobato/base` only: the contract validates post/page bodies with the floor's `@kobato/base/lexical`
   schemas (ADR-0012 §1).
 - `@kobato/api/browser/*` is the built-in frontend's ambient, UI-bound assembly — the browser client, the TanStack Query
@@ -132,9 +136,9 @@ section pins the direction graph only — package composition rules live in each
   TanStack Query — never a UI package, never message copy, never a consumer's route data (ADR-0011 §3,
   `apps/kobato/tests/arch/base-react-free.test.ts`). `@kobato/server`, `@kobato/db`, and
   `sdks/api/src/{contracts,rpc,client}` never import it.
-- `@kobato/server` → `db`, `api`, `@kobato/base`, and Inkling only via `/headless`; never `ui` in `src/`.
-  `bootstrap/start-kobato` is its composition root — the one module that knows every layer, which nothing inside the
-  package imports — and `apps/kobato/src` reaches the package through it and the SEA VFS seam alone.
+- `@kobato/server` → `db`, `api`, `@kobato/base`, and Inkling only via `/headless`; never `ui` or `@kobato/sdk` in
+  `src/`. `bootstrap/start-kobato` is its composition root — the one module that knows every layer, which nothing inside
+  the package imports — and `apps/kobato/src` reaches the package through it and the SEA VFS seam alone.
 - `@kobato/db` → `@kobato/base`, inkling headless; it owns every query, transaction, native connection, and row model,
   never wire shapes.
 - Web direction: `@kobato/ui` (`sdks/ui`) is the design system, the document shell, and the features both front-ends
@@ -230,7 +234,7 @@ Tests live next to the covered package — no root-level test tree.
   `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
   `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree and framework entries: `ui/**`, `routes.ts`,
-  `root.tsx`, `entry.server.tsx`), `api`, `hono`, `db`, `server`, and `@kobato/base`. The product UI trees — everything
+  `root.tsx`, `entry.server.tsx`), `api`, `sdk`, `db`, `server`, and `@kobato/base`. The product UI trees — everything
   under `sdks/ui`, `sdks/comments`, `apps/kobato/src/ui`, `apps/sayaka/src/ui`, and `@kobato/inkling` — sit outside the
   workspace coverage thresholds by design.
 

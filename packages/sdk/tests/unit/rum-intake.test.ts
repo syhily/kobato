@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
-import { createKobatoHono } from '@kobato/hono/create-kobato-hono'
+import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
 

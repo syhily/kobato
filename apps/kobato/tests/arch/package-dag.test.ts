@@ -83,7 +83,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/base': ['@kobato/test'],
 
   '@kobato/api': ['@kobato/base', '@kobato/test'],
-  '@kobato/hono': ['@kobato/api', '@kobato/base', '@kobato/test'],
+  '@kobato/sdk': ['@kobato/api', '@kobato/base', '@kobato/test'],
   '@kobato/db': ['@kobato/inkling', '@kobato/test', '@kobato/base'],
 
   '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', '@kobato/base'],
@@ -96,7 +96,7 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
     '@kobato/api',
     '@kobato/base',
     '@kobato/comments',
-    '@kobato/hono',
+    '@kobato/sdk',
     '@kobato/inkling',
     '@kobato/pack',
     '@kobato/test',
@@ -114,7 +114,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   '@kobato/base': ['@kobato/base'],
 
   '@kobato/api': ['@kobato/api', '@kobato/base'],
-  '@kobato/hono': ['@kobato/hono', '@kobato/api', '@kobato/base'],
+  '@kobato/sdk': ['@kobato/sdk', '@kobato/api', '@kobato/base'],
   '@kobato/db': ['@kobato/db', '@kobato/inkling', '@kobato/base'],
   '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/base'],
   '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base'],
@@ -129,7 +129,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
     '@kobato/server',
     '@kobato/ui',
   ],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/hono', '@kobato/ui'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/comments', '@kobato/sdk', '@kobato/ui'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts'],
@@ -602,10 +602,10 @@ describe('package DAG', () => {
     expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
   })
 
-  it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
+  it('the sdks and the sdk package never import a private backend package or an app (ADR-0012 §1 rule 1)', () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
-    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/hono/src']) {
+    for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'packages/sdk/src']) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
@@ -614,12 +614,12 @@ describe('package DAG', () => {
         }
       }
     }
-    expect(offenders, 'the public surface never reaches the private packages or an app').toEqual([])
+    expect(offenders, 'the public surface and the sdk never reach the private packages or an app').toEqual([])
   })
 
-  it('@kobato/hono takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
+  it('@kobato/sdk takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('sdks/hono/src')) {
+    for (const file of sourceFiles('packages/sdk/src')) {
       const source = readSource(file)
       if (source.includes('process.env') || source.includes('import.meta.env')) {
         offenders.push(file)
@@ -628,6 +628,45 @@ describe('package DAG', () => {
     expect(
       offenders,
       'the Hono layer reads no process.env or import.meta.env — sayaka maps SAYAKA_* into the options',
+    ).toEqual([])
+  })
+
+  it('packages/server never imports @kobato/sdk', () => {
+    const offenders: string[] = []
+    for (const file of sourceFiles('packages/server')) {
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (specifier === '@kobato/sdk' || specifier.startsWith('@kobato/sdk/')) {
+          offenders.push(`${file}: ${specifier}`)
+        }
+      }
+    }
+    expect(
+      offenders,
+      'the server implements the @kobato/api contract and never depends on the sdk — the sdk is for an application standing in front of kobato',
+    ).toEqual([])
+  })
+
+  it('only sayaka, the test trees, and the tools import @kobato/sdk', () => {
+    const offenders: string[] = []
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'tools')) {
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (specifier !== '@kobato/sdk' && !specifier.startsWith('@kobato/sdk/')) {
+          continue
+        }
+        if (
+          file.startsWith('apps/sayaka/') ||
+          file.startsWith('tools/') ||
+          file.startsWith('packages/sdk/') ||
+          file.includes('/tests/')
+        ) {
+          continue
+        }
+        offenders.push(`${file}: ${specifier}`)
+      }
+    }
+    expect(
+      offenders,
+      'an application standing in front of kobato declares the sdk; the server and the workspace never import it',
     ).toEqual([])
   })
 
@@ -980,7 +1019,7 @@ describe('package DAG', () => {
       '@kobato/api',
       '@kobato/comments',
       '@kobato/db',
-      '@kobato/hono',
+      '@kobato/sdk',
       '@kobato/server',
       '@kobato/ui',
       '@kobato/inkling',

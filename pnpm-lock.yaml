@@ -786,15 +786,15 @@ importers:
       '@kobato/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@kobato/hono':
-        specifier: workspace:*
-        version: link:../../sdks/hono
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
       '@kobato/pack':
         specifier: workspace:*
         version: link:../../tools/pack
+      '@kobato/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@kobato/server':
         specifier: workspace:*
         version: link:../../packages/server
@@ -945,15 +945,15 @@ importers:
       '@kobato/comments':
         specifier: workspace:*
         version: link:../../sdks/comments
-      '@kobato/hono':
-        specifier: workspace:*
-        version: link:../../sdks/hono
       '@kobato/inkling':
         specifier: workspace:*
         version: link:../../sdks/inkling
       '@kobato/pack':
         specifier: workspace:*
         version: link:../../tools/pack
+      '@kobato/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
@@ -1161,6 +1161,27 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  packages/sdk:
+    devDependencies:
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../../sdks/api
+      '@kobato/base':
+        specifier: workspace:*
+        version: link:../base
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../../tools/test
+      '@orpc/contract':
+        specifier: 'catalog:'
+        version: 1.16.7(@opentelemetry/api@1.10.0)
+      hono:
+        specifier: 'catalog:'
+        version: 4.13.23
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
   packages/server:
     devDependencies:
@@ -1401,27 +1422,6 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-
-  sdks/hono:
-    devDependencies:
-      '@kobato/api':
-        specifier: workspace:*
-        version: link:../api
-      '@kobato/base':
-        specifier: workspace:*
-        version: link:../../packages/base
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
-      '@orpc/contract':
-        specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
-      hono:
-        specifier: 'catalog:'
-        version: 4.13.23
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))

@@ -1,12 +1,12 @@
 // @vitest-environment node
-import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/hono/options'
+import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
 
 import {
   buildForwardedRequestHeaders,
   createForwardKobatoFamilies,
   isForwardedPath,
   stripHopByHopResponseHeaders,
-} from '@kobato/hono/forward'
+} from '@kobato/sdk/forward'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

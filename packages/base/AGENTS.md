@@ -30,8 +30,8 @@ Pinned at directory level by `apps/kobato/tests/arch/package-dag.test.ts`:
 - `lexical` imports `utils` only (`unsafe-cast` — the one sanctioned edge among the six base directories).
 - `settings` imports `i18n` and the six base directories — never `catalog`, never `@kobato/api`.
 - `catalog` imports `settings`, `i18n`, and the six base directories — never an sdk.
-- No directory imports an sdk (`@kobato/api`, `ui`, `inkling`, `comments`, `hono`), another `packages/*` module, or an
-  app. `tests/utils` is the fixture bucket: its helpers stage `i18n` and `settings`.
+- No directory imports an sdk (`@kobato/api`, `ui`, `inkling`, `comments`), another `packages/*` module, or an app.
+  `tests/utils` is the fixture bucket: its helpers stage `i18n` and `settings`.
 
 Outside the package, Inkling (`@kobato/inkling`) → ui + base. Wire vocabulary (per-domain Zod schemas + DTOs) lives in
 `@kobato/api/contracts`.

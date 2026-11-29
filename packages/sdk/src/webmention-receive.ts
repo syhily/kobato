@@ -1,7 +1,7 @@
-import type { KobatoHonoOptions } from '@kobato/hono/options'
+import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
-import { createRelayClient, readCappedBody } from '@kobato/hono/relay-shared'
+import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
 import { ORPCError } from '@orpc/contract'
 import { createMiddleware } from 'hono/factory'
 
