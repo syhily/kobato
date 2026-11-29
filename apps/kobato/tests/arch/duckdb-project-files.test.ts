@@ -147,6 +147,12 @@ function walkTestRoots(): string[] {
     if (!existsSync(baseDir)) {
       continue
     }
+    if (existsSync(join(baseDir, 'package.json'))) {
+      const baseTestsDir = join(baseDir, 'tests')
+      if (existsSync(baseTestsDir) && statSync(baseTestsDir).isDirectory()) {
+        roots.push(baseTestsDir)
+      }
+    }
     for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.name === 'node_modules') {
         continue

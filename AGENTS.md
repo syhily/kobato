@@ -147,9 +147,9 @@ section pins the direction graph only — package composition rules live in each
   package and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
   (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the sdks, never sayaka, where
   any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is `apps/sayaka` — an app,
-  not a leaf. No web source imports `@kobato/server` in production source (kobato allows it in its backend entry and
-  tests-only; the workspace's test tree reaches both backend packages in the files `apps/kobato/AGENTS.md` names,
-  declared as test dependencies only). The browser oRPC client is typed exclusively through `@kobato/api`.
+  not part of the floor. No web source imports `@kobato/server` in production source (kobato allows it in its backend
+  entry and tests-only; the workspace's test tree reaches both backend packages in the files `apps/kobato/AGENTS.md`
+  names, declared as test dependencies only). The browser oRPC client is typed exclusively through `@kobato/api`.
 - `apps/kobato/src` holds the backend entry and the workspace side by side: `server.ts` calls `startKobato` and
   default-exports the app, `server/*` holds the two app-side seams (the workspace build's location, the Vite dev server
   reference), and everything else — `root.tsx`, `routes.ts`, `routes/`, `ui/`, `lib/`, `document/`, `seo/`, `styles/` —

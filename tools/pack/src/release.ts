@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
+import { workspacePackagePaths } from '@kobato/pack/workspace-packages'
 import { execSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -37,34 +38,13 @@ function writeJson(path: string, data: Record<string, unknown>): void {
   writeFileSync(resolve(ROOT, path), JSON.stringify(data, null, 2) + '\n')
 }
 
-function workspacePackagePaths(): string[] {
-  const paths: string[] = []
-  const collect = (base: string, nest: number): void => {
-    for (const entry of readdirSync(resolve(ROOT, base), { withFileTypes: true })) {
-      if (!entry.isDirectory() || entry.name === 'node_modules') {
-        continue
-      }
-      const dir = `${base}/${entry.name}`
-      if (existsSync(resolve(ROOT, dir, 'package.json'))) {
-        paths.push(`${dir}/package.json`)
-      } else if (nest > 0) {
-        collect(dir, nest - 1)
-      }
-    }
-  }
-  for (const base of ['apps', 'packages', 'sdks', 'shared', 'tools']) {
-    collect(base, 1)
-  }
-  return paths.sort()
-}
-
 function syncWorkspaceVersions(version: string): { oldVersion: string; paths: string[] } {
   const source = readJson('apps/kobato/package.json')
   if (!isRecord(source)) {
     throw new Error('Invalid apps/kobato/package.json')
   }
   const oldVersion = requireString(source, 'version')
-  const paths = workspacePackagePaths()
+  const paths = workspacePackagePaths(ROOT)
   for (const path of paths) {
     const pkg = readJson(path)
     if (!isRecord(pkg)) {
