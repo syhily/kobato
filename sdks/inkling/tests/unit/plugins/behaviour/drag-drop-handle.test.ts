@@ -1,5 +1,5 @@
-import { useDragDropHandle } from '@kobato/inkling-internal/context/DragDropHandleContext'
-import { createDragDropHandle } from '@kobato/inkling-internal/plugins/behaviour/drag-drop-handle'
+import { useDragDropHandle } from '@kobato/inkling/context/DragDropHandleContext'
+import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

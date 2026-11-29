@@ -2,21 +2,22 @@
 import type { ServerType } from '@hono/node-server'
 
 import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
-import { sayakaConfig } from '@sayaka/server/config'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { sayakaConfig } from '@/server/config'
 
 vi.mock('@hono/node-server', () => ({
   serve: vi.fn(),
 }))
 
-vi.mock('@sayaka/server/hono/build-runtime', () => ({
+vi.mock('@/server/hono/build-runtime', () => ({
   importBuild: async () => ({}),
   getBuildMode: () => 'production',
   bindIncomingRequestSocketInfo: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }))
 
 const { serve } = await import('@hono/node-server')
-const { createHonoServer } = await import('@sayaka/server/hono/node')
+const { createHonoServer } = await import('@/server/hono/node')
 
 const serveMock = vi.mocked(serve)
 const fakeServer = { id: 'node-server' } as unknown as ServerType

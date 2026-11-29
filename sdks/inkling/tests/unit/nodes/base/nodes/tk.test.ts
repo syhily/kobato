@@ -1,6 +1,6 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
-import { TKNode, $createTKNode, $isTKNode } from '@kobato/inkling-internal/nodes/base/index'
+import { TKNode, $createTKNode, $isTKNode } from '@kobato/inkling/nodes/base/index'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'

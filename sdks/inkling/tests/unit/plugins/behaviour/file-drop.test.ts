@@ -18,14 +18,14 @@ vi.mock('@lexical/clipboard', async (importOriginal) => {
   }
 })
 
-import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling-internal/plugins/behaviour/clipboard-protocol'
+import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import {
   handleFileDrop,
   registerDragOverSuppression,
   registerFileDropCommands,
   type FileDropPorts,
-} from '@kobato/inkling-internal/plugins/behaviour/file-drop'
+} from '@kobato/inkling/plugins/behaviour/file-drop'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $insertDataTransferForRichText } from '@lexical/clipboard'
 

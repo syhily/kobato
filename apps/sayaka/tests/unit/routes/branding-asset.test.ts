@@ -1,9 +1,10 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader as brandingLoader } from '@sayaka/routes/branding-asset'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as brandingLoader } from '@/routes/branding-asset'
 
 type BrandingLoader = typeof brandingLoader
 

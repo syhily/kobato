@@ -15,10 +15,11 @@ import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useHydrated } from '@kobato/ui/lib/use-hydrated'
-import { QRDialog } from '@sayaka/ui/widgets/QRDialog'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
+
+import { QRDialog } from '@/ui/widgets/QRDialog'
 
 export interface LikeButtonProps {
   permalink: string

@@ -1,7 +1,7 @@
-import type { CardConfig } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import type { ListOptionItem } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 
-import { SettingDescription, SettingLabel } from '@kobato/inkling-internal/components/ui/SettingLabel'
+import { SettingDescription, SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'
 import {
   ButtonGroupSetting,
   ColorOptionSetting,
@@ -12,7 +12,7 @@ import {
   MediaUploadSetting,
   SettingsPanel,
   ToggleSetting,
-} from '@kobato/inkling-internal/components/ui/SettingsPanel'
+} from '@kobato/inkling/components/ui/SettingsPanel'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
@@ -35,8 +35,7 @@ function createListOptionItem(): ListOptionItem {
   }
 }
 
-const passthrough_InklingHostIntegrationContext =
-  await import('@kobato/inkling-internal/context/InklingHostIntegrationContext')
+const passthrough_InklingHostIntegrationContext = await import('@kobato/inkling/context/InklingHostIntegrationContext')
 vi.spyOn(passthrough_InklingHostIntegrationContext, 'useInklingLinkingSettings').mockImplementation(
   (() => mocks.contextValue.cardConfig) as never,
 )

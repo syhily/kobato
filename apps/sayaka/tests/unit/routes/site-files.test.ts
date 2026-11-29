@@ -2,13 +2,14 @@ import type { BlogSettingsBundle } from '@kobato/settings/types'
 
 import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loader as manifestLoader } from '@sayaka/routes/manifest-webmanifest'
-import { loader as robotsLoader } from '@sayaka/routes/robots-txt'
-import { loader as searchLoader } from '@sayaka/routes/search'
-import { loader as tagsLoader } from '@sayaka/routes/tags'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+
+import { loader as manifestLoader } from '@/routes/manifest-webmanifest'
+import { loader as robotsLoader } from '@/routes/robots-txt'
+import { loader as searchLoader } from '@/routes/search'
+import { loader as tagsLoader } from '@/routes/tags'
 
 type AnySiteLoader = (args: never) => Promise<Response>
 

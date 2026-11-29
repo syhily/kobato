@@ -1,5 +1,5 @@
-import { getLoadedPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
-import { sanitizeHtml } from '@kobato/inkling-internal/utils/sanitize-html'
+import { getLoadedPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { sanitizeHtml } from '@kobato/inkling/utils/sanitize-html'
 
 interface MarkdownPasteOptions {
   allowBr: boolean

@@ -1,13 +1,13 @@
 import type { InitialEditorStateType, LexicalEditor } from 'lexical'
 
-import InklingNestedEditor from '@kobato/inkling-internal/components/InklingNestedEditor'
-import { ReadOnlyOverlay } from '@kobato/inkling-internal/components/ui/ReadOnlyOverlay'
-import { ColorOptionSetting, SettingsPanel, ToggleSetting } from '@kobato/inkling-internal/components/ui/SettingsPanel'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { lookupLabel } from '@kobato/inkling-internal/labels/inkling-labels'
+import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
+import { ColorOptionSetting, SettingsPanel, ToggleSetting } from '@kobato/inkling/components/ui/SettingsPanel'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { lookupLabel } from '@kobato/inkling/labels/inkling-labels'
 import { Suspense, lazy, useContext, useEffect, useRef } from 'react'
-const EmojiPickerPortal = lazy(() => import('@kobato/inkling-internal/components/ui/EmojiPickerPortal'))
+const EmojiPickerPortal = lazy(() => import('@kobato/inkling/components/ui/EmojiPickerPortal'))
 
 export type CalloutColorName = 'white' | 'grey' | 'blue' | 'green' | 'yellow' | 'red' | 'pink' | 'purple' | 'accent'
 

@@ -1,11 +1,8 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import { resolveMathArtifact } from '@kobato/inkling-internal/nodes/base/nodes/math/math-artifacts'
-import { MATH_HTML_CONFIG } from '@kobato/inkling-internal/nodes/base/render-context'
-import {
-  hasRenderableSource,
-  renderEmptyContainer,
-} from '@kobato/inkling-internal/nodes/base/utils/render-empty-container'
+import { resolveMathArtifact } from '@kobato/inkling/nodes/base/nodes/math/math-artifacts'
+import { MATH_HTML_CONFIG } from '@kobato/inkling/nodes/base/render-context'
+import { hasRenderableSource, renderEmptyContainer } from '@kobato/inkling/nodes/base/utils/render-empty-container'
 
 interface MathNodeData {
   tex: string

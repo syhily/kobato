@@ -3,20 +3,20 @@ import type {
   CardMenuInsertParams,
   CardMenuSource,
   MenuBuildConfig,
-} from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+} from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand, LexicalEditor } from 'lexical'
 
 import {
   useInklingGifSettings,
   useInklingLibrarySettings,
   useInklingSnippetSettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { lookupLabel } from '@kobato/inkling-internal/labels/inkling-labels'
-import { buildCardMenu } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
-import { getEditorCardNodes } from '@kobato/inkling-internal/nodes/cards/editor-card-nodes'
-import { TABLE_MENU_SOURCE } from '@kobato/inkling-internal/nodes/table/table-menu'
-import { $swapTriggerParagraph } from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { lookupLabel } from '@kobato/inkling/labels/inkling-labels'
+import { buildCardMenu } from '@kobato/inkling/nodes/cards/card-menu-build'
+import { getEditorCardNodes } from '@kobato/inkling/nodes/cards/editor-card-nodes'
+import { TABLE_MENU_SOURCE } from '@kobato/inkling/nodes/table/table-menu'
+import { $swapTriggerParagraph } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { TableNode } from '@lexical/table'
 import { useCallback, useContext, useMemo } from 'react'
 export type CardMenuInsert = (insertCommand: AnyLexicalCommand, params?: CardMenuInsertParams) => void

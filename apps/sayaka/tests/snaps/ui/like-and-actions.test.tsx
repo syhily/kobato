@@ -3,17 +3,18 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
-import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
-import { CommentActions } from '@sayaka/ui/comments/comment-item/CommentActions'
-import { CommentReplyForm } from '@sayaka/ui/comments/CommentReplyForm'
-import { LikeButton, LikeShare } from '@sayaka/ui/LikeActions'
+import { makeLeafContext } from '@tests/utils/comments-leaf'
 import { describe, expect, it, vi } from 'vitest'
+
+import { CommentActions } from '@/ui/comments/comment-item/CommentActions'
+import { CommentReplyForm } from '@/ui/comments/CommentReplyForm'
+import { LikeButton, LikeShare } from '@/ui/LikeActions'
 
 const queryMocks = mockTanstackQuery()
 
 queryMocks.mutation = { isPending: false, mutate: vi.fn(), mutateAsync: vi.fn() }
 
-vi.mock('@sayaka/ui/comments/use-comment-guest', () => ({
+vi.mock('@/ui/comments/use-comment-guest', () => ({
   useCommentGuest: () => ({
     profile: null,
     saveProfile: vi.fn(),

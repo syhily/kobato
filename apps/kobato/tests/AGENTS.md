@@ -32,11 +32,11 @@ relative. The Playwright tree reaches its shared support through the package as 
 - **`tests/arch/`** — the architecture/contract guards (package DAG — declared imports, src targets, the
   `pack → instance → test` direction, and the workspace dependency graph acyclic across `dependencies` /
   `devDependencies` / `optionalDependencies`; the module-level value-import cycle scan over every package's `src/**`
-  (`module-cycles.test.ts`, specifiers resolved through the tsconfig path table and the package wildcard-export
-  convention, Tarjan components printed as concrete paths); the client tree's browser safety (`web-direction.test.ts`)
-  and the intra-app feature graph (`admin-feature-graph.test.ts`); client bundle, i18n boundaries, log-message literals,
-  the Tailwind compile and source-ownership contracts, the Vitest project registry itself) spanning every package; runs
-  in `app-arch` on the product-free Node setup.
+  (`module-cycles.test.ts`, specifiers resolved through package exports and the app tsconfig aliases
+  (`@tests/arch/workspace-specifier`), Tarjan components printed as concrete paths); the client tree's browser safety
+  (`web-direction.test.ts`) and the intra-app feature graph (`admin-feature-graph.test.ts`); client bundle, i18n
+  boundaries, log-message literals, the Tailwind compile and source-ownership contracts, the Vitest project registry
+  itself) spanning every package; runs in `app-arch` on the product-free Node setup.
 - **DuckDB** — every file that spins up the real DuckDB engine lives in `tests/it/` named `*.duckdb.test.ts`; the suffix
   routes it into the `app-duckdb` project. Membership is by filename, never a manual list (pinned by
   `tests/arch/duckdb-project-files.test.ts`). Run with `pnpm test:duckdb`; the files also run under `pnpm test`.

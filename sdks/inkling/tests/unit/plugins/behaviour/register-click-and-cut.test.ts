@@ -1,5 +1,5 @@
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { registerClickAndCut } from '@kobato/inkling-internal/plugins/behaviour/register-click-and-cut'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $getRoot,

@@ -15,8 +15,9 @@ import type {
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
 import { ORPCError } from '@orpc/contract'
-import { CACHE_PROFILES } from '@sayaka/server/headers'
 import { redirect } from 'react-router'
+
+import { CACHE_PROFILES } from '@/server/headers'
 
 export function isOrpcNotFound(error: unknown): boolean {
   return error instanceof ORPCError && error.code === 'NOT_FOUND'

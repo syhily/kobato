@@ -1,4 +1,4 @@
-import { $unwrapSpecialMarkupFormat } from '@kobato/inkling-internal/plugins/behaviour/markdown-unwrap'
+import { $unwrapSpecialMarkupFormat } from '@kobato/inkling/plugins/behaviour/markdown-unwrap'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {

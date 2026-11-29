@@ -1,12 +1,9 @@
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '@kobato/inkling-internal/labels/inkling-labels'
-import { CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-import { CodeBlockNodeComponent } from '@kobato/inkling-internal/nodes/CodeBlockNodeComponent'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
+import { CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+import { CodeBlockNodeComponent } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
@@ -19,7 +16,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling-internal/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => <div data-testid="card-caption-editor" />,
 }))
 

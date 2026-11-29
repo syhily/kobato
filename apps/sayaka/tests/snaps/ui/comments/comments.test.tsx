@@ -2,9 +2,10 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
-import { CommentItem } from '@sayaka/ui/comments/comment-item/CommentItem'
+import { makeLeafContext } from '@tests/utils/comments-leaf'
 import { describe, expect, it } from 'vitest'
+
+import { CommentItem } from '@/ui/comments/comment-item/CommentItem'
 
 const aliceComment: Partial<CommentItemType> = {
   id: '1',

@@ -1,7 +1,7 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 import type { DOMConversionMap, LexicalNode } from 'lexical'
 
-import { readCaptionFromElement } from '@kobato/inkling-internal/nodes/base/utils/read-caption-from-element'
+import { readCaptionFromElement } from '@kobato/inkling/nodes/base/utils/read-caption-from-element'
 
 export interface CardImportSpec {
   conversions: readonly ImportConversionSpec[]

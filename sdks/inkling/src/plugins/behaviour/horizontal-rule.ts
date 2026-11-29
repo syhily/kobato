@@ -1,16 +1,10 @@
 import type { LexicalEditor, ParagraphNode } from 'lexical'
 
-import {
-  $insertHorizontalRuleForUpdateScanTrigger,
-  DIVIDER_REGEXP,
-} from '@kobato/inkling-internal/markdown/card-shortcuts'
-import {
-  $createHorizontalRuleNode,
-  INSERT_HORIZONTAL_RULE_COMMAND,
-} from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { registerUpdateScan } from '@kobato/inkling-internal/plugins/behaviour/update-scan'
-import { getSelectedNode } from '@kobato/inkling-internal/utils/get-selected-node'
-import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
+import { $insertHorizontalRuleForUpdateScanTrigger, DIVIDER_REGEXP } from '@kobato/inkling/markdown/card-shortcuts'
+import { $createHorizontalRuleNode, INSERT_HORIZONTAL_RULE_COMMAND } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
+import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
+import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import { $getSelection, $isParagraphNode, $isRangeSelection, COMMAND_PRIORITY_EDITOR } from 'lexical'
 
 export function $insertHorizontalRule(): boolean {

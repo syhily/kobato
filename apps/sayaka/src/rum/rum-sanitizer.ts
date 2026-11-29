@@ -1,10 +1,12 @@
 import type { RumBeforeSend, RumEvent, RumEventDomainContext } from '@openobserve/browser-rum-slim'
-import type { RumBudgetStore } from '@sayaka/rum/rum-budget'
-import type { RumRouteContext } from '@sayaka/rum/rum-route'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { createRumSessionBudget } from '@sayaka/rum/rum-budget'
-import { sanitizeResourceUrl } from '@sayaka/rum/rum-url-policy'
+
+import type { RumBudgetStore } from '@/rum/rum-budget'
+import type { RumRouteContext } from '@/rum/rum-route'
+
+import { createRumSessionBudget } from '@/rum/rum-budget'
+import { sanitizeResourceUrl } from '@/rum/rum-url-policy'
 
 type JsonRecord = Record<string, unknown>
 type Projected = JsonRecord

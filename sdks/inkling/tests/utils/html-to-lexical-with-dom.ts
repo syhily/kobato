@@ -1,7 +1,4 @@
-import {
-  htmlToLexical as importWithDom,
-  type htmlToLexicalOptions,
-} from '@kobato/inkling-internal/html/html-to-lexical/index'
+import { htmlToLexical as importWithDom, type htmlToLexicalOptions } from '@kobato/inkling/html/html-to-lexical/index'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 
 const dom = createTestDom()

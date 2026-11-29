@@ -1,8 +1,8 @@
-import type { Env } from '@sayaka/server/hono-env'
+import type { Env } from '@/server/hono-env'
 
-import { createHonoServer } from '@sayaka/server/hono/node'
-import { setLifecycleHttpServer } from '@sayaka/server/lifecycle'
-import { buildLoadContext, configurePerimeter } from '@sayaka/server/perimeter'
+import { createHonoServer } from '@/server/hono/node'
+import { setLifecycleHttpServer } from '@/server/lifecycle'
+import { buildLoadContext, configurePerimeter } from '@/server/perimeter'
 
 const app = await createHonoServer<Env>({
   configure: configurePerimeter,

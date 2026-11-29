@@ -1,4 +1,4 @@
-import { setFloatingElemPosition } from '@kobato/inkling-internal/utils/set-floating-elem-position'
+import { setFloatingElemPosition } from '@kobato/inkling/utils/set-floating-elem-position'
 import { describe, expect, it } from 'vitest'
 
 describe('setFloatingElemPosition', () => {

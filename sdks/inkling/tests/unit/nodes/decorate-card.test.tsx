@@ -1,9 +1,9 @@
-import { registerCardDecorate } from '@kobato/inkling-internal/nodes/card-decorate-slot'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
+import { registerCardDecorate } from '@kobato/inkling/nodes/card-decorate-slot'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/inkling-internal/nodes/card-decorate-slot', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/inkling-internal/nodes/card-decorate-slot')>()
+vi.mock('@kobato/inkling/nodes/card-decorate-slot', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/inkling/nodes/card-decorate-slot')>()
   return { ...actual, registerCardDecorate: vi.fn(actual.registerCardDecorate) }
 })
 

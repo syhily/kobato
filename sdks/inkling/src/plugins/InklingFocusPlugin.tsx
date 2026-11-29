@@ -1,4 +1,4 @@
-import { InklingEditorEventPlugin } from '@kobato/inkling-internal/plugins/InklingEditorEventPlugin'
+import { InklingEditorEventPlugin } from '@kobato/inkling/plugins/InklingEditorEventPlugin'
 import { FOCUS_COMMAND } from 'lexical'
 
 export const InklingFocusPlugin = ({ onFocus }: { onFocus?: () => void }) => (

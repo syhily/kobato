@@ -1,5 +1,5 @@
-import CardContext from '@kobato/inkling-internal/context/CardContext'
-import InklingCollaborationContext from '@kobato/inkling-internal/context/InklingCollaborationContext'
+import CardContext from '@kobato/inkling/context/CardContext'
+import InklingCollaborationContext from '@kobato/inkling/context/InklingCollaborationContext'
 import {
   useInklingDragScrollContainerSelector,
   useInklingGifSettings,
@@ -9,13 +9,13 @@ import {
   useInklingMathSettings,
   useInklingSnippetSettings,
   useInklingUploadSettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import {
   SharedEditorStateContext,
   useSharedEditorStateContext,
   type SharedEditorStateContextValue,
-} from '@kobato/inkling-internal/context/SharedEditorStateContext'
+} from '@kobato/inkling/context/SharedEditorStateContext'
 import { render } from '@testing-library/react'
 import { type Context, useContext } from 'react'
 import { describe, expect, it } from 'vitest'

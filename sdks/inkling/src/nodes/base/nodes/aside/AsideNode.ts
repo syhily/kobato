@@ -1,6 +1,6 @@
 import type { EditorConfig, LexicalEditor, SerializedElementNode } from 'lexical'
 
-import { AsideParser } from '@kobato/inkling-internal/nodes/base/nodes/aside/AsideParser'
+import { AsideParser } from '@kobato/inkling/nodes/base/nodes/aside/AsideParser'
 import { ElementNode } from 'lexical'
 
 export class AsideNode extends ElementNode {

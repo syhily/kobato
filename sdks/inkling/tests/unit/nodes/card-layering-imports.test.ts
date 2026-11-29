@@ -32,8 +32,8 @@ function runtimeImportSpecifiers(source: string): string[] {
 }
 
 function normalizeSpecifier(fromFile: string, specifier: string): string | null {
-  if (specifier.startsWith('@kobato/inkling-internal/')) {
-    return specifier.slice('@kobato/inkling-internal/'.length)
+  if (specifier.startsWith('@kobato/inkling/')) {
+    return specifier.slice('@kobato/inkling/'.length)
   }
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     const segments = fromFile.split('/')
@@ -106,7 +106,7 @@ describe('card pipeline layering guard', () => {
 
     for (const name of listSourceFiles(declarationsDir).filter((name) => name.endsWith('.declaration.ts'))) {
       const source = readFileSync(join(declarationsDir, name), 'utf8')
-      if (/from\s+['"](\.\/card-commands|@kobato\/inkling-internal\/nodes\/cards\/card-commands)['"]/.test(source)) {
+      if (/from\s+['"](\.\/card-commands|@kobato\/inkling\/nodes\/cards\/card-commands)['"]/.test(source)) {
         offenders.push(name.split(sep).join('/'))
       }
     }
@@ -143,67 +143,59 @@ describe('card pipeline layering guard', () => {
     const fixture = 'sdks/inkling/src/nodes/cards/fixture.declaration.ts'
     const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
     for (const name of [...shims, ...components]) {
-      const specifier = `@kobato/inkling-internal/nodes/${name.replace(/\.tsx?$/, '')}`
+      const specifier = `@kobato/inkling/nodes/${name.replace(/\.tsx?$/, '')}`
       expect(judged(`import { X } from '${specifier}'`)).toEqual([specifier])
     }
 
-    expect(
-      judged(`import { renderHeaderCard } from '@kobato/inkling-internal/nodes/header/HeaderNodeComponent'`),
-    ).toEqual(['@kobato/inkling-internal/nodes/header/HeaderNodeComponent'])
+    expect(judged(`import { renderHeaderCard } from '@kobato/inkling/nodes/header/HeaderNodeComponent'`)).toEqual([
+      '@kobato/inkling/nodes/header/HeaderNodeComponent',
+    ])
   })
 
   it('self-check: alias, relative, side-effect, dynamic and mixed-type forms are all judged', () => {
     const fixture = 'sdks/inkling/src/nodes/cards/fixture.declaration.ts'
     const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
 
-    expect(judged(`import { AudioNode } from '@kobato/inkling-internal/nodes/AudioNode'`)).toEqual([
-      '@kobato/inkling-internal/nodes/AudioNode',
+    expect(judged(`import { AudioNode } from '@kobato/inkling/nodes/AudioNode'`)).toEqual([
+      '@kobato/inkling/nodes/AudioNode',
     ])
-    expect(judged(`import { renderAudioCard } from '@kobato/inkling-internal/nodes/AudioNodeComponent'`)).toEqual([
-      '@kobato/inkling-internal/nodes/AudioNodeComponent',
+    expect(judged(`import { renderAudioCard } from '@kobato/inkling/nodes/AudioNodeComponent'`)).toEqual([
+      '@kobato/inkling/nodes/AudioNodeComponent',
     ])
     expect(judged(`import { useEffect } from 'react'`)).toEqual(['react'])
     expect(judged(`import { createRoot } from 'react-dom'`)).toEqual(['react-dom'])
-    expect(judged(`import { CARD_WRAPPER_NODES } from '@kobato/inkling-internal/nodes/cards/card-wrappers'`)).toEqual([
-      '@kobato/inkling-internal/nodes/cards/card-wrappers',
+    expect(judged(`import { CARD_WRAPPER_NODES } from '@kobato/inkling/nodes/cards/card-wrappers'`)).toEqual([
+      '@kobato/inkling/nodes/cards/card-wrappers',
     ])
-    expect(judged(`import { decorateCard } from '@kobato/inkling-internal/nodes/decorate-card'`)).toEqual([
-      '@kobato/inkling-internal/nodes/decorate-card',
+    expect(judged(`import { decorateCard } from '@kobato/inkling/nodes/decorate-card'`)).toEqual([
+      '@kobato/inkling/nodes/decorate-card',
     ])
-    expect(judged(`import InklingCardWrapper from '@kobato/inkling-internal/components/InklingCardWrapper'`)).toEqual([
-      '@kobato/inkling-internal/components/InklingCardWrapper',
+    expect(judged(`import InklingCardWrapper from '@kobato/inkling/components/InklingCardWrapper'`)).toEqual([
+      '@kobato/inkling/components/InklingCardWrapper',
     ])
-    expect(judged(`import { useX } from '@kobato/inkling-internal/hooks/x'`)).toEqual([
-      '@kobato/inkling-internal/hooks/x',
-    ])
-    expect(judged(`import { XPlugin } from '@kobato/inkling-internal/plugins/x'`)).toEqual([
-      '@kobato/inkling-internal/plugins/x',
-    ])
+    expect(judged(`import { useX } from '@kobato/inkling/hooks/x'`)).toEqual(['@kobato/inkling/hooks/x'])
+    expect(judged(`import { XPlugin } from '@kobato/inkling/plugins/x'`)).toEqual(['@kobato/inkling/plugins/x'])
 
     expect(judged(`import { AudioNode } from '../AudioNode'`)).toEqual(['../AudioNode'])
     expect(judged(`import { renderHeaderCard } from '../header/HeaderNodeComponent'`)).toEqual([
       '../header/HeaderNodeComponent',
     ])
 
-    expect(judged(`import '@kobato/inkling-internal/nodes/AudioNode'`)).toEqual([
-      '@kobato/inkling-internal/nodes/AudioNode',
-    ])
-    expect(judged(`const m = await import('@kobato/inkling-internal/nodes/AudioNode')`)).toEqual([
-      '@kobato/inkling-internal/nodes/AudioNode',
+    expect(judged(`import '@kobato/inkling/nodes/AudioNode'`)).toEqual(['@kobato/inkling/nodes/AudioNode'])
+    expect(judged(`const m = await import('@kobato/inkling/nodes/AudioNode')`)).toEqual([
+      '@kobato/inkling/nodes/AudioNode',
     ])
 
-    expect(judged(`import type { AudioNode } from '@kobato/inkling-internal/nodes/AudioNode'`)).toEqual([])
-    expect(judged(`import { type AudioNode } from '@kobato/inkling-internal/nodes/AudioNode'`)).toEqual([])
-    expect(judged(`import { type AudioData, AudioNode } from '@kobato/inkling-internal/nodes/AudioNode'`)).toEqual([
-      '@kobato/inkling-internal/nodes/AudioNode',
+    expect(judged(`import type { AudioNode } from '@kobato/inkling/nodes/AudioNode'`)).toEqual([])
+    expect(judged(`import { type AudioNode } from '@kobato/inkling/nodes/AudioNode'`)).toEqual([])
+    expect(judged(`import { type AudioData, AudioNode } from '@kobato/inkling/nodes/AudioNode'`)).toEqual([
+      '@kobato/inkling/nodes/AudioNode',
     ])
 
-    expect(judged(`import { BaseAudioNode } from '@kobato/inkling-internal/nodes/base/nodes/audio/AudioNode'`)).toEqual(
-      [],
-    )
-    expect(judged(`import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'`)).toEqual([])
-    expect(judged(`import BASIC_NODES from '@kobato/inkling-internal/nodes/BasicNodes'`)).toEqual([])
+    expect(judged(`import { BaseAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'`)).toEqual([])
+    expect(judged(`import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'`)).toEqual([])
+    expect(judged(`import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'`)).toEqual([])
     expect(judged(`import { captionEditorSpec } from './caption-editor-spec'`)).toEqual([])
-    expect(judged(`import { strOr } from '@kobato/inkling-internal/utils/value-guards'`)).toEqual([])
+    expect(judged(`import { strOr } from '@kobato/inkling/utils/value-guards'`)).toEqual([])
   })
 })

@@ -1,6 +1,7 @@
 import { renderInRouter, renderToHtml } from '@kobato/ui/tests/utils/render'
-import { Pagination } from '@sayaka/ui/post/Pagination'
 import { describe, expect, it } from 'vitest'
+
+import { Pagination } from '@/ui/post/Pagination'
 
 describe('snapshot: Pagination', () => {
   it('dense (total = 4) at page 2', () => {

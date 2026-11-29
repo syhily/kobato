@@ -1,11 +1,11 @@
-import { loadPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import {
   getModifierState,
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
-} from '@kobato/inkling-internal/plugins/behaviour/clipboard-protocol'
-import { markdownToSanitizedHtml } from '@kobato/inkling-internal/plugins/behaviour/markdown-paste'
+} from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
 import { $insertDataTransferForRichText } from '@lexical/clipboard'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'

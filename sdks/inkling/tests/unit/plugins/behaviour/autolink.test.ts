@@ -5,7 +5,7 @@ import {
   autolinkUrl,
   INKLING_AUTOLINK_MATCHERS,
   stripUrlTrailingPunctuation,
-} from '@kobato/inkling-internal/plugins/behaviour/autolink'
+} from '@kobato/inkling/plugins/behaviour/autolink'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isAutoLinkNode, $isLinkNode, AutoLinkNode, LinkNode, registerAutoLink } from '@lexical/link'
 import { $createParagraphNode, $createTextNode, $getRoot, $isTextNode, createEditor } from 'lexical'

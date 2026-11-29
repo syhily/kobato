@@ -1,7 +1,7 @@
-import type { InklingComposableEditorProps } from '@kobato/inkling-internal/components/InklingComposableEditor'
+import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
 
-import InklingComposableEditor from '@kobato/inkling-internal/components/InklingComposableEditor'
-import { SharedEditorStateContext } from '@kobato/inkling-internal/context/SharedEditorStateContext'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import { SharedEditorStateContext } from '@kobato/inkling/context/SharedEditorStateContext'
 import React from 'react'
 
 export type InklingSurfaceProps = InklingComposableEditorProps

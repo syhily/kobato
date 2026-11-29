@@ -1,5 +1,6 @@
-import type { Env } from '@sayaka/server/hono-env'
 import type { MiddlewareHandler } from 'hono'
+
+import type { Env } from '@/server/hono-env'
 
 export const trailingSlashNormaliser: MiddlewareHandler<Env> = async (c, next) => {
   const path = c.req.path

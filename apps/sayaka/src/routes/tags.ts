@@ -1,4 +1,4 @@
-import { tagsRedirectResponse } from '@sayaka/server/site-files'
+import { tagsRedirectResponse } from '@/server/site-files'
 
 export async function loader(): Promise<Response> {
   return tagsRedirectResponse()

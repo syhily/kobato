@@ -1,4 +1,4 @@
-import { escapeHtml } from '@kobato/inkling-internal/nodes/base/utils/escape-html'
+import { escapeHtml } from '@kobato/inkling/nodes/base/utils/escape-html'
 import { describe, expect, it } from 'vitest'
 
 describe('Utils: escapeHtml', function () {

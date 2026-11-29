@@ -1,4 +1,4 @@
-import { isInternalUrl } from '@kobato/inkling-internal/utils/is-internal-url'
+import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
 import { describe, expect, it } from 'vitest'
 
 describe('isInternalUrl', () => {

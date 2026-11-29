@@ -1,10 +1,10 @@
-import type { ImageNodeDataset } from '@kobato/inkling-internal/nodes/ImageNode'
+import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
+import type { Equal, Expect } from '@kobato/inkling/tests/utils/type-pins'
 import type {
   CardDraggableInfo,
   DraggableInfo,
   ImageDraggableInfo,
-} from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
-import type { Equal, Expect } from '@kobato/inkling/tests/utils/type-pins'
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
 
 type CardBranch = Extract<DraggableInfo, { type: 'card' }>
 type ImageBranch = Extract<DraggableInfo, { type: 'image' }>

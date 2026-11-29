@@ -1,4 +1,4 @@
-import { TKNode } from '@kobato/inkling-internal/nodes/base/nodes/TKNode'
+import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { LinkNode } from '@lexical/link'
 import { ListItemNode, ListNode } from '@lexical/list'
 

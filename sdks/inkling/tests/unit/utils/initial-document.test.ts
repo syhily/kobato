@@ -3,7 +3,7 @@ import {
   MINIMAL_DOCUMENT,
   MINIMAL_DOCUMENT_LEGACY_PAYLOAD,
   normalizeInitialEditorState,
-} from '@kobato/inkling-internal/utils/initial-document'
+} from '@kobato/inkling/utils/initial-document'
 import { createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 

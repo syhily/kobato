@@ -1,4 +1,4 @@
-import { ImageUploadSwatch } from '@kobato/inkling-internal/components/ui/ImageUploadSwatch'
+import { ImageUploadSwatch } from '@kobato/inkling/components/ui/ImageUploadSwatch'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'

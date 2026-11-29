@@ -1,7 +1,7 @@
 /* c8 ignore next */
 import type { ElementNode, Klass, LexicalEditor } from 'lexical'
 
-import { registerNodeTransformIfPresent } from '@kobato/inkling-internal/transforms/register-node-transform'
+import { registerNodeTransformIfPresent } from '@kobato/inkling/transforms/register-node-transform'
 
 export function removeAlignmentTransform(node: ElementNode) {
   if (node.getFormatType() !== '') {

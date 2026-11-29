@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 
 import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   __resetDeviceEnvBeaconForTests,
   extractAnalyticsEventId,
   sendDeviceEnvBeacon,
   useDeviceEnvBeacon,
-} from '@sayaka/document/use-device-env-beacon'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '@/document/use-device-env-beacon'
 
 const EVENT_ID = '00000000-0000-4000-8000-0000000000e1'
 

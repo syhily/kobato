@@ -5,13 +5,14 @@ import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/cata
 import { Image } from '@kobato/ui/components/Image'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'
-import { Footer } from '@sayaka/ui/chrome/Footer'
-import { DetailBodyChrome } from '@sayaka/ui/post/DetailBodyChrome'
-import { useCodeCopyButtons } from '@sayaka/ui/post/use-code-copy-buttons'
-import { useFootnotePreviews } from '@sayaka/ui/post/use-footnote-previews'
-import { useMediumZoom } from '@sayaka/ui/post/use-medium-zoom'
-import { useThumbhashHydration } from '@sayaka/ui/post/use-thumbhash-hydration'
 import { type ReactNode, useRef } from 'react'
+
+import { Footer } from '@/ui/chrome/Footer'
+import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
+import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
+import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'
+import { useMediumZoom } from '@/ui/post/use-medium-zoom'
+import { useThumbhashHydration } from '@/ui/post/use-thumbhash-hydration'
 
 export interface PageDetailBodyProps {
   page: DetailPageShell

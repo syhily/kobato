@@ -1,11 +1,13 @@
 import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
-import type { RumConsent } from '@sayaka/rum/rum-consent'
 
-import { __isRumModuleRequestedForTests, __resetRumHookForTests, isRumDenied, useRum } from '@sayaka/rum/use-rum'
 import { renderHook, waitFor } from '@testing-library/react'
 // @vitest-environment jsdom
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { RumConsent } from '@/rum/rum-consent'
+
+import { __isRumModuleRequestedForTests, __resetRumHookForTests, isRumDenied, useRum } from '@/rum/use-rum'
 
 const rum = vi.hoisted(() => ({
   startRum: vi.fn(async () => {}),
@@ -19,7 +21,7 @@ vi.mock('react-router', () => ({
   useMatches: () => matches.current,
 }))
 
-vi.mock('@sayaka/rum/openobserve-rum', () => ({
+vi.mock('@/rum/openobserve-rum', () => ({
   startRum: rum.startRum,
   stopRum: rum.stopRum,
   suspendRum: rum.suspendRum,

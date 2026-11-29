@@ -5,8 +5,8 @@ import {
   AtLinkNode,
   AtLinkSearchNode,
   ZWNJNode,
-} from '@kobato/inkling-internal/nodes/base'
-import { BookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
+} from '@kobato/inkling/nodes/base/index'
+import { BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
 import {
   $commitAtLinkSelection,
   registerAtLinkGuards,
@@ -15,7 +15,7 @@ import {
   registerAtLinkSession,
   type AtLinkCommitResult,
   type AtLinkSessionSnapshot,
-} from '@kobato/inkling-internal/plugins/behaviour/at-link'
+} from '@kobato/inkling/plugins/behaviour/at-link'
 import { drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import {

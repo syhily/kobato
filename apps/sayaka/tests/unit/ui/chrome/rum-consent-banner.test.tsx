@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { RumConsentBanner } from '@sayaka/ui/chrome/RumConsentBanner'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
 
 describe('ui/public/chrome/RumConsentBanner', () => {
   it('renders a labelled dialog with the title and explanation', () => {

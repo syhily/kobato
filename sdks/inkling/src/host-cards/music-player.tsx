@@ -1,19 +1,19 @@
 import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import { isSafeUrl } from '@kobato/base/lexical/sanitize-url'
-import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
+import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
 import {
   hasMusicPlayerMeta,
   MUSIC_PLAYER_CARD_CLASSES,
   MUSIC_PLAYER_CARD_PROPERTIES,
   type MusicPlayerCardMeta,
   renderMusicPlayerCard,
-} from '@kobato/inkling-internal/headless/cards/music-player'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import { useCardPicker } from '@kobato/inkling-internal/hooks/useCardPicker'
-import { inklingHostCardMatches } from '@kobato/inkling-internal/host-cards/menu-matches'
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
-import { DELETE_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+} from '@kobato/inkling/headless/cards/music-player'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
+import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { MusicPlayerCard } from '@kobato/ui/components/music-player/music-player'
 import { useI18n, type I18nValue } from '@kobato/ui/lib/I18nProvider'
 import { Music2Icon } from 'lucide-react'

@@ -1,4 +1,4 @@
-import { $isAtTopOfNode } from '@kobato/inkling-internal/utils/$isAtTopOfNode'
+import { $isAtTopOfNode } from '@kobato/inkling/utils/$isAtTopOfNode'
 import { describe, expect, it } from 'vitest'
 
 describe('$isAtTopOfNode', () => {

@@ -1,7 +1,7 @@
 import {
   registerHorizontalRuleInsert,
   registerHorizontalRuleScan,
-} from '@kobato/inkling-internal/plugins/behaviour/horizontal-rule'
+} from '@kobato/inkling/plugins/behaviour/horizontal-rule'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 

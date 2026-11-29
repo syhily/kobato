@@ -3,16 +3,17 @@ import type { AppLocale } from '@kobato/i18n/locales'
 import type { RenderToPipeableStreamOptions } from 'react-dom/server'
 import type { EntryContext, RouterContextProvider } from 'react-router'
 
-import '@sayaka/zod-config'
+import '@/zod-config'
 import { isBot } from '@kobato/api/client/is-bot'
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { DEFAULT_LOCALE, isSupportedLocale } from '@kobato/i18n/locales'
 import { createReadableStreamFromReadable } from '@react-router/node'
-import { getLogger } from '@sayaka/server/logger'
-import { sayakaRequestContext } from '@sayaka/server/request-context'
 import { PassThrough } from 'node:stream'
 import { renderToPipeableStream } from 'react-dom/server'
 import { ServerRouter, isRouteErrorResponse } from 'react-router'
+
+import { getLogger } from '@/server/logger'
+import { sayakaRequestContext } from '@/server/request-context'
 
 export const streamTimeout = 5_000
 

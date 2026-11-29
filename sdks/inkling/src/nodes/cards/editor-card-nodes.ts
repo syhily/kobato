@@ -1,10 +1,10 @@
-import type { CardUploadType } from '@kobato/inkling-internal/nodes/cards/card-declaration'
-import type { CardMenuSource, MenuItem } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { CardUploadType } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardMenuSource, MenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { LexicalEditor } from 'lexical'
 
-import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
-import { resolveCardMenuEntries } from '@kobato/inkling-internal/nodes/cards/card-menus'
-import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
+import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
+import { resolveCardMenuEntries } from '@kobato/inkling/nodes/cards/card-menus'
+import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 
 export interface EditorCardNode extends CardMenuSource {
   cardMenu: MenuItem[] | undefined

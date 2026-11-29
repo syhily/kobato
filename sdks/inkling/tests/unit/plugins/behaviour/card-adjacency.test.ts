@@ -1,7 +1,7 @@
 import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
 
-import { $createMarkdownNode, MarkdownNode } from '@kobato/inkling-internal/nodes/base'
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import { $createMarkdownNode, MarkdownNode } from '@kobato/inkling/nodes/base/index'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,
@@ -12,11 +12,11 @@ import {
   dispatchSelectedCardDeletion,
   editorOwnsFocus,
   type CardAdjacencyGeometry,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
-import { createCardSelectionStore } from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
-import { DELETE_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { $selectDecoratorNode } from '@kobato/inkling-internal/utils'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $selectDecoratorNode } from '@kobato/inkling/utils/index'
 import {
   $createParagraphNode,
   $createTextNode,

@@ -1,6 +1,7 @@
-import { useSnippets } from '@kobato/inkling-demo/hooks/use-snippets'
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import { useSnippets } from '@/hooks/use-snippets'
 
 describe('useSnippets', () => {
   afterEach(() => {

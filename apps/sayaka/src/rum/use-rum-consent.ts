@@ -1,7 +1,8 @@
-import type { RumConsent } from '@sayaka/rum/rum-consent'
-
-import { readRumConsent, subscribeRumConsent, writeRumConsent } from '@sayaka/rum/rum-consent'
 import { useCallback, useSyncExternalStore } from 'react'
+
+import type { RumConsent } from '@/rum/rum-consent'
+
+import { readRumConsent, subscribeRumConsent, writeRumConsent } from '@/rum/rum-consent'
 
 export interface RumConsentState {
   ready: boolean

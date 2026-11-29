@@ -1,4 +1,4 @@
-import slugify, { slugify as namedSlugify } from '@kobato/inkling-internal/utils/slugify'
+import slugify, { slugify as namedSlugify } from '@kobato/inkling/utils/slugify'
 import { describe, expect, it } from 'vitest'
 
 describe('slugify()', function () {

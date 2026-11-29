@@ -1,20 +1,16 @@
-import type {
-  CardSpecFieldMap,
-  CardSpecFieldNames,
-  TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { HostCardSpec } from '@kobato/inkling-internal/nodes/cards/host-cards'
+import type { CardSpecFieldMap, CardSpecFieldNames, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { HostCardSpec } from '@kobato/inkling/nodes/cards/host-cards'
 import type { Expect, Equal, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { BaseAudioNode } from '@kobato/inkling-internal/nodes/base/nodes/audio/AudioNode'
-import { BaseCalloutNode } from '@kobato/inkling-internal/nodes/base/nodes/callout/CalloutNode'
-import { BaseImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import { audioDeclaration } from '@kobato/inkling-internal/nodes/cards/audio.declaration'
-import { bookmarkDeclaration } from '@kobato/inkling-internal/nodes/cards/bookmark.declaration'
-import { calloutDeclaration } from '@kobato/inkling-internal/nodes/cards/callout.declaration'
-import { toggleDeclaration } from '@kobato/inkling-internal/nodes/cards/toggle.declaration'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { BaseAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import { BaseCalloutNode } from '@kobato/inkling/nodes/base/nodes/callout/CalloutNode'
+import { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { audioDeclaration } from '@kobato/inkling/nodes/cards/audio.declaration'
+import { bookmarkDeclaration } from '@kobato/inkling/nodes/cards/bookmark.declaration'
+import { calloutDeclaration } from '@kobato/inkling/nodes/cards/callout.declaration'
+import { toggleDeclaration } from '@kobato/inkling/nodes/cards/toggle.declaration'
 
 type _DerivationSanity = Expect<
   Equal<CardSpecFieldNames<typeof audioDeclaration>, '__triggerFileDialog' | '__initialFile'>

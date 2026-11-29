@@ -1,9 +1,6 @@
-import type { LexicalProviderFactory } from '@kobato/inkling-internal/context/InklingCollaborationContext'
+import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
 
-import {
-  createLazyProviderFactory,
-  type CollaborationChunk,
-} from '@kobato/inkling-internal/services/lazy-collaboration'
+import { createLazyProviderFactory, type CollaborationChunk } from '@kobato/inkling/services/lazy-collaboration'
 import { describe, expect, it, vi } from 'vitest'
 
 function deferred<T>() {

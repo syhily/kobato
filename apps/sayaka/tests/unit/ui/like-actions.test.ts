@@ -1,5 +1,6 @@
-import { applyLikeOptimistic, createLikeButtonState } from '@sayaka/ui/LikeActions'
 import { describe, expect, it } from 'vitest'
+
+import { applyLikeOptimistic, createLikeButtonState } from '@/ui/LikeActions'
 
 describe('createLikeButtonState', () => {
   it('creates an unliked state with the given key and likes', () => {

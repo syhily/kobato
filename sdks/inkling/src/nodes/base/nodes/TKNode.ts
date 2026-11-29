@@ -1,6 +1,6 @@
 import type { EditorConfig, SerializedTextNode } from 'lexical'
 
-import { themeClassList } from '@kobato/inkling-internal/themes/inkling-theme-classes'
+import { themeClassList } from '@kobato/inkling/themes/inkling-theme-classes'
 import { $applyNodeReplacement, TextNode } from 'lexical'
 
 export class TKNode extends TextNode {

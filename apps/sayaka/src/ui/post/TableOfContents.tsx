@@ -7,9 +7,10 @@ import { useSeoSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
-import { TocItems } from '@sayaka/ui/post/TocItems'
 import { ChevronLeftIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+
+import { TocItems } from '@/ui/post/TocItems'
 
 const DEFAULT_TOC_CONFIG = {
   maxHeadingLevel: 4,

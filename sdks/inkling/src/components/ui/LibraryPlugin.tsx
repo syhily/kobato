@@ -1,15 +1,15 @@
-import type { ImageNodeDataset } from '@kobato/inkling-internal/nodes/ImageNode'
+import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
 import type { NodeKey } from 'lexical'
 
-import LibrarySelector from '@kobato/inkling-internal/components/ui/LibrarySelector'
+import LibrarySelector from '@kobato/inkling/components/ui/LibrarySelector'
 import {
   type ImageLibrarySettings,
   type LibraryImageItem,
   useInklingLibrarySettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useLibraryBrowser } from '@kobato/inkling-internal/hooks/useLibraryBrowser'
-import { useSelectorPlaceholderLifecycle } from '@kobato/inkling-internal/hooks/useSelectorPlaceholderLifecycle'
-import { INSERT_FROM_LIBRARY_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/selector-insertion'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useLibraryBrowser } from '@kobato/inkling/hooks/useLibraryBrowser'
+import { useSelectorPlaceholderLifecycle } from '@kobato/inkling/hooks/useSelectorPlaceholderLifecycle'
+import { INSERT_FROM_LIBRARY_COMMAND } from '@kobato/inkling/plugins/behaviour/selector-insertion'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import React from 'react'
 

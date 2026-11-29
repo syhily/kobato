@@ -1,8 +1,8 @@
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { CARD_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards'
-import { resolveAllCardFacts, resolveCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
-import { registerHostCard } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
-import { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { resolveAllCardFacts, resolveCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
+import { registerHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
+import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+import { CARD_DECLARATIONS } from '@kobato/inkling/nodes/cards/index'
 import { createCommand } from 'lexical'
 import { describe, expect, it } from 'vitest'
 

@@ -1,6 +1,7 @@
 import { renderHook } from '@kobato/ui/tests/utils/hook'
-import { readProfile, useCommentGuest, type CommentGuestProfile } from '@sayaka/ui/comments/use-comment-guest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { readProfile, useCommentGuest, type CommentGuestProfile } from '@/ui/comments/use-comment-guest'
 
 const STORAGE_KEY = 'comment-guest-profile'
 

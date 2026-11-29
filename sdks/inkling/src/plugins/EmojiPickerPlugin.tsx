@@ -1,15 +1,15 @@
 import type { TextNode } from 'lexical'
 
-import Portal from '@kobato/inkling-internal/components/ui/Portal'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import useTypeaheadTriggerMatch from '@kobato/inkling-internal/hooks/useTypeaheadTriggerMatch'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import useTypeaheadTriggerMatch from '@kobato/inkling/hooks/useTypeaheadTriggerMatch'
 import {
   $insertSelectedEmoji,
   registerEmojiExactMatchCompletion,
   searchEmojis,
   type EmojiSearchResult,
-} from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
+} from '@kobato/inkling/plugins/behaviour/emoji-completion'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { LexicalTypeaheadMenuPlugin, MenuOption } from '@lexical/react/LexicalTypeaheadMenuPlugin'
 import { type MouseEvent, type RefObject, useCallback, useContext, useEffect, useRef, useState } from 'react'

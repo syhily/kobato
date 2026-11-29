@@ -1,5 +1,5 @@
-import { DEFAULT_NODES } from '@kobato/inkling-internal/'
-import generateEditorState, { _$generateNodesFromHTML } from '@kobato/inkling-internal/utils/generate-editor-state'
+import { DEFAULT_NODES } from '@kobato/inkling'
+import generateEditorState, { _$generateNodesFromHTML } from '@kobato/inkling/utils/generate-editor-state'
 import { $isElementNode, createEditor, type CreateEditorArgs, type LexicalNode } from 'lexical'
 import { describe, expect, test } from 'vitest'
 

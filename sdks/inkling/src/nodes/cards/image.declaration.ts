@@ -2,9 +2,9 @@ import {
   BaseImageNode,
   imageNestedEditors,
   imageTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import { decorateCardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { decorateCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const imageDeclaration = checkedCardDeclaration({
   nodeType: 'image',

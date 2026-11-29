@@ -1,11 +1,11 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
-import { buildGalleryRows } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-rows'
-import { appendCardCaption } from '@kobato/inkling-internal/nodes/base/utils/append-card-caption'
-import { getExportImageDimensions } from '@kobato/inkling-internal/nodes/base/utils/export-image-sizing'
-import { renderEmptyContainer } from '@kobato/inkling-internal/nodes/base/utils/render-empty-container'
-import { setSrcsetAttribute } from '@kobato/inkling-internal/nodes/base/utils/srcset-attribute'
+import { buildGalleryRows } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
+import { appendCardCaption } from '@kobato/inkling/nodes/base/utils/append-card-caption'
+import { getExportImageDimensions } from '@kobato/inkling/nodes/base/utils/export-image-sizing'
+import { renderEmptyContainer } from '@kobato/inkling/nodes/base/utils/render-empty-container'
+import { setSrcsetAttribute } from '@kobato/inkling/nodes/base/utils/srcset-attribute'
 
 interface ValidGalleryImage extends GalleryImage {
   fileName: string

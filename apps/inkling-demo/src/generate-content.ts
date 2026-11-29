@@ -17,7 +17,6 @@ import {
   $createVideoNode,
   DEFAULT_NODES,
 } from '@kobato/inkling'
-import { musicPlayer } from '@kobato/inkling-demo/components/MusicPlayerCard'
 import { withDOM } from '@lexical/headless/dom'
 import { $createLinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode } from '@lexical/list'
@@ -26,6 +25,8 @@ import { TableCellNode, TableNode, TableRowNode } from '@lexical/table'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+
+import { musicPlayer } from '@/components/MusicPlayerCard'
 
 const OUT_PATH = fileURLToPath(new URL('./content/content.json', import.meta.url))
 

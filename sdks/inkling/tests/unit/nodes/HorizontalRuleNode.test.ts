@@ -1,10 +1,10 @@
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import {
   HorizontalRuleNode,
   $createHorizontalRuleNode,
   $isHorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
-} from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
+} from '@kobato/inkling/nodes/HorizontalRuleNode'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

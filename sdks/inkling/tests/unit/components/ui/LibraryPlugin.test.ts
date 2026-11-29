@@ -1,4 +1,4 @@
-import { toImageDataset } from '@kobato/inkling-internal/components/ui/LibraryPlugin'
+import { toImageDataset } from '@kobato/inkling/components/ui/LibraryPlugin'
 import { describe, expect, it } from 'vitest'
 
 describe('toImageDataset', () => {

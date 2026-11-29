@@ -1,14 +1,11 @@
-import { CardWrapper } from '@kobato/inkling-internal/components/ui/CardWrapper'
-import CardContext from '@kobato/inkling-internal/context/CardContext'
-import {
-  useCardSelectionState,
-  useCardSelectionStore,
-} from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { useDragDropHandleState } from '@kobato/inkling-internal/context/DragDropHandleContext'
-import { useSharedEditorStateContext } from '@kobato/inkling-internal/context/SharedEditorStateContext'
-import { type CardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import { registerCardInteraction } from '@kobato/inkling-internal/plugins/behaviour/card-interaction'
-import { purgeDeadEditorHistoryEntries } from '@kobato/inkling-internal/plugins/behaviour/history-purge'
+import { CardWrapper } from '@kobato/inkling/components/ui/CardWrapper'
+import CardContext from '@kobato/inkling/context/CardContext'
+import { useCardSelectionState, useCardSelectionStore } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { useDragDropHandleState } from '@kobato/inkling/context/DragDropHandleContext'
+import { useSharedEditorStateContext } from '@kobato/inkling/context/SharedEditorStateContext'
+import { type CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import { registerCardInteraction } from '@kobato/inkling/plugins/behaviour/card-interaction'
+import { purgeDeadEditorHistoryEntries } from '@kobato/inkling/plugins/behaviour/history-purge'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import {

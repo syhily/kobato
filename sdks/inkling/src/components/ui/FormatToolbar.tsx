@@ -5,9 +5,9 @@ import {
   ToolbarMenuItem,
   ToolbarMenuSeparator,
   type ToolbarIconName,
-} from '@kobato/inkling-internal/components/ui/ToolbarMenu'
-import { useInklingSnippetSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+} from '@kobato/inkling/components/ui/ToolbarMenu'
+import { useInklingSnippetSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   $cycleQuoteBlock,
   $formatBlocksToHeading,
@@ -17,8 +17,8 @@ import {
   resolveFormatToolbarVisibility,
   type FormatToolbarState,
   type HiddenFormat,
-} from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
-import { altOrOption, ctrlOrCmdSymbol, ctrlOrSymbol } from '@kobato/inkling-internal/utils/shortcut-symbols'
+} from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import { altOrOption, ctrlOrCmdSymbol, ctrlOrSymbol } from '@kobato/inkling/utils/shortcut-symbols'
 import { FORMAT_TEXT_COMMAND, type LexicalEditor } from 'lexical'
 import { useEffect, useState } from 'react'
 function quoteIcon(blockType = ''): ToolbarIconName {

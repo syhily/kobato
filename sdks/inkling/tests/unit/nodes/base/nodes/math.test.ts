@@ -1,4 +1,4 @@
-import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/inkling-internal/nodes/base/index'
+import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/inkling/nodes/base/index'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

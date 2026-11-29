@@ -1,14 +1,14 @@
-import CloseIcon from '@kobato/inkling-internal/assets/icons/inkling-close.svg?react'
-import { Input } from '@kobato/inkling-internal/components/ui/Input'
+import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
+import { Input } from '@kobato/inkling/components/ui/Input'
 import {
   LinkSuggestionList,
   useLinkDropdownEscape,
   useLinkDropdownOpenedTracking,
-} from '@kobato/inkling-internal/components/ui/LinkSuggestionList'
-import { useInklingLinkingSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useClickOutside } from '@kobato/inkling-internal/hooks/useClickOutside'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionItem } from '@kobato/inkling-internal/hooks/useSearchLinks'
+} from '@kobato/inkling/components/ui/LinkSuggestionList'
+import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { useSearchLinks, type ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 import {
   type KeyboardEvent,
   type ChangeEvent,

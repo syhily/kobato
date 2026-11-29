@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { Popup } from '@sayaka/ui/widgets/Popup'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { type ReactNode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+
+import { Popup } from '@/ui/widgets/Popup'
 
 vi.mock('motion/react', () => {
   const MOTION_ONLY_PROPS = new Set([

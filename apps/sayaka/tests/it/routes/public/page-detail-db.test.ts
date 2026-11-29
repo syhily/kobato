@@ -1,8 +1,9 @@
 import { createStubKobato, loaderData } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loader } from '@sayaka/routes/page/detail'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader } from '@/routes/page/detail'
 
 function args(stub: ReturnType<typeof createStubKobato>, request: Request): Parameters<typeof loader>[0] {
   return unsafeCast<Parameters<typeof loader>[0]>(

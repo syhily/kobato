@@ -10,7 +10,7 @@ import {
   resolveInitialPanelPosition,
   WIDE_CARD_ORIGIN_OFFSET,
   type PanelPosition,
-} from '@kobato/inkling-internal/utils/floating-panel'
+} from '@kobato/inkling/utils/floating-panel'
 import { describe, expect, it, vi } from 'vitest'
 
 const viewport = { width: 1024, height: 768 }

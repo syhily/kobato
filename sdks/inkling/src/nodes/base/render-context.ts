@@ -3,14 +3,14 @@ import type {
   ExportDOMOptions,
   ExportPolicyKey,
   ImageOptimizationOptions,
-} from '@kobato/inkling-internal/nodes/base/export-dom'
+} from '@kobato/inkling/nodes/base/export-dom'
 
-import { cleanDOM } from '@kobato/inkling-internal/nodes/base/utils/clean-dom'
-import { isLocalContentImage as isLocalContentImageImpl } from '@kobato/inkling-internal/nodes/base/utils/content-image-url'
-import { escapeHtml } from '@kobato/inkling-internal/nodes/base/utils/escape-html'
-import { isSafeMediaUrl, isSafeUrl } from '@kobato/inkling-internal/nodes/base/utils/is-safe-url'
-import { createHeadingIdTracker } from '@kobato/inkling-internal/utils/heading-id-tracker'
-import { sanitizeHtml } from '@kobato/inkling-internal/utils/sanitize-html'
+import { cleanDOM } from '@kobato/inkling/nodes/base/utils/clean-dom'
+import { isLocalContentImage as isLocalContentImageImpl } from '@kobato/inkling/nodes/base/utils/content-image-url'
+import { escapeHtml } from '@kobato/inkling/nodes/base/utils/escape-html'
+import { isSafeMediaUrl, isSafeUrl } from '@kobato/inkling/nodes/base/utils/is-safe-url'
+import { createHeadingIdTracker } from '@kobato/inkling/utils/heading-id-tracker'
+import { sanitizeHtml } from '@kobato/inkling/utils/sanitize-html'
 import DOMPurify, { type Config as DOMPurifyConfig, type WindowLike } from 'dompurify'
 
 export type SafeUrlKind = 'navigation' | 'media'

@@ -1,4 +1,4 @@
-import RestrictedContentDemo from '@kobato/inkling-demo/RestrictedContentDemo'
+import RestrictedContentDemo from '@/RestrictedContentDemo'
 
 export default function ContentRestrictedRoute() {
   return <RestrictedContentDemo />

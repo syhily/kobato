@@ -4,25 +4,22 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tests/*": "./tests/*",
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./tests/*": "./tests/*.ts",
+    "./*": "./src/*.ts"
   },
   "scripts": {
-    "release:bump": "node src/release.ts bump",
-    "release:prepare-next": "node src/release.ts prepare-next",
-    "release:since-last": "node src/release.ts since-last",
-    "release:tag": "node src/release.ts tag",
-    "sea:browser": "node src/sea/browser.ts --managed",
-    "sea:build": "node src/sea/build.ts",
-    "sea:e2e": "node src/sea/e2e.ts",
-    "sea:package": "node src/sea/package.ts",
-    "sea:probe": "node src/sea/vfs-capabilities.ts",
-    "sea:smoke": "node src/sea/smoke.ts",
-    "test:browser": "node src/sea/browser.ts",
-    "version:sync": "node src/release.ts sync-versions"
+    "release:bump": "cd ../.. && vite-node tools/pack/src/release.ts bump",
+    "release:prepare-next": "cd ../.. && vite-node tools/pack/src/release.ts prepare-next",
+    "release:since-last": "cd ../.. && vite-node tools/pack/src/release.ts since-last",
+    "release:tag": "cd ../.. && vite-node tools/pack/src/release.ts tag",
+    "sea:browser": "cd ../.. && vite-node tools/pack/src/sea/browser.ts --managed",
+    "sea:build": "cd ../.. && vite-node tools/pack/src/sea/build.ts",
+    "sea:e2e": "cd ../.. && vite-node tools/pack/src/sea/e2e.ts",
+    "sea:package": "cd ../.. && vite-node tools/pack/src/sea/package.ts",
+    "sea:probe": "cd ../.. && vite-node tools/pack/src/sea/vfs-capabilities.ts",
+    "sea:smoke": "cd ../.. && vite-node tools/pack/src/sea/smoke.ts",
+    "test:browser": "cd ../.. && vite-node tools/pack/src/sea/browser.ts",
+    "version:sync": "cd ../.. && vite-node tools/pack/src/release.ts sync-versions"
   },
   "devDependencies": {
     "@hono/vite-dev-server": "catalog:",
@@ -37,6 +34,7 @@
     "oxc-transform-react": "catalog:",
     "sharp": "catalog:",
     "vite": "catalog:",
+    "vite-node": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   }

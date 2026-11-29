@@ -1,4 +1,4 @@
-import { datasetToGalleryImage } from '@kobato/inkling-internal/nodes/base/utils/gallery-image-fill'
+import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
 import { describe, expect, it } from 'vitest'
 
 describe('datasetToGalleryImage', () => {

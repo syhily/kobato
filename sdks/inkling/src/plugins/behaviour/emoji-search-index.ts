@@ -1,4 +1,4 @@
-import { loadEmojiDataset, type EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-datasets'
+import { loadEmojiDataset, type EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 import { searchEmojis, type EmojiInfo } from 'emoji-picker-react/data'
 
 export type { EmojiLocale }

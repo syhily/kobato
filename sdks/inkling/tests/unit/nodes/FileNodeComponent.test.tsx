@@ -2,10 +2,10 @@ import {
   InklingHostIntegrationProvider,
   type CardConfig,
   type FileUploader,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { FileNode, $createFileNode } from '@kobato/inkling-internal/nodes/FileNode'
-import FileNodeComponent from '@kobato/inkling-internal/nodes/FileNodeComponent'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
+import FileNodeComponent from '@kobato/inkling/nodes/FileNodeComponent'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

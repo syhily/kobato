@@ -1,4 +1,4 @@
-import { DEFAULT_LABELS, lookupLabel, resolveLabels } from '@kobato/inkling-internal/labels/inkling-labels'
+import { DEFAULT_LABELS, lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { describe, expect, it } from 'vitest'
 
 describe('labels', () => {

@@ -1,11 +1,7 @@
 // @vitest-environment node
 import type { LexicalEditor, EditorConfig } from 'lexical'
 
-import {
-  AtLinkSearchNode,
-  $createAtLinkSearchNode,
-  $isAtLinkSearchNode,
-} from '@kobato/inkling-internal/nodes/base/index'
+import { AtLinkSearchNode, $createAtLinkSearchNode, $isAtLinkSearchNode } from '@kobato/inkling/nodes/base/index'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

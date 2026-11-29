@@ -1,4 +1,4 @@
-import DemoApp from '@kobato/inkling-demo/DemoApp'
+import DemoApp from '@/DemoApp'
 
 export default function IndexRoute() {
   return <DemoApp />

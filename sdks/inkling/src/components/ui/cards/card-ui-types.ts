@@ -1,6 +1,6 @@
-import type { FileUploader } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import type { UseFileDragAndDropResult } from '@kobato/inkling-internal/hooks/useFileDragAndDrop'
-import type { UseGalleryReorderResult } from '@kobato/inkling-internal/hooks/useGalleryReorder'
+import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { UseFileDragAndDropResult } from '@kobato/inkling/hooks/useFileDragAndDrop'
+import type { UseGalleryReorderResult } from '@kobato/inkling/hooks/useGalleryReorder'
 import type { RefObject } from 'react'
 
 export type DragHandlerLike = UseFileDragAndDropResult

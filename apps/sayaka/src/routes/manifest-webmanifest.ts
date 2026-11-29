@@ -1,5 +1,5 @@
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { manifestResponse } from '@sayaka/server/site-files'
+import { getSayakaContext } from '@/server/request-context'
+import { manifestResponse } from '@/server/site-files'
 
 import type { Route } from './+types/manifest-webmanifest'
 

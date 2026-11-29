@@ -1,9 +1,9 @@
-import { Delayed } from '@kobato/inkling-internal/components/ui/Delayed'
-import { DropdownContainer } from '@kobato/inkling-internal/components/ui/DropdownContainer'
-import { Input } from '@kobato/inkling-internal/components/ui/Input'
-import { KeyboardSelectionWithGroups } from '@kobato/inkling-internal/components/ui/KeyboardSelectionWithGroups'
-import { Spinner } from '@kobato/inkling-internal/components/ui/Spinner'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import { Delayed } from '@kobato/inkling/components/ui/Delayed'
+import { DropdownContainer } from '@kobato/inkling/components/ui/DropdownContainer'
+import { Input } from '@kobato/inkling/components/ui/Input'
+import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
+import { Spinner } from '@kobato/inkling/components/ui/Spinner'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   type ReactNode,
   type MouseEvent,

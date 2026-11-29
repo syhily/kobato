@@ -1,17 +1,19 @@
 import type { NavigationItem } from '@kobato/settings/types'
-import type { HeaderCurrentUser } from '@sayaka/ui/chrome/Header'
 import type { ReactNode } from 'react'
 
 import { useUnreadNotificationCount } from '@kobato/api/browser/use-notifications'
 import { LazyNotificationsDrawer } from '@kobato/ui/components/notifications/LazyNotificationsDrawer'
 import { useNavigationSettings } from '@kobato/ui/lib/blog-settings-context'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { Footer } from '@sayaka/ui/chrome/Footer'
-import { Header } from '@sayaka/ui/chrome/Header'
-import { LazyUserMenu } from '@sayaka/ui/chrome/LazyUserMenu'
-import { ScrollTopButton } from '@sayaka/ui/chrome/ScrollTopButton'
-import { ThemeToggle } from '@sayaka/ui/chrome/ThemeToggle'
 import { useState } from 'react'
+
+import type { HeaderCurrentUser } from '@/ui/chrome/Header'
+
+import { Footer } from '@/ui/chrome/Footer'
+import { Header } from '@/ui/chrome/Header'
+import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
+import { ScrollTopButton } from '@/ui/chrome/ScrollTopButton'
+import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
 
 export interface BaseLayoutProps {
   navigation?: NavigationItem[]

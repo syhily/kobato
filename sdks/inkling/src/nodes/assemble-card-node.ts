@@ -3,16 +3,16 @@ import type {
   CardSpecFieldMap,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
-import type { CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+import type { CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { getTransientPropPrivateName } from '@kobato/inkling-internal/nodes/base/card-specs'
-import { ensureLexicalNodeOwnMethods } from '@kobato/inkling-internal/nodes/base/ensure-node-own-methods'
-import { defineFieldAccessor } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { decorateCardNode } from '@kobato/inkling-internal/nodes/card-decorate-slot'
+import { getTransientPropPrivateName } from '@kobato/inkling/nodes/base/card-specs'
+import { ensureLexicalNodeOwnMethods } from '@kobato/inkling/nodes/base/ensure-node-own-methods'
+import { defineFieldAccessor } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { decorateCardNode } from '@kobato/inkling/nodes/card-decorate-slot'
 
 export type CardNodeClass<TNode extends LexicalNode, D = unknown> = {
   [k in keyof typeof LexicalNode]: (typeof LexicalNode)[k]

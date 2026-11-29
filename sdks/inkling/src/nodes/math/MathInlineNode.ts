@@ -1,9 +1,9 @@
-import type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { DOMExportOutput, EditorConfig, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
-import { applyArtifactSlotInvalidation } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { resolveMathArtifact } from '@kobato/inkling-internal/nodes/base/nodes/math/math-artifacts'
-import { createRenderContext, MATH_HTML_CONFIG } from '@kobato/inkling-internal/nodes/base/render-context'
+import { applyArtifactSlotInvalidation } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { resolveMathArtifact } from '@kobato/inkling/nodes/base/nodes/math/math-artifacts'
+import { createRenderContext, MATH_HTML_CONFIG } from '@kobato/inkling/nodes/base/render-context'
 import DOMPurify from 'dompurify'
 import { DecoratorNode } from 'lexical'
 

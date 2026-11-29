@@ -1,13 +1,13 @@
-import InklingComposableEditor from '@kobato/inkling-internal/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling-internal/components/InklingComposer'
-import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
-import InklingSurface from '@kobato/inkling-internal/components/InklingSurface'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
 import {
   useSharedEditorStateContext,
   type SharedEditorStateContextValue,
-} from '@kobato/inkling-internal/context/SharedEditorStateContext'
-import { ExtendedTextNode, extendedTextNodeReplacement, TKNode } from '@kobato/inkling-internal/nodes/base'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
+} from '@kobato/inkling/context/SharedEditorStateContext'
+import { ExtendedTextNode, extendedTextNodeReplacement, TKNode } from '@kobato/inkling/nodes/base/index'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'

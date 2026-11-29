@@ -1,20 +1,18 @@
 import type { EditorThemeClasses, InitialEditorStateType, LexicalEditor } from 'lexical'
 
-import InklingComposableEditor from '@kobato/inkling-internal/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
-import BASIC_NODES from '@kobato/inkling-internal/nodes/BasicNodes'
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
-import { type HiddenFormat } from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
-import InklingNestedEditorPlugin, {
-  type FocusNextTarget,
-} from '@kobato/inkling-internal/plugins/InklingNestedEditorPlugin'
-import RestrictContentPlugin from '@kobato/inkling-internal/plugins/RestrictContentPlugin'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
+import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import InklingNestedEditorPlugin, { type FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
+import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { type ReactNode, lazy, Suspense, useContext } from 'react'
 
-const LazyEmojiPickerPlugin = lazy(() => import('@kobato/inkling-internal/plugins/EmojiPickerPlugin'))
+const LazyEmojiPickerPlugin = lazy(() => import('@kobato/inkling/plugins/EmojiPickerPlugin'))
 const Placeholder = ({ text = 'Type here', className = '' }) => {
   return (
     <div className={`placeholder not-inkling-prose pointer-events-none h-0 cursor-text overflow-visible`}>

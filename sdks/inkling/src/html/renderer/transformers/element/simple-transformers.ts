@@ -1,9 +1,9 @@
-import type { ElementTransformer } from '@kobato/inkling-internal/html/renderer/transformers/index'
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ElementTransformer } from '@kobato/inkling/html/renderer/transformers/index'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import type { ElementNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/inkling-internal/nodes/base'
-import { slugify } from '@kobato/inkling-internal/utils'
+import { $isAsideNode } from '@kobato/inkling/nodes/base/index'
+import { slugify } from '@kobato/inkling/utils/index'
 /* c8 ignore start */
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
 import { $isParagraphNode } from 'lexical'

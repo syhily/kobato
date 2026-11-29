@@ -1,8 +1,8 @@
-import type { BookmarkEmbedResponse } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { BookmarkEmbedResponse } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
-import { useBookmarkMetadata } from '@kobato/inkling-internal/hooks/useBookmarkMetadata'
-import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
+import { useBookmarkMetadata } from '@kobato/inkling/hooks/useBookmarkMetadata'
+import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { act, renderHook } from '@testing-library/react'
 import {
   $createParagraphNode,

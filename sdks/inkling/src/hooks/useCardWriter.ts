@@ -1,4 +1,4 @@
-import { $updateCardNode } from '@kobato/inkling-internal/nodes/base'
+import { $updateCardNode } from '@kobato/inkling/nodes/base/index'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HISTORY_MERGE_TAG, type LexicalNode, type NodeKey } from 'lexical'
 import { useCallback } from 'react'

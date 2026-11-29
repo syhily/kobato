@@ -1,6 +1,6 @@
-import type { LexicalProviderFactory } from '@kobato/inkling-internal/context/InklingCollaborationContext'
+import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
 
-import { requireMultiplayerConfig } from '@kobato/inkling-internal/services/multiplayer-config'
+import { requireMultiplayerConfig } from '@kobato/inkling/services/multiplayer-config'
 import { WebsocketProvider } from 'y-websocket'
 import { Doc } from 'yjs'
 

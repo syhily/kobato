@@ -1,11 +1,8 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import { SHIKI_HTML_CONFIG } from '@kobato/inkling-internal/nodes/base/render-context'
-import { appendCardCaption } from '@kobato/inkling-internal/nodes/base/utils/append-card-caption'
-import {
-  hasRenderableSource,
-  renderEmptyContainer,
-} from '@kobato/inkling-internal/nodes/base/utils/render-empty-container'
+import { SHIKI_HTML_CONFIG } from '@kobato/inkling/nodes/base/render-context'
+import { appendCardCaption } from '@kobato/inkling/nodes/base/utils/append-card-caption'
+import { hasRenderableSource, renderEmptyContainer } from '@kobato/inkling/nodes/base/utils/render-empty-container'
 
 interface CodeBlockNodeData {
   code: string

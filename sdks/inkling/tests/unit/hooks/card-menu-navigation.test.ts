@@ -1,4 +1,4 @@
-import { createMenuNavigator } from '@kobato/inkling-internal/hooks/card-menu-navigation'
+import { createMenuNavigator } from '@kobato/inkling/hooks/card-menu-navigation'
 import { describe, expect, it, vi } from 'vitest'
 
 describe('createMenuNavigator', () => {

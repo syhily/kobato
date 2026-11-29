@@ -1,5 +1,5 @@
-import { useFootnoteHandle } from '@kobato/inkling-internal/context/FootnoteHandleContext'
-import { publishFootnoteMaps, registerFootnotes } from '@kobato/inkling-internal/plugins/behaviour/footnotes'
+import { useFootnoteHandle } from '@kobato/inkling/context/FootnoteHandleContext'
+import { publishFootnoteMaps, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 

@@ -1,4 +1,4 @@
-import { registerTableBehaviour } from '@kobato/inkling-internal/plugins/behaviour/table'
+import { registerTableBehaviour } from '@kobato/inkling/plugins/behaviour/table'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { TableNode } from '@lexical/table'
 import { useEffect } from 'react'

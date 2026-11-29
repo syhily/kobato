@@ -1,8 +1,5 @@
-import { createComposerHandleBinding } from '@kobato/inkling-internal/plugins/behaviour/composer-handle'
-import {
-  createDragDropHandle,
-  type DragDropHandleState,
-} from '@kobato/inkling-internal/plugins/behaviour/drag-drop-handle'
+import { createComposerHandleBinding } from '@kobato/inkling/plugins/behaviour/composer-handle'
+import { createDragDropHandle, type DragDropHandleState } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
 
 export const {
   Context: DragDropHandleContext,

@@ -1,4 +1,4 @@
-import { TextInput } from '@kobato/inkling-internal/components/ui/TextInput'
+import { TextInput } from '@kobato/inkling/components/ui/TextInput'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

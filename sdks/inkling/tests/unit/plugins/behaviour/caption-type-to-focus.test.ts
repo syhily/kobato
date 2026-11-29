@@ -1,4 +1,4 @@
-import { registerCaptionTypeToFocus } from '@kobato/inkling-internal/plugins/behaviour/nested-editor-protocol'
+import { registerCaptionTypeToFocus } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { $createParagraphNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

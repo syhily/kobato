@@ -1,6 +1,7 @@
 import { rootMatchesWithI18n } from '@kobato/i18n/tests/utils/i18n'
-import { meta } from '@sayaka/routes/categories'
 import { describe, expect, it } from 'vitest'
+
+import { meta } from '@/routes/categories'
 
 describe('route: public/categories', () => {
   describe('meta', () => {

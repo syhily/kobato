@@ -5,12 +5,13 @@ import {
   InklingComposableEditor,
   InklingComposer,
 } from '@kobato/inkling'
-import { DemoChrome, useDemoSidebar } from '@kobato/inkling-demo/components/DemoChrome'
-import { fileTypes, useFileUpload } from '@kobato/inkling-demo/hooks/use-file-upload'
-import { useFocusBelowCanvas } from '@kobato/inkling-demo/hooks/use-focus-below-canvas'
-import { useSnippets } from '@kobato/inkling-demo/hooks/use-snippets'
-import { klipyConfig, tenorConfig } from '@kobato/inkling-demo/utils/gifConfig'
 import { type ComponentProps, type ReactNode, useCallback, useRef, useState } from 'react'
+
+import { DemoChrome, useDemoSidebar } from '@/components/DemoChrome'
+import { fileTypes, useFileUpload } from '@/hooks/use-file-upload'
+import { useFocusBelowCanvas } from '@/hooks/use-focus-below-canvas'
+import { useSnippets } from '@/hooks/use-snippets'
+import { klipyConfig, tenorConfig } from '@/utils/gifConfig'
 const cardConfig: CardConfig = {
   tenor: tenorConfig ?? undefined,
   klipy: klipyConfig ?? undefined,

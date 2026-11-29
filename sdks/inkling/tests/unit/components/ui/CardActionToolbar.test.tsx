@@ -1,10 +1,7 @@
-import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { ButtonNode } from '@kobato/inkling-internal/nodes/ButtonNode'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

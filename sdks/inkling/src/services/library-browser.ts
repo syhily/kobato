@@ -1,6 +1,6 @@
-import { createRequestTrack, type RequestScheduler } from '@kobato/inkling-internal/services/request-track'
-import { runTrackedRequest, type ServiceMachine } from '@kobato/inkling-internal/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling-internal/services/snapshot-store'
+import { createRequestTrack, type RequestScheduler } from '@kobato/inkling/services/request-track'
+import { runTrackedRequest, type ServiceMachine } from '@kobato/inkling/services/service-machine'
+import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 export const LIBRARY_SEARCH_DEBOUNCE_MS = 300
 
 export interface LibraryBrowserSnapshot<TItem> {

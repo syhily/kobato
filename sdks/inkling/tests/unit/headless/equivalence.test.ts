@@ -1,8 +1,5 @@
 import { lexicalEditorStateSchema } from '@kobato/base/lexical/schema'
-import {
-  areLexicalEditorStatesEquivalent,
-  lexicalEditorStateFingerprint,
-} from '@kobato/inkling-internal/headless/equivalence'
+import { areLexicalEditorStatesEquivalent, lexicalEditorStateFingerprint } from '@kobato/inkling/headless/equivalence'
 import {
   emptyLexicalBody,
   lexicalBodyWith,

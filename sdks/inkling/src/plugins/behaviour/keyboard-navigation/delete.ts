@@ -1,4 +1,4 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
 
 import {
@@ -6,7 +6,7 @@ import {
   $removeLogicallyAdjacentCard,
   dispatchSelectedCardDeletion,
   editorOwnsFocus,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { COMMAND_PRIORITY_LOW, KEY_DELETE_COMMAND } from 'lexical'
 
 export function registerDeleteCommand(editor: LexicalEditor, deps: KeyboardNavigationDeps): () => void {

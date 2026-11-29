@@ -1,10 +1,10 @@
-import type { LibraryImageItem } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import type { LibraryBrowser } from '@kobato/inkling-internal/services/library-browser'
+import type { LibraryImageItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { LibraryBrowser } from '@kobato/inkling/services/library-browser'
 
-import SearchIcon from '@kobato/inkling-internal/assets/icons/inkling-search.svg?react'
-import UploadIcon from '@kobato/inkling-internal/assets/icons/inkling-upload-fill.svg?react'
-import { Loader } from '@kobato/inkling-internal/components/ui/file-selectors/Gif/Loader'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import SearchIcon from '@kobato/inkling/assets/icons/inkling-search.svg?react'
+import UploadIcon from '@kobato/inkling/assets/icons/inkling-upload-fill.svg?react'
+import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { type ChangeEvent, useEffect, useRef, useSyncExternalStore } from 'react'
 export interface LibrarySelectorProps {
   browser: LibraryBrowser<LibraryImageItem>

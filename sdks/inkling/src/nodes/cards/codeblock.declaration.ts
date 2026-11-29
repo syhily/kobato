@@ -2,8 +2,8 @@ import {
   BaseCodeBlockNode,
   codeBlockNestedEditors,
   codeBlockTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/codeblock/CodeBlockNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/nodes/codeblock/CodeBlockNode'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const codeBlockDeclaration = checkedCardDeclaration({
   nodeType: 'codeblock',

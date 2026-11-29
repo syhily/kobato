@@ -1,8 +1,8 @@
 import {
   registerPlusCardMenuTrigger,
   resolvePlusHoverButtonVerdict,
-} from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
-import { CardMenuPopup, type CardMenuPopupHandle } from '@kobato/inkling-internal/plugins/CardMenuPopup'
+} from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
+import { CardMenuPopup, type CardMenuPopupHandle } from '@kobato/inkling/plugins/CardMenuPopup'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type ReactElement, useEffect, useRef } from 'react'
 export default function PlusCardMenuPlugin(): ReactElement | null {

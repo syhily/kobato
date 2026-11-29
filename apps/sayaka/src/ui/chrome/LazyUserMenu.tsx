@@ -1,13 +1,13 @@
-import type { HeaderCurrentUser } from '@sayaka/ui/chrome/Header'
-
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { type MouseEvent, Suspense, lazy, useState } from 'react'
-const UserMenu = lazy(() => import('@sayaka/ui/chrome/UserMenu').then((module) => ({ default: module.UserMenu })))
 
-export const warmUserMenuChunk = () => void import('@sayaka/ui/chrome/UserMenu')
+import type { HeaderCurrentUser } from '@/ui/chrome/Header'
+const UserMenu = lazy(() => import('@/ui/chrome/UserMenu').then((module) => ({ default: module.UserMenu })))
+
+export const warmUserMenuChunk = () => void import('@/ui/chrome/UserMenu')
 
 interface LazyUserMenuProps {
   currentUser: HeaderCurrentUser

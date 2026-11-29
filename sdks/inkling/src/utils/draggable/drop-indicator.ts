@@ -1,9 +1,6 @@
-import type { DroppablePosition } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { DroppablePosition } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-import {
-  DROP_INDICATOR_DATA_ATTR,
-  DROP_INDICATOR_ZINDEX,
-} from '@kobato/inkling-internal/utils/draggable/draggable-constants'
+import { DROP_INDICATOR_DATA_ATTR, DROP_INDICATOR_ZINDEX } from '@kobato/inkling/utils/draggable/draggable-constants'
 
 const REPOSITION_DELAY_MS = 150
 const SUBPIXEL_TOLERANCE_PX = 1

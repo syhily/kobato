@@ -1,4 +1,4 @@
-import { registerQuoteEnterCommand } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/quote-enter'
+import { registerQuoteEnterCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/quote-enter'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createQuoteNode, $isQuoteNode, QuoteNode } from '@lexical/rich-text'
 import {

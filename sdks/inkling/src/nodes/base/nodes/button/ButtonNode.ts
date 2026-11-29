@@ -1,13 +1,13 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { renderButtonNode } from '@kobato/inkling-internal/nodes/base/nodes/button/button-renderer'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { renderButtonNode } from '@kobato/inkling/nodes/base/nodes/button/button-renderer'
 
 const buttonProperties = [
   { name: 'buttonText', default: '' },

@@ -1,6 +1,6 @@
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import { getExportImageDimensions } from '@kobato/inkling-internal/nodes/base/utils/export-image-sizing'
-import { getResizedImageDimensions } from '@kobato/inkling-internal/nodes/base/utils/get-resized-image-dimensions'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+import { getExportImageDimensions } from '@kobato/inkling/nodes/base/utils/export-image-sizing'
+import { getResizedImageDimensions } from '@kobato/inkling/nodes/base/utils/get-resized-image-dimensions'
 import { describe, expect, it } from 'vitest'
 
 const LOCAL_SRC = '/content/images/2024/04/example.jpg'

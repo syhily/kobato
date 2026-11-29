@@ -1,4 +1,4 @@
-import { DELETE_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { useCallback, useEffect } from 'react'

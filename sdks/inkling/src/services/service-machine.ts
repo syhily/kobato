@@ -1,5 +1,5 @@
-import type { RequestTrack } from '@kobato/inkling-internal/services/request-track'
-import type { SnapshotListener } from '@kobato/inkling-internal/services/snapshot-store'
+import type { RequestTrack } from '@kobato/inkling/services/request-track'
+import type { SnapshotListener } from '@kobato/inkling/services/snapshot-store'
 export interface ServiceMachine<TSnapshot, TIntent, TEffect = never, TContext = void> {
   getSnapshot: () => TSnapshot
   subscribe: (listener: SnapshotListener<TSnapshot>) => () => void

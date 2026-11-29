@@ -5,11 +5,21 @@
   "type": "module",
   "exports": {
     "./*.json": "./src/*.json",
-    "./tests/*": "./tests/*",
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    },
+    "./infra/image/worker-entry-plugin": "./src/infra/image/worker-entry-plugin.ts",
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    }
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "catalog:",

@@ -1,4 +1,4 @@
-import { TypographyPlugin } from '@kobato/inkling-internal/plugins/TypographyPlugin'
+import { TypographyPlugin } from '@kobato/inkling/plugins/TypographyPlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'

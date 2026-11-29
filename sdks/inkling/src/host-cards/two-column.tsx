@@ -1,22 +1,22 @@
-import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { EditorState, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
 import { TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
-import InklingComposableEditor from '@kobato/inkling-internal/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import {
   renderTwoColumnCard,
   TWO_COLUMN_CARD_CLASSES,
   TWO_COLUMN_CARD_PROPERTIES,
   TWO_COLUMN_NESTED_EDITORS,
-} from '@kobato/inkling-internal/headless/cards/two-column'
-import { inklingHostCardMatches } from '@kobato/inkling-internal/host-cards/menu-matches'
-import { BASIC_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
-import EDITOR_BASE_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
+} from '@kobato/inkling/headless/cards/two-column'
+import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
+import { BASIC_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Columns2Icon } from 'lucide-react'
 

@@ -18,10 +18,11 @@ import { Input } from '@kobato/ui/components/input'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useCommentGuest } from '@sayaka/ui/comments/use-comment-guest'
 import { useMutation } from '@tanstack/react-query'
 import { PencilIcon } from 'lucide-react'
 import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
+
+import { useCommentGuest } from '@/ui/comments/use-comment-guest'
 export interface CommentReplyFormProps {
   commentKey: string
   user?: CommentFormUser

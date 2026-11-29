@@ -1,5 +1,6 @@
-import { sanitizeResourceUrl } from '@sayaka/rum/rum-url-policy'
 import { describe, expect, it } from 'vitest'
+
+import { sanitizeResourceUrl } from '@/rum/rum-url-policy'
 
 describe('RUM resource URL policy', () => {
   it('keeps generated same-origin /assets paths and strips query/fragment', () => {

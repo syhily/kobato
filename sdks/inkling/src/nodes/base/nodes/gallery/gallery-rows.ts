@@ -1,4 +1,4 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 export const MAX_IMAGES = 9
 export const MAX_PER_ROW = 3

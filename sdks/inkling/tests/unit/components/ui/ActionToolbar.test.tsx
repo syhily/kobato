@@ -1,4 +1,4 @@
-import { ActionToolbar } from '@kobato/inkling-internal/components/ui/ActionToolbar'
+import { ActionToolbar } from '@kobato/inkling/components/ui/ActionToolbar'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

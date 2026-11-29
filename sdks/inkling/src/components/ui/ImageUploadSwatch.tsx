@@ -1,7 +1,7 @@
-import ImgBgIcon from '@kobato/inkling-internal/assets/icons/inkling-img-bg.svg?react'
-import { Tooltip } from '@kobato/inkling-internal/components/ui/Tooltip'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { cx } from '@kobato/inkling-internal/utils/cx'
+import ImgBgIcon from '@kobato/inkling/assets/icons/inkling-img-bg.svg?react'
+import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export const ImageUploadSwatch = ({
   showBackgroundImage,

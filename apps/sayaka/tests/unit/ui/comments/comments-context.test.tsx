@@ -1,11 +1,12 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
 import {
   useCommentsActions,
   useCommentsIdentity,
   useCommentsReplySlot,
   useCommentsTree,
-} from '@sayaka/ui/comments/comments-context'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+} from '@/ui/comments/comments-context'
 
 function IdentityProbe() {
   useCommentsIdentity('IdentityProbe')

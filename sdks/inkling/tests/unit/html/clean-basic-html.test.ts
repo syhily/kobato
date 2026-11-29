@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cleanBasicHtml } from '@kobato/inkling-internal/html/clean-basic-html/clean-basic-html'
+import { cleanBasicHtml } from '@kobato/inkling/html/clean-basic-html/clean-basic-html'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 

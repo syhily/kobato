@@ -1,4 +1,4 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
 const ALLOWED_ATTRIBUTES: Record<string, string[]> = {
   A: ['href', 'rel', 'target'],

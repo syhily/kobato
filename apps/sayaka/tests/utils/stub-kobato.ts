@@ -1,9 +1,10 @@
-import type { SayakaRequestContext } from '@sayaka/server/request-context'
-
 import { type StubKobato } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { createSayakaRequestContext, sayakaRequestContext } from '@sayaka/server/request-context'
 import { RouterContextProvider } from 'react-router'
+
+import type { SayakaRequestContext } from '@/server/request-context'
+
+import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
 
 export const STUB_ANALYTICS_EVENT_ID = '11111111-2222-4333-8444-555555555555'
 

@@ -1,6 +1,6 @@
-import { ENTITY_TAIL_NODES } from '@kobato/inkling-internal/nodes/base'
-import { EDITOR_BASE_NODES } from '@kobato/inkling-internal/nodes/base-nodes'
-import { CARD_WRAPPER_NODES } from '@kobato/inkling-internal/nodes/cards/card-wrappers'
+import { EDITOR_BASE_NODES } from '@kobato/inkling/nodes/base-nodes'
+import { ENTITY_TAIL_NODES } from '@kobato/inkling/nodes/base/index'
+import { CARD_WRAPPER_NODES } from '@kobato/inkling/nodes/cards/card-wrappers'
 
 const CARDS = CARD_WRAPPER_NODES
 

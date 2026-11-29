@@ -1,8 +1,8 @@
-import { LazyCardEditor } from '@kobato/inkling-internal/components/ui/cards/LazyCardEditor'
-import { ReadOnlyOverlay } from '@kobato/inkling-internal/components/ui/ReadOnlyOverlay'
-import { sanitizeHtml } from '@kobato/inkling-internal/utils/sanitize-html'
+import { LazyCardEditor } from '@kobato/inkling/components/ui/cards/LazyCardEditor'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
+import { sanitizeHtml } from '@kobato/inkling/utils/sanitize-html'
 import { lazy } from 'react'
-const LazyHtmlEditor = lazy(() => import('@kobato/inkling-internal/components/ui/cards/HtmlCard/HtmlEditor'))
+const LazyHtmlEditor = lazy(() => import('@kobato/inkling/components/ui/cards/HtmlCard/HtmlEditor'))
 
 function HtmlEditorFallback({ html }: { html?: string }) {
   return (

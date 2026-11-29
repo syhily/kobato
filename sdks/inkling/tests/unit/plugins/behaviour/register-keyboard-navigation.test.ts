@@ -1,12 +1,12 @@
-import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   createCardSelectionStore,
   type CardSelectionStore,
-} from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
-import { DELETE_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { markEventFromCaptionEditor } from '@kobato/inkling-internal/plugins/behaviour/nested-editor-protocol'
-import { registerKeyboardNavigation } from '@kobato/inkling-internal/plugins/behaviour/register-keyboard-navigation'
+} from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { DELETE_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { markEventFromCaptionEditor } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
+import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
@@ -268,7 +268,7 @@ describe('registerKeyboardNavigation', () => {
   })
 
   it('toggles card edit mode on meta+enter when a card is selected', async () => {
-    const { $createCodeBlockNode } = await import('@kobato/inkling-internal/nodes/CodeBlockNode')
+    const { $createCodeBlockNode } = await import('@kobato/inkling/nodes/CodeBlockNode')
     let cardKey = ''
     await updateEditor(editor, () => {
       const root = $getRoot()

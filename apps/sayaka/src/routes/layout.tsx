@@ -1,17 +1,18 @@
-import type { RouteHandle } from '@sayaka/root'
-
 import { isRecord } from '@kobato/base/utils/type-guards'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { useReloadOnChunkError } from '@sayaka/document/use-chunk-error-recovery'
-import { useDeviceEnvBeacon } from '@sayaka/document/use-device-env-beacon'
-import { documentHeaders } from '@sayaka/server/headers'
-import { BaseLayout } from '@sayaka/ui/chrome/BaseLayout'
-import { ErrorView } from '@sayaka/ui/chrome/ErrorView'
 import { Outlet, useLocation, useMatches, useRouteLoaderData } from 'react-router'
+
+import type { RouteHandle } from '@/root'
+
+import { useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
+import { useDeviceEnvBeacon } from '@/document/use-device-env-beacon'
+import { documentHeaders } from '@/server/headers'
+import { BaseLayout } from '@/ui/chrome/BaseLayout'
+import { ErrorView } from '@/ui/chrome/ErrorView'
 
 import type { Route } from './+types/layout'
 
-import '@sayaka/styles/public.css'
+import '@/styles/public.css'
 
 interface RootChromeData {
   currentUser?: { id: string; name: string; role: 'admin' | 'author' | 'visitor' } | null

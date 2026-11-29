@@ -75,7 +75,8 @@ domain logic.
   and cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`), which scans `src/**`,
   `sdks/ui/src/**`, and the api browser hooks both import (`sdks/api/src/browser/**`) and fails on any other `admin`
   touch.
-- Never imports anything from the kobato app — `@/...`, `@tests/...`, or any path under `apps/kobato` — nor
+- Imports its own source as `@/...` (its `tsconfig.json` alias; sayaka is an app and exposes no `exports`) and its test
+  helpers as `@tests/...`; never imports anything from the kobato app — any path under `apps/kobato` — nor
   `@kobato/server/*` or `@kobato/db/*` (the workspace is reached through the forwarded `/admin` perimeter, never
   imported); `src/` never imports `@kobato/pack` (vite.config may). Pinned by
   `apps/sayaka/tests/arch/import-boundary.test.ts`.

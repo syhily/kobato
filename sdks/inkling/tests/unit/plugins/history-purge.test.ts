@@ -1,4 +1,4 @@
-import { purgeDeadEditorHistoryEntries } from '@kobato/inkling-internal/plugins/behaviour/history-purge'
+import { purgeDeadEditorHistoryEntries } from '@kobato/inkling/plugins/behaviour/history-purge'
 import { createEmptyHistoryState, type HistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import { createEditor, type LexicalEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'

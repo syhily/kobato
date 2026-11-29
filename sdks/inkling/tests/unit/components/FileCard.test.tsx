@@ -1,4 +1,4 @@
-import { FileCard } from '@kobato/inkling-internal/components/ui/cards/FileCard'
+import { FileCard } from '@kobato/inkling/components/ui/cards/FileCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'

@@ -9,7 +9,7 @@
   `use-logout`) are `@kobato/ui` sources: their utilities are emitted by the design system's own `ui.css` (imported
   eagerly by `root.tsx`), not by this compilation. The same ownership contract as `apps/kobato/src/styles/AGENTS.md`
   applies: one compile per surface, partials own their `@source`, the entry takes `@kobato/ui/styles/tailwind.css` as
-  reference plus the emitted `base-defaults.css`, and route modules import only `@sayaka/styles/public.css` — never
-  cards.css, web partials, or `ui.css`. The compile contract pins this surface's exact scan set and `source(none)` root,
-  the resolution of every `var()` reference the public document loads, and the base border default following the sheet's
+  reference plus the emitted `base-defaults.css`, and route modules import only `@/styles/public.css` — never cards.css,
+  web partials, or `ui.css`. The compile contract pins this surface's exact scan set and `source(none)` root, the
+  resolution of every `var()` reference the public document loads, and the base border default following the sheet's
   preflight (`apps/kobato/tests/arch/tailwind-compile-contract.test.ts`).

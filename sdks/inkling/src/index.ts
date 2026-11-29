@@ -1,167 +1,129 @@
-import InklingComposer from '@kobato/inkling-internal/components/InklingComposer'
-import InklingEditor from '@kobato/inkling-internal/components/InklingEditor'
-import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
-import { CODE_BLOCK as CODE_BLOCK_TRANSFORMER } from '@kobato/inkling-internal/markdown/code-block-transformer'
-import {
-  DEFAULT_TRANSFORMERS,
-  ELEMENT_TRANSFORMERS,
-  HR as HR_TRANSFORMER,
-} from '@kobato/inkling-internal/markdown/transformers'
-import { EDITOR_BASE_NODES } from '@kobato/inkling-internal/nodes/base-nodes'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import CardInsertPlugin from '@kobato/inkling-internal/plugins/CardInsertPlugin'
-import CardMenuPlugin from '@kobato/inkling-internal/plugins/CardMenuPlugin'
-import CardPickerHostPlugin from '@kobato/inkling-internal/plugins/CardPickerHostPlugin'
-import DefaultFeaturePlugins, { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling-internal/plugins/DefaultFeaturePlugins'
-import DragDropPastePlugin from '@kobato/inkling-internal/plugins/DragDropPastePlugin'
-import DragDropReorderPlugin from '@kobato/inkling-internal/plugins/DragDropReorderPlugin'
-import EmEnDashPlugin from '@kobato/inkling-internal/plugins/EmEnDashPlugin'
-import EmojiPickerPlugin from '@kobato/inkling-internal/plugins/EmojiPickerPlugin'
-import ExternalControlPlugin from '@kobato/inkling-internal/plugins/ExternalControlPlugin'
-import FloatingToolbarPlugin from '@kobato/inkling-internal/plugins/FloatingToolbarPlugin'
-import FootnotePlugin from '@kobato/inkling-internal/plugins/FootnotePlugin'
-import HorizontalRulePlugin from '@kobato/inkling-internal/plugins/HorizontalRulePlugin'
-import HtmlOutputPlugin from '@kobato/inkling-internal/plugins/HtmlOutputPlugin'
-import InklingBehaviourPlugin from '@kobato/inkling-internal/plugins/InklingBehaviourPlugin'
-import InklingSelectorPlugin from '@kobato/inkling-internal/plugins/InklingSelectorPlugin'
-import InklingSnippetPlugin from '@kobato/inkling-internal/plugins/InklingSnippetPlugin'
-import MarkdownShortcutPlugin from '@kobato/inkling-internal/plugins/MarkdownShortcutPlugin'
-import MathInlinePlugin from '@kobato/inkling-internal/plugins/MathInlinePlugin'
-import PlusCardMenuPlugin from '@kobato/inkling-internal/plugins/PlusCardMenuPlugin'
-import ReplacementStringsPlugin from '@kobato/inkling-internal/plugins/ReplacementStringsPlugin'
-import SlashCardMenuPlugin from '@kobato/inkling-internal/plugins/SlashCardMenuPlugin'
-import TKCountPlugin from '@kobato/inkling-internal/plugins/TKCountPlugin'
-import TypographyPlugin from '@kobato/inkling-internal/plugins/TypographyPlugin'
-import WordCountPlugin from '@kobato/inkling-internal/plugins/WordCountPlugin'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { CODE_BLOCK as CODE_BLOCK_TRANSFORMER } from '@kobato/inkling/markdown/code-block-transformer'
+import { DEFAULT_TRANSFORMERS, ELEMENT_TRANSFORMERS, HR as HR_TRANSFORMER } from '@kobato/inkling/markdown/transformers'
+import { EDITOR_BASE_NODES } from '@kobato/inkling/nodes/base-nodes'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import CardInsertPlugin from '@kobato/inkling/plugins/CardInsertPlugin'
+import CardMenuPlugin from '@kobato/inkling/plugins/CardMenuPlugin'
+import CardPickerHostPlugin from '@kobato/inkling/plugins/CardPickerHostPlugin'
+import DefaultFeaturePlugins, { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
+import DragDropPastePlugin from '@kobato/inkling/plugins/DragDropPastePlugin'
+import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
+import EmEnDashPlugin from '@kobato/inkling/plugins/EmEnDashPlugin'
+import EmojiPickerPlugin from '@kobato/inkling/plugins/EmojiPickerPlugin'
+import ExternalControlPlugin from '@kobato/inkling/plugins/ExternalControlPlugin'
+import FloatingToolbarPlugin from '@kobato/inkling/plugins/FloatingToolbarPlugin'
+import FootnotePlugin from '@kobato/inkling/plugins/FootnotePlugin'
+import HorizontalRulePlugin from '@kobato/inkling/plugins/HorizontalRulePlugin'
+import HtmlOutputPlugin from '@kobato/inkling/plugins/HtmlOutputPlugin'
+import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlugin'
+import InklingSelectorPlugin from '@kobato/inkling/plugins/InklingSelectorPlugin'
+import InklingSnippetPlugin from '@kobato/inkling/plugins/InklingSnippetPlugin'
+import MarkdownShortcutPlugin from '@kobato/inkling/plugins/MarkdownShortcutPlugin'
+import MathInlinePlugin from '@kobato/inkling/plugins/MathInlinePlugin'
+import PlusCardMenuPlugin from '@kobato/inkling/plugins/PlusCardMenuPlugin'
+import ReplacementStringsPlugin from '@kobato/inkling/plugins/ReplacementStringsPlugin'
+import SlashCardMenuPlugin from '@kobato/inkling/plugins/SlashCardMenuPlugin'
+import TKCountPlugin from '@kobato/inkling/plugins/TKCountPlugin'
+import TypographyPlugin from '@kobato/inkling/plugins/TypographyPlugin'
+import WordCountPlugin from '@kobato/inkling/plugins/WordCountPlugin'
 import { ListPlugin } from '@lexical/react/LexicalListPlugin'
 
 registerCardDecorateAdapter()
 
-export * from '@kobato/inkling-internal/shared-exports'
+export * from '@kobato/inkling/shared-exports'
 
-export type { InklingComposerProps } from '@kobato/inkling-internal/components/InklingComposer'
-export type { InklingEditorProps } from '@kobato/inkling-internal/components/InklingEditor'
-export type { InklingNestedComposerProps } from '@kobato/inkling-internal/components/InklingNestedComposer'
-export type { PinturaConfig } from '@kobato/inkling-internal/hooks/usePinturaEditor'
-export type { FeaturePluginEntry } from '@kobato/inkling-internal/plugins/DefaultFeaturePlugins'
+export type { InklingComposerProps } from '@kobato/inkling/components/InklingComposer'
+export type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
+export type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
+export type { PinturaConfig } from '@kobato/inkling/hooks/usePinturaEditor'
+export type { FeaturePluginEntry } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 
 export {
   CodeBlockNode,
   $createCodeBlockNode,
   $isCodeBlockNode,
   INSERT_CODE_BLOCK_COMMAND,
-} from '@kobato/inkling-internal/nodes/CodeBlockNode'
-export type { CodeBlockNodeDataset, SerializedCodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-export {
-  ImageNode,
-  $createImageNode,
-  $isImageNode,
-  INSERT_IMAGE_COMMAND,
-} from '@kobato/inkling-internal/nodes/ImageNode'
-export type { ImageNodeDataset, SerializedImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-export {
-  VideoNode,
-  $createVideoNode,
-  $isVideoNode,
-  INSERT_VIDEO_COMMAND,
-} from '@kobato/inkling-internal/nodes/VideoNode'
-export type { SerializedVideoNode, VideoNodeDataset } from '@kobato/inkling-internal/nodes/VideoNode'
-export {
-  AudioNode,
-  $createAudioNode,
-  $isAudioNode,
-  INSERT_AUDIO_COMMAND,
-} from '@kobato/inkling-internal/nodes/AudioNode'
-export type { AudioNodeDataset, SerializedAudioNode } from '@kobato/inkling-internal/nodes/AudioNode'
+} from '@kobato/inkling/nodes/CodeBlockNode'
+export type { CodeBlockNodeDataset, SerializedCodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+export { ImageNode, $createImageNode, $isImageNode, INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
+export type { ImageNodeDataset, SerializedImageNode } from '@kobato/inkling/nodes/ImageNode'
+export { VideoNode, $createVideoNode, $isVideoNode, INSERT_VIDEO_COMMAND } from '@kobato/inkling/nodes/VideoNode'
+export type { SerializedVideoNode, VideoNodeDataset } from '@kobato/inkling/nodes/VideoNode'
+export { AudioNode, $createAudioNode, $isAudioNode, INSERT_AUDIO_COMMAND } from '@kobato/inkling/nodes/AudioNode'
+export type { AudioNodeDataset, SerializedAudioNode } from '@kobato/inkling/nodes/AudioNode'
 export {
   CalloutNode,
   $createCalloutNode,
   $isCalloutNode,
   INSERT_CALLOUT_COMMAND,
-} from '@kobato/inkling-internal/nodes/CalloutNode'
-export type { CalloutNodeDataset, SerializedCalloutNode } from '@kobato/inkling-internal/nodes/CalloutNode'
+} from '@kobato/inkling/nodes/CalloutNode'
+export type { CalloutNodeDataset, SerializedCalloutNode } from '@kobato/inkling/nodes/CalloutNode'
 export {
   $createHorizontalRuleNode,
   $isHorizontalRuleNode,
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
-} from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-export { HtmlNode, $createHtmlNode, $isHtmlNode, INSERT_HTML_COMMAND } from '@kobato/inkling-internal/nodes/HtmlNode'
-export type { HtmlNodeDataset, SerializedHtmlNode } from '@kobato/inkling-internal/nodes/HtmlNode'
-export { FileNode, $createFileNode, $isFileNode, INSERT_FILE_COMMAND } from '@kobato/inkling-internal/nodes/FileNode'
-export type { FileNodeDataset, SerializedFileNode } from '@kobato/inkling-internal/nodes/FileNode'
-export {
-  ToggleNode,
-  $createToggleNode,
-  $isToggleNode,
-  INSERT_TOGGLE_COMMAND,
-} from '@kobato/inkling-internal/nodes/ToggleNode'
-export type { SerializedToggleNode, ToggleNodeDataset } from '@kobato/inkling-internal/nodes/ToggleNode'
-export {
-  ButtonNode,
-  $createButtonNode,
-  $isButtonNode,
-  INSERT_BUTTON_COMMAND,
-} from '@kobato/inkling-internal/nodes/ButtonNode'
-export type { ButtonNodeDataset, SerializedButtonNode } from '@kobato/inkling-internal/nodes/ButtonNode'
-export {
-  HeaderNode,
-  $createHeaderNode,
-  $isHeaderNode,
-  INSERT_HEADER_COMMAND,
-} from '@kobato/inkling-internal/nodes/HeaderNode'
-export type { HeaderNodeDataset } from '@kobato/inkling-internal/nodes/HeaderNode'
+} from '@kobato/inkling/nodes/HorizontalRuleNode'
+export { HtmlNode, $createHtmlNode, $isHtmlNode, INSERT_HTML_COMMAND } from '@kobato/inkling/nodes/HtmlNode'
+export type { HtmlNodeDataset, SerializedHtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+export { FileNode, $createFileNode, $isFileNode, INSERT_FILE_COMMAND } from '@kobato/inkling/nodes/FileNode'
+export type { FileNodeDataset, SerializedFileNode } from '@kobato/inkling/nodes/FileNode'
+export { ToggleNode, $createToggleNode, $isToggleNode, INSERT_TOGGLE_COMMAND } from '@kobato/inkling/nodes/ToggleNode'
+export type { SerializedToggleNode, ToggleNodeDataset } from '@kobato/inkling/nodes/ToggleNode'
+export { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/ButtonNode'
+export type { ButtonNodeDataset, SerializedButtonNode } from '@kobato/inkling/nodes/ButtonNode'
+export { HeaderNode, $createHeaderNode, $isHeaderNode, INSERT_HEADER_COMMAND } from '@kobato/inkling/nodes/HeaderNode'
+export type { HeaderNodeDataset } from '@kobato/inkling/nodes/HeaderNode'
 export {
   BookmarkNode,
   $createBookmarkNode,
   $isBookmarkNode,
   INSERT_BOOKMARK_COMMAND,
-} from '@kobato/inkling-internal/nodes/BookmarkNode'
-export type { BookmarkNodeDataset, SerializedBookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
+} from '@kobato/inkling/nodes/BookmarkNode'
+export type { BookmarkNodeDataset, SerializedBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
 export {
   GalleryNode,
   $createGalleryNode,
   $isGalleryNode,
   INSERT_GALLERY_COMMAND,
-} from '@kobato/inkling-internal/nodes/GalleryNode'
-export type { GalleryNodeDataset, SerializedGalleryNode } from '@kobato/inkling-internal/nodes/GalleryNode'
-export { MathNode, $createMathNode, $isMathNode, INSERT_MATH_COMMAND } from '@kobato/inkling-internal/nodes/MathNode'
-export type { MathNodeDataset } from '@kobato/inkling-internal/nodes/MathNode'
+} from '@kobato/inkling/nodes/GalleryNode'
+export type { GalleryNodeDataset, SerializedGalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+export { MathNode, $createMathNode, $isMathNode, INSERT_MATH_COMMAND } from '@kobato/inkling/nodes/MathNode'
+export type { MathNodeDataset } from '@kobato/inkling/nodes/MathNode'
 
-export {
-  $createMathInlineNode,
-  $isMathInlineNode,
-  MathInlineNode,
-} from '@kobato/inkling-internal/nodes/math/MathInlineNode'
-export type { MathInlineDataset, SerializedMathInlineNode } from '@kobato/inkling-internal/nodes/math/MathInlineNode'
-export { EDIT_MATH_INLINE_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/math-inline'
+export { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
+export type { MathInlineDataset, SerializedMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
+export { EDIT_MATH_INLINE_COMMAND } from '@kobato/inkling/plugins/behaviour/math-inline'
 
 export {
   $createFootnoteRefNode,
   $isFootnoteRefNode,
   FootnoteRefNode,
-} from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
-export type { SerializedFootnoteRefNode } from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
+} from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+export type { SerializedFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
 export {
   $createFootnoteDefinitionNode,
   $isFootnoteDefinitionNode,
   FootnoteDefinitionNode,
-} from '@kobato/inkling-internal/nodes/FootnoteDefinitionNode'
-export type { FootnoteDefinitionNodeDataset } from '@kobato/inkling-internal/nodes/FootnoteDefinitionNode'
+} from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+export type { FootnoteDefinitionNodeDataset } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
 
-export { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
-export type { HostCard, HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling-internal/nodes/cards/host-cards'
+export { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+export type { HostCard, HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling/nodes/cards/host-cards'
 
-export { getHostCardNodes } from '@kobato/inkling-internal/nodes/cards/host-card-nodes'
-export { DELETE_CARD_COMMAND, INSERT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-export type { InsertCardPayload } from '@kobato/inkling-internal/plugins/behaviour/types'
+export { getHostCardNodes } from '@kobato/inkling/nodes/cards/host-card-nodes'
+export { DELETE_CARD_COMMAND, INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+export type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
 
-export { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/inkling-internal/nodes/cards/card-commands'
+export { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 
 export { createHeadlessEditor } from '@lexical/headless'
 
-export { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
+export { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 export type {
   CardSpecAccessorMap,
   CardSpecFieldMap,
@@ -170,16 +132,16 @@ export type {
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-export { InklingDecoratorNode } from '@kobato/inkling-internal/nodes/base/InklingDecoratorNode'
-export type { CardNodeClass } from '@kobato/inkling-internal/nodes/assemble-card-node'
+} from '@kobato/inkling/nodes/base/card-specs'
+export { InklingDecoratorNode } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+export type { CardNodeClass } from '@kobato/inkling/nodes/assemble-card-node'
 
-export type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-export { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-export type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base/export-dom'
-export * from '@kobato/inkling-internal/utils'
-export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling-internal/markdown'
-export type { MarkdownRoundTripOptions } from '@kobato/inkling-internal/markdown/round-trip'
+export type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
+export { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+export type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+export * from '@kobato/inkling/utils/index'
+export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/index'
+export type { MarkdownRoundTripOptions } from '@kobato/inkling/markdown/round-trip'
 
 export {
   InklingComposer,

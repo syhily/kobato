@@ -6,7 +6,7 @@ const logInfo = vi.fn()
 const logWarn = vi.fn()
 const logError = vi.fn()
 
-vi.mock('@sayaka/server/logger', () => ({
+vi.mock('@/server/logger', () => ({
   getLogger: () => ({
     debug: vi.fn(),
     info: logInfo,
@@ -22,7 +22,7 @@ const {
   closeHttpServer,
   requestShutdown,
   handleUnhandledRejection,
-} = await import('@sayaka/server/lifecycle')
+} = await import('@/server/lifecycle')
 
 function fakeHttpServer(overrides: {
   close?: (cb: (err?: Error) => void) => void

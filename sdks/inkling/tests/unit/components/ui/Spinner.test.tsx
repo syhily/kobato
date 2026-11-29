@@ -1,4 +1,4 @@
-import { Spinner } from '@kobato/inkling-internal/components/ui/Spinner'
+import { Spinner } from '@kobato/inkling/components/ui/Spinner'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'

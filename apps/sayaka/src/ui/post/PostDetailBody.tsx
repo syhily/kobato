@@ -4,16 +4,17 @@ import type { ClientTag, CommentFormUser, DetailPostShell, DraftMarker } from '@
 
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { useMusicPlayers } from '@kobato/ui/lib/use-music-players'
-import { LikeShare } from '@sayaka/ui/LikeActions'
-import { DetailBodyChrome } from '@sayaka/ui/post/DetailBodyChrome'
-import { postMetaTagsClass } from '@sayaka/ui/post/postChrome'
-import { useCodeCopyButtons } from '@sayaka/ui/post/use-code-copy-buttons'
-import { useFootnotePreviews } from '@sayaka/ui/post/use-footnote-previews'
-import { useMediumZoom } from '@sayaka/ui/post/use-medium-zoom'
-import { useThumbhashHydration } from '@sayaka/ui/post/use-thumbhash-hydration'
-import { Sidebar, type SidebarData } from '@sayaka/ui/Sidebar'
 import { type ReactNode, useRef } from 'react'
 import { Link } from 'react-router'
+
+import { LikeShare } from '@/ui/LikeActions'
+import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
+import { postMetaTagsClass } from '@/ui/post/postChrome'
+import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
+import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'
+import { useMediumZoom } from '@/ui/post/use-medium-zoom'
+import { useThumbhashHydration } from '@/ui/post/use-thumbhash-hydration'
+import { Sidebar, type SidebarData } from '@/ui/Sidebar'
 
 export interface PostDetailBodyProps {
   post: DetailPostShell

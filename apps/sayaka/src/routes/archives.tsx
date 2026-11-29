@@ -1,9 +1,10 @@
-import { titleMeta } from '@sayaka/seo/title-meta'
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { listingHeaders } from '@sayaka/server/route-cache-headers'
-import { sinkUnhandledRejection, unwrapListingPayload } from '@sayaka/server/unwrap'
-import { ArchivesBody } from '@sayaka/ui/post/ArchivesBody'
 import { data } from 'react-router'
+
+import { titleMeta } from '@/seo/title-meta'
+import { getSayakaContext } from '@/server/request-context'
+import { listingHeaders } from '@/server/route-cache-headers'
+import { sinkUnhandledRejection, unwrapListingPayload } from '@/server/unwrap'
+import { ArchivesBody } from '@/ui/post/ArchivesBody'
 
 import type { Route } from './+types/archives'
 

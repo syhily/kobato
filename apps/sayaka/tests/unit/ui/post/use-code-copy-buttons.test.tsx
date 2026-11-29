@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
-import { useCodeCopyButtons } from '@sayaka/ui/post/use-code-copy-buttons'
 import { act, renderHook } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
 
 const EXPORTED =
   '<pre><code class="language-typescript" data-language="typescript" data-code="const a = &lt;b&gt;;">' +

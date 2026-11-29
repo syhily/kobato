@@ -1,8 +1,9 @@
 import { makePost } from '@kobato/api/tests/utils/catalog'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import CategoryListRoute from '@sayaka/routes/category/list'
 import { describe, expect, it } from 'vitest'
+
+import CategoryListRoute from '@/routes/category/list'
 
 describe('snapshot: routes/public/category/list', () => {
   it('renders the category listing route', () => {

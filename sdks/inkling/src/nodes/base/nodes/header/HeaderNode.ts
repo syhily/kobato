@@ -2,17 +2,14 @@ import type {
   DecoratorNodeProperty,
   NestedEditorFieldMap,
   NestedEditorSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
+} from '@kobato/inkling/nodes/base/card-specs'
 import type { LexicalNode } from 'lexical'
 
-import {
-  generateDecoratorNode,
-  type DecoratorNodeData,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { parseHeaderNode } from '@kobato/inkling-internal/nodes/base/nodes/header/parsers/header-parser'
-import { renderHeaderNodeV2 } from '@kobato/inkling-internal/nodes/base/nodes/header/renderers/header-renderer'
-import { normalizeCardWidth, type CardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
+import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { parseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/parsers/header-parser'
+import { renderHeaderNodeV2 } from '@kobato/inkling/nodes/base/nodes/header/renderers/header-renderer'
+import { normalizeCardWidth, type CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import { $canShowPlaceholderCurry } from '@lexical/text'
 
 export const headerNestedEditors = [

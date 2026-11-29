@@ -1,18 +1,18 @@
-import type { ExportDOMDom, ExportDOMOptions } from '@kobato/inkling-internal/nodes/base'
+import type { ExportDOMDom, ExportDOMOptions } from '@kobato/inkling/nodes/base/index'
 import type { CreateEditorArgs, LexicalNodeConfig, SerializedEditorState } from 'lexical'
 
-import { resolveHeadlessDom } from '@kobato/inkling-internal/html/headless-dom'
-import { prepareHeadlessRenderEditor } from '@kobato/inkling-internal/html/headless-editor'
-import { htmlToLexical } from '@kobato/inkling-internal/html/html-to-lexical/index'
-import $convertToHtmlString from '@kobato/inkling-internal/html/renderer/convert-to-html-string'
-import { registerLoadedPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
-import { pasteDialect } from '@kobato/inkling-internal/markdown/paste-dialect'
-import { type DefaultTransformsOptions } from '@kobato/inkling-internal/transforms'
+import { resolveHeadlessDom } from '@kobato/inkling/html/headless-dom'
+import { prepareHeadlessRenderEditor } from '@kobato/inkling/html/headless-editor'
+import { htmlToLexical } from '@kobato/inkling/html/html-to-lexical/index'
+import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
+import { registerLoadedPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { pasteDialect } from '@kobato/inkling/markdown/paste-dialect'
+import { type DefaultTransformsOptions } from '@kobato/inkling/transforms/index'
 import { $getRoot } from 'lexical'
 
 registerLoadedPasteDialect({ pasteDialect })
 
-export { DEFAULT_HTML_NODES } from '@kobato/inkling-internal/html/default-html-nodes'
+export { DEFAULT_HTML_NODES } from '@kobato/inkling/html/default-html-nodes'
 
 export interface LexicalStateToHtmlOptions extends ExportDOMOptions {
   nodes?: LexicalNodeConfig[]

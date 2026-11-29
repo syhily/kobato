@@ -1,8 +1,8 @@
 import type { ElementNode, LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isFootnoteRefNode } from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
-import { $isMathInlineNode } from '@kobato/inkling-internal/nodes/math/MathInlineNode'
-import { registerNodeTransformIfPresent } from '@kobato/inkling-internal/transforms/register-node-transform'
+import { $isFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+import { $isMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
+import { registerNodeTransformIfPresent } from '@kobato/inkling/transforms/register-node-transform'
 import { TableCellNode } from '@lexical/table'
 import { $createParagraphNode, $isElementNode, $isParagraphNode } from 'lexical'
 

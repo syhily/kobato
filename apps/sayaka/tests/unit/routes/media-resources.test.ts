@@ -1,10 +1,11 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader as fontsLoader } from '@sayaka/routes/fonts-embedded'
-import { loader as storageLoader } from '@sayaka/routes/storage'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as fontsLoader } from '@/routes/fonts-embedded'
+import { loader as storageLoader } from '@/routes/storage'
 
 const HASH = 'a'.repeat(64)
 
@@ -175,7 +176,7 @@ describe('fonts/storage media resource routes — error translation', () => {
       request: new Request('http://localhost/images/avatar/abc.png'),
       params: { filename: 'abc.png' },
     })
-    const loader = (await import('@sayaka/routes/images-avatar')).loader
+    const loader = (await import('@/routes/images-avatar')).loader
     const response = await loader(unsafeCast<never>(args)).then(
       (value) => value,
       (error: unknown) => unsafeCast<Response>(error),

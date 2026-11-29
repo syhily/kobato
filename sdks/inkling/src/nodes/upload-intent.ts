@@ -1,4 +1,4 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 import {
   $isAudioNode,
@@ -11,11 +11,11 @@ import {
   recalculateImageRows,
   type BaseFileNode,
   type BaseImageNode,
-} from '@kobato/inkling-internal/nodes/base'
-import { getAudioMetadata } from '@kobato/inkling-internal/utils/get-audio-metadata'
-import { getImageDimensions } from '@kobato/inkling-internal/utils/get-image-dimensions'
-import prettifyFileName from '@kobato/inkling-internal/utils/prettify-file-name'
-import { createPreviewLease, type PreviewLeasePool } from '@kobato/inkling-internal/utils/preview-lease'
+} from '@kobato/inkling/nodes/base/index'
+import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
+import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'
+import { createPreviewLease, type PreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { $getNodeByKey, type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
 
 export interface UploadResultItem {

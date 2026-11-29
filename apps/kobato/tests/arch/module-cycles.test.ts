@@ -1,11 +1,10 @@
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
-const PATH_TABLE = 'tools/tsconfig/tsconfig.base.json'
-const TABLE_DIR = join(REPO_ROOT, 'tools/tsconfig')
 
 const IGNORE_DIRS = new Set([
   'node_modules',
@@ -22,17 +21,7 @@ const IGNORE_DIRS = new Set([
   'target',
 ])
 
-const ASSET_SPECIFIER = /\.(?:css|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|json|txt|md)(?:\?.*)?$/
-
 type ModuleGraph = ReadonlyMap<string, readonly string[]>
-
-const pathTable = (
-  JSON.parse(readFileSync(join(REPO_ROOT, PATH_TABLE), 'utf8')) as {
-    compilerOptions: { paths: Record<string, string[]> }
-  }
-).compilerOptions.paths
-
-const PACKAGE_DIRS: Record<string, string> = Object.fromEntries(REPO_PACKAGES.map((pkg) => [pkg.name, pkg.dir]))
 
 function walk(root: string, out: string[]): string[] {
   if (!existsSync(root)) {
@@ -52,83 +41,11 @@ function walk(root: string, out: string[]): string[] {
   return out
 }
 
-function resolveFile(path: string): string | null {
-  for (const candidate of [
-    path,
-    `${path}.ts`,
-    `${path}.tsx`,
-    `${path}.mts`,
-    join(path, 'index.ts'),
-    join(path, 'index.tsx'),
-  ]) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return candidate
-    }
-  }
-  return null
-}
-
-function viaPathTable(specifier: string): string | null {
-  if (Object.hasOwn(pathTable, specifier)) {
-    for (const target of pathTable[specifier]!) {
-      const hit = resolveFile(resolve(TABLE_DIR, target))
-      if (hit !== null) {
-        return hit
-      }
-    }
-    return null
-  }
-  let best: { prefix: string; targets: string[]; star: string } | null = null
-  for (const [alias, targets] of Object.entries(pathTable)) {
-    const star = alias.indexOf('*')
-    if (star === -1) {
-      continue
-    }
-    const prefix = alias.slice(0, star)
-    const suffix = alias.slice(star + 1)
-    if (!specifier.startsWith(prefix) || !specifier.endsWith(suffix)) {
-      continue
-    }
-    if (best !== null && best.prefix.length >= prefix.length) {
-      continue
-    }
-    best = { prefix, targets, star: specifier.slice(prefix.length, specifier.length - suffix.length) }
-  }
-  if (best === null) {
-    return null
-  }
-  for (const target of best.targets) {
-    const hit = resolveFile(resolve(TABLE_DIR, target.replace('*', best.star)))
-    if (hit !== null) {
-      return hit
-    }
-  }
-  return null
-}
-
-function viaPackageConvention(specifier: string): string | null {
-  const scoped = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]!
-  const dir = PACKAGE_DIRS[scoped]
-  if (dir === undefined) {
-    return null
-  }
-  const rest = specifier.slice(scoped.length + 1)
-  return rest === '' ? resolveFile(join(REPO_ROOT, dir, 'src')) : resolveFile(join(REPO_ROOT, dir, 'src', rest))
-}
-
 const unresolved = new Map<string, number>()
 
-const ALIAS_PREFIXES = Object.keys(pathTable).map((alias) => alias.replace(/\*$/, ''))
-
-function workspaceLooking(specifier: string): boolean {
-  return specifier.startsWith('@kobato/') || ALIAS_PREFIXES.some((prefix) => specifier.startsWith(prefix))
-}
-
 function resolveSpecifier(fromFile: string, specifier: string): string | null {
-  const hit = specifier.startsWith('.')
-    ? resolveFile(resolve(dirname(fromFile), specifier))
-    : (viaPathTable(specifier) ?? viaPackageConvention(specifier))
-  if (hit === null && workspaceLooking(specifier)) {
+  const hit = resolveWorkspaceSpecifier(fromFile, specifier)
+  if (hit === null && isWorkspaceSpecifier(specifier)) {
     unresolved.set(specifier, (unresolved.get(specifier) ?? 0) + 1)
   }
   return hit
@@ -307,7 +224,7 @@ describe('module cycles', () => {
     const graph = buildGraph(files)
     expect(
       [...unresolved.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
-      'every workspace specifier must resolve through the path table or the package wildcard-export convention',
+      'every workspace specifier must resolve through its package exports or the importing app tsconfig aliases',
     ).toEqual([])
 
     const cycles = stronglyConnectedComponents(graph)
@@ -365,24 +282,38 @@ describe('module cycles', () => {
     ])
   })
 
-  it('tripwire: every path-table alias resolves from a source file, and a workspace-looking specifier that cannot resolve is reported', () => {
-    const from = join(REPO_ROOT, 'apps/kobato/src/server.ts')
-    expect(relative(REPO_ROOT, resolveSpecifier(from, '@/server/client-assets-root')!)).toBe(
+  it('tripwire: an app alias resolves against the importing app, a package specifier through its exports, and a directory import that only index-probing could resolve is reported', () => {
+    const fromKobato = join(REPO_ROOT, 'apps/kobato/src/server.ts')
+    expect(relative(REPO_ROOT, resolveSpecifier(fromKobato, '@/server/client-assets-root')!)).toBe(
       'apps/kobato/src/server/client-assets-root.ts',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(from, '@sayaka/server/config')!)).toBe(
+    const fromSayaka = join(REPO_ROOT, 'apps/sayaka/src/server.ts')
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@/server/config')!)).toBe(
       'apps/sayaka/src/server/config.ts',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(from, '@kobato/inkling/headless')!)).toBe(
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/headless')!)).toBe(
       'sdks/inkling/src/headless/index.ts',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(from, '@kobato/instance/temp')!)).toBe('tools/instance/src/temp.ts')
-    expect(resolveSpecifier(from, 'react')).toBeNull()
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/ui/components/button')!)).toBe(
+      'sdks/ui/src/components/button.tsx',
+    )
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base/index')!)).toBe(
+      'sdks/inkling/src/nodes/base/index.ts',
+    )
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/instance/temp')!)).toBe(
+      'tools/instance/src/temp.ts',
+    )
+    expect(resolveSpecifier(fromKobato, 'react')).toBeNull()
     expect(unresolved.has('react')).toBe(false)
 
-    expect(resolveSpecifier(from, '@/server/does-not-exist')).toBeNull()
+    expect(resolveSpecifier(fromKobato, '@/server/does-not-exist')).toBeNull()
     expect(unresolved.get('@/server/does-not-exist')).toBe(1)
     unresolved.delete('@/server/does-not-exist')
+    expect(
+      resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base'),
+      'index probing is a bundler-only fallback',
+    ).toBeNull()
+    unresolved.delete('@kobato/inkling/nodes/base')
   })
 
   it('tripwire: the detector reports a two-file cycle as a concrete path and leaves acyclic files alone', () => {

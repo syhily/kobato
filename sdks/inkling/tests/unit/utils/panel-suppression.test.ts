@@ -1,4 +1,4 @@
-import { createPanelSuppression, type PanelSuppression } from '@kobato/inkling-internal/utils/panel-suppression'
+import { createPanelSuppression, type PanelSuppression } from '@kobato/inkling/utils/panel-suppression'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function makePanel(): { panel: HTMLElement; suppression: PanelSuppression } {

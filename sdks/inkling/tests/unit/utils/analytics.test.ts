@@ -1,4 +1,4 @@
-import trackEvent, { setTelemetryHandler } from '@kobato/inkling-internal/utils/analytics'
+import trackEvent, { setTelemetryHandler } from '@kobato/inkling/utils/analytics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('the telemetry channel', () => {

@@ -1,9 +1,10 @@
 import type { MarkdownHeading } from '@kobato/base/lexical/headings'
 
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
-import { TableOfContents } from '@sayaka/ui/post/TableOfContents'
-import { TocItems } from '@sayaka/ui/post/TocItems'
 import { describe, expect, it } from 'vitest'
+
+import { TableOfContents } from '@/ui/post/TableOfContents'
+import { TocItems } from '@/ui/post/TocItems'
 
 const headings: MarkdownHeading[] = [
   { depth: 2, slug: 'intro', text: 'Introduction' },

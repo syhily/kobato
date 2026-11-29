@@ -1,9 +1,9 @@
 import type { EmojiDataLoader } from 'emoji-picker-react'
 
-import EmojiPicker from '@kobato/inkling-internal/components/ui/EmojiPicker'
-import Portal from '@kobato/inkling-internal/components/ui/Portal'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { loadEmojiDataset, type EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-datasets'
+import EmojiPicker from '@kobato/inkling/components/ui/EmojiPicker'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { loadEmojiDataset, type EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 import {
   type RefObject,
   type MouseEvent,

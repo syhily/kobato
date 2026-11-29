@@ -1,4 +1,4 @@
-import prettifyFileName from '@kobato/inkling-internal/utils/prettify-file-name'
+import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'
 import { describe, expect, it } from 'vitest'
 
 describe('prettifyFileName', () => {

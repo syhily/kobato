@@ -1,4 +1,4 @@
-import { getAudioMetadata } from '@kobato/inkling-internal/utils/get-audio-metadata'
+import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
 import { afterEach, describe, expect, it } from 'vitest'
 
 describe('getAudioMetadata', () => {

@@ -1,6 +1,7 @@
-import { readRumConsent, subscribeRumConsent, writeRumConsent } from '@sayaka/rum/rum-consent'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { readRumConsent, subscribeRumConsent, writeRumConsent } from '@/rum/rum-consent'
 
 const STORAGE_KEY = 'kobato.rum.consent'
 

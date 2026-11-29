@@ -1,28 +1,24 @@
-import { useCardSelectionState } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { useDragDropHandle, useDragDropHandleState } from '@kobato/inkling-internal/context/DragDropHandleContext'
-import { useInklingDragScrollContainerSelector } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { $isInklingCard } from '@kobato/inkling-internal/nodes/base'
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
+import { useCardSelectionState } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { useDragDropHandle, useDragDropHandleState } from '@kobato/inkling/context/DragDropHandleContext'
+import { useInklingDragScrollContainerSelector } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import {
   $insertDraggedImage,
   $relocateCard,
   $removeDropSource,
   resolveDragMarkerRefresh,
   shouldRemoveDropSource,
-} from '@kobato/inkling-internal/plugins/behaviour/drop-surgery'
+} from '@kobato/inkling/plugins/behaviour/drop-surgery'
 import {
   type DraggableInfo,
   type DroppablePosition,
   type DropResolution,
   type DropResult,
-} from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
-import { DragDropHandler } from '@kobato/inkling-internal/utils/draggable/DragDropHandler'
-import {
-  createReorderGeometry,
-  resolveDrop,
-  resolveReorder,
-} from '@kobato/inkling-internal/utils/draggable/reorder-rules'
-import { useDragDropContainer } from '@kobato/inkling-internal/utils/draggable/use-drag-drop-container'
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
+import { DragDropHandler } from '@kobato/inkling/utils/draggable/DragDropHandler'
+import { createReorderGeometry, resolveDrop, resolveReorder } from '@kobato/inkling/utils/draggable/reorder-rules'
+import { useDragDropContainer } from '@kobato/inkling/utils/draggable/use-drag-drop-container'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNearestNodeFromDOMNode, type LexicalEditor } from 'lexical'
 import { useEffect } from 'react'

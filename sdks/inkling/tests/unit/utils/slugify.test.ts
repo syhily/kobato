@@ -1,4 +1,4 @@
-import { DEFAULT_INKLING_VERSION, isLegacyVersion, slugify } from '@kobato/inkling-internal/utils/slugify'
+import { DEFAULT_INKLING_VERSION, isLegacyVersion, slugify } from '@kobato/inkling/utils/slugify'
 import { describe, expect, it } from 'vitest'
 
 describe('isLegacyVersion', () => {

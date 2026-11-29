@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
-import { useFootnotePreviews } from '@sayaka/ui/post/use-footnote-previews'
 import { renderHook } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'
 
 const BODY =
   '<p>text<sup id="user-content-fnref-1"><a href="#user-content-fn-1">1</a></sup></p>' +

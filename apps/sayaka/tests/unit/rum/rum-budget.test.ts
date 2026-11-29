@@ -1,10 +1,6 @@
-import {
-  createRumSessionBudget,
-  RUM_EVENT_LIMITS,
-  type RumBudgetSnapshot,
-  type RumBudgetStore,
-} from '@sayaka/rum/rum-budget'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createRumSessionBudget, RUM_EVENT_LIMITS, type RumBudgetSnapshot, type RumBudgetStore } from '@/rum/rum-budget'
 
 const SESSION = '018f2b6c-7d4e-7a3b-9c1d-2e3f4a5b6c7d'
 const NEXT_SESSION = '018f2b6c-7d4e-7a3b-9c1d-2e3f4a5b6c7e'

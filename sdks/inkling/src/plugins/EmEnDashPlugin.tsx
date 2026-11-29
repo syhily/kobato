@@ -1,6 +1,6 @@
-import { $replaceDashes } from '@kobato/inkling-internal/plugins/behaviour/em-en-dash'
-import { registerUpdateScan } from '@kobato/inkling-internal/plugins/behaviour/update-scan'
-import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
+import { $replaceDashes } from '@kobato/inkling/plugins/behaviour/em-en-dash'
+import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
+import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 

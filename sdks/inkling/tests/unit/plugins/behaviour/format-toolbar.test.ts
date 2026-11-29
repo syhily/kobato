@@ -1,4 +1,4 @@
-import { AsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
+import { AsideNode } from '@kobato/inkling/nodes/AsideNode'
 import {
   $cycleQuoteBlock,
   $formatBlocksToHeading,
@@ -8,7 +8,7 @@ import {
   registerFormatToolbarState,
   resolveFormatToolbarVisibility,
   type FormatToolbarState,
-} from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
+} from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { ListItemNode, ListNode } from '@lexical/list'
 import { HeadingNode, QuoteNode } from '@lexical/rich-text'

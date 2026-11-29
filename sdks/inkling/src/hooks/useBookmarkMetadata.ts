@@ -1,8 +1,8 @@
-import type { LinkingSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { LinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { createBookmarkEmbedFlow } from '@kobato/inkling-internal/hooks/bookmark-embed-flow'
-import { useDisposableStore } from '@kobato/inkling-internal/hooks/useDisposableStore'
+import { createBookmarkEmbedFlow } from '@kobato/inkling/hooks/bookmark-embed-flow'
+import { useDisposableStore } from '@kobato/inkling/hooks/useDisposableStore'
 import { useSyncExternalStore } from 'react'
 interface UseBookmarkMetadataOptions {
   editor: LexicalEditor

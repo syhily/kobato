@@ -1,5 +1,5 @@
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { $getVisuallyAdjacentCard } from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $getVisuallyAdjacentCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

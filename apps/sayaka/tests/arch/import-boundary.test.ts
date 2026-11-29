@@ -29,13 +29,12 @@ function importSpecifiers(source: string): string[] {
 const BANNED_SPECIFIERS = ['@kobato/server', '@kobato/db', '@kobato/pack'] as const
 
 describe('sayaka import boundary', () => {
-  it('never imports the kobato app, its aliases, the server, the db, or pack', () => {
+  it('never imports its own test tree, the kobato app, the server, the db, or pack', () => {
     const offenders: string[] = []
     for (const file of sourceFiles(SRC_ROOT)) {
       const source = readFileSync(full(file), 'utf8')
       for (const specifier of importSpecifiers(source)) {
         if (
-          specifier.startsWith('@/') ||
           specifier.startsWith('@tests/') ||
           specifier.includes('apps/kobato') ||
           BANNED_SPECIFIERS.some((banned) => specifier === banned || specifier.startsWith(`${banned}/`))

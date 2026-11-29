@@ -1,4 +1,4 @@
-import type { pasteDialect } from '@kobato/inkling-internal/markdown/paste-dialect'
+import type { pasteDialect } from '@kobato/inkling/markdown/paste-dialect'
 
 export interface PasteDialectChunk {
   pasteDialect: typeof pasteDialect
@@ -10,7 +10,7 @@ let loadedChunk: PasteDialectChunk | null = null
 let pendingChunk: Promise<PasteDialectChunk> | null = null
 
 export function loadPasteDialect(
-  load: LoadPasteDialect = () => import('@kobato/inkling-internal/markdown/paste-dialect'),
+  load: LoadPasteDialect = () => import('@kobato/inkling/markdown/paste-dialect'),
 ): Promise<PasteDialectChunk> {
   if (loadedChunk) {
     return Promise.resolve(loadedChunk)

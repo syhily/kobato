@@ -2,8 +2,9 @@ import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { DetailBodyChrome } from '@sayaka/ui/post/DetailBodyChrome'
 import { describe, expect, it } from 'vitest'
+
+import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
 
 const siteIdentity = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 

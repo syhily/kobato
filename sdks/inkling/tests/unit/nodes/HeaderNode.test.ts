@@ -1,10 +1,5 @@
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
-import {
-  HeaderNode,
-  $createHeaderNode,
-  $isHeaderNode,
-  INSERT_HEADER_COMMAND,
-} from '@kobato/inkling-internal/nodes/HeaderNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { HeaderNode, $createHeaderNode, $isHeaderNode, INSERT_HEADER_COMMAND } from '@kobato/inkling/nodes/HeaderNode'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

@@ -3,8 +3,8 @@ import type { CreateEditorArgs } from 'lexical'
 import InklingComposerBase, {
   type InklingComposerProps as InklingComposerBaseProps,
   type InklingInitialEditorState,
-} from '@kobato/inkling-internal/components/InklingComposerBase'
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
+} from '@kobato/inkling/components/InklingComposerBase'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 
 export type { InklingInitialEditorState }
 

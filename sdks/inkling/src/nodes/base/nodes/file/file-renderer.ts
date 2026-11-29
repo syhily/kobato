@@ -1,10 +1,7 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import {
-  hasRenderableSource,
-  renderEmptyContainer,
-} from '@kobato/inkling-internal/nodes/base/utils/render-empty-container'
-import { bytesToSize } from '@kobato/inkling-internal/nodes/base/utils/size-byte-converter'
+import { hasRenderableSource, renderEmptyContainer } from '@kobato/inkling/nodes/base/utils/render-empty-container'
+import { bytesToSize } from '@kobato/inkling/nodes/base/utils/size-byte-converter'
 
 interface FileNodeData {
   src: string

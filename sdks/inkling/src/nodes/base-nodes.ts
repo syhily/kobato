@@ -1,11 +1,11 @@
-import { AsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
+import { AsideNode } from '@kobato/inkling/nodes/AsideNode'
 import {
   EXTENDED_HEADING_NODE_PAIR,
   EXTENDED_QUOTE_NODE_PAIR,
   EXTENDED_TEXT_NODE_PAIR,
   ensureLexicalNodeOwnMethods,
-} from '@kobato/inkling-internal/nodes/base'
-import { INKLING_TABLE_NODES } from '@kobato/inkling-internal/nodes/table/TableNodes'
+} from '@kobato/inkling/nodes/base/index'
+import { INKLING_TABLE_NODES } from '@kobato/inkling/nodes/table/TableNodes'
 import { AutoLinkNode, LinkNode } from '@lexical/link'
 import { ListItemNode, ListNode } from '@lexical/list'
 import { HeadingNode, QuoteNode } from '@lexical/rich-text'

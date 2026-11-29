@@ -1,4 +1,4 @@
-import { $replaceTypography } from '@kobato/inkling-internal/plugins/behaviour/typography'
+import { $replaceTypography } from '@kobato/inkling/plugins/behaviour/typography'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {

@@ -1,6 +1,7 @@
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
-import { ErrorView } from '@sayaka/ui/chrome/ErrorView'
 import { describe, expect, it } from 'vitest'
+
+import { ErrorView } from '@/ui/chrome/ErrorView'
 
 function routeError(status: number, statusText: string) {
   return {

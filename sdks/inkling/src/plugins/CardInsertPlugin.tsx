@@ -3,9 +3,9 @@ import type { LexicalEditor } from 'lexical'
 import {
   getCardInsertRegistrations,
   type CardInsertRegistration,
-} from '@kobato/inkling-internal/nodes/cards/card-insert-commands'
-import { INSERT_MEDIA_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/clipboard-protocol'
-import { INSERT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+} from '@kobato/inkling/nodes/cards/card-insert-commands'
+import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_HIGH, COMMAND_PRIORITY_LOW, mergeRegister } from 'lexical'
 import { useEffect } from 'react'

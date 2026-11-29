@@ -1,9 +1,9 @@
-import type { InklingSurfaceProps } from '@kobato/inkling-internal/components/InklingSurface'
+import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
 
-import InklingSurface from '@kobato/inkling-internal/components/InklingSurface'
-import { DEFAULT_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers'
-import { CORE_PLUGINS } from '@kobato/inkling-internal/plugins/CorePlugins'
-import { DefaultFeaturePlugins } from '@kobato/inkling-internal/plugins/DefaultFeaturePlugins'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
+import { DEFAULT_TRANSFORMERS } from '@kobato/inkling/markdown/transformers'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import { DefaultFeaturePlugins } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 import React from 'react'
 
 export type InklingEditorProps = Omit<InklingSurfaceProps, 'corePlugins'> & {

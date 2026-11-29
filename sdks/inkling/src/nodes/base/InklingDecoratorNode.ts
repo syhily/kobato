@@ -1,4 +1,4 @@
-import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/inkling-internal/nodes/base/export-dom'
+import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 /* c8 ignore start */

@@ -1,5 +1,5 @@
-import { $isAtStartOfDocument } from '@kobato/inkling-internal/utils/$isAtStartOfDocument'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $isAtStartOfDocument } from '@kobato/inkling/utils/$isAtStartOfDocument'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createNodeSelection,

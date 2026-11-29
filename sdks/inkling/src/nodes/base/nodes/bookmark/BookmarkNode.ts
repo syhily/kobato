@@ -4,13 +4,13 @@ import type {
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
+} from '@kobato/inkling/nodes/base/card-specs'
 import type { SerializedLexicalNode } from 'lexical'
 
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { parseBookmarkNode } from '@kobato/inkling-internal/nodes/base/nodes/bookmark/bookmark-parser'
-import { renderBookmarkNode } from '@kobato/inkling-internal/nodes/base/nodes/bookmark/bookmark-renderer'
-import { captionEditorSpecBase } from '@kobato/inkling-internal/nodes/base/nodes/caption-editor-spec'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { parseBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/bookmark-parser'
+import { renderBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/bookmark-renderer'
+import { captionEditorSpecBase } from '@kobato/inkling/nodes/base/nodes/caption-editor-spec'
 
 interface BookmarkMetadata {
   icon?: string

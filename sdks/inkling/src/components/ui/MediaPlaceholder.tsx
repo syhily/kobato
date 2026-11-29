@@ -1,11 +1,11 @@
-import AudioPlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-audio-placeholder.svg?react'
-import FilePlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-file-placeholder.svg?react'
-import GalleryPlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-gallery-placeholder.svg?react'
-import ImgPlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-img-placeholder.svg?react'
-import ProductPlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-product-placeholder.svg?react'
-import VideoPlaceholderIcon from '@kobato/inkling-internal/assets/icons/inkling-video-placeholder.svg?react'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { cx } from '@kobato/inkling-internal/utils/cx'
+import AudioPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-audio-placeholder.svg?react'
+import FilePlaceholderIcon from '@kobato/inkling/assets/icons/inkling-file-placeholder.svg?react'
+import GalleryPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-gallery-placeholder.svg?react'
+import ImgPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-img-placeholder.svg?react'
+import ProductPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-product-placeholder.svg?react'
+import VideoPlaceholderIcon from '@kobato/inkling/assets/icons/inkling-video-placeholder.svg?react'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export const PLACEHOLDER_ICONS = {
   image: ImgPlaceholderIcon,

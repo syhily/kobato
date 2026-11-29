@@ -4,17 +4,27 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    }
   },
   "scripts": {
-    "trace:down": "node src/down.ts",
-    "trace:init": "node src/init.ts",
+    "trace:down": "vite-node src/down.ts",
+    "trace:init": "vite-node src/init.ts",
     "trace:smoke": "vite-node src/smoke.ts",
-    "trace:status": "node src/status.ts",
-    "trace:up": "node src/up.ts"
+    "trace:status": "vite-node src/status.ts",
+    "trace:up": "vite-node src/up.ts"
   },
   "devDependencies": {
     "@kobato/base": "workspace:*",

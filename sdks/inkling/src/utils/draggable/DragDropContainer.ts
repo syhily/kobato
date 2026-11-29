@@ -1,4 +1,4 @@
-import type { ImageNodeDataset } from '@kobato/inkling-internal/nodes/cards/card-commands'
+import type { ImageNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 import type { ComponentType, SVGProps } from 'react'
 
 import {
@@ -6,8 +6,8 @@ import {
   DRAGGABLE_DATA_ATTR,
   DROPPABLE_DATA_ATTR,
   INKLING_ZINDEX,
-} from '@kobato/inkling-internal/utils/draggable/draggable-constants'
-import { isGalleryImageDrag } from '@kobato/inkling-internal/utils/draggable/gallery-drop'
+} from '@kobato/inkling/utils/draggable/draggable-constants'
+import { isGalleryImageDrag } from '@kobato/inkling/utils/draggable/gallery-drop'
 
 export interface ContainerDraggableConfig {
   draggableSelector: string

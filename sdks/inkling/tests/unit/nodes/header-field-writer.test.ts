@@ -1,7 +1,7 @@
-import type { BaseHeaderNode } from '@kobato/inkling-internal/nodes/base/nodes/header/HeaderNode'
+import type { BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
 import type { FocusEvent } from 'react'
 
-import { headerFieldWriter, type HeaderNodeWriter } from '@kobato/inkling-internal/nodes/header/header-field-writer'
+import { headerFieldWriter, type HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 import { describe, expect, it } from 'vitest'
 
 function createWriteCapture() {

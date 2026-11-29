@@ -3,7 +3,7 @@ import {
   isTypeaheadMenuOpen,
   markEventFromCaptionEditor,
   markEventFromNested,
-} from '@kobato/inkling-internal/plugins/behaviour/nested-editor-protocol'
+} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function keyEvent(): KeyboardEvent {

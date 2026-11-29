@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { $selectCard } from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+import { $selectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $createParagraphNode, $getRoot, $isDecoratorNode, $isElementNode } from 'lexical'
 
 export function focusEditorAt(

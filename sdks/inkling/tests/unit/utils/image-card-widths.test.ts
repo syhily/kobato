@@ -1,7 +1,4 @@
-import {
-  getAllowedImageCardWidths,
-  getDefaultImageCardWidth,
-} from '@kobato/inkling-internal/nodes/base/utils/image-card-widths'
+import { getAllowedImageCardWidths, getDefaultImageCardWidth } from '@kobato/inkling/nodes/base/utils/image-card-widths'
 import { describe, expect, it } from 'vitest'
 
 describe('image-card-widths utils', () => {

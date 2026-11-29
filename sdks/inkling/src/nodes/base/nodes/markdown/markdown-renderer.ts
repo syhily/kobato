@@ -1,7 +1,7 @@
-import type { ExportDOMOutput } from '@kobato/inkling-internal/nodes/base/export-dom'
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import { getLoadedPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
+import { getLoadedPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 
 interface MarkdownNodeData {
   markdown: string

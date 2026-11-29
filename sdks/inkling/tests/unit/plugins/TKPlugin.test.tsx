@@ -1,10 +1,10 @@
-import CardContext, { type CardContextValue } from '@kobato/inkling-internal/context/CardContext'
-import { TKHandleContext } from '@kobato/inkling-internal/context/TKHandleContext'
-import { useInklingTextEntity } from '@kobato/inkling-internal/hooks/useInklingTextEntity'
-import { ExtendedTextNode, TKNode } from '@kobato/inkling-internal/nodes/base'
-import { createTKHandle, type TKHandle } from '@kobato/inkling-internal/plugins/behaviour/tk-handle'
-import { getTKMatch } from '@kobato/inkling-internal/plugins/behaviour/tk-matcher'
-import TKPlugin from '@kobato/inkling-internal/plugins/TKPlugin'
+import CardContext, { type CardContextValue } from '@kobato/inkling/context/CardContext'
+import { TKHandleContext } from '@kobato/inkling/context/TKHandleContext'
+import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
+import { ExtendedTextNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { createTKHandle, type TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
+import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
+import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { render, screen } from '@testing-library/react'
@@ -16,7 +16,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling-internal/hooks/useInklingTextEntity', () => ({
+vi.mock('@kobato/inkling/hooks/useInklingTextEntity', () => ({
   useInklingTextEntity: vi.fn(),
 }))
 

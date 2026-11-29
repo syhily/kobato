@@ -1,8 +1,8 @@
 import type { LexicalNode } from 'lexical'
 
-import { MAX_PER_ROW } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-rows'
-import { readCaptionFromElement } from '@kobato/inkling-internal/nodes/base/utils/read-caption-from-element'
-import { readImageAttributesFromElement } from '@kobato/inkling-internal/nodes/base/utils/read-image-attributes-from-element'
+import { MAX_PER_ROW } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
+import { readCaptionFromElement } from '@kobato/inkling/nodes/base/utils/read-caption-from-element'
+import { readImageAttributesFromElement } from '@kobato/inkling/nodes/base/utils/read-image-attributes-from-element'
 
 function readGalleryImageAttributesFromElement(element: HTMLImageElement, imgNum: number) {
   const image = readImageAttributesFromElement(element)

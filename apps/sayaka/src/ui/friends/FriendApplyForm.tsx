@@ -3,9 +3,10 @@ import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { Textarea } from '@kobato/ui/components/textarea'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { LazyPopup as Popup } from '@sayaka/ui/widgets/LazyPopup'
 import { useMutation } from '@tanstack/react-query'
 import { type SyntheticEvent, useCallback, useRef, useState } from 'react'
+
+import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 export function FriendApplyForm() {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)

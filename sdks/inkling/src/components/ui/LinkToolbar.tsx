@@ -1,4 +1,4 @@
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import React from 'react'
 
 export interface LinkToolbarProps {

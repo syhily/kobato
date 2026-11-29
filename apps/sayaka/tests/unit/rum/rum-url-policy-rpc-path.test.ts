@@ -1,5 +1,6 @@
-import { sanitizeResourceUrl } from '@sayaka/rum/rum-url-policy'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { sanitizeResourceUrl } from '@/rum/rum-url-policy'
 
 const captured: string[] = []
 

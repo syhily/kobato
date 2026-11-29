@@ -7,11 +7,12 @@ import { Image } from '@kobato/ui/components/Image'
 import { useSidebarSettings, useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { Pagination } from '@sayaka/ui/post/Pagination'
-import { postTitleClass } from '@sayaka/ui/post/postChrome'
-import { Sidebar, type SidebarData } from '@sayaka/ui/Sidebar'
 import { EyeIcon, HeartIcon, MessageCircleMoreIcon, PenLineIcon } from 'lucide-react'
 import { Link } from 'react-router'
+
+import { Pagination } from '@/ui/post/Pagination'
+import { postTitleClass } from '@/ui/post/postChrome'
+import { Sidebar, type SidebarData } from '@/ui/Sidebar'
 
 export interface HomeLayoutBodyProps {
   resolvedPosts: ListingPostCardWithMetadata[]

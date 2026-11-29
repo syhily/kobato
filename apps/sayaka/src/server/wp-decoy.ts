@@ -1,6 +1,6 @@
-import type { Env } from '@sayaka/server/hono-env'
-
 import { createMiddleware } from 'hono/factory'
+
+import type { Env } from '@/server/hono-env'
 
 const LEGIT_WP_PATHS = new Set(['/admin/signin', '/admin', '/admin/', '/admin/setup'])
 

@@ -4,7 +4,7 @@ import {
   initialHoverState,
   resolveDroppablePosition,
   resolveHoverTransition,
-} from '@kobato/inkling-internal/utils/draggable/hover-transitions'
+} from '@kobato/inkling/utils/draggable/hover-transitions'
 import { describe, expect, it } from 'vitest'
 
 interface FakeContainer {

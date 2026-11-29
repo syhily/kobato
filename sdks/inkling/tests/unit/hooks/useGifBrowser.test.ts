@@ -1,7 +1,7 @@
-import type { GifProviderConfig } from '@kobato/inkling-internal/services/gif'
-import type { GifScheduler } from '@kobato/inkling-internal/services/gif-browser'
+import type { GifProviderConfig } from '@kobato/inkling/services/gif'
+import type { GifScheduler } from '@kobato/inkling/services/gif-browser'
 
-import { useGifBrowser } from '@kobato/inkling-internal/hooks/useGifBrowser'
+import { useGifBrowser } from '@kobato/inkling/hooks/useGifBrowser'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

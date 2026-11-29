@@ -1,6 +1,6 @@
 import type { LexicalEditor, LexicalNode, NodeKey } from 'lexical'
 
-import { useCardWriter, type CardWriteOptions } from '@kobato/inkling-internal/hooks/useCardWriter'
+import { useCardWriter, type CardWriteOptions } from '@kobato/inkling/hooks/useCardWriter'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 
 export interface CardChrome<T extends LexicalNode> {

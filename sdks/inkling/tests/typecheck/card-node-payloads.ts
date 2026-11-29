@@ -1,9 +1,9 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import { type AudioNodeDataset, INSERT_AUDIO_COMMAND } from '@kobato/inkling-internal/nodes/AudioNode'
-import { type CodeBlockNodeDataset, INSERT_CODE_BLOCK_COMMAND } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-import { INSERT_HORIZONTAL_RULE_COMMAND } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { type HtmlNodeDataset, INSERT_HTML_COMMAND } from '@kobato/inkling-internal/nodes/HtmlNode'
+import { type AudioNodeDataset, INSERT_AUDIO_COMMAND } from '@kobato/inkling/nodes/AudioNode'
+import { type CodeBlockNodeDataset, INSERT_CODE_BLOCK_COMMAND } from '@kobato/inkling/nodes/CodeBlockNode'
+import { INSERT_HORIZONTAL_RULE_COMMAND } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { type HtmlNodeDataset, INSERT_HTML_COMMAND } from '@kobato/inkling/nodes/HtmlNode'
 
 declare const editor: LexicalEditor
 declare const file: File

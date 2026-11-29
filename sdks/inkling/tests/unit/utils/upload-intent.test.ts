@@ -1,4 +1,4 @@
-import { AudioNode, $createAudioNode } from '@kobato/inkling-internal/nodes/AudioNode'
+import { AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
 import {
   $isAudioNode,
   $isFileNode,
@@ -6,14 +6,14 @@ import {
   type BaseAudioNode as AudioNodeType,
   type BaseFileNode as FileNodeType,
   type BaseImageNode as ImageNodeType,
-} from '@kobato/inkling-internal/nodes/base'
-import { FileNode, $createFileNode } from '@kobato/inkling-internal/nodes/FileNode'
-import { ImageNode, $createImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+} from '@kobato/inkling/nodes/base/index'
+import { FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
+import { ImageNode, $createImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   runUploadIntent,
   type ExtractMetadataContext,
   type RunUploadIntentOptions,
-} from '@kobato/inkling-internal/nodes/upload-intent'
+} from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor, type LexicalNode } from 'lexical'

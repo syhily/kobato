@@ -1,7 +1,4 @@
-import {
-  resolvePanelReclamp,
-  resolvePanelViewportShift,
-} from '@kobato/inkling-internal/utils/panel-resize-choreography'
+import { resolvePanelReclamp, resolvePanelViewportShift } from '@kobato/inkling/utils/panel-resize-choreography'
 import { describe, expect, it } from 'vitest'
 
 const viewport = { width: 1024, height: 768 }

@@ -1,12 +1,12 @@
-import type { GifData } from '@kobato/inkling-internal/services/gif'
+import type { GifData } from '@kobato/inkling/services/gif'
 
-import GifSelector from '@kobato/inkling-internal/components/ui/GifSelector'
+import GifSelector from '@kobato/inkling/components/ui/GifSelector'
 import {
   createGifBrowser,
   type GifBrowser,
   type GifFetchOutcome,
   type GifScheduler,
-} from '@kobato/inkling-internal/services/gif-browser'
+} from '@kobato/inkling/services/gif-browser'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

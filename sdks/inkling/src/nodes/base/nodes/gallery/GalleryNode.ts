@@ -3,21 +3,21 @@ import type {
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
-import { transientTriggerFileDialogProp } from '@kobato/inkling-internal/nodes/base/card-specs'
+import { transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { captionEditorSpecBase } from '@kobato/inkling-internal/nodes/base/nodes/caption-editor-spec'
-import { parseGalleryNode } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-parser'
-import { renderGalleryNode } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-renderer'
-import { MAX_IMAGES, MAX_PER_ROW } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-rows'
-import { pick } from '@kobato/inkling-internal/utils/objects'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/inkling/nodes/base/nodes/caption-editor-spec'
+import { parseGalleryNode } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-parser'
+import { renderGalleryNode } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-renderer'
+import { MAX_IMAGES, MAX_PER_ROW } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
+import { pick } from '@kobato/inkling/utils/objects'
 
 export const galleryNestedEditors = [
   { ...captionEditorSpecBase, nullable: true },

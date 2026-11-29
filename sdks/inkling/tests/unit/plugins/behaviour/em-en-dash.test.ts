@@ -1,4 +1,4 @@
-import { $replaceDashes } from '@kobato/inkling-internal/plugins/behaviour/em-en-dash'
+import { $replaceDashes } from '@kobato/inkling/plugins/behaviour/em-en-dash'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import {

@@ -1,6 +1,7 @@
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import { SearchBar, SearchIconButton } from '@sayaka/ui/Search'
 import { describe, expect, it } from 'vitest'
+
+import { SearchBar, SearchIconButton } from '@/ui/Search'
 
 describe('snapshot: Search branches', () => {
   it('renders the sidebar search bar', () => {

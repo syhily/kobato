@@ -1,11 +1,11 @@
-import type { FileNodeDataset } from '@kobato/inkling-internal/nodes/cards/card-commands'
+import type { FileNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
-import { assembleCardNodeOnce } from '@kobato/inkling-internal/nodes/assemble-card-node'
-import { fileDeclaration } from '@kobato/inkling-internal/nodes/cards/file.declaration'
-export { $isFileNode } from '@kobato/inkling-internal/nodes/base/nodes/file/FileNode'
-export type { SerializedFileNode } from '@kobato/inkling-internal/nodes/base/nodes/file/FileNode'
-export { INSERT_FILE_COMMAND } from '@kobato/inkling-internal/nodes/cards/card-commands'
-export type { FileNodeDataset } from '@kobato/inkling-internal/nodes/cards/card-commands'
+import { assembleCardNodeOnce } from '@kobato/inkling/nodes/assemble-card-node'
+import { fileDeclaration } from '@kobato/inkling/nodes/cards/file.declaration'
+export { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+export type { SerializedFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+export { INSERT_FILE_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
+export type { FileNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const FileNode = assembleCardNodeOnce(fileDeclaration)
 export type FileNode = InstanceType<typeof FileNode>

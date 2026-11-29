@@ -1,7 +1,7 @@
 import type { ElementNode, HTMLConfig, LexicalEditor } from 'lexical'
 
-import { DEFAULT_BASE_NODES } from '@kobato/inkling-internal/nodes/base/default-base-nodes'
-import { DEFAULT_CONFIG } from '@kobato/inkling-internal/nodes/base/index'
+import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
+import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/index'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

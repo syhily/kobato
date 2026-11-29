@@ -1,4 +1,4 @@
-import HtmlOutputDemo from '@kobato/inkling-demo/HtmlOutputDemo'
+import HtmlOutputDemo from '@/HtmlOutputDemo'
 
 export default function HtmlOutputRoute() {
   return <HtmlOutputDemo />

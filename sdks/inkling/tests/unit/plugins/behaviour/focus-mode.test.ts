@@ -2,7 +2,7 @@ import {
   FOCUS_ACTIVE_ATTRIBUTE,
   FOCUS_MODE_CLASS,
   registerFocusMode,
-} from '@kobato/inkling-internal/plugins/behaviour/focus-mode'
+} from '@kobato/inkling/plugins/behaviour/focus-mode'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

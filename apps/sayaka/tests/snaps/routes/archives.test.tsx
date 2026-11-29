@@ -1,7 +1,8 @@
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import ArchivesRoute from '@sayaka/routes/archives'
 import { describe, expect, it } from 'vitest'
+
+import ArchivesRoute from '@/routes/archives'
 
 describe('snapshot: routes/public/archives', () => {
   it('renders the archives route with resolved posts', () => {

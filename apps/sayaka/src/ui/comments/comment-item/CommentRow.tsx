@@ -3,16 +3,19 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 import { CommentContentHtml } from '@kobato/comments/CommentContentHtml'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { commentFlags } from '@sayaka/ui/comments/comment-item/comment-flags'
+import { XIcon } from 'lucide-react'
+import { useState, type ReactNode, useSyncExternalStore } from 'react'
+
+import { commentFlags } from '@/ui/comments/comment-item/comment-flags'
 import {
   getCommentFlashServerSnapshot,
   getCommentFlashSnapshot,
   subscribeCommentFlash,
-} from '@sayaka/ui/comments/comment-item/comment-flash'
-import { CommentActions } from '@sayaka/ui/comments/comment-item/CommentActions'
-import { CommentAuthorLine, CommentAvatar } from '@sayaka/ui/comments/comment-item/CommentAuthorLine'
-import { InlineEditForm } from '@sayaka/ui/comments/comment-item/InlineEditForm'
-import { InlineOwnEditForm } from '@sayaka/ui/comments/comment-item/InlineOwnEditForm'
+} from '@/ui/comments/comment-item/comment-flash'
+import { CommentActions } from '@/ui/comments/comment-item/CommentActions'
+import { CommentAuthorLine, CommentAvatar } from '@/ui/comments/comment-item/CommentAuthorLine'
+import { InlineEditForm } from '@/ui/comments/comment-item/InlineEditForm'
+import { InlineOwnEditForm } from '@/ui/comments/comment-item/InlineOwnEditForm'
 import {
   commentBodyClass,
   commentContentClass,
@@ -21,10 +24,8 @@ import {
   nestedCommentInnerClass,
   nestedCommentLiClass,
   rootCommentLiClass,
-} from '@sayaka/ui/comments/comment-item/presentation'
-import { useCommentsActions, useCommentsIdentity } from '@sayaka/ui/comments/comments-context'
-import { XIcon } from 'lucide-react'
-import { useState, type ReactNode, useSyncExternalStore } from 'react'
+} from '@/ui/comments/comment-item/presentation'
+import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface CommentRowProps {
   comment: CommentItemType

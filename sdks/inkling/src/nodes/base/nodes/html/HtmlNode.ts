@@ -1,13 +1,13 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { parseHtmlNode } from '@kobato/inkling-internal/nodes/base/nodes/html/html-parser'
-import { renderHtmlNode } from '@kobato/inkling-internal/nodes/base/nodes/html/html-renderer'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { parseHtmlNode } from '@kobato/inkling/nodes/base/nodes/html/html-parser'
+import { renderHtmlNode } from '@kobato/inkling/nodes/base/nodes/html/html-renderer'
 
 const htmlProperties = [
   { name: 'html', default: '', urlType: 'html', wordCount: true },

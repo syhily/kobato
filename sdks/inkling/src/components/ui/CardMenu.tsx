@@ -1,13 +1,9 @@
-import type {
-  CardMenuInsertParams,
-  MenuSection,
-  ResolvedMenuItem,
-} from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { CardMenuInsertParams, MenuSection, ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand } from 'lexical'
 
-import TrashCardIcon from '@kobato/inkling-internal/assets/icons/inkling-trash.svg?react'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
+import TrashCardIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { type MouseEvent, type ComponentType, type SVGProps, type ReactNode, useEffect, useRef } from 'react'
 export type CardMenuItemData = ResolvedMenuItem
 export type CardMenuSectionData = MenuSection

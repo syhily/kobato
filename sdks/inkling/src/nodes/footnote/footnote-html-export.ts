@@ -1,7 +1,7 @@
-import type { HtmlPostProcessor } from '@kobato/inkling-internal/html/renderer/post-process'
+import type { HtmlPostProcessor } from '@kobato/inkling/html/renderer/post-process'
 
-import { $isFootnoteDefinitionNode } from '@kobato/inkling-internal/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
-import { FOOTNOTES_SECTION_HEADING_ID } from '@kobato/inkling-internal/nodes/footnote/footnote-anchors'
+import { $isFootnoteDefinitionNode } from '@kobato/inkling/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
+import { FOOTNOTES_SECTION_HEADING_ID } from '@kobato/inkling/nodes/footnote/footnote-anchors'
 const DEFAULT_FOOTNOTES_SECTION_TITLE = 'Footnotes'
 export const footnotesSectionPostProcessor: HtmlPostProcessor = {
   isTrailingRunNode: (node) => $isFootnoteDefinitionNode(node),

@@ -1,4 +1,4 @@
-import { AsideNode, $createAsideNode, $isAsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
+import { AsideNode, $createAsideNode, $isAsideNode } from '@kobato/inkling/nodes/AsideNode'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createParagraphNode, $createTextNode, $getRoot, type EditorConfig, type LexicalEditor } from 'lexical'

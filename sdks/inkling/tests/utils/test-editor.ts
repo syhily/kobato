@@ -1,4 +1,4 @@
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { createHeadlessEditor } from '@lexical/headless'
 import { createEditor, type LexicalEditor } from 'lexical'
 

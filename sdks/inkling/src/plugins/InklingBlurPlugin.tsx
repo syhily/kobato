@@ -1,4 +1,4 @@
-import { InklingEditorEventPlugin } from '@kobato/inkling-internal/plugins/InklingEditorEventPlugin'
+import { InklingEditorEventPlugin } from '@kobato/inkling/plugins/InklingEditorEventPlugin'
 import { BLUR_COMMAND } from 'lexical'
 
 export const InklingBlurPlugin = ({ onBlur }: { onBlur?: () => void }) => (

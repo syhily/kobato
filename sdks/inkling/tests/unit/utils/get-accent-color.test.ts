@@ -1,4 +1,4 @@
-import { getAccentColor } from '@kobato/inkling-internal/utils/get-accent-color'
+import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 describe('getAccentColor', () => {

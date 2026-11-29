@@ -1,4 +1,4 @@
-import { MathCard } from '@kobato/inkling-internal/components/ui/cards/MathCard'
+import { MathCard } from '@kobato/inkling/components/ui/cards/MathCard'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 

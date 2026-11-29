@@ -1,7 +1,7 @@
 import type { ComponentType, SVGProps } from 'react'
 
-import { Tooltip } from '@kobato/inkling-internal/components/ui/Tooltip'
-import { usePreviousFocus } from '@kobato/inkling-internal/hooks/usePreviousFocus'
+import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
+import { usePreviousFocus } from '@kobato/inkling/hooks/usePreviousFocus'
 export interface ButtonGroupButton {
   label?: string
   name: string

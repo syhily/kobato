@@ -1,9 +1,9 @@
-import type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { DOMConversionMap, DOMExportOutput, EditorConfig, LexicalEditor, SerializedTextNode } from 'lexical'
 
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import { footnoteAnchorHref, footnoteRefId } from '@kobato/inkling-internal/nodes/footnote/footnote-anchors'
-import { resolveImportedFootnoteTargetKey } from '@kobato/inkling-internal/nodes/footnote/footnote-keys'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+import { footnoteAnchorHref, footnoteRefId } from '@kobato/inkling/nodes/footnote/footnote-anchors'
+import { resolveImportedFootnoteTargetKey } from '@kobato/inkling/nodes/footnote/footnote-keys'
 import { $applyNodeReplacement, TextNode } from 'lexical'
 
 export type SerializedFootnoteRefNode = SerializedTextNode & {

@@ -1,4 +1,4 @@
-import { Color, textColorForBackgroundColor } from '@kobato/inkling-internal/utils/index'
+import { Color, textColorForBackgroundColor } from '@kobato/inkling/utils/index'
 import { describe, expect, it } from 'vitest'
 
 describe('colorUtils', function () {

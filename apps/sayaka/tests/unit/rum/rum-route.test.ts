@@ -1,5 +1,6 @@
-import { rumRouteContextFromMatches } from '@sayaka/rum/rum-route'
 import { describe, expect, it } from 'vitest'
+
+import { rumRouteContextFromMatches } from '@/rum/rum-route'
 
 describe('rumRouteContextFromMatches', () => {
   it('names a public post detail by route id and template, never the slug', () => {

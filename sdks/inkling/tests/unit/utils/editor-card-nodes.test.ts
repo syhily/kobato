@@ -1,6 +1,6 @@
-import { INSERT_IMAGE_COMMAND } from '@kobato/inkling-internal/nodes/cards/card-commands'
-import { getEditorCardNodes, getRegisteredCardNodes } from '@kobato/inkling-internal/nodes/cards/editor-card-nodes'
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
+import { INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
+import { getEditorCardNodes, getRegisteredCardNodes } from '@kobato/inkling/nodes/cards/editor-card-nodes'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { createEditor, DecoratorNode } from 'lexical'
 import { describe, expect, it } from 'vitest'
 

@@ -1,4 +1,3 @@
-import { CARD_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards'
 import {
   INSERT_AUDIO_COMMAND,
   INSERT_BOOKMARK_COMMAND,
@@ -18,8 +17,9 @@ import {
   OPEN_IMAGE_LIBRARY_COMMAND,
   resolveCardInsertCommand,
   resolveCardMenuCommand,
-} from '@kobato/inkling-internal/nodes/cards/card-commands'
-import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards/card-markdown-transformers'
+} from '@kobato/inkling/nodes/cards/card-commands'
+import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/inkling/nodes/cards/card-markdown-transformers'
+import { CARD_DECLARATIONS } from '@kobato/inkling/nodes/cards/index'
 import { describe, expect, it } from 'vitest'
 
 const EXPECTED_INSERT_COMMANDS = {

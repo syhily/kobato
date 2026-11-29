@@ -9,23 +9,28 @@
   "type": "module",
   "exports": {
     "./package.json": "./package.json",
-    "./sqlite/*": [
-      "./src/sqlite/*.ts",
-      "./src/sqlite/*.tsx"
-    ],
-    "./sqlite/operations/*": [
-      "./src/sqlite/operations/*.ts",
-      "./src/sqlite/operations/*.tsx"
-    ],
-    "./sqlite/schema/*": [
-      "./src/sqlite/schema/*.ts",
-      "./src/sqlite/schema/*.tsx"
-    ],
-    "./duckdb/*": [
-      "./src/duckdb/*.ts",
-      "./src/duckdb/*.tsx"
-    ],
-    "./drizzle/*": "./drizzle/*"
+    "./sqlite/*": {
+      "types": [
+        "./src/sqlite/*.ts",
+        "./src/sqlite/*.tsx"
+      ],
+      "default": "./src/sqlite/*"
+    },
+    "./duckdb/*": {
+      "types": [
+        "./src/duckdb/*.ts",
+        "./src/duckdb/*.tsx"
+      ],
+      "default": "./src/duckdb/*"
+    },
+    "./drizzle/*": "./drizzle/*",
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    }
   },
   "scripts": {
     "db:gen": "drizzle-kit generate",

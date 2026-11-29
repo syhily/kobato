@@ -1,6 +1,6 @@
-import { createRequestTrack } from '@kobato/inkling-internal/services/request-track'
-import { runTrackedRequest } from '@kobato/inkling-internal/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling-internal/services/snapshot-store'
+import { createRequestTrack } from '@kobato/inkling/services/request-track'
+import { runTrackedRequest } from '@kobato/inkling/services/service-machine'
+import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 
 export function resolvePinturaImportUrl(jsUrl: string, baseUrl?: string): string {
   const url = baseUrl ? new URL(jsUrl, baseUrl) : new URL(jsUrl)

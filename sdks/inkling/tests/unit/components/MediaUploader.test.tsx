@@ -1,4 +1,4 @@
-import { MediaUploader } from '@kobato/inkling-internal/components/ui/MediaUploader'
+import { MediaUploader } from '@kobato/inkling/components/ui/MediaUploader'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'

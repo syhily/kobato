@@ -1,4 +1,4 @@
-import { createSnapshotStore, type SnapshotListener } from '@kobato/inkling-internal/services/snapshot-store'
+import { createSnapshotStore, type SnapshotListener } from '@kobato/inkling/services/snapshot-store'
 import { type Context, createContext, useContext, useSyncExternalStore } from 'react'
 export type ComposerHandleListener<T> = SnapshotListener<T>
 

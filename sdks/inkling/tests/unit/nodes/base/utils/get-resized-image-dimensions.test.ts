@@ -1,4 +1,4 @@
-import { getResizedImageDimensions } from '@kobato/inkling-internal/nodes/base/utils/get-resized-image-dimensions'
+import { getResizedImageDimensions } from '@kobato/inkling/nodes/base/utils/get-resized-image-dimensions'
 import { describe, expect, it } from 'vitest'
 
 describe('Utils: getResizedImageDimensions', function () {

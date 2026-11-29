@@ -1,11 +1,11 @@
-import type { ColorSwatchData } from '@kobato/inkling-internal/components/ui/ColorPicker'
+import type { ColorSwatchData } from '@kobato/inkling/components/ui/ColorPicker'
 
 import {
   isColorKeyword,
   resolveSelectedSwatchTitle,
   resolveSwatchDisplayColor,
   resolveSwatchValue,
-} from '@kobato/inkling-internal/components/ui/color-swatch'
+} from '@kobato/inkling/components/ui/color-swatch'
 import { describe, expect, it } from 'vitest'
 
 const SWATCHES: ColorSwatchData[] = [

@@ -1,6 +1,6 @@
-import type { Env } from '@sayaka/server/hono-env'
-
 import { createMiddleware } from 'hono/factory'
+
+import type { Env } from '@/server/hono-env'
 
 export function isHtmlContentType(response: Response): boolean {
   return response.headers.get('Content-Type')?.trim().toLowerCase().startsWith('text/html') === true

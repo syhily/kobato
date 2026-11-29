@@ -1,9 +1,9 @@
-import type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 
-import { lexicalStateToHtml } from '@kobato/inkling-internal/html/headless-html'
-import $convertToHtmlString from '@kobato/inkling-internal/html/renderer/convert-to-html-string'
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import defaultTheme from '@kobato/inkling-internal/themes/default'
+import { lexicalStateToHtml } from '@kobato/inkling/html/headless-html'
+import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import defaultTheme from '@kobato/inkling/themes/default'
 import { JSDOM } from 'jsdom'
 import { createEditor } from 'lexical'
 

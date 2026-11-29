@@ -1,4 +1,4 @@
-import extractVideoMetadata from '@kobato/inkling-internal/utils/extract-video-metadata'
+import extractVideoMetadata from '@kobato/inkling/utils/extract-video-metadata'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 class MockCanvas {

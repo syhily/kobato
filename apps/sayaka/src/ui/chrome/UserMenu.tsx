@@ -1,5 +1,3 @@
-import type { HeaderCurrentUser } from '@sayaka/ui/chrome/Header'
-
 import { avatarImageUrl } from '@kobato/base/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/base/auth/roles'
 import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
@@ -18,6 +16,8 @@ import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useLogout } from '@kobato/ui/lib/use-logout'
 import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import { Link } from 'react-router'
+
+import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
 interface Props {
   currentUser: HeaderCurrentUser

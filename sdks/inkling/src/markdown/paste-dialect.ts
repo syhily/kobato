@@ -1,5 +1,5 @@
-import { DEFAULT_INKLING_VERSION, isLegacyVersion, slugify } from '@kobato/inkling-internal/utils'
-import { createHeadingIdTracker } from '@kobato/inkling-internal/utils/heading-id-tracker'
+import { createHeadingIdTracker } from '@kobato/inkling/utils/heading-id-tracker'
+import { DEFAULT_INKLING_VERSION, isLegacyVersion, slugify } from '@kobato/inkling/utils/index'
 import MarkdownIt, {
   type Env,
   type MarkdownIt as MarkdownItInstance,

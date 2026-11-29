@@ -1,6 +1,7 @@
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { SearchBar } from '@sayaka/ui/Search'
 import { describe, expect, it } from 'vitest'
+
+import { SearchBar } from '@/ui/Search'
 
 describe('snapshot: SearchBar widget', () => {
   it('renders the sidebar search input', () => {

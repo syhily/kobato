@@ -1,5 +1,5 @@
-import { BaseHorizontalRuleNode } from '@kobato/inkling-internal/nodes/base/nodes/horizontalrule/HorizontalRuleNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+import { BaseHorizontalRuleNode } from '@kobato/inkling/nodes/base/nodes/horizontalrule/HorizontalRuleNode'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const horizontalRuleDeclaration = checkedCardDeclaration({
   nodeType: 'horizontalrule',

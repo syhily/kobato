@@ -2,8 +2,9 @@ import { makePage } from '@kobato/api/tests/utils/catalog'
 import { toDetailPageShell } from '@kobato/catalog/projection'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import PageDetailRoute from '@sayaka/routes/page/detail'
 import { describe, expect, it } from 'vitest'
+
+import PageDetailRoute from '@/routes/page/detail'
 
 describe('snapshot: routes/public/page/detail', () => {
   it('renders the page detail route', () => {

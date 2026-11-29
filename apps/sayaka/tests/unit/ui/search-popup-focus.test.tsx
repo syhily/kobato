@@ -3,10 +3,11 @@
 import type { ReactNode } from 'react'
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { SearchIconButton } from '@sayaka/ui/Search'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+
+import { SearchIconButton } from '@/ui/Search'
 
 vi.mock('motion/react', () => {
   const MOTION_ONLY_PROPS = new Set(['initial', 'animate', 'exit', 'transition', 'variants', 'whileHover', 'whileTap'])

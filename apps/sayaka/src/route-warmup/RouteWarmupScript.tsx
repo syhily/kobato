@@ -1,5 +1,6 @@
-import { injectWarmupChunks } from '@sayaka/route-warmup/inject'
 import compiledScript from 'virtual:kobato-route-warmup'
+
+import { injectWarmupChunks } from '@/route-warmup/inject'
 
 interface RouteWarmupScriptProps {
   chunks: string[]

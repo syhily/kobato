@@ -1,4 +1,4 @@
-import { SlashMenu } from '@kobato/inkling-internal/components/ui/SlashMenu'
+import { SlashMenu } from '@kobato/inkling/components/ui/SlashMenu'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'

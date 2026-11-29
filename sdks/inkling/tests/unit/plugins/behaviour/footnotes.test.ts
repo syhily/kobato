@@ -1,16 +1,16 @@
-import type { FootnoteHandle } from '@kobato/inkling-internal/plugins/behaviour/footnote-handle'
+import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
-import { $createFootnoteDefinitionNode } from '@kobato/inkling-internal/nodes/FootnoteDefinitionNode'
-import { createFootnoteHandle } from '@kobato/inkling-internal/plugins/behaviour/footnote-handle'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+import { createFootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import {
   $collectFootnoteSnapshot,
   $footnoteSyncSignature,
   $removeFootnote,
   $syncFootnoteIndices,
   registerFootnotes,
-} from '@kobato/inkling-internal/plugins/behaviour/footnotes'
+} from '@kobato/inkling/plugins/behaviour/footnotes'
 import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createTableCellNode, $createTableNode, $createTableRowNode, TableCellHeaderStates } from '@lexical/table'

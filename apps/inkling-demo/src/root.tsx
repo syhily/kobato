@@ -1,14 +1,15 @@
-import '@kobato/inkling-demo/styles/demo.css'
+import '@/styles/demo.css'
 import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'
 import '@kobato/ui/styles/ui.css'
-import '@kobato/inkling-demo/styles/public.css'
+import '@/styles/public.css'
 import type { ReactNode } from 'react'
 
 import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
-import Navigator from '@kobato/inkling-demo/components/Navigator'
 import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
 import { Links, Outlet, Scripts } from 'react-router'
+
+import Navigator from '@/components/Navigator'
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

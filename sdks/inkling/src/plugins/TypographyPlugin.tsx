@@ -1,5 +1,5 @@
-import { $replaceTypography } from '@kobato/inkling-internal/plugins/behaviour/typography'
-import { registerUpdateScan } from '@kobato/inkling-internal/plugins/behaviour/update-scan'
+import { $replaceTypography } from '@kobato/inkling/plugins/behaviour/typography'
+import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 

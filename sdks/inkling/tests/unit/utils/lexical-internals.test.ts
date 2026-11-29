@@ -5,7 +5,7 @@ import {
   getTopLevelEditor,
   isEditorUpdating,
   isNestedEditor,
-} from '@kobato/inkling-internal/utils/lexical-internals'
+} from '@kobato/inkling/utils/lexical-internals'
 import { createEditor, type LexicalEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 

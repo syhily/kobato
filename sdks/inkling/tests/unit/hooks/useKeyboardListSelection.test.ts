@@ -1,4 +1,4 @@
-import { useKeyboardListSelection } from '@kobato/inkling-internal/hooks/useKeyboardListSelection'
+import { useKeyboardListSelection } from '@kobato/inkling/hooks/useKeyboardListSelection'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 

@@ -3,26 +3,23 @@ import type {
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 import type { NodeKey } from 'lexical'
 import type { ComponentType } from 'react'
 
-import {
-  transientInitialFileProp,
-  transientTriggerFileDialogProp,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
+import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   redactDataUrlValue,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { captionEditorSpecBase } from '@kobato/inkling-internal/nodes/base/nodes/caption-editor-spec'
-import { renderImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/image-renderer'
-import { readImageAttributesFromElement } from '@kobato/inkling-internal/nodes/base/utils/read-image-attributes-from-element'
-import { strOr } from '@kobato/inkling-internal/utils/value-guards'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/inkling/nodes/base/nodes/caption-editor-spec'
+import { renderImageNode } from '@kobato/inkling/nodes/base/nodes/image/image-renderer'
+import { readImageAttributesFromElement } from '@kobato/inkling/nodes/base/utils/read-image-attributes-from-element'
+import { strOr } from '@kobato/inkling/utils/value-guards'
 
 const isSelectorComponent = (value: unknown): value is ComponentType<{ nodeKey: NodeKey }> =>
   typeof value === 'function'

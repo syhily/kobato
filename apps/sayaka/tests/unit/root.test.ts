@@ -1,17 +1,19 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
-import type { SayakaRequestContext } from '@sayaka/server/request-context'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loader } from '@sayaka/root'
-import { createSayakaRequestContext, sayakaRequestContext } from '@sayaka/server/request-context'
-import { getWarmupManifest } from '@sayaka/server/warmup-manifest'
 import { RouterContextProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import type { SayakaRequestContext } from '@/server/request-context'
+
+import { loader } from '@/root'
+import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
+import { getWarmupManifest } from '@/server/warmup-manifest'
+
 vi.mock('virtual:kobato-route-warmup', () => ({ default: '' }))
 
-vi.mock('@sayaka/server/warmup-manifest', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@sayaka/server/warmup-manifest')>()
+vi.mock('@/server/warmup-manifest', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/server/warmup-manifest')>()
   return { ...actual, getWarmupManifest: vi.fn(actual.getWarmupManifest) }
 })
 

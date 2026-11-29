@@ -1,4 +1,4 @@
-import { lexicalStateToHtml, type LexicalStateToHtmlOptions } from '@kobato/inkling-internal/html/headless-html'
+import { lexicalStateToHtml, type LexicalStateToHtmlOptions } from '@kobato/inkling/html/headless-html'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { expect } from 'vitest'
 

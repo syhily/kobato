@@ -1,6 +1,6 @@
 import type { NodeKey } from 'lexical'
 
-import { createComposerHandle, type ComposerHandle } from '@kobato/inkling-internal/plugins/behaviour/composer-handle'
+import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
 
 export interface FootnoteHandleState {
   indices: Record<string, number>

@@ -4,7 +4,7 @@ import {
   BaseHorizontalRuleNode,
   $createBaseHorizontalRuleNode,
   $isHorizontalRuleNode,
-} from '@kobato/inkling-internal/nodes/base/index'
+} from '@kobato/inkling/nodes/base/index'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

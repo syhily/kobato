@@ -3,10 +3,11 @@ import { IconButtonContent } from '@kobato/ui/components/icon-button-content'
 import { Input } from '@kobato/ui/components/input'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { LazyPopup as Popup } from '@sayaka/ui/widgets/LazyPopup'
 import { SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Form, useNavigate, type NavigateFunction } from 'react-router'
+
+import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
 const sidebarSearchInputClass = cn(
   'relative block w-full',

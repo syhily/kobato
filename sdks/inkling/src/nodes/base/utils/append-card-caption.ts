@@ -1,4 +1,4 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
 export type CardCaptionPolicy = 'sanitize' | 'escape'
 

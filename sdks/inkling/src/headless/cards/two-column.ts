@@ -1,4 +1,4 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
 import { TWO_COLUMN_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import {
@@ -8,7 +8,7 @@ import {
   feedPassthroughElement,
   htmlToPlainText,
   isFeedVariantRender,
-} from '@kobato/inkling-internal/headless/cards/card-html'
+} from '@kobato/inkling/headless/cards/card-html'
 
 export const TWO_COLUMN_CARD_PROPERTIES = [
   { name: 'left', default: '', urlType: 'html', wordCount: true },

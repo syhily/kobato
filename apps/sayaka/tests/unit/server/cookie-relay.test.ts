@@ -1,12 +1,13 @@
-// @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-import type { SayakaRequestContext } from '@sayaka/server/request-context'
-
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { cookieRelay, isHtmlContentType } from '@sayaka/server/cookie-relay'
-import { createSayakaRequestContext } from '@sayaka/server/request-context'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import type { Env } from '@/server/hono-env'
+import type { SayakaRequestContext } from '@/server/request-context'
+
+import { cookieRelay, isHtmlContentType } from '@/server/cookie-relay'
+import { createSayakaRequestContext } from '@/server/request-context'
 
 function makeContext(responseHeaders: Headers): SayakaRequestContext {
   return createSayakaRequestContext({

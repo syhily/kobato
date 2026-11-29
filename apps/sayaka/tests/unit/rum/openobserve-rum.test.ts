@@ -1,6 +1,12 @@
 import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
 
 import { APP_VERSION } from '@kobato/base/distribution/app'
+import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   __pollRumStatusForTests,
   __resetRumForTests,
@@ -8,18 +14,8 @@ import {
   startRum,
   stopRum,
   suspendRum,
-} from '@sayaka/rum/openobserve-rum'
-import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@sayaka/rum/rum-url-policy'
-import {
-  makeResourceEvent,
-  makeViewEvent,
-  RUM_TEST_SESSION_ID,
-  RUM_TEST_TRACE_ID,
-} from '@sayaka/tests/utils/rum-events'
-// @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '@/rum/openobserve-rum'
+import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@/rum/rum-url-policy'
 
 const sdk = vi.hoisted(() => ({
   init: vi.fn<(configuration: Record<string, any>) => void>(),
@@ -169,7 +165,7 @@ describe('startRum initialization', () => {
   it('survives an HMR module re-evaluation without re-initializing', async () => {
     await startRum(BOOTSTRAP, ROUTE)
     vi.resetModules()
-    const reloaded = await import('@sayaka/rum/openobserve-rum')
+    const reloaded = await import('@/rum/openobserve-rum')
     await reloaded.startRum(BOOTSTRAP, { id: 'routes/public/home', template: '/' })
 
     expect(sdk.init).toHaveBeenCalledOnce()
@@ -336,7 +332,7 @@ describe('runtime status polling', () => {
   it('has no reload/navigation recovery path or test seam', async () => {
     const source = readFileSync(join(process.cwd(), 'apps/sayaka/src/rum/openobserve-rum.ts'), 'utf8')
     expect(source).not.toMatch(/\.reload\s*\(|reloadPage|__setRumPageReloadForTests/)
-    const module = await import('@sayaka/rum/openobserve-rum')
+    const module = await import('@/rum/openobserve-rum')
     expect(Reflect.get(module, '__setRumPageReloadForTests')).toBeUndefined()
   })
 

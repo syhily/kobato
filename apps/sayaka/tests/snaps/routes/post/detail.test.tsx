@@ -2,8 +2,9 @@ import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
 import { toDetailPostShell } from '@kobato/catalog/projection'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { prerenderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import PostDetailRoute from '@sayaka/routes/post/detail'
 import { describe, expect, it } from 'vitest'
+
+import PostDetailRoute from '@/routes/post/detail'
 
 describe('snapshot: routes/public/post/detail', () => {
   it('renders the post detail route', async () => {

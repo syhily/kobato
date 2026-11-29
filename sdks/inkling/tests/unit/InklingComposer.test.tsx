@@ -1,16 +1,13 @@
-import InklingComposer from '@kobato/inkling-internal/components/InklingComposer'
-import InklingErrorBoundary from '@kobato/inkling-internal/components/InklingErrorBoundary'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import InklingCollaborationContext, {
   noopWebsocketProviderFactory,
   type LexicalProviderFactory,
-} from '@kobato/inkling-internal/context/InklingCollaborationContext'
-import {
-  type FileUploader,
-  useInklingHostEssentials,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
-import { normalizeInitialEditorState } from '@kobato/inkling-internal/utils/initial-document'
+} from '@kobato/inkling/context/InklingCollaborationContext'
+import { type FileUploader, useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { normalizeInitialEditorState } from '@kobato/inkling/utils/initial-document'
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'

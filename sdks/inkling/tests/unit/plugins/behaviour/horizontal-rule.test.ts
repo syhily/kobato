@@ -2,13 +2,13 @@ import {
   $isHorizontalRuleNode,
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
-} from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
+} from '@kobato/inkling/nodes/HorizontalRuleNode'
 import {
   $insertHorizontalRule,
   registerHorizontalRuleInsert,
   registerHorizontalRuleScan,
   resolveDividerScanTarget,
-} from '@kobato/inkling-internal/plugins/behaviour/horizontal-rule'
+} from '@kobato/inkling/plugins/behaviour/horizontal-rule'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

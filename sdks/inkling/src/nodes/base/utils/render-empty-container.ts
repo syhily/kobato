@@ -1,5 +1,5 @@
-import type { ExportDOMOutput } from '@kobato/inkling-internal/nodes/base/export-dom'
-import type { RenderContext, SafeUrlKind } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
+import type { RenderContext, SafeUrlKind } from '@kobato/inkling/nodes/base/render-context'
 
 export type EmptyContainerOutput = ExportDOMOutput<'inner'>
 

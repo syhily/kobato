@@ -1,4 +1,4 @@
-import { getTopLevelNativeElement } from '@kobato/inkling-internal/utils/get-top-level-native-element'
+import { getTopLevelNativeElement } from '@kobato/inkling/utils/get-top-level-native-element'
 import { describe, expect, it } from 'vitest'
 
 describe('getTopLevelNativeElement', () => {

@@ -1,4 +1,4 @@
-import type { ResolvedMenuItem } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { LexicalEditor } from 'lexical'
 
 import {

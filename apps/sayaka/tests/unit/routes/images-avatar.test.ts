@@ -1,9 +1,10 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader as avatarLoader } from '@sayaka/routes/images-avatar'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as avatarLoader } from '@/routes/images-avatar'
 
 describe('avatar image resource route', () => {
   it('relays the ok envelope with the weekly cache profile and no Content-Language', async () => {

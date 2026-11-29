@@ -1,9 +1,10 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
-import { CommentRow } from '@sayaka/ui/comments/comment-item/CommentRow'
-import { asKey, childrenListClass } from '@sayaka/ui/comments/comment-item/presentation'
-import { useCommentsReplySlot } from '@sayaka/ui/comments/comments-context'
 import { memo } from 'react'
+
+import { CommentRow } from '@/ui/comments/comment-item/CommentRow'
+import { asKey, childrenListClass } from '@/ui/comments/comment-item/presentation'
+import { useCommentsReplySlot } from '@/ui/comments/comments-context'
 
 export interface CommentItemProps {
   depth: number

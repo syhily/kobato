@@ -1,14 +1,14 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
+import { $isAsideNode } from '@kobato/inkling/nodes/AsideNode'
 import {
   $removeEmptyBlockAndSelectCard,
   $removeLogicallyAdjacentCard,
   dispatchSelectedCardDeletion,
   editorOwnsFocus,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
-import { $unwrapSpecialMarkupFormat } from '@kobato/inkling-internal/plugins/behaviour/markdown-unwrap'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { $unwrapSpecialMarkupFormat } from '@kobato/inkling/plugins/behaviour/markdown-unwrap'
 import { $isLinkNode } from '@lexical/link'
 import { $isListItemNode } from '@lexical/list'
 import { $isQuoteNode } from '@lexical/rich-text'

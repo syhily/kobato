@@ -1,16 +1,16 @@
-import { $isImageNode, type BaseImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import { $isImageNode, type BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   backfillImageDimensions,
   clampImageCardWidth,
   migrateImageDataUrl,
-} from '@kobato/inkling-internal/plugins/behaviour/image-lifecycle'
+} from '@kobato/inkling/plugins/behaviour/image-lifecycle'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_data_src_to_file = await import('@kobato/inkling-internal/utils/data-src-to-file')
+const ink_utils_data_src_to_file = await import('@kobato/inkling/utils/data-src-to-file')
 const dataSrcToFileSpy = vi.spyOn(ink_utils_data_src_to_file, 'dataSrcToFile').mockImplementation(vi.fn() as never)
 const dataSrcToFile = dataSrcToFileSpy
 
@@ -18,7 +18,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling-internal/utils/get-image-dimensions')
+const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
   .mockImplementation(vi.fn() as never)

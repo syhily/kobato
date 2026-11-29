@@ -1,6 +1,6 @@
-import type { PinturaConfig } from '@kobato/inkling-internal/hooks/usePinturaEditor'
-import type { ListOptionItem, SearchResult } from '@kobato/inkling-internal/hooks/useSearchLinks'
-import type { TelemetryHandler } from '@kobato/inkling-internal/utils/analytics'
+import type { PinturaConfig } from '@kobato/inkling/hooks/usePinturaEditor'
+import type { ListOptionItem, SearchResult } from '@kobato/inkling/hooks/useSearchLinks'
+import type { TelemetryHandler } from '@kobato/inkling/utils/analytics'
 
 import { type ErrorInfo, type ReactNode, createContext, useContext, useMemo } from 'react'
 export interface FileUploader {

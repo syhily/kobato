@@ -1,20 +1,20 @@
-import type { DragHandlerLike, FileUploaderLike } from '@kobato/inkling-internal/components/ui/cards/card-ui-types'
+import type { DragHandlerLike, FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { InitialEditorStateType, LexicalEditor } from 'lexical'
 
-import CenterAlignIcon from '@kobato/inkling-internal/assets/icons/inkling-align-center.svg?react'
-import LeftAlignIcon from '@kobato/inkling-internal/assets/icons/inkling-align-left.svg?react'
-import ExpandIcon from '@kobato/inkling-internal/assets/icons/inkling-expand.svg?react'
-import ImgBgIcon from '@kobato/inkling-internal/assets/icons/inkling-img-bg.svg?react'
-import ImgFullIcon from '@kobato/inkling-internal/assets/icons/inkling-img-full.svg?react'
-import ImgRegularIcon from '@kobato/inkling-internal/assets/icons/inkling-img-regular.svg?react'
-import ImgWideIcon from '@kobato/inkling-internal/assets/icons/inkling-img-wide.svg?react'
-import LayoutSplitIcon from '@kobato/inkling-internal/assets/icons/inkling-layout-split.svg?react'
-import ShrinkIcon from '@kobato/inkling-internal/assets/icons/inkling-shrink.svg?react'
-import InklingNestedEditor from '@kobato/inkling-internal/components/InklingNestedEditor'
-import { Button } from '@kobato/inkling-internal/components/ui/Button'
-import { IconButton } from '@kobato/inkling-internal/components/ui/IconButton'
-import { MediaUploader } from '@kobato/inkling-internal/components/ui/MediaUploader'
-import { ReadOnlyOverlay } from '@kobato/inkling-internal/components/ui/ReadOnlyOverlay'
+import CenterAlignIcon from '@kobato/inkling/assets/icons/inkling-align-center.svg?react'
+import LeftAlignIcon from '@kobato/inkling/assets/icons/inkling-align-left.svg?react'
+import ExpandIcon from '@kobato/inkling/assets/icons/inkling-expand.svg?react'
+import ImgBgIcon from '@kobato/inkling/assets/icons/inkling-img-bg.svg?react'
+import ImgFullIcon from '@kobato/inkling/assets/icons/inkling-img-full.svg?react'
+import ImgRegularIcon from '@kobato/inkling/assets/icons/inkling-img-regular.svg?react'
+import ImgWideIcon from '@kobato/inkling/assets/icons/inkling-img-wide.svg?react'
+import LayoutSplitIcon from '@kobato/inkling/assets/icons/inkling-layout-split.svg?react'
+import ShrinkIcon from '@kobato/inkling/assets/icons/inkling-shrink.svg?react'
+import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
+import { Button } from '@kobato/inkling/components/ui/Button'
+import { IconButton } from '@kobato/inkling/components/ui/IconButton'
+import { MediaUploader } from '@kobato/inkling/components/ui/MediaUploader'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
 import {
   ButtonGroupSetting,
   ColorPickerSetting,
@@ -23,17 +23,17 @@ import {
   MediaUploadSetting,
   SettingsPanel,
   ToggleSetting,
-} from '@kobato/inkling-internal/components/ui/SettingsPanel'
-import { Tooltip } from '@kobato/inkling-internal/components/ui/Tooltip'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+} from '@kobato/inkling/components/ui/SettingsPanel'
+import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   headerHexColor,
   matchingHeaderTextColor,
   resolveHeaderImageTextColor,
-} from '@kobato/inkling-internal/nodes/header/header-accent-color'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
-import { cx } from '@kobato/inkling-internal/utils/cx'
-import { isEditorEmpty } from '@kobato/inkling-internal/utils/is-editor-empty'
+} from '@kobato/inkling/nodes/header/header-accent-color'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { cx } from '@kobato/inkling/utils/cx'
+import { isEditorEmpty } from '@kobato/inkling/utils/is-editor-empty'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
   type ChangeEvent,

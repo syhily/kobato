@@ -1,5 +1,5 @@
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { sinkUnhandledRejection, unwrapResource } from '@sayaka/server/unwrap'
+import { getSayakaContext } from '@/server/request-context'
+import { sinkUnhandledRejection, unwrapResource } from '@/server/unwrap'
 
 import type { Route } from './+types/fonts-embedded'
 

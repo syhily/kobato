@@ -1,5 +1,5 @@
-import type { ExportChildren } from '@kobato/inkling-internal/html/renderer/transformers/index'
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ExportChildren } from '@kobato/inkling/html/renderer/transformers/index'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import type { LinkNode } from '@lexical/link'
 import type { LexicalNode, TextFormatType } from 'lexical'
 

@@ -1,4 +1,4 @@
-import { FloatingFormatToolbar } from '@kobato/inkling-internal/components/ui/FloatingFormatToolbar'
+import { FloatingFormatToolbar } from '@kobato/inkling/components/ui/FloatingFormatToolbar'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { fireEvent, render, screen } from '@testing-library/react'
 import {

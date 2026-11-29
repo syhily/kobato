@@ -1,6 +1,7 @@
 import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
-import { commentAvatarClass, commentContentClass, editableHint } from '@sayaka/ui/comments/comment-item/presentation'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { commentAvatarClass, commentContentClass, editableHint } from '@/ui/comments/comment-item/presentation'
 
 describe('editableHint — pending/non-pending branch coverage', () => {
   beforeEach(() => {

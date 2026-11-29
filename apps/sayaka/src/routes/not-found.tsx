@@ -1,4 +1,4 @@
-import { notFound } from '@sayaka/server/unwrap'
+import { notFound } from '@/server/unwrap'
 
 import type { Route } from './+types/not-found'
 

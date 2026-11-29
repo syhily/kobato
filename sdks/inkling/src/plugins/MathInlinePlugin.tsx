@@ -1,7 +1,4 @@
-import {
-  dispatchEditMathInlineAtTarget,
-  registerMathInlineEnter,
-} from '@kobato/inkling-internal/plugins/behaviour/math-inline'
+import { dispatchEditMathInlineAtTarget, registerMathInlineEnter } from '@kobato/inkling/plugins/behaviour/math-inline'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister } from 'lexical'
 import { useEffect } from 'react'

@@ -91,21 +91,25 @@ A comment must describe the present, never a past state of the tree (`apps/kobat
 
 ## Import conventions
 
-All imports are absolute and module specifiers omit `.ts`/`.tsx`; the single workspace path table is
-`@kobato/tsconfig/tsconfig.base.json` (consumer tsconfigs only extend it). App source: `@/...` in `apps/kobato`,
-`@sayaka/...` in `apps/sayaka`; app test helpers: `@tests/...` (kobato app tests only). Everything else:
-`@kobato/<package>/...` — a package imports itself through its own `@kobato/<name>/<path>` row and its helpers as
-`@kobato/<name>/tests/<path>`, an app through its aliases. No relative specifiers in source or tests — exceptions: React
-Router generated `./+types/*`; the SEA pipeline's two build-output entries (`tools/pack/src/sea/server-entry.ts` →
-kobato's `build/server/index.js`, `sayaka-entry.ts` → sayaka's) and `sayaka-entry.ts`'s tools-internal
-`./sayaka-sea-cli`, so the pipeline holds no dependency on the sayaka app; generated probe JavaScript; and
-import-scanner test fixtures.
+All imports are absolute and module specifiers omit `.ts`/`.tsx`. A workspace package resolves through its own
+`package.json` `exports` — the one mechanism for the type checker, Vite, Vitest, and vite-node; the base
+`@kobato/tsconfig/tsconfig.base.json` carries compiler options only, no `paths`. Each app's `tsconfig.json` owns its
+aliases — source as `@/...`, test helpers as `@tests/...` (`apps/kobato`, `apps/sayaka`; the demo declares `@/...` only)
+— so `@/...` always means the importing app. Everything else is `@kobato/<package>/...`: a package imports itself
+through its own specifier and its helpers as `@kobato/<name>/tests/<path>`. A wildcard export over a code tree is the
+conditional `{ types: ["./*.ts", "./*.tsx"], default: "./*" }` — the `types` targets carry the extension because the
+type checker probes nothing, `default` lets the bundlers probe — and a directory entry that lands on an `index.ts` names
+it (`.../index`) for the same reason. No relative specifiers in source or tests — exceptions: React Router generated
+`./+types/*`; the SEA pipeline's two build-output entries (`tools/pack/src/sea/server-entry.ts` → kobato's
+`build/server/index.js`, `sayaka-entry.ts` → sayaka's) and `sayaka-entry.ts`'s tools-internal `./sayaka-sea-cli`, so the
+pipeline holds no dependency on the sayaka app; generated probe JavaScript; and import-scanner test fixtures.
 
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
-- Inkling internals: `@kobato/inkling-internal/...` is private to `sdks/inkling/`. Public consumers use
-  `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries (`@kobato/comments`
-  consumes those; the comment surface itself is `@kobato/comments/*`); the demo uses `@kobato/inkling-demo/...`.
+- Inkling exposes every source module as `@kobato/inkling/<path>` and imports itself that way; outside `sdks/inkling`
+  consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/styles/*`, or the lean exact-file entries
+  (`@kobato/comments` consumes those; the comment surface itself is `@kobato/comments/*`) — a deep import past those
+  surfaces fails the arch test.
 
 ## Layering
 
@@ -141,8 +145,8 @@ section pins the direction graph only — package composition rules live in each
   client tree — everything under `apps/kobato/src` but `server.ts` and `server/*` — imports the sdks and the shared
   leaves and never `@kobato/server`, `@kobato/db`, `@/server`, or sayaka
   (`apps/kobato/tests/arch/web-direction.test.ts`); nothing imports the kobato app — not the sdks, never sayaka, where
-  `@/...`, `@tests/...`, and any path under `apps/kobato` are banned. The public site is `apps/sayaka` — an app, not a
-  leaf. No web source imports `@kobato/server` in production source (kobato allows it in its backend entry and
+  any path under `apps/kobato` is banned and `@/...` is sayaka's own source. The public site is `apps/sayaka` — an app,
+  not a leaf. No web source imports `@kobato/server` in production source (kobato allows it in its backend entry and
   tests-only; the workspace's test tree reaches both backend packages in the files `apps/kobato/AGENTS.md` names,
   declared as test dependencies only). The browser oRPC client is typed exclusively through `@kobato/api`.
 - `apps/kobato/src` holds the backend entry and the workspace side by side: `server.ts` calls `startKobato` and

@@ -1,4 +1,4 @@
-import { isPlaceholderIconName } from '@kobato/inkling-internal/components/ui/MediaPlaceholder'
+import { isPlaceholderIconName } from '@kobato/inkling/components/ui/MediaPlaceholder'
 import { describe, expect, it } from 'vitest'
 
 describe('isPlaceholderIconName', () => {

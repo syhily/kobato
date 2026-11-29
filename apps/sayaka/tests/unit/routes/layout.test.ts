@@ -1,5 +1,6 @@
-import { ErrorBoundary } from '@sayaka/routes/layout'
 import { describe, expect, it } from 'vitest'
+
+import { ErrorBoundary } from '@/routes/layout'
 
 describe('route: public/layout', () => {
   describe('ErrorBoundary', () => {

@@ -1,4 +1,4 @@
-import type { EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-datasets'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 
 import {
   $createTextNode,
@@ -32,7 +32,7 @@ export type LoadEmojiSearchIndex = () => Promise<EmojiSearchIndexChunk>
 let indexChunkPromise: Promise<EmojiSearchIndexChunk> | null = null
 
 function loadEmojiSearchIndex(
-  load: LoadEmojiSearchIndex = () => import('@kobato/inkling-internal/plugins/behaviour/emoji-search-index'),
+  load: LoadEmojiSearchIndex = () => import('@kobato/inkling/plugins/behaviour/emoji-search-index'),
 ): Promise<EmojiSearchIndexChunk> {
   indexChunkPromise ??= load()
   return indexChunkPromise

@@ -1,4 +1,4 @@
-import { isLocalContentImage } from '@kobato/inkling-internal/nodes/base/utils/content-image-url'
+import { isLocalContentImage } from '@kobato/inkling/nodes/base/utils/content-image-url'
 import { describe, expect, it } from 'vitest'
 
 describe('Utils: isLocalContentImage', function () {

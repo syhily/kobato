@@ -1,1 +1,1 @@
-export * from '@kobato/inkling-internal/nodes/base/inkling-default-nodes'
+export * from '@kobato/inkling/nodes/base/inkling-default-nodes'

@@ -1,6 +1,6 @@
-import InklingErrorBoundary from '@kobato/inkling-internal/components/InklingErrorBoundary'
-import { DEFAULT_CONFIG } from '@kobato/inkling-internal/nodes/base'
-import defaultTheme from '@kobato/inkling-internal/themes/default'
+import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
+import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/index'
+import defaultTheme from '@kobato/inkling/themes/default'
 import { ReactExtension } from '@lexical/react/ReactExtension'
 import {
   $getRoot,

@@ -6,7 +6,7 @@ import {
   resolveDrop,
   resolveReorder,
   type ReorderGeometry,
-} from '@kobato/inkling-internal/utils/draggable/reorder-rules'
+} from '@kobato/inkling/utils/draggable/reorder-rules'
 import { describe, expect, it } from 'vitest'
 
 function createDroppables(count: number) {

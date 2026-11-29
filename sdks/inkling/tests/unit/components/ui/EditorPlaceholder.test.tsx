@@ -1,4 +1,4 @@
-import { EditorPlaceholder } from '@kobato/inkling-internal/components/ui/EditorPlaceholder'
+import { EditorPlaceholder } from '@kobato/inkling/components/ui/EditorPlaceholder'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'

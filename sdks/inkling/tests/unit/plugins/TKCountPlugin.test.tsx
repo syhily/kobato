@@ -1,4 +1,4 @@
-import TKCountPlugin from '@kobato/inkling-internal/plugins/TKCountPlugin'
+import TKCountPlugin from '@kobato/inkling/plugins/TKCountPlugin'
 import { createTKHandleWrapper } from '@kobato/inkling/tests/utils/tk-handle'
 import { act, render } from '@testing-library/react'
 import React from 'react'

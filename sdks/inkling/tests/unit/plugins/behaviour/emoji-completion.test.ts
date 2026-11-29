@@ -6,7 +6,7 @@ import {
   searchEmojis,
   type EmojiCommitResult,
   type EmojiSearchResult,
-} from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
+} from '@kobato/inkling/plugins/behaviour/emoji-completion'
 import { drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

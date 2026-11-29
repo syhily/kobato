@@ -5,7 +5,7 @@ import {
   getParent,
   getParentScrollableElement,
   getPreviousSibling,
-} from '@kobato/inkling-internal/utils/draggable/draggable-utils'
+} from '@kobato/inkling/utils/draggable/draggable-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('draggable-utils', () => {

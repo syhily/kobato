@@ -1,13 +1,13 @@
-import CardContext from '@kobato/inkling-internal/context/CardContext'
-import { useCardIsEditing } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { focusEditorRoot } from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+import CardContext from '@kobato/inkling/context/CardContext'
+import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import {
   isTypeaheadMenuOpen,
   markEventFromNested,
   registerNestedBlurCardReselect,
   registerNestedEnterHandoff,
-} from '@kobato/inkling-internal/plugins/behaviour/nested-editor-protocol'
-import { getParentEditor } from '@kobato/inkling-internal/utils/lexical-internals'
+} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
+import { getParentEditor } from '@kobato/inkling/utils/lexical-internals'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { useContext, useEffect, useLayoutEffect, useState } from 'react'

@@ -4,10 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    }
   },
   "devDependencies": {
     "@kobato/base": "workspace:*",

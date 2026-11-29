@@ -1,16 +1,12 @@
-import $convertToHtmlString from '@kobato/inkling-internal/html/renderer/convert-to-html-string'
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import {
-  $createMathInlineNode,
-  $isMathInlineNode,
-  MathInlineNode,
-} from '@kobato/inkling-internal/nodes/math/MathInlineNode'
+import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
 import {
   dispatchEditMathInlineAtTarget,
   EDIT_MATH_INLINE_COMMAND,
   registerMathInlineEnter,
-} from '@kobato/inkling-internal/plugins/behaviour/math-inline'
-import defaultTheme from '@kobato/inkling-internal/themes/default'
+} from '@kobato/inkling/plugins/behaviour/math-inline'
+import defaultTheme from '@kobato/inkling/themes/default'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
   $createNodeSelection,

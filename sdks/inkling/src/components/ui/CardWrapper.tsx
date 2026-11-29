@@ -1,7 +1,7 @@
-import type { CardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
+import type { CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
 
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { interpolateLabel } from '@kobato/inkling-internal/labels/inkling-labels'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
 import { type ComponentType, type SVGProps, type ReactNode, forwardRef } from 'react'
 const CARD_WIDTH_CLASSES: Partial<Record<CardWidth, string>> = {
   wide: [

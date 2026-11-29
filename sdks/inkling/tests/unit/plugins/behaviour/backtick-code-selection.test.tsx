@@ -1,8 +1,8 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
-import { createCardSelectionStore } from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
-import { registerModifierCommand } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/modifier'
-import { registerKeyboardNavigation } from '@kobato/inkling-internal/plugins/behaviour/register-keyboard-navigation'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerModifierCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/modifier'
+import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
 import {
   firstTextKey,
   seedSelectionEditor,

@@ -1,7 +1,7 @@
 import type { NodeKey } from 'lexical'
 
-import { useCardPickerStore } from '@kobato/inkling-internal/context/CardPickerStoreContext'
-import { resolveCardPicker } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
+import { useCardPickerStore } from '@kobato/inkling/context/CardPickerStoreContext'
+import { resolveCardPicker } from '@kobato/inkling/nodes/cards/host-card-registry'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey } from 'lexical'
 

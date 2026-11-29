@@ -1,18 +1,18 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 import {
   InklingHostIntegrationProvider,
   type CardConfig,
   type FileUploader,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { $isGalleryNode } from '@kobato/inkling-internal/nodes/base'
-import { GalleryNode } from '@kobato/inkling-internal/nodes/GalleryNode'
-import { GalleryNodeComponent } from '@kobato/inkling-internal/nodes/GalleryNodeComponent'
-import { getImageDimensions } from '@kobato/inkling-internal/utils/get-image-dimensions'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { $isGalleryNode } from '@kobato/inkling/nodes/base/index'
+import { GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { GalleryNodeComponent } from '@kobato/inkling/nodes/GalleryNodeComponent'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,11 +21,11 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling-internal/utils/get-image-dimensions', () => ({
+vi.mock('@kobato/inkling/utils/get-image-dimensions', () => ({
   getImageDimensions: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling-internal/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 

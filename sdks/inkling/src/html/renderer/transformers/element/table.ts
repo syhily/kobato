@@ -1,9 +1,9 @@
 /* c8 ignore start */
-import type { ElementTransformer, ExportChildren } from '@kobato/inkling-internal/html/renderer/transformers/index'
+import type { ElementTransformer, ExportChildren } from '@kobato/inkling/html/renderer/transformers/index'
 import type { ElementNode } from 'lexical'
 
-import { getTableCellTag } from '@kobato/inkling-internal/nodes/table/table-facts'
-import { $isTableCellNode, $isTableNode, $isTableRowNode } from '@kobato/inkling-internal/nodes/table/TableNodes'
+import { getTableCellTag } from '@kobato/inkling/nodes/table/table-facts'
+import { $isTableCellNode, $isTableNode, $isTableRowNode } from '@kobato/inkling/nodes/table/TableNodes'
 /* c8 ignore stop */
 
 export const tableTransformer: ElementTransformer = {

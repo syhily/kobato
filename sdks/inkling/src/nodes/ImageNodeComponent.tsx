@@ -1,30 +1,30 @@
-import type { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import type { ImageNode } from '@kobato/inkling/nodes/ImageNode'
 
-import { ActionToolbar } from '@kobato/inkling-internal/components/ui/ActionToolbar'
-import { CardActionToolbar, useCardToolbarLabel } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import { ImageCard } from '@kobato/inkling-internal/components/ui/cards/ImageCard'
-import { LinkInput } from '@kobato/inkling-internal/components/ui/LinkInput'
-import { useCardIsSelected } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
+import { ActionToolbar } from '@kobato/inkling/components/ui/ActionToolbar'
+import { CardActionToolbar, useCardToolbarLabel } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { ImageCard } from '@kobato/inkling/components/ui/cards/ImageCard'
+import { LinkInput } from '@kobato/inkling/components/ui/LinkInput'
+import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
 import {
   useInklingHostEssentials,
   useInklingUploadSettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import useDropTarget from '@kobato/inkling-internal/hooks/useDropTarget'
-import { useMediaCardUpload } from '@kobato/inkling-internal/hooks/useMediaCardUpload'
-import usePinturaEditor from '@kobato/inkling-internal/hooks/usePinturaEditor'
-import { isCardWidth, normalizeCardWidth, type CardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import { getAllowedImageCardWidths } from '@kobato/inkling-internal/nodes/base/utils/image-card-widths'
-import { $isImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { imageUploadIntent } from '@kobato/inkling-internal/nodes/upload-intent'
-import { $selectCard } from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
-import { applyImageCardDrop, isImageCardDropAllowed } from '@kobato/inkling-internal/plugins/behaviour/drop-surgery'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import useDropTarget from '@kobato/inkling/hooks/useDropTarget'
+import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
+import usePinturaEditor from '@kobato/inkling/hooks/usePinturaEditor'
+import { isCardWidth, normalizeCardWidth, type CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import { getAllowedImageCardWidths } from '@kobato/inkling/nodes/base/utils/image-card-widths'
+import { $isImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { imageUploadIntent } from '@kobato/inkling/nodes/upload-intent'
+import { $selectCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { applyImageCardDrop, isImageCardDropAllowed } from '@kobato/inkling/plugins/behaviour/drop-surgery'
 import {
   backfillImageDimensions,
   clampImageCardWidth,
   migrateImageDataUrl,
-} from '@kobato/inkling-internal/plugins/behaviour/image-lifecycle'
-import { isGif } from '@kobato/inkling-internal/utils/is-gif'
+} from '@kobato/inkling/plugins/behaviour/image-lifecycle'
+import { isGif } from '@kobato/inkling/utils/is-gif'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
 export interface ImageNodeComponentProps {

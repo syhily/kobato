@@ -1,15 +1,10 @@
-import type {
-  GifBrowser,
-  GifBrowserEffect,
-  GifGeometry,
-  GifKeyTarget,
-} from '@kobato/inkling-internal/services/gif-browser'
+import type { GifBrowser, GifBrowserEffect, GifGeometry, GifKeyTarget } from '@kobato/inkling/services/gif-browser'
 
-import SearchIcon from '@kobato/inkling-internal/assets/icons/inkling-search.svg?react'
-import { Error } from '@kobato/inkling-internal/components/ui/file-selectors/Gif/Error'
-import { Gif } from '@kobato/inkling-internal/components/ui/file-selectors/Gif/Gif'
-import { Loader } from '@kobato/inkling-internal/components/ui/file-selectors/Gif/Loader'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import SearchIcon from '@kobato/inkling/assets/icons/inkling-search.svg?react'
+import { Error } from '@kobato/inkling/components/ui/file-selectors/Gif/Error'
+import { Gif } from '@kobato/inkling/components/ui/file-selectors/Gif/Gif'
+import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import {
   type KeyboardEvent,
   type ChangeEvent,

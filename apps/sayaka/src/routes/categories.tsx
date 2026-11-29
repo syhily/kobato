@@ -1,10 +1,11 @@
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { titleMeta } from '@sayaka/seo/title-meta'
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { listingHeaders } from '@sayaka/server/route-cache-headers'
-import { sinkUnhandledRejection, unwrapListingPayload } from '@sayaka/server/unwrap'
-import { CategoriesBody } from '@sayaka/ui/post/CategoriesBody'
 import { data } from 'react-router'
+
+import { titleMeta } from '@/seo/title-meta'
+import { getSayakaContext } from '@/server/request-context'
+import { listingHeaders } from '@/server/route-cache-headers'
+import { sinkUnhandledRejection, unwrapListingPayload } from '@/server/unwrap'
+import { CategoriesBody } from '@/ui/post/CategoriesBody'
 
 import type { Route } from './+types/categories'
 

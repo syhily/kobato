@@ -2,8 +2,9 @@ import type { KobatoPerimeterOptions } from '@kobato/perimeter/options'
 
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@kobato/api/client/request-timeout'
 import { isValidTrustedProxyEntry } from '@kobato/base/auth/trusted-proxy'
-import { getLogger } from '@sayaka/server/logger'
 import { z } from 'zod'
+
+import { getLogger } from '@/server/logger'
 
 const DEV_KOBATO_RPC_URL = 'http://127.0.0.1:4321/rpc'
 

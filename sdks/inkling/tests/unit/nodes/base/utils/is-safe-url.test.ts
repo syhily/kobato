@@ -1,4 +1,4 @@
-import { isSafeMediaUrl, isSafeUrl } from '@kobato/inkling-internal/nodes/base/utils/is-safe-url'
+import { isSafeMediaUrl, isSafeUrl } from '@kobato/inkling/nodes/base/utils/is-safe-url'
 import { describe, expect, it } from 'vitest'
 
 describe('isSafeUrl', () => {

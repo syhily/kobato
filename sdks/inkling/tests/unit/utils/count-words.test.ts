@@ -1,4 +1,4 @@
-import { countWords } from '@kobato/inkling-internal/utils/index'
+import { countWords } from '@kobato/inkling/utils/index'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('countWords', function () {

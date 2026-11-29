@@ -1,6 +1,7 @@
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { BaseLayout } from '@sayaka/ui/chrome/BaseLayout'
 import { describe, expect, it } from 'vitest'
+
+import { BaseLayout } from '@/ui/chrome/BaseLayout'
 
 const adminUser = { id: '1', name: 'admin', role: 'admin' as const }
 

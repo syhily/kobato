@@ -1,12 +1,12 @@
-import type { BaseImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import type { ImageNodeDataset } from '@kobato/inkling-internal/nodes/ImageNode'
-import type { CardDraggableInfo, DraggableInfo } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
+import type { CardDraggableInfo, DraggableInfo } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-import { $isImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import { getImageFilenameFromSrc } from '@kobato/inkling-internal/nodes/base/utils/content-image-url'
-import { datasetToGalleryImage } from '@kobato/inkling-internal/nodes/base/utils/gallery-image-fill'
-import { $isGalleryNode } from '@kobato/inkling-internal/nodes/GalleryNode'
-import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
+import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { getImageFilenameFromSrc } from '@kobato/inkling/nodes/base/utils/content-image-url'
+import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
+import { $isGalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import {
   $createNodeSelection,
   $getEditor,

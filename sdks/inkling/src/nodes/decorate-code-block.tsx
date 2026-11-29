@@ -1,12 +1,12 @@
-import type { CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
+import type { CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import InklingCardWrapper from '@kobato/inkling-internal/components/InklingCardWrapper'
-import { registerCardDecorateFallback } from '@kobato/inkling-internal/nodes/card-decorate-slot'
-import { codeBlockDeclaration } from '@kobato/inkling-internal/nodes/cards/codeblock.declaration'
-import { renderCodeBlockCard } from '@kobato/inkling-internal/nodes/CodeBlockNodeComponent'
+import InklingCardWrapper from '@kobato/inkling/components/InklingCardWrapper'
+import { registerCardDecorateFallback } from '@kobato/inkling/nodes/card-decorate-slot'
+import { codeBlockDeclaration } from '@kobato/inkling/nodes/cards/codeblock.declaration'
+import { renderCodeBlockCard } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
 
 function decorateCodeBlockCard(node: LexicalNode): ReactNode {
   if (node.getType() !== codeBlockDeclaration.nodeType) {

@@ -1,4 +1,4 @@
-import DEFAULT_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import {
   isSlashTriggerPress,
   registerPlusCardMenuTrigger,
@@ -8,7 +8,7 @@ import {
   type PlusButtonVerdict,
   type SlashMenuVerdict,
   type SlashPressEvent,
-} from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
+} from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import { $createListItemNode, $createListNode } from '@lexical/list'
 import {

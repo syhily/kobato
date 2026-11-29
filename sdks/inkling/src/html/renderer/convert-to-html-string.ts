@@ -3,14 +3,14 @@ import type {
   ExportDOMOutputType,
   InlineMarkupExporter,
   InlineMarkupTextEntity,
-} from '@kobato/inkling-internal/nodes/base/export-dom'
+} from '@kobato/inkling/nodes/base/export-dom'
 import type { ElementNode, LexicalEditor, LexicalNode, TextNode } from 'lexical'
 
-import { HTML_POST_PROCESSORS, isTrailingRunNode } from '@kobato/inkling-internal/html/renderer/post-process'
-import elementTransformers from '@kobato/inkling-internal/html/renderer/transformers/index'
-import TextContent from '@kobato/inkling-internal/html/renderer/utils/TextContent'
-import { $isInklingCard } from '@kobato/inkling-internal/nodes/base'
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import { HTML_POST_PROCESSORS, isTrailingRunNode } from '@kobato/inkling/html/renderer/post-process'
+import elementTransformers from '@kobato/inkling/html/renderer/transformers/index'
+import TextContent from '@kobato/inkling/html/renderer/utils/TextContent'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
 import { $isLinkNode } from '@lexical/link'
 import { $getRoot, $isDecoratorNode, $isElementNode, $isLineBreakNode, $isParagraphNode, $isTextNode } from 'lexical'
 

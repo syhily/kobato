@@ -1,7 +1,8 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
-import type { MyCommentOwnership } from '@sayaka/ui/comments/comments-context'
 
-import { asKey } from '@sayaka/ui/comments/comment-item/presentation'
+import type { MyCommentOwnership } from '@/ui/comments/comments-context'
+
+import { asKey } from '@/ui/comments/comment-item/presentation'
 
 export interface CommentIdentity {
   currentUserId: string | null

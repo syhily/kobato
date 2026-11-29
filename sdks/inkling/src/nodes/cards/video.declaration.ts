@@ -2,9 +2,9 @@ import {
   BaseVideoNode,
   videoNestedEditors,
   videoTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/video/VideoNode'
-import { decorateCardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import { decorateCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const videoDeclaration = checkedCardDeclaration({
   nodeType: 'video',

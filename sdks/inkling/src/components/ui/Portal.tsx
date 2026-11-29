@@ -1,4 +1,4 @@
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { type ReactNode, type MouseEvent, useContext } from 'react'
 import { createPortal } from 'react-dom'
 

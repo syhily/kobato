@@ -1,7 +1,7 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import type { LexicalNode } from 'lexical'
 
-import { footnotesSectionPostProcessor } from '@kobato/inkling-internal/nodes/footnote/footnote-html-export'
+import { footnotesSectionPostProcessor } from '@kobato/inkling/nodes/footnote/footnote-html-export'
 export interface HtmlPostProcessInput {
   children: LexicalNode[]
   output: string[]

@@ -13,7 +13,9 @@ umbrella package.json, test directory, barrel, or way to import "shared" as one 
 - **Junk-drawer guard.** A module lands in a leaf only with a REAL cross-package consumer (two or more product packages)
   or inside that leaf's already-cohesive family. A single-consumer module belongs to that consumer.
 - **Direct source imports, no barrels.** Consumers import `@kobato/<leaf>/<module>.ts`
-  (`@kobato/base/<directory>/<module>.ts` inside `base`); no re-exports, no leaf-level `index.ts`.
+  (`@kobato/base/<directory>/<module>.ts` inside `base`); no re-exports, no leaf-level `index.ts`. Each leaf's `exports`
+  maps `./*` onto `src/` (root `AGENTS.md`, import conventions); `base` carries the explicit `./src/*.ts` target because
+  Vite's config loader hands it to plain Node.
 - **Error handling.** No logger here: throw, and let the boundary catch and log.
 
 ## The four leaves

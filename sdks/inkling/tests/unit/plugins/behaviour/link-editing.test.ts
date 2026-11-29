@@ -6,7 +6,7 @@ import {
   AtLinkNode,
   AtLinkSearchNode,
   ZWNJNode,
-} from '@kobato/inkling-internal/nodes/base'
+} from '@kobato/inkling/nodes/base/index'
 import {
   $applyLinkToSelection,
   $getLinkHrefAtSelection,
@@ -20,7 +20,7 @@ import {
   registerToolbarSelectionSync,
   type HoveredLink,
   type ToolbarSession,
-} from '@kobato/inkling-internal/plugins/behaviour/link-editing'
+} from '@kobato/inkling/plugins/behaviour/link-editing'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isLinkNode, $toggleLink, LinkNode, TOGGLE_LINK_COMMAND } from '@lexical/link'
 import {

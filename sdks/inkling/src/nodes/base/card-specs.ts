@@ -1,7 +1,7 @@
-import type { CleanBasicHtmlOptions } from '@kobato/inkling-internal/html/clean-basic-html'
+import type { CleanBasicHtmlOptions } from '@kobato/inkling/html/clean-basic-html/index'
 import type { EditorState, Klass, LexicalEditor, LexicalNode, LexicalNodeReplacement } from 'lexical'
 
-import { fileOr } from '@kobato/inkling-internal/utils/value-guards'
+import { fileOr } from '@kobato/inkling/utils/value-guards'
 
 export interface DecoratorNodeProperty<Name extends string = string, Default = unknown> {
   name: Name

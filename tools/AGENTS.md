@@ -4,7 +4,8 @@
 in the product (ADR-0011 §7): the one package that used to live here and does ship, `@kobato/font-split`, is a product
 package under `packages/font-split`.
 
-- `tsconfig` — configuration-only: `tsconfig.base.json`, the single workspace path table every package extends.
+- `tsconfig` — configuration-only: `tsconfig.base.json`, the compiler options every package extends; it declares no
+  `paths` — packages resolve through their `exports`, each app owns its aliases.
 - `test` — everything an in-process test needs: Vitest fixtures/doubles, shared setup, the multi-package project
   definitions, `repo-root`, the Vitest base. PRODUCT-FREE: it depends on no product package and no other tools package.
 - `instance` — everything that runs out of process: the live-instance driver (`src/*.ts` + `client/`), the process
@@ -33,8 +34,10 @@ package under `packages/font-split`.
   live-instance clients), declared in each package's devDependencies.
 - Build-time configs reach `pack` through its package specifier (declared by the root, `apps/kobato`, and
   `apps/sayaka`).
-- Tools packages declare every import in their own package.json, self-import through `@kobato/<name>/...`, and expose
-  source wildcard exports with `.ts`/`.tsx` fallback targets so packages run directly by `node` resolve without a
-  bundler.
+- Tools packages declare every import in their own package.json and self-import through `@kobato/<name>/...`; their
+  scripts run through `vite-node` (`tools/pack` from the repository root, the others from the package directory), never
+  plain `node`. `@kobato/test`, `@kobato/pack`, and `@kobato/instance` keep explicit `.ts` export targets instead of the
+  conditional wildcard: Vite's config loader externalizes every bare import of a `vite.config.ts`, `vitest.config.ts`,
+  or Playwright config, so plain Node resolves that closure (`apps/kobato/tests/arch/package-dag.test.ts` walks it).
 - Scripts anchor their output on the repository root — `REPO_ROOT` from `@kobato/test/repo-root`, or a project directory
   passed to a CLI after `cd`-ing to the root — never on the working directory a package script happens to run from.

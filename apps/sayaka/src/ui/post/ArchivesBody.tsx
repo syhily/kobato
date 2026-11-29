@@ -5,8 +5,9 @@ import { localDateParts } from '@kobato/base/utils/site-date'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { postTitleClass } from '@sayaka/ui/post/postChrome'
-import { PostSquare } from '@sayaka/ui/post/PostListViews'
+
+import { postTitleClass } from '@/ui/post/postChrome'
+import { PostSquare } from '@/ui/post/PostListViews'
 
 export interface ArchivesBodyProps {
   resolvedPosts: ListingPostCardWithMetadata[]

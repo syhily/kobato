@@ -1,4 +1,4 @@
-import { sanitizeHtml } from '@kobato/inkling-internal/utils/sanitize-html'
+import { sanitizeHtml } from '@kobato/inkling/utils/sanitize-html'
 import { describe, expect, it, test } from 'vitest'
 
 describe('Utils: sanitize-html', () => {

@@ -1,4 +1,4 @@
-import { ensureLexicalNodeOwnMethods } from '@kobato/inkling-internal/nodes/base/ensure-node-own-methods'
+import { ensureLexicalNodeOwnMethods } from '@kobato/inkling/nodes/base/ensure-node-own-methods'
 import { describe, expect, it } from 'vitest'
 
 describe('ensureLexicalNodeOwnMethods', () => {

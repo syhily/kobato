@@ -1,39 +1,36 @@
-import type {
-  CardSpecNestedEditorDataset,
-  CardSpecTransientDataset,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { AudioData, audioTransientProps } from '@kobato/inkling-internal/nodes/base/nodes/audio/AudioNode'
+import type { CardSpecNestedEditorDataset, CardSpecTransientDataset } from '@kobato/inkling/nodes/base/card-specs'
+import type { AudioData, audioTransientProps } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
 import type {
   BookmarkData,
   bookmarkNestedEditors,
   bookmarkTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/bookmark/BookmarkNode'
-import type { ButtonData } from '@kobato/inkling-internal/nodes/base/nodes/button/ButtonNode'
-import type { CalloutData, calloutNestedEditors } from '@kobato/inkling-internal/nodes/base/nodes/callout/CalloutNode'
+} from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
+import type { ButtonData } from '@kobato/inkling/nodes/base/nodes/button/ButtonNode'
+import type { CalloutData, calloutNestedEditors } from '@kobato/inkling/nodes/base/nodes/callout/CalloutNode'
 import type {
   CodeBlockData,
   codeBlockNestedEditors,
   codeBlockTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/codeblock/CodeBlockNode'
-import type { FileData, fileTransientProps } from '@kobato/inkling-internal/nodes/base/nodes/file/FileNode'
-import type { GalleryData, galleryNestedEditors } from '@kobato/inkling-internal/nodes/base/nodes/gallery/GalleryNode'
-import type { HeaderData, headerNestedEditors } from '@kobato/inkling-internal/nodes/base/nodes/header/HeaderNode'
-import type { HtmlData } from '@kobato/inkling-internal/nodes/base/nodes/html/HtmlNode'
+} from '@kobato/inkling/nodes/base/nodes/codeblock/CodeBlockNode'
+import type { FileData, fileTransientProps } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import type { GalleryData, galleryNestedEditors } from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
+import type { HeaderData, headerNestedEditors } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import type { HtmlData } from '@kobato/inkling/nodes/base/nodes/html/HtmlNode'
 import type {
   ImageData,
   imageNestedEditors,
   imageTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import type { MathData } from '@kobato/inkling-internal/nodes/base/nodes/math/MathNode'
-import type { ToggleData, toggleNestedEditors } from '@kobato/inkling-internal/nodes/base/nodes/toggle/ToggleNode'
+} from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import type { MathData } from '@kobato/inkling/nodes/base/nodes/math/MathNode'
+import type { ToggleData, toggleNestedEditors } from '@kobato/inkling/nodes/base/nodes/toggle/ToggleNode'
 import type {
   VideoData,
   videoNestedEditors,
   videoTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/video/VideoNode'
-import type { CardNodeType } from '@kobato/inkling-internal/nodes/cards/'
-import type { CardMenuCommand } from '@kobato/inkling-internal/nodes/cards/card-declaration'
-import type { SnippetDataset } from '@kobato/inkling-internal/plugins/behaviour/snippet-insertion'
+} from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import type { CardMenuCommand } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardNodeType } from '@kobato/inkling/nodes/cards/index'
+import type { SnippetDataset } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
 import type { AnyLexicalCommand } from 'lexical'
 
 import { createCommand } from 'lexical'

@@ -1,13 +1,13 @@
-import type { AudioNode } from '@kobato/inkling-internal/nodes/AudioNode'
+import type { AudioNode } from '@kobato/inkling/nodes/AudioNode'
 
-import { CardActionToolbar } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import { AudioCard } from '@kobato/inkling-internal/components/ui/cards/AudioCard'
-import { useCardIsEditing } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { useInklingHostEssentials } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import { useMediaCardUpload } from '@kobato/inkling-internal/hooks/useMediaCardUpload'
-import { $isAudioNode } from '@kobato/inkling-internal/nodes/base'
-import { audioThumbnailUploadIntent, audioUploadIntent } from '@kobato/inkling-internal/nodes/upload-intent'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { AudioCard } from '@kobato/inkling/components/ui/cards/AudioCard'
+import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
+import { $isAudioNode } from '@kobato/inkling/nodes/base/index'
+import { audioThumbnailUploadIntent, audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
 
 interface AudioNodeComponentProps {

@@ -1,6 +1,6 @@
-import type { SerializedCodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
+import type { SerializedCodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 
-import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling-internal/markdown/round-trip'
+import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
 import { IS_HIGHLIGHT, IS_SUBSCRIPT, IS_SUPERSCRIPT, type SerializedEditorState } from 'lexical'
 import { describe, expect, it } from 'vitest'
 

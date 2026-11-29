@@ -1,11 +1,11 @@
 import type { ComponentProps } from 'react'
 
-import { ImageCard } from '@kobato/inkling-internal/components/ui/cards/ImageCard'
+import { ImageCard } from '@kobato/inkling/components/ui/cards/ImageCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling-internal/components/ui/CardCaptionEditor')
+const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
 vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation((() => (
   <div data-testid="card-caption-editor" />
 )) as never)

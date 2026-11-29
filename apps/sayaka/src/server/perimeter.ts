@@ -1,23 +1,25 @@
-import type { Env } from '@sayaka/server/hono-env'
 import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { createKobatoPerimeter } from '@kobato/perimeter/create-kobato-perimeter'
 import { buildCspHeader, siteUsesHttps } from '@kobato/settings/csp'
-import { kobatoPerimeterOptions, sayakaConfig } from '@sayaka/server/config'
-import { cookieRelay } from '@sayaka/server/cookie-relay'
-import { ACCEPT_CH_HEADER } from '@sayaka/server/csp'
-import { getLogger, rootLogger } from '@sayaka/server/logger'
-import { createSayakaRequestContext, sayakaRequestContext } from '@sayaka/server/request-context'
-import { trailingSlashNormaliser } from '@sayaka/server/trailing-slash'
-import { webmentionLinkHeader } from '@sayaka/server/webmention-link'
-import { honoWpDecoyMiddleware } from '@sayaka/server/wp-decoy'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
 import { createMiddleware } from 'hono/factory'
 import { requestId } from 'hono/request-id'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { RouterContextProvider } from 'react-router'
+
+import type { Env } from '@/server/hono-env'
+
+import { kobatoPerimeterOptions, sayakaConfig } from '@/server/config'
+import { cookieRelay } from '@/server/cookie-relay'
+import { ACCEPT_CH_HEADER } from '@/server/csp'
+import { getLogger, rootLogger } from '@/server/logger'
+import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
+import { trailingSlashNormaliser } from '@/server/trailing-slash'
+import { webmentionLinkHeader } from '@/server/webmention-link'
+import { honoWpDecoyMiddleware } from '@/server/wp-decoy'
 
 const log = getLogger('perimeter')
 

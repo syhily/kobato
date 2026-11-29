@@ -1,6 +1,6 @@
-import type { ListOptionItem } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 
-import { useKeyboardListSelection } from '@kobato/inkling-internal/hooks/useKeyboardListSelection'
+import { useKeyboardListSelection } from '@kobato/inkling/hooks/useKeyboardListSelection'
 import { type ReactElement, Fragment } from 'react'
 export interface KeyboardSelectionWithGroupsProps<T extends { value: string | null } = ListOptionItem> {
   groups: Array<{ label: string; items: T[] }>

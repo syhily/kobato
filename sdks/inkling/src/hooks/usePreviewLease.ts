@@ -1,4 +1,4 @@
-import { createPreviewLease, type PreviewLease } from '@kobato/inkling-internal/utils/preview-lease'
+import { createPreviewLease, type PreviewLease } from '@kobato/inkling/utils/preview-lease'
 import { useCallback, useEffect, useRef, useState } from 'react'
 export function usePreviewLease(): [string, (blob: Blob | null) => void] {
   const [previewUrl, setPreviewUrl] = useState('')

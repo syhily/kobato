@@ -1,4 +1,4 @@
-import { Button } from '@kobato/inkling-internal/components/ui/Button'
+import { Button } from '@kobato/inkling/components/ui/Button'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

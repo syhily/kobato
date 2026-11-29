@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
 import { renderHook } from '@kobato/ui/tests/utils/hook'
-import { useReloadOnChunkError } from '@sayaka/document/use-chunk-error-recovery'
 import { describe, expect, it } from 'vitest'
+
+import { useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
 
 describe('document/use-chunk-error-recovery — useReloadOnChunkError', () => {
   it('returns undefined for a chunk-load error', () => {

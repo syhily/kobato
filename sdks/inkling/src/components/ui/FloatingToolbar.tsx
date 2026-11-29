@@ -1,8 +1,8 @@
-import Portal from '@kobato/inkling-internal/components/ui/Portal'
-import { usePopupRepositionSubscriptions } from '@kobato/inkling-internal/hooks/useSelectionAnchoredPopup'
-import { $getSelectionRangeRect } from '@kobato/inkling-internal/utils/$getSelectionRangeRect'
-import { getScrollAncestor } from '@kobato/inkling-internal/utils/scroll-ancestor'
-import { setFloatingElemPosition } from '@kobato/inkling-internal/utils/set-floating-elem-position'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import { usePopupRepositionSubscriptions } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
+import { $getSelectionRangeRect } from '@kobato/inkling/utils/$getSelectionRangeRect'
+import { getScrollAncestor } from '@kobato/inkling/utils/scroll-ancestor'
+import { setFloatingElemPosition } from '@kobato/inkling/utils/set-floating-elem-position'
 import { $getSelection, type LexicalEditor } from 'lexical'
 import { type ReactNode, type RefObject, useCallback, useEffect, useMemo } from 'react'
 interface FloatingToolbarProps {

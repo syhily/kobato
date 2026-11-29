@@ -1,11 +1,11 @@
-import { HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import { HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   DESELECT_CARD_COMMAND,
   INSERT_CARD_COMMAND,
   SELECT_CARD_COMMAND,
-} from '@kobato/inkling-internal/plugins/behaviour/commands'
-import InklingBehaviourPlugin from '@kobato/inkling-internal/plugins/InklingBehaviourPlugin'
+} from '@kobato/inkling/plugins/behaviour/commands'
+import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlugin'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

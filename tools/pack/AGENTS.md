@@ -69,10 +69,12 @@ here ships inside the product binaries.
   and per-app bundles land in per-app intermediates: `dist-sea/intermediates` vs `dist-sea/sayaka-intermediates`).
   `root` is pinned to the repository root through `repoRoot`; `build.ts` passes the config explicitly with `--config`
   (an absolute path anchored on `import.meta.dirname`), and a bare `vite` run from this package directory fails fast
-  unless `SEA_BUNDLE` names a bundle. Both bundles resolve everything through package exports and relative paths: the
-  sayaka entry graph is the entry file plus sayaka's BUILT server graph, whose `@sayaka/*` aliases were already resolved
-  by the app's own build, so neither bundle needs `resolve.tsconfigPaths`; the sayaka bundle runs without the
-  native-require redirect plugin (sayaka embeds no natives and must never gain the `@kobato/server` binding).
+  unless `SEA_BUNDLE` names a bundle. The package scripts therefore run through `vite-node` from the repository root
+  (`cd ../.. && vite-node tools/pack/src/<script>.ts`), so vite-node never picks this config up. Both bundles resolve
+  everything through package exports and relative paths: the sayaka entry graph is the entry file plus sayaka's BUILT
+  server graph, whose `@/*` aliases were already resolved by the app's own build, so neither bundle needs
+  `resolve.tsconfigPaths`; the sayaka bundle runs without the native-require redirect plugin (sayaka embeds no natives
+  and must never gain the `@kobato/server` binding).
 - `src/vite/` plugins are BUILD code: only a `vite.config.ts` (or a test of the plugin) may import them — never a
   product `src/` module — and they never move back into `packages/server/src/infra/`. Build-time configs import them
   through `@kobato/pack/vite/*`; the relative imports left under `src/` are the two injected mains' build-output entries

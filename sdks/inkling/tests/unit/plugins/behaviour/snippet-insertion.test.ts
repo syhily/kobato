@@ -1,6 +1,6 @@
-import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { INSERT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { $insertSnippet, isSnippetDataset } from '@kobato/inkling-internal/plugins/behaviour/snippet-insertion'
+import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { $insertSnippet, isSnippetDataset } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

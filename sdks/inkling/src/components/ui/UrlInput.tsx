@@ -1,13 +1,13 @@
-import CloseIcon from '@kobato/inkling-internal/assets/icons/inkling-close.svg?react'
-import { InputList } from '@kobato/inkling-internal/components/ui/InputList'
+import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
+import { InputList } from '@kobato/inkling/components/ui/InputList'
 import {
   createLinkSuggestionGetItem,
   useLinkDropdownEscape,
   useLinkDropdownOpenedTracking,
-} from '@kobato/inkling-internal/components/ui/LinkSuggestionList'
-import { useInklingLinkingSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionItem } from '@kobato/inkling-internal/hooks/useSearchLinks'
+} from '@kobato/inkling/components/ui/LinkSuggestionList'
+import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { useSearchLinks, type ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { type ChangeEvent, type KeyboardEvent, useContext, useEffect } from 'react'

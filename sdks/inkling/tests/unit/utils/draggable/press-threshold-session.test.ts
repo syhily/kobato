@@ -1,7 +1,7 @@
 import {
   createPressThresholdSession,
   type PressThresholdPoint,
-} from '@kobato/inkling-internal/utils/draggable/press-threshold-session'
+} from '@kobato/inkling/utils/draggable/press-threshold-session'
 import { describe, expect, it, vi } from 'vitest'
 
 const THRESHOLD = 3

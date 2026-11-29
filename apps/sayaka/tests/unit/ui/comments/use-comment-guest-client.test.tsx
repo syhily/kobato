@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 
-import { useCommentGuest, type CommentGuestProfile } from '@sayaka/ui/comments/use-comment-guest'
 import { act, renderHook } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { useCommentGuest, type CommentGuestProfile } from '@/ui/comments/use-comment-guest'
 
 const STORAGE_KEY = 'comment-guest-profile'
 

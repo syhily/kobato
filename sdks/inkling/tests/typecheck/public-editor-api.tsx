@@ -32,7 +32,7 @@ import {
   type SnippetItem,
   type SnippetSettings,
   type UploadSettings,
-} from '@kobato/inkling-internal/index'
+} from '@kobato/inkling/index'
 import { ORDERED_LIST } from '@lexical/markdown'
 
 declare const nestedEditor: LexicalEditor

@@ -3,8 +3,9 @@ import type { Comments as CommentsData } from '@kobato/api/contracts/public/comm
 import { makeComment } from '@kobato/api/tests/utils/catalog'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import { Comments } from '@sayaka/ui/comments/Comments'
 import { describe, expect, it } from 'vitest'
+
+import { Comments } from '@/ui/comments/Comments'
 
 mockTanstackQuery()
 

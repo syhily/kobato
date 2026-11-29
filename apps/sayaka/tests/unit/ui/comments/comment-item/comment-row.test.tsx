@@ -5,11 +5,12 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-set
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
-import { flashCommentTarget, getCommentFlashSnapshot } from '@sayaka/ui/comments/comment-item/comment-flash'
-import { CommentRow } from '@sayaka/ui/comments/comment-item/CommentRow'
 import { act } from '@testing-library/react'
+import { makeLeafContext } from '@tests/utils/comments-leaf'
 import { describe, expect, it } from 'vitest'
+
+import { flashCommentTarget, getCommentFlashSnapshot } from '@/ui/comments/comment-item/comment-flash'
+import { CommentRow } from '@/ui/comments/comment-item/CommentRow'
 
 mockTanstackQuery()
 

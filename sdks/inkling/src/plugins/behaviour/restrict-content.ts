@@ -1,4 +1,4 @@
-import { isEditorUpdating } from '@kobato/inkling-internal/utils/lexical-internals'
+import { isEditorUpdating } from '@kobato/inkling/utils/lexical-internals'
 import { $isListItemNode, $isListNode } from '@lexical/list'
 import {
   $createParagraphNode,

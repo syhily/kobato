@@ -1,4 +1,4 @@
-import { Loader } from '@kobato/inkling-internal/components/ui/file-selectors/Gif/Loader'
+import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
 import { render } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'

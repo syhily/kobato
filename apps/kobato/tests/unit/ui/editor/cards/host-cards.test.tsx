@@ -7,8 +7,6 @@ import { MUSIC_PLAYER_NODE_TYPE, SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from
 import { inklingLabelsFor } from '@kobato/i18n/inkling-labels'
 import { tZhCN, makeTranslator } from '@kobato/i18n/tests/utils/i18n'
 import { createHeadlessEditor } from '@kobato/inkling'
-import { lookupLabel, resolveLabels } from '@kobato/inkling-internal/labels/inkling-labels'
-import { getHostCard } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
 import { MUSIC_PLAYER_META_KEYS } from '@kobato/inkling/headless/artifacts'
 import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
 import {
@@ -44,6 +42,8 @@ import {
   TwoColumnCardView,
   TwoColumnPaneView,
 } from '@kobato/inkling/host-cards'
+import { lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
+import { getHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'

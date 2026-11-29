@@ -2,8 +2,9 @@ import type { ClientPostWithMetadata } from '@kobato/catalog/model'
 
 import { makePost } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { ArchivesBody } from '@sayaka/ui/post/ArchivesBody'
 import { describe, expect, it } from 'vitest'
+
+import { ArchivesBody } from '@/ui/post/ArchivesBody'
 
 function withMetadata(post: ReturnType<typeof makePost>): ClientPostWithMetadata {
   return { ...post, meta: { likes: 0, views: 0, comments: 0 } }

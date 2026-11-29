@@ -1,14 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 import type { ReactElement } from 'react'
 
-import {
-  ButtonNode,
-  $createButtonNode,
-  $isButtonNode,
-  INSERT_BUTTON_COMMAND,
-} from '@kobato/inkling-internal/nodes/ButtonNode'
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
+import { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/ButtonNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

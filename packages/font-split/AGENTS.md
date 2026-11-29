@@ -83,9 +83,9 @@ ONE Rust crate (`kobato-font-split`, cdylib + rlib at the package root) — the 
   name comes from `napi.binaryName` in `package.json`. The CLI always compiles with `--target <host triple>`, so cargo
   intermediates land in `target/<triple>/release/`. The release profile is fat LTO + `codegen-units = 1` +
   `strip = "symbols"` (BENCHMARK.md: −22% addon size, a slicing-time difference inside the run-to-run noise).
-- `scripts/` — the local-only TypeScript tooling (`node scripts/<entry>.ts` under type stripping; never bundled, never
-  run in CI). The modules import each other as `@kobato/font-split/scripts/*` (the package export maps it onto
-  `scripts/*.ts`) and are tested under `tests/unit/scripts/`.
+- `scripts/` — the local-only TypeScript tooling (`vite-node scripts/<entry>.ts`; never bundled, never run in CI). The
+  modules import each other as `@kobato/font-split/scripts/*` (the package export maps it onto `scripts/`) and are
+  tested under `tests/unit/scripts/`.
   - `scripts/gen-cjk-tables.ts` — regenerates `src/unicode/cjk_tables.rs` from the vendored lists and the frequency TSVs
     in `scripts/cjk-tables/`: membership is the official lists, the order inside a pack is corpus document frequency
     (carried by the `*_DF` arrays), the official table sizes are enforced, and the string literals are rendered exactly

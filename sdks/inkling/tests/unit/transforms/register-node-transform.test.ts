@@ -1,6 +1,6 @@
-import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { registerNodeTransformIfPresent } from '@kobato/inkling-internal/transforms/register-node-transform'
+import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { registerNodeTransformIfPresent } from '@kobato/inkling/transforms/register-node-transform'
 import { $createParagraphNode, $createTextNode, $getRoot, TextNode } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
 

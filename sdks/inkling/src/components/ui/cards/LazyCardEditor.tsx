@@ -1,4 +1,4 @@
-import { useHydrated } from '@kobato/inkling-internal/hooks/useHydrated'
+import { useHydrated } from '@kobato/inkling/hooks/useHydrated'
 import { type ReactNode, Suspense } from 'react'
 export function LazyCardEditor({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
   const hydrated = useHydrated()

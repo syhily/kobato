@@ -1,5 +1,5 @@
-import SerializedStateTextarea from '@kobato/inkling-demo/components/SerializedStateTextarea'
-import TreeView from '@kobato/inkling-demo/components/TreeView'
+import SerializedStateTextarea from '@/components/SerializedStateTextarea'
+import TreeView from '@/components/TreeView'
 
 interface SidebarProps {
   isOpen: boolean

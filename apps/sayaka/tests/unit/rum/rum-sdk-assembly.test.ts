@@ -2,10 +2,11 @@
 
 import type { RumBeforeSend } from '@openobserve/browser-rum-slim'
 
-import { createRumEventPolicy } from '@sayaka/rum/rum-sanitizer'
-import { makeErrorEvent, makeLongTaskEvent, makeResourceEvent, makeViewEvent } from '@sayaka/tests/utils/rum-events'
+import { makeErrorEvent, makeLongTaskEvent, makeResourceEvent, makeViewEvent } from '@tests/utils/rum-events'
 import { createRequire } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
+
+import { createRumEventPolicy } from '@/rum/rum-sanitizer'
 
 const require = createRequire(import.meta.url)
 const slimRequire = createRequire(require.resolve('@openobserve/browser-rum-slim'))

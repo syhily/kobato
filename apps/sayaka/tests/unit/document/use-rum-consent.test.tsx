@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { useRumConsent } from '@sayaka/rum/use-rum-consent'
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { useRumConsent } from '@/rum/use-rum-consent'
 
 const STORAGE_KEY = 'kobato.rum.consent'
 

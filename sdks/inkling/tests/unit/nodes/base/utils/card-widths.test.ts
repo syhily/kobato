@@ -1,4 +1,4 @@
-import { CARD_WIDTHS, isCardWidth, normalizeCardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
+import { CARD_WIDTHS, isCardWidth, normalizeCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
 import { describe, expect, it } from 'vitest'
 
 describe('Utils: card-widths', function () {

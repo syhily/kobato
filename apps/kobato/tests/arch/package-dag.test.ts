@@ -1,11 +1,38 @@
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
+import {
+  ASSET_SPECIFIER,
+  isWorkspaceSpecifier,
+  resolveWorkspaceSpecifier,
+  resolveWorkspaceSpecifierForNode,
+} from '@tests/arch/workspace-specifier'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, relative, sep } from 'node:path'
 import { dirname as posixDirname, normalize as posixNormalize } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 const CONFIG_PACKAGE = '@kobato/tsconfig'
-const PATH_TABLE = 'tools/tsconfig/tsconfig.base.json'
+
+const APP_DIRS = ['apps/kobato', 'apps/sayaka', 'apps/inkling-demo'] as const
+
+const APP_TEST_DIRS = ['apps/kobato/tests', 'apps/sayaka/tests'] as const
+
+const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts$/
+
+type ExportTarget = string | readonly ExportTarget[] | { readonly [condition: string]: ExportTarget }
+
+const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/instance', '@kobato/base'])
+
+function packageExports(dir: string): Record<string, ExportTarget> {
+  return (
+    (JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as { exports?: Record<string, ExportTarget> })
+      .exports ?? {}
+  )
+}
+
+function conditional(dir: string): { types: string[]; default: string } {
+  return { types: [`${dir}/*.ts`, `${dir}/*.tsx`], default: `${dir}/*` }
+}
 
 const IGNORE_DIRS = new Set([
   'node_modules',
@@ -158,11 +185,7 @@ const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
 ])
 
 function resolveInternalScope(specifier: string): string | undefined {
-  const scoped = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
-  if (scoped !== undefined) {
-    return scoped
-  }
-  return specifier.startsWith('@sayaka/') ? 'sayaka' : undefined
+  return INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
 }
 
 function isAllowedRelativeImport(file: string, specifier: string): boolean {
@@ -187,8 +210,6 @@ function collectTsconfigs(dir: string, out: string[]): void {
     }
   }
 }
-
-const APP_PACKAGE_DIR = 'apps/kobato'
 
 function walk(root: string, out: string[]): void {
   if (!existsSync(root)) {
@@ -611,7 +632,7 @@ describe('package DAG', () => {
   })
 
   it('an sdk package never imports a packages/* package or an app (ADR-0012 §1 rule 1)', () => {
-    const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/', '@sayaka/']
+    const banned = ['@kobato/db', '@kobato/server', '@kobato/font-split', '@/', '@tests/']
     const offenders: string[] = []
     for (const tree of ['sdks/api/src', 'sdks/ui/src', 'sdks/inkling/src', 'sdks/perimeter/src']) {
       for (const file of sourceFiles(tree)) {
@@ -725,10 +746,10 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the @/ app alias appears only inside the app package', () => {
+  it('the @/ app alias appears only inside the three app packages', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
-      if (file.startsWith(`${APP_PACKAGE_DIR}/`)) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+      if (APP_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -740,25 +761,10 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the @sayaka/ app alias appears only inside the sayaka package', () => {
+  it('the @tests alias appears only inside the app test trees', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
-      if (file.startsWith('apps/sayaka/')) {
-        continue
-      }
-      for (const specifier of importSpecifiers(readSource(file))) {
-        if (specifier.startsWith('@sayaka/')) {
-          offenders.push(`${file}: ${specifier}`)
-        }
-      }
-    }
-    expect(offenders).toEqual([])
-  })
-
-  it('the @tests alias appears only inside the app test tree', () => {
-    const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools', 'demo')) {
-      if (file.startsWith(`${APP_PACKAGE_DIR}/tests/`)) {
+    for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
+      if (APP_TEST_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -770,102 +776,163 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('has exactly one shared import-path table', () => {
-    const base = JSON.parse(readFileSync(`${REPO_ROOT}/${PATH_TABLE}`, 'utf8')) as {
-      compilerOptions: { paths?: Record<string, string[]> }
+  it('the base tsconfig carries no path table, and only the app tsconfigs declare aliases', () => {
+    const base = JSON.parse(readFileSync(`${REPO_ROOT}/tools/tsconfig/tsconfig.base.json`, 'utf8')) as {
+      compilerOptions: { paths?: unknown }
     }
-    const paths = base.compilerOptions.paths
-    expect(paths, `${PATH_TABLE} owns the workspace path table`).toBeDefined()
+    expect(base.compilerOptions.paths, 'workspace packages resolve through their package exports').toBeUndefined()
 
-    const required: Record<string, string[]> = {
-      '@/*': ['../../apps/kobato/src/*'],
-      '@tests/*': ['../../apps/kobato/tests/*'],
-      '@sayaka/*': ['../../apps/sayaka/src/*'],
-      '@sayaka/tests/*': ['../../apps/sayaka/tests/*'],
-      '@kobato/inkling-demo/*': ['../../apps/inkling-demo/src/*'],
-      '@kobato/inkling-internal/*': ['../../sdks/inkling/src/*'],
-      '@kobato/inkling/tests/*': ['../../sdks/inkling/tests/*'],
-      '@kobato/comments/*': ['../../sdks/comments/src/*'],
-      '@kobato/comments/tests/*': ['../../sdks/comments/tests/*'],
-      '@kobato/perimeter/*': ['../../sdks/perimeter/src/*'],
-      '@kobato/perimeter/tests/*': ['../../sdks/perimeter/tests/*'],
+    const expected: Record<string, Record<string, readonly string[]>> = {
+      'apps/kobato/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
+      'apps/sayaka/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
+      'apps/inkling-demo/tsconfig.json': { '@/*': ['./src/*'] },
     }
-    for (const [alias, targets] of Object.entries(required)) {
-      expect(paths![alias], `${PATH_TABLE} must define ${alias}`).toEqual(targets)
-    }
-
-    for (const [alias, targets] of Object.entries(paths!)) {
-      for (const target of targets) {
-        const resolved = posixNormalize(`tools/tsconfig/${target.replace(/\*$/, '')}`)
-        expect(existsSync(`${REPO_ROOT}/${resolved}`), `${alias} target must exist: ${target}`).toBe(true)
-      }
-    }
-
     const tsconfigs: string[] = []
     collectTsconfigs(REPO_ROOT, tsconfigs)
-    const pathOwners = tsconfigs.filter((file) => /"paths"\s*:/.test(readFileSync(file, 'utf8')))
-    expect(pathOwners.map((file) => file.slice(REPO_ROOT.length + 1))).toEqual([PATH_TABLE])
+    const pathOwners = tsconfigs
+      .filter((file) => /"paths"\s*:/.test(readFileSync(file, 'utf8')))
+      .map((file) => file.slice(REPO_ROOT.length + 1))
+      .sort()
+    expect(pathOwners, 'an app owns its own aliases; nothing else declares paths').toEqual(Object.keys(expected).sort())
+    for (const [file, paths] of Object.entries(expected)) {
+      const parsed = JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')) as {
+        compilerOptions: { paths: Record<string, readonly string[]> }
+      }
+      expect(parsed.compilerOptions.paths, file).toEqual(paths)
+      for (const target of Object.values(paths).flat()) {
+        expect(existsSync(`${REPO_ROOT}/${dirname(file)}/${target.replace(/\*$/, '')}`), `${file}: ${target}`).toBe(
+          true,
+        )
+      }
+    }
   })
 
-  it('every wildcard inkling entry resolves to the same file as the private alias, and the lean entries are the pinned exact-file set', () => {
-    const paths = (
-      JSON.parse(readFileSync(`${REPO_ROOT}/${PATH_TABLE}`, 'utf8')) as {
-        compilerOptions: { paths: Record<string, string[]> }
-      }
-    ).compilerOptions.paths
-    const privateRow = paths['@kobato/inkling-internal/*']
-    expect(privateRow, 'the private inkling alias is one wildcard row over sdks/inkling/src').toHaveLength(1)
-
+  it('every workspace specifier in source, test, and config trees resolves through package exports or its app tsconfig aliases', () => {
     const offenders: string[] = []
-    const checked: string[] = []
-    for (const [alias, targets] of Object.entries(paths)) {
-      const entry = /^@kobato\/inkling\/([^/]+)\/\*$/.exec(alias)
-      if (entry === null || targets.length !== 1 || !targets[0]!.startsWith('../../sdks/inkling/src/')) {
+    const files = sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools').concat(
+      readdirSync(REPO_ROOT).filter((name) => name.endsWith('.config.ts')),
+    )
+    for (const file of files) {
+      const absolute = `${REPO_ROOT}/${file}`
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (
+          RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file) ||
+          !isWorkspaceSpecifier(specifier) ||
+          specifier.includes('${') ||
+          ASSET_SPECIFIER.test(specifier)
+        ) {
+          continue
+        }
+        const resolved = resolveWorkspaceSpecifier(absolute, specifier)
+        if (resolved === null) {
+          offenders.push(`${file}: ${specifier}`)
+        } else {
+          expect(existsSync(resolved), `${file}: ${specifier}`).toBe(true)
+        }
+      }
+    }
+    expect(offenders, 'a workspace specifier the type checker cannot resolve through exports').toEqual([])
+  })
+
+  it('every package a Vite, Vitest, or Playwright config reaches resolves under plain Node', () => {
+    const configs = sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')
+      .concat(readdirSync(REPO_ROOT).filter((name) => CONFIG_FILE.test(name)))
+      .filter((file) => CONFIG_FILE.test(file))
+    expect(configs.length, 'the walk must find the real config files').toBeGreaterThan(5)
+    const seen = new Set<string>()
+    const queue = [...configs]
+    const offenders: string[] = []
+    while (queue.length > 0) {
+      const file = queue.pop()!
+      if (seen.has(file)) {
         continue
       }
-      checked.push(alias)
-      const throughPrivateAlias = privateRow[0]!.replace('*', `${entry[1]}/*`)
-      if (targets[0] !== throughPrivateAlias) {
-        offenders.push(`${alias} -> ${targets[0]} (the private alias resolves to ${throughPrivateAlias})`)
+      seen.add(file)
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (specifier.includes('${')) {
+          continue
+        }
+        if (specifier.startsWith('.')) {
+          if (!configs.includes(file)) {
+            offenders.push(`${file}: ${specifier} (a relative import inside a module plain Node loads)`)
+          }
+          continue
+        }
+        if (!specifier.startsWith('@kobato/')) {
+          continue
+        }
+        const resolved = resolveWorkspaceSpecifierForNode(specifier)
+        if (resolved === null) {
+          offenders.push(`${file}: ${specifier} (Vite's config loader externalizes bare imports, so Node resolves it)`)
+        } else {
+          queue.push(relative(REPO_ROOT, resolved).split(sep).join('/'))
+        }
       }
     }
-    expect(checked, 'the styles entry row must be among the checked wildcard entries').toContain(
-      '@kobato/inkling/styles/*',
-    )
-    expect(
-      offenders,
-      '@kobato/inkling/<entry>/* and @kobato/inkling-internal/<entry>/* must resolve to the same file: tests mock a ' +
-        'module through the public specifier while production imports it through the private one, and that interception ' +
-        'only works when both resolve to one file id',
-    ).toEqual([])
+    expect(offenders).toEqual([])
+  })
 
+  it('inkling exposes its pinned exact-file lean entries beside the source wildcard', () => {
     const LEAN_ENTRIES: Record<string, string> = {
-      '@kobato/inkling/headless': '../../sdks/inkling/src/headless/index.ts',
-      '@kobato/inkling/host-cards': '../../sdks/inkling/src/host-cards/index.ts',
-      '@kobato/inkling/host-composer': '../../sdks/inkling/src/components/InklingHostComposer.tsx',
-      '@kobato/inkling/surface': '../../sdks/inkling/src/components/InklingSurface.tsx',
-      '@kobato/inkling/use-editor-surface': '../../sdks/inkling/src/hooks/use-editor-surface.ts',
-      '@kobato/inkling/block-quote-aside-cycle': '../../sdks/inkling/src/hooks/block-quote-aside-cycle.ts',
-      '@kobato/inkling/load-inkling-labels': '../../sdks/inkling/src/labels/load-inkling-labels.ts',
-      '@kobato/inkling/labels': '../../sdks/inkling/src/labels/inkling-labels.ts',
-      '@kobato/inkling/base-nodes': '../../sdks/inkling/src/nodes/base-nodes.ts',
-      '@kobato/inkling/exclude-base-nodes': '../../sdks/inkling/src/nodes/exclude-base-nodes.ts',
-      '@kobato/inkling/code-block-node': '../../sdks/inkling/src/nodes/CodeBlockNode.ts',
-      '@kobato/inkling/code-block-transformer': '../../sdks/inkling/src/markdown/code-block-transformer.ts',
-      '@kobato/inkling/lazy-paste-dialect': '../../sdks/inkling/src/markdown/lazy-paste-dialect.ts',
-      '@kobato/inkling/transformers-core': '../../sdks/inkling/src/markdown/transformers-core.ts',
-      '@kobato/inkling/cardless-core-plugins': '../../sdks/inkling/src/plugins/cardless-core-plugins.tsx',
-      '@kobato/inkling/decorate-code-block-card': '../../sdks/inkling/src/nodes/decorate-code-block.tsx',
+      './host-composer': './src/components/InklingHostComposer.tsx',
+      './surface': './src/components/InklingSurface.tsx',
+      './use-editor-surface': './src/hooks/use-editor-surface.ts',
+      './block-quote-aside-cycle': './src/hooks/block-quote-aside-cycle.ts',
+      './load-inkling-labels': './src/labels/load-inkling-labels.ts',
+      './labels': './src/labels/inkling-labels.ts',
+      './base-nodes': './src/nodes/base-nodes.ts',
+      './exclude-base-nodes': './src/nodes/exclude-base-nodes.ts',
+      './code-block-node': './src/nodes/CodeBlockNode.ts',
+      './code-block-transformer': './src/markdown/code-block-transformer.ts',
+      './lazy-paste-dialect': './src/markdown/lazy-paste-dialect.ts',
+      './transformers-core': './src/markdown/transformers-core.ts',
+      './cardless-core-plugins': './src/plugins/cardless-core-plugins.tsx',
+      './decorate-code-block-card': './src/nodes/decorate-code-block.tsx',
     }
-    const exactEntries = Object.fromEntries(
-      Object.entries(paths).filter(
-        ([alias]) => alias.startsWith('@kobato/inkling/') && !alias.includes('*') && alias !== '@kobato/inkling/types',
-      ),
+    const exports = packageExports('sdks/inkling')
+    const structural = Object.keys(exports)
+      .filter((key) => !key.includes('*') && !(key in LEAN_ENTRIES))
+      .sort()
+    expect(structural, 'the exact entries outside the lean set are the structural ones').toEqual(
+      ['.', './host-cards', './headless', './types'].sort(),
     )
-    expect(
-      exactEntries,
-      'the lean entries @kobato/comments consumes are exact-file rows pinned here — a new lean entry is a deliberate public-surface decision',
-    ).toEqual(Object.fromEntries(Object.entries(LEAN_ENTRIES).map(([alias, target]) => [alias, [target]])))
+    for (const [key, target] of Object.entries(LEAN_ENTRIES)) {
+      expect(exports[key], `the lean entry ${key} is an exact-file decision`).toBe(target)
+      expect(existsSync(`${REPO_ROOT}/sdks/inkling/${target.slice(2)}`), key).toBe(true)
+    }
+    expect(exports['./*'], 'every Inkling source module is reachable to the workspace').toEqual(conditional('./src'))
+  })
+
+  it('every code-tree wildcard export is the types/default conditional, except the packages a config loader hands to Node', () => {
+    for (const pkg of REPO_PACKAGES) {
+      const exports = packageExports(pkg.dir)
+      for (const [key, target] of Object.entries(exports)) {
+        if (!key.includes('*')) {
+          continue
+        }
+        if (NODE_LOADED_PACKAGES.has(pkg.name)) {
+          expect(
+            typeof target,
+            `${pkg.name} ${key}: plain Node loads this package, so the target carries its extension`,
+          ).toBe('string')
+          expect(target as string, `${pkg.name} ${key}`).toMatch(/\.[a-z]+$/)
+          continue
+        }
+        const rest =
+          key === './tests/*'
+            ? './tests'
+            : key === './scripts/*'
+              ? './scripts'
+              : key === './*'
+                ? './src'
+                : `./src${key.slice(1, -2)}`
+        if (typeof target === 'string') {
+          expect(target, `${pkg.name} ${key}: a string wildcard is an asset or stylesheet row`).not.toMatch(/\.tsx?$/)
+          continue
+        }
+        expect(target, `${pkg.name} ${key}`).toEqual(conditional(rest))
+      }
+    }
   })
 
   it('source and test trees contain no unregistered relative module imports', () => {
@@ -891,12 +958,10 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the demo alias stays in the playground', () => {
+  it('nothing imports the playground', () => {
+    expect(packageExports('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
-      if (file.startsWith('apps/inkling-demo/')) {
-        continue
-      }
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/inkling-demo' || specifier.startsWith('@kobato/inkling-demo/')) {
           offenders.push(`${file}: ${specifier}`)
@@ -959,10 +1024,7 @@ describe('package DAG', () => {
       'sdks/inkling',
       'sdks/comments',
     ]) {
-      const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
-        exports: Record<string, string>
-      }
-      expect(manifest.exports['./tests/*'], dir).toBe('./tests/*')
+      expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
   })
 
@@ -999,17 +1061,12 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the private inkling alias stays inside the editor package except its white-box host pin', () => {
-    const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
+  it('no private inkling alias remains: the editor imports itself through its own package specifier', () => {
+    const needle = ['inkling', 'internal'].join('-')
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
-      if (file.startsWith('sdks/inkling/') || file === whiteBoxHostPin) {
-        continue
-      }
-      for (const specifier of importSpecifiers(readSource(file))) {
-        if (specifier === '@kobato/inkling-internal' || specifier.startsWith('@kobato/inkling-internal/')) {
-          offenders.push(`${file}: ${specifier}`)
-        }
+      if (file !== 'apps/kobato/tests/arch/package-dag.test.ts' && readSource(file).includes(needle)) {
+        offenders.push(file)
       }
     }
     expect(offenders).toEqual([])
@@ -1032,9 +1089,10 @@ describe('package DAG', () => {
       '@kobato/inkling/cardless-core-plugins',
       '@kobato/inkling/decorate-code-block-card',
     ])
+    const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'sdks', 'shared', 'tools')) {
-      if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/')) {
+      if (file.startsWith('apps/inkling-demo/') || file.startsWith('sdks/inkling/') || file === whiteBoxHostPin) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {

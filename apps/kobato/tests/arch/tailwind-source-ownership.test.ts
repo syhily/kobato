@@ -15,7 +15,7 @@ const SOURCE_ROOTS = [
 const SOURCE_PARTIALS = [
   { file: 'sdks/inkling/src/styles/cards.css', specifier: '@kobato/inkling/styles/cards.css' },
   { file: 'sdks/comments/styles/comments.css', specifier: '@kobato/comments/styles/comments.css' },
-  { file: 'apps/sayaka/src/ui/styles/public.css', specifier: '@sayaka/ui/styles/public.css' },
+  { file: 'apps/sayaka/src/ui/styles/public.css', specifier: '@/ui/styles/public.css' },
   { file: 'apps/kobato/src/ui/styles/admin.css', specifier: '../ui/styles/admin.css' },
 ] as const
 

@@ -3,8 +3,8 @@ import type { LexicalEditorState } from '@kobato/base/lexical/schema'
 
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/inkling-internal/utils/heading-id-tracker'
-import { slugify as slugifyHeadingText } from '@kobato/inkling-internal/utils/slugify'
+import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/inkling/utils/heading-id-tracker'
+import { slugify as slugifyHeadingText } from '@kobato/inkling/utils/slugify'
 
 export function collectLexicalHeadings(state: LexicalEditorState): MarkdownHeading[] {
   const track = createHeadingSlugTracker()

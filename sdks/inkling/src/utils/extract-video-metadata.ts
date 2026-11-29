@@ -1,5 +1,5 @@
-import { awaitMediaEvents } from '@kobato/inkling-internal/utils/await-media-events'
-import { createPreviewLease } from '@kobato/inkling-internal/utils/preview-lease'
+import { awaitMediaEvents } from '@kobato/inkling/utils/await-media-events'
+import { createPreviewLease } from '@kobato/inkling/utils/preview-lease'
 
 export interface VideoMetadata {
   duration: number

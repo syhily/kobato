@@ -1,9 +1,10 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loader as lightLoader } from '@sayaka/routes/images-calendar'
-import { loader as darkLoader } from '@sayaka/routes/images-calendar-dark'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as lightLoader } from '@/routes/images-calendar'
+import { loader as darkLoader } from '@/routes/images-calendar-dark'
 
 const PNG = new Blob(['cal-png'], { type: 'image/png' })
 

@@ -1,6 +1,6 @@
-import type { EmojiSearchResult } from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
+import type { EmojiSearchResult } from '@kobato/inkling/plugins/behaviour/emoji-completion'
 
-import { $insertSelectedEmoji } from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
+import { $insertSelectedEmoji } from '@kobato/inkling/plugins/behaviour/emoji-completion'
 
 const taco: EmojiSearchResult = { unified: '1f32e', emoji: '🌮', names: ['mexican', 'taco'], addedIn: '1' }
 

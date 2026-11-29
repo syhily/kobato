@@ -1,6 +1,7 @@
-// @vitest-environment node
-import { parseSayakaConfig } from '@sayaka/server/config'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import { parseSayakaConfig } from '@/server/config'
 
 describe('parseSayakaConfig', () => {
   it('applies the dev defaults', () => {

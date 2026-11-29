@@ -3,9 +3,10 @@ import type { MarkdownHeading } from '@kobato/base/lexical/headings'
 import { getBlogSettingsBundleSync } from '@kobato/settings/getters'
 import { setBlogSettingsBundleForTests } from '@kobato/settings/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { TableOfContents } from '@sayaka/ui/post/TableOfContents'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import { TableOfContents } from '@/ui/post/TableOfContents'
 
 const headings: MarkdownHeading[] = [
   { depth: 2, slug: 'intro', text: 'Intro' },

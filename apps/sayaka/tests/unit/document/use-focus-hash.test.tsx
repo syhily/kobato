@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
 import { renderHook } from '@kobato/ui/tests/utils/hook'
-import { useFocusHash } from '@sayaka/document/use-focus-hash'
-import { getCommentFlashSnapshot } from '@sayaka/ui/comments/comment-item/comment-flash'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+
+import { useFocusHash } from '@/document/use-focus-hash'
+import { getCommentFlashSnapshot } from '@/ui/comments/comment-item/comment-flash'
 
 function FocusHashProbe() {
   useFocusHash()

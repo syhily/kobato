@@ -1,6 +1,7 @@
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
-import { LikeShare } from '@sayaka/ui/LikeActions'
 import { describe, expect, it } from 'vitest'
+
+import { LikeShare } from '@/ui/LikeActions'
 
 describe('snapshot: LikeShare', () => {
   it('renders the QQ, WeChat QR, and Weibo share buttons', () => {

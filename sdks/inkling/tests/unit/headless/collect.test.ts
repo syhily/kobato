@@ -2,7 +2,7 @@ import {
   collectLexicalHeadings,
   collectLexicalImageStoragePaths,
   collectLexicalMusicPlayerIds,
-} from '@kobato/inkling-internal/headless/collect'
+} from '@kobato/inkling/headless/collect'
 import {
   emptyLexicalBody,
   lexicalBodyWith,

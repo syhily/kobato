@@ -1,4 +1,4 @@
-import type { CardDraggableInfo, ImageDraggableInfo } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { CardDraggableInfo, ImageDraggableInfo } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
 export function cardDrag(overrides: Partial<CardDraggableInfo> = {}): CardDraggableInfo {
   return {

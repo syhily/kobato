@@ -62,7 +62,7 @@ Everything that drives a kobato instance as a REAL separate process — two halv
   path — kebab-case `.route()` strings are OpenAPI metadata, not the RPC wire path), `browser-env.ts` (the
   `KOBATO_BROWSER_*` env contract; `KOBATO_BROWSER_BASE_URL` is the sayaka origin — the one listener a browser needs).
 
-The `split:smoke` script is `node src/split-smoke.ts`. `@kobato/pack`'s `src/sea/{smoke,e2e,browser}.ts` and
+The `split:smoke` script is `vite-node src/split-smoke.ts`. `@kobato/pack`'s `src/sea/{smoke,e2e,browser}.ts` and
 `@kobato/trace`'s `src/smoke.ts` compose both halves; `apps/kobato`'s `tests/e2e` and `tests/browser` and
 `apps/sayaka`'s two suites import `@kobato/instance/client/*` and `@kobato/instance/browser/*`. The trace smoke boots
 all three dev servers through `dev-instance.ts` and drives the admin through the workspace origin.

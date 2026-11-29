@@ -15,9 +15,9 @@
   through the barrel), and the LEAN entries `@kobato/comments` consumes: exact-file rows (`host-composer`, `surface`,
   `use-editor-surface`, `block-quote-aside-cycle`, `load-inkling-labels`, `labels`, `base-nodes`, `exclude-base-nodes`,
   `code-block-node`, `code-block-transformer`, `lazy-paste-dialect`, `transformers-core`, `cardless-core-plugins`,
-  `decorate-code-block-card`) pinned in `tools/tsconfig/tsconfig.base.json` and this package's exports map — a new lean
-  entry is a deliberate public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call MUST stay
-  explicit. The barrel never re-exports host-cards (the composer and its editor island ride a lazy chunk).
+  `decorate-code-block-card`) pinned as exact rows of this package's exports map — a new lean entry is a deliberate
+  public-surface decision. The barrel's top-level `registerCardDecorateAdapter()` call MUST stay explicit. The barrel
+  never re-exports host-cards (the composer and its editor island ride a lazy chunk).
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.

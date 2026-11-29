@@ -1,9 +1,9 @@
-import { getScrollAncestor } from '@kobato/inkling-internal/utils/scroll-ancestor'
+import { getScrollAncestor } from '@kobato/inkling/utils/scroll-ancestor'
 import {
   resolveAnchoredPopupPlacement,
   type PopupAnchor,
   type PopupRectLike,
-} from '@kobato/inkling-internal/utils/selection-anchored-popup'
+} from '@kobato/inkling/utils/selection-anchored-popup'
 import { type LexicalEditor } from 'lexical'
 import { type RefObject, useCallback, useEffect, useMemo, useState } from 'react'
 interface UseSelectionAnchoredPopupOptions {

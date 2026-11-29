@@ -1,6 +1,6 @@
-import { FloatingFormatToolbar } from '@kobato/inkling-internal/components/ui/FloatingFormatToolbar'
-import { FloatingLinkToolbar } from '@kobato/inkling-internal/components/ui/FloatingLinkToolbar'
-import { type HiddenFormat } from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
+import { FloatingFormatToolbar } from '@kobato/inkling/components/ui/FloatingFormatToolbar'
+import { FloatingLinkToolbar } from '@kobato/inkling/components/ui/FloatingLinkToolbar'
+import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import {
   createLinkHoverFeed,
   createToolbarRevealFeed,
@@ -9,8 +9,8 @@ import {
   registerToolbarCommands,
   registerToolbarSelectionSync,
   type ToolbarSession,
-} from '@kobato/inkling-internal/plugins/behaviour/link-editing'
-import { debounce } from '@kobato/inkling-internal/utils'
+} from '@kobato/inkling/plugins/behaviour/link-editing'
+import { debounce } from '@kobato/inkling/utils/index'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW, DELETE_CHARACTER_COMMAND, type LexicalEditor } from 'lexical'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'

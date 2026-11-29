@@ -1,4 +1,4 @@
-import type { DroppablePosition } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { DroppablePosition } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
 export interface HoverPoint {
   x: number

@@ -1,6 +1,6 @@
-import type { FileUploader, FileUploaderInput } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { FileUploader, FileUploaderInput } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
-import { normalizeFileUploader } from '@kobato/inkling-internal/utils/file-uploader'
+import { normalizeFileUploader } from '@kobato/inkling/utils/file-uploader'
 import { describe, expect, it, vi } from 'vitest'
 
 const validHook: FileUploader['useFileUpload'] = () => ({

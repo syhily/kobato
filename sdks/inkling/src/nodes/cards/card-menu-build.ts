@@ -3,12 +3,12 @@ import type {
   LibrarySettings,
   SnippetItem,
   SnippetSettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { AnyLexicalCommand } from 'lexical'
 import type { ComponentType, SVGProps } from 'react'
 
-import SnippetCardIcon from '@kobato/inkling-internal/assets/icons/inkling-card-type-snippet.svg?react'
-import { INSERT_SNIPPET_COMMAND } from '@kobato/inkling-internal/nodes/cards/card-commands'
+import SnippetCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-snippet.svg?react'
+import { INSERT_SNIPPET_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 
 interface MenuItemBase {
   nodeType?: string

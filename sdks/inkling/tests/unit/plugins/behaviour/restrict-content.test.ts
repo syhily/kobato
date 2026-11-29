@@ -1,4 +1,4 @@
-import { $enforceParagraphRestriction } from '@kobato/inkling-internal/plugins/behaviour/restrict-content'
+import { $enforceParagraphRestriction } from '@kobato/inkling/plugins/behaviour/restrict-content'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import { $createHeadingNode, HeadingNode } from '@lexical/rich-text'

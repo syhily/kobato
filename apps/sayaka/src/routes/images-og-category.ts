@@ -1,5 +1,5 @@
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { sinkUnhandledRejection, unwrapResource, notFound } from '@sayaka/server/unwrap'
+import { getSayakaContext } from '@/server/request-context'
+import { sinkUnhandledRejection, unwrapResource, notFound } from '@/server/unwrap'
 
 import type { Route } from './+types/images-og-category'
 

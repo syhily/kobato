@@ -1,4 +1,4 @@
-import { debounce, throttle } from '@kobato/inkling-internal/utils/timing'
+import { debounce, throttle } from '@kobato/inkling/utils/timing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('debounce', () => {

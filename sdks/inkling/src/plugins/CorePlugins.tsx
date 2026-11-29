@@ -1,11 +1,7 @@
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
-import CardPickerHostPlugin from '@kobato/inkling-internal/plugins/CardPickerHostPlugin'
-import {
-  CorePluginList,
-  type CorePluginEntry,
-  type CorePluginScope,
-} from '@kobato/inkling-internal/plugins/core-plugin-list'
-import DragDropReorderPlugin from '@kobato/inkling-internal/plugins/DragDropReorderPlugin'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import CardPickerHostPlugin from '@kobato/inkling/plugins/CardPickerHostPlugin'
+import { CorePluginList, type CorePluginEntry, type CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
+import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 
 const insertAfter = (
   entries: readonly CorePluginEntry[],

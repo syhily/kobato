@@ -1,6 +1,6 @@
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
-import { CORE_PLUGINS } from '@kobato/inkling-internal/plugins/CorePlugins'
-import { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling-internal/plugins/DefaultFeaturePlugins'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 import { describe, expect, it } from 'vitest'
 
 describe('default feature plugin set', () => {

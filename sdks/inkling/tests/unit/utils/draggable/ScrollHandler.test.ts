@@ -1,4 +1,4 @@
-import { ScrollHandler } from '@kobato/inkling-internal/utils/draggable/ScrollHandler'
+import { ScrollHandler } from '@kobato/inkling/utils/draggable/ScrollHandler'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function getScrollingElement(): HTMLElement {

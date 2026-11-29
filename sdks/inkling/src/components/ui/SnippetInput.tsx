@@ -1,12 +1,12 @@
-import { Dropdown } from '@kobato/inkling-internal/components/ui/SnippetInput/Dropdown'
-import { Input } from '@kobato/inkling-internal/components/ui/SnippetInput/Input'
+import { Dropdown } from '@kobato/inkling/components/ui/SnippetInput/Dropdown'
+import { Input } from '@kobato/inkling/components/ui/SnippetInput/Input'
 import {
   initialSlot,
   nextSlot,
   previousSlot,
   slotToItemIndex,
-} from '@kobato/inkling-internal/components/ui/SnippetInput/snippet-navigator'
-import { type SnippetItem } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+} from '@kobato/inkling/components/ui/SnippetInput/snippet-navigator'
+import { type SnippetItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { type ChangeEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 interface SnippetInputProps {
   value?: string

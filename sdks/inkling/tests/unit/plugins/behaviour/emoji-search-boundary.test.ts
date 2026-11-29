@@ -5,8 +5,8 @@ import {
   registerEmojiExactMatchCompletion,
   searchEmojis,
   type EmojiCommitResult,
-} from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
-import { searchEmojiDataset } from '@kobato/inkling-internal/plugins/behaviour/emoji-search-index'
+} from '@kobato/inkling/plugins/behaviour/emoji-completion'
+import { searchEmojiDataset } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
 import { createTestEditor, drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
 import { beforeAll, describe, expect, it, vi } from 'vitest'

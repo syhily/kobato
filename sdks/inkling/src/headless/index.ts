@@ -5,21 +5,21 @@ export {
   htmlToLexicalState,
   lexicalStateToHtml,
   lexicalStateToPlainText,
-} from '@kobato/inkling-internal/html/headless-html'
+} from '@kobato/inkling/html/headless-html'
 export type {
   HtmlToLexicalStateOptions,
   LexicalStateToHtmlOptions,
   LexicalStateToPlainTextOptions,
-} from '@kobato/inkling-internal/html/headless-html'
+} from '@kobato/inkling/html/headless-html'
 
-export { createHeadingIdTracker } from '@kobato/inkling-internal/utils/heading-id-tracker'
-export { slugify } from '@kobato/inkling-internal/utils/slugify'
+export { createHeadingIdTracker } from '@kobato/inkling/utils/heading-id-tracker'
+export { slugify } from '@kobato/inkling/utils/slugify'
 
-export type { ExportDOMDom } from '@kobato/inkling-internal/nodes/base'
-export { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-export type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+export type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
+export { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+export type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
-export type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
-export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling-internal/markdown/round-trip'
-export type { MarkdownRoundTripOptions } from '@kobato/inkling-internal/markdown/round-trip'
-export type { HostCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
+export type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
+export type { MarkdownRoundTripOptions } from '@kobato/inkling/markdown/round-trip'
+export type { HostCard } from '@kobato/inkling/nodes/cards/host-cards'

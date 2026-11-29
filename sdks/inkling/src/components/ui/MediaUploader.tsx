@@ -1,22 +1,18 @@
-import type { DragHandlerLike } from '@kobato/inkling-internal/components/ui/cards/card-ui-types'
+import type { DragHandlerLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { RefObject, ReactNode, MouseEvent } from 'react'
 
-import DeleteIcon from '@kobato/inkling-internal/assets/icons/inkling-trash.svg?react'
-import WandIcon from '@kobato/inkling-internal/assets/icons/inkling-wand.svg?react'
-import { IconButton } from '@kobato/inkling-internal/components/ui/IconButton'
+import DeleteIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
+import WandIcon from '@kobato/inkling/assets/icons/inkling-wand.svg?react'
+import { IconButton } from '@kobato/inkling/components/ui/IconButton'
 import {
   type MediaPlaceholderSize,
   type MediaPlaceholderType,
   MediaPlaceholder,
   isPlaceholderIconName,
-} from '@kobato/inkling-internal/components/ui/MediaPlaceholder'
-import {
-  UploadFileInput,
-  UploadingOverlay,
-  useFileInputRefTunnel,
-} from '@kobato/inkling-internal/components/ui/UploadChrome'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { cx } from '@kobato/inkling-internal/utils/cx'
+} from '@kobato/inkling/components/ui/MediaPlaceholder'
+import { UploadFileInput, UploadingOverlay, useFileInputRefTunnel } from '@kobato/inkling/components/ui/UploadChrome'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export interface MediaUploaderProps {
   className?: string

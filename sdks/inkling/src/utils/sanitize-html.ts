@@ -1,4 +1,4 @@
-import type { ExportDOMDom } from '@kobato/inkling-internal/nodes/base/export-dom'
+import type { ExportDOMDom } from '@kobato/inkling/nodes/base/export-dom'
 
 import DOMPurify, { type WindowLike } from 'dompurify'
 

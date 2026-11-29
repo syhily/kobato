@@ -1,7 +1,7 @@
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 import type { LexicalNodeConfig } from 'lexical'
 
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { describe, expect, it } from 'vitest'

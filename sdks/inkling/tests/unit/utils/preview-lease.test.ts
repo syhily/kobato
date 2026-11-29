@@ -1,4 +1,4 @@
-import { createPreviewLease, createPreviewLeasePool } from '@kobato/inkling-internal/utils/preview-lease'
+import { createPreviewLease, createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('createPreviewLease', () => {

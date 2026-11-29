@@ -5,25 +5,40 @@
   "type": "module",
   "exports": {
     "./package.json": "./package.json",
-    "./components/*": [
-      "./src/components/*.ts",
-      "./src/components/*.tsx"
-    ],
+    "./components/*": {
+      "types": [
+        "./src/components/*.ts",
+        "./src/components/*.tsx"
+      ],
+      "default": "./src/components/*"
+    },
     "./icons/*.svg": "./src/icons/*.svg",
-    "./icons/*": [
-      "./src/icons/*.ts",
-      "./src/icons/*.tsx"
-    ],
-    "./lib/*": [
-      "./src/lib/*.ts",
-      "./src/lib/*.tsx"
-    ],
+    "./icons/*": {
+      "types": [
+        "./src/icons/*.ts",
+        "./src/icons/*.tsx"
+      ],
+      "default": "./src/icons/*"
+    },
+    "./lib/*": {
+      "types": [
+        "./src/lib/*.ts",
+        "./src/lib/*.tsx"
+      ],
+      "default": "./src/lib/*"
+    },
     "./styles/base-defaults.css": "./src/styles/base-defaults.css",
     "./styles/dark-variant.css": "./src/styles/dark-variant.css",
     "./styles/tailwind.css": "./src/styles/tailwind.css",
     "./styles/typeset.css": "./src/styles/typeset.css",
     "./styles/ui.css": "./src/styles/ui.css",
-    "./tests/*": "./tests/*"
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    }
   },
   "devDependencies": {
     "@base-ui/react": "catalog:",

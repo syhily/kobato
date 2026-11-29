@@ -3,7 +3,7 @@ import type {
   InsertCardPayload,
   LinkMatchPayload,
   SelectCardPayload,
-} from '@kobato/inkling-internal/plugins/behaviour/types'
+} from '@kobato/inkling/plugins/behaviour/types'
 
 import { createCommand } from 'lexical'
 

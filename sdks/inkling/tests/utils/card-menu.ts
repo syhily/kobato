@@ -1,7 +1,7 @@
-import type { MenuItem } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { MenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 
-import { resolveCardFacts } from '@kobato/inkling-internal/nodes/cards/card-facts'
-import { resolveCardMenuEntries } from '@kobato/inkling-internal/nodes/cards/card-menus'
+import { resolveCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
+import { resolveCardMenuEntries } from '@kobato/inkling/nodes/cards/card-menus'
 
 export function getCardMenu(nodeType: string): MenuItem[] | undefined {
   const facts = resolveCardFacts(nodeType)

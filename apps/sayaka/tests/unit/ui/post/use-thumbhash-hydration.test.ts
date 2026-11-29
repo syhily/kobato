@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
-import { useThumbhashHydration } from '@sayaka/ui/post/use-thumbhash-hydration'
 import { renderHook } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
+
+import { useThumbhashHydration } from '@/ui/post/use-thumbhash-hydration'
 
 const THUMBHASH = '1QcSHQRnh493V4dIh4eXh1h4kJUI'
 

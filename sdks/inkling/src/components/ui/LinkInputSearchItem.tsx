@@ -1,7 +1,7 @@
-import type { ListOptionItem } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 
-import { HighlightedString } from '@kobato/inkling-internal/components/ui/HighlightedString'
-import { InputListItem } from '@kobato/inkling-internal/components/ui/InputList'
+import { HighlightedString } from '@kobato/inkling/components/ui/HighlightedString'
+import { InputListItem } from '@kobato/inkling/components/ui/InputList'
 
 export function LinkInputSearchItem({
   dataTestId,

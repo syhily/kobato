@@ -1,11 +1,11 @@
 import {
   InklingHostIntegrationProvider,
   type FileUploader,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
-import { VideoNode, $createVideoNode } from '@kobato/inkling-internal/nodes/VideoNode'
-import { VideoNodeComponent } from '@kobato/inkling-internal/nodes/VideoNodeComponent'
-import { EDIT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
+import { VideoNode, $createVideoNode } from '@kobato/inkling/nodes/VideoNode'
+import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
+import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -15,7 +15,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
-const ink_utils_extract_video_metadata = await import('@kobato/inkling-internal/utils/extract-video-metadata')
+const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
 const extractVideoMetadata = vi
   .spyOn(ink_utils_extract_video_metadata, 'default')
   .mockImplementation(vi.fn() as unknown as () => never as never)

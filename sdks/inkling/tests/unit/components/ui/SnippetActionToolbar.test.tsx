@@ -1,5 +1,5 @@
-import { SnippetActionToolbar } from '@kobato/inkling-internal/components/ui/SnippetActionToolbar'
-import { InklingHostIntegrationProvider } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

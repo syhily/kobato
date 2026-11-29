@@ -18,7 +18,7 @@ it is not part of the product build.
   the `generate:content` runner's config — the front-end config's React Router plugin cannot host vite-node.
 - `src/styles/public.css` is the demo's single Tailwind compile; it takes the UI token sheet and composes Inkling's
   `cards.css` like the app surfaces do. Nothing the demo renders (Inkling + `@kobato/ui`) calls a procedure.
-- Internal imports use `@kobato/inkling-demo/...` (resolved through the package `exports` map to `src/`).
+- Internal imports use `@/...` (the app's `tsconfig.json` alias for `src/`; the playground exposes no `exports`).
   `src/generate-content.ts` regenerates `src/content/content.json` — run `pnpm run demo:content` (the write path is
   anchored on the demo directory, never cwd).
 - Scripts (`pnpm -C apps/inkling-demo <script>`): `dev` (`react-router dev`, from the repository root), `build`

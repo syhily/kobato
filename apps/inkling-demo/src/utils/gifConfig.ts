@@ -1,4 +1,4 @@
-import { isTestEnv } from '@kobato/inkling-demo/utils/isTestEnv'
+import { isTestEnv } from '@/utils/isTestEnv'
 
 export interface TenorConfig {
   googleApiKey: string

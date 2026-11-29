@@ -3,7 +3,7 @@ import {
   useInklingGifSettings,
   useInklingHostEssentials,
   useInklingMathSettings,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { render } from '@testing-library/react'
 import React from 'react'

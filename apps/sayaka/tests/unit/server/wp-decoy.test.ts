@@ -1,9 +1,10 @@
-// @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-
-import { honoWpDecoyMiddleware, isWordPressDecoyPath, NOT_WORDPRESS_STATUS_TEXT } from '@sayaka/server/wp-decoy'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import type { Env } from '@/server/hono-env'
+
+import { honoWpDecoyMiddleware, isWordPressDecoyPath, NOT_WORDPRESS_STATUS_TEXT } from '@/server/wp-decoy'
 
 describe('isWordPressDecoyPath', () => {
   it('flags WordPress and php probes', () => {

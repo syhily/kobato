@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { cx } from '@kobato/inkling-internal/utils/cx'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export function SettingLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (

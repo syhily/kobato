@@ -1,13 +1,13 @@
 import type { LexicalEditor } from 'lexical'
 
-import { getLoadedPasteDialect, loadPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
+import { getLoadedPasteDialect, loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import {
   isPasteableLinkUrl,
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
-} from '@kobato/inkling-internal/plugins/behaviour/clipboard-protocol'
-import { PASTE_LINK_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+} from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getSelection, $isRangeSelection } from 'lexical'
 
 interface PlainTextPasteOptions {

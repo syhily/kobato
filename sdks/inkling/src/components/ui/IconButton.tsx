@@ -1,7 +1,7 @@
 import type { MouseEvent, ComponentType } from 'react'
 
-import { Tooltip } from '@kobato/inkling-internal/components/ui/Tooltip'
-import { cx } from '@kobato/inkling-internal/utils/cx'
+import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
+import { cx } from '@kobato/inkling/utils/cx'
 
 export function IconButton({
   className,

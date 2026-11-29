@@ -1,11 +1,11 @@
-import { AudioNode, $createAudioNode, type AudioNode as AudioNodeType } from '@kobato/inkling-internal/nodes/AudioNode'
-import { audioUploadIntent } from '@kobato/inkling-internal/nodes/upload-intent'
+import { AudioNode, $createAudioNode, type AudioNode as AudioNodeType } from '@kobato/inkling/nodes/AudioNode'
+import { audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_get_audio_metadata = await import('@kobato/inkling-internal/utils/get-audio-metadata')
+const ink_utils_get_audio_metadata = await import('@kobato/inkling/utils/get-audio-metadata')
 const getAudioMetadataSpy = vi
   .spyOn(ink_utils_get_audio_metadata, 'getAudioMetadata')
   .mockImplementation(vi.fn() as never)

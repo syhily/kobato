@@ -1,6 +1,7 @@
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
-import { FriendApplyForm } from '@sayaka/ui/friends/FriendApplyForm'
 import { describe, expect, it } from 'vitest'
+
+import { FriendApplyForm } from '@/ui/friends/FriendApplyForm'
 
 describe('snapshot: FriendApplyForm', () => {
   it('renders only the Ghost-style trigger button; the form stays inside the dialog', () => {

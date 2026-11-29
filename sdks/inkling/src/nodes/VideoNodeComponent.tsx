@@ -1,20 +1,16 @@
-import type { VideoNode } from '@kobato/inkling-internal/nodes/VideoNode'
+import type { VideoNode } from '@kobato/inkling/nodes/VideoNode'
 
-import { CardActionToolbar } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import { VideoCard } from '@kobato/inkling-internal/components/ui/cards/VideoCard'
-import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { useInklingHostEssentials } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import { useMediaCardUpload, useMediaUploader } from '@kobato/inkling-internal/hooks/useMediaCardUpload'
-import { usePreviewLease } from '@kobato/inkling-internal/hooks/usePreviewLease'
-import { $isVideoNode } from '@kobato/inkling-internal/nodes/base'
-import { isCardWidth, normalizeCardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
-import {
-  customThumbnailUploadIntent,
-  videoFlowUploadIntent,
-  type UploadFn,
-} from '@kobato/inkling-internal/nodes/upload-intent'
-import extractVideoMetadata, { type VideoMetadata } from '@kobato/inkling-internal/utils/extract-video-metadata'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { VideoCard } from '@kobato/inkling/components/ui/cards/VideoCard'
+import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { useMediaCardUpload, useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
+import { usePreviewLease } from '@kobato/inkling/hooks/usePreviewLease'
+import { $isVideoNode } from '@kobato/inkling/nodes/base/index'
+import { isCardWidth, normalizeCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import { customThumbnailUploadIntent, videoFlowUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
+import extractVideoMetadata, { type VideoMetadata } from '@kobato/inkling/utils/extract-video-metadata'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import React, { useState } from 'react'
 

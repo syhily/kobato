@@ -1,5 +1,6 @@
-import { meta } from '@sayaka/routes/search/list'
 import { describe, expect, it } from 'vitest'
+
+import { meta } from '@/routes/search/list'
 
 describe('route: public/search/list', () => {
   describe('meta', () => {

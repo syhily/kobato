@@ -1,8 +1,9 @@
 import { MINIMAL_NODES, RestrictContentPlugin } from '@kobato/inkling'
-import { DemoEditorShell } from '@kobato/inkling-demo/components/DemoEditorShell'
 import { ListItemNode, ListNode } from '@lexical/list'
 import { useMemo } from 'react'
 import { useLocation } from 'react-router'
+
+import { DemoEditorShell } from '@/components/DemoEditorShell'
 
 const RESTRICTED_DEMO_NODES = [...MINIMAL_NODES, ListNode, ListItemNode]
 

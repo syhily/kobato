@@ -1,4 +1,4 @@
-import { escapeRegExp } from '@kobato/inkling-internal/utils'
+import { escapeRegExp } from '@kobato/inkling/utils/index'
 
 export function HighlightedString({
   string,

@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { InklingBlurPlugin } from '@kobato/inkling-internal/plugins/InklingBlurPlugin'
-import { InklingFocusPlugin } from '@kobato/inkling-internal/plugins/InklingFocusPlugin'
+import { InklingBlurPlugin } from '@kobato/inkling/plugins/InklingBlurPlugin'
+import { InklingFocusPlugin } from '@kobato/inkling/plugins/InklingFocusPlugin'
 import { LexicalComposer } from '@lexical/react/LexicalComposer'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { render } from '@testing-library/react'

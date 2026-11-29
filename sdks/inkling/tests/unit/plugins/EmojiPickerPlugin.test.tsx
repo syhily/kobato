@@ -1,9 +1,9 @@
-import type { EmojiSearchResult } from '@kobato/inkling-internal/plugins/behaviour/emoji-completion'
-import type { EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-search-index'
+import type { EmojiSearchResult } from '@kobato/inkling/plugins/behaviour/emoji-completion'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
 
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '@kobato/inkling-internal/labels/inkling-labels'
-import { EmojiPickerPlugin } from '@kobato/inkling-internal/plugins/EmojiPickerPlugin'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
+import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { render, renderHook } from '@testing-library/react'
 import { KEY_DOWN_COMMAND, createEditor } from 'lexical'
@@ -16,7 +16,7 @@ const searchIndexMocks = vi.hoisted(() => ({
   ),
 }))
 
-vi.mock('@kobato/inkling-internal/plugins/behaviour/emoji-search-index', () => ({
+vi.mock('@kobato/inkling/plugins/behaviour/emoji-search-index', () => ({
   searchEmojiDataset: searchIndexMocks.searchEmojiDataset,
 }))
 

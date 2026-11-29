@@ -1,4 +1,4 @@
-import { ANCHOR_POPUP_GAP, fitRectWithin, type FitRect } from '@kobato/inkling-internal/utils/fit-rect'
+import { ANCHOR_POPUP_GAP, fitRectWithin, type FitRect } from '@kobato/inkling/utils/fit-rect'
 import { describe, expect, it } from 'vitest'
 
 function rect(top: number, left: number, width: number, height: number): FitRect {

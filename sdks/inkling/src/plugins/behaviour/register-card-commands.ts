@@ -1,23 +1,23 @@
-import type { CardPickerStore } from '@kobato/inkling-internal/plugins/behaviour/card-picker-store'
-import type { CardSelectionStore } from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
+import type { CardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isInklingCard } from '@kobato/inkling-internal/nodes/base'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,
   $selectCard,
   focusEditorRoot,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import {
   DELETE_CARD_COMMAND,
   DESELECT_CARD_COMMAND,
   EDIT_CARD_COMMAND,
   INSERT_CARD_COMMAND,
   SELECT_CARD_COMMAND,
-} from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { $ensureParagraphAfterCard } from '@kobato/inkling-internal/utils/$ensureParagraphAfterCard'
-import { $insertAndSelectNode } from '@kobato/inkling-internal/utils/$insertAndSelectNode'
+} from '@kobato/inkling/plugins/behaviour/commands'
+import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
+import { $insertAndSelectNode } from '@kobato/inkling/utils/$insertAndSelectNode'
 import { mergeRegister } from '@lexical/utils'
 import { $getNodeByKey, $getSelection, $isNodeSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
 

@@ -1,4 +1,4 @@
-import { SubscribeForm } from '@kobato/inkling-internal/components/ui/SubscribeForm'
+import { SubscribeForm } from '@kobato/inkling/components/ui/SubscribeForm'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'

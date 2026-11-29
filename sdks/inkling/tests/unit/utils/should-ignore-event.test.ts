@@ -1,4 +1,4 @@
-import { shouldIgnoreEvent } from '@kobato/inkling-internal/utils/should-ignore-event'
+import { shouldIgnoreEvent } from '@kobato/inkling/utils/should-ignore-event'
 import { describe, expect, it } from 'vitest'
 
 describe('shouldIgnoreEvent', () => {

@@ -1,8 +1,5 @@
-import { useWordCountHandle } from '@kobato/inkling-internal/context/WordCountHandleContext'
-import {
-  createWordCountHandle,
-  publishWordCountCallback,
-} from '@kobato/inkling-internal/plugins/behaviour/word-count-handle'
+import { useWordCountHandle } from '@kobato/inkling/context/WordCountHandleContext'
+import { createWordCountHandle, publishWordCountCallback } from '@kobato/inkling/plugins/behaviour/word-count-handle'
 import { renderHook } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'

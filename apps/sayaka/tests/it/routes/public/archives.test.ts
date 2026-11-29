@@ -1,8 +1,9 @@
 import { createStubKobato, loaderData, loaderHeaders } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { loader } from '@sayaka/routes/archives'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader } from '@/routes/archives'
 
 const ARCHIVES_ETAG = 'W/"aaaabbbbccccdddd"'
 

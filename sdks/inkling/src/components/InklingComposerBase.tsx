@@ -1,33 +1,26 @@
-import type {
-  CardConfig,
-  FileUploader,
-  FileUploaderInput,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import type { EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-datasets'
+import type { CardConfig, FileUploader, FileUploaderInput } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 
-import { buildInklingRootExtension } from '@kobato/inkling-internal/components/inkling-root-extension'
-import { ComposerHandlesProvider } from '@kobato/inkling-internal/context/ComposerHandlesProvider'
+import { buildInklingRootExtension } from '@kobato/inkling/components/inkling-root-extension'
+import { ComposerHandlesProvider } from '@kobato/inkling/context/ComposerHandlesProvider'
 import InklingCollaborationContext, {
   noopWebsocketProviderFactory,
-} from '@kobato/inkling-internal/context/InklingCollaborationContext'
-import { InklingHostIntegrationProvider } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { useCollaborationProviderFactory } from '@kobato/inkling-internal/hooks/useCollaborationProviderFactory'
-import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
-import { requireMultiplayerConfig } from '@kobato/inkling-internal/services/multiplayer-config'
-import { setTelemetryHandler } from '@kobato/inkling-internal/utils/analytics'
-import { normalizeFileUploader } from '@kobato/inkling-internal/utils/file-uploader'
-import {
-  type InklingInitialEditorState,
-  normalizeInitialEditorState,
-} from '@kobato/inkling-internal/utils/initial-document'
+} from '@kobato/inkling/context/InklingCollaborationContext'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useCollaborationProviderFactory } from '@kobato/inkling/hooks/useCollaborationProviderFactory'
+import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
+import { requireMultiplayerConfig } from '@kobato/inkling/services/multiplayer-config'
+import { setTelemetryHandler } from '@kobato/inkling/utils/analytics'
+import { normalizeFileUploader } from '@kobato/inkling/utils/file-uploader'
+import { type InklingInitialEditorState, normalizeInitialEditorState } from '@kobato/inkling/utils/initial-document'
 import { LexicalCollaboration } from '@lexical/react/LexicalCollaborationContext'
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { type CreateEditorArgs } from 'lexical'
 import { type ErrorInfo, type ReactNode, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 export type { InklingInitialEditorState }
 
-const LazyCollaborationPlugin = lazy(() => import('@kobato/inkling-internal/components/InklingCollaborationPlugin'))
+const LazyCollaborationPlugin = lazy(() => import('@kobato/inkling/components/InklingCollaborationPlugin'))
 
 function defaultOnError(error: unknown, _info?: ErrorInfo) {
   if (import.meta.env.DEV) {

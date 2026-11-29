@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
-import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
-import { MathInlineNode, $createMathInlineNode } from '@kobato/inkling-internal/nodes/math/MathInlineNode'
+import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+import { MathInlineNode, $createMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
 import {
   $isTableCellNode,
   $isTableNode,
@@ -10,14 +10,10 @@ import {
   TableCellNode,
   TableNode,
   TableRowNode,
-} from '@kobato/inkling-internal/nodes/table/TableNodes'
-import {
-  $insertTable,
-  INSERT_TABLE_COMMAND,
-  registerTableBehaviour,
-} from '@kobato/inkling-internal/plugins/behaviour/table'
-import { registerDefaultTransforms } from '@kobato/inkling-internal/transforms/default-transforms'
+} from '@kobato/inkling/nodes/table/TableNodes'
+import { $insertTable, INSERT_TABLE_COMMAND, registerTableBehaviour } from '@kobato/inkling/plugins/behaviour/table'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
+import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
 import { $createLinkNode, LinkNode } from '@lexical/link'
 import { registerRichText } from '@lexical/rich-text'
 import {

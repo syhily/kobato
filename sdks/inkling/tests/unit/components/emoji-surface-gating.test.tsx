@@ -1,12 +1,12 @@
-import InklingCaptionEditor from '@kobato/inkling-internal/components/InklingCaptionEditor'
-import InklingComposer from '@kobato/inkling-internal/components/InklingComposer'
-import InklingNestedEditor from '@kobato/inkling-internal/components/InklingNestedEditor'
+import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
 import { render, screen } from '@testing-library/react'
 import { createEditor, type LexicalEditor } from 'lexical'
 import React from 'react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
-const ink_plugins_EmojiPickerPlugin = await import('@kobato/inkling-internal/plugins/EmojiPickerPlugin')
+const ink_plugins_EmojiPickerPlugin = await import('@kobato/inkling/plugins/EmojiPickerPlugin')
 vi.spyOn(ink_plugins_EmojiPickerPlugin, 'EmojiPickerPlugin').mockImplementation((() => (
   <div data-testid="emoji-picker-plugin" />
 )) as never)

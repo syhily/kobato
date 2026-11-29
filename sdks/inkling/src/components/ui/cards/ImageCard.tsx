@@ -1,18 +1,14 @@
-import type {
-  DragHandlerLike,
-  FileInputRef,
-  FileUploaderLike,
-} from '@kobato/inkling-internal/components/ui/cards/card-ui-types'
+import type { DragHandlerLike, FileInputRef, FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import WandIcon from '@kobato/inkling-internal/assets/icons/inkling-wand.svg?react'
-import { CardCaptionEditor } from '@kobato/inkling-internal/components/ui/CardCaptionEditor'
-import { IconButton } from '@kobato/inkling-internal/components/ui/IconButton'
-import { CardText } from '@kobato/inkling-internal/components/ui/MediaPlaceholder'
-import { UploadingOverlay, UploadPlaceholder } from '@kobato/inkling-internal/components/ui/UploadChrome'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { interpolateLabel } from '@kobato/inkling-internal/labels/inkling-labels'
-import { isGif } from '@kobato/inkling-internal/utils/is-gif'
+import WandIcon from '@kobato/inkling/assets/icons/inkling-wand.svg?react'
+import { CardCaptionEditor } from '@kobato/inkling/components/ui/CardCaptionEditor'
+import { IconButton } from '@kobato/inkling/components/ui/IconButton'
+import { CardText } from '@kobato/inkling/components/ui/MediaPlaceholder'
+import { UploadingOverlay, UploadPlaceholder } from '@kobato/inkling/components/ui/UploadChrome'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
+import { isGif } from '@kobato/inkling/utils/is-gif'
 import { useCallback } from 'react'
 interface PopulatedImageCardProps {
   src: string

@@ -1,16 +1,16 @@
-import CardContext from '@kobato/inkling-internal/context/CardContext'
-import { useTKHandle, useTKHandleState } from '@kobato/inkling-internal/context/TKHandleContext'
-import { useInklingTextEntity } from '@kobato/inkling-internal/hooks/useInklingTextEntity'
-import { $createTKNode, ExtendedTextNode, TKNode } from '@kobato/inkling-internal/nodes/base'
-import { resolveTkIndicatorPosition } from '@kobato/inkling-internal/plugins/behaviour/tk-indicator'
-import { getTKMatch } from '@kobato/inkling-internal/plugins/behaviour/tk-matcher'
+import CardContext from '@kobato/inkling/context/CardContext'
+import { useTKHandle, useTKHandleState } from '@kobato/inkling/context/TKHandleContext'
+import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
+import { $createTKNode, ExtendedTextNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { resolveTkIndicatorPosition } from '@kobato/inkling/plugins/behaviour/tk-indicator'
+import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import {
   $selectTkFromIndicator,
   applyTkHoverHighlight,
   registerTkNodeTracking,
-} from '@kobato/inkling-internal/plugins/behaviour/tk-tracking'
-import { themeClassList } from '@kobato/inkling-internal/themes/inkling-theme-classes'
-import { getEditorTheme } from '@kobato/inkling-internal/utils/lexical-internals'
+} from '@kobato/inkling/plugins/behaviour/tk-tracking'
+import { themeClassList } from '@kobato/inkling/themes/inkling-theme-classes'
+import { getEditorTheme } from '@kobato/inkling/utils/lexical-internals'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type LexicalEditor, TextNode } from 'lexical'
 import { type MouseEvent, useCallback, useContext, useEffect, useState } from 'react'

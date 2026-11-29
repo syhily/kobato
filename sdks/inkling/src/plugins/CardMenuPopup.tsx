@@ -1,24 +1,24 @@
-import type { CardMenuInsertParams } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { CardMenuInsertParams } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand, LexicalEditor } from 'lexical'
 
-import { CardMenu } from '@kobato/inkling-internal/components/ui/CardMenu'
-import { PlusButton, PlusMenu } from '@kobato/inkling-internal/components/ui/PlusMenu'
-import { SlashMenu } from '@kobato/inkling-internal/components/ui/SlashMenu'
-import { createMenuNavigator, type MenuNavigator } from '@kobato/inkling-internal/hooks/card-menu-navigation'
-import { useCardMenu } from '@kobato/inkling-internal/hooks/useCardMenu'
-import { useCardMenuSession } from '@kobato/inkling-internal/hooks/useCardMenuSession'
-import { useSelectionAnchoredPopup } from '@kobato/inkling-internal/hooks/useSelectionAnchoredPopup'
-import { useSlashCardMenuTrigger } from '@kobato/inkling-internal/hooks/useSlashCardMenuTrigger'
+import { CardMenu } from '@kobato/inkling/components/ui/CardMenu'
+import { PlusButton, PlusMenu } from '@kobato/inkling/components/ui/PlusMenu'
+import { SlashMenu } from '@kobato/inkling/components/ui/SlashMenu'
+import { createMenuNavigator, type MenuNavigator } from '@kobato/inkling/hooks/card-menu-navigation'
+import { useCardMenu } from '@kobato/inkling/hooks/useCardMenu'
+import { useCardMenuSession } from '@kobato/inkling/hooks/useCardMenuSession'
+import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
+import { useSlashCardMenuTrigger } from '@kobato/inkling/hooks/useSlashCardMenuTrigger'
 import {
   registerMenuArrowsClose,
   registerMenuKeyboardNavigation,
-} from '@kobato/inkling-internal/plugins/behaviour/card-menu-keyboard'
+} from '@kobato/inkling/plugins/behaviour/card-menu-keyboard'
 import {
   shouldHidePlusButtonOnSelectionChange,
   type PlusButtonVerdict,
-} from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
-import { resolveAnchoredPopupPlacement } from '@kobato/inkling-internal/utils/selection-anchored-popup'
+} from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { resolveAnchoredPopupPlacement } from '@kobato/inkling/utils/selection-anchored-popup'
 import { $setSelection } from 'lexical'
 import {
   type Ref,

@@ -1,5 +1,5 @@
-import { useSelectionAnchoredPopup } from '@kobato/inkling-internal/hooks/useSelectionAnchoredPopup'
-import { type PopupRectLike } from '@kobato/inkling-internal/utils/selection-anchored-popup'
+import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
+import { type PopupRectLike } from '@kobato/inkling/utils/selection-anchored-popup'
 import { act, renderHook } from '@testing-library/react'
 import { type LexicalEditor } from 'lexical'
 import { afterEach, describe, expect, it } from 'vitest'

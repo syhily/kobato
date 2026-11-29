@@ -3,7 +3,7 @@ import {
   DRAG_START_THRESHOLD,
   type DragSessionPoint,
   type DragStartSessionListeners,
-} from '@kobato/inkling-internal/utils/draggable/drag-session'
+} from '@kobato/inkling/utils/draggable/drag-session'
 import { describe, expect, it, vi } from 'vitest'
 
 function setup(grab: DragSessionPoint = { x: 10, y: 10 }) {

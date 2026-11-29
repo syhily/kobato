@@ -1,4 +1,4 @@
-import { type SearchResult, useSearchLinks } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import { type SearchResult, useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

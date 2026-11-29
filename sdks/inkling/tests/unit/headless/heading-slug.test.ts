@@ -1,11 +1,11 @@
 import type { SerializedEditorState } from '@kobato/inkling/headless'
 
-import { collectLexicalHeadings } from '@kobato/inkling-internal/headless/collect'
 import {
   createHeadingIdTracker as createHeadingSlugTracker,
   lexicalStateToHtml,
   slugify as slugifyHeadingText,
 } from '@kobato/inkling/headless'
+import { collectLexicalHeadings } from '@kobato/inkling/headless/collect'
 import { lexicalBodyWith, lexicalHeading } from '@kobato/inkling/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 

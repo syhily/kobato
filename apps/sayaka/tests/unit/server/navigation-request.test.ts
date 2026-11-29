@@ -1,6 +1,7 @@
-// @vitest-environment node
-import { isNavigationRequest } from '@sayaka/server/navigation-request'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import { isNavigationRequest } from '@/server/navigation-request'
 
 function requestWithDest(dest: string | null): Request {
   const request = new Request('http://localhost/')

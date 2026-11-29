@@ -1,9 +1,6 @@
 import type { LexicalNode } from 'lexical'
 
-import {
-  createFootnoteTargetKey,
-  resolveImportedFootnoteTargetKey,
-} from '@kobato/inkling-internal/nodes/footnote/footnote-keys'
+import { createFootnoteTargetKey, resolveImportedFootnoteTargetKey } from '@kobato/inkling/nodes/footnote/footnote-keys'
 
 export function parseFootnoteDefinitionSection(
   FootnoteDefinitionNodeClass: new (data: Record<string, unknown>) => LexicalNode,

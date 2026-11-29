@@ -4,10 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./*": "./src/*.ts",
+    "./tests/*": "./tests/*.ts"
   },
   "devDependencies": {
     "@date-fns/tz": "catalog:",

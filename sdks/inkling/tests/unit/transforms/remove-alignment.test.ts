@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
-import { registerRemoveAlignmentTransform } from '@kobato/inkling-internal/transforms/index'
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
+import { registerRemoveAlignmentTransform } from '@kobato/inkling/transforms/index'
 import { HeadingNode } from '@lexical/rich-text'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'

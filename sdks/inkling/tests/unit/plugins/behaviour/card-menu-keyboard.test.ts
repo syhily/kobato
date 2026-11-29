@@ -1,10 +1,10 @@
-import type { ResolvedMenuItem } from '@kobato/inkling-internal/nodes/cards/card-menu-build'
+import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand } from 'lexical'
 
 import {
   registerMenuArrowsClose,
   registerMenuKeyboardNavigation,
-} from '@kobato/inkling-internal/plugins/behaviour/card-menu-keyboard'
+} from '@kobato/inkling/plugins/behaviour/card-menu-keyboard'
 import {
   createEditor,
   KEY_ARROW_DOWN_COMMAND,

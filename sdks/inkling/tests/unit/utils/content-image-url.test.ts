@@ -1,4 +1,4 @@
-import { getImageFilenameFromSrc, parseUrlPathname } from '@kobato/inkling-internal/nodes/base/utils/content-image-url'
+import { getImageFilenameFromSrc, parseUrlPathname } from '@kobato/inkling/nodes/base/utils/content-image-url'
 import { describe, expect, it } from 'vitest'
 
 describe('getImageFilenameFromSrc', () => {

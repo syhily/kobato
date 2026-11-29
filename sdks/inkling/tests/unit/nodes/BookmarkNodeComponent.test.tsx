@@ -1,14 +1,11 @@
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
-import { BookmarkNodeComponent } from '@kobato/inkling-internal/nodes/BookmarkNodeComponent'
-import { registerCardDecorateAdapter } from '@kobato/inkling-internal/nodes/decorate-card'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
+import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { BookmarkNodeComponent } from '@kobato/inkling/nodes/BookmarkNodeComponent'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { LinkNode } from '@lexical/link'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -26,7 +23,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 registerCardDecorateAdapter()
 
-vi.mock('@kobato/inkling-internal/utils/analytics', () => ({
+vi.mock('@kobato/inkling/utils/analytics', () => ({
   default: vi.fn(),
 }))
 
@@ -38,7 +35,7 @@ vi.mock('@lexical/react/LexicalComposerContext', async (importOriginal) => {
   }
 })
 
-vi.mock('@kobato/inkling-internal/components/ui/CardCaptionEditor', () => ({
+vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 

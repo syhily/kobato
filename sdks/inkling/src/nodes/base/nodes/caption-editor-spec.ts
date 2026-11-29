@@ -1,6 +1,6 @@
-import type { NestedEditorSpec } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 
 export const captionEditorSpecBase = {
   name: 'captionEditor',

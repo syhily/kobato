@@ -1,10 +1,10 @@
-import type { ListOptionItem, ListOptionSection } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { ListOptionItem, ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 
-import { InputListGroup, InputListLoadingItem } from '@kobato/inkling-internal/components/ui/InputList'
-import { KeyboardSelectionWithGroups } from '@kobato/inkling-internal/components/ui/KeyboardSelectionWithGroups'
-import { LinkInputSearchItem } from '@kobato/inkling-internal/components/ui/LinkInputSearchItem'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
-import { POPUP_LIST_MAX_HEIGHT } from '@kobato/inkling-internal/utils/selection-anchored-popup'
+import { InputListGroup, InputListLoadingItem } from '@kobato/inkling/components/ui/InputList'
+import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
+import { LinkInputSearchItem } from '@kobato/inkling/components/ui/LinkInputSearchItem'
+import trackEvent from '@kobato/inkling/utils/analytics'
+import { POPUP_LIST_MAX_HEIGHT } from '@kobato/inkling/utils/selection-anchored-popup'
 import { useEffect, useEffectEvent } from 'react'
 export function useLinkDropdownOpenedTracking(context: string, enabled: boolean): void {
   const trackOpened = useEffectEvent(() => {

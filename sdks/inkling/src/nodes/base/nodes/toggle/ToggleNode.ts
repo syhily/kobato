@@ -2,18 +2,18 @@ import type {
   DecoratorNodeProperty,
   NestedEditorFieldMap,
   NestedEditorSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { renderToggleNode } from '@kobato/inkling-internal/nodes/base/nodes/toggle/toggle-renderer'
-import BASIC_NODES from '@kobato/inkling-internal/nodes/BasicNodes'
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { renderToggleNode } from '@kobato/inkling/nodes/base/nodes/toggle/toggle-renderer'
+import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import { $canShowPlaceholderCurry } from '@lexical/text'
 
 export const toggleNestedEditors = [

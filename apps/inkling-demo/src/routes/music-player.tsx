@@ -1,4 +1,4 @@
-import MusicPlayerDemo from '@kobato/inkling-demo/MusicPlayerDemo'
+import MusicPlayerDemo from '@/MusicPlayerDemo'
 
 export default function MusicPlayerRoute() {
   return <MusicPlayerDemo />

@@ -1,18 +1,14 @@
-import { $isImageNode } from '@kobato/inkling-internal/nodes/base/nodes/image/ImageNode'
-import {
-  $createImageNode,
-  ImageNode,
-  type ImageNode as ImageNodeInstance,
-} from '@kobato/inkling-internal/nodes/ImageNode'
-import { createCardPickerStore } from '@kobato/inkling-internal/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
-import { registerCardCommands } from '@kobato/inkling-internal/plugins/behaviour/register-card-commands'
+import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { $createImageNode, ImageNode, type ImageNode as ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
+import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
 import {
   $insertFromSelectorDataset,
   INSERT_FROM_GIF_COMMAND,
   INSERT_FROM_LIBRARY_COMMAND,
   registerSelectorInsertCommands,
-} from '@kobato/inkling-internal/plugins/behaviour/selector-insertion'
+} from '@kobato/inkling/plugins/behaviour/selector-insertion'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $createNodeSelection, $getRoot, $setSelection, type LexicalEditor } from 'lexical'

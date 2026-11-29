@@ -1,8 +1,8 @@
-import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/inkling-internal/nodes/base/export-dom'
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ExportDOMOptions, ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import type { DOMConversionMap, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
-import { cleanBasicHtml } from '@kobato/inkling-internal/html/clean-basic-html'
+import { cleanBasicHtml } from '@kobato/inkling/html/clean-basic-html/index'
 import {
   getNestedEditorSpecs,
   getTransientPropPrivateName,
@@ -10,16 +10,12 @@ import {
   type DecoratorNodeProperty,
   type NestedEditorSpec,
   type TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import {
-  buildImportConversions,
-  validateImportSpec,
-  type CardImportSpec,
-} from '@kobato/inkling-internal/nodes/base/import-spec'
-import { InklingDecoratorNode } from '@kobato/inkling-internal/nodes/base/InklingDecoratorNode'
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import readTextContent from '@kobato/inkling-internal/nodes/base/utils/read-text-content'
-import { populateNestedEditor, setupNestedEditor } from '@kobato/inkling-internal/nodes/nested-editors'
+} from '@kobato/inkling/nodes/base/card-specs'
+import { buildImportConversions, validateImportSpec, type CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+import { InklingDecoratorNode } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+import readTextContent from '@kobato/inkling/nodes/base/utils/read-text-content'
+import { populateNestedEditor, setupNestedEditor } from '@kobato/inkling/nodes/nested-editors'
 import { $generateHtmlFromNodes } from '@lexical/html'
 import { isLexicalEditor } from 'lexical'
 

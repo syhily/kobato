@@ -1,8 +1,5 @@
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import {
-  appendCardCaption,
-  CARD_CAPTION_MARKER_CLASS,
-} from '@kobato/inkling-internal/nodes/base/utils/append-card-caption'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+import { appendCardCaption, CARD_CAPTION_MARKER_CLASS } from '@kobato/inkling/nodes/base/utils/append-card-caption'
 import { describe, expect, it } from 'vitest'
 
 describe('appendCardCaption', function () {

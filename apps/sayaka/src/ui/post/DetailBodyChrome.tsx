@@ -8,14 +8,15 @@ import { sanitizeHtml } from '@kobato/base/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { Comments } from '@sayaka/ui/comments/Comments'
-import { CommentsSkeleton } from '@sayaka/ui/comments/CommentsSkeleton'
-import { LikeButton } from '@sayaka/ui/LikeActions'
-import { postMetaClass, postMetaDateClass, postTitleClass } from '@sayaka/ui/post/postChrome'
-import { TableOfContents } from '@sayaka/ui/post/TableOfContents'
 import { PencilIcon } from 'lucide-react'
 import { type ReactNode, type RefObject, Suspense, useMemo } from 'react'
 import { Await, Link } from 'react-router'
+
+import { Comments } from '@/ui/comments/Comments'
+import { CommentsSkeleton } from '@/ui/comments/CommentsSkeleton'
+import { LikeButton } from '@/ui/LikeActions'
+import { postMetaClass, postMetaDateClass, postTitleClass } from '@/ui/post/postChrome'
+import { TableOfContents } from '@/ui/post/TableOfContents'
 
 const DRAFT_MARKER_LABEL_IDS = {
   draft: { sr: 'public.posts.draftPrefix', visible: 'public.posts.draftBadge' },

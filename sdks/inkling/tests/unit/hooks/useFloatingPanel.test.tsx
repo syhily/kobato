@@ -1,6 +1,6 @@
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import useFloatingPanel from '@kobato/inkling-internal/hooks/useFloatingPanel'
+import useFloatingPanel from '@kobato/inkling/hooks/useFloatingPanel'
 import { LexicalComposerContext, type LexicalComposerContextWithEditor } from '@lexical/react/LexicalComposerContext'
 import { act, render, screen } from '@testing-library/react'
 import { useMemo, useRef } from 'react'

@@ -1,14 +1,14 @@
 import type { LexicalEditor } from 'lexical'
 import type { RefObject } from 'react'
 
-import FloatingToolbar from '@kobato/inkling-internal/components/ui/FloatingToolbar'
-import { default as FormatToolbar } from '@kobato/inkling-internal/components/ui/FormatToolbar'
-import { LinkActionToolbarWithSearch } from '@kobato/inkling-internal/components/ui/LinkActionToolbarWithSearch'
-import { LinkInput } from '@kobato/inkling-internal/components/ui/LinkInput'
-import { SnippetActionToolbar } from '@kobato/inkling-internal/components/ui/SnippetActionToolbar'
-import { useInklingLinkingSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { type HiddenFormat } from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
-import { $applyLinkToSelection } from '@kobato/inkling-internal/plugins/behaviour/link-editing'
+import FloatingToolbar from '@kobato/inkling/components/ui/FloatingToolbar'
+import { default as FormatToolbar } from '@kobato/inkling/components/ui/FormatToolbar'
+import { LinkActionToolbarWithSearch } from '@kobato/inkling/components/ui/LinkActionToolbarWithSearch'
+import { LinkInput } from '@kobato/inkling/components/ui/LinkInput'
+import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
+import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import { $applyLinkToSelection } from '@kobato/inkling/plugins/behaviour/link-editing'
 export const toolbarItemTypes = {
   snippet: 'snippet',
   link: 'link',

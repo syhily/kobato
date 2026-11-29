@@ -4,8 +4,9 @@ import type { ReactNode } from 'react'
 
 import { Button, buttonVariants } from '@kobato/ui/components/button'
 import { IconButtonContent } from '@kobato/ui/components/icon-button-content'
-import { LazyPopup as Popup } from '@sayaka/ui/widgets/LazyPopup'
 import { Suspense, lazy, useCallback, useState } from 'react'
+
+import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 
 export interface QRDialogProps extends VariantProps<typeof buttonVariants> {
   url: string

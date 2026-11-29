@@ -1,9 +1,9 @@
-import type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/index'
 import type { LexicalEditor, SerializedParagraphNode } from 'lexical'
 
-import { DEFAULT_HTML_NODES } from '@kobato/inkling-internal/html/default-html-nodes'
-import { lexicalStateToHtml } from '@kobato/inkling-internal/html/headless-html'
-import { BaseImageNode } from '@kobato/inkling-internal/nodes/base'
+import { DEFAULT_HTML_NODES } from '@kobato/inkling/html/default-html-nodes'
+import { lexicalStateToHtml } from '@kobato/inkling/html/headless-html'
+import { BaseImageNode } from '@kobato/inkling/nodes/base/index'
 import { htmlToLexical } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { HeadingNode } from '@lexical/rich-text'

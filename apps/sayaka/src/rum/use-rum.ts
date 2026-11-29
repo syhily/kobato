@@ -1,18 +1,20 @@
 import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
-import type { RumConsent } from '@sayaka/rum/rum-consent'
 
 import { frontendRumBootstrapSchema } from '@kobato/settings/telemetry/rum'
-import { rumRouteContextFromMatches } from '@sayaka/rum/rum-route'
 import { useEffect } from 'react'
 import { useMatches } from 'react-router'
 
-type RumModule = typeof import('@sayaka/rum/openobserve-rum')
+import type { RumConsent } from '@/rum/rum-consent'
+
+import { rumRouteContextFromMatches } from '@/rum/rum-route'
+
+type RumModule = typeof import('@/rum/openobserve-rum')
 
 let rumModulePromise: Promise<RumModule> | null = null
 let pendingStopTimer: ReturnType<typeof setTimeout> | null = null
 
 function loadRumModule(): Promise<RumModule> {
-  rumModulePromise ??= import('@sayaka/rum/openobserve-rum')
+  rumModulePromise ??= import('@/rum/openobserve-rum')
   return rumModulePromise
 }
 

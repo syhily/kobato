@@ -10,8 +10,12 @@ import type { CommentFormUser } from '@kobato/catalog/model'
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { CommentItem } from '@sayaka/ui/comments/comment-item/CommentItem'
-import { CommentReplyForm } from '@sayaka/ui/comments/CommentReplyForm'
+import { useMutation } from '@tanstack/react-query'
+import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
+import { flushSync } from 'react-dom'
+
+import { CommentItem } from '@/ui/comments/comment-item/CommentItem'
+import { CommentReplyForm } from '@/ui/comments/CommentReplyForm'
 import {
   CommentsActionsContext,
   CommentsIdentityContext,
@@ -22,10 +26,7 @@ import {
   useCommentsActions,
   useCommentsReplySlot,
   useCommentsTree,
-} from '@sayaka/ui/comments/comments-context'
-import { useMutation } from '@tanstack/react-query'
-import { type ReactNode, useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
-import { flushSync } from 'react-dom'
+} from '@/ui/comments/comments-context'
 
 export interface CommentsProps {
   commentKey: string

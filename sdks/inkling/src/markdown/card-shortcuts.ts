@@ -1,6 +1,6 @@
-import { FENCE_KEYBOARD_REGEXP } from '@kobato/inkling-internal/markdown/grammar'
-import { $selectDecoratorNode } from '@kobato/inkling-internal/utils'
-import { getRegisteredNodeMap } from '@kobato/inkling-internal/utils/lexical-internals'
+import { FENCE_KEYBOARD_REGEXP } from '@kobato/inkling/markdown/grammar'
+import { $selectDecoratorNode } from '@kobato/inkling/utils/index'
+import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import {
   $createParagraphNode,
   $getEditor,

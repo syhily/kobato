@@ -30,7 +30,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const { LikeButton } = await import('@sayaka/ui/LikeActions')
+const { LikeButton } = await import('@/ui/LikeActions')
 
 vi.mock('@number-flow/react', () => ({
   default: ({ value }: { value: number }) => <span>{value}</span>,

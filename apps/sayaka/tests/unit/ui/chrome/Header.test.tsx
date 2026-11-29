@@ -1,8 +1,9 @@
 import type { NavigationItem } from '@kobato/settings/types'
 
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { Header } from '@sayaka/ui/chrome/Header'
 import { describe, expect, it } from 'vitest'
+
+import { Header } from '@/ui/chrome/Header'
 
 describe('security / tabnabbing — Header external nav links', () => {
   it('adds noopener noreferrer to navigation links with target="_blank"', () => {

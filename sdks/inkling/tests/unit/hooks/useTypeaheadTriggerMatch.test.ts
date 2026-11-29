@@ -1,4 +1,4 @@
-import useTypeaheadTriggerMatch from '@kobato/inkling-internal/hooks/useTypeaheadTriggerMatch'
+import useTypeaheadTriggerMatch from '@kobato/inkling/hooks/useTypeaheadTriggerMatch'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

@@ -1,5 +1,6 @@
-import { loader } from '@sayaka/routes/not-found'
 import { describe, expect, it } from 'vitest'
+
+import { loader } from '@/routes/not-found'
 
 describe('route: public/not-found', () => {
   describe('loader', () => {

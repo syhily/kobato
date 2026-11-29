@@ -1,8 +1,8 @@
-import type { PopupProps } from '@sayaka/ui/widgets/Popup'
-
 import { Suspense, lazy } from 'react'
 
-const Popup = lazy(() => import('@sayaka/ui/widgets/Popup').then((module) => ({ default: module.Popup })))
+import type { PopupProps } from '@/ui/widgets/Popup'
+
+const Popup = lazy(() => import('@/ui/widgets/Popup').then((module) => ({ default: module.Popup })))
 
 export function LazyPopup(props: PopupProps) {
   return (

@@ -1,5 +1,5 @@
-import { $isGalleryNode, GalleryNode } from '@kobato/inkling-internal/nodes/GalleryNode'
-import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
+import { $isGalleryNode, GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   $insertDraggedImage,
   $mergeImagesIntoGallery,
@@ -10,7 +10,7 @@ import {
   isImageCardDropAllowed,
   resolveDragMarkerRefresh,
   shouldRemoveDropSource,
-} from '@kobato/inkling-internal/plugins/behaviour/drop-surgery'
+} from '@kobato/inkling/plugins/behaviour/drop-surgery'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {

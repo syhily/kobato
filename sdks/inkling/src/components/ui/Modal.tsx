@@ -1,8 +1,8 @@
 import type { ReactNode, KeyboardEvent } from 'react'
 
-import CloseIcon from '@kobato/inkling-internal/assets/icons/inkling-close.svg?react'
-import Portal from '@kobato/inkling-internal/components/ui/Portal'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
+import Portal from '@kobato/inkling/components/ui/Portal'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 
 export function Modal({ isOpen, onClose, children }: { isOpen?: boolean; onClose: () => void; children?: ReactNode }) {
   const labels = useInklingLabels()

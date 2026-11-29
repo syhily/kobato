@@ -6,11 +6,12 @@ import type { CommentFormUser } from '@kobato/catalog/model'
 
 import { makeComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { makeLeafContext } from '@sayaka/tests/utils/comments-leaf'
-import { CommentItem } from '@sayaka/ui/comments/comment-item/CommentItem'
-import { CommentReplyForm } from '@sayaka/ui/comments/CommentReplyForm'
-import { Comments } from '@sayaka/ui/comments/Comments'
+import { makeLeafContext } from '@tests/utils/comments-leaf'
 import { describe, expect, it } from 'vitest'
+
+import { CommentItem } from '@/ui/comments/comment-item/CommentItem'
+import { CommentReplyForm } from '@/ui/comments/CommentReplyForm'
+import { Comments } from '@/ui/comments/Comments'
 
 const aliceComment: Partial<CommentItemType> = {
   id: '1',

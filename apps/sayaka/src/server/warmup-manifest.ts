@@ -11,11 +11,12 @@ import {
   type WarmupManifest,
 } from '@kobato/base/distribution/warmup-manifest'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
-import { seaVfsRoot } from '@sayaka/server/sea'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchRoutes, type RouteObject } from 'react-router'
+
+import { seaVfsRoot } from '@/server/sea'
 
 let cached: WarmupManifest | null | undefined
 

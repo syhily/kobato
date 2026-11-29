@@ -1,6 +1,6 @@
-import type { EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-datasets'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 
-import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling-internal/labels/inkling-labels'
+import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling/labels/inkling-labels'
 import { createContext } from 'react'
 export interface InklingUiPrefsContextValue {
   darkMode: boolean

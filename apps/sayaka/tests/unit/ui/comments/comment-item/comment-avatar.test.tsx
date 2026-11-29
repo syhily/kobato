@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
 import { makeComment } from '@kobato/api/tests/utils/catalog'
-import { CommentAvatar } from '@sayaka/ui/comments/comment-item/CommentAuthorLine'
 import { fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { CommentAvatar } from '@/ui/comments/comment-item/CommentAuthorLine'
 
 function renderAvatar() {
   return render(<CommentAvatar comment={makeComment({ userId: '42' })} depth={1} />)

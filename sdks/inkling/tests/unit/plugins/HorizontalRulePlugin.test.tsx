@@ -1,5 +1,5 @@
-import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { HorizontalRulePlugin } from '@kobato/inkling-internal/plugins/HorizontalRulePlugin'
+import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'

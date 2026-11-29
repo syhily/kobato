@@ -1,15 +1,17 @@
 import type { FrontendRumBootstrap } from '@kobato/settings/telemetry/rum'
 import type { DatadogRum, RumInitConfiguration } from '@openobserve/browser-rum-slim'
-import type { RumBudgetSnapshot, RumBudgetStore } from '@sayaka/rum/rum-budget'
-import type { RumRouteContext } from '@sayaka/rum/rum-route'
 
 import { orpc } from '@kobato/api/browser/client'
 import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
 import { APP_VERSION } from '@kobato/base/distribution/app'
 import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/settings/telemetry/rum'
 import { getLogger } from '@kobato/ui/lib/logger'
-import { createRumEventPolicy } from '@sayaka/rum/rum-sanitizer'
-import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@sayaka/rum/rum-url-policy'
+
+import type { RumBudgetSnapshot, RumBudgetStore } from '@/rum/rum-budget'
+import type { RumRouteContext } from '@/rum/rum-route'
+
+import { createRumEventPolicy } from '@/rum/rum-sanitizer'
+import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@/rum/rum-url-policy'
 
 const log = getLogger('rum')
 

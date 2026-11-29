@@ -1,5 +1,5 @@
-import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { registerPasteHandler } from '@kobato/inkling-internal/plugins/behaviour/register-paste-handler'
+import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { registerPasteHandler } from '@kobato/inkling/plugins/behaviour/register-paste-handler'
 import { createEditor, PASTE_COMMAND, type LexicalEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

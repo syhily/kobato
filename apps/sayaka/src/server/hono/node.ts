@@ -1,5 +1,3 @@
-import type { HonoServerOptionsBase } from '@sayaka/server/hono/types/hono-server-options-base.d.ts'
-import type { CreateNodeServerOptions } from '@sayaka/server/hono/types/node.https.d.ts'
 import type { BlankEnv } from 'hono/types'
 import type { AddressInfo } from 'node:net'
 
@@ -7,17 +5,21 @@ import { type ServerType, serve } from '@hono/node-server'
 import { type ServeStaticOptions, serveStatic } from '@hono/node-server/serve-static'
 import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@kobato/base/distribution/sea-assets'
 import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
-import { sayakaConfig } from '@sayaka/server/config'
-import { bindIncomingRequestSocketInfo, getBuildMode, importBuild } from '@sayaka/server/hono/build-runtime'
-import { cache } from '@sayaka/server/hono/cache-middleware'
-import { getViteDevServer } from '@sayaka/server/hono/dev-server-ref'
-import { getLogger } from '@sayaka/server/logger'
-import { seaVfsRoot } from '@sayaka/server/sea'
 import { type Env, Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequestHandler } from 'react-router'
+
+import type { HonoServerOptionsBase } from '@/server/hono/types/hono-server-options-base.d.ts'
+import type { CreateNodeServerOptions } from '@/server/hono/types/node.https.d.ts'
+
+import { sayakaConfig } from '@/server/config'
+import { bindIncomingRequestSocketInfo, getBuildMode, importBuild } from '@/server/hono/build-runtime'
+import { cache } from '@/server/hono/cache-middleware'
+import { getViteDevServer } from '@/server/hono/dev-server-ref'
+import { getLogger } from '@/server/logger'
+import { seaVfsRoot } from '@/server/sea'
 
 const log = getLogger('hono')
 

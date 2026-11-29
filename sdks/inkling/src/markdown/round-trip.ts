@@ -1,23 +1,23 @@
-import type { HostCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
+import type { HostCard } from '@kobato/inkling/nodes/cards/host-cards'
 import type { Klass, LexicalNode, SerializedEditorState } from 'lexical'
 
-import { codeBlockFence, stripFenceLines } from '@kobato/inkling-internal/markdown/card-shortcuts'
-import { FENCE_END_REGEXP, FENCE_IMPORT_REGEXP } from '@kobato/inkling-internal/markdown/grammar'
-import { DEFAULT_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers'
-import { MINIMAL_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
-import { assembleCardNodeOnce } from '@kobato/inkling-internal/nodes/assemble-card-node'
+import { codeBlockFence, stripFenceLines } from '@kobato/inkling/markdown/card-shortcuts'
+import { FENCE_END_REGEXP, FENCE_IMPORT_REGEXP } from '@kobato/inkling/markdown/grammar'
+import { DEFAULT_TRANSFORMERS } from '@kobato/inkling/markdown/transformers'
+import { MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import { assembleCardNodeOnce } from '@kobato/inkling/nodes/assemble-card-node'
 import {
   $createMarkdownNode,
   $isMarkdownNode,
   MarkdownNode,
-} from '@kobato/inkling-internal/nodes/base/nodes/markdown/MarkdownNode'
+} from '@kobato/inkling/nodes/base/nodes/markdown/MarkdownNode'
 import {
   CARD_MARKDOWN_DECLARATIONS,
   createCardTransformer,
-} from '@kobato/inkling-internal/nodes/cards/card-markdown-transformers'
-import { getHostCards } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
-import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
-import { resolveGfmPipeTableLines } from '@kobato/inkling-internal/nodes/table/table-facts'
+} from '@kobato/inkling/nodes/cards/card-markdown-transformers'
+import { getHostCards } from '@kobato/inkling/nodes/cards/host-card-registry'
+import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+import { resolveGfmPipeTableLines } from '@kobato/inkling/nodes/table/table-facts'
 import {
   $createTableCellNode,
   $createTableNode,
@@ -29,7 +29,7 @@ import {
   TableNode,
   TableRowNode,
   type TableCellHeaderState,
-} from '@kobato/inkling-internal/nodes/table/TableNodes'
+} from '@kobato/inkling/nodes/table/TableNodes'
 import { createHeadlessEditor } from '@lexical/headless'
 import { LinkNode } from '@lexical/link'
 import { ListItemNode, ListNode } from '@lexical/list'

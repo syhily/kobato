@@ -2,8 +2,8 @@ import {
   BaseGalleryNode,
   galleryNestedEditors,
   galleryTransientProps,
-} from '@kobato/inkling-internal/nodes/base/nodes/gallery/GalleryNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const galleryDeclaration = checkedCardDeclaration({
   nodeType: 'gallery',

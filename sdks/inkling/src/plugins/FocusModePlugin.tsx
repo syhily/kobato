@@ -1,4 +1,4 @@
-import { registerFocusMode } from '@kobato/inkling-internal/plugins/behaviour/focus-mode'
+import { registerFocusMode } from '@kobato/inkling/plugins/behaviour/focus-mode'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 

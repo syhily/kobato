@@ -5,7 +5,7 @@ import {
   popupMaxHeightBudget,
   resolveAnchoredPopupPlacement,
   type PopupRectLike,
-} from '@kobato/inkling-internal/utils/selection-anchored-popup'
+} from '@kobato/inkling/utils/selection-anchored-popup'
 import { describe, expect, it } from 'vitest'
 
 function rect(top: number, left: number, width: number, height: number): PopupRectLike {

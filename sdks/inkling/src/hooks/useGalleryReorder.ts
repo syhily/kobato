@@ -1,23 +1,19 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 import type {
   DraggableInfo,
   DroppablePosition,
   DropResolution,
-} from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
 import type { Dispatch, SetStateAction } from 'react'
 
-import useDropTarget from '@kobato/inkling-internal/hooks/useDropTarget'
-import { pick } from '@kobato/inkling-internal/utils'
+import useDropTarget from '@kobato/inkling/hooks/useDropTarget'
 import {
   isGalleryImageDrag,
   resolveGalleryDrop,
   resolveGallerySourceRemoval,
-} from '@kobato/inkling-internal/utils/draggable/gallery-drop'
-import {
-  createReorderGeometry,
-  resolveDrop,
-  resolveReorder,
-} from '@kobato/inkling-internal/utils/draggable/reorder-rules'
+} from '@kobato/inkling/utils/draggable/gallery-drop'
+import { createReorderGeometry, resolveDrop, resolveReorder } from '@kobato/inkling/utils/draggable/reorder-rules'
+import { pick } from '@kobato/inkling/utils/index'
 export type { GalleryImage }
 
 interface UseGalleryReorderOptions {

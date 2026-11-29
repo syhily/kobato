@@ -1,4 +1,4 @@
-import type { PanelSuppression } from '@kobato/inkling-internal/utils/panel-suppression'
+import type { PanelSuppression } from '@kobato/inkling/utils/panel-suppression'
 import type { RefObject } from 'react'
 
 import {
@@ -13,13 +13,10 @@ import {
   type PanelSize,
   type PanelSpacing,
   type PanelViewport,
-} from '@kobato/inkling-internal/utils/floating-panel'
-import {
-  createPanelDragSession,
-  type PanelDragActiveListeners,
-} from '@kobato/inkling-internal/utils/panel-drag-session'
-import { getScrollAncestor } from '@kobato/inkling-internal/utils/scroll-ancestor'
-import { debounce } from '@kobato/inkling-internal/utils/timing'
+} from '@kobato/inkling/utils/floating-panel'
+import { createPanelDragSession, type PanelDragActiveListeners } from '@kobato/inkling/utils/panel-drag-session'
+import { getScrollAncestor } from '@kobato/inkling/utils/scroll-ancestor'
+import { debounce } from '@kobato/inkling/utils/timing'
 
 export interface PanelReclampInput {
   position: PanelPosition

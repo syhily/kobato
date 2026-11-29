@@ -3,22 +3,19 @@ import type {
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
-import {
-  transientInitialFileProp,
-  transientTriggerFileDialogProp,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
+import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { captionEditorSpecBase } from '@kobato/inkling-internal/nodes/base/nodes/caption-editor-spec'
-import { formatVideoDuration } from '@kobato/inkling-internal/nodes/base/nodes/video/format-video-duration'
-import { renderVideoNode } from '@kobato/inkling-internal/nodes/base/nodes/video/video-renderer'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { captionEditorSpecBase } from '@kobato/inkling/nodes/base/nodes/caption-editor-spec'
+import { formatVideoDuration } from '@kobato/inkling/nodes/base/nodes/video/format-video-duration'
+import { renderVideoNode } from '@kobato/inkling/nodes/base/nodes/video/video-renderer'
 
 export const videoNestedEditors = [
   { ...captionEditorSpecBase, nullable: true },

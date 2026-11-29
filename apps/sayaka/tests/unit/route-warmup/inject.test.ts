@@ -1,5 +1,6 @@
-import { injectWarmupChunks } from '@sayaka/route-warmup/inject'
 import { describe, expect, it } from 'vitest'
+
+import { injectWarmupChunks } from '@/route-warmup/inject'
 
 const SENTINEL = '__ROUTE_WARMUP_CHUNKS__'
 

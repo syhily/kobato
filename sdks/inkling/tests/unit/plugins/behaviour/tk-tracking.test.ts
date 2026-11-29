@@ -1,8 +1,8 @@
-import type { TKHandle } from '@kobato/inkling-internal/plugins/behaviour/tk-handle'
+import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 
-import { $createTKNode, TKNode } from '@kobato/inkling-internal/nodes/base'
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling-internal/plugins/behaviour/tk-tracking'
+import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,12 +1,12 @@
-import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/inkling-internal/nodes/base/nodes/header/HeaderNode'
-import { headerBackgroundUploadIntent } from '@kobato/inkling-internal/nodes/upload-intent'
-import { getImageDimensions } from '@kobato/inkling-internal/utils/get-image-dimensions'
+import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling-internal/utils/get-image-dimensions')
+const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(vi.fn() as never)
 
 afterAll(() => {

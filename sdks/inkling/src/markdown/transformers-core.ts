@@ -1,4 +1,4 @@
-import { inlineDelimiterTag } from '@kobato/inkling-internal/markdown/grammar'
+import { inlineDelimiterTag } from '@kobato/inkling/markdown/grammar'
 import {
   ORDERED_LIST,
   TEXT_FORMAT_TRANSFORMERS,

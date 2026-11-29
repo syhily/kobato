@@ -8,9 +8,9 @@ import {
   $isAtLinkSearchNode,
   $isZWNJNode,
   AtLinkNode,
-} from '@kobato/inkling-internal/nodes/base'
-import { $createBookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
-import { editorOwnsFocus } from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+} from '@kobato/inkling/nodes/base/index'
+import { $createBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $createLinkNode } from '@lexical/link'
 import { $insertFirst, mergeRegister } from '@lexical/utils'
 import {

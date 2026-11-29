@@ -1,5 +1,5 @@
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { ERROR_TYPE } from '@kobato/inkling-internal/services/gif'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { ERROR_TYPE } from '@kobato/inkling/services/gif'
 
 export function Error({ error }: { error?: string }) {
   const labels = useInklingLabels()

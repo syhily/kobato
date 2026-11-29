@@ -1,7 +1,7 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
-import { datasetToGalleryImage } from '@kobato/inkling-internal/nodes/base/utils/gallery-image-fill'
-import { adjustInsertIndexForRemoval } from '@kobato/inkling-internal/utils/draggable/reorder-rules'
+import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
+import { adjustInsertIndexForRemoval } from '@kobato/inkling/utils/draggable/reorder-rules'
 
 export interface GalleryDragFacts {
   type?: string

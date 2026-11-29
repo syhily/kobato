@@ -1,16 +1,16 @@
-import EyedropperIcon from '@kobato/inkling-internal/assets/icons/inkling-eyedropper.svg?react'
-import ImgBgIcon from '@kobato/inkling-internal/assets/icons/inkling-img-bg.svg?react'
-import { Button } from '@kobato/inkling-internal/components/ui/Button'
+import EyedropperIcon from '@kobato/inkling/assets/icons/inkling-eyedropper.svg?react'
+import ImgBgIcon from '@kobato/inkling/assets/icons/inkling-img-bg.svg?react'
+import { Button } from '@kobato/inkling/components/ui/Button'
 import {
   resolveSelectedSwatchTitle,
   resolveSwatchDisplayColor,
   resolveSwatchValue,
-} from '@kobato/inkling-internal/components/ui/color-swatch'
-import { Tooltip } from '@kobato/inkling-internal/components/ui/Tooltip'
-import { useClickOutside } from '@kobato/inkling-internal/hooks/useClickOutside'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { cx } from '@kobato/inkling-internal/utils/cx'
-import { getAccentColor } from '@kobato/inkling-internal/utils/get-accent-color'
+} from '@kobato/inkling/components/ui/color-swatch'
+import { Tooltip } from '@kobato/inkling/components/ui/Tooltip'
+import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { cx } from '@kobato/inkling/utils/cx'
+import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
   type FragmentInstance,

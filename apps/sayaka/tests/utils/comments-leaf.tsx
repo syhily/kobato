@@ -7,7 +7,7 @@ import {
   type CommentsActionsContextValue,
   type CommentsIdentityContextValue,
   type CommentsReplySlotContextValue,
-} from '@sayaka/ui/comments/comments-context'
+} from '@/ui/comments/comments-context'
 
 export interface LeafContextOverrides {
   identity?: Partial<CommentsIdentityContextValue>

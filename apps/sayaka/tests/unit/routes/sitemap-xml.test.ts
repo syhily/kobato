@@ -1,9 +1,10 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader as sitemapLoader } from '@sayaka/routes/sitemap-xml'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as sitemapLoader } from '@/routes/sitemap-xml'
 
 const SITEMAP_ETAG = '"7dab91e0a3c91f5f2347a999668b9cab"'
 const SITEMAP_BODY =

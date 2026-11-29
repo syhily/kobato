@@ -1,15 +1,15 @@
-import type { EmojiLocale } from '@kobato/inkling-internal/plugins/behaviour/emoji-search-index'
+import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
 
-import EmojiPickerPortal from '@kobato/inkling-internal/components/ui/EmojiPickerPortal'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '@kobato/inkling-internal/labels/inkling-labels'
+import EmojiPickerPortal from '@kobato/inkling/components/ui/EmojiPickerPortal'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
 import { render, screen } from '@testing-library/react'
 import { type RefObject, type ReactNode, useMemo } from 'react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 const pickerPropsSpy = vi.hoisted(() => vi.fn())
 
-const ink_components_ui_EmojiPicker = await import('@kobato/inkling-internal/components/ui/EmojiPicker')
+const ink_components_ui_EmojiPicker = await import('@kobato/inkling/components/ui/EmojiPicker')
 vi.spyOn(ink_components_ui_EmojiPicker, 'default').mockImplementation(((props: Record<string, unknown>) => {
   pickerPropsSpy(props)
   return <div data-testid="emoji-picker" />

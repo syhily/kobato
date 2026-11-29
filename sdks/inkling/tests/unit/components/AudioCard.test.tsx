@@ -1,4 +1,4 @@
-import { AudioCard } from '@kobato/inkling-internal/components/ui/cards/AudioCard'
+import { AudioCard } from '@kobato/inkling/components/ui/cards/AudioCard'
 import { createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'

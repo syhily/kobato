@@ -1,4 +1,4 @@
-import { searchRedirectResponse } from '@sayaka/server/site-files'
+import { searchRedirectResponse } from '@/server/site-files'
 
 import type { Route } from './+types/search'
 

@@ -4,11 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./tests/*": "./tests/*",
-    "./*": [
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    },
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    }
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "catalog:",

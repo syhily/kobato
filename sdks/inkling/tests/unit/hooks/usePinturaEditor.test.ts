@@ -1,11 +1,11 @@
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import usePinturaEditor from '@kobato/inkling-internal/hooks/usePinturaEditor'
-import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import usePinturaEditor from '@kobato/inkling/hooks/usePinturaEditor'
+import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { type ReactNode, createElement, useMemo } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_analytics = await import('@kobato/inkling-internal/utils/analytics')
+const ink_utils_analytics = await import('@kobato/inkling/utils/analytics')
 vi.spyOn(ink_utils_analytics, 'default').mockImplementation(vi.fn() as never)
 
 afterAll(() => {

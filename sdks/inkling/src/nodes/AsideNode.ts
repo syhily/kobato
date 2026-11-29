@@ -1,4 +1,4 @@
-import { AsideNode as BaseAsideNode } from '@kobato/inkling-internal/nodes/base'
+import { AsideNode as BaseAsideNode } from '@kobato/inkling/nodes/base/index'
 import { addClassNamesToElement, $createParagraphNode, type EditorConfig } from 'lexical'
 
 export class AsideNode extends BaseAsideNode {

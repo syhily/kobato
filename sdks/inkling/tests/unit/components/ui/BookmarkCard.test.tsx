@@ -1,8 +1,8 @@
-import type { SearchLinksFn } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { SearchLinksFn } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactElement } from 'react'
 
-import { BookmarkCard, BookmarkIcon } from '@kobato/inkling-internal/components/ui/cards/BookmarkCard'
-import { InklingHostIntegrationProvider } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import { BookmarkCard, BookmarkIcon } from '@kobato/inkling/components/ui/cards/BookmarkCard'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createEditor } from 'lexical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,7 +21,7 @@ function renderWithSearchLinks(searchLinks: SearchLinksFn, ui: ReactElement) {
   )
 }
 
-const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling-internal/components/ui/CardCaptionEditor')
+const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
 vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation((() => (
   <div data-testid="card-caption-editor" />
 )) as never)

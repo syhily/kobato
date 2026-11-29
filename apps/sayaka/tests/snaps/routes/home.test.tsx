@@ -2,8 +2,9 @@ import type { ClientPostWithMetadata } from '@kobato/catalog/model'
 
 import { makePost, makePostList, makeTag } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { HomeLayoutBody } from '@sayaka/ui/post/PostListViews'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { HomeLayoutBody } from '@/ui/post/PostListViews'
 
 function withMetadata(post: ReturnType<typeof makePost>): ClientPostWithMetadata {
   return { ...post, meta: { likes: 5, views: 42, comments: 3 } }

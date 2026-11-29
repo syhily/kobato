@@ -17,10 +17,11 @@ import {
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { commentFlags } from '@sayaka/ui/comments/comment-item/comment-flags'
-import { commentFooterButtonClass } from '@sayaka/ui/comments/comment-item/presentation'
-import { useCommentsActions, useCommentsIdentity } from '@sayaka/ui/comments/comments-context'
 import { useMutation } from '@tanstack/react-query'
+
+import { commentFlags } from '@/ui/comments/comment-item/comment-flags'
+import { commentFooterButtonClass } from '@/ui/comments/comment-item/presentation'
+import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface CommentActionsProps {
   comment: CommentItemType

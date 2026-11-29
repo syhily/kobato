@@ -1,11 +1,6 @@
 import type { SVGProps } from 'react'
 
-import {
-  CardMenu,
-  CardMenuItem,
-  CardMenuSection,
-  CardSnippetItem,
-} from '@kobato/inkling-internal/components/ui/CardMenu'
+import { CardMenu, CardMenuItem, CardMenuSection, CardSnippetItem } from '@kobato/inkling/components/ui/CardMenu'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

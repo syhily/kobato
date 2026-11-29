@@ -1,10 +1,10 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 import {
   isGalleryImageDrag,
   resolveGalleryDrop,
   resolveGallerySourceRemoval,
-} from '@kobato/inkling-internal/utils/draggable/gallery-drop'
+} from '@kobato/inkling/utils/draggable/gallery-drop'
 import { describe, expect, it } from 'vitest'
 
 function facts(dataset: Record<string, unknown>, overrides: { type?: string; cardName?: string } = { type: 'image' }) {

@@ -1,9 +1,9 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import { CardCaptionEditor } from '@kobato/inkling-internal/components/ui/CardCaptionEditor'
-import { ReadOnlyOverlay } from '@kobato/inkling-internal/components/ui/ReadOnlyOverlay'
-import { UrlInput } from '@kobato/inkling-internal/components/ui/UrlInput'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import { CardCaptionEditor } from '@kobato/inkling/components/ui/CardCaptionEditor'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
+import { UrlInput } from '@kobato/inkling/components/ui/UrlInput'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useState } from 'react'
 interface BookmarkCardProps {
   author?: string

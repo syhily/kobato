@@ -1,100 +1,16 @@
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
-const TABLE_DIR = join(REPO_ROOT, 'tools/tsconfig')
 const COMMENT_EDITOR_ENTRY = join(REPO_ROOT, 'sdks/comments/src/CommentBodyEditor.tsx')
 const LAZY_WRAPPER = join(REPO_ROOT, 'sdks/comments/src/LazyCommentBodyEditor.tsx')
 
-const ASSET_SPECIFIER = /\.(?:css|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|json|txt|md)(?:\?.*)?$/
-
-const pathTable = (
-  JSON.parse(readFileSync(join(TABLE_DIR, 'tsconfig.base.json'), 'utf8')) as {
-    compilerOptions: { paths: Record<string, string[]> }
-  }
-).compilerOptions.paths
-
-const PACKAGE_DIRS: Record<string, string> = Object.fromEntries(REPO_PACKAGES.map((pkg) => [pkg.name, pkg.dir]))
-
-function resolveFile(path: string): string | null {
-  for (const candidate of [
-    path,
-    `${path}.ts`,
-    `${path}.tsx`,
-    `${path}.mts`,
-    join(path, 'index.ts'),
-    join(path, 'index.tsx'),
-  ]) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return candidate
-    }
-  }
-  return null
-}
-
-function viaPathTable(specifier: string): string | null {
-  if (Object.hasOwn(pathTable, specifier)) {
-    for (const target of pathTable[specifier]!) {
-      const hit = resolveFile(resolve(TABLE_DIR, target))
-      if (hit !== null) {
-        return hit
-      }
-    }
-    return null
-  }
-  let best: { prefix: string; targets: string[]; star: string } | null = null
-  for (const [alias, targets] of Object.entries(pathTable)) {
-    const star = alias.indexOf('*')
-    if (star === -1) {
-      continue
-    }
-    const prefix = alias.slice(0, star)
-    const suffix = alias.slice(star + 1)
-    if (!specifier.startsWith(prefix) || !specifier.endsWith(suffix)) {
-      continue
-    }
-    if (best !== null && best.prefix.length >= prefix.length) {
-      continue
-    }
-    best = { prefix, targets, star: specifier.slice(prefix.length, specifier.length - suffix.length) }
-  }
-  if (best === null) {
-    return null
-  }
-  for (const target of best.targets) {
-    const hit = resolveFile(resolve(TABLE_DIR, target.replace('*', best.star)))
-    if (hit !== null) {
-      return hit
-    }
-  }
-  return null
-}
-
-function viaPackageConvention(specifier: string): string | null {
-  const scoped = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]!
-  const dir = PACKAGE_DIRS[scoped]
-  if (dir === undefined) {
-    return null
-  }
-  const rest = specifier.slice(scoped.length + 1)
-  return rest === '' ? resolveFile(join(REPO_ROOT, dir, 'src')) : resolveFile(join(REPO_ROOT, dir, 'src', rest))
-}
-
-const ALIAS_PREFIXES = Object.keys(pathTable).map((alias) => alias.replace(/\*$/, ''))
-
-function workspaceLooking(specifier: string): boolean {
-  return specifier.startsWith('@kobato/') || ALIAS_PREFIXES.some((prefix) => specifier.startsWith(prefix))
-}
-
 function resolveSpecifier(fromFile: string, specifier: string): string | null {
-  if (specifier.startsWith('.')) {
-    return resolveFile(resolve(dirname(fromFile), specifier))
-  }
-  return viaPathTable(specifier) ?? viaPackageConvention(specifier)
+  return resolveWorkspaceSpecifier(fromFile, specifier)
 }
 
 function stripComments(source: string): string {
@@ -158,7 +74,7 @@ function staticClosure(entry: string): Closure {
       }
       if (specifier.startsWith('.')) {
         unresolved.add(specifier)
-      } else if (workspaceLooking(specifier)) {
+      } else if (isWorkspaceSpecifier(specifier)) {
         unresolved.add(specifier)
       } else {
         externals.add(specifier)
@@ -254,7 +170,7 @@ describe('comment composer lazy-chunk closure', () => {
     expect(closure.files.size, 'the closure walk must reach the real editor graph').toBeGreaterThan(100)
     expect(
       [...closure.unresolved].sort(),
-      'every specifier in the closure must resolve through the path table or the package wildcard-export convention',
+      'every workspace specifier in the closure must resolve through its package exports',
     ).toEqual([])
     expect(
       closureViolations(closure),

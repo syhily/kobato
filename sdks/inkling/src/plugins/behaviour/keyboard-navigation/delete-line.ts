@@ -1,12 +1,12 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
 
 import {
   $getLogicallyAdjacentCard,
   $isCaretAtBlockTop,
   dispatchSelectedCardDeletion,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
-import { $selectDecoratorNode } from '@kobato/inkling-internal/utils'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
+import { $selectDecoratorNode } from '@kobato/inkling/utils/index'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_LOW, DELETE_LINE_COMMAND } from 'lexical'
 
 export function registerDeleteLineCommand(editor: LexicalEditor, deps: KeyboardNavigationDeps): () => void {

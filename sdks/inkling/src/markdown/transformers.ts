@@ -1,12 +1,9 @@
 import type { ElementNode, LexicalNode } from 'lexical'
 
-import {
-  $insertHorizontalRuleForMarkdownTrigger,
-  DIVIDER_REGEXP,
-} from '@kobato/inkling-internal/markdown/card-shortcuts'
-import { CODE_BLOCK } from '@kobato/inkling-internal/markdown/code-block-transformer'
-import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
-import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
+import { $insertHorizontalRuleForMarkdownTrigger, DIVIDER_REGEXP } from '@kobato/inkling/markdown/card-shortcuts'
+import { CODE_BLOCK } from '@kobato/inkling/markdown/code-block-transformer'
+import { CUSTOM_TEXT_FORMAT_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
 import {
   HEADING,
   ORDERED_LIST,

@@ -15,9 +15,6 @@
     "url": "https://github.com/syhily/kobato"
   },
   "type": "module",
-  "exports": {
-    "./*": "./src/*"
-  },
   "scripts": {
     "build": "react-router build",
     "dev": "cd ../.. && react-router dev apps/inkling-demo",

@@ -8,11 +8,12 @@ import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
 import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
 import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
 import { TEST_DOCUMENT_FACTS } from '@kobato/ui/tests/utils/document-facts'
-import PublicLayoutRoute, { ErrorBoundary } from '@sayaka/routes/layout'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+
+import PublicLayoutRoute, { ErrorBoundary } from '@/routes/layout'
 
 const testQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },

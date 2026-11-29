@@ -1,6 +1,6 @@
 import type { WebsocketProvider } from 'y-websocket'
 
-import { adaptWebsocketProvider, createWebsocketProviderFactory } from '@kobato/inkling-internal/services/collaboration'
+import { adaptWebsocketProvider, createWebsocketProviderFactory } from '@kobato/inkling/services/collaboration'
 import { describe, expect, it, vi } from 'vitest'
 import { Doc } from 'yjs'
 

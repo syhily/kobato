@@ -1,4 +1,4 @@
-import '@sayaka/zod-config'
+import '@/zod-config'
 import type { WarmupManifest } from '@kobato/base/distribution/warmup-manifest'
 import type { ShouldRevalidateFunctionArgs } from 'react-router'
 
@@ -13,27 +13,28 @@ import { LazyMotionConfig } from '@kobato/ui/components/lazy-motion'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { defaultTransition } from '@kobato/ui/lib/motion'
 import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { documentFactsFrom } from '@sayaka/document/document-facts'
-import { useChunkErrorRecovery, useReloadOnChunkError } from '@sayaka/document/use-chunk-error-recovery'
-import { useFocusHash } from '@sayaka/document/use-focus-hash'
-import { useIosNoZoomOnFocus } from '@sayaka/document/use-ios-no-zoom'
-import { RouteWarmupScript } from '@sayaka/route-warmup/RouteWarmupScript'
-import { useRum, isRumDenied } from '@sayaka/rum/use-rum'
-import { useRumConsent } from '@sayaka/rum/use-rum-consent'
-import { documentHeaders } from '@sayaka/server/headers'
-import { isNavigationRequest } from '@sayaka/server/navigation-request'
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { getCriticalChunksForPathname, getWarmupManifest } from '@sayaka/server/warmup-manifest'
-import { ErrorView } from '@sayaka/ui/chrome/ErrorView'
-import { NavigationSplash } from '@sayaka/ui/chrome/NavigationSplash'
-import { RumConsentBanner } from '@sayaka/ui/chrome/RumConsentBanner'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { type ReactNode, Suspense, lazy, useLayoutEffect, useMemo, useState } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
+
+import { documentFactsFrom } from '@/document/document-facts'
+import { useChunkErrorRecovery, useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
+import { useFocusHash } from '@/document/use-focus-hash'
+import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
+import { RouteWarmupScript } from '@/route-warmup/RouteWarmupScript'
+import { useRum, isRumDenied } from '@/rum/use-rum'
+import { useRumConsent } from '@/rum/use-rum-consent'
+import { documentHeaders } from '@/server/headers'
+import { isNavigationRequest } from '@/server/navigation-request'
+import { getSayakaContext } from '@/server/request-context'
+import { getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup-manifest'
+import { ErrorView } from '@/ui/chrome/ErrorView'
+import { NavigationSplash } from '@/ui/chrome/NavigationSplash'
+import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
 import '@kobato/ui/styles/ui.css'
 
 const PublicErrorLayout = lazy(() =>
-  Promise.all([import('@sayaka/styles/public.css'), import('@sayaka/ui/chrome/BaseLayout')]).then(([, module]) => ({
+  Promise.all([import('@/styles/public.css'), import('@/ui/chrome/BaseLayout')]).then(([, module]) => ({
     default: module.BaseLayout,
   })),
 )

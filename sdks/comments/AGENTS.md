@@ -11,8 +11,8 @@ workspace (`apps/kobato`) and the public site (`apps/sayaka`) through `@kobato/c
 - Imports Inkling ONLY through the lean public entries (`@kobato/inkling/host-composer`, `/surface`,
   `/use-editor-surface`, `/block-quote-aside-cycle`, `/load-inkling-labels`, `/labels`, `/base-nodes`,
   `/exclude-base-nodes`, `/code-block-node`, `/code-block-transformer`, `/lazy-paste-dialect`, `/transformers-core`,
-  `/cardless-core-plugins`, `/decorate-code-block-card`) — never the `@kobato/inkling` barrel, never
-  `@kobato/inkling-internal/*`.
+  `/cardless-core-plugins`, `/decorate-code-block-card`) — never the `@kobato/inkling` barrel, never a deep
+  `@kobato/inkling/<path>` import.
 - The composer beside the floor's comment schema (`@kobato/base/lexical/comment-schema`): `CommentBodyEditor` wraps
   `InklingHostComposer` + `InklingSurface` with the trimmed node set (`editor/comment-editor-nodes` =
   `excludeBaseNodes(EDITOR_BASE_NODES, …)` + `CodeBlockNode`), the markdown transformers filtered to that node set

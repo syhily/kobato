@@ -1,6 +1,7 @@
-import { flashCommentTarget } from '@sayaka/ui/comments/comment-item/comment-flash'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
+
+import { flashCommentTarget } from '@/ui/comments/comment-item/comment-flash'
 
 const TARGET_WAIT_MS = 5000
 const SCROLL_SETTLE_FALLBACK_MS = 300

@@ -1,10 +1,11 @@
 import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader as ogLoader } from '@sayaka/routes/images-og'
-import { loader as ogCategoryLoader } from '@sayaka/routes/images-og-category'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader as ogLoader } from '@/routes/images-og'
+import { loader as ogCategoryLoader } from '@/routes/images-og-category'
 
 const PNG_BODY = 'png-bytes'
 

@@ -1,22 +1,22 @@
-import type { CardNodeClass } from '@kobato/inkling-internal/nodes/assemble-card-node'
-import type { NestedEditorSpec, TransientPropSpec } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { CardNodeClass } from '@kobato/inkling/nodes/assemble-card-node'
+import type { NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type {
   CardBaseNodeClass,
   CardMenuDataset,
   CardMenuEntryCheck,
-} from '@kobato/inkling-internal/nodes/cards/card-declaration'
-import type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
+} from '@kobato/inkling/nodes/cards/card-declaration'
+import type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling/nodes/cards/host-card-registry'
 import type { MultilineElementTransformer } from '@lexical/markdown'
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import { assembleCardNodeOnce } from '@kobato/inkling-internal/nodes/assemble-card-node'
-import { InklingDecoratorNode } from '@kobato/inkling-internal/nodes/base/InklingDecoratorNode'
-import { CARD_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards/'
-import { createCardTransformer } from '@kobato/inkling-internal/nodes/cards/card-markdown-transformers'
-import { hasHostCard, registerHostCard } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
+import { assembleCardNodeOnce } from '@kobato/inkling/nodes/assemble-card-node'
+import { InklingDecoratorNode } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import { createCardTransformer } from '@kobato/inkling/nodes/cards/card-markdown-transformers'
+import { hasHostCard, registerHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
+import { CARD_DECLARATIONS } from '@kobato/inkling/nodes/cards/index'
 
-export type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling-internal/nodes/cards/host-card-registry'
+export type { HostCardMenuEntrySpec, HostCardSpec } from '@kobato/inkling/nodes/cards/host-card-registry'
 
 export interface HostCard<NodeType extends string = string, Spec = unknown> {
   nodeType: NodeType

@@ -10,6 +10,10 @@
     "./.react-router/types/**/*"
   ],
   "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tests/*": ["./tests/*"]
+    },
     "rootDirs": [".", "./.react-router/types"],
     "types": ["vite/client", "node", "vite-plugin-svgr/client"]
   }

@@ -2,8 +2,8 @@ import {
   BaseHeaderNode,
   headerCardWidth,
   headerNestedEditors,
-} from '@kobato/inkling-internal/nodes/base/nodes/header/HeaderNode'
-import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling-internal/nodes/cards/card-declaration'
+} from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { checkedCardDeclaration, type CardDeclaration } from '@kobato/inkling/nodes/cards/card-declaration'
 
 export const headerDeclaration = checkedCardDeclaration({
   nodeType: 'header',

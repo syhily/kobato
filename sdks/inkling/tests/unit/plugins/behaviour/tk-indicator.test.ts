@@ -5,7 +5,7 @@ import {
   TK_INDICATOR_TOP_OFFSET,
   type TkIndicatorPosition,
   type TkRectLike,
-} from '@kobato/inkling-internal/plugins/behaviour/tk-indicator'
+} from '@kobato/inkling/plugins/behaviour/tk-indicator'
 import { describe, expect, it } from 'vitest'
 
 describe('resolveTkIndicatorPosition', () => {

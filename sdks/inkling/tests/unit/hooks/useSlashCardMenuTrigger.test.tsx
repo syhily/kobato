@@ -1,14 +1,14 @@
-import type { SlashMenuVerdict } from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
+import type { SlashMenuVerdict } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import type { LexicalEditor } from 'lexical'
 
-import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling-internal/hooks/useCardMenuSession'
-import { useSlashCardMenuTrigger } from '@kobato/inkling-internal/hooks/useSlashCardMenuTrigger'
-import { registerSlashCardMenuTrigger } from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
+import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling/hooks/useCardMenuSession'
+import { useSlashCardMenuTrigger } from '@kobato/inkling/hooks/useSlashCardMenuTrigger'
+import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { act, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const passthrough_card_menu_trigger = await import('@kobato/inkling-internal/plugins/behaviour/card-menu-trigger')
+const passthrough_card_menu_trigger = await import('@kobato/inkling/plugins/behaviour/card-menu-trigger')
 vi.spyOn(passthrough_card_menu_trigger, 'registerSlashCardMenuTrigger').mockImplementation(
   vi.fn(() => () => {}) as never,
 )

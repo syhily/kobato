@@ -1,5 +1,5 @@
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { createRenderContext, type RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { createRenderContext, type RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { afterEach, describe, expect, it, vi } from 'vitest'

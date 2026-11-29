@@ -1,11 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import {
-  $createHeaderNode,
-  $isHeaderNode,
-  HeaderNode,
-  type HeaderNodeDataset,
-} from '@kobato/inkling-internal/nodes/HeaderNode'
+import { $createHeaderNode, $isHeaderNode, HeaderNode, type HeaderNodeDataset } from '@kobato/inkling/nodes/HeaderNode'
 import { createTestEditor, editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { beforeEach, describe, expect, it } from 'vitest'
 

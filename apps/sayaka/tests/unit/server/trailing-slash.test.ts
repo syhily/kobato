@@ -1,9 +1,10 @@
-// @vitest-environment node
-import type { Env } from '@sayaka/server/hono-env'
-
-import { trailingSlashNormaliser } from '@sayaka/server/trailing-slash'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
+
+// @vitest-environment node
+import type { Env } from '@/server/hono-env'
+
+import { trailingSlashNormaliser } from '@/server/trailing-slash'
 
 function makeApp() {
   const app = new Hono<Env>()

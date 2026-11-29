@@ -1,11 +1,8 @@
-import type { ExportDOMOutput } from '@kobato/inkling-internal/nodes/base/export-dom'
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import { formatVideoDuration } from '@kobato/inkling-internal/nodes/base/nodes/video/format-video-duration'
-import {
-  isSafeRenderableSource,
-  renderEmptyContainer,
-} from '@kobato/inkling-internal/nodes/base/utils/render-empty-container'
+import { formatVideoDuration } from '@kobato/inkling/nodes/base/nodes/video/format-video-duration'
+import { isSafeRenderableSource, renderEmptyContainer } from '@kobato/inkling/nodes/base/utils/render-empty-container'
 
 interface AudioNodeData {
   src: string

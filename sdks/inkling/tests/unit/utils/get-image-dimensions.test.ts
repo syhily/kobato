@@ -1,4 +1,4 @@
-import { getImageDimensions } from '@kobato/inkling-internal/utils/get-image-dimensions'
+import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { afterEach, describe, expect, it } from 'vitest'
 
 describe('getImageDimensions', () => {

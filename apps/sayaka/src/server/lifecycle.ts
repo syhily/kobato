@@ -1,7 +1,8 @@
 import type { ServerType } from '@hono/node-server'
 
-import { getLogger } from '@sayaka/server/logger'
 import { Server as NodeHttpServer } from 'node:http'
+
+import { getLogger } from '@/server/logger'
 
 const log = getLogger('lifecycle')
 

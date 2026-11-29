@@ -1,4 +1,6 @@
 import { tZhCN } from '@kobato/i18n/tests/utils/i18n'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import {
   asKey,
   childrenListClass,
@@ -12,8 +14,7 @@ import {
   nestedCommentInnerClass,
   nestedCommentLiClass,
   rootCommentLiClass,
-} from '@sayaka/ui/comments/comment-item/presentation'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+} from '@/ui/comments/comment-item/presentation'
 
 describe('ui/public/comments/comment-item/presentation', () => {
   describe('asKey', () => {

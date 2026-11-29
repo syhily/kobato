@@ -1,11 +1,7 @@
-import type {
-  DraggableInfo,
-  DropResolution,
-  DropResult,
-} from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { DraggableInfo, DropResolution, DropResult } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
-import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import DragDropReorderPlugin from '@kobato/inkling-internal/plugins/DragDropReorderPlugin'
+import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
@@ -36,7 +32,7 @@ const captured = vi.hoisted(() => ({
 }))
 
 const ink_utils_draggable_use_drag_drop_container =
-  await import('@kobato/inkling-internal/utils/draggable/use-drag-drop-container')
+  await import('@kobato/inkling/utils/draggable/use-drag-drop-container')
 vi.spyOn(ink_utils_draggable_use_drag_drop_container, 'useDragDropContainer').mockImplementation(((
   options: CapturedContainerOptions,
 ) => {
@@ -48,7 +44,7 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const reorderRulesMod = await import('@kobato/inkling-internal/utils/draggable/reorder-rules')
+const reorderRulesMod = await import('@kobato/inkling/utils/draggable/reorder-rules')
 vi.spyOn(reorderRulesMod, 'resolveDrop').mockImplementation(((...args: unknown[]) =>
   captured.resolveDrop(...args)) as never)
 

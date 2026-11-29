@@ -1,6 +1,6 @@
 import type { RangeSelection } from 'lexical'
 
-import { getSelectedNode } from '@kobato/inkling-internal/utils/get-selected-node'
+import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isAtNodeEnd } from '@lexical/selection'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

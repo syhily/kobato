@@ -1,7 +1,8 @@
 import { makeCategory } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { CategoriesBody } from '@sayaka/ui/post/CategoriesBody'
 import { describe, expect, it } from 'vitest'
+
+import { CategoriesBody } from '@/ui/post/CategoriesBody'
 
 describe('snapshot: CategoriesBody', () => {
   it('renders the category grid with covers and counts', () => {

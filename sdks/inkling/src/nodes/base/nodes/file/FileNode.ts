@@ -2,21 +2,18 @@ import type {
   CardSpecFieldMapFor,
   DecoratorNodeProperty,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
-import {
-  transientInitialFileProp,
-  transientTriggerFileDialogProp,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
+import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
   generateDecoratorNode,
   type DecoratorNodeData,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { renderFileNode } from '@kobato/inkling-internal/nodes/base/nodes/file/file-renderer'
-import { bytesToSize, sizeToBytes } from '@kobato/inkling-internal/nodes/base/utils/size-byte-converter'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { renderFileNode } from '@kobato/inkling/nodes/base/nodes/file/file-renderer'
+import { bytesToSize, sizeToBytes } from '@kobato/inkling/nodes/base/utils/size-byte-converter'
 
 export const fileTransientProps = [
   transientTriggerFileDialogProp,

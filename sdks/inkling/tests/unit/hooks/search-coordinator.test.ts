@@ -2,7 +2,7 @@ import {
   createSearchCoordinator,
   type SearchResult,
   type SearchScheduler,
-} from '@kobato/inkling-internal/hooks/search-coordinator'
+} from '@kobato/inkling/hooks/search-coordinator'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { describe, expect, it, vi } from 'vitest'
 

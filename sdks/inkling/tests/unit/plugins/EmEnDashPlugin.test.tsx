@@ -1,4 +1,4 @@
-import { EmEnDashPlugin } from '@kobato/inkling-internal/plugins/EmEnDashPlugin'
+import { EmEnDashPlugin } from '@kobato/inkling/plugins/EmEnDashPlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'

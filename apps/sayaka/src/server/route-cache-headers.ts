@@ -1,4 +1,4 @@
-import { cacheHeaders } from '@sayaka/server/headers'
+import { cacheHeaders } from '@/server/headers'
 
 export const listingHeaders = cacheHeaders('listing')
 

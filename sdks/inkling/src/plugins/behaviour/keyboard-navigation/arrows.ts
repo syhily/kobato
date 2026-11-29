@@ -1,17 +1,17 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
-import { $isInklingCard } from '@kobato/inkling-internal/nodes/base'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
 import {
   $getLogicallyAdjacentCard,
   $getVisuallyAdjacentCard,
   editorOwnsFocus,
-} from '@kobato/inkling-internal/plugins/behaviour/card-adjacency'
+} from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import {
   $extendSelectionAcrossCardBoundary,
   $selectCardFromCaptionArrow,
-} from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/selection-extension'
-import { $isAtStartOfDocument, $selectDecoratorNode } from '@kobato/inkling-internal/utils'
-import { $ensureParagraphAfterCard } from '@kobato/inkling-internal/utils/$ensureParagraphAfterCard'
+} from '@kobato/inkling/plugins/behaviour/keyboard-navigation/selection-extension'
+import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
+import { $isAtStartOfDocument, $selectDecoratorNode } from '@kobato/inkling/utils/index'
 import {
   type LexicalEditor,
   $getSelection,

@@ -1,9 +1,9 @@
 import type { ComponentType, SVGProps } from 'react'
 
-import EarthIcon from '@kobato/inkling-internal/assets/icons/inkling-earth.svg?react'
-import { createRequestTrack, type RequestScheduler } from '@kobato/inkling-internal/services/request-track'
-import { runTrackedRequest } from '@kobato/inkling-internal/services/service-machine'
-import { createSnapshotStore } from '@kobato/inkling-internal/services/snapshot-store'
+import EarthIcon from '@kobato/inkling/assets/icons/inkling-earth.svg?react'
+import { createRequestTrack, type RequestScheduler } from '@kobato/inkling/services/request-track'
+import { runTrackedRequest } from '@kobato/inkling/services/service-machine'
+import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 export const SEARCH_DEBOUNCE_MS = 100
 const URL_QUERY_REGEX = /^http|^#|^\/|^mailto:|^tel:/
 

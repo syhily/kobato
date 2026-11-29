@@ -3,11 +3,12 @@ import type { PublicListingLoaderData } from '@kobato/catalog/listing'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { metaWithFallback } from '@kobato/catalog/seo/meta'
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { listingHeaders } from '@sayaka/server/route-cache-headers'
-import { sinkUnhandledRejection, unwrapListing } from '@sayaka/server/unwrap'
-import { HomeLayoutBody } from '@sayaka/ui/post/PostListViews'
 import { data } from 'react-router'
+
+import { getSayakaContext } from '@/server/request-context'
+import { listingHeaders } from '@/server/route-cache-headers'
+import { sinkUnhandledRejection, unwrapListing } from '@/server/unwrap'
+import { HomeLayoutBody } from '@/ui/post/PostListViews'
 
 import type { Route } from './+types/home'
 

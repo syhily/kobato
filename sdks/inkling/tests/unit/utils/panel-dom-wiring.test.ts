@@ -1,12 +1,12 @@
-import type { PanelPosition, PanelSpacing, PanelViewport } from '@kobato/inkling-internal/utils/floating-panel'
+import type { PanelPosition, PanelSpacing, PanelViewport } from '@kobato/inkling/utils/floating-panel'
 import type { RefObject } from 'react'
 
 import {
   createPanelDomWiring,
   type PanelDomWiring,
   type PanelDomWiringPorts,
-} from '@kobato/inkling-internal/utils/panel-resize-choreography'
-import { createPanelSuppression } from '@kobato/inkling-internal/utils/panel-suppression'
+} from '@kobato/inkling/utils/panel-resize-choreography'
+import { createPanelSuppression } from '@kobato/inkling/utils/panel-suppression'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 type ResizeObserverCallback = (entries: unknown[], observer: unknown) => void

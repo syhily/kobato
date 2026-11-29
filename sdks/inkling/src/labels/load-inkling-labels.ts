@@ -1,5 +1,5 @@
 import type { AppLocale } from '@kobato/i18n/locales'
-import type { InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
+import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 
 const LABEL_TABLE_LOADERS = {
   'en-US': () => import('@kobato/i18n/inkling-labels/en-US').then((table) => table.kobatoInklingLabelsEnUS),

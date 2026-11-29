@@ -1,7 +1,8 @@
 import WechatIcon from '@kobato/ui/icons/brand/wechat.svg?react'
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
-import { QRDialog } from '@sayaka/ui/widgets/QRDialog'
 import { describe, expect, it } from 'vitest'
+
+import { QRDialog } from '@/ui/widgets/QRDialog'
 
 describe('snapshot: QRDialog', () => {
   it('renders the trigger button and hides the popup during SSR', () => {

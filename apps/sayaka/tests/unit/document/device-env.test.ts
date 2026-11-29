@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { buildDeviceEnvBeacon, collectDynamicEnv, collectStaticEnv } from '@sayaka/document/device-env'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { buildDeviceEnvBeacon, collectDynamicEnv, collectStaticEnv } from '@/document/device-env'
 
 type MediaMap = Record<string, boolean>
 

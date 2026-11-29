@@ -3,9 +3,10 @@ import type { CommentFormUser } from '@kobato/catalog/model'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
-import { CommentReplyForm } from '@sayaka/ui/comments/CommentReplyForm'
-import { Comments } from '@sayaka/ui/comments/Comments'
 import { describe, expect, it } from 'vitest'
+
+import { CommentReplyForm } from '@/ui/comments/CommentReplyForm'
+import { Comments } from '@/ui/comments/Comments'
 
 describe('snapshot: Comments form variants', () => {
   it('renders the anonymous form (visible required name/email, optional link)', () => {

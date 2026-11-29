@@ -1,12 +1,12 @@
-import type { ButtonNode } from '@kobato/inkling-internal/nodes/ButtonNode'
+import type { ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
 import type { ChangeEvent } from 'react'
 
-import { CardActionToolbar } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import { ButtonCard } from '@kobato/inkling-internal/components/ui/cards/ButtonCard'
-import { useCardIsEditing } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { $isButtonNode } from '@kobato/inkling-internal/nodes/base'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { ButtonCard } from '@kobato/inkling/components/ui/cards/ButtonCard'
+import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { $isButtonNode } from '@kobato/inkling/nodes/base/index'
 import { type NodeKey } from 'lexical'
 export interface ButtonNodeComponentProps {
   alignment?: string

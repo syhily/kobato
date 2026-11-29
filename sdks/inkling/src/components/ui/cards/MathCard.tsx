@@ -1,8 +1,8 @@
-import type { MathSettings } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { MathSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
-import { resolveMathArtifact } from '@kobato/inkling-internal/nodes/base/nodes/math/math-artifacts'
-import { MATH_HTML_CONFIG } from '@kobato/inkling-internal/nodes/base/render-context'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { resolveMathArtifact } from '@kobato/inkling/nodes/base/nodes/math/math-artifacts'
+import { MATH_HTML_CONFIG } from '@kobato/inkling/nodes/base/render-context'
 import DOMPurify from 'dompurify'
 import { useEffect, useState } from 'react'
 interface MathPreviewState {

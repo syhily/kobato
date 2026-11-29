@@ -2,23 +2,13 @@ import { uiMessagesForScope } from '@kobato/i18n/catalog'
 import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/i18n/catalog-scope'
 import { SUPPORTED_LOCALES } from '@kobato/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/i18n/messages/ui/en-US'
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 const APP_SRC = join(REPO_ROOT, 'apps/sayaka/src')
-
-const PACKAGE_SRC: Record<string, string> = {
-  '@kobato/ui': 'sdks/ui/src',
-  '@kobato/api': 'sdks/api/src',
-  '@kobato/base': 'shared/base/src',
-  '@kobato/catalog': 'shared/catalog/src',
-  '@kobato/i18n': 'shared/i18n/src',
-  '@kobato/settings': 'shared/settings/src',
-  '@kobato/inkling': 'sdks/inkling/src',
-  '@kobato/test': 'tools/test/src',
-}
 
 const PUBLIC_ENTRY_DIRS = ['apps/sayaka/src/routes'] as const
 
@@ -64,37 +54,10 @@ function valueSpecifiers(source: string): string[] {
 }
 
 function resolveSpecifier(fromFile: string, specifier: string): string | null {
-  let base: string
-  if (specifier.startsWith('@/')) {
-    base = join(APP_SRC, specifier.slice(2))
-  } else if (specifier.startsWith('@sayaka/')) {
-    base = join(APP_SRC, specifier.slice('@sayaka/'.length))
-  } else if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
-    return null
-  } else if (specifier === '@kobato/inkling') {
-    base = join(REPO_ROOT, 'sdks/inkling/src/index')
-  } else if (specifier === '@kobato/inkling/headless') {
-    base = join(REPO_ROOT, 'sdks/inkling/src/headless')
-  } else if (specifier.startsWith('@kobato/inkling-internal/')) {
-    base = join(REPO_ROOT, 'sdks/inkling/src', specifier.slice('@kobato/inkling-internal/'.length))
-  } else if (specifier.startsWith('@kobato/')) {
-    const [scope, name, ...rest] = specifier.split('/')
-    const packageSrc = PACKAGE_SRC[`${scope}/${name}`]
-    if (!packageSrc || rest.length === 0) {
-      return null
-    }
-    base = join(REPO_ROOT, packageSrc, rest.join('/'))
-  } else if (specifier.startsWith('.')) {
-    base = resolve(dirname(fromFile), specifier)
-  } else {
+  if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
     return null
   }
-  for (const candidate of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return candidate
-    }
-  }
-  return null
+  return resolveWorkspaceSpecifier(fromFile, specifier)
 }
 
 function repoRelative(file: string): string {

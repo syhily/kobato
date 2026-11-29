@@ -1,8 +1,9 @@
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
-import { WebmentionList } from '@sayaka/ui/webmentions/WebmentionList'
 import { describe, expect, it } from 'vitest'
+
+import { WebmentionList } from '@/ui/webmentions/WebmentionList'
 
 function makeMention(overrides: Partial<PublicWebmentionWire> = {}): PublicWebmentionWire {
   return {

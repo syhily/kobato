@@ -3,10 +3,10 @@ import type {
   DroppablePosition,
   DropResolution,
   DropResult,
-} from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
-import type { DraggableContainerHandle } from '@kobato/inkling-internal/utils/draggable/DragDropHandler'
+} from '@kobato/inkling/utils/draggable/DragDropContainer'
+import type { DraggableContainerHandle } from '@kobato/inkling/utils/draggable/DragDropHandler'
 
-import { useDragDropContainer } from '@kobato/inkling-internal/utils/draggable/use-drag-drop-container'
+import { useDragDropContainer } from '@kobato/inkling/utils/draggable/use-drag-drop-container'
 import { type Dispatch, type SetStateAction, useState } from 'react'
 export interface UseDropTargetOptions {
   enabled?: boolean

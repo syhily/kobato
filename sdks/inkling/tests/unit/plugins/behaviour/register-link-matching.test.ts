@@ -1,7 +1,7 @@
-import { $isBookmarkNode, BookmarkNode } from '@kobato/inkling-internal/nodes/BookmarkNode'
-import { ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { registerLinkMatching } from '@kobato/inkling-internal/plugins/behaviour/register-link-matching'
+import { $isBookmarkNode, BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { registerLinkMatching } from '@kobato/inkling/plugins/behaviour/register-link-matching'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $isLinkNode, LinkNode } from '@lexical/link'
 import {

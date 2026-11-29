@@ -1,11 +1,11 @@
-import { ImageNode, $createImageNode, type ImageNode as ImageNodeType } from '@kobato/inkling-internal/nodes/ImageNode'
-import { imageUploadIntent } from '@kobato/inkling-internal/nodes/upload-intent'
+import { ImageNode, $createImageNode, type ImageNode as ImageNodeType } from '@kobato/inkling/nodes/ImageNode'
+import { imageUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_utils_get_image_dimensions = await import('@kobato/inkling-internal/utils/get-image-dimensions')
+const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
   .mockImplementation(vi.fn() as never)

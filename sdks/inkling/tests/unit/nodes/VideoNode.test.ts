@@ -1,10 +1,5 @@
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
-import {
-  VideoNode,
-  $createVideoNode,
-  $isVideoNode,
-  INSERT_VIDEO_COMMAND,
-} from '@kobato/inkling-internal/nodes/VideoNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { VideoNode, $createVideoNode, $isVideoNode, INSERT_VIDEO_COMMAND } from '@kobato/inkling/nodes/VideoNode'
 import { attachCaptionEditorWithText } from '@kobato/inkling/tests/utils/caption-editor'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

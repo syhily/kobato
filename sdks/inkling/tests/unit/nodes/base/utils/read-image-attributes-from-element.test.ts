@@ -1,4 +1,4 @@
-import { readImageAttributesFromElement } from '@kobato/inkling-internal/nodes/base/utils/read-image-attributes-from-element'
+import { readImageAttributesFromElement } from '@kobato/inkling/nodes/base/utils/read-image-attributes-from-element'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { describe, expect, it } from 'vitest'
 

@@ -1,6 +1,4 @@
-import { createWordCounter, type WordCounterThrottle } from '@kobato/inkling-internal/plugins/behaviour/word-counter'
-import { countWords } from '@kobato/inkling-internal/utils'
-import { getTopLevelEditor } from '@kobato/inkling-internal/utils/lexical-internals'
+import { createWordCounter, type WordCounterThrottle } from '@kobato/inkling/plugins/behaviour/word-counter'
 import {
   cleanupSelectionEditors,
   createSelectionEditor,
@@ -10,6 +8,8 @@ import {
   selectText,
 } from '@kobato/inkling/tests/utils/selection'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { countWords } from '@kobato/inkling/utils/index'
+import { getTopLevelEditor } from '@kobato/inkling/utils/lexical-internals'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -24,8 +24,8 @@ import {
 } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const passthrough_utils = await import('@kobato/inkling-internal/utils')
-const { countWords: realCountWords } = await import('@kobato/inkling-internal/utils')
+const passthrough_utils = await import('@kobato/inkling/utils/index')
+const { countWords: realCountWords } = await import('@kobato/inkling/utils/index')
 vi.spyOn(passthrough_utils, 'countWords').mockImplementation(realCountWords as never)
 
 afterAll(() => {

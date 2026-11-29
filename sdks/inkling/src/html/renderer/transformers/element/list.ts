@@ -1,4 +1,4 @@
-import type { ElementTransformer, ExportChildren } from '@kobato/inkling-internal/html/renderer/transformers/index'
+import type { ElementTransformer, ExportChildren } from '@kobato/inkling/html/renderer/transformers/index'
 import type { ListNode } from '@lexical/list'
 import type { ElementNode } from 'lexical'
 

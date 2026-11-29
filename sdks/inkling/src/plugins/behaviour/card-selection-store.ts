@@ -1,4 +1,4 @@
-import { createComposerHandle, type ComposerHandle } from '@kobato/inkling-internal/plugins/behaviour/composer-handle'
+import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
 
 export interface CardSelectionState {
   selectedCardKey: string | null

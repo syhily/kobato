@@ -1,7 +1,7 @@
-import type { ContainerDragHandlers } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
-import type { DraggableContainerHandle } from '@kobato/inkling-internal/utils/draggable/DragDropHandler'
+import type { ContainerDragHandlers } from '@kobato/inkling/utils/draggable/DragDropContainer'
+import type { DraggableContainerHandle } from '@kobato/inkling/utils/draggable/DragDropHandler'
 
-import { useDragDropHandleState } from '@kobato/inkling-internal/context/DragDropHandleContext'
+import { useDragDropHandleState } from '@kobato/inkling/context/DragDropHandleContext'
 import { useEffect, useRef, useState } from 'react'
 export interface UseDragDropContainerOptions extends ContainerDragHandlers {
   element: HTMLElement | null

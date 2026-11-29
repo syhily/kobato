@@ -3,7 +3,7 @@ import {
   nextSlot,
   previousSlot,
   slotToItemIndex,
-} from '@kobato/inkling-internal/components/ui/SnippetInput/snippet-navigator'
+} from '@kobato/inkling/components/ui/SnippetInput/snippet-navigator'
 import { describe, expect, it } from 'vitest'
 
 describe('snippet navigator', () => {

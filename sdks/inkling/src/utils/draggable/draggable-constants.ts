@@ -1,4 +1,4 @@
-import { kebabCase } from '@kobato/inkling-internal/utils/objects'
+import { kebabCase } from '@kobato/inkling/utils/objects'
 
 export const CONTAINER_DATA_ATTR = 'inklingDndContainer'
 export const CONTAINER_SELECTOR = `[data-${kebabCase(CONTAINER_DATA_ATTR)}]`

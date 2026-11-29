@@ -1,6 +1,6 @@
-import type { CardSpecFieldMap } from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { GeneratedDecoratorNodeBase } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import type { codeBlockDeclaration } from '@kobato/inkling-internal/nodes/cards/codeblock.declaration'
+import type { CardSpecFieldMap } from '@kobato/inkling/nodes/base/card-specs'
+import type { GeneratedDecoratorNodeBase } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import type { codeBlockDeclaration } from '@kobato/inkling/nodes/cards/codeblock.declaration'
 import type { LexicalNode } from 'lexical'
 
 export type CardNode = LexicalNode &

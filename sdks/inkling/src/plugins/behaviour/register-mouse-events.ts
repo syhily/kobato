@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 import type { RefObject } from 'react'
 
-import { $isInklingCard } from '@kobato/inkling-internal/nodes/base'
-import { DESELECT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getSelection, $isNodeSelection } from 'lexical'
 
 interface MouseEventsDeps {

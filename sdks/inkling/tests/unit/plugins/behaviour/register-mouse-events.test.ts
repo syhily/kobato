@@ -1,6 +1,6 @@
-import { $createImageNode, ImageNode } from '@kobato/inkling-internal/nodes/ImageNode'
-import { DESELECT_CARD_COMMAND } from '@kobato/inkling-internal/plugins/behaviour/commands'
-import { registerMouseEvents } from '@kobato/inkling-internal/plugins/behaviour/register-mouse-events'
+import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createNodeSelection,

@@ -1,12 +1,12 @@
-import type { HtmlNode } from '@kobato/inkling-internal/nodes/HtmlNode'
+import type { HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
 
-import IndicatorIcon from '@kobato/inkling-internal/assets/icons/inkling-indicator-html.svg?react'
-import { CardActionToolbar } from '@kobato/inkling-internal/components/ui/CardActionToolbar'
-import { HtmlCard } from '@kobato/inkling-internal/components/ui/cards/HtmlCard'
-import { useCardIsEditing } from '@kobato/inkling-internal/context/CardSelectionStoreContext'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { useCardChrome } from '@kobato/inkling-internal/hooks/useCardChrome'
-import { $isHtmlNode } from '@kobato/inkling-internal/nodes/HtmlNode'
+import IndicatorIcon from '@kobato/inkling/assets/icons/inkling-indicator-html.svg?react'
+import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
+import { HtmlCard } from '@kobato/inkling/components/ui/cards/HtmlCard'
+import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
+import { $isHtmlNode } from '@kobato/inkling/nodes/HtmlNode'
 import { useContext } from 'react'
 export function HtmlNodeComponent({ nodeKey, html }: { nodeKey: string; html?: string }) {
   const { setField } = useCardChrome(nodeKey, $isHtmlNode)

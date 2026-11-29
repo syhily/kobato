@@ -1,10 +1,10 @@
-import { loadPasteDialect } from '@kobato/inkling-internal/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import {
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
-} from '@kobato/inkling-internal/plugins/behaviour/clipboard-protocol'
-import { RestrictContentPlugin } from '@kobato/inkling-internal/plugins/RestrictContentPlugin'
+} from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { RestrictContentPlugin } from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { renderHook } from '@testing-library/react'

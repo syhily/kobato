@@ -1,5 +1,5 @@
-import { $getSelectionRangeRect } from '@kobato/inkling-internal/utils/$getSelectionRangeRect'
-import { ANCHOR_POPUP_GAP, fitRectWithin } from '@kobato/inkling-internal/utils/fit-rect'
+import { $getSelectionRangeRect } from '@kobato/inkling/utils/$getSelectionRangeRect'
+import { ANCHOR_POPUP_GAP, fitRectWithin } from '@kobato/inkling/utils/fit-rect'
 import { $getSelection, type LexicalEditor } from 'lexical'
 
 export const POPUP_VERTICAL_GAP = ANCHOR_POPUP_GAP

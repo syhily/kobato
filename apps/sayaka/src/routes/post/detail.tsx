@@ -1,13 +1,14 @@
-import type { RouteHandle } from '@sayaka/root'
-
 import { bundleFromMatches, i18nFromMatches, routeMeta, seoForPost } from '@kobato/catalog/seo/meta'
-import { getSayakaContext } from '@sayaka/server/request-context'
-import { detailHeaders } from '@sayaka/server/route-cache-headers'
-import { sinkUnhandledRejection, streamDetailExtras, unwrapDetail } from '@sayaka/server/unwrap'
-import { PostDetailBody } from '@sayaka/ui/post/PostDetailBody'
-import { WebmentionList } from '@sayaka/ui/webmentions/WebmentionList'
 import { Suspense, useMemo } from 'react'
 import { Await, data } from 'react-router'
+
+import type { RouteHandle } from '@/root'
+
+import { getSayakaContext } from '@/server/request-context'
+import { detailHeaders } from '@/server/route-cache-headers'
+import { sinkUnhandledRejection, streamDetailExtras, unwrapDetail } from '@/server/unwrap'
+import { PostDetailBody } from '@/ui/post/PostDetailBody'
+import { WebmentionList } from '@/ui/webmentions/WebmentionList'
 
 import type { Route } from './+types/detail'
 

@@ -1,4 +1,4 @@
-import { isGif } from '@kobato/inkling-internal/utils/is-gif'
+import { isGif } from '@kobato/inkling/utils/is-gif'
 import { describe, expect, it } from 'vitest'
 
 describe('isGif', () => {

@@ -1,5 +1,5 @@
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { type KeyboardEvent, useCallback, useContext, useEffect, useLayoutEffect, useRef } from 'react'
 export function codeBlockPreClass(darkMode?: boolean): string {
   return darkMode

@@ -2,18 +2,15 @@ import type {
   DecoratorNodeProperty,
   NestedEditorFieldMap,
   NestedEditorSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { ExportDOMOptions } from '@kobato/inkling-internal/nodes/base/export-dom'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import {
-  generateDecoratorNode,
-  type DecoratorNodeData,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { parseFootnoteDefinitionSection } from '@kobato/inkling-internal/nodes/base/nodes/footnotedefinition/footnotedefinition-parser'
-import { renderFootnoteDefinitionNode } from '@kobato/inkling-internal/nodes/base/nodes/footnotedefinition/footnotedefinition-renderer'
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
-import BASIC_NODES from '@kobato/inkling-internal/nodes/BasicNodes'
+import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { parseFootnoteDefinitionSection } from '@kobato/inkling/nodes/base/nodes/footnotedefinition/footnotedefinition-parser'
+import { renderFootnoteDefinitionNode } from '@kobato/inkling/nodes/base/nodes/footnotedefinition/footnotedefinition-renderer'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
+import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
 
 export const footnoteDefinitionNestedEditors = [
   {

@@ -1,6 +1,6 @@
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
-import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/inkling-internal/nodes/cards'
+import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/inkling/nodes/cards/index'
 import { describe, expect, it } from 'vitest'
 
 const DERIVABLE_CARDS = ['audio', 'button', 'callout', 'file', 'horizontalrule', 'image', 'toggle', 'video']

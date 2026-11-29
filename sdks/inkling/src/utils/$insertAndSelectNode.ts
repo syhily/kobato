@@ -1,4 +1,4 @@
-import { $ensureParagraphAfterCard } from '@kobato/inkling-internal/utils/$ensureParagraphAfterCard'
+import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import { $createNodeSelection, $isParagraphNode, $setSelection, type LexicalNode } from 'lexical'
 
 export const $insertAndSelectNode = ({

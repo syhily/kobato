@@ -1,4 +1,4 @@
-import { dataSrcToFile } from '@kobato/inkling-internal/utils/data-src-to-file'
+import { dataSrcToFile } from '@kobato/inkling/utils/data-src-to-file'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('dataSrcToFile', () => {

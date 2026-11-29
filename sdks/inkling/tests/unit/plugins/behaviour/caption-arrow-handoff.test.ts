@@ -1,7 +1,7 @@
 import {
   getEventProvenance,
   registerCaptionArrowHandoff,
-} from '@kobato/inkling-internal/plugins/behaviour/nested-editor-protocol'
+} from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import {
   COMMAND_PRIORITY_LOW,
   createEditor,

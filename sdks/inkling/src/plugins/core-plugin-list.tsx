@@ -1,5 +1,5 @@
-import type { HiddenFormat } from '@kobato/inkling-internal/plugins/behaviour/format-toolbar'
-import type { ExternalControlAPI } from '@kobato/inkling-internal/plugins/ExternalControlPlugin'
+import type { HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { HistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import type { EditorState } from 'lexical'

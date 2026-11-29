@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
 import { renderHook } from '@kobato/ui/tests/utils/hook'
-import { useIosNoZoomOnFocus } from '@sayaka/document/use-ios-no-zoom'
 import { describe, expect, it } from 'vitest'
+
+import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
 
 describe('useIosNoZoomOnFocus', () => {
   it('renders without error in SSR (window undefined)', () => {

@@ -1,8 +1,4 @@
-import {
-  $isTableCellNode,
-  type TableCellNode,
-  type TableRowNode,
-} from '@kobato/inkling-internal/nodes/table/TableNodes'
+import { $isTableCellNode, type TableCellNode, type TableRowNode } from '@kobato/inkling/nodes/table/TableNodes'
 
 export function getTableCellTag(cell: TableCellNode): 'th' | 'td' {
   return cell.hasHeader() ? 'th' : 'td'

@@ -1,4 +1,4 @@
-import { useInklingTextEntity } from '@kobato/inkling-internal/hooks/useInklingTextEntity'
+import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { renderHook } from '@testing-library/react'

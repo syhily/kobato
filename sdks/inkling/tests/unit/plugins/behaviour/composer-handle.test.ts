@@ -3,7 +3,7 @@ import {
   createComposerHandleBinding,
   type ComposerHandle,
   type ComposerHandleBinding,
-} from '@kobato/inkling-internal/plugins/behaviour/composer-handle'
+} from '@kobato/inkling/plugins/behaviour/composer-handle'
 import { act, renderHook } from '@testing-library/react'
 import { type ReactNode, createElement } from 'react'
 import { describe, expect, it, vi } from 'vitest'

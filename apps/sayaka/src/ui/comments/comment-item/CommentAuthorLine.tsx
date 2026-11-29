@@ -6,8 +6,9 @@ import { brandingVersionSuffix } from '@kobato/settings/presentation'
 import { AvatarSkeleton } from '@kobato/ui/components/avatar'
 import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
-import { commentAuthorClass, commentAvatarClass } from '@sayaka/ui/comments/comment-item/presentation'
 import { useEffect, useRef, useState } from 'react'
+
+import { commentAuthorClass, commentAvatarClass } from '@/ui/comments/comment-item/presentation'
 
 type AvatarLoadState = 'loading' | 'loaded' | 'error'
 

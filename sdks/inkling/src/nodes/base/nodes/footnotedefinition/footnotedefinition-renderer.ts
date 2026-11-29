@@ -1,10 +1,10 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
 import {
   FOOTNOTE_BACKREF_ATTRIBUTE,
   footnoteAnchorId,
   footnoteRefHref,
-} from '@kobato/inkling-internal/nodes/footnote/footnote-anchors'
+} from '@kobato/inkling/nodes/footnote/footnote-anchors'
 
 interface FootnoteDefinitionNodeData {
   content: string

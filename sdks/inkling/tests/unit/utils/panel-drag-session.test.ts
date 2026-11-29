@@ -1,10 +1,10 @@
-import type { PanelPosition } from '@kobato/inkling-internal/utils/floating-panel'
+import type { PanelPosition } from '@kobato/inkling/utils/floating-panel'
 
 import {
   createPanelDragSession,
   resolvePanelGrabVerdict,
   type PanelDragActiveListeners,
-} from '@kobato/inkling-internal/utils/panel-drag-session'
+} from '@kobato/inkling/utils/panel-drag-session'
 import { describe, expect, it, vi } from 'vitest'
 
 function setup() {

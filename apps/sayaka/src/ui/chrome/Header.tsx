@@ -11,13 +11,14 @@ import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { safeRel } from '@kobato/ui/lib/link'
 import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
-import { LazyUserMenu } from '@sayaka/ui/chrome/LazyUserMenu'
-import { ThemeToggle } from '@sayaka/ui/chrome/ThemeToggle'
-import { SearchIconButton } from '@sayaka/ui/Search'
-import { QRDialog } from '@sayaka/ui/widgets/QRDialog'
 import { MenuIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
+
+import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
+import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
+import { SearchIconButton } from '@/ui/Search'
+import { QRDialog } from '@/ui/widgets/QRDialog'
 
 export interface HeaderCurrentUser {
   id: string

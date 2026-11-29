@@ -1,11 +1,8 @@
-import type { GalleryImage } from '@kobato/inkling-internal/types/gallery'
+import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
-import {
-  createGalleryImagesMirror,
-  type GalleryImagesMirror,
-} from '@kobato/inkling-internal/hooks/gallery-images-mirror'
-import { useCardWriter } from '@kobato/inkling-internal/hooks/useCardWriter'
-import { $isGalleryNode } from '@kobato/inkling-internal/nodes/base'
+import { createGalleryImagesMirror, type GalleryImagesMirror } from '@kobato/inkling/hooks/gallery-images-mirror'
+import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
+import { $isGalleryNode } from '@kobato/inkling/nodes/base/index'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { useEffect, useState, useSyncExternalStore } from 'react'

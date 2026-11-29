@@ -1,7 +1,7 @@
-import type { CardConfig } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { ReactNode } from 'react'
 
-import { InklingHostIntegrationProvider } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 export function createHostIntegrationWrapper(cardConfig: CardConfig = {}) {
   const value = createHostIntegrationValue({ cardConfig })

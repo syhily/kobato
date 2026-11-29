@@ -1,22 +1,22 @@
-import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { ReactNode } from 'react'
 
 import { SOLUTION_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
-import InklingComposableEditor from '@kobato/inkling-internal/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling-internal/components/InklingNestedComposer'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import {
   renderSolutionCard,
   SOLUTION_CARD_BEGIN_TEXT,
   SOLUTION_CARD_CLASSES,
   SOLUTION_CARD_PROPERTIES,
   SOLUTION_NESTED_EDITOR,
-} from '@kobato/inkling-internal/headless/cards/solution'
-import { inklingHostCardMatches } from '@kobato/inkling-internal/host-cards/menu-matches'
-import { BASIC_TRANSFORMERS } from '@kobato/inkling-internal/markdown/transformers-core'
-import { generateDecoratorNode } from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { defineCard } from '@kobato/inkling-internal/nodes/cards/host-cards'
-import EDITOR_BASE_NODES from '@kobato/inkling-internal/nodes/DefaultNodes'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling-internal/plugins/cardless-core-plugins'
+} from '@kobato/inkling/headless/cards/solution'
+import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
+import { BASIC_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ListTreeIcon } from 'lucide-react'
 

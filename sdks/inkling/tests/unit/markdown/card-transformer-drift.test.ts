@@ -1,6 +1,6 @@
 import type { ElementTransformer, MultilineElementTransformer } from '@lexical/markdown'
 
-import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/inkling-internal/nodes/cards/card-markdown-transformers'
+import { CARD_MARKDOWN_DECLARATIONS } from '@kobato/inkling/nodes/cards/card-markdown-transformers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type Klass, type LexicalEditor, type LexicalNode } from 'lexical'
 import { describe, expect, it } from 'vitest'

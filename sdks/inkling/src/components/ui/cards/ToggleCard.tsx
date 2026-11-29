@@ -1,9 +1,9 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import ArrowDownIcon from '@kobato/inkling-internal/assets/icons/inkling-toggle-arrow.svg?react'
-import InklingNestedEditor from '@kobato/inkling-internal/components/InklingNestedEditor'
-import { ReadOnlyOverlay } from '@kobato/inkling-internal/components/ui/ReadOnlyOverlay'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import ArrowDownIcon from '@kobato/inkling/assets/icons/inkling-toggle-arrow.svg?react'
+import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
+import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 
 export function ToggleCard({
   contentEditor,

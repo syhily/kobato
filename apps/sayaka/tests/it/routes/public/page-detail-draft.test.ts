@@ -7,9 +7,10 @@ import {
 } from '@kobato/api/tests/utils/stub-kobato'
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader } from '@sayaka/routes/page/detail'
-import { makeSayakaLoaderArgs } from '@sayaka/tests/utils/stub-kobato'
+import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
+
+import { loader } from '@/routes/page/detail'
 
 function makePayload(overrides: Record<string, unknown> = {}) {
   return unsafeCast<Record<string, unknown>>({

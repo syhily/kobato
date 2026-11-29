@@ -1,4 +1,4 @@
-import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling-internal/hooks/useCardMenuSession'
+import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling/hooks/useCardMenuSession'
 import { act, render, screen } from '@testing-library/react'
 import { useMemo } from 'react'
 import { describe, expect, it, vi } from 'vitest'

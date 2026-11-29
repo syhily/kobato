@@ -1,5 +1,5 @@
-import { useTKHandle } from '@kobato/inkling-internal/context/TKHandleContext'
-import { createTKHandle } from '@kobato/inkling-internal/plugins/behaviour/tk-handle'
+import { useTKHandle } from '@kobato/inkling/context/TKHandleContext'
+import { createTKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import { createTKHandleWrapper } from '@kobato/inkling/tests/utils/tk-handle'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

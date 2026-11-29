@@ -1,4 +1,4 @@
-import { bytesToSize, sizeToBytes } from '@kobato/inkling-internal/nodes/base/utils/size-byte-converter'
+import { bytesToSize, sizeToBytes } from '@kobato/inkling/nodes/base/utils/size-byte-converter'
 import { describe, expect, it } from 'vitest'
 
 describe('Utils: size-byte-converter', function () {

@@ -1,4 +1,4 @@
-import { escapeRegExp, kebabCase, pick } from '@kobato/inkling-internal/utils/objects'
+import { escapeRegExp, kebabCase, pick } from '@kobato/inkling/utils/objects'
 import { describe, expect, it } from 'vitest'
 
 describe('pick', () => {

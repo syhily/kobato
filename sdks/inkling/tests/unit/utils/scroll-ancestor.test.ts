@@ -1,4 +1,4 @@
-import { getScrollAncestor } from '@kobato/inkling-internal/utils/scroll-ancestor'
+import { getScrollAncestor } from '@kobato/inkling/utils/scroll-ancestor'
 import { describe, expect, it } from 'vitest'
 
 describe('getScrollAncestor — floating policy', () => {

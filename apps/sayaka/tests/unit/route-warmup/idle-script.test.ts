@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { startRouteWarmup } from '@sayaka/route-warmup/idle-script'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { startRouteWarmup } from '@/route-warmup/idle-script'
 
 interface StubLink {
   rel: string

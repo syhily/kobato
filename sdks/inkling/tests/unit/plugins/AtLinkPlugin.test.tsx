@@ -1,15 +1,12 @@
-import type { ListOptionItem, ListOptionSection } from '@kobato/inkling-internal/hooks/useSearchLinks'
+import type { ListOptionItem, ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactNode, ReactElement } from 'react'
 
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
-import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling-internal/nodes/base'
-import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling-internal/plugins/AtLinkPlugin'
-import trackEvent from '@kobato/inkling-internal/utils/analytics'
+import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling/nodes/base/index'
+import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling/plugins/AtLinkPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import trackEvent from '@kobato/inkling/utils/analytics'
 import { $isLinkNode, LinkNode } from '@lexical/link'
 import { act, renderHook } from '@testing-library/react'
 import {
@@ -31,7 +28,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling-internal/utils/analytics', () => ({
+vi.mock('@kobato/inkling/utils/analytics', () => ({
   default: vi.fn(),
 }))
 

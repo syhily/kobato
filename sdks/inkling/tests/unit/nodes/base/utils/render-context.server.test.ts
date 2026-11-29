@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createRenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
 import { describe, expect, it } from 'vitest'
 
 describe('createRenderContext (server)', () => {

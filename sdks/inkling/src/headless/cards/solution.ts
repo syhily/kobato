@@ -1,4 +1,4 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
 import { SOLUTION_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import {
@@ -8,7 +8,7 @@ import {
   feedPassthroughElement,
   htmlToPlainText,
   isFeedVariantRender,
-} from '@kobato/inkling-internal/headless/cards/card-html'
+} from '@kobato/inkling/headless/cards/card-html'
 
 export const SOLUTION_CARD_PROPERTIES = [
   { name: 'content', default: '', urlType: 'html', wordCount: true },

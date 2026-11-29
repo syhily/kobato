@@ -1,4 +1,4 @@
-import { MAX_PER_ROW, buildGalleryRows } from '@kobato/inkling-internal/nodes/base/nodes/gallery/gallery-rows'
+import { MAX_PER_ROW, buildGalleryRows } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
 import { describe, expect, it } from 'vitest'
 
 function makeImages(count: number) {

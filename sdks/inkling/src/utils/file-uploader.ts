@@ -1,4 +1,4 @@
-import type { FileUploader, FileUploaderInput } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { FileUploader, FileUploaderInput } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 const MEDIA_KEYS = ['image', 'video', 'audio', 'file'] as const
 

@@ -1,6 +1,6 @@
-import { debounce } from '@kobato/inkling-internal/utils'
-import { cx } from '@kobato/inkling-internal/utils/cx'
-import { POPUP_LIST_MAX_HEIGHT } from '@kobato/inkling-internal/utils/selection-anchored-popup'
+import { cx } from '@kobato/inkling/utils/cx'
+import { debounce } from '@kobato/inkling/utils/index'
+import { POPUP_LIST_MAX_HEIGHT } from '@kobato/inkling/utils/selection-anchored-popup'
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 interface DropdownContainerProps {
   dataTestId?: string

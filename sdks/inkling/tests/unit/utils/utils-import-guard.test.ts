@@ -24,8 +24,8 @@ function runtimeImportSpecifiers(source: string): string[] {
 }
 
 function normalizeSpecifier(fromFile: string, specifier: string): string | null {
-  if (specifier.startsWith('@kobato/inkling-internal/')) {
-    return specifier.slice('@kobato/inkling-internal/'.length)
+  if (specifier.startsWith('@kobato/inkling/')) {
+    return specifier.slice('@kobato/inkling/'.length)
   }
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     const segments = fromFile.split('/')
@@ -78,22 +78,20 @@ describe('sdks/inkling/src/utils import guard', () => {
   it('catches bare-directory, relative and mixed-type import forms (regression: slash-only prefixes)', () => {
     const fixtureFile = 'sdks/inkling/src/utils/fixture.ts'
 
-    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling-internal/nodes'`)).toEqual([
-      '@kobato/inkling-internal/nodes',
+    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling/nodes'`)).toEqual([
+      '@kobato/inkling/nodes',
     ])
-    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling-internal/components'`)).toEqual([
-      '@kobato/inkling-internal/components',
+    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling/components'`)).toEqual([
+      '@kobato/inkling/components',
     ])
-    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling-internal/hooks'`)).toEqual([
-      '@kobato/inkling-internal/hooks',
+    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling/hooks'`)).toEqual([
+      '@kobato/inkling/hooks',
     ])
-    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling-internal/plugins'`)).toEqual([
-      '@kobato/inkling-internal/plugins',
+    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling/plugins'`)).toEqual([
+      '@kobato/inkling/plugins',
     ])
 
-    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling-internal/nodes/base/utils'`)).toEqual(
-      [],
-    )
+    expect(boundaryViolationsOf(fixtureFile, `import { x } from '@kobato/inkling/nodes/base/utils'`)).toEqual([])
 
     expect(boundaryViolationsOf(fixtureFile, `import { x } from '../nodes/base/toggle/ToggleNode'`)).toEqual([
       '../nodes/base/toggle/ToggleNode',
@@ -103,10 +101,10 @@ describe('sdks/inkling/src/utils import guard', () => {
     ])
     expect(boundaryViolationsOf(fixtureFile, `import { x } from './services/snapshot-store'`)).toEqual([])
     expect(boundaryViolationsOf(fixtureFile, `import { x } from '../nodes/base/utils/card-widths'`)).toEqual([])
-    expect(boundaryViolationsOf(fixtureFile, `import type { Foo } from '@kobato/inkling-internal/nodes'`)).toEqual([])
-    expect(boundaryViolationsOf(fixtureFile, `import { type Foo } from '@kobato/inkling-internal/nodes'`)).toEqual([])
-    expect(boundaryViolationsOf(fixtureFile, `import { type Foo, x } from '@kobato/inkling-internal/nodes'`)).toEqual([
-      '@kobato/inkling-internal/nodes',
+    expect(boundaryViolationsOf(fixtureFile, `import type { Foo } from '@kobato/inkling/nodes'`)).toEqual([])
+    expect(boundaryViolationsOf(fixtureFile, `import { type Foo } from '@kobato/inkling/nodes'`)).toEqual([])
+    expect(boundaryViolationsOf(fixtureFile, `import { type Foo, x } from '@kobato/inkling/nodes'`)).toEqual([
+      '@kobato/inkling/nodes',
     ])
   })
 })

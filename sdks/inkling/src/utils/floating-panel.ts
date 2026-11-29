@@ -1,8 +1,8 @@
 import {
   createPressThresholdSession,
   type PressThresholdSession,
-} from '@kobato/inkling-internal/utils/draggable/press-threshold-session'
-import { fitRectWithin } from '@kobato/inkling-internal/utils/fit-rect'
+} from '@kobato/inkling/utils/draggable/press-threshold-session'
+import { fitRectWithin } from '@kobato/inkling/utils/fit-rect'
 
 export interface PanelPosition {
   x: number

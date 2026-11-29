@@ -1,4 +1,4 @@
-import { awaitMediaEvents, MEDIA_LOAD_TIMEOUT_MS } from '@kobato/inkling-internal/utils/await-media-events'
+import { awaitMediaEvents, MEDIA_LOAD_TIMEOUT_MS } from '@kobato/inkling/utils/await-media-events'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {

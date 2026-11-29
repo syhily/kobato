@@ -2,17 +2,17 @@ import type {
   DecoratorNodeProperty,
   NestedEditorFieldMap,
   NestedEditorSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 import type { LexicalEditor } from 'lexical'
 
 import {
   generateDecoratorNode,
   type DecoratorNodeValueMap,
   type SerializedGeneratedDecoratorNode,
-} from '@kobato/inkling-internal/nodes/base/generate-decorator-node'
-import { renderCalloutNode } from '@kobato/inkling-internal/nodes/base/nodes/callout/callout-renderer'
-import MINIMAL_NODES from '@kobato/inkling-internal/nodes/MinimalNodes'
+} from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { renderCalloutNode } from '@kobato/inkling/nodes/base/nodes/callout/callout-renderer'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 
 export const calloutNestedEditors = [
   {

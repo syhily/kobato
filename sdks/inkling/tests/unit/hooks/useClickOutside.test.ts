@@ -1,4 +1,4 @@
-import { useClickOutside } from '@kobato/inkling-internal/hooks/useClickOutside'
+import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,9 +1,9 @@
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
 import {
   focusEditorAt,
   insertParagraphAt,
   lastNodeIsDecorator,
-} from '@kobato/inkling-internal/plugins/behaviour/external-control'
+} from '@kobato/inkling/plugins/behaviour/external-control'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

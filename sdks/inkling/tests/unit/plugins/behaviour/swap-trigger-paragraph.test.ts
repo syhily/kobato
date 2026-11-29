@@ -1,4 +1,4 @@
-import { $swapTriggerParagraph } from '@kobato/inkling-internal/plugins/behaviour/card-menu-trigger'
+import { $swapTriggerParagraph } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

@@ -1,6 +1,6 @@
 import type { ContextType, ReactElement } from 'react'
 
-import { UrlInput } from '@kobato/inkling-internal/components/ui/UrlInput'
+import { UrlInput } from '@kobato/inkling/components/ui/UrlInput'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { createEditor, KEY_ENTER_COMMAND, type LexicalEditor } from 'lexical'

@@ -1,4 +1,4 @@
-import DesignSandbox from '@kobato/inkling-demo/components/DesignSandbox'
+import DesignSandbox from '@/components/DesignSandbox'
 
 export default function DesignSandboxRoute() {
   return <DesignSandbox />

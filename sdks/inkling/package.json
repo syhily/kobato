@@ -13,12 +13,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./headless": "./src/headless/index.ts",
-    "./headless/*": [
-      "./src/headless/*.ts",
-      "./src/headless/*.tsx"
-    ],
-    "./host-cards": "./src/host-cards/index.ts",
     "./host-composer": "./src/components/InklingHostComposer.tsx",
     "./surface": "./src/components/InklingSurface.tsx",
     "./use-editor-surface": "./src/hooks/use-editor-surface.ts",
@@ -33,10 +27,32 @@
     "./transformers-core": "./src/markdown/transformers-core.ts",
     "./cardless-core-plugins": "./src/plugins/cardless-core-plugins.tsx",
     "./decorate-code-block-card": "./src/nodes/decorate-code-block.tsx",
+    "./host-cards": "./src/host-cards/index.ts",
+    "./headless": "./src/headless/index.ts",
+    "./headless/*": {
+      "types": [
+        "./src/headless/*.ts",
+        "./src/headless/*.tsx"
+      ],
+      "default": "./src/headless/*"
+    },
     "./types": "./types/index.d.ts",
     "./styles/*": "./src/styles/*",
     "./assets/*": "./src/assets/*",
-    "./tests/*": "./tests/*"
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    },
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    }
   },
   "devDependencies": {
     "@codemirror/autocomplete": "catalog:",

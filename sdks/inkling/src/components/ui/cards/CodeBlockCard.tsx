@@ -1,16 +1,13 @@
 import type { EditorState, LexicalEditor } from 'lexical'
 
-import { CardCaptionEditor } from '@kobato/inkling-internal/components/ui/CardCaptionEditor'
-import {
-  CodeBlockPlainEditor,
-  codeBlockPreClass,
-} from '@kobato/inkling-internal/components/ui/cards/CodeBlockPlainEditor'
-import { LazyCardEditor } from '@kobato/inkling-internal/components/ui/cards/LazyCardEditor'
-import InklingUiPrefsContext from '@kobato/inkling-internal/context/InklingUiPrefsContext'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+import { CardCaptionEditor } from '@kobato/inkling/components/ui/CardCaptionEditor'
+import { CodeBlockPlainEditor, codeBlockPreClass } from '@kobato/inkling/components/ui/cards/CodeBlockPlainEditor'
+import { LazyCardEditor } from '@kobato/inkling/components/ui/cards/LazyCardEditor'
+import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { lazy, useContext } from 'react'
 const LazyCodeEditor = lazy(() =>
-  import('@kobato/inkling-internal/components/ui/cards/CodeBlockEditor').then((module) => ({
+  import('@kobato/inkling/components/ui/cards/CodeBlockEditor').then((module) => ({
     default: module.CodeEditor,
   })),
 )

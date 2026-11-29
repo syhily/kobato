@@ -1,7 +1,8 @@
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
-import SearchListRoute from '@sayaka/routes/search/list'
 import { describe, expect, it } from 'vitest'
+
+import SearchListRoute from '@/routes/search/list'
 
 describe('snapshot: routes/public/search/list', () => {
   it('renders the search listing route', () => {

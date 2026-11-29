@@ -1,5 +1,5 @@
-import type { FileUploaderLike } from '@kobato/inkling-internal/components/ui/cards/card-ui-types'
-import type { UseFileDragAndDropResult } from '@kobato/inkling-internal/hooks/useFileDragAndDrop'
+import type { FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
+import type { UseFileDragAndDropResult } from '@kobato/inkling/hooks/useFileDragAndDrop'
 
 import { vi } from 'vitest'
 

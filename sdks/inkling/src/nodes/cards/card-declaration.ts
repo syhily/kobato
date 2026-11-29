@@ -1,12 +1,12 @@
-import type { CardConfig, FileUploader } from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+import type { CardConfig, FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type {
   CardSpecNestedEditorDataset,
   CardSpecTransientDataset,
   NestedEditorSpec,
   TransientPropSpec,
-} from '@kobato/inkling-internal/nodes/base/card-specs'
-import type { CardImportSpec } from '@kobato/inkling-internal/nodes/base/import-spec'
-import type { CardWidth } from '@kobato/inkling-internal/nodes/base/utils/card-widths'
+} from '@kobato/inkling/nodes/base/card-specs'
+import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+import type { CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
 import type { Klass, LexicalNode } from 'lexical'
 
 export type CardBaseNodeClass = Klass<LexicalNode> & {

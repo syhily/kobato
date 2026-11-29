@@ -1,4 +1,4 @@
-import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling-internal/markdown/round-trip'
+import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
 import { describe, expect, it } from 'vitest'
 
 describe('Markdown round-trip: GFM tables', function () {

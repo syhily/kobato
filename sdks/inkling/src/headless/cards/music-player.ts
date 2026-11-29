@@ -1,4 +1,4 @@
-import type { DecoratorNodeProperty } from '@kobato/inkling-internal/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 
 import { MUSIC_PLAYER_NODE_TYPE } from '@kobato/base/lexical/node-whitelist'
 import {
@@ -7,8 +7,8 @@ import {
   type CardRenderOutput,
   elementFromHtml,
   isFeedVariantRender,
-} from '@kobato/inkling-internal/headless/cards/card-html'
-import { resolveKobatoImageRenderEnv } from '@kobato/inkling-internal/headless/cards/kobato-image'
+} from '@kobato/inkling/headless/cards/card-html'
+import { resolveKobatoImageRenderEnv } from '@kobato/inkling/headless/cards/kobato-image'
 
 export const MUSIC_PLAYER_CARD_PROPERTIES = [
   { name: 'playerId', default: '' },

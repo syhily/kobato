@@ -1,5 +1,6 @@
-import type { SayakaRequestContext } from '@sayaka/server/request-context'
 import type { Env as HonoPinoEnv } from 'hono-pino'
+
+import type { SayakaRequestContext } from '@/server/request-context'
 
 type BaseEnv = {
   Variables: {

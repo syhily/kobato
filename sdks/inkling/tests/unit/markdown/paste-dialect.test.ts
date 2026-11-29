@@ -1,4 +1,4 @@
-import { pasteDialect } from '@kobato/inkling-internal/markdown/paste-dialect'
+import { pasteDialect } from '@kobato/inkling/markdown/paste-dialect'
 import { describe, expect, it } from 'vitest'
 
 describe('Paste dialect markdown-it engine', function () {

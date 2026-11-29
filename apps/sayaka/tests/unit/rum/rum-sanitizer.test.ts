@@ -1,5 +1,3 @@
-import { RUM_EVENT_LIMITS } from '@sayaka/rum/rum-budget'
-import { createRumEventPolicy, projectRumEvent } from '@sayaka/rum/rum-sanitizer'
 import {
   makeErrorEvent,
   makeLongTaskEvent,
@@ -9,8 +7,11 @@ import {
   RUM_TEST_SESSION_ID,
   RUM_TEST_SPAN_ID,
   RUM_TEST_TRACE_ID,
-} from '@sayaka/tests/utils/rum-events'
+} from '@tests/utils/rum-events'
 import { describe, expect, it } from 'vitest'
+
+import { RUM_EVENT_LIMITS } from '@/rum/rum-budget'
+import { createRumEventPolicy, projectRumEvent } from '@/rum/rum-sanitizer'
 
 type ProjectedEvent = Record<string, any>
 

@@ -1,4 +1,4 @@
-import { $appendEmptyParagraph } from '@kobato/inkling-internal/utils/initial-document'
+import { $appendEmptyParagraph } from '@kobato/inkling/utils/initial-document'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { $getRoot, $insertNodes, $setSelection, type EditorState, type LexicalEditor, type LexicalNode } from 'lexical'
 

@@ -9,8 +9,9 @@ import { useSidebarSettings, useSiteIdentity } from '@kobato/ui/lib/blog-setting
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useDocumentClock } from '@kobato/ui/lib/use-document-clock'
-import { SearchBar } from '@sayaka/ui/Search'
 import { Link } from 'react-router'
+
+import { SearchBar } from '@/ui/Search'
 
 const sidebarInnerClass = cn('mb-7 px-7 py-8', 'bg-canvas shadow-card', 'xl:sticky xl:top-[30px]')
 

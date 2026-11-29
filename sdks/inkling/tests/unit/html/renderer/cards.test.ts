@@ -1,5 +1,5 @@
-import { lexicalStateToHtml } from '@kobato/inkling-internal/html/headless-html'
-import { BaseImageNode, BaseHtmlNode } from '@kobato/inkling-internal/nodes/base'
+import { lexicalStateToHtml } from '@kobato/inkling/html/headless-html'
+import { BaseImageNode, BaseHtmlNode } from '@kobato/inkling/nodes/base/index'
 import { expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { beforeEach, describe, expect, it } from 'vitest'

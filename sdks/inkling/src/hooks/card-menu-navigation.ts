@@ -1,4 +1,4 @@
-import { createSnapshotStore } from '@kobato/inkling-internal/services/snapshot-store'
+import { createSnapshotStore } from '@kobato/inkling/services/snapshot-store'
 
 export interface MenuNavigatorSnapshot {
   selectedItemIndex: number

@@ -1,9 +1,9 @@
 import type { LexicalNode } from 'lexical'
 import type { ReactNode } from 'react'
 
-import InklingCardWrapper from '@kobato/inkling-internal/components/InklingCardWrapper'
-import { registerCardDecorate } from '@kobato/inkling-internal/nodes/card-decorate-slot'
-import { getCardDecorateTarget } from '@kobato/inkling-internal/nodes/cards/card-decorate'
+import InklingCardWrapper from '@kobato/inkling/components/InklingCardWrapper'
+import { registerCardDecorate } from '@kobato/inkling/nodes/card-decorate-slot'
+import { getCardDecorateTarget } from '@kobato/inkling/nodes/cards/card-decorate'
 
 export function decorateCard(node: LexicalNode): ReactNode {
   const target = getCardDecorateTarget(node.getType())

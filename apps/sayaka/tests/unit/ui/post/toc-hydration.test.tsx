@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react'
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
-import { TableOfContents } from '@sayaka/ui/post/TableOfContents'
 // @vitest-environment happy-dom
 import { Writable } from 'node:stream'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToPipeableStream } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+
+import { TableOfContents } from '@/ui/post/TableOfContents'
 
 function renderToPipeableStreamString(node: ReactNode): Promise<string> {
   return new Promise((resolve, reject) => {

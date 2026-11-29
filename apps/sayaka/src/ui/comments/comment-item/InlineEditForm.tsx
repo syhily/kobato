@@ -6,9 +6,10 @@ import { isCommentEditorStateBlank } from '@kobato/base/lexical/comment-schema'
 import { LazyCommentBodyEditor } from '@kobato/comments/LazyCommentBodyEditor'
 import { Button } from '@kobato/ui/components/button'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useCommentsActions, useCommentsIdentity } from '@sayaka/ui/comments/comments-context'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+
+import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 
 interface InlineEditFormProps {
   comment: CommentItemType

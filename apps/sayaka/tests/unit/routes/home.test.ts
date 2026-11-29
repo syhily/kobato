@@ -2,15 +2,12 @@ import type { ListingPageLoaderData } from '@kobato/catalog/listing'
 
 import { unsafeCast } from '@kobato/base/utils/unsafe-cast'
 import { ORPCError } from '@orpc/contract'
-import { loader } from '@sayaka/routes/home'
-import {
-  createSayakaRequestContext,
-  sayakaRequestContext,
-  type SayakaRequestContext,
-} from '@sayaka/server/request-context'
-import { notFound, notModifiedResponse, unwrapListing } from '@sayaka/server/unwrap'
 import { RouterContextProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+
+import { loader } from '@/routes/home'
+import { createSayakaRequestContext, sayakaRequestContext, type SayakaRequestContext } from '@/server/request-context'
+import { notFound, notModifiedResponse, unwrapListing } from '@/server/unwrap'
 
 const LOCALE = 'zh-CN'
 

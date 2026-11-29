@@ -1,10 +1,10 @@
 // adapted from draggable.js Scrollable plugin (MIT)
-import type { DraggableInfo } from '@kobato/inkling-internal/utils/draggable/DragDropContainer'
+import type { DraggableInfo } from '@kobato/inkling/utils/draggable/DragDropContainer'
 
 import {
   getDocumentScrollingElement,
   getParentScrollableElement,
-} from '@kobato/inkling-internal/utils/draggable/draggable-utils'
+} from '@kobato/inkling/utils/draggable/draggable-utils'
 
 const defaultOptions = {
   speed: 8,

@@ -1,8 +1,8 @@
-import type { InklingComposerProps } from '@kobato/inkling-internal/components/InklingComposerBase'
-import type { InklingLabelsInput } from '@kobato/inkling-internal/labels/inkling-labels'
+import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
+import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 
 import { toEmojiLocale } from '@kobato/i18n/locales'
-import InklingComposerBase from '@kobato/inkling-internal/components/InklingComposerBase'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useTheme } from '@kobato/ui/lib/ThemeProvider'
 

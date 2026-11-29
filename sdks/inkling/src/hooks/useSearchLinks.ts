@@ -2,15 +2,15 @@ import {
   createSearchCoordinator,
   type ListOptionSection,
   type SearchLinksFn,
-} from '@kobato/inkling-internal/hooks/search-coordinator'
-import { useInklingLabels } from '@kobato/inkling-internal/hooks/useInklingLabels'
+} from '@kobato/inkling/hooks/search-coordinator'
+import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 export type {
   ListOptionItem,
   ListOptionSection,
   SearchLinksFn,
   SearchResult,
-} from '@kobato/inkling-internal/hooks/search-coordinator'
+} from '@kobato/inkling/hooks/search-coordinator'
 
 interface UseSearchLinksOptions {
   noResultOptions?: (query: string) => ListOptionSection[]

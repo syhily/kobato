@@ -1,9 +1,9 @@
-import type { KeyboardNavigationDeps } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/types'
+import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
-import { $isAsideNode, AsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling-internal/nodes/HorizontalRuleNode'
-import { createCardSelectionStore } from '@kobato/inkling-internal/plugins/behaviour/card-selection-store'
-import { registerModifierCommand } from '@kobato/inkling-internal/plugins/behaviour/keyboard-navigation/modifier'
+import { $isAsideNode, AsideNode } from '@kobato/inkling/nodes/AsideNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
+import { registerModifierCommand } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/modifier'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createListItemNode,

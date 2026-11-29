@@ -1,4 +1,4 @@
-import { BaseFileNode, $createBaseFileNode, $isFileNode } from '@kobato/inkling-internal/nodes/base/index'
+import { BaseFileNode, $createBaseFileNode, $isFileNode } from '@kobato/inkling/nodes/base/index'
 import { dom, createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

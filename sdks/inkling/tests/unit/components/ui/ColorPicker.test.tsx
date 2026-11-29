@@ -1,9 +1,9 @@
-import { ColorIndicator, ColorPicker } from '@kobato/inkling-internal/components/ui/ColorPicker'
+import { ColorIndicator, ColorPicker } from '@kobato/inkling/components/ui/ColorPicker'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const ink_hooks_useClickOutside = await import('@kobato/inkling-internal/hooks/useClickOutside')
+const ink_hooks_useClickOutside = await import('@kobato/inkling/hooks/useClickOutside')
 vi.spyOn(ink_hooks_useClickOutside, 'useClickOutside').mockImplementation(vi.fn() as never)
 
 afterAll(() => {

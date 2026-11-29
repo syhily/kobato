@@ -1,8 +1,9 @@
 import type { Friend } from '@kobato/catalog/model'
 
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
-import { Friends } from '@sayaka/ui/friends/Friends'
 import { describe, expect, it } from 'vitest'
+
+import { Friends } from '@/ui/friends/Friends'
 
 const friends: Friend[] = [
   {

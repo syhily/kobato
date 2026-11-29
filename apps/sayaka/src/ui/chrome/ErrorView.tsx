@@ -1,6 +1,7 @@
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { NotWordPressView } from '@sayaka/ui/chrome/NotWordPressView'
 import { isRouteErrorResponse } from 'react-router'
+
+import { NotWordPressView } from '@/ui/chrome/NotWordPressView'
 
 const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 

@@ -2,7 +2,7 @@ import type {
   CardConfig,
   FileUploader,
   InklingHostIntegrationContextValue,
-} from '@kobato/inkling-internal/context/InklingHostIntegrationContext'
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 import { vi } from 'vitest'
 

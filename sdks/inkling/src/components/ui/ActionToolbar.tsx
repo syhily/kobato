@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { useDragDropHandleState } from '@kobato/inkling-internal/context/DragDropHandleContext'
+import { useDragDropHandleState } from '@kobato/inkling/context/DragDropHandleContext'
 
 export function ActionToolbar({
   isVisible,

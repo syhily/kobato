@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const REPO_ROOT = process.cwd()
 const INKLING_SRC = join(REPO_ROOT, 'sdks/inkling/src')
 const HEADLESS_DIR = join(INKLING_SRC, 'headless')
-const INTERNAL_PREFIX = '@kobato/inkling-internal/'
+const INTERNAL_PREFIX = '@kobato/inkling/'
 const NODES_PREFIX = `${INTERNAL_PREFIX}nodes/`
 const GENERATE_DECORATOR_NODE = `${NODES_PREFIX}base/generate-decorator-node`
 

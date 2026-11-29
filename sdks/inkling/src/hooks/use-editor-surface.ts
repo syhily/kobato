@@ -1,7 +1,7 @@
-import type { ExternalControlAPI } from '@kobato/inkling-internal/plugins/ExternalControlPlugin'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
-import { useEditorBodyReset } from '@kobato/inkling-internal/hooks/use-editor-body-reset'
+import { useEditorBodyReset } from '@kobato/inkling/hooks/use-editor-body-reset'
 import { useCallback, useState } from 'react'
 
 export interface UseEditorSurfaceArgs<TBody extends SerializedEditorState> {

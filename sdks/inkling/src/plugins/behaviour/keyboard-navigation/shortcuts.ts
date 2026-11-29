@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
-import { $createAsideNode, $isAsideNode } from '@kobato/inkling-internal/nodes/AsideNode'
-import { $selectDecoratorNode } from '@kobato/inkling-internal/utils'
+import { $createAsideNode, $isAsideNode } from '@kobato/inkling/nodes/AsideNode'
+import { $selectDecoratorNode } from '@kobato/inkling/utils/index'
 import { $isListNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND } from '@lexical/list'
 import { $createHeadingNode, $createQuoteNode, $isQuoteNode } from '@lexical/rich-text'
 import { $setBlocksType } from '@lexical/selection'

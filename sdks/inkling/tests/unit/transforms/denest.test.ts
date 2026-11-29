@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 
-import { ExtendedHeadingNode, BaseImageNode } from '@kobato/inkling-internal/nodes/base'
-import { registerDefaultTransforms, registerDenestTransform } from '@kobato/inkling-internal/transforms/index'
+import { ExtendedHeadingNode, BaseImageNode } from '@kobato/inkling/nodes/base/index'
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
+import { registerDefaultTransforms, registerDenestTransform } from '@kobato/inkling/transforms/index'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import { $createHeadingNode, HeadingNode } from '@lexical/rich-text'
 import { $createParagraphNode, $createTextNode, $getRoot, ParagraphNode, TextNode } from 'lexical'

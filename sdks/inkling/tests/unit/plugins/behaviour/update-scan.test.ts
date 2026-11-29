@@ -1,4 +1,4 @@
-import { registerUpdateScan, type UpdateScanOptions } from '@kobato/inkling-internal/plugins/behaviour/update-scan'
+import { registerUpdateScan, type UpdateScanOptions } from '@kobato/inkling/plugins/behaviour/update-scan'
 import { drainEnqueuedUpdates } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

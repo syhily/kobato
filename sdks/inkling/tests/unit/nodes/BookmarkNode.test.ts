@@ -3,8 +3,8 @@ import {
   $createBookmarkNode,
   $isBookmarkNode,
   INSERT_BOOKMARK_COMMAND,
-} from '@kobato/inkling-internal/nodes/BookmarkNode'
-import { getCardDragIcon } from '@kobato/inkling-internal/nodes/cards/card-menus'
+} from '@kobato/inkling/nodes/BookmarkNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { attachCaptionEditorWithText } from '@kobato/inkling/tests/utils/caption-editor'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

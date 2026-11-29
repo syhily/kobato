@@ -1,6 +1,6 @@
-import type { RenderContext } from '@kobato/inkling-internal/nodes/base/render-context'
+import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 
-import { getResizedImageDimensions } from '@kobato/inkling-internal/nodes/base/utils/get-resized-image-dimensions'
+import { getResizedImageDimensions } from '@kobato/inkling/nodes/base/utils/get-resized-image-dimensions'
 
 export const getExportImageDimensions = function ({
   src,

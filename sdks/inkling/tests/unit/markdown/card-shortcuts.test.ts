@@ -1,8 +1,5 @@
-import {
-  $fireFenceKeyboardShortcut,
-  $insertCodeBlockForShortcut,
-} from '@kobato/inkling-internal/markdown/card-shortcuts'
-import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling-internal/nodes/CodeBlockNode'
+import { $fireFenceKeyboardShortcut, $insertCodeBlockForShortcut } from '@kobato/inkling/markdown/card-shortcuts'
+import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,

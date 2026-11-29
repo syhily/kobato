@@ -1,20 +1,20 @@
-import type { FootnoteHandle } from '@kobato/inkling-internal/plugins/behaviour/footnote-handle'
+import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import type { LexicalEditor, LexicalNode, NodeKey } from 'lexical'
 
-import { $isCodeBlockNode } from '@kobato/inkling-internal/nodes/base/nodes/codeblock/CodeBlockNode'
+import { $isCodeBlockNode } from '@kobato/inkling/nodes/base/nodes/codeblock/CodeBlockNode'
 import {
   $isFootnoteDefinitionNode,
   type BaseFootnoteDefinitionNode,
-} from '@kobato/inkling-internal/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
-import { createFootnoteTargetKey } from '@kobato/inkling-internal/nodes/footnote/footnote-keys'
+} from '@kobato/inkling/nodes/base/nodes/footnotedefinition/FootnoteDefinitionNode'
+import { createFootnoteTargetKey } from '@kobato/inkling/nodes/footnote/footnote-keys'
 import {
   $createFootnoteRefNode,
   $isFootnoteRefNode,
   type FootnoteRefNode,
-} from '@kobato/inkling-internal/nodes/footnote/FootnoteRefNode'
-import { $createFootnoteDefinitionNode } from '@kobato/inkling-internal/nodes/FootnoteDefinitionNode'
-import { registerUpdateScan } from '@kobato/inkling-internal/plugins/behaviour/update-scan'
-import { getRegisteredNodeMap, isNestedEditor } from '@kobato/inkling-internal/utils/lexical-internals'
+} from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+import { registerUpdateScan } from '@kobato/inkling/plugins/behaviour/update-scan'
+import { getRegisteredNodeMap, isNestedEditor } from '@kobato/inkling/utils/lexical-internals'
 import { $isTableCellNode } from '@lexical/table'
 import { mergeRegister } from '@lexical/utils'
 import { $getRoot, $getSelection, $isElementNode, $isRangeSelection, $isTextNode, RootNode } from 'lexical'

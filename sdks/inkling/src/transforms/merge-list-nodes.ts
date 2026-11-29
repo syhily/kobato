@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { registerNodeTransformIfPresent } from '@kobato/inkling-internal/transforms/register-node-transform'
+import { registerNodeTransformIfPresent } from '@kobato/inkling/transforms/register-node-transform'
 /* c8 ignore start */
 import { $isListNode, ListNode } from '@lexical/list'
 /* c8 ignore stop */

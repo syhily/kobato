@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 
-import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling-internal/nodes/base'
-import { registerRemoveAtLinkNodesTransform } from '@kobato/inkling-internal/transforms/index'
+import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling/nodes/base/index'
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
+import { registerRemoveAtLinkNodesTransform } from '@kobato/inkling/transforms/index'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'
 

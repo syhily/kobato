@@ -6,8 +6,9 @@ import { kobatoInklingLabelsZhTW } from '@kobato/i18n/inkling-labels/zh-TW'
 import { DEFAULT_LOCALE } from '@kobato/i18n/locales'
 import { uiMessagesZhTW } from '@kobato/i18n/messages/ui/zh-TW'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/settings/tests/utils/blog-settings'
-import { documentFactsFrom } from '@sayaka/document/document-facts'
 import { describe, expect, it } from 'vitest'
+
+import { documentFactsFrom } from '@/document/document-facts'
 
 const NOW_ISO = '2024-06-01T00:00:00.000Z'
 

@@ -3,8 +3,8 @@ import type {
   CardIconId,
   CardMenuCommand,
   CardMenuEntrySpec,
-} from '@kobato/inkling-internal/nodes/cards/card-declaration'
-import type { CardFencePayload } from '@kobato/inkling-internal/nodes/cards/card-markdown-transformers'
+} from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardFencePayload } from '@kobato/inkling/nodes/cards/card-markdown-transformers'
 import type { AnyLexicalCommand, LexicalEditor, LexicalNode, NodeKey } from 'lexical'
 import type { ComponentType, ReactNode, SVGProps } from 'react'
 
