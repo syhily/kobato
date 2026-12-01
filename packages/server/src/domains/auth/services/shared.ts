@@ -5,7 +5,7 @@ import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { z } from 'zod'
 
 import { type ErrorMessageDescriptor, type ErrorMessageParams, zodIssueParams } from '@kobato/api/contracts/primitives'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
 import { createServerTranslator } from '@kobato/server/infra/i18n'

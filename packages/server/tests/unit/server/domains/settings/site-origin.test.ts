@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 describe('server/domains/settings/site-origin — resolveSiteOrigin', () => {

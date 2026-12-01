@@ -1,1 +1,1 @@
-export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
+export { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/document/markdown/round-trip'

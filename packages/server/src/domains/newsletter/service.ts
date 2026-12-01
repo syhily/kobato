@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findSubscriberByConfirmTokenHash,
   findSubscriberByEmail,
@@ -11,6 +10,7 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/newsletter'
 import { sendConfirmSubscription } from '@kobato/server/domains/newsletter/email'
 import { verifyUnsubscribeSignature } from '@kobato/server/domains/newsletter/signing'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -29,7 +29,7 @@ export function normalizeEmail(email: string): string {
 }
 
 function newsletterEnabled(): boolean {
-  return requireBlogSettingsSection('newsletter').newsletter.enabled
+  return requireSettingsSection('newsletter').newsletter.enabled
 }
 
 function requireNewsletterEnabled(): void {
@@ -39,7 +39,7 @@ function requireNewsletterEnabled(): void {
 }
 
 export function buildConfirmUrl(token: string): string {
-  const { website } = requireBlogSettingsSection('siteIdentity')
+  const { website } = requireSettingsSection('siteIdentity')
   return `${website}/newsletter/confirm?token=${encodeURIComponent(token)}`
 }
 

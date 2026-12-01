@@ -1,8 +1,8 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
 import { makeAdminTag } from '@kobato/api/tests/utils/catalog'
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -19,7 +19,7 @@ queryMocks.mutation = {
   error: null,
 }
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 describe('snapshot: EditTagDialog branches', () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import type { LexicalEditor } from 'lexical'
 import type { ReactElement } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/ButtonNode'
+import { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/document/nodes/ButtonNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'

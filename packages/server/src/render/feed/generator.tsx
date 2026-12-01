@@ -3,11 +3,10 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { ogImagePathForSlug } from '@kobato/api/floor/catalog/seo/og-image'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { ogImagePathForSlug } from '@kobato/base/catalog/seo/og-image'
-import { sanitizeHtmlString } from '@kobato/base/sanitize/sanitize-html'
-import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { joinUrl } from '@kobato/base/utils/urls'
+import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { findCategoriesByNames } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { resolveBodyHtmlFeed } from '@kobato/server/domains/content/services/body-html'
 import { selectFeedPosts } from '@kobato/server/domains/posts/services/feed'
@@ -16,6 +15,7 @@ import {
   resolveCategoryBySlugOrName,
 } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { Feed } from 'feed'
 
@@ -40,8 +40,8 @@ async function renderEntryContent(entry: Post | Page): Promise<string> {
 }
 
 export async function generateFeeds(db: Database, options: FeedOptions) {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity', options.settings)
-  const content = requireBlogSettingsSection('content', options.settings)
+  const siteIdentity = requireSettingsSection('siteIdentity', options.settings)
+  const content = requireSettingsSection('content', options.settings)
   const branding = (options.settings === undefined ? getBlogSettingsBundleSync() : options.settings)?.assets?.branding
   const { category, tag, locale } = options
   if (category !== undefined && tag !== undefined) {

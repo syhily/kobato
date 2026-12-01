@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
+import { isNestedEditor } from '@kobato/document/utils/lexical-internals'
 import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
-import { isNestedEditor } from '@kobato/inkling/utils/lexical-internals'
 
 export interface WordCountHandleState {
   onChange: ((count: number) => void) | null

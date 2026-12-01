@@ -1,7 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { TimeUnit } from '@kobato/api/floor/utils/date-range'
 
-import { formatDate, formatDateTime } from '@kobato/base/utils/format'
+import { formatDate, formatDateTime } from '@kobato/api/floor/settings/format'
 
 export function parseTimeLabel(unit: TimeUnit, label: string): number {
   if (unit === 'day') {

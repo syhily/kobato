@@ -13,8 +13,7 @@ const SOURCE_DIRS = [
   'packages/server/src',
   'packages/api/src/contracts',
   'packages/api/src/floor',
-  'packages/base/src',
-  'packages/ui/src',
+  'apps/kobato/src/ui/design',
 ].map((dir) => join(PROJECT_ROOT, dir))
 
 export const APPROVED_SDK_ENTRIES = [

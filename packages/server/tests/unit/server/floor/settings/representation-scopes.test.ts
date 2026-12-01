@@ -3,12 +3,13 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   REPRESENTATION_SCOPES,
   REPRESENTATION_SECTION_DEPS,
   representationRevisionsFor,
 } from '@kobato/server/floor/settings/representation-scopes'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -166,7 +167,7 @@ describe('settings/representation-scopes — dependency table', () => {
         continue
       }
       const source = readFileSync(file, 'utf8')
-      for (const match of source.matchAll(/requireBlogSettingsSection\(\s*'([A-Za-z]+)'/g)) {
+      for (const match of source.matchAll(/requireSettingsSection\(\s*'([A-Za-z]+)'/g)) {
         found.add(match[1]!)
       }
       for (const match of source.matchAll(/getBlogSettingsBundleSync\(\)\?\.([A-Za-z]+)/g)) {

@@ -1,4 +1,6 @@
-import { type SearchResult, useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
+import type { SearchResult } from '@kobato/document/types/host-integration-config'
+
+import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

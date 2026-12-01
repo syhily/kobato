@@ -1,7 +1,7 @@
 import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
+import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
 
 import type { EditorShellStatus, RevisionLike } from '@/ui/editor-shell/editor-shell-types'
 

@@ -8,8 +8,8 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const admin = await import('@kobato/server/domains/users/services/admin')
 const account = await import('@kobato/server/domains/users/services/account')

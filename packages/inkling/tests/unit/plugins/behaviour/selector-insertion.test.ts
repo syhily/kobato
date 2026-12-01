@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { $createImageNode, ImageNode, type ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
+import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { $createImageNode, ImageNode, type ImageNodeInstance } from '@kobato/document/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'

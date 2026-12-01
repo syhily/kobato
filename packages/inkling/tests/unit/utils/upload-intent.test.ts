@@ -1,14 +1,14 @@
-import type { BaseAudioNode as AudioNodeType } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
-import type { BaseFileNode as FileNodeType } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
-import type { BaseImageNode as ImageNodeType } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import type { BaseAudioNode as AudioNodeType } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import type { BaseFileNode as FileNodeType } from '@kobato/document/nodes/base/nodes/file/FileNode'
+import type { BaseImageNode as ImageNodeType } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
-import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
-import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
-import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
-import { ImageNode, $createImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { AudioNode, $createAudioNode } from '@kobato/document/nodes/AudioNode'
+import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
+import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { FileNode, $createFileNode } from '@kobato/document/nodes/FileNode'
+import { ImageNode, $createImageNode } from '@kobato/document/nodes/ImageNode'
 import {
   runUploadIntent,
   type ExtractMetadataContext,

@@ -1,9 +1,9 @@
-import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import type { CardUploadType } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardUploadType } from '@kobato/document/nodes/cards/card-declaration'
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor } from 'lexical'
 
+import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import { cardFactsUploadType, resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
-import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 
 export interface ClaimedFile {
   type: string | undefined

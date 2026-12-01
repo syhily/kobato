@@ -13,7 +13,7 @@ import { orpcStubCookies } from '@tests/utils/orpc-client-mock'
 import { eq, sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/api/browser/client', async () => {
+vi.mock('@kobato/sdk/browser/client', async () => {
   const { createOrpcClientMockModule } = await import('@tests/utils/orpc-client-mock')
   return createOrpcClientMockModule()
 })
@@ -154,7 +154,7 @@ describe('integration: /admin/setup full install flow', () => {
       expect(scopes.has(scope)).toBe(true)
     }
 
-    const { getBlogSettingsBundleSync } = await import('@kobato/base/settings/getters')
+    const { getBlogSettingsBundleSync } = await import('@kobato/server/floor/settings/snapshot')
     expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe('My Blog')
     expect(getBlogSettingsBundleSync()?.siteIdentity?.locale).toBe('en-US')
 

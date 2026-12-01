@@ -1,6 +1,6 @@
 import type { AdminPendingDashboardDto, AdminPendingItemDto } from '@kobato/api/contracts/admin/comments'
 
-import { renderInRouter, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml, testQueryClient } from '@tests/utils/render'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { EMPTY_STATE_LINE_IDS, pickEmptyStateLineId } from '@/ui/dashboard/empty-state-lines'

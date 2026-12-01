@@ -1,7 +1,7 @@
 import type { RichTextTag, ServerTranslator } from '@kobato/server/infra/i18n'
 
 import { TZDate } from '@date-fns/tz'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { Body, Container, Html, Link, Section, Text } from '@kobato/server/infra/email/render'
 import { getYear } from 'date-fns'
 import { type ReactNode, useState } from 'react'
@@ -30,7 +30,7 @@ function siteLinkRenderer(href: string): RichTextTag {
 }
 
 export function EmailLayout({ t, receiver, preview, children }: Props) {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const [year] = useState(() => getYear(new TZDate(Date.now(), siteIdentity.timeZone)))
 
   return (

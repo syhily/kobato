@@ -1,9 +1,9 @@
-import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
+import type { ImageNodeDataset } from '@kobato/document/nodes/ImageNode'
 import type { LexicalEditor } from 'lexical'
 
-import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import { $getEditor, $getSelection, COMMAND_PRIORITY_LOW, createCommand, mergeRegister } from 'lexical'
 
 export const INSERT_FROM_GIF_COMMAND = createCommand<ImageNodeDataset>()

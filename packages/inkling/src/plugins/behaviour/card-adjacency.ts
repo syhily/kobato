@@ -1,10 +1,10 @@
 import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { DecoratorNode, LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
+import { $isAtTopOfNode, $selectDecoratorNode, getTopLevelNativeElement } from '@kobato/document/utils/index'
 import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
-import { $isAtTopOfNode, $selectDecoratorNode, getTopLevelNativeElement } from '@kobato/inkling/utils/index'
 import {
   $createNodeSelection,
   $getNodeByKey,

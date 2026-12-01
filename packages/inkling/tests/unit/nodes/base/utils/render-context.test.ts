@@ -1,8 +1,8 @@
-import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/document/nodes/base/export-dom'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { createRenderContext, type RenderContext } from '@kobato/inkling/nodes/base/render-context'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { createRenderContext, type RenderContext } from '@kobato/document/nodes/base/render-context'
 import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
 import { afterEach, describe, expect, it, vi } from 'vitest'

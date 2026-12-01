@@ -1,8 +1,8 @@
 import '@kobato/inkling/register-card-decorate-adapter'
-import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
 
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 
 const musicPlayerProperties = [{ name: 'src', default: '' }] as const satisfies readonly DecoratorNodeProperty[]
 

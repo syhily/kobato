@@ -3,11 +3,11 @@
 import type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'
 
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
+import { renderWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 import { PageBodyEditor } from '@/ui/editor/PageBodyEditor'
 import { useKobatoInklingLabels } from '@/ui/shared/use-inkling-labels'
 

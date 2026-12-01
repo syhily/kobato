@@ -1,4 +1,4 @@
-import type { LinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { LinkingSettings } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
 import { createBookmarkEmbedFlow } from '@kobato/inkling/hooks/bookmark-embed-flow'

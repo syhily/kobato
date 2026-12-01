@@ -1,4 +1,4 @@
-import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
 import { beforeAll, describe, expect, it } from 'vitest'
 

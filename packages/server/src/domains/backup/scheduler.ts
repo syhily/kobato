@@ -1,5 +1,5 @@
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { createBackup, cleanupOldBackups } from '@kobato/server/domains/backup/services/backup'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { jobDb, registerJob, scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'

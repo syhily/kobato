@@ -1,5 +1,7 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { BookmarkNodeComponent } from '@kobato/inkling/nodes/BookmarkNodeComponent'
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

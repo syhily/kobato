@@ -3,7 +3,7 @@ import type { SigninFlowContext } from '@kobato/server/domains/auth/services/sha
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -15,6 +15,7 @@ import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passk
 import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'

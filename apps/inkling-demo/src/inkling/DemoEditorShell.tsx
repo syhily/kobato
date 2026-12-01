@@ -1,5 +1,5 @@
 import '@kobato/inkling/register-card-decorate-adapter'
-import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'

@@ -1,6 +1,6 @@
 import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 
-import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
 import {

@@ -1,6 +1,7 @@
 import type { DragHandlerLike, FileInputRef, FileUploaderLike } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { ChangeEvent } from 'react'
 
+import { formatVideoDuration } from '@kobato/document/nodes/base/nodes/video/format-video-duration'
 import AudioFileIcon from '@kobato/inkling/assets/icons/inkling-audio-file.svg?react'
 import FilePlaceholderIcon from '@kobato/inkling/assets/icons/inkling-file-placeholder.svg?react'
 import DeleteIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
@@ -9,7 +10,6 @@ import { MediaPlayer } from '@kobato/inkling/components/ui/MediaPlayer'
 import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
 import { UploadFileInput, UploadPlaceholder, useFileInputRefTunnel } from '@kobato/inkling/components/ui/UploadChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { formatVideoDuration } from '@kobato/inkling/nodes/base/nodes/video/format-video-duration'
 interface AudioThumbnailProps {
   mimeTypes?: string[]
   src?: string

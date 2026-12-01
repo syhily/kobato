@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment node
-import { HEADLESS_DOM_MISSING_MESSAGE, resolveHeadlessDom } from '@kobato/inkling/html/headless-dom'
+import { HEADLESS_DOM_MISSING_MESSAGE, resolveHeadlessDom } from '@kobato/document/html/headless-dom'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

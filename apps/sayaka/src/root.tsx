@@ -1,15 +1,17 @@
 import '@/zod-config'
-import type { WarmupManifest } from '@kobato/base/distribution/warmup-manifest'
 import type { ShouldRevalidateFunctionArgs } from 'react-router'
 
-import { setCsrfToken } from '@kobato/api/browser/client'
-import { makeQueryClient } from '@kobato/api/browser/query-client'
+import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
+import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/base/catalog/seo/meta'
-import { isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
+import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { type ReactNode, Suspense, lazy, useLayoutEffect, useMemo, useState } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
+
+import type { WarmupManifest } from '@/route-warmup/warmup-manifest'
 
 import { documentFactsFrom } from '@/document/document-facts'
 import { useChunkErrorRecovery, useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
@@ -25,7 +27,6 @@ import { getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup
 import { ErrorView } from '@/ui/chrome/ErrorView'
 import { NavigationSplash } from '@/ui/chrome/NavigationSplash'
 import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
-import { LazyMotionConfig } from '@/ui/design/components/LazyMotion'
 import { defaultTransition } from '@/ui/design/lib/motion'
 import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 import { DocumentProviders } from '@/ui/document/DocumentProviders'
@@ -178,7 +179,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
   return (
     <ThemeProvider initialResolved={loaderData?.theme ?? undefined}>
       <BlogSettingsProvider value={blogSettings ?? undefined}>
-        <LazyMotionConfig reducedMotion="user" transition={defaultTransition}>
+        <MotionConfig reducedMotion="user" transition={defaultTransition}>
           {loaderData?.i18n ? (
             <Suspense fallback={body}>
               <PublicErrorLayout currentUser={loaderData?.currentUser ?? null} pathname="/" search="">
@@ -188,7 +189,7 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
           ) : (
             body
           )}
-        </LazyMotionConfig>
+        </MotionConfig>
       </BlogSettingsProvider>
     </ThemeProvider>
   )

@@ -2,8 +2,8 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { UsersFilters } from '@/ui/users/use-users-filters'
@@ -51,7 +51,7 @@ queryMocks.infinite = {
   refetch: vi.fn(),
 }
 
-vi.mock('@kobato/ui/lib/use-debounced-search', () => ({
+vi.mock('@/ui/design/lib/use-debounced-search', () => ({
   useDebouncedSearch: () => [debouncedSearch.value, debouncedSearch.setInput],
 }))
 

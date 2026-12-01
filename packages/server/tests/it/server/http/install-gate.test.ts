@@ -51,6 +51,12 @@ const BLOCKED_CASES = [
   { path: '/__manifest',          desc: 'dead manifest prefix' },
 ]
 
+const WORKSPACE_POLICY = {
+  exemptPaths: ['/admin/signin', '/admin/setup'],
+  exemptPrefixes: ['/admin/assets/'],
+  redirect: '/admin/setup',
+} as const
+
 const db = getTestDb()
 
 beforeEach(async () => {
@@ -75,7 +81,7 @@ describe('honoInstallGateMiddleware', () => {
       )
       await next()
     })
-    app.use(honoInstallGateMiddleware)
+    app.use(honoInstallGateMiddleware(WORKSPACE_POLICY))
     app.all('*', (c) => c.json({ ok: true }))
     return app
   }

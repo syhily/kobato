@@ -1,6 +1,6 @@
 import { splitMergePatch } from '@kobato/api/contracts/primitives'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersCrudContract } from '@kobato/api/rpc/admin/users'
-import { idFromString } from '@kobato/base/utils/id'
 import { restoreUserById, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'

@@ -1,5 +1,5 @@
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { formatDuration } from '@kobato/base/utils/format'
+import { formatDuration } from '@kobato/api/floor/settings/format'
 import {
   INTL_LOCALE_EXPECTATIONS,
   INTL_PROBE_DURATION_MS,

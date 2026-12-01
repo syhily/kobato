@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 
-import { $createBaseFileNode, BaseFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
-import { $createBaseImageNode, BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { $createBaseVideoNode, BaseVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import { $createBaseFileNode, BaseFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
+import { $createBaseImageNode, BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { $createBaseVideoNode, BaseVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { describe, expect, it } from 'vitest'

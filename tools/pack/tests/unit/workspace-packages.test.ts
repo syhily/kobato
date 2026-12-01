@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 describe('workspacePackagePaths', () => {
   const paths = workspacePackagePaths(REPO_ROOT)
 
-  it('covers every workspace package, including a base that is itself a package', () => {
-    expect(paths).toContain('packages/base/package.json')
+  it('covers every workspace package', () => {
+    expect(paths).toContain('packages/api/package.json')
     expect(paths).toContain('tools/pack/package.json')
     expect(paths).toContain('apps/kobato/package.json')
   })

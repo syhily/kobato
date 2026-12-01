@@ -1,8 +1,8 @@
 import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'

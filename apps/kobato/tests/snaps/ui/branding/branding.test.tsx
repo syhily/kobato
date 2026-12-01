@@ -1,6 +1,6 @@
-import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
 
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BrandingView } from '@/ui/branding/BrandingView'

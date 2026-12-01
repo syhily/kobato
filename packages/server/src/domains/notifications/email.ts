@@ -4,12 +4,12 @@ import type { ResolvedNotificationMessage } from '@kobato/server/domains/notific
 import type { SendResult } from '@kobato/server/infra/email/types'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findUserEmailsByIds,
   findUserNamesByIds,
 } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { resolveNotificationMessage } from '@kobato/server/domains/notifications/message'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
@@ -80,7 +80,7 @@ export async function sendNotificationEmail(
     return
   }
   const names = findUserNamesByIds(db, [...emails.keys()])
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const message = resolveNotificationMessage(row, t)
   const subject = notificationEmailSubject(row, siteIdentity.title, t, message.title)

@@ -1,13 +1,13 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { ReactNode } from 'react'
 
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { transitions } from '@kobato/ui/lib/motion'
-import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
-import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { transitions } from '@/ui/design/lib/motion'
+import { EagerAnimatePresence, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
+import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 import { useMusicPlayerState } from '@/ui/music/player/music-player-context'
 
 interface MusicLibraryHeroProps {

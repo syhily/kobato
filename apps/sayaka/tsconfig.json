@@ -5,6 +5,7 @@
     "./src/**/*",
     "./tests/**/*",
     "./vite.config.ts",
+    "./vite/**/*",
     "./react-router.config.ts",
     "./.react-router/types/**/*"
   ],

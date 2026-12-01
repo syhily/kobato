@@ -1,0 +1,62 @@
+{
+  "name": "@kobato/document",
+  "version": "8.2.2-dev",
+  "private": true,
+  "description": "The stored document model: React-free nodes, serialization, and projection readers",
+  "type": "module",
+  "exports": {
+    "./headless": "./src/headless/index.ts",
+    "./headless/*": {
+      "types": [
+        "./src/headless/*.ts",
+        "./src/headless/*.tsx"
+      ],
+      "default": "./src/headless/*"
+    },
+    "./tests/*": {
+      "types": [
+        "./tests/*.ts",
+        "./tests/*.tsx"
+      ],
+      "default": "./tests/*"
+    },
+    "./*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx"
+      ],
+      "default": "./src/*"
+    }
+  },
+  "devDependencies": {
+    "@kobato/api": "workspace:*",
+    "@kobato/test": "workspace:*",
+    "@lexical/clipboard": "catalog:",
+    "@lexical/headless": "catalog:",
+    "@lexical/html": "catalog:",
+    "@lexical/link": "catalog:",
+    "@lexical/list": "catalog:",
+    "@lexical/markdown": "catalog:",
+    "@lexical/rich-text": "catalog:",
+    "@lexical/selection": "catalog:",
+    "@lexical/table": "catalog:",
+    "@lexical/text": "catalog:",
+    "@lexical/utils": "catalog:",
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "dompurify": "catalog:",
+    "happy-dom": "catalog:",
+    "jsdom": "catalog:",
+    "lexical": "catalog:",
+    "markdown-it": "catalog:",
+    "markdown-it-footnote": "catalog:",
+    "markdown-it-lazy-headers": "catalog:",
+    "markdown-it-mark": "catalog:",
+    "markdown-it-sub": "catalog:",
+    "markdown-it-sup": "catalog:",
+    "react": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  }
+}

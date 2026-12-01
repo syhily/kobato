@@ -1,8 +1,8 @@
 import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { I18N_SETTINGS_ENABLED } from '@/ui/settings/feature-flags'

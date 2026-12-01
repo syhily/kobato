@@ -1,4 +1,4 @@
-import { MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import { type Transformer } from '@lexical/markdown'
 import { MarkdownShortcutPlugin as LexicalMarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin'
 

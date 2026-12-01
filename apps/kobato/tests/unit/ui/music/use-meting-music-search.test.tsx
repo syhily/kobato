@@ -11,7 +11,7 @@ const searchMock = vi.hoisted(() =>
   vi.fn<(input: { source?: string; keyword: string; limit?: number; offset?: number }) => Promise<SearchMusicOutput>>(),
 )
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {
@@ -28,7 +28,7 @@ afterAll(() => {
 
 const { dedupeSearchHits, useMetingMusicSearch } = await import('@/ui/music/use-meting-music-search')
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function makeWrapper() {
   const queryClient = new QueryClient({

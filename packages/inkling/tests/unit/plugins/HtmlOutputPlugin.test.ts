@@ -1,4 +1,4 @@
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HtmlOutputPlugin } from '@kobato/inkling/plugins/HtmlOutputPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'

@@ -1,4 +1,4 @@
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import MusicsRoute from '@/routes/admin/library/music'

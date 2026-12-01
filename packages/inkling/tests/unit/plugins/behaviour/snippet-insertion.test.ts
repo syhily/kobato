@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $insertSnippet, isSnippetDataset } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

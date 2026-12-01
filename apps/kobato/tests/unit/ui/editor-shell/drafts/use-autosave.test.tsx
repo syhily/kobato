@@ -2,9 +2,9 @@
 
 import type { ReactNode } from 'react'
 
-import { renderHook } from '@kobato/ui/tests/utils/hook'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { renderHook as renderDomHook } from '@testing-library/react'
+import { renderHook } from '@tests/utils/hook'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_RETRY_DELAYS_MS, useAutosave } from '@/ui/editor-shell/drafts/use-autosave'

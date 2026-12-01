@@ -1,5 +1,5 @@
+import { CodeBlockNode, $createCodeBlockNode, $isCodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
-import { CodeBlockNode, $createCodeBlockNode, $isCodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { attachCaptionEditorWithText } from '@kobato/inkling/tests/utils/caption-editor'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ImageNode, $createImageNode, type ImageNodeInstance as ImageNodeType } from '@kobato/inkling/nodes/ImageNode'
+import { ImageNode, $createImageNode, type ImageNodeInstance as ImageNodeType } from '@kobato/document/nodes/ImageNode'
 import { imageUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

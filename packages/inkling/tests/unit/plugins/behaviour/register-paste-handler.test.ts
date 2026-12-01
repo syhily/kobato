@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { registerPasteHandler } from '@kobato/inkling/plugins/behaviour/register-paste-handler'
 import { createEditor, PASTE_COMMAND, type LexicalEditor } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

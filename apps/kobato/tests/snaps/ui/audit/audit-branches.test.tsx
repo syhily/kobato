@@ -1,13 +1,13 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
@@ -59,7 +59,7 @@ mocks.mutation = {
 }
 
 const { buildAuditFilterFields } = await import('@/ui/audit/filter-fields')
-const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
+const filterPillsMod = await import('@/ui/design/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(() =>
   unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
     filters,

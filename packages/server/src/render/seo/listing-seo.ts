@@ -2,7 +2,7 @@ import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { type FeedLinkOptions, routeMeta } from '@kobato/base/catalog/seo/meta'
+import { type FeedLinkOptions, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { pagePath } from '@kobato/server/domains/content/urls'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 

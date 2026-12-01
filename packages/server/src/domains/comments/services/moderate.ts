@@ -2,7 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { countApprovedRepliesOfComment, findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { findCommentWithUserAndTarget } from '@kobato/db/sqlite/operations/engagement/comment-admin'
 import {

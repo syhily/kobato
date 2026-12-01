@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
   createCardSelectionStore,
   type CardSelectionStore,
@@ -269,7 +269,7 @@ describe('registerKeyboardNavigation', () => {
   })
 
   it('toggles card edit mode on meta+enter when a card is selected', async () => {
-    const { $createCodeBlockNode } = await import('@kobato/inkling/nodes/CodeBlockNode')
+    const { $createCodeBlockNode } = await import('@kobato/document/nodes/CodeBlockNode')
     let cardKey = ''
     await updateEditor(editor, () => {
       const root = $getRoot()

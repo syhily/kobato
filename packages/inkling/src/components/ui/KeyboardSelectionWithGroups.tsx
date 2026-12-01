@@ -1,4 +1,4 @@
-import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { useKeyboardListSelection } from '@kobato/inkling/hooks/useKeyboardListSelection'
 import { type ReactElement, Fragment } from 'react'

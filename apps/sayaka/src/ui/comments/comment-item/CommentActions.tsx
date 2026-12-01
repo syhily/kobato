@@ -1,7 +1,7 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 
 import { commentFlags } from '@/ui/comments/comment-item/comment-flags'

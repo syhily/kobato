@@ -1,9 +1,10 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { rateLimitByIp } from '@kobato/server/http/middlewares/rate-limit'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
 

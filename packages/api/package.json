@@ -2,25 +2,36 @@
   "name": "@kobato/api",
   "version": "8.2.2-dev",
   "private": true,
+  "description": "The kobato contract: the procedures, the client transport, and the wire vocabulary",
+  "files": [
+    "src"
+  ],
   "type": "module",
   "exports": {
     "./tests/*": "./tests/*.ts",
     "./*": "./src/*.ts"
   },
-  "devDependencies": {
+  "dependencies": {
+    "@date-fns/tz": "catalog:",
     "@formatjs/icu-messageformat-parser": "catalog:",
+    "date-fns": "catalog:",
+    "dompurify": "catalog:",
+    "jsdom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
     "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
-    "@orpc/react-query": "catalog:",
-    "@orpc/server": "catalog:",
-    "@tanstack/react-query": "catalog:",
+    "@types/jsdom": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "lexical": "catalog:",
     "react": "catalog:",
     "react-intl": "catalog:",
-    "react-router": "catalog:",
-    "vitest": "catalog:",
-    "zod": "catalog:"
+    "sharp": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@orpc/client": "catalog:",
+    "@orpc/contract": "catalog:"
   }
 }

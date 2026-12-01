@@ -1,7 +1,5 @@
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -15,15 +13,9 @@ const headings: MarkdownHeading[] = [
 
 describe('ui/post/toc/TableOfContents', () => {
   it('renders outside BlogSettingsProvider using safe defaults', () => {
-    const previous = getBlogSettingsBundleSync()
-    setBlogSettingsBundleForTests(null)
-    try {
-      const html = renderToStaticMarkup(wrapWithI18n(<TableOfContents headings={headings} toc="enabled" />))
-      expect(html).toContain('href="#intro"')
-      expect(html).not.toContain('href="#deep"')
-    } finally {
-      setBlogSettingsBundleForTests(previous)
-    }
+    const html = renderToStaticMarkup(wrapWithI18n(<TableOfContents headings={headings} toc="enabled" />))
+    expect(html).toContain('href="#intro"')
+    expect(html).not.toContain('href="#deep"')
   })
 
   it('marks the closed drawer as inert and removes its links from the tab order', () => {

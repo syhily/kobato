@@ -1,5 +1,5 @@
-import { renderToHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderToHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CategoryField } from '@/ui/posts/meta/CategoryField'

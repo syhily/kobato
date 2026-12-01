@@ -1,6 +1,6 @@
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { Hr, Link, Text } from '@kobato/server/infra/email/render'
 import { RawEmailHtml } from '@kobato/server/infra/email/safe-html'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function NewReply({ t, receiver, postTitle, postLink, sourceContent, replyContent, replyLink }: Props) {
-  const resetPasswordLink = `${requireBlogSettingsSection('siteIdentity').website}/admin/signin?action=lostpassword`
+  const resetPasswordLink = `${requireSettingsSection('siteIdentity').website}/admin/signin?action=lostpassword`
 
   return (
     <EmailLayout t={t} receiver={receiver} preview={t.format('email.newReply.preview', { postTitle })}>

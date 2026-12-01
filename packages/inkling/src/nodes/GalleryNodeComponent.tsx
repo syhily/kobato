@@ -1,6 +1,7 @@
-import type { GalleryNodeInstance } from '@kobato/inkling/nodes/GalleryNode'
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryNodeInstance } from '@kobato/document/nodes/GalleryNode'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 
+import { $isGalleryNode, recalculateImageRows } from '@kobato/document/nodes/GalleryNode'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { GalleryCard } from '@kobato/inkling/components/ui/cards/GalleryCard'
 import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
@@ -8,7 +9,6 @@ import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostInt
 import { useGalleryImages } from '@kobato/inkling/hooks/useGalleryImages'
 import useGalleryReorder from '@kobato/inkling/hooks/useGalleryReorder'
 import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { $isGalleryNode, recalculateImageRows } from '@kobato/inkling/nodes/GalleryNode'
 import { galleryUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'

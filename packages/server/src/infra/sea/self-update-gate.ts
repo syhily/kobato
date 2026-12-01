@@ -2,7 +2,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { APP_VERSION } from '@kobato/base/distribution/app'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { isSea } from '@kobato/server/infra/sea/sea'
 import { accessSync, constants, existsSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'

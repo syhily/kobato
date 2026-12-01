@@ -1,20 +1,12 @@
 import '@/zod-config'
-import { setCsrfToken } from '@kobato/api/browser/client'
-import { makeQueryClient } from '@kobato/api/browser/query-client'
+import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
+import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/base/catalog/seo/meta'
-import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { BrandLogo } from '@kobato/ui/components/BrandLogo'
-import { DocumentProviders } from '@kobato/ui/components/document-shell/DocumentProviders'
-import { DocumentShell } from '@kobato/ui/components/document-shell/DocumentShell'
-import { LazyMotionConfig } from '@kobato/ui/components/lazy-motion'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
-import { defaultTransition } from '@kobato/ui/lib/motion'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
+import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useMemo, useState } from 'react'
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
 
@@ -22,8 +14,16 @@ import { documentFactsFrom } from '@/document/document-facts'
 import { useChunkErrorRecovery, useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
 import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
 import { loadRootBootstrap } from '@/lib/root-bootstrap'
+import { BrandLogo } from '@/ui/design/components/BrandLogo'
+import { DocumentProviders } from '@/ui/design/components/document-shell/DocumentProviders'
+import { DocumentShell } from '@/ui/design/components/document-shell/DocumentShell'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
+import { I18nProvider } from '@/ui/design/lib/I18nProvider'
+import { defaultTransition } from '@/ui/design/lib/motion'
+import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
+import '@/styles/admin.css'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
-import '@kobato/ui/styles/ui.css'
 
 import type { Route } from './+types/root'
 
@@ -137,9 +137,9 @@ export function ErrorBoundary({ error, loaderData }: Route.ErrorBoundaryProps) {
     <ThemeProvider initialResolved={loaderData?.theme ?? undefined}>
       <BlogSettingsProvider value={loaderData?.blogSettings ?? undefined}>
         <I18nProvider locale={locale} messages={i18n?.messages ?? fallbackMessages}>
-          <LazyMotionConfig reducedMotion="user" transition={defaultTransition}>
+          <MotionConfig reducedMotion="user" transition={defaultTransition}>
             <AdminErrorFallback />
-          </LazyMotionConfig>
+          </MotionConfig>
         </I18nProvider>
       </BlogSettingsProvider>
     </ThemeProvider>

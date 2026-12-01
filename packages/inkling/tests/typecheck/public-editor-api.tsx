@@ -1,32 +1,33 @@
-import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
-import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposer'
-import type { InklingInitialEditorState } from '@kobato/inkling/components/InklingComposerBase'
-import type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
-import type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
-import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
 import type {
   CardConfig,
   FileUploader,
   FileUploaderInput,
   GifSettings,
   LinkingSettings,
+  ListOptionItem,
+  SearchResult,
   SnippetItem,
   SnippetSettings,
   UploadSettings,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import type { ListOptionItem, SearchResult } from '@kobato/inkling/hooks/useSearchLinks'
+} from '@kobato/document/types/host-integration-config'
+import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
+import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposer'
+import type { InklingInitialEditorState } from '@kobato/inkling/components/InklingComposerBase'
+import type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
+import type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
+import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
+import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import InklingSurface from '@kobato/inkling/components/InklingSurface'
-import { BASIC_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
-import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import DefaultFeaturePlugins from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 import { ORDERED_LIST } from '@lexical/markdown'

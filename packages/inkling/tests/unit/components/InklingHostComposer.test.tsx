@@ -1,12 +1,12 @@
 import '@kobato/inkling/register-card-decorate-adapter'
 import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
-import type { InklingHostWrapOptions } from '@kobato/inkling/tests/utils/host'
+import type { InklingHostWrapOptions } from '@kobato/sdk/tests/utils/host'
 import type { ComponentProps } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
-import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,7 +1,7 @@
-import type { BookmarkEmbedResponse, LinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { BookmarkEmbedResponse, LinkingSettings } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { $isBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
+import { $isBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
 import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { createRequestTrack } from '@kobato/inkling/services/request-track'

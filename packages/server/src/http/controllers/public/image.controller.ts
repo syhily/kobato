@@ -8,17 +8,17 @@ import type {
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { imagesContract } from '@kobato/api/rpc/public/images'
-import { APP_VERSION } from '@kobato/base/distribution/app'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { joinUrl } from '@kobato/base/utils/urls'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { resolveImageRef } from '@kobato/server/domains/images/services/resolve'
 import { findPublicPageMetaBySlug } from '@kobato/server/domains/pages/services/public-query'
 import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
 import { findCategoryBySlug } from '@kobato/server/domains/taxonomies/categories/services/query'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import '@kobato/server/render/warmup/content-cache'
 import { through } from '@kobato/server/infra/cache/registry'
 import { contentEtag, etagHeaderMatches } from '@kobato/server/infra/http/etag'
@@ -53,7 +53,7 @@ function ogFallback(context: HandlerContext): ResourceRedirect {
   return {
     kind: 'redirect',
     location: joinUrl(
-      requireBlogSettingsSection('siteIdentity', context.settings).website,
+      requireSettingsSection('siteIdentity', context.settings).website,
       `/images/open-graph.png${suffix}`,
     ),
     cacheControl: null,
@@ -73,7 +73,7 @@ async function ogAnswer(input: OgImageInput, context: HandlerContext): Promise<O
 
   const summary =
     entity.summary ||
-    (adapter.useSiteSummaryFallback ? requireBlogSettingsSection('siteIdentity', settings).description : '')
+    (adapter.useSiteSummaryFallback ? requireSettingsSection('siteIdentity', settings).description : '')
   const buffer = await through(
     'og',
     {

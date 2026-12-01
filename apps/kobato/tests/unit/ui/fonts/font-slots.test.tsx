@@ -4,11 +4,12 @@ import type { FontsSettings } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 import type { Mock } from 'vitest'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 const settingsState = vi.hoisted(() => {
   const state: { fonts: FontsSettings | undefined; revalidate: Mock } = { fonts: undefined, revalidate: vi.fn() }
@@ -25,7 +26,7 @@ vi.mock('react-router', async () => {
 
 const setSlotMock = vi.hoisted(() => vi.fn())
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({ admin: { fonts: { setSlot: setSlotMock } } }),
 )
@@ -34,14 +35,14 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-vi.mock('@kobato/api/browser/orpc-query', () => ({
+vi.mock('@kobato/sdk/browser/orpc-query', () => ({
   orpcQuery: { admin: { fonts: { list: { key: () => ['admin', 'fonts', 'list'] } } } },
 }))
 
 import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 import { type SlotState, slotsReducer, useFontSlotsController } from '@/ui/fonts/font-slots'
 

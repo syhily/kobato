@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/inkling/nodes/base/nodes/math/MathNode'
+import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/document/nodes/base/nodes/math/MathNode'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

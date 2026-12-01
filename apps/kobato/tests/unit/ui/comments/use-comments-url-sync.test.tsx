@@ -4,9 +4,9 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render as rtlRender } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { useEffect, useState } from 'react'
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
   searchAuthors: vi.fn<(input: unknown) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {
@@ -43,7 +43,7 @@ afterAll(() => {
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 const { parseCommentFiltersFromSearchParams, useCommentsController } =
   await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
+const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 

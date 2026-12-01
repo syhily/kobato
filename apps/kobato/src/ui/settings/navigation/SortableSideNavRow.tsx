@@ -1,16 +1,16 @@
 import type { NavigationSettings } from '@kobato/api/floor/settings/types'
 
-import { Button } from '@kobato/ui/components/button'
-import { Field, FieldLabel } from '@kobato/ui/components/field'
-import { Label } from '@kobato/ui/components/label'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
 import { Controller } from 'react-hook-form'
 
 import type { SideNavRow } from '@/ui/settings/navigation/row-model'
 
+import { Button } from '@/ui/design/components/button'
+import { Field, FieldLabel } from '@/ui/design/components/field'
+import { Label } from '@/ui/design/components/label'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import { SettingsCheckbox } from '@/ui/settings/shell/SettingsCheckbox'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'

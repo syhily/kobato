@@ -1,13 +1,13 @@
-import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   MarkdownNode,
   $createMarkdownNode,
   $isMarkdownNode,
-} from '@kobato/inkling/nodes/base/nodes/markdown/MarkdownNode'
+} from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

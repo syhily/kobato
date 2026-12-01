@@ -2,19 +2,20 @@ import type { LexicalEditor } from 'lexical'
 
 import '@kobato/inkling/register-card-decorate-adapter'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
+import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
   IMAGE_RENDER_ENV_META_KIND,
   KOBATO_IMAGE_IMG_CLASS,
   KOBATO_IMAGE_PROPERTIES,
   normalizeKobatoImageLayout,
-} from '@kobato/inkling/headless/cards/kobato-image'
+} from '@kobato/document/headless/cards/kobato-image'
+import { $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
-import { $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
-import { DARK_IMAGE_DIM_CLASS } from '@kobato/ui/components/Image'
 import { createHeadlessEditor } from '@lexical/headless'
 import { JSDOM } from 'jsdom'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+import { DARK_IMAGE_DIM_CLASS } from '@/ui/design/components/Image'
 
 const dom = new JSDOM('')
 

@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 const REPO_ROOT = process.cwd()
 
-const UI_ROOT = 'packages/ui/src'
+const UI_ROOT = 'apps/kobato/src/ui/design'
 const WORKSPACE_UI_ROOT = 'apps/kobato/src/ui'
-const API_BROWSER_ROOT = 'packages/api/src/browser'
+const SDK_BROWSER_ROOT = 'packages/sdk/src/browser'
 const APP_SOURCE_ROOT = 'apps/kobato/src'
 const APP_SERVER_SIDE = ['apps/kobato/src/server.ts', 'apps/kobato/src/server'] as const
 const CLIENT_TREES = [
@@ -75,10 +75,29 @@ function isServerSideModule(file: string): boolean {
 }
 
 describe('web direction', () => {
-  it('keeps @kobato/ui below every consumer: no ui module imports an app, the backend packages, or a private package', () => {
+  it('keeps the design system below the product layer: no design module imports a workspace feature, a route, the app lib, or a backend package', () => {
+    const files: string[] = []
+    walk(`${REPO_ROOT}/${UI_ROOT}`, files)
+    const designAlias = '@/ui/design/'
+    const offenders = files.sort().flatMap((file) =>
+      importSpecifiers(stripComments(readFileSync(file, 'utf8')))
+        .filter((specifier) => {
+          if (specifier.startsWith(designAlias)) {
+            return false
+          }
+          return (
+            (specifier.startsWith('@/') && !specifier.startsWith('@/ui/design/')) ||
+            specifier.startsWith('@tests/') ||
+            ['@kobato/server', '@kobato/db', '@kobato/fonts'].some(
+              (scope) => specifier === scope || specifier.startsWith(`${scope}/`),
+            )
+          )
+        })
+        .map((specifier) => `${file}: ${specifier}`),
+    )
     expect(
-      offendersImporting([UI_ROOT], ['@kobato/server', '@kobato/db', '@kobato/fonts', '@/', '@tests/']),
-      'the shared front-end library imports @kobato/api, the shared leaves, and React Router — never an app or a packages/* package (ADR-0012 §1/§3)',
+      offenders,
+      'the design system imports @kobato/api, the contract floor included, and React Router — never a workspace feature, a route, the app lib, or a backend package (ADR-0009 §13)',
     ).toEqual([])
   })
 
@@ -104,17 +123,19 @@ describe('web direction', () => {
 
     expect(
       offendersImporting([APP_SOURCE_ROOT], ['@kobato/server', '@kobato/db', '@/server'], isServerSideModule),
-      'client code ships to the browser — reach the backend over @kobato/api only (ADR-0012 §2)',
+      'client code ships to the browser — reach the backend over @kobato/api only (ADR-0009 §13)',
     ).toEqual([])
   })
 
-  it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/base/catalog/seo', () => {
-    expect(offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, API_BROWSER_ROOT], ['@kobato/base/catalog/seo'])).toEqual([])
+  it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/api/floor/catalog/seo', () => {
+    expect(
+      offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT], ['@kobato/api/floor/catalog/seo']),
+    ).toEqual([])
   })
 
   it('keeps root route data behind the document shell: no web package module or api browser hook reads useRouteLoaderData', () => {
     const files: string[] = []
-    for (const root of [UI_ROOT, API_BROWSER_ROOT]) {
+    for (const root of [UI_ROOT, SDK_BROWSER_ROOT]) {
       walk(`${REPO_ROOT}/${root}`, files)
     }
 
@@ -125,7 +146,7 @@ describe('web direction', () => {
 
     expect(
       offenders,
-      "a shared hook takes document facts from @kobato/ui/lib/document-facts-context, and an api browser hook never reads a consumer's route data",
+      "a shared hook takes document facts from @/ui/design/lib/document-facts-context, and an api browser hook never reads a consumer's route data",
     ).toEqual([])
   })
 })

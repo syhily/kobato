@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'

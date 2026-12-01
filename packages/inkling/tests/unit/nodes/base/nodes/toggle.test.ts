@@ -5,8 +5,8 @@ import {
   BaseToggleNode,
   $createBaseToggleNode,
   $isToggleNode,
-} from '@kobato/inkling/nodes/base/nodes/toggle/ToggleNode'
-import { populateNestedEditor, setupNestedEditor } from '@kobato/inkling/nodes/nested-editors'
+} from '@kobato/document/nodes/base/nodes/toggle/ToggleNode'
+import { populateNestedEditor, setupNestedEditor } from '@kobato/document/nodes/nested-editors'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

@@ -1,4 +1,4 @@
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 

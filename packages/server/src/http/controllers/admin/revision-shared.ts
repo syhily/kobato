@@ -3,7 +3,7 @@ import type { ContentEntityAdapter, SaveBodyOutcome, SaveBodyResult } from '@kob
 import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
 import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { saveBody } from '@kobato/server/domains/content/lifecycle'
 import { getPublicMusicMetasByIds } from '@kobato/server/domains/music/services/read'

@@ -36,8 +36,6 @@
     "@base-ui/react": "catalog:",
     "@hono/node-server": "catalog:",
     "@kobato/api": "workspace:*",
-    "@kobato/base": "workspace:*",
-    "@kobato/inkling": "workspace:*",
     "@kobato/pack": "workspace:*",
     "@kobato/sdk": "workspace:*",
     "@kobato/test": "workspace:*",

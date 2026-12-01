@@ -2,12 +2,12 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml, testQueryClient } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'
 
-const { orpcQuery } = await import('@kobato/api/browser/orpc-query')
+const { orpcQuery } = await import('@kobato/sdk/browser/orpc-query')
 
 function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
   const id = overrides.id ?? `user-${Math.random().toString(36).slice(2, 8)}`

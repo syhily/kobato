@@ -2,8 +2,8 @@ import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MusicDetailView } from '@/ui/music/MusicDetailView'

@@ -6,9 +6,9 @@ import {
   $isAtLinkNode,
   $isAtLinkSearchNode,
   AtLinkNode,
-} from '@kobato/inkling/nodes/base/nodes/at-link/index'
-import { $createZWNJNode, $isZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
-import { $createBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+} from '@kobato/document/nodes/base/nodes/at-link/index'
+import { $createZWNJNode, $isZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
+import { $createBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $createLinkNode } from '@lexical/link'
 import { $insertFirst, mergeRegister } from '@lexical/utils'

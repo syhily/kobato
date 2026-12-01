@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, loaderData } from '@kobato/api/tests/utils/stub-kobato'
+import { createStubKobato, loaderData } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 

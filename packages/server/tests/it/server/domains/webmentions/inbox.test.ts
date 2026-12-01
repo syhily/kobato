@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   listWebmentionInbox,
@@ -9,6 +9,7 @@ import {
 import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention, webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
 import { processWebmentionInboxRow, runWebmentionInboxBatch } from '@kobato/server/domains/webmentions/inbox'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'

@@ -1,7 +1,7 @@
 import type { NavigationItem } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
-import { useUnreadNotificationCount } from '@kobato/api/browser/use-notifications'
+import { useUnreadNotificationCount } from '@kobato/sdk/browser/use-notifications'
 import { useState } from 'react'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'

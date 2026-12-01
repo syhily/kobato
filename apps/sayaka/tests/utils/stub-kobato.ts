@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { type StubKobato } from '@kobato/api/tests/utils/stub-kobato'
+import { type StubKobato } from '@kobato/sdk/testing/stub-kobato'
 import { RouterContextProvider } from 'react-router'
 
 import type { SayakaRequestContext } from '@/server/request-context'

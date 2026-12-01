@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 
-import { Switch } from '@kobato/ui/components/switch'
+import { Switch } from '@/ui/design/components/switch'
 
 type SwitchProps = ComponentProps<typeof Switch>
 

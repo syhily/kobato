@@ -1,7 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { render } from '@kobato/server/infra/email/render'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { ApprovedComment } from '@kobato/server/infra/email/templates/ApprovedComment'
@@ -13,6 +13,7 @@ import { PasswordReset } from '@kobato/server/infra/email/templates/PasswordRese
 import { SignInLink } from '@kobato/server/infra/email/templates/SignInLink'
 import { SignInOtp } from '@kobato/server/infra/email/templates/SignInOtp'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF]/

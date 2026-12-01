@@ -1,6 +1,6 @@
-import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { useState } from 'react'
 
+import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 import { useAdminScrollTopLift } from '@/ui/shell/AdminShell'
 
 export function useEditorShellLayout() {

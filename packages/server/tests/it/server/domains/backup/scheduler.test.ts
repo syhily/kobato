@@ -27,7 +27,8 @@ vi.mock('@kobato/server/infra/scheduler-utils', async (importOriginal) => {
 })
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
 const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/server/infra/job-registry')
 const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')

@@ -9,7 +9,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 
 import LoginRouteRaw from '@/routes/auth/signin'
 

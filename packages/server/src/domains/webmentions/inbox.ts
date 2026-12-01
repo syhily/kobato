@@ -1,7 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionInboxRow } from '@kobato/db/sqlite/types'
 
-import { getBlogSettingsBundleSync, isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
+import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import {
   clearWebmentionInbox,
   deleteWebmentionInbox,
@@ -13,6 +13,7 @@ import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { receiveWebmention } from '@kobato/server/domains/webmentions/receive'
 import { truncateFailureMessage, webmentionBackoffMs } from '@kobato/server/domains/webmentions/retry'
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 

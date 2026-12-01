@@ -1,11 +1,11 @@
-import type { CardInsertSpec } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardInsertSpec } from '@kobato/document/nodes/cards/card-declaration'
 import type { AnyLexicalCommand, Klass, LexicalNode } from 'lexical'
 
-import { assembleCardNodeOnce } from '@kobato/inkling/nodes/assemble-card-node'
-import { resolveCardInsertCommand } from '@kobato/inkling/nodes/cards/card-commands'
+import { assembleCardNodeOnce } from '@kobato/document/nodes/assemble-card-node'
+import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
+import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'
+import { resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
 import { resolveAllCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
-import { CARD_WRAPPER_NODES } from '@kobato/inkling/nodes/cards/card-wrappers'
-import { resolveCardPicker } from '@kobato/inkling/nodes/cards/host-card-registry'
 
 export interface CardInsertRegistration {
   nodeType: string

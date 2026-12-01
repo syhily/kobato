@@ -1,4 +1,4 @@
-import type { GifSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { GifSettings } from '@kobato/document/types/host-integration-config'
 
 const PROVIDER_API_URLS: Record<string, string> = {
   klipy: 'https://api.klipy.com',

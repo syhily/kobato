@@ -32,7 +32,7 @@ afterAll(() => {
 })
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 
 import { draftEditKey, useDraftSession, type UseDraftSessionArgs } from '@/ui/editor-shell/drafts/draft-session'

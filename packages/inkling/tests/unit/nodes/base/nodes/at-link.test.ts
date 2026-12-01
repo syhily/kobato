@@ -8,7 +8,7 @@ import {
   $isAtLinkNode,
   $createAtLinkSearchNode,
   AtLinkSearchNode,
-} from '@kobato/inkling/nodes/base/nodes/at-link/index'
+} from '@kobato/document/nodes/base/nodes/at-link/index'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

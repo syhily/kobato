@@ -1,10 +1,10 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
-import { setCsrfToken } from '@kobato/api/browser/client'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { setCsrfToken } from '@kobato/sdk/browser/client'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/api/browser/client', () => ({
+vi.mock('@kobato/sdk/browser/client', () => ({
   orpc: {
     public: {
       content: {
@@ -15,7 +15,7 @@ vi.mock('@kobato/api/browser/client', () => ({
   setCsrfToken: vi.fn(),
 }))
 
-const { orpc } = await import('@kobato/api/browser/client')
+const { orpc } = await import('@kobato/sdk/browser/client')
 
 function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
   return unsafeCast<ContentBootstrapOutput>({

@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 import type { RefObject } from 'react'
 
-import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $getSelection, $isNodeSelection } from 'lexical'
 

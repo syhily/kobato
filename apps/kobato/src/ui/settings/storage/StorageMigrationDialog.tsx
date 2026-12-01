@@ -1,16 +1,17 @@
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/ui/components/dialog'
-import { FieldLabel } from '@kobato/ui/components/field'
-import { LabelledRadio } from '@kobato/ui/components/form/LabelledRadio'
-import { Input } from '@kobato/ui/components/input'
-import { RadioGroup } from '@kobato/ui/components/radio-group'
-import { Switch } from '@kobato/ui/components/switch'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { toastApiError } from '@kobato/ui/lib/toast-api-error'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+
+import { Button } from '@/ui/design/components/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
+import { FieldLabel } from '@/ui/design/components/field'
+import { LabelledRadio } from '@/ui/design/components/form/LabelledRadio'
+import { Input } from '@/ui/design/components/input'
+import { RadioGroup } from '@/ui/design/components/radio-group'
+import { Switch } from '@/ui/design/components/switch'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 interface StorageMigrationDialogProps {
   open: boolean

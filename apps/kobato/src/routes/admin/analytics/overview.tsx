@@ -1,4 +1,4 @@
-import { orpc } from '@kobato/api/browser/client'
+import { orpc } from '@kobato/sdk/browser/client'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { AnalyticsDashboard } from '@/ui/analytics/AnalyticsDashboard'

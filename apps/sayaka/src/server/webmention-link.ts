@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
 
 export function webmentionLinkHeader(bundle: BlogSettingsBundle | null): string | null {
   if (!isWebmentionReceiveEnabled(bundle)) {

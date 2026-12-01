@@ -2,7 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { LoginMethod } from '@kobato/db/sqlite/schema/user'
 import type { NewUser, User } from '@kobato/db/sqlite/types'
 
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import bcrypt from 'bcryptjs'
@@ -115,7 +114,7 @@ export async function findEmailById(db: Database, id: number): Promise<string | 
 }
 
 export interface InsertAdminOptions {
-  link?: string
+  link: string
 }
 
 export async function hashAdminPassword(password: string): Promise<string> {
@@ -127,13 +126,13 @@ export function insertAdmin(
   name: string,
   email: string,
   hashedPassword: string,
-  options: InsertAdminOptions = {},
+  options: InsertAdminOptions,
 ): SafeUser[] {
   const admin: NewUser = {
     name,
     email,
     emailVerified: false,
-    link: options.link ?? getBlogSettingsBundleSync()?.siteIdentity?.website ?? '',
+    link: options.link,
     role: 'admin',
     password: hashedPassword,
     badgeName: 'MOD',

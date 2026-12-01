@@ -1,5 +1,5 @@
+import { DEFAULT_CONFIG } from '@kobato/document/nodes/base/inkling-default-nodes'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
-import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/inkling-default-nodes'
 import defaultTheme from '@kobato/inkling/themes/default'
 import { ReactExtension } from '@lexical/react/ReactExtension'
 import {

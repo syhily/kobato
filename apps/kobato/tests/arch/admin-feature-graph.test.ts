@@ -65,7 +65,8 @@ function targetFeatureOf(specifier: string): string | null {
     return specifier.slice('@/ui/'.length)
   }
   if (specifier.startsWith(UI_PREFIX)) {
-    return specifier.slice(UI_PREFIX.length).split('/')[0]
+    const target = specifier.slice(UI_PREFIX.length).split('/')[0]
+    return target === 'design' ? null : target
   }
   return null
 }
@@ -85,12 +86,12 @@ const scanned = walk(ADMIN_UI, [])
 describe('admin feature graph', () => {
   it('every ui feature folder carries an allowlist line', () => {
     const folders = readdirSync(ADMIN_UI, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name !== 'styles')
+      .filter((entry) => entry.isDirectory() && entry.name !== 'styles' && entry.name !== 'design')
       .map((entry) => entry.name)
       .sort()
     expect(
       folders,
-      'a new feature folder needs an ALLOWED_FEATURE_IMPORTS row before it may import siblings (styles/ is the ui style adapter directory, not a feature)',
+      'a new feature folder needs an ALLOWED_FEATURE_IMPORTS row before it may import siblings (styles/ is the ui style adapter directory and design/ the design system, not features)',
     ).toEqual(Object.keys(ALLOWED_FEATURE_IMPORTS).sort())
   })
 

@@ -1,7 +1,7 @@
 import type { AdminWebmentionWire } from '@kobato/api/contracts/admin/webmentions'
 
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WebmentionInboxView } from '@/ui/webmentions/WebmentionInboxView'

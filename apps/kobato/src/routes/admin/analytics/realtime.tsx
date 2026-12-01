@@ -1,7 +1,6 @@
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-
 import { guardLoader } from '@/lib/guard-loader'
 import { RealtimeFeed } from '@/ui/analytics/RealtimeFeed'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export const clientLoader = guardLoader('admin')
 

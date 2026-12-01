@@ -4,9 +4,9 @@ import {
   $createAtLinkSearchNode,
   AtLinkNode,
   AtLinkSearchNode,
-} from '@kobato/inkling/nodes/base/nodes/at-link/index'
-import { $createZWNJNode, ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
-import { BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+} from '@kobato/document/nodes/base/nodes/at-link/index'
+import { $createZWNJNode, ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
+import { BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import {
   $commitAtLinkSelection,
   registerAtLinkGuards,

@@ -1,7 +1,7 @@
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
-import type { TocOpts } from '@kobato/base/lexical/toc'
+import type { TocOpts } from '@kobato/api/floor/lexical/toc'
 
-import { generateToC } from '@kobato/base/lexical/toc'
+import { generateToC } from '@kobato/api/floor/lexical/toc'
 import { ChevronLeftIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 

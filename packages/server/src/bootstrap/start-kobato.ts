@@ -1,8 +1,8 @@
 import type { ServerType } from '@hono/node-server'
 import type { Env } from '@kobato/server/http/hono-env'
+import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
 import type { Hono } from 'hono'
 
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { backfillCommentMarkdown } from '@kobato/server/domains/comments/services/backfill-markdown'
@@ -13,7 +13,8 @@ import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { hydrateBlogSettings, refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { migrateSecretsEncryption } from '@kobato/server/domains/settings/services/migrate-secrets'
-import { createKobatoApp, listenKobato } from '@kobato/server/http/kobato-app'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
@@ -34,15 +35,21 @@ import '@kobato/server/infra/db/maintenance'
 export type KobatoListener = { mode: 'bind' } | { mode: 'host'; server: ServerType | null }
 
 export interface StartKobatoOptions {
-  assetsRoot: string
   listener: KobatoListener
   onListening?: (server: ServerType) => void
+  mount?: KobatoAppOptions['mount']
+  installGate?: InstallGatePolicy
+  cookieExemptPrefixes?: readonly string[]
 }
 
 const BOOT_STEPS_RAN = 'bootStepsRan'
 
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
-  const app = createKobatoApp(options.assetsRoot)
+  const app = createKobatoApp({
+    mount: options.mount,
+    installGate: options.installGate,
+    cookieExemptPrefixes: options.cookieExemptPrefixes,
+  })
   wrapFetchWithLeakedResponseHandler(app)
   const listener = options.listener
   const httpServer = listener.mode === 'bind' ? listenKobato(app) : listener.server

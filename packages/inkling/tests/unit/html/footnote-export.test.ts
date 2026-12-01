@@ -1,4 +1,4 @@
-import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/document/nodes/base/export-dom'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderLive } from '@kobato/inkling/tests/utils/render-live'

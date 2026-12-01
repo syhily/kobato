@@ -1,7 +1,7 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/inkling/nodes/AsideNode'
+import { $isAsideNode } from '@kobato/document/nodes/AsideNode'
 import {
   $removeEmptyBlockAndSelectCard,
   $removeLogicallyAdjacentCard,

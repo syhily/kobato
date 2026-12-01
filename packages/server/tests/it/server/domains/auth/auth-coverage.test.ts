@@ -1,7 +1,7 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { verification, user } from '@kobato/db/sqlite/schema/user'
@@ -39,6 +39,7 @@ import {
   verifyOtpToken,
 } from '@kobato/server/domains/auth/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,6 +1,6 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 
-import { getImageFilenameFromSrc } from '@kobato/inkling/nodes/base/utils/content-image-url'
+import { getImageFilenameFromSrc } from '@kobato/document/nodes/base/utils/content-image-url'
 
 export interface GalleryImageFillOptions {
   naturalSize?: { width?: number; height?: number } | null

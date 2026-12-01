@@ -5,10 +5,9 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
 
+import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { securitySection } from '@kobato/api/floor/settings/sections/security'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { isValidPasskeyDomain } from '@kobato/base/auth/network'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
 import {
   SECTION_REGISTRY,
@@ -24,6 +23,7 @@ import {
   INVALID_SETTINGS_DESCRIPTOR,
   isRecord,
 } from '@kobato/server/domains/settings/services/section-patch'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

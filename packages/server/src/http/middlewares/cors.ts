@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
 
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { cors } from 'hono/cors'
 
 export function corsMiddleware(): MiddlewareHandler<Env> {

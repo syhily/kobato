@@ -51,7 +51,7 @@ const COPY_STORE_PREFIXES = [
   'packages/api/src/floor/i18n/inkling-labels/',
 ]
 
-const COPY_STORE_FILES = new Set(['packages/base/src/i18n/fallback-messages.ts'])
+const COPY_STORE_FILES = new Set(['packages/api/src/floor/i18n/fallback-messages.ts'])
 
 export function isContentStoreFile(file: string): boolean {
   return COPY_STORE_FILES.has(file)

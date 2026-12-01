@@ -16,7 +16,7 @@ import {
   publishLatestRevision,
   saveDraftRevision,
 } from '@kobato/db/sqlite/operations/content/entity-revision'
-import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/inkling/headless/collect'
+import { collectLexicalHeadings, collectLexicalImageStoragePaths } from '@kobato/document/headless/collect'
 import { toAdminRevisionDto } from '@kobato/server/domains/content/projection'
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/schemas/revision'

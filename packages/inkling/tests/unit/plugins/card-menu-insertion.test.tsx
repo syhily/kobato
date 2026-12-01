@@ -1,5 +1,5 @@
+import { $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { useCardMenu } from '@kobato/inkling/hooks/useCardMenu'
-import { $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'

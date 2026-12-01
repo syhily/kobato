@@ -1,5 +1,5 @@
 import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/inkling/headless/cards/music-player'
+import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/document/headless/cards/music-player'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { assertArray, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'

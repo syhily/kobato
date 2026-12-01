@@ -9,8 +9,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionOutboxStatus, WebmentionStatus } from '@kobato/db/sqlite/schema/webmention'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   countWebmentions,
   countWebmentionsByStatus,
@@ -29,6 +28,7 @@ import {
   asAdminWebmentionsWire,
   asPublicWebmentionsWire,
 } from '@kobato/server/domains/webmentions/projection'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 
@@ -90,7 +90,7 @@ export async function loadPublicWebmentionsForTarget(
   db: Database,
   target: EntityTarget,
 ): Promise<PublicWebmentionWire[]> {
-  if (!requireBlogSettingsSection('webmentions').webmention.displayOnPosts) {
+  if (!requireSettingsSection('webmentions').webmention.displayOnPosts) {
     return []
   }
   if (!(await isEntityWebmentionsEnabled(db, target))) {

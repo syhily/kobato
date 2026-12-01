@@ -1,6 +1,6 @@
-import { $createAsideNode } from '@kobato/inkling/nodes/AsideNode'
+import { $createAsideNode } from '@kobato/document/nodes/AsideNode'
+import { isNestedEditor } from '@kobato/document/utils/lexical-internals'
 import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
-import { isNestedEditor } from '@kobato/inkling/utils/lexical-internals'
 import { $isListNode, ListNode } from '@lexical/list'
 import {
   $createHeadingNode,

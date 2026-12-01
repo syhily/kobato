@@ -1,4 +1,4 @@
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SessionSortState } from '@/ui/sessions/sort'

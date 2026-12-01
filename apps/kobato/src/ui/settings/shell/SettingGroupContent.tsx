@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '@kobato/ui/lib/cn'
+import { cn } from '@/ui/design/lib/cn'
 
 interface SettingGroupContentProps {
   children: ReactNode

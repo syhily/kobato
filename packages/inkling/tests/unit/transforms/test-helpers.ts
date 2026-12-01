@@ -1,6 +1,6 @@
 import type { CreateEditorArgs, LexicalEditor, LexicalNodeConfig } from 'lexical'
 
-import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
+import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
 import { createHeadlessEditor } from '@lexical/headless'
 import { LinkNode } from '@lexical/link'
 import { ListItemNode, ListNode } from '@lexical/list'

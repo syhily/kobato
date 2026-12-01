@@ -12,8 +12,8 @@ import {
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
 import { tZhCN, makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { MUSIC_PLAYER_META_KEYS } from '@kobato/inkling/headless/artifacts'
-import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
+import { MUSIC_PLAYER_META_KEYS } from '@kobato/document/headless/artifacts'
+import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
   MUSIC_PLAYER_CARD_CLASSES,
   MUSIC_PLAYER_CARD_PROPERTIES,
@@ -21,19 +21,20 @@ import {
   musicPlayerCardMeta,
   musicPlayerFallbackHtml,
   renderMusicPlayerCard,
-} from '@kobato/inkling/headless/cards/music-player'
+} from '@kobato/document/headless/cards/music-player'
 import {
   renderSolutionCard,
   SOLUTION_CARD_CLASSES,
   SOLUTION_CARD_PROPERTIES,
   SOLUTION_NESTED_EDITOR,
-} from '@kobato/inkling/headless/cards/solution'
+} from '@kobato/document/headless/cards/solution'
 import {
   renderTwoColumnCard,
   TWO_COLUMN_CARD_CLASSES,
   TWO_COLUMN_CARD_PROPERTIES,
   TWO_COLUMN_NESTED_EDITORS,
-} from '@kobato/inkling/headless/cards/two-column'
+} from '@kobato/document/headless/cards/two-column'
+import { getHostCard } from '@kobato/document/nodes/cards/host-card-registry'
 import {
   BaseMusicPlayerNode,
   BaseSolutionNode,
@@ -48,8 +49,7 @@ import {
   TwoColumnPaneView,
 } from '@kobato/inkling/host-cards'
 import { lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
-import { getHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
-import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
+import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { createHeadlessEditor } from '@lexical/headless'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'

@@ -20,7 +20,7 @@ describe('rum-url-policy RPC template', () => {
     vi.resetModules()
     vi.stubGlobal('fetch', captureFetch)
 
-    const { orpc } = await import('@kobato/api/browser/client')
+    const { orpc } = await import('@kobato/sdk/browser/client')
 
     await expect(orpc.public.content.home({})).rejects.toThrow()
     await expect(orpc.public.content.posts.bySlug({ slug: 'secret-slug' })).rejects.toThrow()

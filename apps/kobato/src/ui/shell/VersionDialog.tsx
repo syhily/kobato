@@ -1,14 +1,8 @@
 import type { UpdateCheckResult, UpdateJobState } from '@kobato/api/contracts/admin/update'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { APP_AUTHOR, APP_DESCRIPTION, APP_HOMEPAGE, APP_NAME, APP_VERSION } from '@kobato/base/distribution/app'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/ui/components/dialog'
-import { Image } from '@kobato/ui/components/Image'
-import GithubIcon from '@kobato/ui/icons/brand/github.svg?react'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import {
   AlertCircleIcon,
@@ -20,6 +14,13 @@ import {
   TagIcon,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
+
+import { APP_AUTHOR, APP_DESCRIPTION, APP_HOMEPAGE, APP_NAME, APP_VERSION } from '@/lib/app-identity'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
+import { Image } from '@/ui/design/components/Image'
+import GithubIcon from '@/ui/design/icons/brand/github.svg?react'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 type CheckState = 'idle' | 'loading' | 'up-to-date' | 'available' | 'dev' | 'error'
 
 const IS_DEV_BUILD = APP_VERSION.includes('-dev')

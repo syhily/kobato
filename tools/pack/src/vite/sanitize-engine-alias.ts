@@ -11,7 +11,7 @@ export function sanitizeEngineAliasPlugin(): Plugin {
       filter: { id: /(^|\/)engine\.node(\.ts)?$/ },
       handler() {
         if (this.environment.name === 'client') {
-          return resolve(repoRoot, 'packages/base/src/sanitize/engine.browser.ts')
+          return resolve(repoRoot, 'packages/api/src/floor/sanitize/engine.browser.ts')
         }
         return null
       },

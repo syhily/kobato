@@ -21,4 +21,16 @@ export const apiProjects = [
     },
   }),
   isoProject({ name: 'api-iso-unit', tree: UNIT_TREE, setupFiles: [UNIT_SETUP] }),
+  defineConfig({
+    root: REPO_ROOT,
+    resolve: { tsconfigPaths: true },
+    define: testDefine,
+    test: {
+      ...vitestTestBase,
+      name: 'api-snaps',
+      include: ['packages/api/tests/snaps/**/*.test.{ts,tsx}'],
+      exclude: [...configDefaults.exclude],
+      setupFiles: ['@kobato/test/setup/snaps'],
+    },
+  }),
 ]

@@ -1,11 +1,11 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { MouseEvent } from 'react'
 
-import { Image } from '@kobato/ui/components/Image'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Play, Pause } from 'lucide-react'
 
+import { Image } from '@/ui/design/components/Image'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { Equalizer } from '@/ui/music/Equalizer'
 import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/music-player-context'
 

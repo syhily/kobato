@@ -1,8 +1,8 @@
-import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { BaseAudioNode, $createBaseAudioNode, $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import { BaseAudioNode, $createBaseAudioNode, $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

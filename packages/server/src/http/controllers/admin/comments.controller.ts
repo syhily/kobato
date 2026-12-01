@@ -1,5 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
-import { idFromString } from '@kobato/base/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asAdminCommentsWire, asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import {

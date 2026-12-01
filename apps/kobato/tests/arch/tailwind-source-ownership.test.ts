@@ -7,12 +7,13 @@ const SOURCE_ROOTS = [
   { packageRoot: 'apps/kobato', sourceRoot: 'apps/kobato/src' },
   { packageRoot: 'apps/sayaka', sourceRoot: 'apps/sayaka/src' },
   { packageRoot: 'apps/inkling-demo', sourceRoot: 'apps/inkling-demo/src' },
-  { packageRoot: 'packages/ui', sourceRoot: 'packages/ui/src' },
   { packageRoot: 'packages/inkling', sourceRoot: 'packages/inkling/src' },
+  { packageRoot: 'packages/sdk', sourceRoot: 'packages/sdk/src' },
 ] as const
 
 const SOURCE_PARTIALS = [
   { file: 'packages/inkling/src/styles/cards.css', specifier: '@kobato/inkling/styles/cards.css' },
+  { file: 'packages/sdk/src/styles/cards.css', specifier: '@kobato/sdk/styles/cards.css' },
   { file: 'apps/sayaka/src/ui/styles/public.css', specifier: '@/ui/styles/public.css' },
   { file: 'apps/kobato/src/ui/styles/admin.css', specifier: '../ui/styles/admin.css' },
 ] as const
@@ -20,7 +21,8 @@ const SOURCE_PARTIALS = [
 const WEB_PARTIAL_REQUIRED_SOURCES = {
   'apps/sayaka/src/ui/styles/public.css': ['..'],
   'apps/kobato/src/ui/styles/admin.css': ['..'],
-  'packages/inkling/src/styles/cards.css': ['../cards', '../headless/cards', '../host-cards'],
+  'packages/inkling/src/styles/cards.css': ['../host-cards'],
+  'packages/sdk/src/styles/cards.css': ['../cards'],
 } as const
 
 function collectFiles(root: string, matches: (fileName: string) => boolean): string[] {
@@ -60,9 +62,9 @@ describe('Tailwind source ownership', () => {
         'apps/sayaka/src/styles/public.css',
         'apps/sayaka/src/ui/styles/public.css',
         'apps/inkling-demo/src/styles/public.css',
-        'packages/ui/src/styles/ui.css',
         'apps/kobato/src/ui/styles/admin.css',
         'packages/inkling/src/styles/cards.css',
+        'packages/sdk/src/styles/cards.css',
         'packages/inkling/src/styles/index.css',
       ]),
     )
@@ -81,22 +83,11 @@ describe('Tailwind source ownership', () => {
     }
   })
 
-  it('keeps UI ui.css on the kobato root route as the single eager document entry', () => {
+  it('keeps the admin compilation on the kobato root route as the single eager document entry', () => {
     const rootSource = readFileSync('apps/kobato/src/root.tsx', 'utf8')
 
-    expect(rootSource).toMatch(/^import '@kobato\/ui\/styles\/ui\.css'$/m)
-    expect(rootSource).not.toContain(`import('@kobato/ui/styles/ui.css')`)
-    const files = collectFiles(resolve(REPO_ROOT, 'apps/kobato/src'), (name) => /\.tsx?$/.test(name)).filter((path) =>
-      readFileSync(path, 'utf8').includes(`@kobato/ui/styles/ui.css`),
-    )
-    expect(files.map((file) => relative(REPO_ROOT, file))).toEqual(['apps/kobato/src/root.tsx'])
-  })
-
-  it('keeps sayaka off the UI stylesheets — its own design fork compiles its surface', () => {
-    const files = collectFiles(resolve(REPO_ROOT, 'apps/sayaka/src'), (name) => /\.tsx?$/.test(name)).filter((path) =>
-      readFileSync(path, 'utf8').includes(`@kobato/ui/styles`),
-    )
-    expect(files.map((file) => relative(REPO_ROOT, file))).toEqual([])
+    expect(rootSource).toMatch(/^import '@\/styles\/admin\.css'$/m)
+    expect(rootSource).not.toContain(`import('@/styles/admin.css')`)
   })
 
   it('terminates every directive at-rule (an unterminated prelude silently swallows the next directive)', () => {
@@ -126,15 +117,24 @@ describe('Tailwind source ownership', () => {
     expect(entries).toEqual(['admin.css'])
   })
 
-  it('keeps the kobato and demo surface entries on the reference token sheet plus the emitted base default', () => {
-    const entries = ['apps/kobato/src/styles/admin.css', 'apps/inkling-demo/src/styles/public.css']
-    for (const file of entries) {
+  it('keeps the kobato and demo surface entries on their own token and typeset sheets', () => {
+    const entries = {
+      'apps/kobato/src/styles/admin.css': '../ui/design/styles',
+      'apps/inkling-demo/src/styles/public.css': '.',
+    }
+    for (const [file, sheets] of Object.entries(entries)) {
       const source = readFileSync(resolve(REPO_ROOT, file), 'utf8')
-      expect(source, `${file}: the token sheet participates via reference only`).toContain(
-        `@import '@kobato/ui/styles/tailwind.css' reference;`,
-      )
       expect(
-        source.includes(`@import '@kobato/ui/styles/base-defaults.css';`),
+        source,
+        `${file}: the surface's token sheet is the document's only token emission, imported non-reference`,
+      ).toContain(`@import '${sheets}/tailwind.css';`)
+      expect(source, `${file}: the typeset sheet rides the surface compile`).toContain(
+        `@import '${sheets}/typeset.css';`,
+      )
+      expect(source, `${file}: no reference import survives the design-system merge`).not.toContain(' reference;')
+      const tokenSheet = readFileSync(resolve(REPO_ROOT, file, '..', sheets, 'tailwind.css'), 'utf8')
+      expect(
+        /^@import '\.\/base-defaults\.css';$/m.test(tokenSheet),
         `${file}: must emit the base default after its own preflight or the sheet turns bordered elements black`,
       ).toBe(true)
     }
@@ -154,7 +154,7 @@ describe('Tailwind source ownership', () => {
         ),
       'sayaka: must emit the base default after its own preflight or the sheet turns bordered elements black',
     ).toBe(true)
-    expect(source).not.toContain('@kobato/ui/styles')
+    expect(source).not.toContain('@/ui/design/styles')
   })
 
   it('keeps source partials free of their own Tailwind compile', () => {
@@ -178,9 +178,9 @@ describe('Tailwind source ownership', () => {
     }
   })
   it('pins shared card compile tokens to the UI runtime contract', () => {
-    const shared = readFileSync('packages/inkling/src/styles/cards.css', 'utf8')
+    const shared = readFileSync('packages/sdk/src/styles/cards.css', 'utf8')
     const tokenSheets = [
-      readFileSync('packages/ui/src/styles/tailwind.css', 'utf8'),
+      readFileSync('apps/kobato/src/ui/design/styles/tailwind.css', 'utf8'),
       readFileSync('apps/sayaka/src/ui/design/styles/tokens.css', 'utf8'),
     ]
     for (const match of shared.matchAll(/^\s*(--color-[\w-]+:\s*var\(--[\w-]+\));/gm)) {

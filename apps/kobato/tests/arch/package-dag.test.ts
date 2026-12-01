@@ -21,7 +21,7 @@ const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts
 
 type ExportTarget = string | readonly ExportTarget[] | { readonly [condition: string]: ExportTarget }
 
-const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/base', '@kobato/api'])
+const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/api'])
 
 function packageExports(dir: string): Record<string, ExportTarget> {
   return (
@@ -54,64 +54,42 @@ const IGNORE_DIRS = new Set([
   'tmp',
 ])
 
-const BASE_TREES = [
-  ['src', 'packages/base/src'],
-  ['tests', 'packages/base/tests'],
-] as const
-const BASE_DIRECTORIES = ['auth', 'distribution', 'lexical', 'sanitize', 'utils'] as const
-const BASE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
-  i18n: [],
-  utils: ['i18n'],
-  auth: ['i18n'],
-  distribution: [],
-  sanitize: [],
-  lexical: ['utils'],
-  settings: ['i18n', ...BASE_DIRECTORIES],
-  catalog: ['settings', 'i18n', ...BASE_DIRECTORIES],
-}
-const TESTS_FIXTURE_DIRECTORY_TARGETS: Record<string, readonly string[]> = {
-  utils: ['i18n', 'settings'],
-}
-
 const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
 
 const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/api', '@kobato/base', '@kobato/test'],
-
-  '@kobato/base': ['@kobato/api', '@kobato/test'],
+  '@kobato/document': ['@kobato/api', '@kobato/test'],
+  '@kobato/inkling': ['@kobato/api', '@kobato/document', '@kobato/sdk', '@kobato/test'],
 
   '@kobato/api': ['@kobato/test'],
   '@kobato/sdk': ['@kobato/api', '@kobato/test'],
-  '@kobato/db': ['@kobato/api', '@kobato/inkling', '@kobato/test', '@kobato/base'],
+  '@kobato/db': ['@kobato/api', '@kobato/document', '@kobato/test'],
 
-  '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/test', '@kobato/base'],
-  '@kobato/ui': ['@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/test'],
+  '@kobato/server': ['@kobato/api', '@kobato/db', '@kobato/document', '@kobato/test'],
 
   '@kobato/test': [],
 
   kobato: INTERNAL_SCOPES,
-  sayaka: ['@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling', '@kobato/pack', '@kobato/test'],
+  sayaka: ['@kobato/api', '@kobato/sdk', '@kobato/pack', '@kobato/test'],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/api', '@kobato/test'],
 }
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
-  '@kobato/inkling': ['@kobato/inkling', '@kobato/api', '@kobato/base'],
-  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/ui', '@kobato/api'],
-  '@kobato/base': ['@kobato/base', '@kobato/api'],
+  '@kobato/document': ['@kobato/document', '@kobato/api'],
+  '@kobato/inkling': ['@kobato/inkling', '@kobato/api', '@kobato/document', '@kobato/sdk'],
+  '@kobato/inkling-demo': ['@kobato/inkling-demo', '@kobato/inkling', '@kobato/document', '@kobato/sdk', '@kobato/api'],
 
   '@kobato/api': ['@kobato/api'],
   '@kobato/sdk': ['@kobato/sdk', '@kobato/api'],
-  '@kobato/db': ['@kobato/db', '@kobato/api', '@kobato/inkling', '@kobato/base'],
-  '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/inkling', '@kobato/base'],
-  '@kobato/ui': ['@kobato/ui', '@kobato/api', '@kobato/base', '@kobato/inkling'],
+  '@kobato/db': ['@kobato/db', '@kobato/api', '@kobato/document'],
+  '@kobato/server': ['@kobato/server', '@kobato/api', '@kobato/db', '@kobato/document'],
 
   '@kobato/test': ['@kobato/test'],
-  kobato: ['kobato', '@kobato/api', '@kobato/base', '@kobato/inkling', '@kobato/server', '@kobato/ui'],
-  sayaka: ['sayaka', '@kobato/api', '@kobato/base', '@kobato/sdk', '@kobato/inkling'],
+  kobato: ['kobato', '@kobato/api', '@kobato/document', '@kobato/inkling', '@kobato/server', '@kobato/sdk'],
+  sayaka: ['sayaka', '@kobato/api', '@kobato/sdk'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts', '@kobato/api'],
@@ -128,12 +106,15 @@ const RELATIVE_ESCAPE_EXCEPTIONS = new Set([
 ])
 
 const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
+  'apps/sayaka/tests/it/vite/route-warmup.test.ts',
+  'apps/sayaka/tests/it/vite/route-warmup-virtual-module.test.ts',
   'apps/kobato/tests/arch/client-bundle.test.ts',
   'apps/kobato/tests/arch/comment-closure.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
   'packages/inkling/tests/unit/nodes/card-layering-imports.test.ts',
+  'packages/document/tests/unit/nodes/card-layering-imports.test.ts',
   'packages/inkling/tests/unit/utils/utils-import-guard.test.ts',
-  'packages/ui/tests/unit/contract/dark-variant.test.ts',
+  'apps/kobato/tests/unit/ui/design/contract/dark-variant.test.ts',
 ])
 
 function resolveInternalScope(specifier: string): string | undefined {
@@ -246,7 +227,7 @@ function packageDirOf(file: string): string | null {
   return REPO_PACKAGES.find((pkg) => file === pkg.dir || file.startsWith(`${pkg.dir}/`))?.dir ?? null
 }
 
-const DEPENDENCY_KINDS = ['dependencies', 'devDependencies', 'optionalDependencies'] as const
+const DEPENDENCY_KINDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'] as const
 
 type DependencyKinds = Record<(typeof DEPENDENCY_KINDS)[number], Record<string, string> | undefined>
 
@@ -415,70 +396,9 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the directories of the floor package import only along the pinned direction', () => {
-    const offenders: string[] = []
-    for (const [tree, root] of BASE_TREES) {
-      const seen = new Set<string>()
-      for (const file of sourceFiles(root)) {
-        const directory = file.slice(root.length + 1).split('/')[0]!
-        seen.add(directory)
-        const allowed =
-          (tree === 'tests' && !file.includes('.test.') ? TESTS_FIXTURE_DIRECTORY_TARGETS[directory] : undefined) ??
-          BASE_DIRECTORY_TARGETS[directory]
-        if (allowed === undefined) {
-          offenders.push(`${file}: not under a pinned floor directory`)
-          continue
-        }
-        for (const specifier of importSpecifiers(readSource(file))) {
-          if (specifier === `@kobato/base/${directory}` || specifier.startsWith(`@kobato/base/${directory}/`)) {
-            continue
-          }
-          if (tree === 'tests' && specifier.startsWith('@kobato/base/tests/')) {
-            continue
-          }
-          if (tree === 'tests' && (specifier === '@kobato/test' || specifier.startsWith('@kobato/test/'))) {
-            continue
-          }
-          if (specifier.startsWith('@kobato/api/floor/')) {
-            continue
-          }
-          if (
-            allowed.some((dir) => specifier === `@kobato/base/${dir}` || specifier.startsWith(`@kobato/base/${dir}/`))
-          ) {
-            continue
-          }
-          const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
-          if (target !== undefined) {
-            offenders.push(
-              `${file}: ${specifier} (${directory} may import only ${
-                allowed.length > 0 ? allowed.map((dir) => `base/${dir}`).join(', ') : 'its own modules'
-              })`,
-            )
-          }
-        }
-      }
-      expect([...seen].sort(), `every pinned floor directory has a ${tree} tree`).toEqual(
-        Object.keys(BASE_DIRECTORY_TARGETS).sort(),
-      )
-    }
-    expect(
-      offenders,
-      'the floor package holds eight directories — i18n, the five base directories (auth, distribution, lexical, ' +
-        'sanitize, utils), settings, and catalog. i18n, distribution, and sanitize reach no other directory; utils ' +
-        'and auth may reach i18n; lexical may reach utils; settings may reach i18n and the five base directories, ' +
-        'never catalog; catalog may reach settings, i18n, and the five base directories. Every directory may import ' +
-        'the contract’s floor vocabulary (@kobato/api/floor) — the floor package’s one workspace dependency — and no ' +
-        'directory, in src or tests, reaches an sdk, another packages/* module, or an app. The helper files under ' +
-        'tests/utils (no .test. in the name) are the fixture bucket: they stage i18n and settings, while the test ' +
-        'files beside them follow the utils directory rule; the test trees ride @kobato/test and the package’s own ' +
-        'tests/utils helpers',
-    ).toEqual([])
-  })
-
-  it('the contract is self-contained, and the floor and the sdk reach @kobato/api only', () => {
+  it('the contract is self-contained and the sdk reaches @kobato/api only', () => {
     const expectations: Record<string, readonly string[]> = {
       'packages/api': [],
-      'packages/base': ['@kobato/api'],
       'packages/sdk': ['@kobato/api'],
     }
     const offenders: string[] = []
@@ -495,8 +415,8 @@ describe('package DAG', () => {
     }
     expect(
       offenders,
-      'packages/api/src imports no workspace package — its floor is self-contained; packages/base and ' +
-        'packages/sdk import @kobato/api of kobato only',
+      'packages/api/src imports no workspace package — its floor is self-contained; packages/sdk imports ' +
+        '@kobato/api of kobato only',
     ).toEqual([])
   })
 
@@ -520,13 +440,16 @@ describe('package DAG', () => {
         if (target === '@kobato/test' && specifier === '@kobato/test/repo-root') {
           continue
         }
+        if (target === '@kobato/sdk' && file.endsWith('/reference-front.ts') && specifier.startsWith('@kobato/sdk/')) {
+          continue
+        }
         offenders.push(`${file}: ${specifier}`)
       }
     }
     expect(
       offenders,
       'tools/pack/src/instance/*.ts (the lifecycle half and client/ with process.ts) drive running processes: they import only ' +
-        '@kobato/api/floor/settings, @kobato/api/floor/utils, @kobato/test/repo-root, and their own modules',
+        '@kobato/api/floor/settings, @kobato/api/floor/utils, @kobato/test/repo-root, and their own modules — the one exception is the reference front, whose whole job is to compose @kobato/sdk',
     ).toEqual([])
   })
 
@@ -613,10 +536,10 @@ describe('package DAG', () => {
     expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
   })
 
-  it("the public packages and kobato's own front-end packages never import a private backend package or an app (ADR-0012 §1 rule 1)", () => {
+  it("the public packages and kobato's own front-end packages never import a private backend package or an app (ADR-0009 §12)", () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
-    for (const tree of ['packages/api/src', 'packages/ui/src', 'packages/inkling/src', 'packages/sdk/src']) {
+    for (const tree of ['packages/api/src', 'packages/inkling/src', 'packages/sdk/src']) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
@@ -646,7 +569,15 @@ describe('package DAG', () => {
       REPO_PACKAGES.filter((pkg) => pkg.dir === 'packages/api').map((pkg) => pkg.name),
       'the contract the server implements is a package under packages/',
     ).toEqual(['@kobato/api'])
-    for (const dir of ['packages/ui', 'packages/inkling']) {
+    expect(
+      existsSync(`${REPO_ROOT}/packages/ui`),
+      'packages/ui is gone: the design system is apps/kobato/src/ui/design (ADR-0009 §13)',
+    ).toBe(false)
+    expect(
+      existsSync(`${REPO_ROOT}/packages/base`),
+      'packages/base is gone: its modules sit in api/floor, server, and the apps (ADR-0009 §12)',
+    ).toBe(false)
+    for (const dir of ['packages/inkling']) {
       expect(
         REPO_PACKAGES.some((pkg) => pkg.dir === dir),
         `${dir} is kobato's own front-end package`,
@@ -654,7 +585,7 @@ describe('package DAG', () => {
     }
   })
 
-  it('@kobato/sdk takes its facts as options and never reads an environment variable (ADR-0012 §5)', () => {
+  it('@kobato/sdk takes its facts as options and never reads an environment variable (ADR-0009 §15)', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('packages/sdk/src')) {
       const source = readSource(file)
@@ -665,6 +596,23 @@ describe('package DAG', () => {
     expect(
       offenders,
       'the Hono layer reads no process.env or import.meta.env — sayaka maps SAYAKA_* into the options',
+    ).toEqual([])
+  })
+
+  it('the backend reaches the document model through @kobato/document and never imports the editor', () => {
+    const offenders: string[] = []
+    for (const tree of ['packages/server/src', 'packages/server/tests', 'packages/db/src', 'packages/db/tests']) {
+      for (const file of sourceFiles(tree)) {
+        for (const specifier of importSpecifiers(readSource(file))) {
+          if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
+            offenders.push(`${file}: ${specifier}`)
+          }
+        }
+      }
+    }
+    expect(
+      offenders,
+      'the backend projects through the document model, never through the editor (ADR-0009 §16)',
     ).toEqual([])
   })
 
@@ -683,7 +631,7 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('only sayaka, the test trees, and the tools import @kobato/sdk', () => {
+  it('only the front-ends, the editor, the test trees, and the tools import @kobato/sdk — never a backend package', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -692,6 +640,9 @@ describe('package DAG', () => {
         }
         if (
           file.startsWith('apps/sayaka/') ||
+          file.startsWith('apps/kobato/') ||
+          file.startsWith('apps/inkling-demo/') ||
+          file.startsWith('packages/inkling/') ||
           file.startsWith('tools/') ||
           file.startsWith('packages/sdk/') ||
           file.includes('/tests/')
@@ -707,7 +658,7 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0012 §1 rule 2)', () => {
+  it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0009 §12)', () => {
     const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/fonts']
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {
@@ -924,9 +875,7 @@ describe('package DAG', () => {
     const structural = Object.keys(exports)
       .filter((key) => !key.includes('*'))
       .sort()
-    expect(structural, 'the exact entries are the structural ones').toEqual(
-      ['./host-cards', './headless', './types'].sort(),
-    )
+    expect(structural, 'the exact entries are the structural ones').toEqual(['./host-cards', './types'].sort())
     expect(exports['./*'], 'every Inkling source module is reachable to the workspace').toEqual(conditional('./src'))
   })
 
@@ -1035,8 +984,8 @@ describe('package DAG', () => {
     }
   })
 
-  it('db and ui expose bounded package surfaces', () => {
-    for (const dir of ['packages/db', 'packages/ui']) {
+  it('db exposes a bounded package surface', () => {
+    for (const dir of ['packages/db']) {
       const manifest = unsafeCast<{
         exports: Record<string, string>
       }>(JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')))
@@ -1045,9 +994,8 @@ describe('package DAG', () => {
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    expect(packageExports('packages/base')['./tests/*'], 'packages/base').toEqual('./tests/*.ts')
     expect(packageExports('packages/api')['./tests/*'], 'packages/api').toEqual('./tests/*.ts')
-    for (const dir of ['packages/server', 'packages/ui', 'packages/inkling']) {
+    for (const dir of ['packages/server', 'packages/inkling']) {
       expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
   })
@@ -1061,7 +1009,6 @@ describe('package DAG', () => {
       '@kobato/db',
       '@kobato/sdk',
       '@kobato/server',
-      '@kobato/ui',
       '@kobato/inkling',
       '@kobato/test',
       '@kobato/pack',
@@ -1094,7 +1041,7 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('sayaka and every package reach inkling only through headless, host-cards, cards, styles, or host-context entries, or test-tree helper imports', () => {
+  it('sayaka and every package reach inkling only through host-cards or styles entries, or test-tree helper imports', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {
       if (
@@ -1111,14 +1058,7 @@ describe('package DAG', () => {
         if (specifier === '@kobato/inkling/types' && file.endsWith('.d.ts')) {
           continue
         }
-        if (
-          specifier !== '@kobato/inkling/headless' &&
-          !specifier.startsWith('@kobato/inkling/headless/') &&
-          specifier !== '@kobato/inkling/host-cards' &&
-          !specifier.startsWith('@kobato/inkling/cards/') &&
-          specifier !== '@kobato/inkling/context/InklingHostContext' &&
-          !specifier.startsWith('@kobato/inkling/styles/')
-        ) {
+        if (specifier !== '@kobato/inkling/host-cards' && !specifier.startsWith('@kobato/inkling/styles/')) {
           if (specifier.startsWith('@kobato/inkling/tests/utils/') && file.includes('/tests/')) {
             continue
           }
@@ -1132,20 +1072,13 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('ui imports inkling only for the host bridge context', () => {
+  it("the design system imports no inkling — the host bridge context is the sdk's", () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('packages/ui/src')) {
+    for (const file of sourceFiles('apps/kobato/src/ui/design')) {
       for (const specifier of importSpecifiers(readSource(file))) {
-        if (!specifier.startsWith('@kobato/inkling')) {
-          continue
+        if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
+          offenders.push(`${file}: ${specifier} (the design system reaches inkling through nothing)`)
         }
-        if (
-          file === 'packages/ui/src/components/InklingHostBridge.tsx' &&
-          specifier === '@kobato/inkling/context/InklingHostContext'
-        ) {
-          continue
-        }
-        offenders.push(`${file}: ${specifier} (ui reaches inkling only through InklingHostBridge)`)
       }
     }
     expect(offenders).toEqual([])
@@ -1157,9 +1090,9 @@ describe('package DAG', () => {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (
           specifier === '@kobato/inkling' ||
-          (specifier.startsWith('@kobato/inkling/') && !specifier.startsWith('@kobato/inkling/headless'))
+          (specifier.startsWith('@kobato/inkling/') && !specifier.startsWith('@kobato/document/headless'))
         ) {
-          offenders.push(`${file}: ${specifier} (server must use @kobato/inkling/headless)`)
+          offenders.push(`${file}: ${specifier} (server must use @kobato/document/headless)`)
         }
       }
     }

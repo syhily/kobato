@@ -1,8 +1,9 @@
 import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createMarkdownNode, MarkdownNode } from '@kobato/inkling/nodes/base/nodes/markdown/MarkdownNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { $selectDecoratorNode } from '@kobato/document/utils/index'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,
@@ -17,7 +18,6 @@ import {
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { $selectDecoratorNode } from '@kobato/inkling/utils/index'
 import {
   $createParagraphNode,
   $createTextNode,

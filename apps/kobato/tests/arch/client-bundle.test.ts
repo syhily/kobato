@@ -8,7 +8,7 @@ const CLIENT_LAYERS = [
   'apps/kobato/src/ui',
   'apps/kobato/src/document',
   'apps/kobato/src/lib',
-  'packages/ui/src',
+  'apps/kobato/src/ui/design',
   'apps/kobato/src/routes',
   'apps/sayaka/src/document',
   'apps/sayaka/src/route-warmup',
@@ -16,22 +16,16 @@ const CLIENT_LAYERS = [
   'apps/sayaka/src/ui',
   'apps/sayaka/src/rum',
   'packages/api/src/contracts',
-  'packages/api/src/browser',
-  'packages/base/src/catalog/seo',
-  'packages/inkling/src/headless',
+  'packages/sdk/src/browser',
+  'packages/api/src/floor/catalog/seo',
+  'packages/api/src/floor/sanitize',
+  'packages/document/src/headless',
   'packages/inkling/src/host-cards',
-  'packages/inkling/src/cards',
-  'packages/inkling/src/context',
+  'packages/sdk/src/cards',
+  'packages/sdk/src/context',
   'packages/inkling/src/hooks',
   'packages/inkling/src/labels',
   'packages/inkling/src/components',
-  'packages/base/src/auth',
-  'packages/base/src/distribution',
-  'packages/base/src/i18n',
-  'packages/base/src/lexical',
-  'packages/base/src/sanitize',
-  'packages/base/src/settings',
-  'packages/base/src/utils',
   'packages/api/src/floor/assets',
   'packages/api/src/floor/auth',
   'packages/api/src/floor/i18n',
@@ -95,7 +89,7 @@ const NODE_ONLY_PACKAGES: readonly NodeOnlyPackage[] = [
   {
     name: 'jsdom',
     reason: 'server-side DOM for the sanitize engine and inkling headless projections',
-    allowedIn: ['packages/base/src/sanitize/engine.node.ts'],
+    allowedIn: ['packages/api/src/floor/sanitize/engine.node.ts'],
   },
   { name: 'shiki', reason: 'server-side syntax highlighting' },
   { name: 'katex', reason: 'server-side math rendering' },
@@ -264,19 +258,13 @@ const I18N_SCANNED_ROOTS = [
   'apps/sayaka/src/route-warmup',
   'apps/sayaka/src/routes',
   'apps/sayaka/src/ui',
-  'packages/ui/src',
+  'apps/kobato/src/ui/design',
   'apps/kobato/src/routes',
   'packages/api/src/contracts',
-  'packages/api/src/browser',
-  'packages/base/src/catalog/seo',
+  'packages/sdk/src/browser',
+  'packages/api/src/floor/catalog/seo',
+  'packages/api/src/floor/sanitize',
   'packages/inkling/src',
-  'packages/base/src/auth',
-  'packages/base/src/distribution',
-  'packages/base/src/i18n',
-  'packages/base/src/lexical',
-  'packages/base/src/sanitize',
-  'packages/base/src/settings',
-  'packages/base/src/utils',
   'packages/api/src/floor/assets',
   'packages/api/src/floor/auth',
   'packages/api/src/floor/i18n',
@@ -377,7 +365,7 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
 
 const INKLING_LABEL_LOADER = 'packages/inkling/src/labels/load-inkling-labels.ts'
 const ROOT_LABEL_READER = 'apps/kobato/src/ui/shared/use-inkling-labels.ts'
-const DOCUMENT_LABEL_READER = 'packages/ui/src/lib/use-document-labels.ts'
+const DOCUMENT_LABEL_READER = 'apps/kobato/src/ui/design/lib/use-document-labels.ts'
 describe('inkling label bundle boundary', () => {
   it('client layers and the root route never value-import an Inkling label table', () => {
     expect(collectServerOnlyImportViolations(collectScannedFiles(), INKLING_LABEL_RULE)).toEqual([])
@@ -393,13 +381,13 @@ describe('inkling label bundle boundary', () => {
 
   it('the workspace label hook reads the document-shell payload and never a table or the route loader', () => {
     const source = readFileSync(join(PROJECT_ROOT, ROOT_LABEL_READER), 'utf-8')
-    expect(source).toContain("from '@kobato/ui/lib/use-document-labels'")
+    expect(source).toContain("from '@/ui/design/lib/use-document-labels'")
     expect(source).not.toContain("from 'react-router'")
     expect(source).not.toContain('useRouteLoaderData')
     expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
 
     const documentReader = readFileSync(join(PROJECT_ROOT, DOCUMENT_LABEL_READER), 'utf-8')
-    expect(documentReader).toContain("from '@kobato/ui/lib/document-facts-context'")
+    expect(documentReader).toContain("from '@/ui/design/lib/document-facts-context'")
     expect(documentReader).not.toContain('useRouteLoaderData')
     expect(documentReader).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
   })

@@ -1,4 +1,4 @@
-import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { HighlightedString } from '@kobato/inkling/components/ui/HighlightedString'
 import { InputListItem } from '@kobato/inkling/components/ui/InputList'

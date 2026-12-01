@@ -1,4 +1,3 @@
-import { SEA_MANIFEST_KEY, type SeaAssetCodec } from '@kobato/base/distribution/sea-assets'
 import {
   isDrizzleSnapshotArtifact,
   packAssetBytes,
@@ -7,6 +6,7 @@ import {
   sortManifestFiles,
 } from '@kobato/pack/sea/assets'
 import { createEmbeddedAssetReader, type EmbeddedAssetSource } from '@kobato/server/infra/sea/sea'
+import { SEA_MANIFEST_KEY, type SeaAssetCodec } from '@kobato/server/infra/sea/sea-assets'
 import { createHash } from 'node:crypto'
 import { zstdDecompressSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'

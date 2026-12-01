@@ -1,6 +1,6 @@
 import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
-import { metaWithFallback } from '@kobato/base/catalog/seo/meta'
+import { metaWithFallback } from '@kobato/api/floor/catalog/seo/meta'
 import { data } from 'react-router'
 
 import { getSayakaContext } from '@/server/request-context'

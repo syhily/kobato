@@ -1,12 +1,11 @@
 import type { Browser } from '@playwright/test'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { expect, test } from '@kobato/pack/instance/browser/fixtures'
 import { collectConsoleIssues, waitForHydration } from '@kobato/pack/instance/browser/journey'
 import { browserEnv } from '@kobato/pack/instance/client/browser-env'
 
 const env = browserEnv()
-const MOTION_CHUNK = /\/node_modules\/\.vite\/deps\/motion_react\.js|\/assets\/lazy-motion-[^/]+\.js/
+const MOTION_CHUNK = /\/node_modules\/\.vite\/deps\/motion_react\.js|\/assets\/motion-elements-[^/]+\.js/
 const QR_SOCIALS = [
   {
     name: '微信',
@@ -20,6 +19,16 @@ const QR_SOCIALS = [
 interface PopupScenario {
   trigger: string
   dialog: string
+}
+
+interface PopupCapture {
+  staticFrames: number
+  replacements: number
+  previousWrapper: Element | null
+}
+
+interface CaptureWindow extends Window {
+  __popupCapture?: PopupCapture
 }
 
 async function expectStableColdPopup(browser: Browser, scenario: PopupScenario): Promise<void> {
@@ -39,12 +48,10 @@ async function expectStableColdPopup(browser: Browser, scenario: PopupScenario):
     const trigger = page.getByRole('button', { name: scenario.trigger, exact: true })
     await waitForHydration(page, `button[aria-label="${scenario.trigger}"]`)
     await page.evaluate(() => {
-      const target = unsafeCast<{
-        __popupCapture: { staticFrames: number; replacements: number; previousWrapper: Element | null }
-      }>(window)
-      target.__popupCapture = { staticFrames: 0, replacements: 0, previousWrapper: null }
+      const capture: PopupCapture = { staticFrames: 0, replacements: 0, previousWrapper: null }
+      const target: CaptureWindow = window
+      target.__popupCapture = capture
       const sample = () => {
-        const capture = target.__popupCapture
         const wrapper = document.querySelector('[role="dialog"][aria-modal="true"]')?.parentElement ?? null
         if (wrapper) {
           if (!wrapper.hasAttribute('style') && getComputedStyle(wrapper).opacity === '1') {
@@ -67,11 +74,12 @@ async function expectStableColdPopup(browser: Browser, scenario: PopupScenario):
     await page.waitForTimeout(700)
     await expect(dialog).toBeVisible()
     const capture = await page.evaluate(() => {
-      const target = unsafeCast<{
-        __popupCapture: { staticFrames: number; replacements: number; previousWrapper: Element | null }
-      }>(window)
-      const { staticFrames, replacements } = target.__popupCapture
-      return { staticFrames, replacements }
+      const target: CaptureWindow = window
+      const installed = target.__popupCapture
+      if (installed === undefined) {
+        throw new Error('popup capture was not installed')
+      }
+      return { staticFrames: installed.staticFrames, replacements: installed.replacements }
     })
     expect(capture).toEqual({ staticFrames: 0, replacements: 0 })
     expect(issues.hydration).toEqual([])

@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

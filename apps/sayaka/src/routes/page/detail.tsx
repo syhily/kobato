@@ -1,4 +1,4 @@
-import { bundleFromMatches, i18nFromMatches, routeMeta, seoForPage } from '@kobato/base/catalog/seo/meta'
+import { bundleFromMatches, i18nFromMatches, routeMeta, seoForPage } from '@kobato/api/floor/catalog/seo/meta'
 import { Suspense } from 'react'
 import { Await, data } from 'react-router'
 

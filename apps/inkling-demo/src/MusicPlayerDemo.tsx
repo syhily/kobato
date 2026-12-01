@@ -1,8 +1,8 @@
 import '@kobato/inkling/register-card-decorate-adapter'
-import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
-import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
-import { InklingHostProvider, useInklingHost } from '@kobato/inkling/context/InklingHostContext'
-import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/inkling/headless/cards/music-player'
+import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/document/headless/cards/music-player'
+import { MusicPlayerCard } from '@kobato/sdk/cards/music-player/music-player'
+import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
+import { InklingHostProvider, useInklingHost } from '@kobato/sdk/context/InklingHostContext'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const SAMPLE_LRC = `[ti:SoundHelix Song 1]

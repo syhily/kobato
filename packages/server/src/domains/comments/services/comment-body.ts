@@ -1,7 +1,7 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
+import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
 
-import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
-import { commentStateToMarkdown, lexicalStateToPlainText, markdownToCommentState } from '@kobato/inkling/headless'
+import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
+import { commentStateToMarkdown, lexicalStateToPlainText, markdownToCommentState } from '@kobato/document/headless'
 
 function parseLegacyCommentState(body: string): CommentEditorState | null {
   if (!body.startsWith('{')) {

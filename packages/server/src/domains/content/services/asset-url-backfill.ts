@@ -3,9 +3,9 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { SOLUTION_NODE_TYPE, TWO_COLUMN_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
 import {
   listContentBodies,
   listNonEmptyCoverRows,

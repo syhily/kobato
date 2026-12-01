@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { getLogger } from '@kobato/server/infra/logger'
 import { GlobalFonts } from '@napi-rs/canvas'
@@ -97,7 +97,7 @@ export function ensureCanvasFont(
   slot: 'og' | 'calendar',
   settings?: BlogSettingsBundle | null,
 ): Promise<FontSlot | null> {
-  const family = requireBlogSettingsSection('fonts', settings)[slot].family
+  const family = requireSettingsSection('fonts', settings)[slot].family
   const cached = canvasFontSlots[slot]
   if (cached !== null) {
     if (cached.family !== family) {

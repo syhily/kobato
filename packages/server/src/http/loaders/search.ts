@@ -6,12 +6,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 
 import { SEARCH_KEYWORD_MAX_LENGTH, isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { pagePath, searchRootPath } from '@kobato/server/domains/content/urls'
 import { getClientPostsWithMetadata, getPostsBySlugs } from '@kobato/server/domains/posts/services/public-query'
 import { searchPostOptions, searchPosts } from '@kobato/server/domains/posts/services/search-query'
 import { toClientPost, toListingPostCard } from '@kobato/server/floor/catalog/projection'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { parseListingPage } from '@kobato/server/http/loaders/pagination'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
@@ -39,7 +39,7 @@ export async function searchLoader(
     return parsedPage
   }
   const pageNum = parsedPage
-  const pageSize = requireBlogSettingsSection('content', settings).pagination.search
+  const pageSize = requireSettingsSection('content', settings).pagination.search
   const { hits, page, totalPages } = await searchPosts(db, query, pageSize, (pageNum - 1) * pageSize)
   if (auditContext !== undefined && query.length > 0 && query.length <= SEARCH_KEYWORD_MAX_LENGTH) {
     recordAuditEventFromContext(auditContext, {

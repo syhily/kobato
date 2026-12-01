@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'

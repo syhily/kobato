@@ -1,4 +1,4 @@
-import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { LexicalEditor } from 'lexical'
 
 import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'

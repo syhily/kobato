@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
@@ -502,8 +502,8 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     expect(out).toEqual([])
   })
   it('returns pinned posts first when featureEnabled=true', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/base/settings/snapshot')
-    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {
@@ -524,8 +524,8 @@ describe('posts/services/featured — selectFeaturePosts', () => {
     }
   })
   it('falls back to recent posts when fewer than 3 are pinned', async () => {
-    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/base/settings/snapshot')
-    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
     const tweaked = {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       content: {

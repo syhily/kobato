@@ -1,13 +1,13 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   AUTOLINK_SEPARATOR,
   autolinkUrl,
   INKLING_AUTOLINK_MATCHERS,
   stripUrlTrailingPunctuation,
-} from '@kobato/inkling/transforms/autolink'
+} from '@kobato/document/transforms/autolink'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isAutoLinkNode, $isLinkNode, AutoLinkNode, LinkNode, registerAutoLink } from '@lexical/link'
 import { $createParagraphNode, $createTextNode, $getRoot, $isTextNode, createEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'

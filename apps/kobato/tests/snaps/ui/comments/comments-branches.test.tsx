@@ -1,14 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import { CommentsView } from '@/ui/comments/CommentsView'
 

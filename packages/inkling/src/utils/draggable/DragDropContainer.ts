@@ -1,4 +1,4 @@
-import type { ImageNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
+import type { ImageNodeDataset } from '@kobato/document/nodes/cards/card-commands'
 import type { ComponentType, SVGProps } from 'react'
 
 import {

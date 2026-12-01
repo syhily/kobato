@@ -1,17 +1,17 @@
-import type { TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
+import type { HostCardSpec } from '@kobato/document/nodes/cards/host-cards'
 import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
-import type { HostCardSpec } from '@kobato/inkling/nodes/cards/host-cards'
 import type { Equal, Expect, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { ComponentType, SVGProps } from 'react'
 
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { BaseAudioNode, audioTransientProps } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
-import { BaseHeaderNode, headerNestedEditors } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { BaseAudioNode, audioTransientProps } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import { BaseHeaderNode, headerNestedEditors } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import {
   BaseImageNode,
   imageNestedEditors,
   imageTransientProps,
-} from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+} from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import {
   checkedCardDeclaration,
   type CardDeclaration,
@@ -19,9 +19,9 @@ import {
   type CardMenuDataset,
   type CardMenuEntryCheck,
   type CardMenuQueryParamKey,
-} from '@kobato/inkling/nodes/cards/card-declaration'
-import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
-import { CARD_DECLARATIONS } from '@kobato/inkling/nodes/cards/index'
+} from '@kobato/document/nodes/cards/card-declaration'
+import { defineCard } from '@kobato/document/nodes/cards/host-cards'
+import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
 
 type ImageDataset = CardMenuDataset<typeof BaseImageNode, typeof imageTransientProps, typeof imageNestedEditors>
 

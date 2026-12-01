@@ -2,7 +2,7 @@ import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { QueryClient } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 

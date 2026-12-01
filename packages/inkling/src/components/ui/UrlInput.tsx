@@ -1,3 +1,5 @@
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
+
 import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
 import { InputList } from '@kobato/inkling/components/ui/InputList'
 import {
@@ -7,7 +9,7 @@ import {
 } from '@kobato/inkling/components/ui/LinkSuggestionList'
 import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { type ChangeEvent, type KeyboardEvent, useContext, useEffect, useRef } from 'react'

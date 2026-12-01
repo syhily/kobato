@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
+import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'

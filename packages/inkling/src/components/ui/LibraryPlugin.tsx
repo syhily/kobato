@@ -1,12 +1,9 @@
-import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
+import type { ImageNodeDataset } from '@kobato/document/nodes/ImageNode'
+import type { ImageLibrarySettings, LibraryImageItem } from '@kobato/document/types/host-integration-config'
 import type { NodeKey } from 'lexical'
 
 import LibrarySelector from '@kobato/inkling/components/ui/LibrarySelector'
-import {
-  type ImageLibrarySettings,
-  type LibraryImageItem,
-  useInklingLibrarySettings,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLibrarySettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useLibraryBrowser } from '@kobato/inkling/hooks/useLibraryBrowser'
 import { useSelectorPlaceholderLifecycle } from '@kobato/inkling/hooks/useSelectorPlaceholderLifecycle'
 import { INSERT_FROM_LIBRARY_COMMAND } from '@kobato/inkling/plugins/behaviour/selector-insertion'

@@ -7,7 +7,7 @@ vi.mock('@simplewebauthn/browser', () => ({
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 
 import AdminLayoutRouteRaw from '@/routes/auth/layout'
 import AdminInstallRouteRaw from '@/routes/auth/setup/index'

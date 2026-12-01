@@ -1,11 +1,11 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { ReactNode } from 'react'
 
-import { Button } from '@kobato/ui/components/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@kobato/ui/components/dialog'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowRightLeftIcon, MonitorIcon, ServerIcon } from 'lucide-react'
 
+import { Button } from '@/ui/design/components/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { formatWallClockDateTime } from '@/ui/editor-shell/wall-clock'
 import { diffBodies, DiffPanel } from '@/ui/editor/lexical-body-diff'
 

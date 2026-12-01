@@ -1,8 +1,9 @@
 import type { BlogSettingsBundle, CustomQuote, DailyQuoteSource } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { getDailyQuote, pickForDate } from '@kobato/server/render/calendar/daily-quote'
 import { LOCAL_QUOTES } from '@kobato/server/render/calendar/local-quotes'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { parseISO } from 'date-fns'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

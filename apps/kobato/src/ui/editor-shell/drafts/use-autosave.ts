@@ -1,5 +1,6 @@
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useCallback, useEffect, useRef } from 'react'
+
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export type AutosaveStatus =
   | { kind: 'idle' }

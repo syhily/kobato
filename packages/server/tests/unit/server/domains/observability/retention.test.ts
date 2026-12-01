@@ -1,12 +1,9 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  TEST_BLOG_SETTINGS_BUNDLE,
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-} from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const clientMock = vi.hoisted(() => ({

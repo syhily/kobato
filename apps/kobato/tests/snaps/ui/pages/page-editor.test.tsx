@@ -1,7 +1,7 @@
 import type { AdminPageDetailDto } from '@kobato/api/contracts/admin/pages'
 import type { ReactNode } from 'react'
 
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { PageMetaDraft } from '@/ui/pages/page-meta'

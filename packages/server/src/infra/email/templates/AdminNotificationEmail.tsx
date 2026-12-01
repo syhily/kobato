@@ -1,7 +1,7 @@
 import type { EmailRuleName } from '@kobato/server/infra/email/render'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { Hr, Link, Text } from '@kobato/server/infra/email/render'
 import { RawEmailHtml } from '@kobato/server/infra/email/safe-html'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
@@ -43,7 +43,7 @@ export function AdminNotificationEmail({
   cta,
   footerNote,
 }: Props) {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   return (
     <EmailLayout t={t} receiver={receiver ?? siteIdentity.author.name} preview={preview}>
       <Text emailRule="title" dark="text-primary">

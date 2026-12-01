@@ -1,8 +1,7 @@
 import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsPublicContract } from '@kobato/api/rpc/public/comments'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
 import { findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
@@ -18,6 +17,7 @@ import { createComment } from '@kobato/server/domains/comments/services/mutate'
 import { loadComments, parseComments } from '@kobato/server/domains/comments/services/public-query'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { appendCommentToken, issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import {
   commentPostRateLimit,
   commentTokenCookie,
@@ -59,7 +59,7 @@ const replyComment = replyImpl.replyComment.handler(async ({ input, context }) =
   })
   if (!isAdmin) {
     try {
-      const ttl = requireBlogSettingsSection('comments').comments.tokenTtlSeconds
+      const ttl = requireSettingsSection('comments').comments.tokenTtlSeconds
       const token = await issueCommentToken(context.db, comment.id, comment.userId, input.page_key, ttl)
       const existing = parseCommentTokensCookie(requestFacts.cookie)
       const next = appendCommentToken(existing, input.page_key, token, ttl)
@@ -81,7 +81,7 @@ const list = impl.loadComments.handler(async ({ input, context }) => {
     throw localizedOrpcError(context, 'BAD_GATEWAY', 'comments.error.serverUnavailable')
   }
   const items = await parseComments(comments.comments)
-  const next = requireBlogSettingsSection('comments').comments.size + input.offset < comments.roots_count
+  const next = requireSettingsSection('comments').comments.size + input.offset < comments.roots_count
   return { comments: asCommentItemsWire(items), next }
 })
 

@@ -1,6 +1,6 @@
 import type { SendResult } from '@kobato/server/infra/email/types'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
 import ConfirmSubscription from '@kobato/server/infra/email/templates/ConfirmSubscription'
@@ -12,8 +12,8 @@ export async function sendConfirmSubscription(
   confirmLink: string,
   expiresHours: number,
 ): Promise<SendResult> {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
-  const { newsletter } = requireBlogSettingsSection('newsletter')
+  const siteIdentity = requireSettingsSection('siteIdentity')
+  const { newsletter } = requireSettingsSection('newsletter')
   const fromName = newsletter.fromName.trim() !== '' ? newsletter.fromName : siteIdentity.title
   const subjectPrefix = newsletter.subjectPrefix.trim() !== '' ? newsletter.subjectPrefix : siteIdentity.title
   const t = emailTranslator()

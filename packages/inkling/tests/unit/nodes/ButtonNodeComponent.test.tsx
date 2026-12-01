@@ -1,6 +1,8 @@
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
+import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { ButtonNodeComponent } from '@kobato/inkling/nodes/ButtonNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

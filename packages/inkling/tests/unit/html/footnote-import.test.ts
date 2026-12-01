@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
 import { htmlToLexical as importWithDom } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
 import { renderLive } from '@kobato/inkling/tests/utils/render-live'

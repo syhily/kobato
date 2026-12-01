@@ -1,8 +1,8 @@
 import type { NotificationDto, NotificationTab } from '@kobato/api/contracts/public/notifications'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { usePatchNotificationReadState } from '@kobato/api/browser/use-notifications'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { ChevronRightIcon, InboxIcon, Loader2Icon, MailIcon } from 'lucide-react'
 import { Fragment, useEffect, useRef } from 'react'

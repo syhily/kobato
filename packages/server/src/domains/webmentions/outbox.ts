@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionOutboxRow } from '@kobato/db/sqlite/types'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   markWebmentionOutboxRetry,
   markWebmentionOutboxSent,
@@ -12,6 +11,7 @@ import {
 import { discoverEndpoint, formatFetchFailure, type DiscoveryResult } from '@kobato/server/domains/webmentions/discover'
 import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { truncateFailureMessage, webmentionBackoffMs } from '@kobato/server/domains/webmentions/retry'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 
@@ -23,7 +23,7 @@ export const OUTBOX_MAX_ATTEMPTS = 5
 const MAX_RESPONSE_BYTES = 16 * 1024
 
 function senderUa(): string {
-  const website = requireBlogSettingsSection('siteIdentity').website
+  const website = requireSettingsSection('siteIdentity').website
   return `Kobato Webmention Sender (+${website})`
 }
 

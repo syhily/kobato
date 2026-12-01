@@ -1,4 +1,4 @@
-import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 
 import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'

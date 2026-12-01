@@ -1,8 +1,8 @@
 import type { ElementNode, HTMLConfig, LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
-import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/inkling-default-nodes'
+import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
+import { DEFAULT_CONFIG } from '@kobato/document/nodes/base/inkling-default-nodes'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

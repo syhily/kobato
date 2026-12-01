@@ -1,15 +1,15 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
 import { wirePostPublishHook } from '@kobato/server/domains/posts/publish-hooks'
 import { rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/outbox-scheduler'
 import { normalizeForMatch } from '@kobato/server/domains/webmentions/verify'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 export const MAX_OUTBOUND_LINKS_PER_POST = 50
 
@@ -45,7 +45,7 @@ export async function enqueuePostWebmentionOutbox(
   body: LexicalEditorState,
   publishedAt?: Date | null,
 ): Promise<number> {
-  const siteHost = tryParseUrl(requireBlogSettingsSection('siteIdentity').website)?.host
+  const siteHost = tryParseUrl(requireSettingsSection('siteIdentity').website)?.host
   if (siteHost === undefined) {
     return 0
   }

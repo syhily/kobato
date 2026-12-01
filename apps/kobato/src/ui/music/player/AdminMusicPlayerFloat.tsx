@@ -1,8 +1,3 @@
-import { Image } from '@kobato/ui/components/Image'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
-import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, ChevronUp, ChevronDown } from 'lucide-react'
 import {
   type MouseEvent as ReactMouseEvent,
@@ -14,6 +9,11 @@ import {
 } from 'react'
 import { useLocation } from 'react-router'
 
+import { Image } from '@/ui/design/components/Image'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { EagerAnimatePresence, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
+import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 import { formatTime } from '@/ui/music/player/format-time'
 import { useMusicPlayerActions, useMusicPlayerState, useMusicPlayerTime } from '@/ui/music/player/music-player-context'
 import { ProgressSlider } from '@/ui/music/player/ProgressSlider'

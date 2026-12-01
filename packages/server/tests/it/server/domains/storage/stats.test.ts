@@ -1,10 +1,11 @@
 import type { BlogSettingsBundle, BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { backup as backupTable } from '@kobato/db/sqlite/schema/backup'
 import { image, music } from '@kobato/db/sqlite/schema/media'
 import { getLocalStorageMigrationStats } from '@kobato/server/domains/storage/stats'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 

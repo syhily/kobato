@@ -1,6 +1,5 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 
-import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import {
   GalleryNode,
   $createGalleryNode,
@@ -8,7 +7,8 @@ import {
   INSERT_GALLERY_COMMAND,
   MAX_IMAGES,
   recalculateImageRows,
-} from '@kobato/inkling/nodes/GalleryNode'
+} from '@kobato/document/nodes/GalleryNode'
+import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { attachCaptionEditorWithText } from '@kobato/inkling/tests/utils/caption-editor'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -79,7 +79,7 @@ describe('GalleryNode', () => {
     await updateEditor(editor, () => {
       const node = $createGalleryNode({})
       const images = Array.from({ length: MAX_IMAGES + 2 }, (_, i) => ({ src: String(i) }))
-      node.setImages(images as import('@kobato/inkling/types/gallery').GalleryImage[])
+      node.setImages(images as import('@kobato/document/types/gallery').GalleryImage[])
 
       expect(node.images).toHaveLength(MAX_IMAGES)
     })
@@ -88,11 +88,11 @@ describe('GalleryNode', () => {
   it('adds images up to the maximum', async () => {
     await updateEditor(editor, () => {
       const node = $createGalleryNode({})
-      node.setImages([{ src: '0' }, { src: '1' }] as import('@kobato/inkling/types/gallery').GalleryImage[])
+      node.setImages([{ src: '0' }, { src: '1' }] as import('@kobato/document/types/gallery').GalleryImage[])
       node.addImages(
         Array.from({ length: MAX_IMAGES }, (_, i) => ({
           src: String(i + 2),
-        })) as import('@kobato/inkling/types/gallery').GalleryImage[],
+        })) as import('@kobato/document/types/gallery').GalleryImage[],
       )
 
       expect(node.images).toHaveLength(MAX_IMAGES)

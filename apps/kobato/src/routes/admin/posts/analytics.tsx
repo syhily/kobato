@@ -1,5 +1,5 @@
-import { orpc } from '@kobato/api/browser/client'
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
+import { orpc } from '@kobato/sdk/browser/client'
 
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'

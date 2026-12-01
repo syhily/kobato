@@ -2,12 +2,12 @@ import type { FooterNavItem, NavigationSettings, SocialItem } from '@kobato/api/
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@kobato/ui/lib/sortable'
 import { PlusIcon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
 import { type FooterNavItemRowState } from '@/ui/settings/navigation/row-model'
 import { SortableFooterNavRow } from '@/ui/settings/navigation/SortableFooterNavRow'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

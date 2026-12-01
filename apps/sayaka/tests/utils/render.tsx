@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { Buffer } from 'node:buffer'

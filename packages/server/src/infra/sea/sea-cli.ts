@@ -1,11 +1,4 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  SEA_CLIENT_ASSET_PREFIX,
-  SEA_DRIZZLE_ASSET_PREFIX,
-  SEA_MANIFEST_KEY,
-  SEA_NATIVE_ASSET_PREFIX,
-  SEA_SMOKE_WORKER_BUNDLE_KEY,
-} from '@kobato/base/distribution/sea-assets'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { rollbackBinary } from '@kobato/server/infra/sea/binary-rollback'
 import {
@@ -16,6 +9,13 @@ import {
 } from '@kobato/server/infra/sea/doctor-report'
 import { runIntlProbe } from '@kobato/server/infra/sea/intl-probe'
 import { isSea, seaAssetPath, seaVfsRoot } from '@kobato/server/infra/sea/sea'
+import {
+  SEA_CLIENT_ASSET_PREFIX,
+  SEA_DRIZZLE_ASSET_PREFIX,
+  SEA_MANIFEST_KEY,
+  SEA_NATIVE_ASSET_PREFIX,
+  SEA_SMOKE_WORKER_BUNDLE_KEY,
+} from '@kobato/server/infra/sea/sea-assets'
 import { bootstrapSeaRuntime } from '@kobato/server/infra/sea/sea-natives'
 import { installSeaVfsRuntimePatches } from '@kobato/server/infra/sea/sea-vfs-fs-patch'
 import { evaluateSelfUpdateGate } from '@kobato/server/infra/sea/self-update-gate'

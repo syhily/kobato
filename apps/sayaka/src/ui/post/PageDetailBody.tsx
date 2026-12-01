@@ -2,7 +2,7 @@ import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
 import type { CommentFormUser, DetailPageShell, DraftMarker } from '@kobato/api/floor/catalog/model'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
-import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
+import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
 import { type ReactNode, useRef } from 'react'
 
 import { Footer } from '@/ui/chrome/Footer'

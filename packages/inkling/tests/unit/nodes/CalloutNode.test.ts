@@ -3,7 +3,7 @@ import {
   $createCalloutNode,
   $isCalloutNode,
   INSERT_CALLOUT_COMMAND,
-} from '@kobato/inkling/nodes/CalloutNode'
+} from '@kobato/document/nodes/CalloutNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

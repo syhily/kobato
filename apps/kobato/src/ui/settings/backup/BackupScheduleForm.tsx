@@ -1,11 +1,11 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { BackupSettings } from '@kobato/api/floor/settings/types'
 
-import { FieldLabel } from '@kobato/ui/components/field'
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Controller, useWatch } from 'react-hook-form'
 
+import { FieldLabel } from '@/ui/design/components/field'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

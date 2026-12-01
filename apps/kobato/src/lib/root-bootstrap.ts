@@ -1,10 +1,11 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { Role } from '@kobato/api/floor/auth/roles'
 
-import { orpc } from '@kobato/api/browser/client'
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { formatUiMessage } from '@kobato/base/i18n/format-message'
+import { orpc } from '@kobato/sdk/browser/client'
 import { data, redirect } from 'react-router'
+
+import { formatUiMessage } from '@/lib/format-message'
 
 const SIGNIN_PATH = '/admin/signin'
 

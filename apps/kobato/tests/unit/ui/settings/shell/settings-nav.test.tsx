@@ -4,8 +4,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { renderWithI18n, wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { screen } from '@testing-library/react'
+import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { useEffect } from 'react'
 import { describe, expect, it } from 'vitest'
 

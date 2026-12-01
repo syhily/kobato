@@ -1,8 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
-import { getBlogSettingsSnapshotSync } from '@kobato/base/settings/getters'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   PRE_INSTALL_TIME_ZONE,
   captureAppSnapshot,
@@ -10,6 +9,8 @@ import {
   resolveAppLocalization,
 } from '@kobato/server/floor/settings/app-localization'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { getBlogSettingsSnapshotSync } from '@kobato/server/floor/settings/snapshot'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 const withIdentity = (locale: AppLocale, timeZone: string, timeFormat: string | null = null): BlogSettingsBundle => ({

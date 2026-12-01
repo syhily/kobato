@@ -1,5 +1,5 @@
-import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $selectTkFromIndicator } from '@kobato/inkling/plugins/behaviour/tk-tracking'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'

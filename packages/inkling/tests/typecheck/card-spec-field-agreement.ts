@@ -1,17 +1,17 @@
-import type { CardSpecFieldMap, CardSpecFieldNames, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
-import type { HostCardSpec } from '@kobato/inkling/nodes/cards/host-cards'
+import type { CardSpecFieldMap, CardSpecFieldNames, TransientPropSpec } from '@kobato/document/nodes/base/card-specs'
+import type { HostCardSpec } from '@kobato/document/nodes/cards/host-cards'
 import type { Expect, Equal, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { BaseAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
-import { BaseCalloutNode } from '@kobato/inkling/nodes/base/nodes/callout/CalloutNode'
-import { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { audioDeclaration } from '@kobato/inkling/nodes/cards/audio.declaration'
-import { bookmarkDeclaration } from '@kobato/inkling/nodes/cards/bookmark.declaration'
-import { calloutDeclaration } from '@kobato/inkling/nodes/cards/callout.declaration'
-import { toggleDeclaration } from '@kobato/inkling/nodes/cards/toggle.declaration'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { BaseAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import { BaseCalloutNode } from '@kobato/document/nodes/base/nodes/callout/CalloutNode'
+import { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { audioDeclaration } from '@kobato/document/nodes/cards/audio.declaration'
+import { bookmarkDeclaration } from '@kobato/document/nodes/cards/bookmark.declaration'
+import { calloutDeclaration } from '@kobato/document/nodes/cards/callout.declaration'
+import { toggleDeclaration } from '@kobato/document/nodes/cards/toggle.declaration'
 
 type _DerivationSanity = Expect<
   Equal<CardSpecFieldNames<typeof audioDeclaration>, '__triggerFileDialog' | '__initialFile'>

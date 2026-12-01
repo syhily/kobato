@@ -1,0 +1,23 @@
+@theme inline {
+  --color-brand: var(--brand);
+  --color-canvas: var(--canvas);
+  --color-surface-dim: var(--surface-dim);
+  --color-line-muted: var(--line-muted);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+}
+
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility mask-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+
+@source '../cards';
+@source inline("[-webkit-overflow-scrolling:touch] bg-canvas bg-surface-dim block border border-line-muted bottom-3 dark:image-dim data-layout data-thumbhash duration-300 flex flex-1 flow-root font-extrabold font-medium gap-2 gap-3 gap-6 grid grid-cols-1 h-1 h-3.5 inline-flex items-center justify-center kobato:feed-variant kobato:image-render-env max-md:max-w-full max-md:mb-5 max-md:mx-0 max-w-[21.875rem] max-w-full max-xl:mx-auto mb-2 mb-[1.375rem] md:gap-8 md:grid-cols-2 min-w-0 ml-0 ml-auto mr-0 mr-auto mt-5 mx-auto my-6 not-typeset object-cover overflow-hidden overflow-x-auto overflow-y-hidden p-3 p-[1.2rem] pb-1 pb-9 pointer-events-none pr-9 px-3 py-1.5 relative right-3 rounded-full rounded-md shrink-0 size-12 size-full solution-begin solution-qed tabular-nums text-[1.2rem] text-brand text-ink-1 text-ink-3 text-ink-4 text-lg text-right text-sm text-xs transition-filter truncate w-3.5 w-9 w-fit w-full whitespace-nowrap");

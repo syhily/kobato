@@ -1,12 +1,20 @@
 import type { SafeFetchOperation } from '@kobato/server/infra/trace/sanitize'
 import type { LookupAddress, LookupOptions } from 'node:dns'
 
+import { isPrivateIp } from '@kobato/api/floor/auth/network'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { isBlockedFetchHost } from '@kobato/base/auth/network'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { lookup } from 'node:dns/promises'
 import { isIP, type LookupFunction } from 'node:net'
 import { Agent } from 'undici'
+
+export function isBlockedFetchHost(hostname: string): boolean {
+  const host = hostname.toLowerCase()
+  if (host === 'localhost' || host === '0.0.0.0' || host === '::1' || host === '[::1]' || host.endsWith('.localhost')) {
+    return true
+  }
+  return isPrivateIp(host)
+}
 
 export const SAFE_FETCH_DEFAULT_TIMEOUT_MS = 10_000
 export const SAFE_FETCH_DEFAULT_MAX_REDIRECTS = 5

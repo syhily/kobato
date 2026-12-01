@@ -1,11 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import {
-  TEST_BLOG_SETTINGS_BUNDLE,
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-} from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { trustProxy } from '@kobato/server/http/middlewares/trust-proxy'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
 

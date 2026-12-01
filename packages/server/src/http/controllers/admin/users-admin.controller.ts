@@ -1,5 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersAdminContract } from '@kobato/api/rpc/admin/users'
-import { idFromString } from '@kobato/base/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'

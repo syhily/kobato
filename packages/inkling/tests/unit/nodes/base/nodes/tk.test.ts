@@ -1,7 +1,7 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TKNode, $createTKNode, $isTKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
+import { TKNode, $createTKNode, $isTKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'

@@ -1,11 +1,11 @@
 import type { SecretMasks, SettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { orpc } from '@kobato/api/browser/client'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
 import { isRouteErrorResponse, Outlet, useOutletContext, useRouteError } from 'react-router'
 
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
 import { awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/layout'
 

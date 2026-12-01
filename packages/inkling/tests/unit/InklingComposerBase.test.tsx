@@ -1,10 +1,10 @@
 import type { SerializedEditorState, SerializedParagraphNode, SerializedTextNode } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { getRegisteredNodeMap } from '@kobato/document/utils/lexical-internals'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
-import { getRegisteredNodeMap } from '@kobato/inkling/utils/lexical-internals'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'

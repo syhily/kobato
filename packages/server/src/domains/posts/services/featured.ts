@@ -4,8 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { shuffle } from '@kobato/base/utils/sampling'
+import { shuffle } from '@kobato/api/floor/utils/sampling'
 import {
   listLiveVisiblePostIds,
   listLiveVisiblePostMetasWithCover,
@@ -18,6 +17,7 @@ import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag
 import { hydratePostImages, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
 import { toClientPostFromMeta } from '@kobato/server/domains/posts/repos/shared'
 import { toSidebarPostLink } from '@kobato/server/floor/catalog/projection'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 const FEATURE_POST_COUNT = 3
 
@@ -26,7 +26,7 @@ function categoryIdsOf(metas: readonly PostMetaRow[]): number[] {
 }
 
 export async function selectFeaturePosts(db: Database, seed: string): Promise<ClientPost[]> {
-  const content = requireBlogSettingsSection('content')
+  const content = requireSettingsSection('content')
   if (!content.post.featureEnabled) {
     return []
   }

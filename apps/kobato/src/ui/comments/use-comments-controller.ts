@@ -1,22 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
-import type { ActiveFilter, FilterPillsAction } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { idStr } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { idStr } from '@kobato/base/utils/id'
-import { type ConfirmState } from '@kobato/ui/components/ConfirmDialog'
-import {
-  DEFAULT_SINGLE_DATE_OPERATOR,
-  isSingleDateFilterOperator,
-  singleDateFilterLabel,
-} from '@kobato/ui/components/filter-bar/date-filter'
-import { type I18nValue, useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/ui/lib/toast-api-error'
-import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState, type Dispatch } from 'react'
 import { useSearchParams } from 'react-router'
+
+import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import {
   type CommentFilterFieldKey,
@@ -25,6 +17,15 @@ import {
   isTextFilterOperator,
   textFilterLabel,
 } from '@/ui/comments/filter-fields'
+import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
+import {
+  DEFAULT_SINGLE_DATE_OPERATOR,
+  isSingleDateFilterOperator,
+  singleDateFilterLabel,
+} from '@/ui/design/components/filter-bar/date-filter'
+import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
+import { onMutationError } from '@/ui/design/lib/toast-api-error'
+import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 
 export interface StatusCounts {
   all: number

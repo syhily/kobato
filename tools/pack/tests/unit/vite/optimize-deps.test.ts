@@ -26,15 +26,13 @@ describe('appOptimizeDeps', () => {
   const { include, exclude } = kobato
 
   it('keeps app-declared entries bare', () => {
-    for (const entry of ['zod', 'jsdom', 'react/compiler-runtime']) {
+    for (const entry of ['zod', 'jsdom', 'cn', 'pino', 'react/compiler-runtime']) {
       expect(include).toContain(entry)
     }
   })
 
   it('maps transitive entries through a dependency of the app that declares them', () => {
     for (const hint of [
-      '@kobato/ui > cn',
-      '@kobato/ui > pino',
       '@kobato/inkling > @lexical/clipboard',
       '@kobato/inkling > emoji-picker-react',
       '@kobato/inkling > emoji-picker-react/data',
@@ -72,7 +70,7 @@ describe('appOptimizeDeps', () => {
     expect(sayaka.include.filter((entry) => /^(?:kobato|@kobato\/server|@kobato\/db) > /.test(entry))).toEqual([])
     expect(sayaka.include).not.toContain('@dnd-kit/core')
     expect(sayaka.include).not.toContain('react-hook-form')
-    expect(sayaka.include).toContain('@kobato/inkling > @lexical/clipboard')
+    expect(sayaka.include.filter((entry) => entry.startsWith('@kobato/inkling'))).toEqual([])
     expect(sayaka.include).toContain('cn')
     expect(sayaka.include).toContain('medium-zoom/dist/pure')
   })

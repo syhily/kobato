@@ -1,4 +1,4 @@
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   canonicalPostPath,
   entityCommentUrl,
@@ -6,6 +6,7 @@ import {
   searchRootPath,
   trimSiteSuffix,
 } from '@kobato/server/domains/content/urls'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 describe('server/domains/content/urls — canonicalPostPath', () => {

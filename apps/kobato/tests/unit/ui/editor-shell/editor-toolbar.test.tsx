@@ -1,7 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'

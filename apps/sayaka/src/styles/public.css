@@ -2,7 +2,7 @@
 @import 'tailwindcss' source(none);
 @import '../ui/design/styles/tokens.css';
 @import '../ui/design/styles/typeset.css';
-@import '@kobato/inkling/styles/cards.css';
+@import '@kobato/sdk/styles/cards.css';
 @import '../ui/styles/public.css';
 @import './cursors.css';
 

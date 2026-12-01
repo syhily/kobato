@@ -1,11 +1,10 @@
 import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-
 import type { ClearStatus } from '@/ui/settings/cache/cache-status'
 
+import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { formatTimestamp } from '@/ui/settings/cache/cache-formatters'
 
 interface CacheStatusLineProps {

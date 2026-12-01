@@ -1,7 +1,7 @@
 import type { MyCommentsStatus } from '@kobato/api/contracts/account/comments'
 
-import { orpc } from '@kobato/api/browser/client'
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
+import { orpc } from '@kobato/sdk/browser/client'
 import { data, useOutletContext } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'

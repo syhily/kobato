@@ -1,5 +1,5 @@
 import type { ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/model'
-import type { MetaDescriptor } from 'react-router'
+import type { SeoMetaDescriptor } from '@kobato/api/floor/catalog/seo/meta'
 
 export interface ListingPageLoaderData<TExtra = undefined> {
   pageNum: number
@@ -8,7 +8,7 @@ export interface ListingPageLoaderData<TExtra = undefined> {
   resolvedPosts: ListingPostCardWithMetadata[]
   title?: string
   description?: string
-  seo: MetaDescriptor[]
+  seo: SeoMetaDescriptor[]
   extra: TExtra
   listingNowIso: string
 }

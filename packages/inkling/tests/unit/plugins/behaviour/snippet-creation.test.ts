@@ -1,4 +1,4 @@
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { createSnippetFromSource, $deriveSnippetValue } from '@kobato/inkling/plugins/behaviour/snippet-creation'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, $setSelection, type LexicalEditor } from 'lexical'

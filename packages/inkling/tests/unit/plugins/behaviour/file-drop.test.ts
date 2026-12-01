@@ -19,7 +19,7 @@ vi.mock('@lexical/clipboard', async (importOriginal) => {
   }
 })
 
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { INSERT_MEDIA_COMMAND, MIME_TEXT_HTML } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import {
   handleFileDrop,

@@ -1,4 +1,4 @@
-import { markdownToCommentState } from '@kobato/inkling/headless'
+import { markdownToCommentState } from '@kobato/document/headless'
 import {
   commentPlainText,
   isLegacyCommentState,

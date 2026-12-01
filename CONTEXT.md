@@ -25,9 +25,10 @@ draft service (dual tracks)
 **Scheduled**: published with a future `publishedAt` — not live, 404 until its time. _Avoid_: future-dated, timed
 
 **Lexical**: the storage format for post/page bodies (the wire schemas are the contract floor's
-`packages/api/src/floor/lexical/`; the editor's read side is `packages/inkling/src/headless/`); public bodies render the
-saved `bodyHtml` projection. A comment body is stored as Markdown (`comment.body`) and rendered server-side through
-Lexical. _Avoid_: MDX, Portable Text, PT, InklingDocument (vendor experiment, not the shipping store)
+`packages/api/src/floor/lexical/`; the model that reads and serializes them is `@kobato/document` —
+`packages/document/src/headless/`); public bodies render the saved `bodyHtml` projection. A comment body is stored as
+Markdown (`comment.body`) and rendered server-side through Lexical. _Avoid_: MDX, Portable Text, PT, InklingDocument
+(vendor experiment, not the shipping store)
 
 **Inkling**: the rich-text editing experience for Lexical documents. _Avoid_: using Lexical as the name of the editor
 product
@@ -181,7 +182,8 @@ every URL the public origin serves) — the wire any public frontend, sayaka inc
 SDK, `/api/content/v1`
 
 **Headless**: the delivery form in which the public site is a frontend deployed apart from the backend and reaching it
-only through the public contract — sayaka is the first-party one. _Avoid_: headless-only, `headless.enabled`
+only through the public contract — sayaka is the official one, built in its own repository on the sdk. _Avoid_:
+headless-only, `headless.enabled`
 
 **kobato**: the backend deliverable of Kobato — the `/rpc/*` transport, the operational probes, and the workspace served
 beside them on one origin. _Avoid_: backend app, admin app (that is the workspace)
@@ -191,5 +193,5 @@ groups, built into kobato and served at `/admin/*` and `/editor/*`, so same-orig
 _Avoid_: admin SPA, admin app, back office
 
 **sayaka**: the public-site deliverable of Kobato — the frontend that renders the public site through the public
-contract and is deployed beside `kobato`, the backend deliverable. _Avoid_: web app, public app, `apps/web`, frontend
-binary
+contract and is deployed beside `kobato`, the backend deliverable; an independent project that depends on kobato only
+through the sdk. _Avoid_: web app, public app, `apps/web`, frontend binary

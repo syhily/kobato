@@ -1,9 +1,9 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { APP_VERSION } from '@kobato/base/distribution/app'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import {
   __resetCacheCountersForTests,
   bumpCounter,
@@ -13,6 +13,7 @@ import {
   getCounter,
   through,
 } from '@kobato/server/infra/cache/registry'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -4,8 +4,8 @@ import type { Mock } from 'vitest'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AddMusicDialog } from '@/ui/music/AddMusicDialog'
@@ -129,7 +129,7 @@ vi.mock('motion/react', async () => {
   }
 })
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 function makeSearchHit(overrides: Partial<MetingSearchHit> = {}): MetingSearchHit {
   return {

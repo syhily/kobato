@@ -6,8 +6,8 @@ import type { ContentRow, NewPostMeta, PostMetaRow } from '@kobato/db/sqlite/typ
 import type { MetaEntityDescriptor } from '@kobato/server/domains/content/entities/descriptor'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { idFromString } from '@kobato/base/utils/id'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,

@@ -4,8 +4,8 @@ import type {
   LikeValidateOutput as ValidateLikeTokenOutput,
 } from '@kobato/api/contracts/public/likes'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { joinUrl } from '@kobato/base/utils/urls'
+import { joinUrl } from '@kobato/api/floor/utils/urls'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'

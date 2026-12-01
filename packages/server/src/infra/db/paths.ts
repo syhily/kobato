@@ -1,7 +1,7 @@
-import { SEA_DRIZZLE_ASSET_PREFIX } from '@kobato/base/distribution/sea-assets'
 import { resolveStoragePath } from '@kobato/db/sqlite/database'
 import { serverConfig } from '@kobato/server/infra/config'
 import { seaAssetPath } from '@kobato/server/infra/sea/sea'
+import { SEA_DRIZZLE_ASSET_PREFIX } from '@kobato/server/infra/sea/sea-assets'
 
 let testPaths: { database: string; analytics: string } | null = null
 

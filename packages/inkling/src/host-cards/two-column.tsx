@@ -1,23 +1,23 @@
-import type { NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { NestedEditorSpec } from '@kobato/document/nodes/base/card-specs'
 import type { EditorState, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
 import { TWO_COLUMN_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
-import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import { useInklingI18n } from '@kobato/inkling/context/InklingHostContext'
 import {
   renderTwoColumnCard,
   TWO_COLUMN_CARD_CLASSES,
   TWO_COLUMN_CARD_PROPERTIES,
   TWO_COLUMN_NESTED_EDITORS,
-} from '@kobato/inkling/headless/cards/two-column'
+} from '@kobato/document/headless/cards/two-column'
+import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/document/nodes/cards/host-cards'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
-import { BASIC_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { useInklingI18n } from '@kobato/sdk/context/InklingHostContext'
 import { Columns2Icon } from 'lucide-react'
 
 const twoColumnNestedEditors = [

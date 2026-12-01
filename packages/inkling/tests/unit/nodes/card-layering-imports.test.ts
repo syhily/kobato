@@ -12,12 +12,6 @@ const WRAPPER_LAYER_TARGETS = new Set([
 ])
 const FORBIDDEN_LAYERS = ['components', 'hooks', 'plugins'] as const
 
-function listSourceFiles(dir: string): string[] {
-  return readdirSync(dir, { recursive: true })
-    .map(String)
-    .filter((name) => /\.tsx?$/.test(name))
-}
-
 function runtimeImportSpecifiers(source: string): string[] {
   const withoutTypeImports = source
     .replace(/import\s+type\s[\s\S]{0,500}?from\s+['"][^'"]+['"]/g, '')
@@ -80,40 +74,11 @@ function wrapperLayerImportsOf(file: string): string[] {
 
 const REGISTRY_LAYER_FILES = [
   'packages/inkling/src/nodes/cards/card-facts.ts',
-  'packages/inkling/src/nodes/cards/card-declaration.ts',
-  'packages/inkling/src/nodes/cards/card-commands.ts',
-  'packages/inkling/src/nodes/cards/host-card-registry.ts',
+  'packages/inkling/src/nodes/cards/card-facts.ts',
 ]
 
 describe('card pipeline layering guard', () => {
-  it('card declarations stay React-free and off the wrapper layer', () => {
-    const declarationsDir = join('packages', 'inkling', 'src', 'nodes', 'cards')
-    const offenders: Record<string, string[]> = {}
-
-    for (const name of listSourceFiles(declarationsDir).filter((name) => name.endsWith('.declaration.ts'))) {
-      const imports = wrapperLayerImportsOf(join(declarationsDir, name))
-      if (imports.length > 0) {
-        offenders[name.split(sep).join('/')] = imports
-      }
-    }
-
-    expect(offenders).toEqual({})
-  })
-
-  it('card declarations never import the command table — the direction is reversed', () => {
-    const declarationsDir = join('packages', 'inkling', 'src', 'nodes', 'cards')
-    const offenders: string[] = []
-
-    for (const name of listSourceFiles(declarationsDir).filter((name) => name.endsWith('.declaration.ts'))) {
-      const source = readFileSync(join(declarationsDir, name), 'utf8')
-      if (/from\s+['"](\.\/card-commands|@kobato\/inkling\/nodes\/cards\/card-commands)['"]/.test(source)) {
-        offenders.push(name.split(sep).join('/'))
-      }
-    }
-
-    expect(offenders).toEqual([])
-  })
-  it('registry-layer modules never value-import the wrapper layer', () => {
+  it('the editor card facts never value-import the wrapper layer', () => {
     const offenders: Record<string, string[]> = {}
 
     for (const file of REGISTRY_LAYER_FILES) {
@@ -135,16 +100,21 @@ describe('card pipeline layering guard', () => {
   })
 
   it('self-check: the patterns match the real shim/component modules on disk', () => {
-    const nodesDir = join('packages', 'inkling', 'src', 'nodes')
-    const shims = readdirSync(nodesDir).filter((name) => /^[A-Z][A-Za-z]*Node\.ts$/.test(name))
-    const components = readdirSync(nodesDir).filter((name) => /^[A-Z][A-Za-z]*NodeComponent\.tsx$/.test(name))
+    const shims = readdirSync(join('packages', 'document', 'src', 'nodes')).filter((name) =>
+      /^[A-Z][A-Za-z]*Node\.ts$/.test(name),
+    )
+    const components = readdirSync(join('packages', 'inkling', 'src', 'nodes')).filter((name) =>
+      /^[A-Z][A-Za-z]*NodeComponent\.tsx$/.test(name),
+    )
     expect(shims.length).toBeGreaterThan(10)
     expect(components.length).toBeGreaterThan(10)
     const fixture = 'packages/inkling/src/nodes/cards/fixture.declaration.ts'
     const judged = (source: string) => wrapperLayerImportsOfSource(fixture, source)
-    for (const name of [...shims, ...components]) {
-      const specifier = `@kobato/inkling/nodes/${name.replace(/\.tsx?$/, '')}`
-      expect(judged(`import { X } from '${specifier}'`)).toEqual([specifier])
+    for (const [prefix, names] of [['@kobato/inkling/nodes/', [...shims, ...components]]] as const) {
+      for (const name of names) {
+        const specifier = `${prefix}${name.replace(/\.tsx?$/, '')}`
+        expect(judged(`import { X } from '${specifier}'`)).toEqual([specifier])
+      }
     }
 
     expect(judged(`import { renderHeaderCard } from '@kobato/inkling/nodes/header/HeaderNodeComponent'`)).toEqual([

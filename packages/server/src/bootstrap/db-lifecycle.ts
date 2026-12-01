@@ -1,7 +1,6 @@
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { JOB_RUN_NOTIFICATION_SOURCE } from '@kobato/api/contracts/public/notifications'
-import { getBlogSettingsBundleSync, requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { closeDatabase, databaseOf, openDatabase } from '@kobato/db/sqlite/database'
 import { defaultMigrationsFolder, migrateDatabase } from '@kobato/db/sqlite/migrate'
 import {
@@ -36,6 +35,7 @@ import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hy
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
 import { wireS3Migration } from '@kobato/server/domains/storage/s3-migration'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/webmentions/enqueue'
+import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { clearLocalizedOutputs, wipeCacheForRestore } from '@kobato/server/infra/cache/registry'
 import { isVitest } from '@kobato/server/infra/config'
 import {
@@ -120,7 +120,7 @@ function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
   wireWebmentionPostPublishHook()
   wireS3Migration({
     persistFlippedStorage: async (db, storage) => {
-      const current = requireBlogSettingsSection('assets')
+      const current = requireSettingsSection('assets')
       await updateBlogSettingsSection(db, 'assets', { asset: current.asset, upload: current.upload, storage }, null, {
         allowStorageConfigOverride: true,
       })

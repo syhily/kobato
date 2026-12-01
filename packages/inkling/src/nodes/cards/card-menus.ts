@@ -1,8 +1,9 @@
-import type { CardIconId, CardMenuEntrySpec } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardIconId, CardMenuEntrySpec } from '@kobato/document/nodes/cards/card-declaration'
+import type { HostCardMenuEntrySpec } from '@kobato/document/nodes/cards/host-card-registry'
 import type { CardFacts } from '@kobato/inkling/nodes/cards/card-facts'
 import type { MenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
-import type { HostCardMenuEntrySpec } from '@kobato/inkling/nodes/cards/host-card-registry'
 
+import { resolveCardMenuCommand } from '@kobato/document/nodes/cards/card-commands'
 import AudioCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-audio.svg?react'
 import BookmarkCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-bookmark.svg?react'
 import ButtonCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-button.svg?react'
@@ -18,7 +19,6 @@ import ImageCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-image.
 import MathCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-math.svg?react'
 import ToggleIcon from '@kobato/inkling/assets/icons/inkling-card-type-toggle.svg?react'
 import VideoCardIcon from '@kobato/inkling/assets/icons/inkling-card-type-video.svg?react'
-import { resolveCardMenuCommand } from '@kobato/inkling/nodes/cards/card-commands'
 import { resolveCardFacts } from '@kobato/inkling/nodes/cards/card-facts'
 
 const CARD_ICONS = {

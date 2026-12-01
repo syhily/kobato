@@ -3,9 +3,9 @@ import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 import type { MutationMockSlot, QueryClientMockSlot, QueryMockSlot } from '@tests/utils/query-mocks'
 import type { ReactNode } from 'react'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -104,7 +104,7 @@ vi.mock('@dnd-kit/modifiers', () => ({
   restrictToVerticalAxis: () => ({}),
 }))
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 function makeCategory(overrides: Partial<AdminCategoryDto> = {}): AdminCategoryDto {
   return {

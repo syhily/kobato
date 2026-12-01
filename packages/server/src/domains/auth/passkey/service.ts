@@ -9,11 +9,10 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/server'
 
+import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { isValidPasskeyDomain } from '@kobato/base/auth/network'
-import { requireBlogSettingsBundle } from '@kobato/base/settings/getters'
 import { isUniqueConstraintError } from '@kobato/db/sqlite/errors'
 import { consumeLiveOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import {
@@ -26,6 +25,7 @@ import {
   updatePasskeyCounter,
 } from '@kobato/db/sqlite/operations/identity/passkey'
 import { findSafeUserById, findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
+import { requireBlogSettingsBundle } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'

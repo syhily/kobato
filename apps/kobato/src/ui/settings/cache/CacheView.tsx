@@ -2,14 +2,14 @@ import type { ReservedCacheBucketStats } from '@kobato/api/contracts/admin/cache
 import type { CacheBucketId, CacheBucketSlot, ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 import type { CacheSettings } from '@kobato/api/floor/settings/types'
 
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Trash2Icon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { BucketCard } from '@/ui/settings/cache/BucketCard'
 import { type ClearStatus, idleClearStatus } from '@/ui/settings/cache/cache-status'
 import { CacheStatusLine } from '@/ui/settings/cache/CacheStatusLine'

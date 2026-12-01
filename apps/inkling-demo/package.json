@@ -23,10 +23,11 @@
   },
   "devDependencies": {
     "@kobato/api": "workspace:*",
+    "@kobato/document": "workspace:*",
     "@kobato/inkling": "workspace:*",
     "@kobato/pack": "workspace:*",
+    "@kobato/sdk": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/ui": "workspace:*",
     "@lexical/headless": "catalog:",
     "@lexical/link": "catalog:",
     "@lexical/list": "catalog:",

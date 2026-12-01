@@ -1,5 +1,5 @@
-import { renderToHtml, stableHtml, renderInRouter } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderToHtml, stableHtml, renderInRouter } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ImageField } from '@/ui/editor-meta/ImageField'

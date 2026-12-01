@@ -1,7 +1,7 @@
 import type { ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/model'
 
-import { formatDate } from '@kobato/base/utils/format'
-import { localDateParts } from '@kobato/base/utils/site-date'
+import { formatDate } from '@kobato/api/floor/settings/format'
+import { localDateParts } from '@kobato/api/floor/settings/site-date'
 
 import { cn } from '@/ui/design/lib/cn'
 import { useSiteIdentity } from '@/ui/document/blog-settings-context'

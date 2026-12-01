@@ -1,8 +1,9 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Label } from '@kobato/ui/components/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
+
+import { Label } from '@/ui/design/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface CategoryFieldProps {
   value: string

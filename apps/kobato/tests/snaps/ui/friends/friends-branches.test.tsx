@@ -1,8 +1,8 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FriendsView } from '@/ui/friends/FriendsView'
@@ -39,11 +39,11 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@kobato/ui/lib/use-debounced-search', () => ({
+vi.mock('@/ui/design/lib/use-debounced-search', () => ({
   useDebouncedSearch: () => [debouncedSearch.value, debouncedSearch.setInput],
 }))
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 const debouncedSearch = vi.hoisted(() => ({
   value: '',

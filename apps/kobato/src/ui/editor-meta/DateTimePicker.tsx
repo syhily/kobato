@@ -1,13 +1,13 @@
 import type { DropdownProps } from 'react-day-picker'
 
-import { Button } from '@kobato/ui/components/button'
-import { Calendar } from '@kobato/ui/components/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CalendarIcon } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 
+import { Button } from '@/ui/design/components/button'
+import { Calendar } from '@/ui/design/components/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { dateToLocalInputValue, parseLocalDateTimeInput } from '@/ui/editor-shell/editor-datetime'
 import { formatWallClockDateTime, formatWallClockMonth } from '@/ui/editor-shell/wall-clock'
 export interface DateTimePickerProps {

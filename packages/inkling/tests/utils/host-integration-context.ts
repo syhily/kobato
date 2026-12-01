@@ -1,8 +1,5 @@
-import type {
-  CardConfig,
-  FileUploader,
-  InklingHostIntegrationContextValue,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+import type { InklingHostIntegrationContextValue } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 import { vi } from 'vitest'
 

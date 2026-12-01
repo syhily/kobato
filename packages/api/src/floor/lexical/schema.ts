@@ -1,5 +1,3 @@
-import type { SerializedEditorState } from 'lexical'
-
 import { normalizeLexicalDialect } from '@kobato/api/floor/lexical/dialect'
 import { FULL_EDITOR_NODE_TYPES, ROOT_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
 import { isSafeUrl } from '@kobato/api/floor/lexical/sanitize-url'
@@ -280,5 +278,3 @@ export type LexicalEditorState = z.infer<typeof lexicalEditorStateSchema>
 export const EMPTY_LEXICAL_EDITOR_STATE: LexicalEditorState = {
   root: { type: 'root', version: 1, children: [], direction: 'ltr', format: '', indent: 0 },
 }
-
-export type LexicalEditorStateWireCheck = LexicalEditorState extends SerializedEditorState ? true : never

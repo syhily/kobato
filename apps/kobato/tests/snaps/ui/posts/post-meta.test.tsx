@@ -2,8 +2,8 @@ import type { NavigateFunction } from 'react-router'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { localInputValueToIso } from '@/ui/editor-shell/editor-datetime'

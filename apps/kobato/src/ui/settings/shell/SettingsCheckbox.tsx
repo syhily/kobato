@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 
-import { Checkbox } from '@kobato/ui/components/checkbox'
+import { Checkbox } from '@/ui/design/components/checkbox'
 
 type CheckboxProps = ComponentProps<typeof Checkbox>
 

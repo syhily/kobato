@@ -1,7 +1,7 @@
 import type { ListingPostCard, ListingPostCardWithMetadata } from '@kobato/api/floor/catalog/model'
 import type { ReactNode } from 'react'
 
-import { formatShowDate } from '@kobato/base/utils/site-date'
+import { formatShowDate } from '@kobato/api/floor/settings/site-date'
 import { EyeIcon, HeartIcon, MessageCircleMoreIcon, PenLineIcon } from 'lucide-react'
 import { Link } from 'react-router'
 

@@ -1,6 +1,6 @@
 import { SECTION_TO_BUNDLE_KEY, SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 describe('contract: blog-settings fixture matches the section registry', () => {

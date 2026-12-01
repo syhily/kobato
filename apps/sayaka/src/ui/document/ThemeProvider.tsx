@@ -1,4 +1,4 @@
-import { THEME_COOKIE } from '@kobato/base/utils/theme-cookie'
+import { THEME_COOKIE } from '@kobato/api/floor/utils/theme-cookie'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 

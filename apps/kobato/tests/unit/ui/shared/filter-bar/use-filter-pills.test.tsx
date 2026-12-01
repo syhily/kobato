@@ -1,4 +1,3 @@
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
@@ -9,13 +8,14 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 const api = vi.hoisted(() => ({
   searchPages: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
   searchAuthors: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {
@@ -32,7 +32,7 @@ afterAll(() => {
 })
 
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
-const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
+const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 

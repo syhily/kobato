@@ -1,14 +1,11 @@
 import type { ServerType } from '@hono/node-server'
 import type { AddressInfo } from 'node:net'
 
+import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
 import { serverConfig } from '@kobato/server/infra/config'
 import { root } from '@kobato/server/infra/logger'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@hono/node-server', () => ({
   serve: vi.fn(),
@@ -26,65 +23,34 @@ const { restartServer, setRestartApp } = await import('@kobato/server/infra/life
 const serveMock = vi.mocked(serve)
 const configureMiddlewareMock = vi.mocked(configureMiddleware)
 
-const SHELL_HTML = '<html><head><script>void 0</script></head><body><div id="root"></div></body></html>'
-const ASSET_NAME = 'entry-abc123.js'
-
-const assetsRoot = mkdtempSync(join(tmpdir(), 'kobato-app-unit-'))
-writeFileSync(join(assetsRoot, 'index.html'), SHELL_HTML)
-mkdirSync(join(assetsRoot, 'assets'))
-writeFileSync(join(assetsRoot, 'assets', ASSET_NAME), 'export const ready = true')
-
-afterAll(() => {
-  rmSync(assetsRoot, { recursive: true, force: true })
-})
-
-function nonceFromCsp(csp: string | null): string | undefined {
-  return /'nonce-([^']+)'/.exec(csp ?? '')?.[1]
-}
-
 describe('createKobatoApp', () => {
   beforeEach(() => {
     configureMiddlewareMock.mockReset()
-    vi.stubEnv('DEV', unsafeCast<never>(false))
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
   })
 
-  it('runs the middleware pipeline over the app it hands back', async () => {
-    const app = createKobatoApp(assetsRoot)
+  it('runs the middleware pipeline with the gate policy and hands the app to the mount', () => {
+    const mounted = vi.fn()
+    const installGate = { exemptPaths: ['/x'], exemptPrefixes: ['/y/'], redirect: '/x' } as const
+    const cookieExemptPrefixes = ['/y/'] as const
+    const app = createKobatoApp({ mount: mounted, installGate, cookieExemptPrefixes })
 
     expect(configureMiddlewareMock).toHaveBeenCalledTimes(1)
     expect(configureMiddlewareMock.mock.calls[0]![0]).toBe(app)
-
-    const res = await app.request('/admin/signin')
-    expect(res.status).toBe(200)
-    expect(res.headers.get('Content-Type')).toBe('text/html; charset=utf-8')
-    expect(res.headers.get('Cache-Control')).toBe('no-store')
-    const nonce = nonceFromCsp(res.headers.get('Content-Security-Policy'))
-    expect(nonce).toBeDefined()
-    expect(await res.text()).toBe(SHELL_HTML.replace('<script>', `<script nonce="${nonce}">`))
+    expect(configureMiddlewareMock.mock.calls[0]![1]).toEqual({ installGate, cookieExemptPrefixes })
+    expect(mounted).toHaveBeenCalledWith(app)
   })
 
-  it('mounts the workspace assets, the workspace documents, and the final 404', async () => {
-    const app = createKobatoApp(assetsRoot)
-
-    const asset = await app.request(`/admin/assets/${ASSET_NAME}`)
-    expect(asset.status).toBe(200)
-    expect(asset.headers.get('Cache-Control')).toBe('public, max-age=31536000')
-    expect(await asset.text()).toBe('export const ready = true')
-
-    for (const path of ['/admin', '/admin/posts', '/editor/post/new']) {
-      const awaited1 = await app.request(path)
-      expect(awaited1.status, path).toBe(200)
-    }
-    for (const path of ['/', '/archives', '/assets/x.js', '/admin/assets/missing.js']) {
-      const awaited2 = await app.request(path)
-      expect(awaited2.status, path).toBe(404)
-    }
-    const awaited3 = await app.request('/admin', { method: 'POST' })
-    expect(awaited3.status).toBe(404)
+  it('stays a bare API shell when nothing is mounted', async () => {
+    configureMiddlewareMock.mockImplementation((candidate) => {
+      candidate.all('*', (c) => c.text('api', 200))
+    })
+    const app = createKobatoApp()
+    const res = await app.request('/admin/signin')
+    expect(await res.text()).toBe('api')
   })
 })
 
@@ -92,12 +58,13 @@ describe('listenKobato', () => {
   const fakeServer = { id: 'listening-server' }
 
   beforeEach(() => {
+    configureMiddlewareMock.mockReset()
     serveMock.mockReset()
     serveMock.mockReturnValue(unsafeCast<ServerType>(fakeServer))
   })
 
   it('binds the configured host and port to the app fetch handler without touching the global objects', async () => {
-    const app = createKobatoApp(assetsRoot)
+    const app = createKobatoApp()
 
     expect(listenKobato(app)).toBe(fakeServer)
 
@@ -115,7 +82,7 @@ describe('listenKobato', () => {
   it('announces the backend start and the local URL once the socket listens', () => {
     const infoSpy = vi.spyOn(root, 'info').mockImplementation(() => undefined)
     try {
-      listenKobato(createKobatoApp(assetsRoot))
+      listenKobato(createKobatoApp())
 
       const onListening = serveMock.mock.calls[0]![1]!
       onListening(unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 4321 }))
@@ -128,7 +95,7 @@ describe('listenKobato', () => {
   })
 
   it('serves a cold boot and a restart through the same listener options', async () => {
-    const app = createKobatoApp(assetsRoot)
+    const app = createKobatoApp()
     listenKobato(app)
     setRestartApp(app)
     await restartServer()

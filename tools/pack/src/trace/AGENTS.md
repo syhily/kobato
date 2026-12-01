@@ -3,15 +3,10 @@
 Optional DEV-only OpenObserve container tooling: `pnpm dev`, `pnpm test`, and `pnpm run build` never import it and never
 need Docker. The scripts own exactly the throwaway container + volume, the 1-day dev retention policy, and the local
 credentials state file; everything else (RUM token, privacy pipeline, dashboards, runtime) is provisioned by the SERVER
-during the admin connection test. Nothing here writes `kobato.config.json`. Full manual: `docs/manual/Trace.md`.
-
-- `{up,down,init,provision,status}.ts` — container lifecycle; `smoke.ts` — the end-to-end signal check, which boots the
-  three DEV servers through `@kobato/pack/instance/dev-instance`, signs in and stages through
-  `@kobato/pack/instance/client`, and takes its ports and sleeps from `@kobato/pack/instance/process`.
-- Protocol names come from `@kobato/server/floor/settings/telemetry`; dashboard/VRL assets are read from
-  `packages/server/src/domains/observability/assets` (never copied).
-
-## Commands
+during the admin connection test. Nothing here writes `kobato.config.json`. Full manual: `docs/manual/Trace.md`. The
+scripts boot the three DEV servers and sign in through `@kobato/pack/instance/*`; protocol names come from
+`@kobato/server/floor/settings/telemetry`; dashboard and VRL assets are read from
+`packages/server/src/domains/observability/assets`, never copied.
 
 | Command                 | What it does                                                            |
 | ----------------------- | ----------------------------------------------------------------------- |
@@ -29,11 +24,11 @@ tracing, server logs, and frontend RUM, save, then **Test connection** provision
 
 ## Container defaults and safety
 
-- Pinned `v1.1.2`; container/volume `kobato-openobserve-dev(-data)`; bound to `127.0.0.1` only; CORS origins exactly
-  `http://localhost:4321` / `http://127.0.0.1:4321`, fixed at container creation — change the app port/origins before
-  the first `trace:up`, or run `trace:down` first. Browser RUM relays through the app origin (`/api/rum/intake`).
+- Pinned `v1.1.2`; container/volume `kobato-openobserve-dev(-data)`; bound to `127.0.0.1` only; CORS origins exactly the
+  workspace origin (`localhost` / `127.0.0.1` on 4321), fixed at container creation — change the app port or origins
+  before the first `trace:up`, or run `trace:down` first. Browser RUM relays through the app origin.
 - Env overrides:
-  `KOBATO_TRACE_{STATE_DIR,PORT,ENDPOINT,CONTAINER,VOLUME,ORG,ROOT_EMAIL,ROOT_PASSWORD,RUM_TOKEN,APPLICATION_ID,APP_PORT,CORS_ORIGINS}`;
+  `KOBATO_TRACE_{STATE_DIR,PORT,ENDPOINT,CONTAINER,VOLUME,ORG,ROOT_EMAIL,ROOT_PASSWORD,RUM_TOKEN, APPLICATION_ID,APP_PORT,CORS_ORIGINS}`;
   smoke only: `KOBATO_TRACE_SMOKE_KEEP=1`, `KOBATO_TRACE_SMOKE_HEADLESS=0`.
 - Names stay in the closed `kobato-openobserve-dev` / `kobato-trace-smoke-<8hex>` grammar, every resource carries the
   `kobato.trace=development` label, and `down --volumes` refuses any Docker resource this tooling does not own.

@@ -1,6 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
+import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
 import { useCallback, useState } from 'react'
 
 import type { LocalDraftConfig } from '@/ui/editor-shell/drafts/use-local-draft'

@@ -1,4 +1,4 @@
-import { isSafeUrl } from '@kobato/inkling/nodes/base/utils/is-safe-url'
+import { isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
 import { getModifierState, isPasteableLinkUrl } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
 import { createLexicalComposerContext, LexicalComposerContext } from '@lexical/react/LexicalComposerContext'

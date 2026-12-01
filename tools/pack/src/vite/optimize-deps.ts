@@ -9,15 +9,7 @@ const workspacePackageSchema = z.object({
   devDependencies: z.record(z.string(), z.string()).optional(),
 })
 
-const DEPENDENCY_OWNER_DIRS = [
-  'apps/kobato',
-  'packages/api',
-  'packages/db',
-  'packages/ui',
-  'packages/server',
-  'packages/base',
-  'packages/inkling',
-]
+const DEPENDENCY_OWNER_DIRS = ['apps/kobato', 'packages/api', 'packages/db', 'packages/server', 'packages/inkling']
 
 const OPTIMIZE_INCLUDE_ENTRIES = [
   'react/compiler-runtime',

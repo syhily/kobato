@@ -1,10 +1,10 @@
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@kobato/ui/components/sidebar'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ChartLineIcon, ExternalLinkIcon, HomeIcon } from 'lucide-react'
 
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
+import { SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/ui/design/components/sidebar'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { NavMenuItem } from '@/ui/shell/NavMenuItem'
 
 interface NavMainProps {

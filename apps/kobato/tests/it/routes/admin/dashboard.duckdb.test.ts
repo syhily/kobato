@@ -21,7 +21,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EMPTY_STATE_LINE_IDS } from '@/ui/dashboard/empty-state-lines'
 
-vi.mock('@kobato/api/browser/client', async () => {
+vi.mock('@kobato/sdk/browser/client', async () => {
   const { createOrpcClientMockModule } = await import('@tests/utils/orpc-client-mock')
   return createOrpcClientMockModule()
 })

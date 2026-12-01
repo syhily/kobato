@@ -1,6 +1,6 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {

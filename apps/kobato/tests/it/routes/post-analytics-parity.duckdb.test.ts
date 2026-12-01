@@ -22,7 +22,7 @@ import { unwrapLoaderData } from '@tests/utils/context'
 import { stubRouteRequestContext } from '@tests/utils/orpc-client-mock'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/api/browser/client', async () => {
+vi.mock('@kobato/sdk/browser/client', async () => {
   const { createOrpcClientMockModule } = await import('@tests/utils/orpc-client-mock')
   return createOrpcClientMockModule()
 })

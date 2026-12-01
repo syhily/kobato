@@ -1,11 +1,7 @@
 import type { CountersDto } from '@kobato/api/contracts/admin/analytics'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Card, CardContent, CardHeader, CardTitle } from '@kobato/ui/components/card'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 import { FlameIcon, MousePointerClickIcon, UsersIcon } from 'lucide-react'
@@ -14,6 +10,10 @@ import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-conte
 import { AnalyticsQueryState } from '@/ui/analytics/AnalyticsQueryState'
 import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
+import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const CARDS: { key: keyof CountersDto; labelId: UiMessageId; icon: typeof MousePointerClickIcon }[] = [
   { key: 'visits', labelId: 'admin.analytics.metric.visits', icon: MousePointerClickIcon },

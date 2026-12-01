@@ -2,7 +2,7 @@ import {
   $isHorizontalRuleNode,
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
-} from '@kobato/inkling/nodes/HorizontalRuleNode'
+} from '@kobato/document/nodes/HorizontalRuleNode'
 import {
   $insertHorizontalRule,
   registerHorizontalRuleInsert,

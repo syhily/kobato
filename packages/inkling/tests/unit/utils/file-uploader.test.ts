@@ -1,4 +1,4 @@
-import type { FileUploader, FileUploaderInput } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { FileUploader, FileUploaderInput } from '@kobato/document/types/host-integration-config'
 
 import { normalizeFileUploader } from '@kobato/inkling/utils/file-uploader'
 import { describe, expect, it, vi } from 'vitest'

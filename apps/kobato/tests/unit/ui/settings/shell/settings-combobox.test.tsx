@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
-import { ComboboxContent, ComboboxTrigger, ComboboxValue } from '@kobato/ui/components/combobox'
-import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen } from '@testing-library/react'
+import { renderWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
+import { ComboboxContent, ComboboxTrigger, ComboboxValue } from '@/ui/design/components/combobox'
 import { SettingsCombobox } from '@/ui/settings/shell/SettingsCombobox'
 
 describe('settings combobox defaults', () => {

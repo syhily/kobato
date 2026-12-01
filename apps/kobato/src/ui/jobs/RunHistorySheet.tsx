@@ -1,12 +1,14 @@
 import type { JobHistoryInput, JobRunDto, JobRunTrigger } from '@kobato/api/contracts/admin/jobs'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { formatDuration } from '@kobato/base/utils/format'
-import { Badge } from '@kobato/ui/components/badge'
-import { Button } from '@kobato/ui/components/button'
-import { Empty, EmptyHeader, EmptyTitle } from '@kobato/ui/components/empty'
-import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
+import { formatDuration } from '@kobato/api/floor/settings/format'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { Fragment, useState } from 'react'
+
+import { Badge } from '@/ui/design/components/badge'
+import { Button } from '@/ui/design/components/button'
+import { Empty, EmptyHeader, EmptyTitle } from '@/ui/design/components/empty'
+import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import {
   Sheet,
   SheetContent,
@@ -14,11 +16,9 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@kobato/ui/components/sheet'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
-import { Fragment, useState } from 'react'
-
+} from '@/ui/design/components/sheet'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { RUN_STATUS_META, jobRunErrorLabelId, useFormatAdminDate } from '@/ui/jobs/meta'
 
 const PAGE_SIZE = 20

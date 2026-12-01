@@ -1,12 +1,13 @@
+import type { GalleryImage } from '@kobato/document/types/gallery'
 import type {
   DragHandlerLike,
   FileUploaderLike,
   ReorderHandlerLike,
 } from '@kobato/inkling/components/ui/cards/card-ui-types'
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
 import type { EditorState, LexicalEditor } from 'lexical'
 import type { RefObject } from 'react'
 
+import { MAX_IMAGES, buildGalleryRows } from '@kobato/document/nodes/base/nodes/gallery/gallery-rows'
 import DeleteIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
 import { CardCaptionEditor } from '@kobato/inkling/components/ui/CardCaptionEditor'
 import { IconButton } from '@kobato/inkling/components/ui/IconButton'
@@ -14,7 +15,6 @@ import { MediaPlaceholder } from '@kobato/inkling/components/ui/MediaPlaceholder
 import { UploadFileInput, UploadingOverlay } from '@kobato/inkling/components/ui/UploadChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
-import { MAX_IMAGES, buildGalleryRows } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
 
 interface GalleryRowProps {
   index: number

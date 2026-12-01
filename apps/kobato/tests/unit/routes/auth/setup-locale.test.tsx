@@ -3,14 +3,14 @@
 import type { ComponentProps } from 'react'
 
 import { asRoute } from '@kobato/test/route-test-utils'
-import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
-import { documentFactsFor } from '@kobato/ui/tests/utils/document-facts'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { documentFactsFor } from '@tests/utils/document-facts'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
 import AdminInstallRouteRaw from '@/routes/auth/setup/index'
+import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()

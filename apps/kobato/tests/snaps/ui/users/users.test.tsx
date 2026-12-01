@@ -1,6 +1,6 @@
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { InviteAuthorDialog } from '@/ui/users/InviteAuthorDialog'

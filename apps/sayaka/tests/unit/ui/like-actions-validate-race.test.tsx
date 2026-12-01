@@ -13,7 +13,7 @@ const api = vi.hoisted(() => ({
   decrease: vi.fn<(input: unknown) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<never>({
     public: {

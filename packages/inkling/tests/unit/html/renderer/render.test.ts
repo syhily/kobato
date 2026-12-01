@@ -1,6 +1,6 @@
-import { lexicalStateToHtml } from '@kobato/inkling/html/headless-html'
-import { AtLinkNode, AtLinkSearchNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
-import { ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
+import { lexicalStateToHtml } from '@kobato/document/html/headless-html'
+import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
+import { ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import shouldRender from '@kobato/inkling/tests/utils/should-render'
 import { describe, expect, it, vi } from 'vitest'
 

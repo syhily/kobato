@@ -1,3 +1,5 @@
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
+
 import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
 import {
   LinkSuggestionList,
@@ -7,7 +9,7 @@ import {
 import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useClickOutside } from '@kobato/inkling/hooks/useClickOutside'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import { useSearchLinks } from '@kobato/inkling/hooks/useSearchLinks'
 import {
   type KeyboardEvent,
   type ChangeEvent,

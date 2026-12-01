@@ -1,11 +1,13 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { ActiveFilter, FilterPillsAction } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
-import type { FilterFieldSpec, FilterQueryPatch } from '@kobato/ui/components/filter-bar/types'
-import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { deriveStatusQueryFields } from '@kobato/ui/components/filter-bar/status-fields'
 import { FolderIcon, ListChecksIcon, TagsIcon, UserIcon } from 'lucide-react'
+
+import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
+import type { I18nValue } from '@/ui/design/lib/I18nProvider'
+
+import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
 
 export type PostFilterFieldKey = 'status' | 'category' | 'tag' | 'author'
 

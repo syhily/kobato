@@ -1,6 +1,6 @@
+import { $isHtmlNode, HtmlNode } from '@kobato/document/nodes/HtmlNode'
+import { $isImageNode } from '@kobato/document/nodes/ImageNode'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
-import { $isHtmlNode, HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
-import { $isImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { act, renderHook } from '@testing-library/react'
 import { $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'

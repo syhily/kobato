@@ -6,9 +6,9 @@ import type {
 } from '@kobato/api/contracts/public/comments'
 import type { CommentFormUser } from '@kobato/api/floor/catalog/model'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 import { PencilIcon } from 'lucide-react'
 import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'

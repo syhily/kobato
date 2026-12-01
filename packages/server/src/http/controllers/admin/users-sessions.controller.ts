@@ -1,5 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersSessionsContract } from '@kobato/api/rpc/admin/users'
-import { idFromString } from '@kobato/base/utils/id'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { listAllSessions } from '@kobato/server/domains/auth/services/sessions'

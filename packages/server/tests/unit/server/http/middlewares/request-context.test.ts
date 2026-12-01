@@ -40,7 +40,10 @@ describe('requestContextMiddleware', () => {
     getClientAddress.mockRestore()
   })
 
-  async function buildApp(sessionCtx: { dirty?: boolean } = {}, options: { presetCsrfToken?: boolean } = {}) {
+  async function buildApp(
+    sessionCtx: { dirty?: boolean } = {},
+    options: { presetCsrfToken?: boolean; cookieExemptPrefixes?: readonly string[] } = {},
+  ) {
     const user = adminUser()
     const session = makeSession({ user })
     if (options.presetCsrfToken !== false) {
@@ -50,9 +53,9 @@ describe('requestContextMiddleware', () => {
       unsafeCast<never>({ session, user, dirty: false, ...sessionCtx }),
     )
 
-    const { requestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
+    const { createRequestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
     const app = new Hono<Env>()
-    app.use(requestContextMiddleware)
+    app.use(createRequestContextMiddleware({ cookieExemptPrefixes: options.cookieExemptPrefixes }))
     return { app, session, user }
   }
 
@@ -80,8 +83,8 @@ describe('requestContextMiddleware', () => {
 
   it('pins the settings bundle and localization from ONE snapshot capture', async () => {
     const { app } = await buildApp()
-    const { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } =
-      await import('@kobato/base/tests/utils/blog-settings')
+    const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
+    const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
     const { resolveAppLocalization } = await import('@kobato/server/floor/settings/app-localization')
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
@@ -302,8 +305,8 @@ describe('requestContextMiddleware', () => {
     expect(session.get('csrfToken')).toBe(deriveStatelessCsrfToken(minted!))
   })
 
-  it('anonymous GET on a cookie-exempt path (workspace assets): mints nothing', async () => {
-    const { app, session } = await buildApp({}, { presetCsrfToken: false })
+  it('anonymous GET on a cookie-exempt path (the mounted front-end names its static prefix): mints nothing', async () => {
+    const { app, session } = await buildApp({}, { presetCsrfToken: false, cookieExemptPrefixes: ['/admin/assets/'] })
     app.get('/admin/assets/entry-abc.js', (c) => c.json({ ok: true }))
     const res = await app.request('/admin/assets/entry-abc.js')
     expect(res.headers.getSetCookie()).toEqual([])

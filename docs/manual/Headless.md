@@ -23,36 +23,47 @@ to `kobato`). If a reverse proxy or your frontend stands between browsers and `k
 headers (`X-Forwarded-For` and friends) can carry. See [Deployment](Deployment.md) for the two-binary install and
 [Configuration](Configuration.md) for the config file.
 
-## Consuming the workspace source
+## Consuming the packages
 
-No SDK ships to npm. Consume the workspace packages as source — a pnpm workspace / git dependency on this repository —
-and pin the exact commit your backend runs. Every package carries the same version as the backend
+Two packages form the external surface (ADR-0009 §12): `@kobato/sdk`, the kit for an application standing in front of
+kobato, and `@kobato/api`, the contract it depends on — nothing else of kobato is reachable. They are not on npm yet:
+consume them as source — a pnpm workspace / git dependency on this repository — and pin the exact commit your backend
+runs, until the publishing format is decided. Every package carries the same version as the backend
 (`apps/kobato/package.json` is the source of truth; `pnpm version:sync <version>` repairs drift), so "packages at
-version X talk to backend at version X" is the whole compatibility story. Minimum set for a rendering consumer:
+version X talk to backend at version X" is the whole compatibility story. Each manifest names what a consumer must
+install — its runtime imports under `dependencies`, and the frameworks that must stay one copy in your app under
+`peerDependencies` (`@orpc/*`, `hono`, `react`, `react-dom`, `@tanstack/react-query`). The pieces a rendering consumer
+reaches:
 
 - `@kobato/api` — the contract tree and the client transport (`contracts/`, `rpc/`, and `client/` are React-free and
-  carry no ambient state).
-- `@kobato/api/browser` — the browser client and the contract's data hooks for the interactive side of a front-end
-  (ADR-0011 §3): the oRPC browser singleton (`browser/client`), the TanStack Query binding and `QueryClient` factory
+  carry no ambient state; the package imports no framework, not even as a type).
+- `@kobato/sdk/browser` — the browser client and the contract's data hooks for the interactive side of a front-end
+  (ADR-0009 §15): the oRPC browser singleton (`browser/client`), the TanStack Query binding and `QueryClient` factory
   (`browser/orpc-query`, `browser/query-client`), and `browser/use-notifications` over `public.notifications.*`; it
   needs React and TanStack Query.
+- `@kobato/sdk/cards/*` with `@kobato/sdk/styles/cards.css` — the rendered music-player runtime the projected bodies
+  mount (`useMusicPlayers` hydrates the `.aplayer[data-*]` mount points under your own `InklingHostProvider` from
+  `@kobato/sdk/context/InklingHostContext`).
+- `@kobato/sdk/testing/*` — the stub kobato backend (`installStubKobatoFetch`) and the front-end fixtures, so your tests
+  run without a backend and track the contract.
 - The floor directories your renderer reads: `@kobato/api/floor/catalog` for the listing/read models,
   `@kobato/api/floor/lexical` for the stored body's schemas and facts.
 - Comments over the contract: a comment body is a Markdown string on the wire (the server stores the Markdown itself
   beside the rendered HTML; the Lexical state is only the in-memory render step, validated through
-  `@kobato/base/lexical/comment-schema`). Your frontend composes a body as a Markdown string, prerenders it through
+  `@kobato/api/floor/lexical/comment-schema`). Your frontend composes a body as a Markdown string, prerenders it through
   `comments.preview` (rate limited separately from posting), and renders a stored comment's sanitized HTML — the
   built-in comment editor (`CommentMarkdownEditor` composing a body with a Markdown toolbar and a server-rendered
   preview tab, `CommentContentHtml` rendering a stored one, `comment-body-helpers` reading its plain text), the design
-  system, and the editor are kobato's own front-end packages (`@kobato/ui`, `@kobato/inkling`), not part of the external
-  surface.
-- `@kobato/sdk` — the Hono layer in front of kobato (ADR-0012 §5), for a front-end that stands in front of the backend
+  system (the kobato app's own, `apps/kobato/src/ui/design`), and the editor (`@kobato/inkling`) are kobato's own
+  front-end code, not part of the external surface.
+- `@kobato/sdk` — the Hono layer in front of kobato (ADR-0009 §15), for a front-end that stands in front of the backend
   the way sayaka does: `createKobatoHono(options)` returns the middlewares that forward `/rpc/*`, `/admin/*`, and
   `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped and re-derived,
   the bounded upstream fetch, 502/504), answer the two inbound protocols (`POST /webmention`, `POST /api/rum/intake/*`),
   and derive the trusted-proxy visitor address and the scheme fix. The options carry every fact — kobato's origin and
   RPC URL, the request timeout, the trusted proxies, a logger — and the package never reads an environment variable;
-  sayaka's `SAYAKA_*` mapping in `apps/sayaka/src/server/config.ts` is the reference wiring.
+  sayaka's `SAYAKA_*` mapping in `apps/sayaka/src/server/config.ts` is the reference wiring, and
+  `tools/pack/src/instance/reference-front.ts` is the minimal one.
 
 ## The public client
 
@@ -215,15 +226,18 @@ never leave the Kobato origin. Full interactive parity means a same-origin deplo
 own routing to one (see the forwarding description in [Deployment](Deployment.md) for the two path families that bind
 the workspace to the site origin).
 
-## sayaka is the reference consumer
+## sayaka is the reference consumer — for now
 
 Sayaka is not a special client: it renders and serves every public URL from `publicContract` and the server assembly
 above — nothing it gets is unavailable to you. It renders the site with its own UI (`apps/sayaka/src/ui`, forked from
-kobato's design system and free to diverge); an external frontend likewise brings its own — kobato's design system
-(`@kobato/ui`) is part of neither the contract nor the sdk. When you find a gap, it shows up in sayaka first, during
-development; public behavior is testable in one place (`pnpm run split:smoke`, the sayaka suites) however many external
-frontends exist. Framework coupling already present in the wire is accepted: listing DTOs carry `seo: MetaDescriptor[]`
-(React Router meta descriptors) — map them onto your framework's meta mechanism.
+kobato's design system and free to diverge); an external frontend likewise brings its own — kobato's design system (the
+kobato app's `apps/kobato/src/ui/design`) is part of neither the contract nor the sdk. While sayaka lives in this
+repository, a gap shows up there first, during development, and public behavior is testable in one place
+(`pnpm run split:smoke`, the sayaka suites) however many external frontends exist; the sdk's own suites, the stub
+backend, and the reference front (`pnpm run sdk:smoke`) carry the same proof on their own once it leaves (ADR-0009 §19).
+The wire's one framework-shaped vocabulary is structural, not coupled: listing DTOs carry `seo: SeoMetaDescriptor[]` —
+the contract's own document-head descriptors, a subset of React Router's meta descriptors — so map them onto your
+framework's meta mechanism or render them as tags directly.
 
 ## Semantics to honor
 

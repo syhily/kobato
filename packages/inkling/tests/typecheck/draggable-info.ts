@@ -1,4 +1,4 @@
-import type { ImageNodeDataset } from '@kobato/inkling/nodes/ImageNode'
+import type { ImageNodeDataset } from '@kobato/document/nodes/ImageNode'
 import type { Equal, Expect } from '@kobato/inkling/tests/utils/type-pins'
 import type {
   CardDraggableInfo,

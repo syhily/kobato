@@ -1,5 +1,5 @@
+import { ToggleNode, $createToggleNode, $isToggleNode, INSERT_TOGGLE_COMMAND } from '@kobato/document/nodes/ToggleNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
-import { ToggleNode, $createToggleNode, $isToggleNode, INSERT_TOGGLE_COMMAND } from '@kobato/inkling/nodes/ToggleNode'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

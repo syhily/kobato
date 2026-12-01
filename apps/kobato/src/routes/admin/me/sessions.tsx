@@ -1,6 +1,6 @@
 import type { MySessionItem } from '@kobato/api/contracts/account/self'
 
-import { orpc } from '@kobato/api/browser/client'
+import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'

@@ -1,10 +1,10 @@
+import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import CardContext from '@kobato/inkling/context/CardContext'
 import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
-import { MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import {
   registerCaptionArrowHandoff,
   registerCaptionTypeToFocus,

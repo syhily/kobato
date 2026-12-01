@@ -2,8 +2,8 @@
 
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { renderWithI18n, wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen } from '@testing-library/react'
+import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,8 +11,8 @@ import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
 
 const queryMocks = typedQueryMocks()
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
-vi.mock('@kobato/ui/components/image-edit/CoverInputRow', () => ({
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/image-edit/CoverInputRow', () => ({
   CoverInputRow: ({ onChange }: { onChange: (value: string) => void }) => (
     <button type="button" onClick={() => onChange('/storage/images/links/new.example.com.jpg?v=456')}>
       模拟上传

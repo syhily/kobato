@@ -1,4 +1,3 @@
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
   BINARY_SLOTS,
   type BinarySlot,
@@ -9,6 +8,7 @@ import {
   type SvgSlot,
 } from '@kobato/server/assets/defaults'
 import { fetchBrandingObject, SLOT_CONTENT_TYPE } from '@kobato/server/domains/assets/services/storage'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { NODE_ENV } from '@kobato/server/infra/config'
 
 interface SvgRoute {

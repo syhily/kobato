@@ -1,5 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsOwnContract } from '@kobato/api/rpc/public/comments'
-import { idFromString } from '@kobato/base/utils/id'
 import { asCommentItemWire } from '@kobato/server/domains/comments/projection'
 import {
   cancelOwnCommentDeletion,

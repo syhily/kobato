@@ -38,8 +38,8 @@ const h = vi.hoisted(() => {
 vi.mock('@kobato/server/bootstrap/db-lifecycle', () => ({ getDb: () => h.db }))
 
 vi.mock('@kobato/server/http/kobato-app', () => ({
-  createKobatoApp: (assetsRoot: string) => {
-    h.calls.push(`createKobatoApp:${assetsRoot}`)
+  createKobatoApp: (options: { mount?: unknown }) => {
+    h.calls.push(`createKobatoApp:${options.mount !== undefined}`)
     return h.app
   },
   listenKobato: (candidate: unknown) => {
@@ -155,12 +155,10 @@ vi.mock('@kobato/server/infra/db/maintenance', () => ({}))
 const { startKobato } = await import('@kobato/server/bootstrap/start-kobato')
 const { __installDevHostStateForTests, __resetDevHostStateForTests, readDevHostFlag, writeDevHostFlag } =
   await import('@kobato/server/infra/dev-host-state')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
-
-const ASSETS_ROOT = '/tmp/workspace-client'
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const COLD_BOOT = [
-  'createKobatoApp:/tmp/workspace-client',
+  'createKobatoApp:false',
   'wrapFetch:true',
   'listenKobato:true',
   'setHttpServer:bind',
@@ -220,7 +218,6 @@ describe('bootstrap/start-kobato', () => {
 
   it('runs the boot steps in order on a cold start that binds the listener', async () => {
     const app = await startKobato({
-      assetsRoot: ASSETS_ROOT,
       listener: { mode: 'bind' },
       onListening: recordingOnListening(),
     })
@@ -231,7 +228,7 @@ describe('bootstrap/start-kobato', () => {
   })
 
   it('hands the observability provisioning the hydrated slice and the settings write seam', async () => {
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    await startKobato({ listener: { mode: 'bind' } })
 
     expect(h.provisionOptions).toHaveLength(1)
     expect(h.provisionOptions[0]!.site).toBe(TEST_BLOG_SETTINGS_BUNDLE.observability?.observability ?? null)
@@ -241,13 +238,12 @@ describe('bootstrap/start-kobato', () => {
 
   it('registers the host HTTP server instead of binding in host mode', async () => {
     await startKobato({
-      assetsRoot: ASSETS_ROOT,
       listener: { mode: 'host', server: unsafeCast<ServerType>(h.hostServer) },
       onListening: recordingOnListening(),
     })
 
     expect(h.calls.slice(0, 5)).toEqual([
-      'createKobatoApp:/tmp/workspace-client',
+      'createKobatoApp:false',
       'wrapFetch:true',
       'setHttpServer:host',
       'onListening:host',
@@ -262,13 +258,9 @@ describe('bootstrap/start-kobato', () => {
   it('boots without an HTTP server when the host has none yet', async () => {
     const onListening = vi.fn()
 
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'host', server: null }, onListening })
+    await startKobato({ listener: { mode: 'host', server: null }, onListening })
 
-    expect(h.calls.slice(0, 3)).toEqual([
-      'createKobatoApp:/tmp/workspace-client',
-      'wrapFetch:true',
-      'setRestartApp:true',
-    ])
+    expect(h.calls.slice(0, 3)).toEqual(['createKobatoApp:false', 'wrapFetch:true', 'setRestartApp:true'])
     expect(onListening).not.toHaveBeenCalled()
     expect(infoSpy).not.toHaveBeenCalled()
     expect(h.calls.at(-1)).toBe('setServerPhase:running')
@@ -278,7 +270,7 @@ describe('bootstrap/start-kobato', () => {
     const state = __installDevHostStateForTests()
     writeDevHostFlag('bootStepsRan', true)
 
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    await startKobato({ listener: { mode: 'bind' } })
 
     expect(h.calls).not.toContain('migrateSecretsEncryption:true')
     expect(h.calls).not.toContain('refreshBlogSettings:true')
@@ -294,7 +286,7 @@ describe('bootstrap/start-kobato', () => {
   it('skips the setup token when an admin exists', async () => {
     h.getInstallState.mockResolvedValue('installed')
 
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    await startKobato({ listener: { mode: 'bind' } })
 
     expect(h.calls).toContain('getInstallState:true')
     expect(h.calls).not.toContain('getSetupToken:true')
@@ -303,7 +295,7 @@ describe('bootstrap/start-kobato', () => {
   it('warns and keeps booting when the setup token cannot be generated', async () => {
     h.getInstallState.mockRejectedValue(new Error('token table locked'))
 
-    const app = await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    const app = await startKobato({ listener: { mode: 'bind' } })
 
     expect(app).toBe(h.app)
     expect(warnSpy).toHaveBeenCalledWith(
@@ -314,12 +306,12 @@ describe('bootstrap/start-kobato', () => {
   })
 
   it('warms the process pool only in production, after the setup token and before the running phase', async () => {
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    await startKobato({ listener: { mode: 'bind' } })
     expect(h.calls).not.toContain('getProcessPool')
 
     h.calls.length = 0
     vi.stubEnv('PROD', true)
-    await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    await startKobato({ listener: { mode: 'bind' } })
 
     expect(h.calls.indexOf('getProcessPool')).toBeGreaterThan(h.calls.indexOf('getSetupToken:true'))
     expect(h.calls.indexOf('getProcessPool')).toBeLessThan(h.calls.indexOf('setServerPhase:running'))
@@ -329,7 +321,7 @@ describe('bootstrap/start-kobato', () => {
     vi.stubEnv('PROD', true)
     h.getProcessPool.mockRejectedValue(new Error('sharp missing'))
 
-    const app = await startKobato({ assetsRoot: ASSETS_ROOT, listener: { mode: 'bind' } })
+    const app = await startKobato({ listener: { mode: 'bind' } })
 
     expect(app).toBe(h.app)
     expect(warnSpy).toHaveBeenCalledWith(

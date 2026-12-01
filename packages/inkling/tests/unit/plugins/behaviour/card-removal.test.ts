@@ -1,4 +1,4 @@
-import { $createBookmarkNode, BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { $createBookmarkNode, BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import { $replaceCardWithParagraph } from '@kobato/inkling/plugins/behaviour/card-removal'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, LinkNode } from '@lexical/link'

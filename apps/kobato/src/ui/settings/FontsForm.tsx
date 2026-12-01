@@ -1,14 +1,14 @@
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 
-import { orpc } from '@kobato/api/browser/client'
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
+import { orpc } from '@kobato/sdk/browser/client'
 import { UploadIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

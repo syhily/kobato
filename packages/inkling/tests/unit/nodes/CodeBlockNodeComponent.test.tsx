@@ -1,7 +1,9 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import { CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
-import { CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { CodeBlockNodeComponent } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

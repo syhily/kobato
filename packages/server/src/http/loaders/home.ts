@@ -7,12 +7,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { selectFeaturePosts, selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
 import { countPublicPosts, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/services/public-query'
 import { getCategoryLinks } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingLoader } from '@kobato/server/http/loaders/listing'
 import { loadSidebarData } from '@kobato/server/http/loaders/sidebar'
 import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/loaders/sidebar-select'
@@ -51,21 +51,21 @@ export async function loadHomeData({
   settings: BlogSettingsBundle | null
   revision: string
 }): Promise<ListingPageLoaderData<HomeExtra> | ContentRedirectSignal> {
-  const homePageSize = requireBlogSettingsSection('content', settings).pagination.posts
+  const homePageSize = requireSettingsSection('content', settings).pagination.posts
 
   const filters = {
     includeHidden: false,
     includeScheduled: import.meta.env.DEV,
   }
 
-  const sidebarSettings = requireBlogSettingsSection('sidebar', settings)
+  const sidebarSettings = requireSettingsSection('sidebar', settings)
   const recentPostsEnabled = isSidebarWidgetEnabled(sidebarSettings, 'recentPosts')
   const randomTagsEnabled = isSidebarWidgetEnabled(sidebarSettings, 'randomTags')
 
   const [totalPosts, sidebar, calendarDay] = await Promise.all([
     countPublicPosts(db, filters),
     loadSidebarData(db, session, settings),
-    Promise.resolve(formatLocalDate(new Date(), 'yyyy-MM-dd', requireBlogSettingsSection('siteIdentity', settings))),
+    Promise.resolve(formatLocalDate(new Date(), 'yyyy-MM-dd', requireSettingsSection('siteIdentity', settings))),
   ])
 
   const sidebarSelection = {

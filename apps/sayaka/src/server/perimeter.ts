@@ -1,7 +1,7 @@
 import type { Context, Hono } from 'hono'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { buildCspHeader, siteUsesHttps } from '@kobato/base/settings/csp'
+import { buildCspHeader, siteUsesHttps } from '@kobato/api/floor/settings/csp'
 import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'

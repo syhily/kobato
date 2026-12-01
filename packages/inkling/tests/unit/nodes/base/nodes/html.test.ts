@@ -1,7 +1,7 @@
-import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { BaseHtmlNode, $createBaseHtmlNode, $isHtmlNode } from '@kobato/inkling/nodes/base/nodes/html/HtmlNode'
+import { BaseHtmlNode, $createBaseHtmlNode, $isHtmlNode } from '@kobato/document/nodes/base/nodes/html/HtmlNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

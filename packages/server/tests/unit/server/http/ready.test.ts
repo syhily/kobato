@@ -99,7 +99,7 @@ describe('/ready endpoint', () => {
       )
       await next()
     })
-    gated.use(honoInstallGateMiddleware)
+    gated.use(honoInstallGateMiddleware())
     gated.get('/ready', readyHandler)
 
     const res = await gated.request('/ready')

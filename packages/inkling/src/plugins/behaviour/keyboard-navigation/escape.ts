@@ -1,9 +1,9 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor } from 'lexical'
 
+import { getParentEditor } from '@kobato/document/utils/lexical-internals'
 import { focusEditorRoot } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { getParentEditor } from '@kobato/inkling/utils/lexical-internals'
 import { COMMAND_PRIORITY_LOW, KEY_ESCAPE_COMMAND } from 'lexical'
 
 export function registerEscapeCommand(editor: LexicalEditor, deps: KeyboardNavigationDeps): () => void {

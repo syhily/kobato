@@ -1,4 +1,3 @@
-import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -6,6 +5,7 @@ import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hy
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/services/locale-migration'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'

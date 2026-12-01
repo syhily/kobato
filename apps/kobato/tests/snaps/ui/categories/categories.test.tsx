@@ -2,8 +2,8 @@ import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminCategory } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { type ReactNode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -93,7 +93,7 @@ vi.mock('@dnd-kit/utilities', () => ({
   },
 }))
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 describe('snapshot: CategoriesView', () => {
   beforeEach(() => {

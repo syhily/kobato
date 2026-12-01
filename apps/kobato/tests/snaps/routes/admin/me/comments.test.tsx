@@ -2,19 +2,19 @@ import type { ReactNode } from 'react'
 import type { RouteObject } from 'react-router'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
-import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { TEST_DOCUMENT_FACTS } from '@kobato/ui/tests/utils/document-facts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import MyCommentsRoute from '@/routes/admin/me/comments'
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
+import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
+import { I18nProvider } from '@/ui/design/lib/I18nProvider'
+import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 
 const CURRENT_USER = { id: '1', name: 'Alice', email: 'alice@example.com' }
 

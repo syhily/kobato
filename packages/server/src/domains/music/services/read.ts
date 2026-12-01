@@ -4,7 +4,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { MusicRow } from '@kobato/db/sqlite/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
   type AdminMusicListFilters,
   countAdminMusic,
@@ -14,6 +13,7 @@ import {
   listAdminMusicRows,
 } from '@kobato/db/sqlite/operations/content/music'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { safeResolveAssetUrl } from '@kobato/server/infra/storage/public-url'
 
 export interface ListMusicInput {

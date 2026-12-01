@@ -1,5 +1,5 @@
-import { $isBookmarkNode, BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $isBookmarkNode, BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { INSERT_CARD_COMMAND, PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { registerLinkMatching } from '@kobato/inkling/plugins/behaviour/register-link-matching'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

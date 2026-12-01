@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
+import $convertToHtmlString from '@kobato/document/html/renderer/convert-to-html-string'
+import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
 import {
   dispatchEditMathInlineAtTarget,
   EDIT_MATH_INLINE_COMMAND,

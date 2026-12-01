@@ -1,4 +1,4 @@
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
 import { useIsActiveLink } from '@/ui/shell/use-is-active-link'

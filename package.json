@@ -20,6 +20,7 @@
     "release:bump": "pnpm -C tools/pack release:bump",
     "release:prepare-next": "pnpm -C tools/pack release:prepare-next",
     "release:tag": "pnpm -C tools/pack release:tag",
+    "sdk:smoke": "pnpm -C tools/pack sdk:smoke",
     "sea:browser": "pnpm -C tools/pack sea:browser",
     "sea:build": "pnpm -C tools/pack sea:build",
     "sea:e2e": "pnpm -C tools/pack sea:e2e",
@@ -52,7 +53,6 @@
   "devDependencies": {
     "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",
-    "@kobato/ui": "workspace:*",
     "@playwright/test": "catalog:",
     "@shadcn/lint": "catalog:",
     "@types/node": "catalog:",

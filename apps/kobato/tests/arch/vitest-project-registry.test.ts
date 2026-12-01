@@ -1,15 +1,15 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
+import { DOCUMENT_UNIT_INCLUDE } from '@kobato/test/projects/document-unit'
 import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
 import {
   allTestProjects,
   demoUnitConfigPath,
   fontsUnitConfigPath,
-  sdkUnitConfigPath,
+  documentUnitConfigPath,
   inklingUnitConfigPath,
   packUnitConfigPath,
 } from '@kobato/test/projects/registry'
-import { SDK_UNIT_INCLUDE } from '@kobato/test/projects/sdk-unit'
 import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
 import { vitestTestBase } from '@kobato/test/vitest.base'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -30,10 +30,6 @@ type InlineProject = {
 }
 
 const PINNED_INLINE_PROJECT_NAMES = [
-  'base-unit',
-  'base-snaps',
-  'ui-unit',
-  'ui-snaps',
   'db-unit',
   'db-iso-unit',
   'db-it',
@@ -45,6 +41,10 @@ const PINNED_INLINE_PROJECT_NAMES = [
   'server-duckdb',
   'api-unit',
   'api-iso-unit',
+  'api-snaps',
+  'sdk-unit',
+  'sdk-iso-unit',
+  'sdk-web-unit',
   'app-arch',
   'app-unit',
   'app-it',
@@ -57,16 +57,15 @@ const PINNED_INLINE_PROJECT_NAMES = [
 ] as const
 
 const PINNED_CONFIG_PATH_ENTRIES = [
+  documentUnitConfigPath,
   inklingUnitConfigPath,
-  sdkUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   fontsUnitConfigPath,
 ] as const
 
 const VM_THREAD_PROJECTS = [
-  'ui-unit',
-  'ui-snaps',
+  'sdk-web-unit',
   'server-unit',
   'server-it',
   'app-unit',
@@ -80,6 +79,7 @@ const ISOLATED_PROJECTS = [
   'server-iso-unit',
   'server-iso-it',
   'api-iso-unit',
+  'sdk-iso-unit',
   'app-it',
   'app-duckdb',
 ] as const
@@ -97,7 +97,7 @@ const OUT_OF_DEFAULT_TEST_TREES = [
   'apps/sayaka/tests/browser',
 ] as const
 
-const SKIPPED_TREE_DIRS = new Set(['node_modules', '__snapshots__', 'e2e', 'browser'])
+const SKIPPED_TREE_DIRS = new Set(['e2e', 'browser'])
 const WORKSPACE_BASES = ['apps', 'packages', 'tools'] as const
 
 const MOCK_REGISTERING_HELPERS = ['mock-react-query', 'settings-mutation-mock'] as const
@@ -134,8 +134,8 @@ function patternMatches(pattern: string, file: string): boolean {
 
 function configPathIncludes(): Array<readonly [readonly string[], string]> {
   return [
+    [DOCUMENT_UNIT_INCLUDE, 'document-unit'],
     [INKLING_UNIT_INCLUDE, 'inkling-unit'],
-    [SDK_UNIT_INCLUDE, 'sdk-unit'],
     [DEMO_UNIT_INCLUDE, 'demo-unit'],
     [PACK_UNIT_INCLUDE, 'pack-unit'],
     [FONTS_UNIT_INCLUDE, 'fonts-unit'],
@@ -222,7 +222,13 @@ function allDiskTestFiles(): string[] {
   }
   for (const root of roots) {
     if (existsSync(root) && statSync(root).isDirectory()) {
-      walkSource(root, files, (file) => file.split('/').some((segment) => SKIPPED_TREE_DIRS.has(segment)))
+      walkSource(root, files, (file) => {
+        const segments = file.split('/')
+        const liveTree = segments.some(
+          (segment, index) => SKIPPED_TREE_DIRS.has(segment) && segments[index - 1] === 'tests',
+        )
+        return liveTree || segments.includes('node_modules') || segments.includes('__snapshots__')
+      })
     }
   }
   return files.filter((file) => /\.test\.(ts|tsx|js|jsx)$/.test(file)).sort()
@@ -288,8 +294,8 @@ describe('vitest project registry', () => {
       expect(project.test?.maxWorkers, `${project.test?.name} maxWorkers`).toBe(4)
     }
     const sourceChecks: Array<[string, string]> = [
+      [documentUnitConfigPath, 'documentUnitProject('],
       [inklingUnitConfigPath, 'inklingUnitProject('],
-      [sdkUnitConfigPath, 'sdkUnitProject('],
       [demoUnitConfigPath, 'demoUnitProject('],
       [packUnitConfigPath, 'PACK_UNIT_INCLUDE'],
       [fontsUnitConfigPath, 'FONTS_UNIT_INCLUDE'],
@@ -303,8 +309,9 @@ describe('vitest project registry', () => {
     for (const path of [
       ...configPathEntries(),
       'vitest.config.ts',
+      'tools/test/src/projects/document-unit.ts',
       'tools/test/src/projects/inkling-unit.ts',
-      'tools/test/src/projects/sdk-unit.ts',
+      'tools/test/src/projects/sdk-projects.ts',
       'tools/test/src/projects/demo-unit.ts',
     ]) {
       expect(readFileSync(join(REPO_ROOT, path), 'utf8'), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)

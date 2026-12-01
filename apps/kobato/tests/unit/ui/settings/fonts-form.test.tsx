@@ -3,17 +3,18 @@
 import type { ReactElement } from 'react'
 import type { Mock } from 'vitest'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
-import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 
 import { MemoryRouter } from 'react-router'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { UseFileUploadOptions } from '@/ui/design/lib/use-file-upload'
 
 const hookMock = vi.hoisted(() => {
   const state: { calls: UseFileUploadOptions[]; upload: Mock; pending: boolean } = {
@@ -24,7 +25,7 @@ const hookMock = vi.hoisted(() => {
   return state
 })
 
-const useFileUploadMod = await import('@kobato/ui/lib/use-file-upload')
+const useFileUploadMod = await import('@/ui/design/lib/use-file-upload')
 vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
   unsafeCast<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
     hookMock.calls.push(options)

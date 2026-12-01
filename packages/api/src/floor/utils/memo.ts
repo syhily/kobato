@@ -1,0 +1,30 @@
+export interface BoundedMap<K, V> {
+  readonly size: number
+  get: (key: K) => V | undefined
+  has: (key: K) => boolean
+  set: (key: K, value: V) => void
+  delete: (key: K) => boolean
+  keys: () => IterableIterator<K>
+}
+
+export function createBoundedMap<K, V>(cap: number): BoundedMap<K, V> {
+  const map = new Map<K, V>()
+  return {
+    get size() {
+      return map.size
+    },
+    get: (key) => map.get(key),
+    has: (key) => map.has(key),
+    set: (key, value) => {
+      if (!map.has(key) && map.size >= cap) {
+        const oldest = map.keys().next().value
+        if (oldest !== undefined) {
+          map.delete(oldest)
+        }
+      }
+      map.set(key, value)
+    },
+    delete: (key) => map.delete(key),
+    keys: () => map.keys(),
+  }
+}

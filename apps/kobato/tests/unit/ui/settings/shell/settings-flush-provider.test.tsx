@@ -1,4 +1,4 @@
-import { renderToHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { SettingsFlushProvider, useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
@@ -115,7 +115,7 @@ describe('ui/admin/settings/shell/SettingsFlushProvider', () => {
     captured!.registerFlush('fonts', () => {
       throw new Error('boom')
     })
-    const logWarn = vi.spyOn(await import('@kobato/ui/lib/logger').then((m) => m.getLogger('settings.flush')), 'warn')
+    const logWarn = vi.spyOn(await import('@/ui/design/lib/logger').then((m) => m.getLogger('settings.flush')), 'warn')
     await expect(captured!.flushAllAndWait()).resolves.toBe(false)
     logWarn.mockRestore()
   })

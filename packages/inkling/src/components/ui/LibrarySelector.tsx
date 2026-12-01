@@ -1,4 +1,4 @@
-import type { LibraryImageItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { LibraryImageItem } from '@kobato/document/types/host-integration-config'
 import type { LibraryBrowser } from '@kobato/inkling/services/library-browser'
 
 import SearchIcon from '@kobato/inkling/assets/icons/inkling-search.svg?react'

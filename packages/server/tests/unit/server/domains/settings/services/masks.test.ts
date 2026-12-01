@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { deepFreeze } from '@kobato/test/deep-freeze'

@@ -1,5 +1,7 @@
-import type { VideoNodeInstance } from '@kobato/inkling/nodes/VideoNode'
+import type { VideoNodeInstance } from '@kobato/document/nodes/VideoNode'
 
+import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
+import { isCardWidth, normalizeCardWidth } from '@kobato/document/nodes/base/utils/card-widths'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { VideoCard } from '@kobato/inkling/components/ui/cards/VideoCard'
 import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
@@ -7,8 +9,6 @@ import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostInt
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useMediaCardUpload, useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
 import { usePreviewLease } from '@kobato/inkling/hooks/usePreviewLease'
-import { $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
-import { isCardWidth, normalizeCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
 import { customThumbnailUploadIntent, videoFlowUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
 import extractVideoMetadata, { type VideoMetadata } from '@kobato/inkling/utils/extract-video-metadata'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'

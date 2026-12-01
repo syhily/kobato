@@ -3,6 +3,9 @@
   "version": "8.2.2-dev",
   "private": true,
   "description": "The sdk for an application standing in front of a kobato backend",
+  "files": [
+    "src"
+  ],
   "type": "module",
   "exports": {
     "./tests/*": {
@@ -20,11 +23,34 @@
       "default": "./src/*"
     }
   },
-  "devDependencies": {
+  "dependencies": {
     "@kobato/api": "workspace:*",
+    "cn": "catalog:",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
     "@kobato/test": "workspace:*",
     "@orpc/contract": "catalog:",
+    "@orpc/react-query": "catalog:",
+    "@orpc/server": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "hono": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@orpc/contract": "catalog:",
+    "@orpc/react-query": "catalog:",
+    "@orpc/server": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "hono": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   }
 }

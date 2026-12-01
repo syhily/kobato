@@ -1,7 +1,7 @@
-import { Input } from '@kobato/ui/components/input'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
+import { Input } from '@/ui/design/components/input'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'
 import { SettingsCloseButton } from '@/ui/settings/shell/SettingsHeader'

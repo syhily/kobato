@@ -1,6 +1,6 @@
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { ExternalControlPlugin } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'

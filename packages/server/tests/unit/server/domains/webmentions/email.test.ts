@@ -1,9 +1,10 @@
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const sendAdminNotification = vi

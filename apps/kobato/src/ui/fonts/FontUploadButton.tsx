@@ -1,7 +1,12 @@
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
-import { Button } from '@kobato/ui/components/button'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, UploadIcon } from 'lucide-react'
+import { type ChangeEvent, type RefObject, useEffect, useRef, useState } from 'react'
+import { useRevalidator } from 'react-router'
+
+import { Button } from '@/ui/design/components/button'
 import {
   Dialog,
   DialogContent,
@@ -9,14 +14,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { Input } from '@kobato/ui/components/input'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useFileUpload } from '@kobato/ui/lib/use-file-upload'
-import { useQueryClient } from '@tanstack/react-query'
-import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, UploadIcon } from 'lucide-react'
-import { type ChangeEvent, type RefObject, useEffect, useRef, useState } from 'react'
-import { useRevalidator } from 'react-router'
+} from '@/ui/design/components/dialog'
+import { Input } from '@/ui/design/components/input'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 
 type UploadPhase =
   | { kind: 'idle' }

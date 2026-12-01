@@ -1,8 +1,10 @@
+import { ExtendedTextNode } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
+import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
+import { themeClassList } from '@kobato/document/themes/inkling-theme-classes'
+import { getEditorTheme } from '@kobato/document/utils/lexical-internals'
 import CardContext from '@kobato/inkling/context/CardContext'
 import { useTKHandle, useTKHandleState } from '@kobato/inkling/context/TKHandleContext'
 import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
-import { ExtendedTextNode } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
-import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { resolveTkIndicatorPosition } from '@kobato/inkling/plugins/behaviour/tk-indicator'
 import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import {
@@ -10,8 +12,6 @@ import {
   applyTkHoverHighlight,
   registerTkNodeTracking,
 } from '@kobato/inkling/plugins/behaviour/tk-tracking'
-import { themeClassList } from '@kobato/inkling/themes/inkling-theme-classes'
-import { getEditorTheme } from '@kobato/inkling/utils/lexical-internals'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type LexicalEditor, TextNode } from 'lexical'
 import { type MouseEvent, useCallback, useContext, useEffect, useState } from 'react'

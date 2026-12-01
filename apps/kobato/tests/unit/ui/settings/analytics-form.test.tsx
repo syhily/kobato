@@ -2,20 +2,22 @@
 
 import type { ReactElement } from 'react'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(<BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>{ui}</BlogSettingsProvider>))
 }
 import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
-import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 import type { Mock } from 'vitest'
 
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { UseFileUploadOptions } from '@/ui/design/lib/use-file-upload'
+
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 typedQueryMocks()
 
@@ -28,7 +30,7 @@ const hookMock = vi.hoisted(() => {
   return state
 })
 
-const useFileUploadMod = await import('@kobato/ui/lib/use-file-upload')
+const useFileUploadMod = await import('@/ui/design/lib/use-file-upload')
 vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
   unsafeCast<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
     hookMock.options = options

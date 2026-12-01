@@ -1,12 +1,8 @@
 import type { CountersDto, ViewsDto, ViewsPoint } from '@kobato/api/contracts/admin/analytics'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { formatNumber } from '@kobato/base/utils/format'
-import { Button } from '@kobato/ui/components/button'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useHydrated } from '@kobato/ui/lib/use-hydrated'
+import { formatNumber } from '@kobato/api/floor/settings/format'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, EyeIcon, GlobeIcon, TrendingUpIcon, UsersIcon } from 'lucide-react'
 import { useMemo } from 'react'
@@ -14,6 +10,10 @@ import { Link } from 'react-router'
 
 import { dayKeyOfLabel } from '@/ui/analytics/time-labels'
 import { getClientTimezone } from '@/ui/analytics/use-analytics-state'
+import { Button } from '@/ui/design/components/button'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useHydrated } from '@/ui/design/lib/use-hydrated'
 
 interface VisitSummaryCardProps {
   summary: CountersDto

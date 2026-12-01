@@ -7,8 +7,7 @@ import type { CommentAndUser, CommentItem, Comments } from '@kobato/server/domai
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   commentFingerprintRows,
   countApprovedCommentsByUser,
@@ -24,6 +23,7 @@ import {
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { toLatestComment } from '@kobato/server/domains/comments/projection'
 import { ensureCommentPage } from '@kobato/server/domains/comments/services/shared'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash } from 'node:crypto'
 
@@ -34,7 +34,7 @@ export async function hasApprovedComments(db: Database, userId: number): Promise
 }
 
 export async function latestComments(db: Database, settings: BlogSettingsBundle | null): Promise<LatestComment[]> {
-  const limit = getSidebarWidgetCount(requireBlogSettingsSection('sidebar', settings), 'recentComments')
+  const limit = getSidebarWidgetCount(requireSettingsSection('sidebar', settings), 'recentComments')
   const ids = await adminUserIds(db)
   const distinctIds = await latestDistinctCommentIds(db, ids, limit)
   const rows = await commentsByIds(db, distinctIds, limit)
@@ -67,14 +67,7 @@ export async function loadComments(
   const [, counts, rootComments] = await Promise.all([
     ensurePage ? ensureCommentPage(db, target) : Promise.resolve(null),
     countCommentsAndRoots(db, target, pendingArray, currentUserId),
-    findRootComments(
-      db,
-      target,
-      pendingArray,
-      offset,
-      requireBlogSettingsSection('comments').comments.size,
-      currentUserId,
-    ),
+    findRootComments(db, target, pendingArray, offset, requireSettingsSection('comments').comments.size, currentUserId),
   ])
   const childComments = await findChildComments(
     db,

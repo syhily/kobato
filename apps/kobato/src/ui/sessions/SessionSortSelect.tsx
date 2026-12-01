@@ -1,10 +1,11 @@
-import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import type { SessionSortDirection, SessionSortOption, SessionSortState } from '@/ui/sessions/sort'
+
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface SessionSortSelectProps<T extends string = string> {
   sort: SessionSortState<T>

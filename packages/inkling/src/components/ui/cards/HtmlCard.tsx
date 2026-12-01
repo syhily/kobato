@@ -1,6 +1,6 @@
+import { sanitizeHtml } from '@kobato/document/utils/sanitize-html'
 import { LazyCardEditor } from '@kobato/inkling/components/ui/cards/LazyCardEditor'
 import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
-import { sanitizeHtml } from '@kobato/inkling/utils/sanitize-html'
 import { lazy } from 'react'
 const LazyHtmlEditor = lazy(() => import('@kobato/inkling/components/ui/cards/HtmlCard/HtmlEditor'))
 

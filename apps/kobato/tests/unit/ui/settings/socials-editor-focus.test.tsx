@@ -2,8 +2,8 @@
 
 import type { ReactElement } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))

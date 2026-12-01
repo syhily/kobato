@@ -6,9 +6,9 @@ import type {
 } from '@kobato/api/contracts/admin/pages'
 import type { NavigateFunction } from 'react-router'
 
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { EditorScreen } from '@/ui/editor-shell/EditorScreen'

@@ -1,5 +1,5 @@
-import { HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
-import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import {
   createCardSelectionStore,

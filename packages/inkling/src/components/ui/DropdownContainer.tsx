@@ -1,5 +1,5 @@
+import { debounce } from '@kobato/document/utils/index'
 import { cx } from '@kobato/inkling/utils/cx'
-import { debounce } from '@kobato/inkling/utils/index'
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const CONTAINER_CLASSES = {

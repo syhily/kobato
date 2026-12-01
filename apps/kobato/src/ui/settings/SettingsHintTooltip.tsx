@@ -1,6 +1,7 @@
-import { Tooltip } from '@kobato/ui/components/tooltip'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CircleHelpIcon } from 'lucide-react'
+
+import { Tooltip } from '@/ui/design/components/tooltip'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function SettingsHintTooltip({ content }: { content: string }) {
   const { t } = useI18n()

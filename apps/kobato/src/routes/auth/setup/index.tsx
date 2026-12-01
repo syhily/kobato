@@ -2,10 +2,8 @@ import type { AuthFlowOutput } from '@kobato/api/contracts/account/auth'
 import type { SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpc } from '@kobato/api/browser/client'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
-import { BrandLogo } from '@kobato/ui/components/BrandLogo'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
 import { useState } from 'react'
 import { data, redirect, useNavigation } from 'react-router'
 
@@ -22,6 +20,8 @@ import { titleMeta } from '@/seo/title-meta'
 import { AdminInstallForm } from '@/ui/auth/AdminInstallForm'
 import { SetupLocaleSelect } from '@/ui/auth/SetupLocaleSelect'
 import { SetupTokenVerifyForm } from '@/ui/auth/SetupTokenVerifyForm'
+import { BrandLogo } from '@/ui/design/components/BrandLogo'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/index'
 

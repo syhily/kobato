@@ -1,7 +1,7 @@
-import type { InklingHostValue } from '@kobato/inkling/context/InklingHostContext'
+import type { InklingHostValue } from '@kobato/sdk/context/InklingHostContext'
 import type { ReactNode } from 'react'
 
-import { InklingHostProvider } from '@kobato/inkling/context/InklingHostContext'
+import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'
 import { useMemo } from 'react'
 
 import { useI18n } from '@/ui/document/I18nProvider'

@@ -1,8 +1,8 @@
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
 
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { RevisionHistoryDrawer } from '@/ui/editor-shell/RevisionsDrawer'

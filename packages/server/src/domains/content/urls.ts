@@ -1,5 +1,5 @@
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { joinUrl } from '@kobato/base/utils/urls'
+import { joinUrl } from '@kobato/api/floor/utils/urls'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 export function searchRootPath(query: string): string {
   return `/search/${encodeURIComponent(query)}`
@@ -10,13 +10,13 @@ export function entityPermalink(type: 'post' | 'page', slug: string): string {
 }
 
 export function entityCommentUrl(type: 'post' | 'page', slug: string): string {
-  const website = requireBlogSettingsSection('siteIdentity').website
+  const website = requireSettingsSection('siteIdentity').website
   return joinUrl(website, entityPermalink(type, slug), '/')
 }
 
 export function trimSiteSuffix(title: string | null): string {
   let trim = title ?? ''
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const suffix = ` ${siteIdentity.titleSeparator} ${siteIdentity.title}`
   if (trim.includes(suffix)) {
     trim = trim.substring(0, trim.indexOf(suffix))

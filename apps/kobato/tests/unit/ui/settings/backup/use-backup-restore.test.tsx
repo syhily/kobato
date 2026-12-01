@@ -1,8 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act, waitFor } from '@testing-library/react'
+import { renderHookWithI18n } from '@tests/utils/i18n-render'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { waitForRestartAndReport, useBackupUploadRestore } from '@/ui/settings/backup/use-backup-restore'
@@ -21,7 +21,7 @@ const api = vi.hoisted(() => ({
   uploadRestoreDecrypt: vi.fn<(input: unknown, options?: unknown) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {

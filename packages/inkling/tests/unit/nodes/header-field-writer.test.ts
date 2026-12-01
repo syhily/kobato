@@ -1,4 +1,4 @@
-import type { BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import type { BaseHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
 import type { FocusEvent } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

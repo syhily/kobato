@@ -1,22 +1,22 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  WARMUP_GLOBAL_EXCLUDED_PATTERNS,
-  type RouteManifest,
-  type RouteManifestRoute,
-} from '@kobato/base/distribution/route-warmup'
-import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@kobato/base/distribution/sea-assets'
-import {
-  collectManifestChunks,
-  isWarmupManifest,
-  parseClientManifest,
-  type WarmupManifest,
-} from '@kobato/base/distribution/warmup-manifest'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { matchRoutes, type RouteObject } from 'react-router'
 
+import {
+  WARMUP_GLOBAL_EXCLUDED_PATTERNS,
+  type RouteManifest,
+  type RouteManifestRoute,
+} from '@/route-warmup/route-warmup'
+import {
+  collectManifestChunks,
+  isWarmupManifest,
+  parseClientManifest,
+  type WarmupManifest,
+} from '@/route-warmup/warmup-manifest'
 import { seaVfsRoot } from '@/server/sea'
+import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@/server/sea-assets'
 
 let cached: WarmupManifest | null | undefined
 

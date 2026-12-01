@@ -1,5 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
-import { idFromString } from '@kobato/base/utils/id'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/overview'

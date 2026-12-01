@@ -1,6 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { formatDateTime, formatNumber } from '@kobato/base/utils/format'
+import { formatDateTime, formatNumber } from '@kobato/api/floor/settings/format'
 
 import { MAX_TTL_HOURS, MIN_TTL_HOURS, SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
 

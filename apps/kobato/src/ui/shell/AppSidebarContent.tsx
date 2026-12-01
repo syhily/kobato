@@ -1,7 +1,6 @@
-import { SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu } from '@kobato/ui/components/sidebar'
-
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
+import { SidebarContent, SidebarGroup, SidebarGroupContent, SidebarMenu } from '@/ui/design/components/sidebar'
 import { NavContent } from '@/ui/shell/NavContent'
 import { NavMain } from '@/ui/shell/NavMain'
 import { NavNotifications } from '@/ui/shell/NavNotifications'

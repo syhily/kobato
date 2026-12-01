@@ -1,5 +1,4 @@
-import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'

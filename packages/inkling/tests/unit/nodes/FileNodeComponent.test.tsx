@@ -1,10 +1,8 @@
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-  type FileUploader,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { type FileNodeInstance, FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
+import { type FileNodeInstance, FileNode, $createFileNode } from '@kobato/document/nodes/FileNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import FileNodeComponent from '@kobato/inkling/nodes/FileNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

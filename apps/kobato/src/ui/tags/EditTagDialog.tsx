@@ -1,8 +1,13 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { Button } from '@kobato/ui/components/button'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { SaveIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/ui/design/components/button'
 import {
   Dialog,
   DialogContent,
@@ -10,16 +15,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { CoverInputRow } from '@kobato/ui/components/image-edit/CoverInputRow'
-import { Input } from '@kobato/ui/components/input'
-import { Label } from '@kobato/ui/components/label'
-import { useAssetsSettingsOptional } from '@kobato/ui/lib/blog-settings-context'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { SaveIcon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
+} from '@/ui/design/components/dialog'
+import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
+import { Input } from '@/ui/design/components/input'
+import { Label } from '@/ui/design/components/label'
+import { useAssetsSettingsOptional } from '@/ui/design/lib/blog-settings-context'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface EditTagDialogProps {
   tag: AdminTagDto | null | undefined

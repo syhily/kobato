@@ -3,7 +3,7 @@ import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 
 import { toEmojiLocale } from '@kobato/api/floor/i18n/locales'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
-import { useInklingI18n, useInklingTheme } from '@kobato/inkling/context/InklingHostContext'
+import { useInklingI18n, useInklingTheme } from '@kobato/sdk/context/InklingHostContext'
 
 export interface InklingHostComposerProps extends Omit<
   InklingComposerProps,

@@ -1,5 +1,6 @@
-import type { BookmarkNodeInstance } from '@kobato/inkling/nodes/BookmarkNode'
+import type { BookmarkNodeInstance } from '@kobato/document/nodes/BookmarkNode'
 
+import { $isBookmarkNode } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { BookmarkCard } from '@kobato/inkling/components/ui/cards/BookmarkCard'
 import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
@@ -10,7 +11,6 @@ import {
 import { useBookmarkMetadata } from '@kobato/inkling/hooks/useBookmarkMetadata'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { $isBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
 import { $replaceCardWithParagraph } from '@kobato/inkling/plugins/behaviour/card-removal'
 import trackEvent from '@kobato/inkling/utils/analytics'
 import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'

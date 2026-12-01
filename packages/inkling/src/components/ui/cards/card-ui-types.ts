@@ -1,4 +1,4 @@
-import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { UseFileDragAndDropResult } from '@kobato/inkling/hooks/useFileDragAndDrop'
 import type { UseGalleryReorderResult } from '@kobato/inkling/hooks/useGalleryReorder'
 import type { RefObject } from 'react'

@@ -1,12 +1,12 @@
-import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { Equal, Expect, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
-import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
-import { $isHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
-import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
+import { $isFileNode } from '@kobato/document/nodes/base/nodes/file/FileNode'
+import { $isHeaderNode } from '@kobato/document/nodes/base/nodes/header/HeaderNode'
+import { $isImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
 import {
   audioThumbnailUploadIntent,
   audioUploadIntent,

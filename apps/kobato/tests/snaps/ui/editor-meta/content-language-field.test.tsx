@@ -1,6 +1,6 @@
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { renderInRouter } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { ContentLanguageField } from '@/ui/editor-meta/ContentLanguageField'

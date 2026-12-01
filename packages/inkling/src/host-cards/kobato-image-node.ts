@@ -1,5 +1,5 @@
-import type { CardRenderOutput } from '@kobato/inkling/headless/cards/card-html'
-import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { CardRenderOutput } from '@kobato/document/headless/cards/card-html'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 import {
@@ -7,9 +7,9 @@ import {
   kobatoImageImportSpec,
   normalizeKobatoImageLayout,
   renderKobatoImageNode,
-} from '@kobato/inkling/headless/cards/kobato-image'
-import { createRenderContext } from '@kobato/inkling/nodes/base/render-context'
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+} from '@kobato/document/headless/cards/kobato-image'
+import { createRenderContext } from '@kobato/document/nodes/base/render-context'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
 
 export class KobatoImageNode extends ImageNode {
   __thumbhash: string

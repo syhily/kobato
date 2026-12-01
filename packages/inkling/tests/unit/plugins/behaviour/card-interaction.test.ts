@@ -1,4 +1,4 @@
-import { $createButtonNode, ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
+import { $createButtonNode, ButtonNode } from '@kobato/document/nodes/ButtonNode'
 import { registerCardInteraction } from '@kobato/inkling/plugins/behaviour/card-interaction'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import {

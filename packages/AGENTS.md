@@ -4,37 +4,44 @@
 package itself, with no manifest and no test tree of its own (the packages' projects live in `tools/test/src/projects/`;
 cross-package contract pins in `apps/kobato/tests/arch`).
 
-The PUBLIC packages — the ones an external user imports and that will be published (ADR-0012 §1):
+Seven packages, by who may import what (every declared edge and every `src/` target is pinned by
+`apps/kobato/tests/arch/package-dag.test.ts`):
 
-- `api` — `@kobato/api`: the contract the server implements — the oRPC procedure metadata, the React-free client
-  transport, and the built-in frontend's browser assembly (`packages/api/AGENTS.md`).
-- `sdk` — `@kobato/sdk`: the sdk for an application standing in front of a kobato backend — forwarding of `/rpc`,
-  `/admin`, and `/editor`, the two inbound protocol relays (RUM intake, Webmention receive), the trusted-proxy visitor
-  address, and the scheme fix, taking its facts as options and never an environment variable (`packages/sdk/AGENTS.md`).
+| Package    | Visibility    | Depends on               | Holds                                                                                                                                     |
+| ---------- | ------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `api`      | public        | no kobato package        | the contract (`contracts`, `rpc`, `client`) and the wire vocabulary (`floor`) — the semantics the backend and the front-ends both execute |
+| `sdk`      | public        | `api`                    | what an application standing in front of kobato needs: the perimeter, the browser assembly, the rendered-card runtime, the testing kit    |
+| `document` | private       | `api`                    | the stored document model: React-free nodes, serialization, and projection readers                                                        |
+| `db`       | private       | `api`, `document`        | persistence                                                                                                                               |
+| `server`   | private       | `api`, `db`, `document`  | the API implementation and the boot sequence                                                                                              |
+| `inkling`  | private       | `api`, `sdk`, `document` | the editor over the document model                                                                                                        |
+| `fonts`    | private addon | none in `src/`           | the Rust font-slicing addon, reached only through `nativeRequire` with a specifier string                                                 |
 
-kobato's own packages — private, never published:
-
-- `base` — `@kobato/base`, the dependency floor: eight isomorphic React-free directories that every module of every
-  project may import, with `@kobato/api` as its one kobato dependency and the direction between the directories pinned
-  at directory level (`packages/base/AGENTS.md`).
-- `server`, `db`, `fonts` — the backend: the Hono app with the boot sequence and every domain, the database layer, and
-  the Rust font-slicing addon the product reaches only through `nativeRequire` with a specifier string, never an import.
-  These are mounted only by `apps/kobato`, its tests, and the tools.
-- `ui`, `inkling` — the admin front-end's packages: the design system, the document shell, the wire features, the
-  comment surface, and the workspace's cross-domain reuse modules (the `list` / `filter-bar` / `image-edit` / `form`
-  families and their hooks), and the Lexical editor with a React-free `/headless/` document model — kobato's own code,
-  never a compatibility surface for external front-ends.
+The two PUBLIC packages are the ones an external front-end imports and that will be published; every other package is
+kobato's own, never published. There is no floor package and no design-system package. One placement rule replaces the
+floor: a module goes to `api` — beside the vocabulary it belongs to — when the backend and the front-ends both execute
+it or when it is a pure derivation over the wire's vocabulary; to `sdk` when only the front side needs it (React, the
+DOM, the perimeter); to `server` when only the backend needs it (`db` when it is persistence); to the one application
+that needs it — the design system is the kobato app's (`apps/kobato/src/ui/design`); and to the side that owns the build
+pipeline for build-time identity and distribution contracts. A compile-time global (`__APP_*__`) is never read by a
+package.
 
 ## Direction rules
 
-Two rules carry the root (ADR-0012 §1, pinned by `apps/kobato/tests/arch/package-dag.test.ts`):
-
-1. **`packages/api` imports no workspace package — its `src/floor/` is self-contained — and never an app; `@kobato/sdk`
-   imports `@kobato/api` only, never `packages/server`, `packages/db`, or `packages/fonts`, and never an app.**
-2. **`packages/base` may be imported by every module; `packages/server`, `packages/db`, and `packages/fonts` are mounted
-   only by `apps/kobato`, its tests, and the tools.**
-
-`@kobato/base` depends on `@kobato/api` alone: its helpers consume the contract's floor vocabulary
-(`@kobato/api/floor/...`), and the contract validates post/page bodies with its own `floor/lexical` schemas (ADR-0012
-§1). `@kobato/sdk` sits beside the contract on the same step — `api` ← `sdk`, beside `api` ← `base` — and nothing else
-under `packages/` imports it; the server implements the contract and never depends on the sdk.
+- **`packages/api` imports no kobato package and no framework — not even as a type**: its external specifiers are
+  exactly the allow-list of `apps/kobato/tests/arch/public-packages-manifest.test.ts`, and the wire's structural types
+  (`LexicalEditorState`, `SeoMetaDescriptor`) are its own, not a framework's. `@kobato/sdk` imports `@kobato/api` only.
+  Neither ever imports an app.
+- **The public packages publish a truthful manifest** (`apps/kobato/tests/arch/public-packages-manifest.test.ts`):
+  runtime imports under `dependencies`, the frameworks that must stay one copy in the consumer (`@orpc/*`, `hono`,
+  `react`, `react-dom`, `@tanstack/react-query`) under `peerDependencies` — repeated in `devDependencies` so the package
+  resolves them locally — and `files: ["src"]`; the `./tests/*` export entries are workspace-only and ship nowhere.
+  `private` stays `true` and the export targets stay `.ts` until the publishing format is decided.
+- The line between the two public packages is stability: `@kobato/api` is the wire — it changes with a kobato major;
+  `@kobato/sdk` is the kit — versioned with kobato, with no compatibility promise beyond the wire.
+- **The workspace consumes the sdk**: kobato's own front-end and the editor are the sdk's in-repo importers, so the
+  published kit is exercised by every `pnpm test` and `pnpm run build`. `@kobato/server` and `@kobato/db` import neither
+  the sdk nor the editor — the backend reaches the stored document model through `@kobato/document`.
+- **`packages/server`, `packages/db`, and `packages/fonts` are mounted only by `apps/kobato`, its tests, and the
+  tools.** `apps/sayaka` reaches `@kobato/api` and `@kobato/sdk` only; `apps/inkling-demo` reaches `inkling`,
+  `document`, `sdk`, and `api`.

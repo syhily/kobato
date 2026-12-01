@@ -1,4 +1,4 @@
-import { SLUG_MAX } from '@kobato/base/utils/slug'
+import { SLUG_MAX } from '@kobato/api/floor/utils/slug'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { RESERVED_SLUGS, resolveSlug } from '@kobato/server/infra/slug/resolve'
 import { assertInstance } from '@kobato/server/tests/utils/assert'

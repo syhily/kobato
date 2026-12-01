@@ -1,8 +1,8 @@
+import { getParentEditor } from '@kobato/document/utils/lexical-internals'
 import {
   getEventProvenance,
   registerNestedEnterHandoff,
 } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
-import { getParentEditor } from '@kobato/inkling/utils/lexical-internals'
 import { COMMAND_PRIORITY_LOW, createEditor, KEY_ENTER_COMMAND, type LexicalCommand, type LexicalEditor } from 'lexical'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

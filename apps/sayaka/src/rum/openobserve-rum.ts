@@ -1,14 +1,14 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 import type { DatadogRum, RumInitConfiguration } from '@openobserve/browser-rum-slim'
 
-import { orpc } from '@kobato/api/browser/client'
 import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
 import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/api/floor/settings/telemetry/rum'
-import { APP_VERSION } from '@kobato/base/distribution/app'
+import { orpc } from '@kobato/sdk/browser/client'
 
 import type { RumBudgetSnapshot, RumBudgetStore } from '@/rum/rum-budget'
 import type { RumRouteContext } from '@/rum/rum-route'
 
+import { APP_VERSION } from '@/rum/app-identity'
 import { createRumEventPolicy } from '@/rum/rum-sanitizer'
 import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@/rum/rum-url-policy'
 import { getLogger } from '@/ui/design/lib/logger'

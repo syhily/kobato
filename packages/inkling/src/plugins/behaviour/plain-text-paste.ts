@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { getLoadedPasteDialect, loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { getLoadedPasteDialect, loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   isPasteableLinkUrl,
   MIME_TEXT_HTML,

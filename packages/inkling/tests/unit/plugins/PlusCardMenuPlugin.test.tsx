@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { INSERT_HTML_COMMAND } from '@kobato/inkling/nodes/HtmlNode'
 import PlusCardMenuPlugin from '@kobato/inkling/plugins/PlusCardMenuPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

@@ -126,11 +126,12 @@ export function installInitialAdminWithSections(
     name: string
     email: string
     hashedPassword: string
+    link: string
     sections: Array<{ scope: string; data: Record<string, unknown> }>
   },
 ): SafeUser | null {
   return sqliteOf(db).transaction((tx) => {
-    const users = insertAdmin(db, input.name, input.email, input.hashedPassword)
+    const users = insertAdmin(db, input.name, input.email, input.hashedPassword, { link: input.link })
     const admin = users[0]
     if (!admin) {
       return null

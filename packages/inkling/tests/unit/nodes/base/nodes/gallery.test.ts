@@ -1,4 +1,4 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -6,8 +6,8 @@ import {
   BaseGalleryNode,
   $createBaseGalleryNode,
   $isGalleryNode,
-} from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
-import { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+} from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
+import { BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

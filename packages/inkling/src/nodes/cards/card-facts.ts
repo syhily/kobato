@@ -1,7 +1,7 @@
-import type { CardUploadType } from '@kobato/inkling/nodes/cards/card-declaration'
+import type { CardUploadType } from '@kobato/document/nodes/cards/card-declaration'
 
-import { getHostCard, getHostCards, type HostCardRecord } from '@kobato/inkling/nodes/cards/host-card-registry'
-import { CARD_DECLARATIONS } from '@kobato/inkling/nodes/cards/index'
+import { getHostCard, getHostCards, type HostCardRecord } from '@kobato/document/nodes/cards/host-card-registry'
+import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
 
 type BuiltinCardDeclaration = (typeof CARD_DECLARATIONS)[number]
 

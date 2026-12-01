@@ -1,4 +1,4 @@
-import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
 import type { UseFileDragAndDropResult } from '@kobato/inkling/hooks/useFileDragAndDrop'
 import type { TriggerFileDialogCardNode } from '@kobato/inkling/hooks/useTriggerFileDialog'
 import type { UploadFn } from '@kobato/inkling/nodes/upload-intent'

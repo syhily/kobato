@@ -1,10 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
-import {
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-  TEST_BLOG_SETTINGS_BUNDLE,
-} from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { setting } from '@kobato/db/sqlite/schema/config'
@@ -22,6 +18,7 @@ import {
   createTestAnalyticsDb,
   seedAccessEvents,
 } from '@kobato/server/tests/utils/analytics-db'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'

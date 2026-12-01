@@ -1,10 +1,10 @@
 import { isOnSiteOrigin, parseAssetUrlPath, type ParsedAssetUrl } from '@kobato/api/floor/assets/asset-url'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 
 export function getPublicBaseUrl(): string | null {
-  const assets = requireBlogSettingsSection('assets')
+  const assets = requireSettingsSection('assets')
   const host = assets.asset.host.trim()
   if (host === '') {
     return null
@@ -13,7 +13,7 @@ export function getPublicBaseUrl(): string | null {
 }
 
 export function getGeneralWebsite(): string {
-  return trimTrailingSlash(requireBlogSettingsSection('siteIdentity').website)
+  return trimTrailingSlash(requireSettingsSection('siteIdentity').website)
 }
 
 function trimTrailingSlash(value: string): string {

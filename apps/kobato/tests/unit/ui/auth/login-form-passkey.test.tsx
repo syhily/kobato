@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   cancelCeremony: vi.fn(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     account: {
@@ -33,7 +33,7 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderLoginForm(actionData?: { method: 'passkey' | 'password' }) {
   const routes = [

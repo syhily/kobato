@@ -1,7 +1,7 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
-import { SEA_MANIFEST_KEY, SEA_NATIVE_ASSET_PREFIX, type SeaAssetCodec } from '@kobato/base/distribution/sea-assets'
 import { getEmbeddedAsset, isSea, resolveCacheDir } from '@kobato/server/infra/sea/sea'
+import { SEA_MANIFEST_KEY, SEA_NATIVE_ASSET_PREFIX, type SeaAssetCodec } from '@kobato/server/infra/sea/sea-assets'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

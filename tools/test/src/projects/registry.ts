@@ -1,29 +1,25 @@
 import { apiProjects } from '@kobato/test/projects/api-projects'
-import baseSnapsProject from '@kobato/test/projects/base-snaps'
-import baseUnitProject from '@kobato/test/projects/base-unit'
 import { dbProjects } from '@kobato/test/projects/db-projects'
 import { kobatoAppProjects } from '@kobato/test/projects/kobato-app-projects'
 import { sayakaAppProjects } from '@kobato/test/projects/sayaka-app-projects'
+import { sdkProjects } from '@kobato/test/projects/sdk-projects'
 import { serverProjects } from '@kobato/test/projects/server-projects'
-import { uiProjects } from '@kobato/test/projects/ui-projects'
 
+export const documentUnitConfigPath = 'packages/document/tests/vitest.config.ts'
 export const inklingUnitConfigPath = 'packages/inkling/tests/vitest.config.ts'
-export const sdkUnitConfigPath = 'packages/sdk/tests/vitest.config.ts'
 export const demoUnitConfigPath = 'apps/inkling-demo/tests/vitest.config.ts'
 export const packUnitConfigPath = 'tools/pack/tests/unit/vitest.config.ts'
 export const fontsUnitConfigPath = 'packages/fonts/tests/unit/vitest.config.ts'
 
 export const allTestProjects = [
-  baseUnitProject,
-  baseSnapsProject,
-  ...uiProjects,
   ...dbProjects,
   ...serverProjects,
   ...apiProjects,
+  ...sdkProjects,
   ...kobatoAppProjects,
   ...sayakaAppProjects,
+  documentUnitConfigPath,
   inklingUnitConfigPath,
-  sdkUnitConfigPath,
   demoUnitConfigPath,
   packUnitConfigPath,
   fontsUnitConfigPath,

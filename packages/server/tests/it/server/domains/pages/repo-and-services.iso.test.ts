@@ -8,8 +8,8 @@ import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const repo = await import('@kobato/server/domains/pages/repo')
 const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')

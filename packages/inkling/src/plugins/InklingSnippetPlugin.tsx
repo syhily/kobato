@@ -1,4 +1,4 @@
-import { INSERT_SNIPPET_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
+import { INSERT_SNIPPET_COMMAND } from '@kobato/document/nodes/cards/card-commands'
 import { $insertSnippet } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW } from 'lexical'

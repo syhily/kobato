@@ -1,5 +1,5 @@
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import { beforeEach, describe, expect, it } from 'vitest'

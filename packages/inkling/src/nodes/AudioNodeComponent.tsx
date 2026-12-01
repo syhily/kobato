@@ -1,12 +1,12 @@
-import type { AudioNodeInstance } from '@kobato/inkling/nodes/AudioNode'
+import type { AudioNodeInstance } from '@kobato/document/nodes/AudioNode'
 
+import { $isAudioNode } from '@kobato/document/nodes/base/nodes/audio/AudioNode'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { AudioCard } from '@kobato/inkling/components/ui/cards/AudioCard'
 import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
 import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
 import { audioThumbnailUploadIntent, audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
 

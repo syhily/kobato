@@ -3,7 +3,7 @@ import {
   BaseCodeBlockNode,
   $createBaseCodeBlockNode,
   $isCodeBlockNode,
-} from '@kobato/inkling/nodes/base/nodes/codeblock/CodeBlockNode'
+} from '@kobato/document/nodes/base/nodes/codeblock/CodeBlockNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

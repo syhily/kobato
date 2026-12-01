@@ -1,4 +1,4 @@
-import type { CardConfig, SnippetItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig, SnippetItem } from '@kobato/document/types/host-integration-config'
 import type { CardMenuSource, ResolveMenuLabel, ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

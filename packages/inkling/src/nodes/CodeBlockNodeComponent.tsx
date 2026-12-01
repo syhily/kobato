@@ -1,12 +1,12 @@
-import type { CodeBlockNodeInstance } from '@kobato/inkling/nodes/CodeBlockNode'
+import type { CodeBlockNodeInstance } from '@kobato/document/nodes/CodeBlockNode'
 
+import { $isCodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { CodeBlockCard } from '@kobato/inkling/components/ui/cards/CodeBlockCard'
 import { useCardIsEditing, useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useReselectOnEscape } from '@kobato/inkling/hooks/useReselectOnEscape'
-import { $isCodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { type EditorState, type LexicalEditor, type NodeKey } from 'lexical'
 import { useContext } from 'react'
 export interface CodeBlockNodeComponentProps {

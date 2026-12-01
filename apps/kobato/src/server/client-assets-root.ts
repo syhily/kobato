@@ -1,5 +1,5 @@
-import { SEA_CLIENT_ASSET_PREFIX } from '@kobato/base/distribution/sea-assets'
 import { seaVfsRoot } from '@kobato/server/infra/sea/sea'
+import { SEA_CLIENT_ASSET_PREFIX } from '@kobato/server/infra/sea/sea-assets'
 import { join } from 'node:path'
 
 export function clientAssetsRoot(): string {

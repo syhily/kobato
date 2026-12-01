@@ -4,8 +4,7 @@ import type { CategoryRow } from '@kobato/db/sqlite/types'
 import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
 import type { UpsertCategoryInputs } from '@kobato/server/domains/taxonomies/categories/projection'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   deleteCategory as deleteCategoryRow,
   findCategoryById,
@@ -26,6 +25,7 @@ import {
   ensureUniqueOnUpdateTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
@@ -34,7 +34,7 @@ function categoryOgTarget(row: CategoryRow): OgWarmTarget {
   return {
     slug: `cat-${row.slug}`,
     title: row.name,
-    summary: row.description || requireBlogSettingsSection('siteIdentity').description,
+    summary: row.description || requireSettingsSection('siteIdentity').description,
     cover: row.cover,
   }
 }

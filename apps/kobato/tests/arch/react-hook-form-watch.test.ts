@@ -5,7 +5,7 @@ const SCANNED_ROOTS = [
   'apps/kobato/src/ui/',
   'apps/kobato/src/routes/',
   'packages/inkling/src/hooks/',
-  'packages/ui/src/',
+  'apps/kobato/src/ui/design/',
   'apps/sayaka/src/ui/comments/',
 ]
 const SOURCE_FILE = /\.[tj]sx?$/

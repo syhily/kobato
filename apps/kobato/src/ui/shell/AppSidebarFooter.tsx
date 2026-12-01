@@ -1,5 +1,9 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
-import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
+import { ChevronsUpDownIcon, InfoIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, UserIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+
+import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,14 +11,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@kobato/ui/components/dropdown-menu'
-import { SidebarFooter, SidebarMenu, SidebarMenuItem } from '@kobato/ui/components/sidebar'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useLogout } from '@kobato/ui/lib/use-logout'
-import { ChevronsUpDownIcon, InfoIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, UserIcon } from 'lucide-react'
-import { useState } from 'react'
-import { Link } from 'react-router'
-
+} from '@/ui/design/components/dropdown-menu'
+import { SidebarFooter, SidebarMenu, SidebarMenuItem } from '@/ui/design/components/sidebar'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useLogout } from '@/ui/design/lib/use-logout'
 import { VersionDialog } from '@/ui/shell/VersionDialog'
 
 interface AppSidebarFooterProps {

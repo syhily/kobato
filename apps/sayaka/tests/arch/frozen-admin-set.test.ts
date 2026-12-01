@@ -16,11 +16,11 @@ const FROZEN_ADMIN_PROCEDURES = [
 
 const FROZEN_ADMIN_DOMAINS = new Set(['comments', 'notifications', 'users'])
 
-const FROZEN_SET_EXEMPT_PREFIXES = ['packages/ui/src/components/image-edit/'] as const
+const FROZEN_SET_EXEMPT_PREFIXES = ['apps/kobato/src/ui/design/components/image-edit/'] as const
 
 const PROCEDURE_BUILDERS = new Set(['queryOptions', 'mutationOptions', 'infiniteOptions'])
 
-const SCAN_ROOTS = ['apps/sayaka/src', 'packages/ui/src', 'packages/api/src/browser'] as const
+const SCAN_ROOTS = ['apps/sayaka/src', 'apps/kobato/src/ui/design', 'packages/sdk/src/browser'] as const
 
 const ADMIN_TOUCH = /\borpc(?:Query)?\.admin\.([A-Za-z]\w*)\.([A-Za-z]\w*)(?:\.([A-Za-z]\w*))?/g
 

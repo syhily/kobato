@@ -1,7 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ArchiveResult, CleanupResult } from '@kobato/server/domains/audit/types'
 
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
   deleteAuditLogsByIds,
   listAuditArchiveDaysBefore,
@@ -9,6 +8,7 @@ import {
   purgeAuditLogsBefore,
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { toJsonSafe } from '@kobato/server/infra/json'
 import { getLogger } from '@kobato/server/infra/logger'
 import { backendFor } from '@kobato/server/infra/storage/registry'

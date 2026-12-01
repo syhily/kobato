@@ -1,8 +1,8 @@
 import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
 import type { MailTransport, SendOptions, SendResult } from '@kobato/server/infra/email/types'
 
-import { escapeHtml } from '@kobato/base/sanitize/escape-html'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { render } from '@kobato/server/infra/email/render'
 import AuthorInvite from '@kobato/server/infra/email/templates/AuthorInvite'
 import PasswordReset from '@kobato/server/infra/email/templates/PasswordReset'
@@ -36,7 +36,7 @@ interface MailConfig {
 }
 
 function readMailConfig(): MailConfig {
-  return requireBlogSettingsSection('mail').mail
+  return requireSettingsSection('mail').mail
 }
 
 interface CheckMailReadyOptions {
@@ -171,7 +171,7 @@ export async function sendAuthorInvite(
   inviterName: string,
   inviterEmail?: string,
 ): Promise<SendResult> {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const html = render(
     AuthorInvite({
@@ -187,7 +187,7 @@ export async function sendAuthorInvite(
 }
 
 export async function sendPasswordReset(user: { name: string; email: string }, link: string): Promise<SendResult> {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const html = render(
     PasswordReset({
@@ -200,7 +200,7 @@ export async function sendPasswordReset(user: { name: string; email: string }, l
 }
 
 export async function sendSignInOtp(user: { name: string; email: string }, otpCode: string): Promise<SendResult> {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const html = render(
     SignInOtp({
@@ -214,7 +214,7 @@ export async function sendSignInOtp(user: { name: string; email: string }, otpCo
 }
 
 export async function sendSignInLink(user: { name: string; email: string }, link: string): Promise<SendResult> {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const html = render(
     SignInLink({
@@ -235,7 +235,7 @@ export async function sendTestMail(to: string): Promise<SendResult> {
     return { ok: false, reason: ready.reason, message: ready.message }
   }
 
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
   const t = emailTranslator()
   const subject = t.format('email.testMail.subject', { siteTitle: siteIdentity.title })
   const sentAt = new Date().toISOString()

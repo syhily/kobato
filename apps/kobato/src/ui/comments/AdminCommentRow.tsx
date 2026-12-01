@@ -2,20 +2,21 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import type { ReactNode } from 'react'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { idStr } from '@kobato/api/floor/utils/id'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
-import { idStr } from '@kobato/base/utils/id'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { Avatar, AvatarFallback, AvatarImage } from '@kobato/ui/components/avatar'
-import { Badge } from '@kobato/ui/components/badge'
-import { Button } from '@kobato/ui/components/button'
-import { CommentContentHtml } from '@kobato/ui/components/CommentContentHtml'
-import { Image } from '@kobato/ui/components/Image'
-import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
-import { commentBodyPlainText } from '@kobato/ui/lib/comment-body-helpers'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, ImageIcon, LinkIcon, ReplyIcon, SquarePenIcon, Trash2Icon, UserIcon, XIcon } from 'lucide-react'
 
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
+
+import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
+import { Badge } from '@/ui/design/components/badge'
+import { Button } from '@/ui/design/components/button'
+import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
+import { Image } from '@/ui/design/components/Image'
+import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
+import { commentBodyPlainText } from '@/ui/design/lib/comment-body-helpers'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 

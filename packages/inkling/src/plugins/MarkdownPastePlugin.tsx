@@ -1,4 +1,4 @@
-import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   getModifierState,
   MIME_TEXT_HTML,

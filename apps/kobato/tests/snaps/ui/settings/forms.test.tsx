@@ -9,8 +9,8 @@ import type {
 } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { CacheView } from '@/ui/settings/cache/CacheView'
@@ -47,7 +47,7 @@ vi.mock('react-router', async () => {
   }
 })
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {

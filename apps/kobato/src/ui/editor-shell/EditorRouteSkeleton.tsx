@@ -1,4 +1,4 @@
-import { Skeleton } from '@kobato/ui/components/skeleton'
+import { Skeleton } from '@/ui/design/components/skeleton'
 
 const editorColsStyle: { [key: `--${string}`]: string } = { '--editor-cols': 'minmax(0, 1fr) 360px' }
 

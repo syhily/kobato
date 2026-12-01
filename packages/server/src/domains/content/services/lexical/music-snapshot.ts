@@ -1,8 +1,8 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { collectLexicalMusicPlayerIds } from '@kobato/inkling/headless/collect'
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
+import { collectLexicalMusicPlayerIds } from '@kobato/document/headless/collect'
 import { getLogger } from '@kobato/server/infra/logger'
 import { parseAssetUrl } from '@kobato/server/infra/storage/public-url'
 

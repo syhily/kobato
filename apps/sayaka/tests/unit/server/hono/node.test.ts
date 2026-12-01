@@ -1,8 +1,8 @@
 // @vitest-environment node
 import type { ServerType } from '@hono/node-server'
 
+import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sayakaConfig } from '@/server/config'

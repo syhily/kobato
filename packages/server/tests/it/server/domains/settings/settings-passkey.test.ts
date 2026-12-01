@@ -14,7 +14,7 @@ beforeEach(async () => {
 })
 
 const { updateBlogSettingsSection } = await import('@kobato/server/domains/settings/services/core')
-const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 
 describe('services/settings — passkey domain validation', () => {
   it('rejects passkey enable when website is not set', async () => {

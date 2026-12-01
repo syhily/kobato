@@ -1,4 +1,4 @@
-import { DERIVED_SLUG_PATTERN, SLUG_MAX } from '@kobato/base/utils/slug'
+import { DERIVED_SLUG_PATTERN, SLUG_MAX } from '@kobato/api/floor/utils/slug'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'

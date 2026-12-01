@@ -1,8 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'

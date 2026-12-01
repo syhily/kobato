@@ -1,5 +1,5 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it, vi } from 'vitest'
 
 const mutate = vi.fn()
@@ -32,7 +32,7 @@ vi.mock('@/ui/editor-shell/drafts/use-create-draft', () => ({
   })),
 }))
 
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 
 import type { EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 

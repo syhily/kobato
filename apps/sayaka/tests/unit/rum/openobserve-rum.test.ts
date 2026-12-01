@@ -2,13 +2,13 @@ import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/
 import type { RumBeforeSend, RumEvent } from '@openobserve/browser-rum-slim'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { APP_VERSION } from '@kobato/base/distribution/app'
 import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { APP_VERSION } from '@/rum/app-identity'
 import {
   __pollRumStatusForTests,
   __resetRumForTests,

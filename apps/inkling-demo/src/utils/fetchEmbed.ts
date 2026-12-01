@@ -1,4 +1,4 @@
-import type { BookmarkEmbedOptions, BookmarkEmbedResponse } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { BookmarkEmbedOptions, BookmarkEmbedResponse } from '@kobato/document/types/host-integration-config'
 
 const BOOKMARK_ICON = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 const BOOKMARK_THUMBNAIL = BOOKMARK_ICON

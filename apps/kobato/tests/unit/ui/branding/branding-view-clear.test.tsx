@@ -1,9 +1,9 @@
-import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
 // @vitest-environment happy-dom
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithI18n } from '@tests/utils/i18n-render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BrandingView } from '@/ui/branding/BrandingView'
@@ -30,7 +30,7 @@ const api = vi.hoisted(() => ({
   clear: vi.fn<(input: unknown) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {

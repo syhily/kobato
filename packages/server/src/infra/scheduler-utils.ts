@@ -1,6 +1,6 @@
 import { TZDate } from '@date-fns/tz'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { onDevHostDispose, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'

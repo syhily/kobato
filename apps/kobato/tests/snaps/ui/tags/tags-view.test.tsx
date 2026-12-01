@@ -1,8 +1,8 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EditTagDialog } from '@/ui/tags/EditTagDialog'
@@ -24,7 +24,7 @@ queryMocks.infinite = {
   refetch: vi.fn(),
 }
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 describe('snapshot: TagsView', () => {
   beforeEach(() => {

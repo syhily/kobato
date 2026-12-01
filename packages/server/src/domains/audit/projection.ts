@@ -3,8 +3,8 @@ import type { z } from 'zod'
 
 import { auditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { maskIp, maskUserAgent, stripL3Markers } from '@kobato/server/domains/audit/privacy'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 
 export function parseDate(dateStr: string | undefined): Date | undefined {
   if (!dateStr) {

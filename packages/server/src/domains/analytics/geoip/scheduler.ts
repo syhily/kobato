@@ -1,5 +1,5 @@
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { runScheduledGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { registerJob, scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 import { computeNextRun } from '@kobato/server/infra/scheduler-utils'

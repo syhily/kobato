@@ -1,10 +1,10 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'

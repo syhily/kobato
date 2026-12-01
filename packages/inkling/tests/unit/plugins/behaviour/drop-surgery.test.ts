@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $isGalleryNode, GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
-import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $isGalleryNode, GalleryNode } from '@kobato/document/nodes/GalleryNode'
+import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
   $insertDraggedImage,
   $mergeImagesIntoGallery,

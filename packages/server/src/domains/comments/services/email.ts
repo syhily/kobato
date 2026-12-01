@@ -4,12 +4,12 @@ import type { Comment, User } from '@kobato/db/sqlite/types'
 import type { CommentAndUser } from '@kobato/server/domains/comments/types'
 import type { SendResult } from '@kobato/server/infra/email/types'
 
-import { escapeHtml } from '@kobato/base/sanitize/escape-html'
-import { sanitizeHtmlString } from '@kobato/base/sanitize/sanitize-html'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { findEntitySlugTitle } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { commentPlainText } from '@kobato/server/domains/comments/services/comment-body'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { sendAdminNotification } from '@kobato/server/infra/email/admin-notification'
 import { render } from '@kobato/server/infra/email/render'
 import { sendEmail } from '@kobato/server/infra/email/sender'
@@ -99,7 +99,7 @@ export async function sendNewReply(
   )
   return sendEmail(
     sourceUser.email,
-    t.format('email.newReply.subject', { siteTitle: requireBlogSettingsSection('siteIdentity').title }),
+    t.format('email.newReply.subject', { siteTitle: requireSettingsSection('siteIdentity').title }),
     html,
   )
 }
@@ -129,7 +129,7 @@ export async function sendApprovedComment(
   )
   return sendEmail(
     user.email,
-    t.format('email.commentApproved.subject', { siteTitle: requireBlogSettingsSection('siteIdentity').title }),
+    t.format('email.commentApproved.subject', { siteTitle: requireSettingsSection('siteIdentity').title }),
     html,
   )
 }

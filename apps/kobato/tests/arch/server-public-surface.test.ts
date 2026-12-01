@@ -9,7 +9,7 @@ const CONSUMING_TREES = [
   'apps/inkling-demo/src',
   'packages/api/src',
   'packages/db/src',
-  'packages/ui/src',
+  'apps/kobato/src/ui/design',
   'packages/inkling/src',
   'tools/test/src',
   'tools/pack/src',
@@ -22,6 +22,9 @@ const SERVER_PUBLIC_SURFACE: readonly string[] = [
   '@kobato/server/floor/settings/telemetry/pipeline',
   '@kobato/server/infra/image/process-pool',
   '@kobato/server/infra/sea/sea',
+  '@kobato/server/infra/sea/sea-assets',
+  '@kobato/server/floor/settings/snapshot',
+  '@kobato/server/http/middlewares/cache',
   '@kobato/server/infra/sea/sea-bootstrap',
   '@kobato/server/infra/sea/sea-cli',
 ]
@@ -30,6 +33,9 @@ const KOBATO_ENTRY = 'apps/kobato/src/server.ts'
 const KOBATO_ENTRY_SERVER_SEAM: readonly string[] = [
   '@kobato/server/bootstrap/start-kobato',
   '@kobato/server/infra/sea/sea',
+  '@kobato/server/infra/sea/sea-assets',
+  '@kobato/server/floor/settings/snapshot',
+  '@kobato/server/http/middlewares/cache',
 ]
 
 function walk(root: string, out: string[]): void {
@@ -99,10 +105,10 @@ describe('server public surface', () => {
     expect(stale, 'the surface list must match reality exactly').toEqual([])
   })
 
-  it('the kobato app boots through startKobato and reaches the server package only through the composition root and the SEA VFS seam', () => {
+  it('the kobato app boots through startKobato and reaches the server package only through the composition root, the SEA VFS seam, and the server-side modules its workspace mount needs', () => {
     const entry = readFileSync(join(REPO_ROOT, KOBATO_ENTRY), 'utf8')
     expect(entry).toContain("from '@kobato/server/bootstrap/start-kobato'")
-    expect(entry).toMatch(/await startKobato\(\{\s*assetsRoot: clientAssetsRoot\(\),/)
+    expect(entry).toMatch(/await startKobato\(\{\s*listener:/)
     expect(entry).toContain("{ mode: 'bind' }")
     expect(entry).toContain("{ mode: 'host', server: getViteDevServer()?.httpServer ?? null }")
     expect(
@@ -118,7 +124,7 @@ describe('server public surface', () => {
       .filter((specifier) => specifier === '@kobato/server' || specifier.startsWith('@kobato/server/'))
     expect(
       [...new Set(appServerImports)].sort(),
-      'the boot sequence and the workspace-serving app live in @kobato/server (ADR-0011 §5) — the app hands over its build layout and nothing else',
+      'the app composes the backend through startKobato and mounts its workspace: the server package is reached only through the composition root, the SEA asset keys, the settings snapshot reader, and the static-asset cache middleware (ADR-0009 §14)',
     ).toEqual([...KOBATO_ENTRY_SERVER_SEAM].sort())
   })
 

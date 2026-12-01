@@ -1,4 +1,4 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { datasetToGalleryImage } from '@kobato/inkling/nodes/base/utils/gallery-image-fill'
 import { adjustInsertIndexForRemoval } from '@kobato/inkling/utils/draggable/reorder-rules'

@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'
@@ -14,7 +14,7 @@ const captured = vi.hoisted(() => {
   return state
 })
 
-const orpcQueryMod = await import('@kobato/api/browser/orpc-query')
+const orpcQueryMod = await import('@kobato/sdk/browser/orpc-query')
 vi.spyOn(orpcQueryMod, 'orpcQuery', 'get').mockImplementation(() =>
   unsafeCast<typeof orpcQueryMod.orpcQuery>({
     admin: {

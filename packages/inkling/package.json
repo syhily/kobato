@@ -13,24 +13,9 @@
   },
   "exports": {
     "./host-cards": "./src/host-cards/index.ts",
-    "./headless": "./src/headless/index.ts",
-    "./headless/*": {
-      "types": [
-        "./src/headless/*.ts",
-        "./src/headless/*.tsx"
-      ],
-      "default": "./src/headless/*"
-    },
     "./types": "./types/index.d.ts",
     "./styles/*": "./src/styles/*",
     "./assets/*": "./src/assets/*",
-    "./cards/*": {
-      "types": [
-        "./src/cards/*.ts",
-        "./src/cards/*.tsx"
-      ],
-      "default": "./src/cards/*"
-    },
     "./tests/*": {
       "types": [
         "./tests/*.ts",
@@ -55,7 +40,8 @@
     "@codemirror/language": "catalog:",
     "@codemirror/view": "catalog:",
     "@kobato/api": "workspace:*",
-    "@kobato/base": "workspace:*",
+    "@kobato/document": "workspace:*",
+    "@kobato/sdk": "workspace:*",
     "@kobato/test": "workspace:*",
     "@lexical/clipboard": "catalog:",
     "@lexical/headless": "catalog:",

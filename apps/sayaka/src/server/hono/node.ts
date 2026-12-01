@@ -3,8 +3,7 @@ import type { AddressInfo } from 'node:net'
 
 import { type ServerType, serve } from '@hono/node-server'
 import { type ServeStaticOptions, serveStatic } from '@hono/node-server/serve-static'
-import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@kobato/base/distribution/sea-assets'
-import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
+import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { type Env, Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { join } from 'node:path'
@@ -20,6 +19,7 @@ import { cache } from '@/server/hono/cache-middleware'
 import { getViteDevServer } from '@/server/hono/dev-server-ref'
 import { getLogger } from '@/server/logger'
 import { seaVfsRoot } from '@/server/sea'
+import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@/server/sea-assets'
 
 const log = getLogger('hono')
 

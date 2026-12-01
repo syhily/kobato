@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $isImageNode, type BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $isImageNode, type BaseImageNode } from '@kobato/document/nodes/base/nodes/image/ImageNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import {
   backfillImageDimensions,
   clampImageCardWidth,

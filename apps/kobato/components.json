@@ -1,8 +1,20 @@
 {
-  "aliases": {
-    "ui": "@kobato/ui/components"
-  },
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-vega",
+  "rsc": false,
+  "tsx": true,
   "tailwind": {
-    "css": "src/styles/admin.css"
-  }
+    "config": "",
+    "css": "src/styles/admin.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/ui/design/components",
+    "utils": "@/ui/design/lib/cn",
+    "ui": "@/ui/design/components",
+    "lib": "@/ui/design/lib"
+  },
+  "iconLibrary": "lucide"
 }

@@ -1,4 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getEmbeddedAsset, requireExternal } from '@kobato/server/infra/sea/sea'
 import {
   SEA_NATIVE_ASSET_PREFIX,
   SEA_NATIVE_DUCKDB_ADDON_KEY,
@@ -9,8 +10,7 @@ import {
   SEA_NATIVE_META_SHARP_VERSIONS_KEY,
   SEA_NATIVE_SHARP_ADDON_KEY,
   SEA_NATIVE_SKIA_ADDON_KEY,
-} from '@kobato/base/distribution/sea-assets'
-import { getEmbeddedAsset, requireExternal } from '@kobato/server/infra/sea/sea'
+} from '@kobato/server/infra/sea/sea-assets'
 import { join } from 'node:path'
 
 function sharpPlatform(): string {

@@ -1,11 +1,11 @@
 import type { MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
 
-import { Button } from '@kobato/ui/components/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@kobato/ui/components/dialog'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Maximize2Icon } from 'lucide-react'
 
 import { MetricRows } from '@/ui/analytics/MetricRows'
+import { Button } from '@/ui/design/components/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/design/components/dialog'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface MetricDetailsDialogProps {
   title: string

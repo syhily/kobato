@@ -1,4 +1,4 @@
-import { DERIVED_SLUG_PATTERN, SLUG_MAX } from '@kobato/base/utils/slug'
+import { DERIVED_SLUG_PATTERN, SLUG_MAX } from '@kobato/api/floor/utils/slug'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
 import { describe, expect, it } from 'vitest'
 

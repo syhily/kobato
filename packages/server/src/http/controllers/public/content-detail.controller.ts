@@ -1,13 +1,13 @@
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentDetailContract } from '@kobato/api/rpc/public/content'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
 import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
 import { selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
 import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { loadDetailCritical, trackDetailPageView } from '@kobato/server/http/loaders/detail-critical'
 import { loadPagePreview } from '@kobato/server/http/loaders/page-preview'
 import { loadPostPreview } from '@kobato/server/http/loaders/post-detail'
@@ -32,7 +32,7 @@ const postBySlug = impl.postBySlug.handler(async ({ input, context }) => {
   const target: EntityTarget = { type: 'post', ownerId: idFromString(preview.post.id) }
 
   const sidebar = sidebarSelection({
-    settings: requireBlogSettingsSection('sidebar', context.settings),
+    settings: requireSettingsSection('sidebar', context.settings),
     scope: `post:${preview.sourcePost.id}`,
     now: new Date(),
     localization: context.localization,

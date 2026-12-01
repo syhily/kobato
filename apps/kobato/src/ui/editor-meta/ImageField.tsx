@@ -1,16 +1,16 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { Badge } from '@kobato/ui/components/badge'
-import { Button } from '@kobato/ui/components/button'
-import { UploadImageDialog } from '@kobato/ui/components/image-edit/UploadImageDialog'
-import { Input } from '@kobato/ui/components/input'
-import { Label } from '@kobato/ui/components/label'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useErroredSrc } from '@kobato/ui/lib/use-errored-src'
 import { ImageOffIcon, ImagePlusIcon, LinkIcon, SparklesIcon, XIcon } from 'lucide-react'
 import { type ReactNode, type DragEvent, useState } from 'react'
 
+import { Badge } from '@/ui/design/components/badge'
+import { Button } from '@/ui/design/components/button'
+import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
+import { Input } from '@/ui/design/components/input'
+import { Label } from '@/ui/design/components/label'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useErroredSrc } from '@/ui/design/lib/use-errored-src'
 import { ImageLibraryPicker } from '@/ui/editor/pickers/ImageLibraryPicker'
 export interface ImageFieldProps {
   id: string

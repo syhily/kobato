@@ -1,6 +1,7 @@
-import { useLocaleSyncHostRegistration } from '@kobato/ui/lib/LocaleSyncProvider'
-import { getLogger } from '@kobato/ui/lib/logger'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import { useLocaleSyncHostRegistration } from '@/ui/design/lib/LocaleSyncProvider'
+import { getLogger } from '@/ui/design/lib/logger'
 
 const log = getLogger('settings.flush')
 

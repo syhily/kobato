@@ -1,6 +1,5 @@
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminImagesContract } from '@kobato/api/rpc/admin/images'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import {
@@ -10,6 +9,7 @@ import {
 } from '@kobato/server/domains/images/services/admin-mutate'
 import { listImagesForAdmin } from '@kobato/server/domains/images/services/admin-read'
 import { checkImageUpload, uploadImage } from '@kobato/server/domains/images/services/upload'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { implementAuthor, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthor(adminImagesContract)
@@ -48,7 +48,7 @@ const recalculateThumbhash = impl.recalculateThumbhash.handler(async ({ input, c
 })
 
 const upload = impl.upload.handler(async ({ input, context }) => {
-  const settings = requireBlogSettingsSection('assets')
+  const settings = requireSettingsSection('assets')
   const rejection = checkImageUpload(input.file, settings.upload.maxBytes)
   if (rejection !== null) {
     throw localizedOrpcErrorDescriptor(context, rejection.code, rejection.descriptor)

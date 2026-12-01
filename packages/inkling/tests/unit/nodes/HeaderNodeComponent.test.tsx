@@ -1,7 +1,9 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import HeaderNodeComponent from '@kobato/inkling/nodes/header/HeaderNodeComponent'
 import { $createHeaderNode, HeaderNode } from '@kobato/inkling/nodes/HeaderNode'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

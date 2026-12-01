@@ -1,4 +1,4 @@
-import { thumbHashToDataURL } from '@kobato/base/utils/thumbhash'
+import { thumbHashToDataURL } from '@kobato/api/floor/assets/thumbhash'
 import { useSyncExternalStore } from 'react'
 
 const thumbhashUrlCache = new Map<string, string>()

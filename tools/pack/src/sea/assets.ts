@@ -1,3 +1,17 @@
+import { fail, writeLine } from '@kobato/pack/instance/process'
+import { run } from '@kobato/pack/sea/exec'
+import {
+  workspaceClientBuildDir,
+  observabilitySourceAssetsDir,
+  repoRoot,
+  seaIntermediatesDir,
+  seaManifestPath,
+  seaPackedAssetsDir,
+  seaSmokeWorkerBundlePath,
+  seaStagedNativesDir,
+  seaWorkerBundlePath,
+  type SeaApp,
+} from '@kobato/pack/sea/paths'
 import {
   SEA_CLIENT_ASSET_PREFIX,
   SEA_DRIZZLE_ASSET_PREFIX,
@@ -17,21 +31,7 @@ import {
   SEA_SAYAKA_CLIENT_ASSET_PREFIX,
   SEA_SMOKE_WORKER_BUNDLE_KEY,
   type SeaAssetCodec,
-} from '@kobato/base/distribution/sea-assets'
-import { fail, writeLine } from '@kobato/pack/instance/process'
-import { run } from '@kobato/pack/sea/exec'
-import {
-  workspaceClientBuildDir,
-  observabilitySourceAssetsDir,
-  repoRoot,
-  seaIntermediatesDir,
-  seaManifestPath,
-  seaPackedAssetsDir,
-  seaSmokeWorkerBundlePath,
-  seaStagedNativesDir,
-  seaWorkerBundlePath,
-  type SeaApp,
-} from '@kobato/pack/sea/paths'
+} from '@kobato/server/infra/sea/sea-assets'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'

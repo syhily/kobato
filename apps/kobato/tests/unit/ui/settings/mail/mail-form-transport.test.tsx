@@ -2,21 +2,21 @@
 
 import type { ReactElement } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
-import type { MailLoaderShape } from '@kobato/base/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
 
+import { projectMailForAdmin } from '@kobato/api/floor/settings/projection'
 import { mailDefaults } from '@kobato/api/floor/settings/sections/mail'
-import { projectMailForAdmin } from '@kobato/base/settings/projection'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 import { MailForm } from '@/ui/settings/mail/MailForm'
 
 const commit = vi.hoisted(() => vi.fn())

@@ -1,9 +1,11 @@
+import type { LinkingSettings, ListOptionItem } from '@kobato/document/types/host-integration-config'
+
+import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { AtLinkResultsPopup } from '@kobato/inkling/components/ui/AtLinkResultsPopup'
 import Portal from '@kobato/inkling/components/ui/Portal'
-import { type LinkingSettings, useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingLinkingSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { useSearchLinks, type ListOptionItem, type ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
-import { AtLinkNode, AtLinkSearchNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { useSearchLinks, type ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import {
   $commitAtLinkSelection,
   $removeAtLink,

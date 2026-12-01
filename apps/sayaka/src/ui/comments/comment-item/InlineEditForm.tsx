@@ -1,6 +1,6 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 

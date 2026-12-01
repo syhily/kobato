@@ -1,13 +1,13 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPage } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { PageFilterFieldKey } from '@/ui/pages/filter-fields'
 
 import { PagesView } from '@/ui/pages/PagesView'
@@ -46,7 +46,7 @@ queryMocks.filters = filters
 
 queryMocks.dispatch = dispatch
 
-const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
+const filterPillsMod = await import('@/ui/design/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(
   (options: Parameters<typeof filterPillsMod.useFilterPills>[0]) =>
     unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({

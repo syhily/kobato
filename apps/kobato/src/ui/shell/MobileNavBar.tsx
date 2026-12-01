@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
 
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useSidebar } from '@kobato/ui/lib/sidebar-context'
 import { EllipsisIcon, NotebookPenIcon, TrendingUpIcon, UsersIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useSidebar } from '@/ui/design/lib/sidebar-context'
 import { useIsActiveLink } from '@/ui/shell/use-is-active-link'
 
 interface MobileNavButtonProps {

@@ -1,14 +1,14 @@
 import type { FooterNavItem } from '@kobato/api/floor/settings/types'
 
 import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/api/floor/settings/socials'
-import { Button } from '@kobato/ui/components/button'
-import { Label } from '@kobato/ui/components/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
 
+import { Button } from '@/ui/design/components/button'
+import { Label } from '@/ui/design/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import {
   asFooterNavType,
   asSocialNetwork,

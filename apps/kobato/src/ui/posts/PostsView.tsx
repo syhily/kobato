@@ -1,18 +1,18 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
-import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
-import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
-import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
-import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
+import { Button } from '@/ui/design/components/button'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
+import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
+import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
+import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 import {
   buildPostFilterFields,
   postFiltersFromSearch,

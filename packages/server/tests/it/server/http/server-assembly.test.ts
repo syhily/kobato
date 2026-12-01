@@ -4,11 +4,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-  TEST_BLOG_SETTINGS_BUNDLE,
-} from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -21,6 +17,7 @@ import { onErrorHandler } from '@kobato/server/http/errors'
 import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { ORPCError } from '@orpc/contract'
 import { eq } from 'drizzle-orm'

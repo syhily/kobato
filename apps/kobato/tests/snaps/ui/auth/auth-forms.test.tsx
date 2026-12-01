@@ -1,4 +1,4 @@
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { LoginForm } from '@/ui/auth/AdminCredentialsForm'

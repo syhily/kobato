@@ -39,7 +39,12 @@ function stripComments(source: string): string {
 
 const UI_ROOT = 'apps/kobato/src/ui'
 
-const WEB_SRC_ROOTS = ['packages/ui/src', 'apps/kobato/src/ui', 'apps/sayaka/src/ui', 'packages/api/src/browser']
+const WEB_SRC_ROOTS = [
+  'apps/kobato/src/ui/design',
+  'apps/kobato/src/ui',
+  'apps/sayaka/src/ui',
+  'packages/sdk/src/browser',
+]
 
 function packageDirs(): string[] {
   const out: string[] = []
@@ -113,11 +118,10 @@ describe('structure conventions', () => {
     const roots = [
       'apps/kobato/src',
       'packages/server/src',
-      'packages/ui/src',
+      'apps/kobato/src/ui/design',
       'packages/inkling/src',
       'packages/db/src',
       'packages/api/src',
-      'packages/base/src',
     ]
     const offenders: string[] = []
     for (const root of roots) {
@@ -135,12 +139,12 @@ describe('structure conventions', () => {
   })
 
   it('keeps UI primitives free of hook definitions', () => {
-    const root = `${REPO_ROOT}/packages/ui/src/components`
+    const root = `${REPO_ROOT}/apps/kobato/src/ui/design/components`
     const offenders = walk(root)
       .filter((file) => /\.tsx?$/.test(file))
       .filter((file) => /(?:export\s+)?function\s+use[A-Z]/.test(readFileSync(file, 'utf8')))
       .map((file) => relative(REPO_ROOT, file))
-    expect(offenders, 'a context/hook pair lives in packages/ui/src/lib, never in components/').toEqual([])
+    expect(offenders, 'a context/hook pair lives in apps/kobato/src/ui/design/lib, never in components/').toEqual([])
   })
 
   it('keeps inkling test helpers out of test trees and tests out of helper dirs', () => {
@@ -340,6 +344,7 @@ describe('workspace structure conventions', () => {
       'categories',
       'comments',
       'dashboard',
+      'design',
       'editor',
       'editor-meta',
       'editor-shell',

@@ -1,13 +1,10 @@
-import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import type { SnippetDataset } from '@kobato/document/types/host-integration-config'
+
+import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import { $generateNodesFromSerializedNodes, $insertGeneratedNodes } from '@lexical/clipboard'
 import { $getSelection, type LexicalEditor, type SerializedLexicalNode } from 'lexical'
-
-export interface SnippetDataset {
-  name: string
-  value: string
-}
 
 export function isSnippetDataset(dataset: unknown): dataset is SnippetDataset {
   return (

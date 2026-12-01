@@ -1,5 +1,5 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
-import type { LexicalStateToHtmlOptions } from '@kobato/inkling/headless'
+import type { LexicalStateToHtmlOptions } from '@kobato/document/headless'
 
 import {
   KOBATO_HOST_CARD_NODE_TYPES,
@@ -9,9 +9,8 @@ import {
 } from '@kobato/api/floor/lexical/node-whitelist'
 import { resolveFootnotesSectionTitle } from '@kobato/api/floor/settings/presentation'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/inkling/headless'
-import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
+import { generateDecoratorNode, lexicalStateToHtml, lexicalStateToPlainText } from '@kobato/document/headless'
+import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {
   IMAGE_RENDER_ENV_META_KIND,
   type KobatoImageRenderEnv,
@@ -19,18 +18,19 @@ import {
   kobatoImageImportSpec,
   kobatoImageTextContent,
   renderKobatoImageNode,
-} from '@kobato/inkling/headless/cards/kobato-image'
-import { MUSIC_PLAYER_CARD_PROPERTIES, renderMusicPlayerCard } from '@kobato/inkling/headless/cards/music-player'
+} from '@kobato/document/headless/cards/kobato-image'
+import { MUSIC_PLAYER_CARD_PROPERTIES, renderMusicPlayerCard } from '@kobato/document/headless/cards/music-player'
 import {
   renderSolutionCard,
   SOLUTION_CARD_PROPERTIES,
   solutionCardTextContent,
-} from '@kobato/inkling/headless/cards/solution'
+} from '@kobato/document/headless/cards/solution'
 import {
   renderTwoColumnCard,
   TWO_COLUMN_CARD_PROPERTIES,
   twoColumnCardTextContent,
-} from '@kobato/inkling/headless/cards/two-column'
+} from '@kobato/document/headless/cards/two-column'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -81,11 +81,11 @@ class KobatoImageProjectionNode extends generateDecoratorNode({
 }
 
 function imageRenderEnv(): KobatoImageRenderEnv {
-  const assets = requireBlogSettingsSection('assets')
+  const assets = requireSettingsSection('assets')
   return {
     assetHost: assets.asset.host,
     urlTemplate: assets.storage.urlTemplate,
-    siteOrigin: requireBlogSettingsSection('siteIdentity').website,
+    siteOrigin: requireSettingsSection('siteIdentity').website,
   }
 }
 
@@ -116,7 +116,7 @@ function renderOptions(feed: boolean): LexicalStateToHtmlOptions {
     },
     resolveExportPolicy: (key) => {
       if (key === 'footnotes-section-title') {
-        return resolveFootnotesSectionTitle(requireBlogSettingsSection('content'))
+        return resolveFootnotesSectionTitle(requireSettingsSection('content'))
       }
       return undefined
     },

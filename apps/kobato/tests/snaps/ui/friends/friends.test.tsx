@@ -2,8 +2,8 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminFriend } from '@kobato/api/tests/utils/catalog'
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -53,7 +53,7 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
+vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 
 describe('snapshot: FriendsView', () => {
   it('renders the loading skeleton while fetching', () => {

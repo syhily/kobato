@@ -1,4 +1,10 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { DownloadIcon, SearchIcon } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+
+import { AuditLogRow } from '@/ui/audit/AuditLogRow'
+import { type AuditFilterQuery, buildAuditFilterFields } from '@/ui/audit/filter-fields'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -8,25 +14,19 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@kobato/ui/components/alert-dialog'
-import { Button } from '@kobato/ui/components/button'
-import { Checkbox } from '@kobato/ui/components/checkbox'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
-import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
-import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
-import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
-import { toastApiError } from '@kobato/ui/lib/toast-api-error'
-import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
-import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { DownloadIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
-
-import { AuditLogRow } from '@/ui/audit/AuditLogRow'
-import { type AuditFilterQuery, buildAuditFilterFields } from '@/ui/audit/filter-fields'
+} from '@/ui/design/components/alert-dialog'
+import { Button } from '@/ui/design/components/button'
+import { Checkbox } from '@/ui/design/components/checkbox'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
+import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
+import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
+import { toastApiError } from '@/ui/design/lib/toast-api-error'
+import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
+import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 
 const PAGE_SIZE = 20
 

@@ -1,9 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
-import { DEFAULT_TRANSFORMERS, ELEMENT_TRANSFORMERS } from '@kobato/inkling/markdown/transformers'
-import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
-import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
-import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { DEFAULT_TRANSFORMERS, ELEMENT_TRANSFORMERS } from '@kobato/document/markdown/transformers'
+import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
+import { $createCodeBlockNode, $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
+import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { $isListItemNode, $isListNode, ListItemNode, ListNode } from '@lexical/list'

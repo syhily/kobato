@@ -1,7 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
-import { orpc } from '@kobato/api/browser/client'
+import { orpc } from '@kobato/sdk/browser/client'
 
 const MATH_RENDER_DEBOUNCE_MS = 200
 

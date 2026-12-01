@@ -1,13 +1,13 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { PostFilterFieldKey } from '@/ui/posts/filter-fields'
 
 import { PostsView } from '@/ui/posts/PostsView'
@@ -55,7 +55,7 @@ mocks.query = {
 } satisfies QueryMockSlot
 
 const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
-const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
+const filterPillsMod = await import('@/ui/design/lib/use-filter-pills')
 vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(() =>
   unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
     filters,

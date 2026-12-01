@@ -1,3 +1,4 @@
+import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/api/floor/settings/projection'
 import type {
   AnalyticsSettings,
   ContentSettings,
@@ -10,10 +11,9 @@ import type {
   SiteIdentitySettings,
   SocialsSettings,
 } from '@kobato/api/floor/settings/types'
-import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/base/settings/projection'
 
-import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'

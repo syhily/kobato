@@ -1,9 +1,8 @@
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  InklingHostIntegrationProvider,
-  type FileUploader,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { type AudioNodeInstance, AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
+import { type AudioNodeInstance, AudioNode, $createAudioNode } from '@kobato/document/nodes/AudioNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { AudioNodeComponent } from '@kobato/inkling/nodes/AudioNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

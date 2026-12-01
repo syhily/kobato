@@ -1,5 +1,6 @@
-import { Skeleton } from '@kobato/ui/components/skeleton'
 import { Fragment } from 'react'
+
+import { Skeleton } from '@/ui/design/components/skeleton'
 
 export function PagesSkeleton() {
   return (

@@ -1,8 +1,8 @@
-import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { BaseVideoNode, $createBaseVideoNode, $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import { BaseVideoNode, $createBaseVideoNode, $isVideoNode } from '@kobato/document/nodes/base/nodes/video/VideoNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

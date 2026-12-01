@@ -4,8 +4,8 @@ import type { SidebarSelection } from '@kobato/server/domains/posts/services/fea
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
-import { sampleSize } from '@kobato/base/utils/sampling'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { sampleSize } from '@kobato/api/floor/utils/sampling'
 
 export interface SidebarSeedInput {
   scope: string

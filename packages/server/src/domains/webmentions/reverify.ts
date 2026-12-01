@@ -3,7 +3,7 @@ import type { WebmentionRow } from '@kobato/db/sqlite/types'
 import type { WebmentionType } from '@kobato/server/domains/webmentions/classify'
 import type { SourceMetadata } from '@kobato/server/domains/webmentions/verify'
 
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { findWebmentionById } from '@kobato/db/sqlite/operations/engagement/webmention'
 import {
   applyWebmentionReverifyFailure,

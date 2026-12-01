@@ -2,22 +2,22 @@
 
 import type { ReactElement } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 function renderUi(ui: ReactElement, locale: AppLocale = 'zh-CN') {
   return render(wrapWithI18n(ui, { locale }))
 }
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { CommentsLoaderShape } from '@kobato/base/settings/projection'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/projection'
 
-import { projectCommentsForAdmin } from '@kobato/base/settings/projection'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
+import { projectCommentsForAdmin } from '@kobato/api/floor/settings/projection'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 import { CommentsForm } from '@/ui/settings/comments/CommentsForm'
 
 typedQueryMocks()

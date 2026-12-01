@@ -1,9 +1,9 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
-import type { BackupLoaderShape } from '@kobato/base/settings/projection'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/projection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BackupFileList } from '@/ui/settings/backup/BackupFileList'

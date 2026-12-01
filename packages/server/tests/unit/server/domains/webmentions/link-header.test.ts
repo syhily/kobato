@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { webmentionLinkHeader } from '@kobato/server/domains/webmentions/link-header'
 import { describe, expect, it } from 'vitest'
 

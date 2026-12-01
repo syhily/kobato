@@ -4,11 +4,11 @@ import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/obse
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 import type { Mock } from 'vitest'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => {
@@ -27,7 +27,7 @@ const api = vi.hoisted(() => {
 const commit = vi.hoisted(() => vi.fn())
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }))
 
-vi.mock('@kobato/api/browser/orpc-query', () => {
+vi.mock('@kobato/sdk/browser/orpc-query', () => {
   const statusKey = ['test', 'observability', 'status'] as const
   return {
     orpcQuery: {

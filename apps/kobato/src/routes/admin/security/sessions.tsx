@@ -1,7 +1,7 @@
 import type { AdminSessionItem } from '@kobato/api/contracts/admin/users'
 
-import { orpc } from '@kobato/api/browser/client'
-import { compareDisplayText } from '@kobato/base/utils/format'
+import { compareDisplayText } from '@kobato/api/floor/settings/format'
+import { orpc } from '@kobato/sdk/browser/client'
 import { data } from 'react-router'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'

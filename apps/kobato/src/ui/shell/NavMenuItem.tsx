@@ -1,10 +1,10 @@
-import { SidebarMenuButton, SidebarMenuItem } from '@kobato/ui/components/sidebar'
-import { cn } from '@kobato/ui/lib/cn'
-import { useSidebar } from '@kobato/ui/lib/sidebar-context'
 import { ChevronRightIcon } from 'lucide-react'
 import { type ComponentProps, type ReactNode, createContext, use, useMemo, useState } from 'react'
 import { Link, matchPath, useLocation } from 'react-router'
 
+import { SidebarMenuButton, SidebarMenuItem } from '@/ui/design/components/sidebar'
+import { cn } from '@/ui/design/lib/cn'
+import { useSidebar } from '@/ui/design/lib/sidebar-context'
 import { useIsActiveLink } from '@/ui/shell/use-is-active-link'
 
 interface CollapsibleContextValue {

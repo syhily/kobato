@@ -1,5 +1,6 @@
-import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 import type { ComponentProps } from 'react'
+
+import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 

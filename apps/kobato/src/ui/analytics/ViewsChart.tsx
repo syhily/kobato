@@ -1,11 +1,7 @@
 import type { TimeUnit } from '@kobato/api/floor/utils/date-range'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { pickTimeUnit } from '@kobato/api/floor/utils/date-range'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useHydrated } from '@kobato/ui/lib/use-hydrated'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 
@@ -13,6 +9,10 @@ import { useAnalyticsDashboardState } from '@/ui/analytics/analytics-state-conte
 import { AnalyticsQueryState } from '@/ui/analytics/AnalyticsQueryState'
 import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useHydrated } from '@/ui/design/lib/use-hydrated'
 
 const LazyViewsChartInner = lazy(() =>
   import('@/ui/analytics/ViewsChartInner').then((module) => ({ default: module.ViewsChartInner })),

@@ -1,7 +1,8 @@
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { FileImageIcon, FileTextIcon, NotebookPenIcon } from 'lucide-react'
 import { Link } from 'react-router'
+
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function QuickActions() {
   const { t } = useI18n()

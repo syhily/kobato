@@ -1,11 +1,11 @@
 import { METRIC_TYPES, type Filters, type MetricType } from '@kobato/api/contracts/admin/analytics'
-import { Badge } from '@kobato/ui/components/badge'
-import { Button } from '@kobato/ui/components/button'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { XIcon } from 'lucide-react'
 
 import { METRIC_TYPE_LABEL_IDS, metricValueLabelId } from '@/ui/analytics/metric-labels'
+import { Badge } from '@/ui/design/components/badge'
+import { Button } from '@/ui/design/components/button'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface FiltersBarProps {
   filters: Filters

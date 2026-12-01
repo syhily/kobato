@@ -1,3 +1,5 @@
+import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
+import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
@@ -6,8 +8,6 @@ import {
   useSharedEditorStateContext,
   type SharedEditorStateContextValue,
 } from '@kobato/inkling/context/SharedEditorStateContext'
-import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
-import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'

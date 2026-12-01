@@ -1,7 +1,7 @@
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
-import { idFromString } from '@kobato/base/utils/id'
 import {
   countAuditLogs,
   fetchAuditLogActorMap,

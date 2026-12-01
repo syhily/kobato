@@ -1,17 +1,17 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 
-import { orpc } from '@kobato/api/browser/client'
-import { Button } from '@kobato/ui/components/button'
-import { Input } from '@kobato/ui/components/input'
-import { Label } from '@kobato/ui/components/label'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
 import { startAuthentication, WebAuthnAbortService } from '@simplewebauthn/browser'
 import { ArrowRightIcon, FingerprintIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Form, Link } from 'react-router'
 
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
+import { Button } from '@/ui/design/components/button'
+import { Input } from '@/ui/design/components/input'
+import { Label } from '@/ui/design/components/label'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface LoginActionData {
   method?: 'passkey' | 'password'

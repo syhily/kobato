@@ -1,15 +1,15 @@
-import type { CardRenderContext } from '@kobato/inkling/headless/cards/card-html'
+import type { CardRenderContext } from '@kobato/document/headless/cards/card-html'
 
-import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
-import { __resetProgrammaticVolumeSupportForTests } from '@kobato/inkling/cards/use-music-playback'
 import {
   MUSIC_PLAYER_CARD_CLASSES,
   type MusicPlayerCardMeta,
   musicPlayerFallbackHtml,
   renderMusicPlayerCard,
-} from '@kobato/inkling/headless/cards/music-player'
-import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
-import { stubMatchMedia } from '@kobato/inkling/tests/utils/stub-match-media'
+} from '@kobato/document/headless/cards/music-player'
+import { MusicPlayerCard } from '@kobato/sdk/cards/music-player/music-player'
+import { __resetProgrammaticVolumeSupportForTests } from '@kobato/sdk/cards/use-music-playback'
+import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
+import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { diffHtmlStructures, structureFromHtml } from '@kobato/test/dom-structure'
 import { fireEvent, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'

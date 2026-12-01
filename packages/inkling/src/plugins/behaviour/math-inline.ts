@@ -1,6 +1,6 @@
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { $isMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
+import { $isMathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
 import {
   $getNearestNodeFromDOMNode,
   $getSelection,

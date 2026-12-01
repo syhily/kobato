@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/ui/lib/use-logout', () => ({
+vi.mock('@/ui/design/lib/use-logout', () => ({
   useLogout: () => vi.fn(),
 }))
 

@@ -5,9 +5,9 @@ import type { ReactNode } from 'react'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { MemoryRouter } from 'react-router'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
   searchAuthors: vi.fn<(input: unknown) => unknown>(),
 }))
 
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({
     admin: {
@@ -44,7 +44,7 @@ const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
 
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@kobato/ui/lib/use-filter-pills')
+const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 
 import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)

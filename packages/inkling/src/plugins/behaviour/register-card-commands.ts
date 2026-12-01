@@ -2,7 +2,7 @@ import type { CardPickerStore } from '@kobato/inkling/plugins/behaviour/card-pic
 import type { CardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
+import { $isInklingCard } from '@kobato/document/nodes/base/InklingDecoratorNode'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,

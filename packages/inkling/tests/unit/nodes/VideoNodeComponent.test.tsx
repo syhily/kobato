@@ -1,10 +1,9 @@
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  InklingHostIntegrationProvider,
-  type FileUploader,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
-import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/inkling/nodes/VideoNode'
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

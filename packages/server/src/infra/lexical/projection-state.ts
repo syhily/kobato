@@ -2,7 +2,7 @@ import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexi
 
 import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/inkling/headless/cards/music-player'
+import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/document/headless/cards/music-player'
 
 export interface ProjectionStateOptions {
   feed: boolean

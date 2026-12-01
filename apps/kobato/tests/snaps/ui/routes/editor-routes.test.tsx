@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
-import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
-import { ThemeProvider } from '@kobato/ui/lib/ThemeProvider'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Outlet, useOutletContext, createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -17,6 +15,8 @@ import PageNewRouteRaw from '@/routes/editor/page/new'
 import PostAnalyticsRouteRaw from '@/routes/editor/post/analytics'
 import PostEditRouteRaw from '@/routes/editor/post/edit'
 import PostNewRouteRaw from '@/routes/editor/post/new'
+import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
+import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 
 const EditorLayoutRoute = asRoute(EditorLayoutRouteRaw)
 const PageEditRoute = asRoute(PageEditRouteRaw)

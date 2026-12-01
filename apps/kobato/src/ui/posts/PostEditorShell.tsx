@@ -6,12 +6,12 @@ import type {
 } from '@kobato/api/contracts/admin/posts'
 import type { NavigateFunction } from 'react-router'
 
-import { orpc } from '@kobato/api/browser/client'
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { useContentSettings } from '@kobato/ui/lib/blog-settings-context'
+import { orpc } from '@kobato/sdk/browser/client'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQueryClient } from '@tanstack/react-query'
 
+import { useContentSettings } from '@/ui/design/lib/blog-settings-context'
 import { EditorScreen } from '@/ui/editor-shell/EditorScreen'
 import { type EditorAdapterConfig, makeEditorAdapter } from '@/ui/editor-shell/make-editor-adapter'
 import { buildPostUpsertPayload } from '@/ui/posts/build-post-upsert-payload'

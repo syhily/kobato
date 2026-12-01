@@ -1,6 +1,6 @@
 import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { CommentsLoaderShape } from '@kobato/base/settings/projection'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/projection'
 
 export interface CommentsFormProps {
   comments: CommentsLoaderShape

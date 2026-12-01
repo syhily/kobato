@@ -7,8 +7,8 @@ const { resolveImageRef } = await import('@kobato/server/domains/images/services
 
 const db = getTestDb()
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)

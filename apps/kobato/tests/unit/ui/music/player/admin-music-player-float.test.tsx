@@ -2,7 +2,7 @@
 
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const track: AdminMusicDto = {

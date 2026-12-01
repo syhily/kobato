@@ -1,10 +1,10 @@
 import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray } from 'react-hook-form'
 
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { type ExemptPathRow, MAX_EXEMPT_PATHS } from '@/ui/settings/security/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

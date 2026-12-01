@@ -2,8 +2,8 @@ import type { LatestComment } from '@kobato/api/contracts/public/comments'
 import type { ClientTag, SidebarPostLink } from '@kobato/api/floor/catalog/model'
 import type { ReactNode } from 'react'
 
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { Link } from 'react-router'
 
 import { Tooltip } from '@/ui/design/components/Tooltip'

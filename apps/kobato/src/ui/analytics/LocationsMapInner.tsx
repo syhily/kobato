@@ -1,14 +1,14 @@
 import type { MetricRow } from '@kobato/api/contracts/admin/analytics'
 
+import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
+import { formatNumber } from '@kobato/api/floor/settings/format'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { escapeHtml } from '@kobato/base/sanitize/escape-html'
-import { formatNumber } from '@kobato/base/utils/format'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { VisSingleContainer, VisTooltip, VisTopoJSONMap, VisTopoJSONMapSelectors } from '@unovis/react'
 import { WorldMapTopoJSON } from '@unovis/ts/maps.js'
 import { useId, useMemo } from 'react'
 
 import { regionDisplayName } from '@/ui/analytics/MetricName'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface AreaDatum {
   id: string

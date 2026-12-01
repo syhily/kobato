@@ -2,7 +2,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
 
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { findUserById, updateLastLogin } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { recordSessionActivity, recordSessionLogin } from '@kobato/server/domains/auth/repo'

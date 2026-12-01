@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const PROJECT_ROOT = process.cwd()
 
-const SCANNED_ROOTS = ['packages/inkling/src/headless', 'packages/inkling/src/html', 'packages/server/src']
+const SCANNED_ROOTS = ['packages/document/src/headless', 'packages/document/src/html', 'packages/server/src']
 
 const BANNED_DOM_SPECIFIERS = ['happy-dom', '@lexical/headless/dom']
 

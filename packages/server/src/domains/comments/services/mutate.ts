@@ -6,8 +6,7 @@ import type { MetricTarget } from '@kobato/server/domains/comments/services/shar
 import type { CommentAndUser } from '@kobato/server/domains/comments/types'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
-import { idFromString } from '@kobato/base/utils/id'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import {
   findCommentRootId,
   findCommentWithSourceUser,
@@ -27,6 +26,7 @@ import {
   decideEmailGate,
 } from '@kobato/server/domains/comments/services/policy'
 import { safeResolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
@@ -152,7 +152,7 @@ async function persistComment(
 }
 
 async function notifyCommentCreated(db: Database, info: CommentAndUser, target: MetricTarget): Promise<void> {
-  if (info.email !== requireBlogSettingsSection('siteIdentity').author.email) {
+  if (info.email !== requireSettingsSection('siteIdentity').author.email) {
     fireAndForgetNotify(sendNewComment(db, info, target), log, 'new comment')
   }
   if (info.rid !== 0) {

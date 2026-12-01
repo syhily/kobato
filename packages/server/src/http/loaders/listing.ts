@@ -1,14 +1,14 @@
 import type { ContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import type { ListingExtraArgs, ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
 import type { ListingPostCard } from '@kobato/api/floor/catalog/model'
+import type { FeedLinkOptions } from '@kobato/api/floor/catalog/seo/meta'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
-import type { FeedLinkOptions } from '@kobato/base/catalog/seo/meta'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/services/public-query'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/loaders/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
@@ -92,7 +92,7 @@ export async function listingLoader<TExtra = undefined>(
     return parsedPage
   }
   const pageNum = parsedPage
-  const effectivePageSize = pageSize ?? requireBlogSettingsSection('content', settings).pagination.posts
+  const effectivePageSize = pageSize ?? requireSettingsSection('content', settings).pagination.posts
   const totalPage = calculateTotalPages(totalPosts, effectivePageSize, mergeTailWhenLessThan ?? 0)
 
   const overflow = listingOverflowSignal(rawNum, pageNum, totalPage, rootPath, allowEmpty)

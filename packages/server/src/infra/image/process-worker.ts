@@ -1,7 +1,7 @@
 import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
 import type { Metadata, Sharp } from 'sharp'
 
-import { rgbaToThumbHash } from '@kobato/base/utils/thumbhash'
+import { rgbaToThumbHash } from '@kobato/api/floor/assets/thumbhash'
 import { parentPort } from 'node:worker_threads'
 import sharp from 'sharp'
 

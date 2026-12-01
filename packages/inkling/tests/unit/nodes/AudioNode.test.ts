@@ -1,4 +1,4 @@
-import { AudioNode, $createAudioNode, $isAudioNode, INSERT_AUDIO_COMMAND } from '@kobato/inkling/nodes/AudioNode'
+import { AudioNode, $createAudioNode, $isAudioNode, INSERT_AUDIO_COMMAND } from '@kobato/document/nodes/AudioNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

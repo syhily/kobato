@@ -1,7 +1,6 @@
-import { orpc } from '@kobato/api/browser/client'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { computeDateRange } from '@kobato/api/floor/utils/date-range'
-import { type I18nValue, useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpc } from '@kobato/sdk/browser/client'
 import { Suspense, use, useState } from 'react'
 import { browser } from 'react-dom'
 
@@ -16,6 +15,7 @@ import { RecentPublishedCard } from '@/ui/dashboard/RecentPublishedCard'
 import { SearchReindexCard } from '@/ui/dashboard/SearchReindexCard'
 import { StatsGrid } from '@/ui/dashboard/StatsGrid'
 import { VisitSummaryCard } from '@/ui/dashboard/VisitSummaryCard'
+import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/dashboard'
 

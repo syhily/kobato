@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
 
+import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 // @vitest-environment jsdom
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { prerenderToHtml } from '@kobato/ui/tests/utils/render'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { prerenderToHtml } from '@tests/utils/render'
 import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
@@ -18,6 +17,7 @@ import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 're
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ErrorBoundary, Layout } from '@/root'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()

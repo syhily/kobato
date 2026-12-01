@@ -1,10 +1,10 @@
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
 
-vi.mock('@kobato/ui/components/CommentMarkdownEditor', () => ({
+vi.mock('@/ui/design/components/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: () => <div data-testid="comment-body-editor">CommentMarkdownEditor</div>,
 }))
 

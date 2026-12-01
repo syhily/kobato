@@ -1,7 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/base/settings/snapshot'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/server/floor/settings/snapshot'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { SmtpCapture, type CapturedMail } from '@kobato/server/tests/utils/smtp-capture'
 import { createServer } from 'node:net'
 

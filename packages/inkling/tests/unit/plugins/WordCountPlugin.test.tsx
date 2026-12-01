@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
+import { countWords } from '@kobato/document/utils/index'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { WordCountHandleContext } from '@kobato/inkling/context/WordCountHandleContext'
 import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
@@ -12,7 +13,6 @@ import {
   seedSelectionEditor,
   selectFirstText,
 } from '@kobato/inkling/tests/utils/selection'
-import { countWords } from '@kobato/inkling/utils/index'
 import { render, renderHook } from '@testing-library/react'
 import { type ReactNode, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,8 +20,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
-vi.mock('@kobato/inkling/utils/index', async (importActual) => {
-  const actual = await importActual<typeof import('@kobato/inkling/utils/index')>()
+vi.mock('@kobato/document/utils/index', async (importActual) => {
+  const actual = await importActual<typeof import('@kobato/document/utils/index')>()
   return { ...actual, countWords: vi.fn(actual.countWords) }
 })
 

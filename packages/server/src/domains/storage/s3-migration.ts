@@ -13,7 +13,6 @@ import {
   type StorageMigrationVerification,
 } from '@kobato/api/contracts/admin/storage'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   cancelStorageMigrationRow,
   completeStorageMigrationRow,
@@ -26,6 +25,7 @@ import {
   upsertStorageMigrationRow,
 } from '@kobato/db/sqlite/operations/system/storage'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
@@ -232,7 +232,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
       throw new DomainError('CONFLICT', descriptorFor('storage.error.migrationUnfinished'))
     }
 
-    const currentStorage = requireBlogSettingsSection('assets').storage
+    const currentStorage = requireSettingsSection('assets').storage
     const s3Active = currentStorage.enabled
     sourceConfig = s3Active ? { ...currentStorage } : null
 
@@ -328,7 +328,7 @@ export async function resumeStorageMigration(db: Database): Promise<StorageMigra
   }
 
   const sourceConfig =
-    readSourceConfig(row) ?? (row.direction === 'local-to-s3' ? null : requireBlogSettingsSection('assets').storage)
+    readSourceConfig(row) ?? (row.direction === 'local-to-s3' ? null : requireSettingsSection('assets').storage)
   launch(db, row.direction, sourceConfig, readTargetConfig(row), row.cursor, handle)
   return rowToStatus(await readRow(db))
 }
@@ -623,7 +623,7 @@ async function catchUp(
 
 async function switchStorage(db: Database, endpoints: ResolvedEndpoints): Promise<void> {
   if (endpoints.direction === 's3-to-local') {
-    const current = requireBlogSettingsSection('assets')
+    const current = requireSettingsSection('assets')
     await requireHooks().persistFlippedStorage(db, { ...current.storage, enabled: false })
     await flipDriverColumns(db, endpoints, 's3', 'local')
     await requireHooks().flipBrandingDrivers(db, 's3', 'local')

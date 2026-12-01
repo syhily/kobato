@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 const captured = vi.hoisted(() => {

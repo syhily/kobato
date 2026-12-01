@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 import type { ReactNode } from 'react'
 import type { Mock } from 'vitest'
 
@@ -8,12 +7,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { UseFileUploadOptions } from '@/ui/design/lib/use-file-upload'
+
 const hookMock = vi.hoisted(() => {
   const state: { options: UseFileUploadOptions | undefined; upload: Mock } = { options: undefined, upload: vi.fn() }
   return state
 })
 
-vi.mock('@kobato/ui/lib/use-file-upload', () => ({
+vi.mock('@/ui/design/lib/use-file-upload', () => ({
   useFileUpload: (options: UseFileUploadOptions) => {
     hookMock.options = options
     return { upload: hookMock.upload, pending: false }
@@ -28,11 +29,11 @@ vi.mock('react-router', async () => {
   }
 })
 
-vi.mock('@kobato/api/browser/orpc-query', () => ({
+vi.mock('@kobato/sdk/browser/orpc-query', () => ({
   orpcQuery: { admin: { fonts: { list: { key: () => ['admin', 'fonts', 'list'] } } } },
 }))
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 import { FontUploadButton } from '@/ui/fonts/FontUploadButton'
 

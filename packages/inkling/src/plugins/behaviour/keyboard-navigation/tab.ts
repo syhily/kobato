@@ -1,7 +1,7 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 import type { LexicalEditor, LexicalNode } from 'lexical'
 
-import { $fireFenceKeyboardShortcut } from '@kobato/inkling/markdown/card-shortcuts'
+import { $fireFenceKeyboardShortcut } from '@kobato/document/markdown/card-shortcuts'
 import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $isListItemNode } from '@lexical/list'
 import {

@@ -4,9 +4,10 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { formatUiMessage, type UiMessageTable } from '@kobato/base/i18n/format-message'
 import { ORPCError } from '@orpc/client'
 import { data, redirect } from 'react-router'
+
+import { formatUiMessage, type UiMessageTable } from '@/lib/format-message'
 
 const CSRF_FAILED_KEY = 'error.api.csrfFailed'
 

@@ -1,4 +1,4 @@
-import { AsideNode } from '@kobato/inkling/nodes/AsideNode'
+import { AsideNode } from '@kobato/document/nodes/AsideNode'
 import {
   $cycleQuoteBlock,
   $formatBlocksToHeading,

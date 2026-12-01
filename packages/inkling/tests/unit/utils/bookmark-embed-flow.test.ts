@@ -1,9 +1,9 @@
+import { $createBookmarkNode, $isBookmarkNode, BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import {
   createBookmarkEmbedFlow,
   isEmbedResponse,
   type BookmarkEmbedFlow,
 } from '@kobato/inkling/hooks/bookmark-embed-flow'
-import { $createBookmarkNode, $isBookmarkNode, BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'

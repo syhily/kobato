@@ -1,7 +1,12 @@
 import type { AdminMusicDto, MetingSearchHit, MetingSource } from '@kobato/api/contracts/admin/music'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button } from '@kobato/ui/components/button'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useMutation } from '@tanstack/react-query'
+import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/ui/design/components/button'
 import {
   Dialog,
   DialogContent,
@@ -9,20 +14,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@kobato/ui/components/input-group'
-import { Label } from '@kobato/ui/components/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { Skeleton } from '@kobato/ui/components/skeleton'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
-import { toastApiError } from '@kobato/ui/lib/toast-api-error'
-import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
-import { useMutation } from '@tanstack/react-query'
-import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
-
+} from '@/ui/design/components/dialog'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/ui/design/components/input-group'
+import { Label } from '@/ui/design/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { Skeleton } from '@/ui/design/components/skeleton'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
+import { toastApiError } from '@/ui/design/lib/toast-api-error'
+import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
 import { hitToPreviewTrack, isPreviewId, SOURCE_OPTIONS } from '@/ui/music/meting-search'
 import { useMusicPlayerActions, useMusicPlayerState } from '@/ui/music/player/music-player-context'
 import { SearchResultItem } from '@/ui/music/SearchResultItem'

@@ -1,4 +1,4 @@
-import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
 import type { ReactNode } from 'react'
 
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'

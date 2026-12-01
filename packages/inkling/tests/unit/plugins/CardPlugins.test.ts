@@ -1,11 +1,11 @@
-import { INSERT_AUDIO_COMMAND } from '@kobato/inkling/nodes/AudioNode'
-import { INSERT_BOOKMARK_COMMAND } from '@kobato/inkling/nodes/BookmarkNode'
-import { INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/ButtonNode'
-import { INSERT_CALLOUT_COMMAND } from '@kobato/inkling/nodes/CalloutNode'
-import { INSERT_FILE_COMMAND } from '@kobato/inkling/nodes/FileNode'
-import { INSERT_GALLERY_COMMAND } from '@kobato/inkling/nodes/GalleryNode'
-import { INSERT_TOGGLE_COMMAND } from '@kobato/inkling/nodes/ToggleNode'
-import { INSERT_VIDEO_COMMAND } from '@kobato/inkling/nodes/VideoNode'
+import { INSERT_AUDIO_COMMAND } from '@kobato/document/nodes/AudioNode'
+import { INSERT_BOOKMARK_COMMAND } from '@kobato/document/nodes/BookmarkNode'
+import { INSERT_BUTTON_COMMAND } from '@kobato/document/nodes/ButtonNode'
+import { INSERT_CALLOUT_COMMAND } from '@kobato/document/nodes/CalloutNode'
+import { INSERT_FILE_COMMAND } from '@kobato/document/nodes/FileNode'
+import { INSERT_GALLERY_COMMAND } from '@kobato/document/nodes/GalleryNode'
+import { INSERT_TOGGLE_COMMAND } from '@kobato/document/nodes/ToggleNode'
+import { INSERT_VIDEO_COMMAND } from '@kobato/document/nodes/VideoNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
@@ -32,7 +32,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('audio insert dispatches INSERT_CARD_COMMAND for an audio dataset', async () => {
-    const { AudioNode } = await import('@kobato/inkling/nodes/AudioNode')
+    const { AudioNode } = await import('@kobato/document/nodes/AudioNode')
     editor = createTestEditor({ nodes: [AudioNode] })
     await setupPluginTest(editor)
 
@@ -54,7 +54,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('bookmark insert requires a range selection and dispatches INSERT_CARD_COMMAND', async () => {
-    const { BookmarkNode } = await import('@kobato/inkling/nodes/BookmarkNode')
+    const { BookmarkNode } = await import('@kobato/document/nodes/BookmarkNode')
     editor = createTestEditor({ nodes: [BookmarkNode] })
     await setupPluginTest(editor)
 
@@ -85,7 +85,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('button insert rejects non-object payloads', async () => {
-    const { ButtonNode } = await import('@kobato/inkling/nodes/ButtonNode')
+    const { ButtonNode } = await import('@kobato/document/nodes/ButtonNode')
     editor = createTestEditor({ nodes: [ButtonNode] })
     await setupPluginTest(editor)
 
@@ -97,7 +97,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('callout insert dispatches INSERT_CARD_COMMAND for a callout dataset', async () => {
-    const { CalloutNode } = await import('@kobato/inkling/nodes/CalloutNode')
+    const { CalloutNode } = await import('@kobato/document/nodes/CalloutNode')
     editor = createTestEditor({ nodes: [CalloutNode] })
     await setupPluginTest(editor)
 
@@ -119,7 +119,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('file insert dispatches INSERT_CARD_COMMAND for a file dataset', async () => {
-    const { FileNode } = await import('@kobato/inkling/nodes/FileNode')
+    const { FileNode } = await import('@kobato/document/nodes/FileNode')
     editor = createTestEditor({ nodes: [FileNode] })
     await setupPluginTest(editor)
 
@@ -141,7 +141,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('gallery insert dispatches INSERT_CARD_COMMAND for a gallery dataset', async () => {
-    const { GalleryNode } = await import('@kobato/inkling/nodes/GalleryNode')
+    const { GalleryNode } = await import('@kobato/document/nodes/GalleryNode')
     editor = createTestEditor({ nodes: [GalleryNode] })
     await setupPluginTest(editor)
 
@@ -163,7 +163,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('toggle insert dispatches INSERT_CARD_COMMAND for a toggle dataset', async () => {
-    const { ToggleNode } = await import('@kobato/inkling/nodes/ToggleNode')
+    const { ToggleNode } = await import('@kobato/document/nodes/ToggleNode')
     editor = createTestEditor({ nodes: [ToggleNode] })
     await setupPluginTest(editor)
 
@@ -185,7 +185,7 @@ describe('Card insert commands (CardInsertPlugin)', () => {
   })
 
   it('video insert dispatches INSERT_CARD_COMMAND for a video dataset', async () => {
-    const { VideoNode } = await import('@kobato/inkling/nodes/VideoNode')
+    const { VideoNode } = await import('@kobato/document/nodes/VideoNode')
     editor = createTestEditor({ nodes: [VideoNode] })
     await setupPluginTest(editor)
 

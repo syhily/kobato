@@ -1,6 +1,6 @@
 import type { Friend } from '@kobato/api/floor/catalog/model'
 
-import { shuffle } from '@kobato/base/utils/sampling'
+import { shuffle } from '@kobato/api/floor/utils/sampling'
 import { useMemo } from 'react'
 
 import { Image } from '@/ui/design/components/Image'

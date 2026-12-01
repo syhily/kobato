@@ -15,6 +15,6 @@
       "@tests/*": ["./tests/*"]
     },
     "rootDirs": [".", "./.react-router/types"],
-    "types": ["vite/client", "node", "vite-plugin-svgr/client"]
+    "types": ["vite/client", "node", "vite-plugin-svgr/client", "@testing-library/jest-dom/vitest"]
   }
 }

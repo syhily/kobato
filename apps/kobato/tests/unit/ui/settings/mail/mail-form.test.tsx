@@ -1,14 +1,14 @@
-import type { MailLoaderShape } from '@kobato/base/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 typedQueryMocks()
 
-const settingsContextMod = await import('@kobato/ui/lib/blog-settings-context')
+const settingsContextMod = await import('@/ui/design/lib/blog-settings-context')
 vi.spyOn(settingsContextMod, 'useSiteIdentity').mockImplementation(
   unsafeCast<typeof settingsContextMod.useSiteIdentity>(() => ({
     author: { email: 'admin@example.com' },

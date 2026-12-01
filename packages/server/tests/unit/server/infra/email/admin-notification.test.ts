@@ -5,9 +5,9 @@ import { assertFormData } from '@kobato/server/tests/utils/assert'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { setBlogSettingsBundleForTests } = await import('@kobato/base/tests/utils/blog-settings')
+const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { fireAndForgetNotify, sendAdminNotification } = await import('@kobato/server/infra/email/admin-notification')
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 interface MailFixture {
   enabled: boolean

@@ -1,4 +1,4 @@
-import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
 
 import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
 import { fireEvent, render, screen } from '@testing-library/react'

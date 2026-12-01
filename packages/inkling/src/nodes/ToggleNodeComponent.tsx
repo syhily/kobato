@@ -1,4 +1,4 @@
-import type { ToggleNodeInstance } from '@kobato/inkling/nodes/ToggleNode'
+import type { ToggleNodeInstance } from '@kobato/document/nodes/ToggleNode'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'

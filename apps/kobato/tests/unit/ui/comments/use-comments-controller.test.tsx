@@ -1,15 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
-import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import type { ReactNode } from 'react'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { makeAdminComment, makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { type SingleDateFilterValue } from '@kobato/ui/components/filter-bar/date-filter'
-import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
+
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import {
   type CommentFilterFieldKey,
@@ -29,6 +28,8 @@ import {
   type AdminCommentsData,
   type AdminCommentsPage,
 } from '@/ui/comments/use-comments-controller'
+import { type SingleDateFilterValue } from '@/ui/design/components/filter-bar/date-filter'
+import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 const textFilterLabel = (value: Parameters<typeof textFilterLabelBase>[0]) => textFilterLabelBase(value, tZhCN)

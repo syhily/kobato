@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
 import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'

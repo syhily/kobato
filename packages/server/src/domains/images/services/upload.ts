@@ -3,7 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ImageRow } from '@kobato/db/sqlite/types'
 
-import { formatBytes } from '@kobato/base/utils/format'
+import { formatBytes } from '@kobato/api/floor/settings/format'
 import {
   findImagesByStoragePaths,
   insertImage,

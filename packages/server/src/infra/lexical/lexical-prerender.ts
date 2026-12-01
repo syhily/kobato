@@ -1,8 +1,7 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { createPromiseMemo } from '@kobato/base/utils/memo'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import {
   SHIKI_SUPPORTED_LANGUAGES,
@@ -11,6 +10,7 @@ import {
   shikiTransformers,
 } from '@kobato/server/infra/lexical/shiki'
 import { getLogger } from '@kobato/server/infra/logger'
+import { createPromiseMemo } from '@kobato/server/infra/memo'
 import katex from 'katex'
 
 const log = getLogger('lexical.prerender')

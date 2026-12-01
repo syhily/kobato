@@ -5,12 +5,12 @@ import type {
 } from '@kobato/server/domains/comments/services/comment-token'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findLiveOneTimeTokenPayloads,
   insertOneTimeToken,
   deleteOneTimeToken,
 } from '@kobato/db/sqlite/operations/identity/otp'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
 import { randomUUID } from 'node:crypto'
 
@@ -64,7 +64,7 @@ export async function issueCommentToken(
     pageKey,
     createdAt: Date.now(),
   }
-  const ttl = ttlSeconds ?? requireBlogSettingsSection('comments').comments.tokenTtlSeconds
+  const ttl = ttlSeconds ?? requireSettingsSection('comments').comments.tokenTtlSeconds
   await insertOneTimeToken(db, {
     key: `${TOKEN_KEY_PREFIX}${token}`,
     payload,

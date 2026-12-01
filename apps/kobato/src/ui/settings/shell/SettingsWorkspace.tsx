@@ -2,17 +2,17 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SecretMasks, SettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
-import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import {
   projectAssetsForAdmin,
   projectBackupForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
-} from '@kobato/base/settings/projection'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
+} from '@kobato/api/floor/settings/projection'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { type ReactNode, Children, Fragment, useCallback, useEffect, useRef } from 'react'
 
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
 import { AssetsForm } from '@/ui/settings/AssetsForm'
 import { BackupView } from '@/ui/settings/backup/BackupView'

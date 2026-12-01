@@ -1,6 +1,8 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
-import { ToggleNode, $createToggleNode } from '@kobato/inkling/nodes/ToggleNode'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { ToggleNode, $createToggleNode } from '@kobato/document/nodes/ToggleNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { ToggleNodeComponent } from '@kobato/inkling/nodes/ToggleNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

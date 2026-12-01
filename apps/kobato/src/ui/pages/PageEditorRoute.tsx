@@ -1,6 +1,6 @@
 import type { NavigateFunction } from 'react-router'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 
 import { EditorRouteLoader } from '@/ui/editor-shell/EditorRouteLoader'
 import { PageEditorShell } from '@/ui/pages/PageEditorShell'

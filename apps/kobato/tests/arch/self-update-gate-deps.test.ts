@@ -20,7 +20,6 @@ function toPosix(path: string): string {
 const PACKAGE_SRC_ROOTS: Record<string, string> = {
   server: 'packages/server/src',
   api: 'packages/api/src',
-  base: 'packages/base/src',
 }
 
 function resolveSpecifier(fromFile: string, specifier: string): string | null {

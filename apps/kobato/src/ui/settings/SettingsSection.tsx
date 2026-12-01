@@ -1,7 +1,7 @@
-import { Field, FieldContent, FieldDescription, FieldError } from '@kobato/ui/components/field'
-import { Label } from '@kobato/ui/components/label'
 import { type ReactNode, useId } from 'react'
 
+import { Field, FieldContent, FieldDescription, FieldError } from '@/ui/design/components/field'
+import { Label } from '@/ui/design/components/label'
 import { SettingsHintTooltip } from '@/ui/settings/SettingsHintTooltip'
 
 export interface SettingsControlProps {

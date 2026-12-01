@@ -3,7 +3,7 @@ import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/conten
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/api/browser/client', () => ({
+vi.mock('@kobato/sdk/browser/client', () => ({
   orpc: {
     public: {
       content: {
@@ -14,7 +14,7 @@ vi.mock('@kobato/api/browser/client', () => ({
   setCsrfToken: vi.fn(),
 }))
 
-const { orpc: stub } = await import('@kobato/api/browser/client')
+const { orpc: stub } = await import('@kobato/sdk/browser/client')
 const { guardLoader } = await import('@/lib/guard-loader')
 
 function bootWith(role: ContentBootstrapOutput['currentUser']): ContentBootstrapOutput {

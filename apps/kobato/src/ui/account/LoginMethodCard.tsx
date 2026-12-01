@@ -1,11 +1,12 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { type LoginMethod, loginMethodSchema } from '@kobato/api/contracts/account/self'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@kobato/ui/components/card'
-import { LabelledRadio } from '@kobato/ui/components/form/LabelledRadio'
-import { RadioGroup } from '@kobato/ui/components/radio-group'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useRevalidator } from 'react-router'
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/design/components/card'
+import { LabelledRadio } from '@/ui/design/components/form/LabelledRadio'
+import { RadioGroup } from '@/ui/design/components/radio-group'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface LoginMethodOption {
   value: LoginMethod

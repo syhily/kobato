@@ -1,13 +1,13 @@
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
-import { ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@kobato/ui/components/combobox'
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useLocaleSyncPublish } from '@kobato/ui/lib/LocaleSyncProvider'
 import { useEffect, useMemo, useRef } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 
+import { ComboboxContent, ComboboxItem, ComboboxTrigger, ComboboxValue } from '@/ui/design/components/combobox'
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useLocaleSyncPublish } from '@/ui/design/lib/LocaleSyncProvider'
 import { I18N_SETTINGS_ENABLED } from '@/ui/settings/feature-flags'
 import {
   DEFAULT_TIME_FORMAT_PATTERN,

@@ -4,14 +4,14 @@ import type { UpdateCheckResult, UpdateJobStatus } from '@kobato/api/contracts/a
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
-import { renderWithI18n, wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockFetch = installFetch()
 
-vi.mock('@kobato/base/distribution/app', () => ({
+vi.mock('@/lib/app-identity', () => ({
   APP_NAME: 'kobato',
   APP_VERSION: '6.4.0',
   APP_DESCRIPTION: 'a test blog',
@@ -20,7 +20,7 @@ vi.mock('@kobato/base/distribution/app', () => ({
   APP_REPOSITORY: 'https://github.com/syhily/kobato',
 }))
 
-const { orpcQuery } = await import('@kobato/api/browser/orpc-query')
+const { orpcQuery } = await import('@kobato/sdk/browser/orpc-query')
 
 const { VersionDialog } = await import('@/ui/shell/VersionDialog')
 

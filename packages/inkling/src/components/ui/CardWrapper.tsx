@@ -1,4 +1,4 @@
-import type { CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
 
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'

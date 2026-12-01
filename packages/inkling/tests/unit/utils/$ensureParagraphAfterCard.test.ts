@@ -1,4 +1,4 @@
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import {

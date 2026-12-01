@@ -1,7 +1,8 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
 

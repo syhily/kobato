@@ -1,13 +1,13 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ActiveImageFilter } from '@/ui/images/use-images-reducer'
 
+import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { ImagesView } from '@/ui/images/ImagesView'
 
 const queryMocks = typedQueryMocks()

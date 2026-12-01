@@ -75,7 +75,7 @@ const sharpMock = vi.hoisted(() => {
 
 vi.mock('sharp', () => ({ default: sharpMock.fn }))
 
-vi.mock('@kobato/base/utils/thumbhash', () => ({
+vi.mock('@kobato/api/floor/assets/thumbhash', () => ({
   rgbaToThumbHash: () => new Uint8Array([0, 1, 2, 3]),
 }))
 

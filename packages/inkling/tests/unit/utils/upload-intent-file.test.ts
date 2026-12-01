@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { FileNode, $createFileNode, type FileNodeInstance as FileNodeType } from '@kobato/inkling/nodes/FileNode'
+import { FileNode, $createFileNode, type FileNodeInstance as FileNodeType } from '@kobato/document/nodes/FileNode'
 import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'

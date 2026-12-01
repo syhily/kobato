@@ -1,10 +1,10 @@
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useOutletContext, useSearchParams } from 'react-router'
 
 import { guardLoader } from '@/lib/guard-loader'
 import { titleMeta } from '@/seo/title-meta'
 import { CommentsView } from '@/ui/comments/CommentsView'
 import { parseCommentFiltersFromSearchParams } from '@/ui/comments/use-comments-controller'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export const clientLoader = guardLoader('admin')
 

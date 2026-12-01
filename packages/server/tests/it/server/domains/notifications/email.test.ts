@@ -2,7 +2,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import {
@@ -15,6 +15,7 @@ import {
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { assertFormData, assertNumber, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 

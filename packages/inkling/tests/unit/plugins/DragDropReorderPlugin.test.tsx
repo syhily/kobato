@@ -2,7 +2,7 @@ import type { DraggableInfo, DropResolution, DropResult } from '@kobato/inkling/
 type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable/reorder-rules').resolveDrop>
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'

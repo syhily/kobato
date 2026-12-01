@@ -1,15 +1,15 @@
-import type { CardPickerRenderProps } from '@kobato/inkling/nodes/cards/host-card-registry'
+import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'
 import type { CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { AudioNode } from '@kobato/document/nodes/AudioNode'
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { resolveCardInsertCommand } from '@kobato/document/nodes/cards/card-commands'
+import { getHostCard, registerCardPicker, resolveCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
+import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
-import { AudioNode } from '@kobato/inkling/nodes/AudioNode'
-import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { resolveCardInsertCommand } from '@kobato/inkling/nodes/cards/card-commands'
 import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
-import { getHostCard, registerCardPicker, resolveCardPicker } from '@kobato/inkling/nodes/cards/host-card-registry'
-import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
@@ -542,9 +542,9 @@ describe('the insert-then-pick undo entry (fromInsert)', () => {
 
 describe('headless purity', () => {
   it('the headless surface never references the pick seam', () => {
-    const headlessFiles = readdirSync('packages/inkling/src/headless', { recursive: true })
+    const headlessFiles = readdirSync('packages/document/src/headless', { recursive: true })
       .filter((entry): entry is string => typeof entry === 'string' && entry.endsWith('.ts'))
-      .map((entry) => `packages/inkling/src/headless/${entry}`)
+      .map((entry) => `packages/document/src/headless/${entry}`)
     expect(headlessFiles.length).toBeGreaterThan(0)
     for (const file of headlessFiles) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(

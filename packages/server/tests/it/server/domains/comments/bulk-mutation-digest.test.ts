@@ -7,7 +7,7 @@ import { createCaptureMailFixture } from '@kobato/server/tests/utils/capture-mai
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/base/tests/utils/blog-settings')
+const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
 const { bulkApproveCommentsByUser, bulkDeleteCommentsByUser } =
   await import('@kobato/server/domains/comments/services/moderate')

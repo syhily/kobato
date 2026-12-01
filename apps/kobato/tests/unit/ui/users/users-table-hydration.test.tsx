@@ -1,9 +1,7 @@
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
-import { DocumentFactsProvider } from '@kobato/ui/lib/document-facts-context'
-import { I18nProvider } from '@kobato/ui/lib/I18nProvider'
-import { documentFactsFor } from '@kobato/ui/tests/utils/document-facts'
+import { documentFactsFor } from '@tests/utils/document-facts'
 // @vitest-environment jsdom
 import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -11,6 +9,8 @@ import { renderToString } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
+import { I18nProvider } from '@/ui/design/lib/I18nProvider'
 import { UsersTable } from '@/ui/users/UsersTable'
 
 const config = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!

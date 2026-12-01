@@ -1,14 +1,11 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import {
-  TEST_BLOG_SETTINGS_BUNDLE,
-  resetBlogSettingsForTests,
-  setBlogSettingsBundleForTests,
-} from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clear } from '@kobato/server/infra/cache/registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import '@kobato/server/render/warmup/content-cache'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-import type { ComponentType, SVGProps } from 'react'
+import type { ListOptionItem, SearchResult } from '@kobato/document/types/host-integration-config'
 
 import EarthIcon from '@kobato/inkling/assets/icons/inkling-earth.svg?react'
 import { createRequestTrack, type RequestScheduler } from '@kobato/inkling/services/request-track'
@@ -10,32 +10,9 @@ const URL_QUERY_REGEX = /^http|^#|^\/|^mailto:|^tel:/
 const DEFAULT_URL_OPTION_LABEL = 'Link to web page'
 const DEFAULT_URL_OPTION_HINT = 'Enter URL to create link'
 
-export interface ListOptionItem {
-  label: string
-  value: string | null
-  Icon: ComponentType<SVGProps<SVGSVGElement>>
-  highlight: boolean
-  type: string
-  metaText?: string
-  MetaIcon?: ComponentType<SVGProps<SVGSVGElement>>
-  metaIconTitle?: string
-}
-
 export interface ListOptionSection {
   label: string
   items: ListOptionItem[]
-}
-
-export interface SearchResult {
-  label: string
-  items: Array<{
-    title: string
-    url: string
-    Icon?: ComponentType<SVGProps<SVGSVGElement>>
-    metaText?: string
-    MetaIcon?: ComponentType<SVGProps<SVGSVGElement>>
-    metaIconTitle?: string
-  }>
 }
 
 export type SearchLinksFn = (term?: string) => Promise<SearchResult[] | undefined>

@@ -1,4 +1,5 @@
-import type { ListOptionItem, ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ListOptionItem } from '@kobato/document/types/host-integration-config'
+import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { LexicalNode } from 'lexical'
 
 import { LinkSuggestionList, useLinkDropdownOpenedTracking } from '@kobato/inkling/components/ui/LinkSuggestionList'

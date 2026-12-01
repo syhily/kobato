@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
+import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,

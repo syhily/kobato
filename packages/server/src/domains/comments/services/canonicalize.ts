@@ -1,14 +1,14 @@
-import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
+import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   commentEditorStateSchema,
   commentEditorStateTextLength,
   isCommentEditorStateBlank,
-} from '@kobato/base/lexical/comment-schema'
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/inkling/headless'
-import { SERVER_FILLED_NODE_FIELDS } from '@kobato/inkling/headless/artifacts'
+} from '@kobato/api/floor/lexical/comment-schema'
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { lexicalStateToPlainText, markdownToCommentState } from '@kobato/document/headless'
+import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
 import { decideContentLengthGate } from '@kobato/server/domains/comments/services/policy'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'

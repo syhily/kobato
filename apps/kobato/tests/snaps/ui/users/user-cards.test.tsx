@@ -1,7 +1,7 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'
@@ -131,7 +131,7 @@ describe('snapshot: UserOperationsCard', () => {
   })
 })
 
-const { orpcQuery } = await import('@kobato/api/browser/orpc-query')
+const { orpcQuery } = await import('@kobato/sdk/browser/orpc-query')
 
 describe('snapshot: UserDetailView', () => {
   beforeEach(() => {

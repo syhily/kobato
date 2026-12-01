@@ -1,13 +1,10 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  InklingHostIntegrationProvider,
-  type CardConfig,
-  type FileUploader,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { $isGalleryNode } from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
-import { type GalleryNodeInstance, GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { $isGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
+import { type GalleryNodeInstance, GalleryNode } from '@kobato/document/nodes/GalleryNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { GalleryNodeComponent } from '@kobato/inkling/nodes/GalleryNodeComponent'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'

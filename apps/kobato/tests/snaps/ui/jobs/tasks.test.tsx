@@ -2,8 +2,8 @@ import type { JobRunDto, JobSummaryDto, JobsListDto } from '@kobato/api/contract
 import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage'
 
 import { JOB_RUN_ERROR_PROCESS_RESTART } from '@kobato/api/contracts/admin/jobs'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RunHistoryRow, RunHistorySheet } from '@/ui/jobs/RunHistorySheet'

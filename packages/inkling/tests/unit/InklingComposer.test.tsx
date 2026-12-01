@@ -1,15 +1,17 @@
+import type { FileUploader } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { normalizeInitialEditorState, type InklingInitialEditorState } from '@kobato/document/utils/initial-document'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import InklingCollaborationContext, {
   noopWebsocketProviderFactory,
   type LexicalProviderFactory,
 } from '@kobato/inkling/context/InklingCollaborationContext'
-import { type FileUploader, useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { normalizeInitialEditorState, type InklingInitialEditorState } from '@kobato/inkling/utils/initial-document'
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'

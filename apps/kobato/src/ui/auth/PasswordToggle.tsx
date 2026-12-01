@@ -1,5 +1,6 @@
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
+
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
   const { t } = useI18n()

@@ -1,13 +1,13 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, Hono } from 'hono'
 
-import { siteUsesHttps } from '@kobato/base/settings/csp'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { siteUsesHttps } from '@kobato/api/floor/settings/csp'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { createApiApp } from '@kobato/server/http/app'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { corsMiddleware } from '@kobato/server/http/middlewares/cors'
-import { honoInstallGateMiddleware } from '@kobato/server/http/middlewares/install-gate'
-import { requestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
+import { honoInstallGateMiddleware, type InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
+import { createRequestContextMiddleware } from '@kobato/server/http/middlewares/request-context'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { trailingSlashNormaliser } from '@kobato/server/http/middlewares/trailing-slash'
 import { trustProxy } from '@kobato/server/http/middlewares/trust-proxy'
@@ -22,7 +22,12 @@ import { compress } from 'hono/compress'
 import { requestId } from 'hono/request-id'
 import { secureHeaders } from 'hono/secure-headers'
 
-export function configureMiddleware(app: Hono<Env>): void {
+export interface KobatoPipelineOptions {
+  installGate?: InstallGatePolicy
+  cookieExemptPrefixes?: readonly string[]
+}
+
+export function configureMiddleware(app: Hono<Env>, options: KobatoPipelineOptions = {}): void {
   app.onError(onErrorHandler)
   app.use(trustProxy)
   app.use(requestId())
@@ -73,8 +78,8 @@ export function configureMiddleware(app: Hono<Env>): void {
   app.use(trailingSlashNormaliser)
   app.use(honoWpDecoyMiddleware)
   app.use(requestTimeout(30_000, REQUEST_TIMEOUT_OVERRIDES))
-  app.use(requestContextMiddleware)
-  app.use(honoInstallGateMiddleware)
+  app.use(createRequestContextMiddleware({ cookieExemptPrefixes: options.cookieExemptPrefixes }))
+  app.use(honoInstallGateMiddleware(options.installGate))
 
   app.get('/health', (c) => c.json({ status: 'ok' }))
   app.get('/ready', readyHandler)

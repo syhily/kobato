@@ -1,8 +1,6 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { ComponentType } from 'react'
 
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import {
   Activity,
   Archive,
@@ -29,6 +27,8 @@ import {
 
 import type { SettingsNavGroup } from '@/ui/settings/display'
 
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
 import { useScrollSpyContext, useScrollSpyNav } from '@/ui/settings/shell/use-settings-scroll-spy'
 import { useSettingsSearch } from '@/ui/settings/shell/use-settings-search'

@@ -3,7 +3,7 @@ import type { SecretFieldConfig } from '@kobato/server/floor/settings/secrets'
 
 import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   representationRevisionsFor,
   SETTINGS_SECRET_FIELD_NAMES,

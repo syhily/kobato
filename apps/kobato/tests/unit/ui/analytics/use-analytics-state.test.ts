@@ -2,7 +2,7 @@ import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
 
 import { PRESET_KEYS, computeDateRange } from '@kobato/api/floor/utils/date-range'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { buildAnalyticsInput, useAnalyticsState } from '@/ui/analytics/use-analytics-state'

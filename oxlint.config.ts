@@ -33,15 +33,12 @@ export default defineConfig({
         { files: 'apps/sayaka/**', use: 'apps/sayaka/src/styles/public.css' },
         { files: 'apps/inkling-demo/**', use: 'apps/inkling-demo/src/styles/public.css' },
         {
-          files: [
-            'packages/inkling/src/cards/**',
-            'packages/inkling/src/headless/cards/**',
-            'packages/inkling/src/host-cards/**',
-          ],
+          files: ['packages/inkling/src/headless/cards/**', 'packages/inkling/src/host-cards/**'],
           use: 'apps/sayaka/src/styles/public.css',
         },
+        { files: 'packages/sdk/src/cards/**', use: 'apps/kobato/src/styles/admin.css' },
         { files: 'packages/inkling/**', use: 'packages/inkling/src/styles/index.css' },
-        { files: '**', use: 'packages/ui/src/styles/ui.css' },
+        { files: '**', use: 'apps/kobato/src/styles/admin.css' },
       ],
     },
   },

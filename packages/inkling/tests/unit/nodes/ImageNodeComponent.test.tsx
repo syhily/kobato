@@ -1,5 +1,7 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { ImageNodeComponent } from '@kobato/inkling/nodes/ImageNodeComponent'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'

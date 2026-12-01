@@ -1,9 +1,9 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
+import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { visitLexicalNodes } from '@kobato/base/lexical/walk'
-import { idFromString } from '@kobato/base/utils/id'
 import { findImagesByIds, updateImageNote } from '@kobato/db/sqlite/operations/content/image'
 
 interface ImageNodeView extends LexicalNodeJson {

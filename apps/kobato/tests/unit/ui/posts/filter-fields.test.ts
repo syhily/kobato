@@ -1,11 +1,11 @@
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { describe, expect, it, vi } from 'vitest'
+
 import {
   filterPillsReducer,
   type ActiveFilter,
   type FilterPillsAction,
-} from '@kobato/ui/components/filter-bar/filter-pills-reducer'
-import { describe, expect, it, vi } from 'vitest'
-
+} from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import {
   buildPostFilterFields as buildPostFilterFieldsBase,
   deriveStatusFields,

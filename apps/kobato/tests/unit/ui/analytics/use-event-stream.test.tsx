@@ -9,7 +9,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEventStream } from '@/ui/analytics/use-event-stream'
 
 const api = vi.hoisted(() => ({ events: vi.fn() }))
-const apiClientMod = await import('@kobato/api/browser/client')
+const apiClientMod = await import('@kobato/sdk/browser/client')
 vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
   unsafeCast<typeof apiClientMod.orpc>({ admin: { analytics: { events: api.events } } }),
 )

@@ -1,4 +1,4 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 import { type SyntheticEvent, useCallback, useRef, useState } from 'react'
 

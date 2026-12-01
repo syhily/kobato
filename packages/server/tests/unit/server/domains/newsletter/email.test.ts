@@ -1,4 +1,5 @@
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { createCaptureMailFixture, parseMail } from '@kobato/server/tests/utils/capture-mail'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 

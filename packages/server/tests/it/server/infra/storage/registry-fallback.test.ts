@@ -1,9 +1,10 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { STORAGE_DIR } from '@kobato/server/infra/data-paths'
 import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
 import { activeBackend, isS3Primary } from '@kobato/server/infra/storage/registry'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { TEST_ENV } from '@kobato/test/env'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'

@@ -1,4 +1,4 @@
-import type { BookmarkData } from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
+import type { BookmarkData } from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -6,7 +6,7 @@ import {
   BaseBookmarkNode,
   $createBaseBookmarkNode,
   $isBookmarkNode,
-} from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
+} from '@kobato/document/nodes/base/nodes/bookmark/BookmarkNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'

@@ -1,6 +1,6 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
+import { renderHookWithI18n } from '@tests/utils/i18n-render'
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -52,7 +52,7 @@ vi.mock('@/ui/editor-shell/use-editor-keyboard-shortcuts', () => ({
   useEditorKeyboardShortcuts: vi.fn(),
 }))
 
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/inkling/tests/utils/lexical'
+import { lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 
 import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 

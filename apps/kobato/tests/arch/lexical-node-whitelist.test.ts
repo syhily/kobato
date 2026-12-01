@@ -1,8 +1,8 @@
+import { commentEditorStateSchema } from '@kobato/api/floor/lexical/comment-schema'
 import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
-import { COMMENT_EDITOR_NODES } from '@kobato/inkling/headless'
+import { COMMENT_EDITOR_NODES } from '@kobato/document/headless'
 import { describe, expect, it } from 'vitest'
 
 import { PAGE_EDITOR_NODES } from '@/ui/editor/page-editor-nodes'

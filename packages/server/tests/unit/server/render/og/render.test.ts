@@ -1,6 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { Buffer } from 'node:buffer'

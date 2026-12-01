@@ -1,5 +1,5 @@
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { PostRow } from '@/ui/posts/PostRow'

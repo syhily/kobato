@@ -1,7 +1,7 @@
 import type { CardUploadEntry } from '@kobato/inkling/plugins/behaviour/file-drop-routing'
 
-import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
-import { VideoNode } from '@kobato/inkling/nodes/VideoNode'
+import { ImageNode } from '@kobato/document/nodes/ImageNode'
+import { VideoNode } from '@kobato/document/nodes/VideoNode'
 import {
   claimDroppedFiles,
   getAcceptableMimeTypes,

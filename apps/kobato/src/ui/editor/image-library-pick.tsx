@@ -1,10 +1,10 @@
 import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
-import type { CardPickerRenderProps } from '@kobato/inkling/nodes/cards/host-card-registry'
+import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'
 
+import { registerCardPicker } from '@kobato/document/nodes/cards/host-card-registry'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { isKobatoImageNode, type KobatoImageNode } from '@kobato/inkling/host-cards'
-import { registerCardPicker } from '@kobato/inkling/nodes/cards/host-card-registry'
 
 import { toSiteOwnedImageSrc } from '@/ui/editor/image-insert-override'
 import { ImageLibraryPicker } from '@/ui/editor/pickers/ImageLibraryPicker'

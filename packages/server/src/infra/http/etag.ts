@@ -1,7 +1,7 @@
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
-import { APP_VERSION } from '@kobato/base/distribution/app'
-import { formatLocalDate } from '@kobato/base/utils/site-date'
+import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { createHash } from 'node:crypto'
 
 export interface RepresentationFingerprint {

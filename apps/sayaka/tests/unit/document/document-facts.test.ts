@@ -1,10 +1,10 @@
 import type { ContentBootstrapI18n } from '@kobato/api/contracts/public/content'
 
+import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
-import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
 
 import type { DocumentFonts } from '@/ui/document/document-facts-context'

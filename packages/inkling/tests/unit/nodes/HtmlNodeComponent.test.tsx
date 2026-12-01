@@ -1,5 +1,7 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { HtmlNodeComponent } from '@kobato/inkling/nodes/HtmlNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'

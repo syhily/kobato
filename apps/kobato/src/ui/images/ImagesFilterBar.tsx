@@ -1,14 +1,15 @@
 import type { AdminImageKind } from '@kobato/api/floor/assets/images'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { cn } from '@kobato/ui/lib/cn'
-import { type I18nValue, useI18n } from '@kobato/ui/lib/I18nProvider'
 import { FunnelIcon, FunnelPlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import type { ActiveImageFilter, ImageFilterField } from '@/ui/images/use-images-reducer'
+
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
+import { cn } from '@/ui/design/lib/cn'
+import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface ImagesFilterBarProps {
   filters: ActiveImageFilter[]

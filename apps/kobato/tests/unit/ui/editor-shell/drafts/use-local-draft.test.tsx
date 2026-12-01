@@ -29,9 +29,9 @@ afterAll(() => {
 })
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 
 import { useLocalDraft } from '@/ui/editor-shell/drafts/use-local-draft'
 

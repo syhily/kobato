@@ -1,7 +1,5 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import {
   ArrowLeftIcon,
   ChartLineIcon,
@@ -15,6 +13,9 @@ import {
 import { Link } from 'react-router'
 
 import type { EditorToolbarState } from '@/ui/editor-shell/editor-shell-types'
+
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface EditorToolbarProps {
   mode: 'create' | 'edit'

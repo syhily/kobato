@@ -3,7 +3,7 @@ import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { TrackPageViewOptions } from '@kobato/server/domains/analytics/track'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { engineOf } from '@kobato/db/duckdb/connection'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
@@ -18,6 +18,7 @@ import { flushPageViews } from '@kobato/server/domains/analytics/services/pv-bat
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAccessEvents, closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 

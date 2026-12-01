@@ -1,12 +1,12 @@
-import type { ButtonNodeInstance } from '@kobato/inkling/nodes/ButtonNode'
+import type { ButtonNodeInstance } from '@kobato/document/nodes/ButtonNode'
 import type { ChangeEvent } from 'react'
 
+import { $isButtonNode } from '@kobato/document/nodes/base/nodes/button/ButtonNode'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { ButtonCard } from '@kobato/inkling/components/ui/cards/ButtonCard'
 import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreContext'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { $isButtonNode } from '@kobato/inkling/nodes/base/nodes/button/ButtonNode'
 import { type NodeKey } from 'lexical'
 export interface ButtonNodeComponentProps {
   alignment?: string

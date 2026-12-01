@@ -1,8 +1,8 @@
 import type { UpdateCheckResult } from '@kobato/api/contracts/admin/update'
 
-import { APP_VERSION } from '@kobato/base/distribution/app'
 import { startUpdateJob } from '@kobato/server/domains/update/job'
 import { fetchLatestRelease } from '@kobato/server/domains/update/release'
+import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { evaluateSelfUpdateGate } from '@kobato/server/infra/sea/self-update-gate'

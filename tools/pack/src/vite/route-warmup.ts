@@ -1,44 +1,177 @@
 import type { Plugin } from 'vite'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  CHUNKS_SENTINEL,
-  WARMUP_GLOBAL_EXCLUDED_PATTERNS,
-  type RouteManifest,
-} from '@kobato/base/distribution/route-warmup'
-import {
-  collectManifestChunks,
-  parseClientManifest,
-  type WarmupManifest,
-} from '@kobato/base/distribution/warmup-manifest'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { build } from 'vite'
 
-export const TIER1_ROUTES = ['root', 'routes/layout', 'routes/home']
+export interface RouteManifestEntry {
+  module: string
+  imports: string[]
+}
 
-export const TIER2_PREFIXES = ['routes/']
+export interface RouteManifestRoute {
+  id: string
+  parentId?: string
+  path?: string
+  index?: boolean
+  module: string
+  imports: string[]
+  clientActionModule?: string
+  clientLoaderModule?: string
+  clientMiddlewareModule?: string
+  hydrateFallbackModule?: string
+}
 
-export const IDLE_SIZE_LIMIT = 100 * 1024
+export interface RouteManifest {
+  entry: RouteManifestEntry
+  routes: Record<string, RouteManifestRoute>
+}
+
+export interface WarmupManifest {
+  version: number
+  tier1: string[]
+  tier2: string[]
+}
+
+export const DEFAULT_IDLE_SIZE_LIMIT = 100 * 1024
+
+export const WARMUP_MANIFEST_FILE_NAME = 'warmup-manifest.json'
+
+export const ROUTE_WARMUP_VIRTUAL_ID = 'virtual:kobato-route-warmup'
 
 export interface RouteWarmupTiering {
-  tier1Routes?: readonly string[]
-  tier2Prefixes?: readonly string[]
+  tier1Routes: readonly string[]
+  tier2Prefixes: readonly string[]
 }
 
 export interface RouteWarmupPluginOptions extends RouteWarmupTiering {
   warmupEntry: string
+  excludedChunkPatterns: readonly string[]
+  chunksSentinel: string
+  idleSizeLimit?: number
 }
 
-export function deriveTier2RouteIds(manifest: RouteManifest, tiering: RouteWarmupTiering = {}): string[] {
-  const tier1 = new Set<string>(tiering.tier1Routes ?? TIER1_ROUTES)
-  const prefixes = tiering.tier2Prefixes ?? TIER2_PREFIXES
-  return Object.keys(manifest.routes).filter((id) => !tier1.has(id) && prefixes.some((prefix) => id.startsWith(prefix)))
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
-const EXCLUDED_PATTERNS = WARMUP_GLOBAL_EXCLUDED_PATTERNS.map((p) => new RegExp(p))
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string')
+}
 
-function loadServerManifest(clientAssetsDir: string): RouteManifest | null {
+function isRouteManifestRoute(value: unknown): value is RouteManifestRoute {
+  if (!isRecord(value)) {
+    return false
+  }
+  return (
+    typeof value.id === 'string' &&
+    typeof value.module === 'string' &&
+    isStringArray(value.imports) &&
+    (value.parentId === undefined || typeof value.parentId === 'string') &&
+    (value.path === undefined || typeof value.path === 'string') &&
+    (value.index === undefined || typeof value.index === 'boolean') &&
+    (value.clientActionModule === undefined || typeof value.clientActionModule === 'string') &&
+    (value.clientLoaderModule === undefined || typeof value.clientLoaderModule === 'string') &&
+    (value.clientMiddlewareModule === undefined || typeof value.clientMiddlewareModule === 'string') &&
+    (value.hydrateFallbackModule === undefined || typeof value.hydrateFallbackModule === 'string')
+  )
+}
+
+function isRouteManifest(value: unknown): value is RouteManifest {
+  if (!isRecord(value)) {
+    return false
+  }
+  const entry = value.entry
+  if (!isRecord(entry) || typeof entry.module !== 'string' || !isStringArray(entry.imports)) {
+    return false
+  }
+  const routes = value.routes
+  if (!isRecord(routes)) {
+    return false
+  }
+  for (const route of Object.values(routes)) {
+    if (!isRouteManifestRoute(route)) {
+      return false
+    }
+  }
+  return true
+}
+
+export function parseClientManifest(content: string): RouteManifest | null {
+  const prefix = 'window.__reactRouterManifest='
+  if (!content.startsWith(prefix)) {
+    return null
+  }
+  try {
+    const jsonText = content.slice(prefix.length).replace(/;\s*$/, '')
+    const parsed: unknown = JSON.parse(jsonText)
+    if (!isRouteManifest(parsed)) {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function matchesAny(chunk: string, patterns: readonly RegExp[]): boolean {
+  const name = chunk.split('/').pop() ?? chunk
+  return patterns.some((p) => p.test(name))
+}
+
+export function collectManifestChunks(
+  manifest: RouteManifest,
+  ids: readonly string[],
+  excludePatterns: readonly RegExp[] = [],
+): string[] {
+  const chunks = new Set<string>()
+  const add = (chunk: string) => {
+    if (!matchesAny(chunk, excludePatterns)) {
+      chunks.add(chunk)
+    }
+  }
+  for (const id of ids) {
+    if (id === 'entry') {
+      const entry = manifest.entry
+      if (entry) {
+        add(entry.module)
+        for (const imp of entry.imports) {
+          add(imp)
+        }
+      }
+      continue
+    }
+    const route = manifest.routes[id]
+    if (!route) {
+      continue
+    }
+    add(route.module)
+    for (const imp of route.imports) {
+      add(imp)
+    }
+    for (const extra of [
+      route.clientActionModule,
+      route.clientLoaderModule,
+      route.clientMiddlewareModule,
+      route.hydrateFallbackModule,
+    ]) {
+      if (extra) {
+        add(extra)
+      }
+    }
+  }
+  return [...chunks]
+}
+
+export function deriveTier2RouteIds(manifest: RouteManifest, tiering: RouteWarmupTiering): string[] {
+  const tier1 = new Set<string>(tiering.tier1Routes)
+  return Object.keys(manifest.routes).filter(
+    (id) => !tier1.has(id) && tiering.tier2Prefixes.some((prefix) => id.startsWith(prefix)),
+  )
+}
+
+function loadClientManifest(clientAssetsDir: string): RouteManifest | null {
   try {
     const files = readdirSync(clientAssetsDir)
     const manifestFile = files.find((f) => f.startsWith('manifest-') && f.endsWith('.js'))
@@ -55,7 +188,7 @@ function loadServerManifest(clientAssetsDir: string): RouteManifest | null {
     }
     return manifest
   } catch (err) {
-    console.error('[route-warmup] failed to load server manifest', err instanceof Error ? err.message : String(err))
+    console.error('[route-warmup] failed to load the client manifest', err instanceof Error ? err.message : String(err))
     return null
   }
 }
@@ -75,12 +208,13 @@ function loadChunkSizes(clientAssetsDir: string, manifest: RouteManifest): Map<s
   return sizes
 }
 
-const VIRTUAL_ID = 'virtual:kobato-route-warmup'
-const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`
+const RESOLVED_VIRTUAL_ID = `\0${ROUTE_WARMUP_VIRTUAL_ID}`
 
 export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
+  const { warmupEntry, chunksSentinel } = options
   const tiering: RouteWarmupTiering = { tier1Routes: options.tier1Routes, tier2Prefixes: options.tier2Prefixes }
-  const warmupEntry = options.warmupEntry
+  const idleSizeLimit = options.idleSizeLimit ?? DEFAULT_IDLE_SIZE_LIMIT
+  const excludedPatterns = options.excludedChunkPatterns.map((pattern) => new RegExp(pattern))
   let isServe = false
   let compiledWarmupPromise: Promise<string> | null = null
 
@@ -106,7 +240,7 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
         const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => ('output' in r ? r.output : []))
         for (const chunk of outputs) {
           if (chunk.type === 'chunk' && chunk.fileName.endsWith('.js')) {
-            if (!chunk.code.includes(CHUNKS_SENTINEL)) {
+            if (!chunk.code.includes(chunksSentinel)) {
               throw new Error(
                 '[route-warmup] bundled inline script is missing the chunk sentinel — did the minifier config change?',
               )
@@ -129,7 +263,7 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
     },
 
     resolveId(id) {
-      if (id === VIRTUAL_ID) {
+      if (id === ROUTE_WARMUP_VIRTUAL_ID) {
         return RESOLVED_VIRTUAL_ID
       }
     },
@@ -167,7 +301,7 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
           return
         }
 
-        const manifest = loadServerManifest(clientAssetsDir)
+        const manifest = loadClientManifest(clientAssetsDir)
         if (!manifest) {
           return
         }
@@ -179,32 +313,31 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
 
         const chunkSizes = loadChunkSizes(clientAssetsDir, manifest)
 
-        const filterTier = (chunks: string[], isIdle: boolean, excludeAlreadyIn: Set<string>): string[] => {
+        const filterTier = (chunks: readonly string[], isIdle: boolean, excludeAlreadyIn: ReadonlySet<string>) => {
           const result: string[] = []
-          for (const c of chunks) {
-            if (excludeAlreadyIn.has(c)) {
+          for (const chunk of chunks) {
+            if (excludeAlreadyIn.has(chunk)) {
               continue
             }
-            const name = c.split('/').pop() ?? c
-            if (EXCLUDED_PATTERNS.some((p) => p.test(name))) {
+            if (matchesAny(chunk, excludedPatterns)) {
               continue
             }
-            if (isIdle && (chunkSizes.get(c) ?? 0) > IDLE_SIZE_LIMIT) {
+            if (isIdle && (chunkSizes.get(chunk) ?? 0) > idleSizeLimit) {
               continue
             }
-            result.push(c)
+            result.push(chunk)
           }
           return [...new Set(result)]
         }
 
-        const t1Raw = collectManifestChunks(manifest, [...(tiering.tier1Routes ?? TIER1_ROUTES)])
+        const tier1Chunks = collectManifestChunks(manifest, tiering.tier1Routes, excludedPatterns)
         for (const imp of manifest.entry.imports) {
-          t1Raw.push(imp)
+          tier1Chunks.push(imp)
         }
 
-        const tier1 = filterTier(t1Raw, false, new Set())
+        const tier1 = filterTier(tier1Chunks, false, new Set())
         const tier2 = filterTier(
-          collectManifestChunks(manifest, deriveTier2RouteIds(manifest, tiering)),
+          collectManifestChunks(manifest, deriveTier2RouteIds(manifest, tiering), excludedPatterns),
           true,
           new Set(tier1),
         )
@@ -215,14 +348,13 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
           tier2,
         }
 
-        const manifestPath = join(clientAssetsDir, 'warmup-manifest.json')
-        writeFileSync(manifestPath, JSON.stringify(warmupManifest, null, 2))
+        writeFileSync(join(clientAssetsDir, WARMUP_MANIFEST_FILE_NAME), JSON.stringify(warmupManifest, null, 2))
 
-        const fmt = (arr: string[]) => {
-          const totalKb = arr.reduce((sum, c) => sum + (chunkSizes.get(c) ?? 0), 0) / 1024
-          return `${arr.length} chunks (~${totalKb.toFixed(0)} KB)`
+        const summarize = (chunks: readonly string[]) => {
+          const totalKb = chunks.reduce((sum, chunk) => sum + (chunkSizes.get(chunk) ?? 0), 0) / 1024
+          return `${chunks.length} chunks (~${totalKb.toFixed(0)} KB)`
         }
-        console.warn(`[route-warmup] Manifest written:\n  tier1: ${fmt(tier1)}\n  tier2: ${fmt(tier2)}`)
+        console.warn(`[route-warmup] Manifest written:\n  tier1: ${summarize(tier1)}\n  tier2: ${summarize(tier2)}`)
       },
     },
   }

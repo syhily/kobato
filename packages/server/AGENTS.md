@@ -1,167 +1,98 @@
 # Server conventions
 
-`packages/server/src/` (`@kobato/server`) knows no frontend framework: it imports NO `react-router` (pinned by the arch
-test), and besides `@kobato/db`, `@kobato/api`, `@kobato/base`, and `@kobato/inkling` through `/headless` it imports no
-other workspace package — never `@kobato/ui`. There is no `createSsrCaller` and no React Router mount — every frontend
-caller reaches the apiRouter over HTTP (`/rpc/*`), and the package owns the backend's boot sequence
-(`bootstrap/start-kobato.ts`) and the Hono app that serves the workspace shell (`http/kobato-app.ts`).
-
-```
-server/
-├── assets/     # Static asset blobs + manifest (data, outside the layer graph).
-├── bootstrap/  # Composition root: startKobato, engine lifecycles and wire* seams.
-├── infra/      # Technical primitives — zero business knowledge (src/infra/AGENTS.md).
-├── domains/    # Self-contained business modules (one folder per domain).
-├── floor/      # The server's own former floor modules (secrets, server catalogs, projections — below).
-├── http/       # HTTP perimeter (oRPC + Hono).
-└── render/     # Output products (RSS/Atom, OG, calendar, SEO).
-```
+`packages/server/src/` (`@kobato/server`) knows no frontend framework: no `react-router`, no `createSsrCaller`, no
+document rendering — every frontend caller reaches the apiRouter over HTTP (`/rpc/*`). Of kobato it imports only
+`@kobato/db`, `@kobato/api`, and `@kobato/document` through `/headless` (the stored document model — never the editor,
+never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`) and the API Hono app
+(`http/kobato-app.ts`); the workspace is `apps/kobato`'s, mounted through `startKobato`'s `mount`.
 
 ## Layer graph (`apps/kobato/tests/arch/server-layers.test.ts`)
 
-- `floor/` is the server's half of the old floor package: `catalog/projection` (the detail/listing projections),
-  `i18n/server-catalog` + `i18n/messages/server/*` (the server message catalogs and their selectors), `settings/secrets`
-  (`SECRET_FIELDS`, redaction, mask metadata), `settings/app-localization`, `settings/representation-scopes`, and
-  `settings/telemetry/*` (the OpenObserve stream/metric/pipeline identity). It imports no `infra/`, `domains/`, `http/`,
-  `render/`, or `bootstrap/` module (pinned); every other layer may import it. The contract-vocabulary half lives in
-  `@kobato/api/floor`, the shared isomorphic helpers in `@kobato/base`.
-
-- Only `bootstrap/` may know every layer. `bootstrap/start-kobato.ts` is the composition root: `startKobato(options)`
-  builds the app, wraps its fetch handler (`http/leaked-response.ts`) before anything binds it, listens (or adopts the
-  host's HTTP server) and registers the server and the restart app, then runs migrations and secrets, the settings
-  refresh and the comment-markdown backfill, settings hydration, observability provisioning and retention, the job
-  registry and the schedulers, the setup token, and the process pool, in that order, with the run-once guards
-  (`migrationsRan`, `bootStepsRan` — the secrets migration, the settings refresh, the comment-markdown backfill, and the
-  job start — `domains/observability/runtime-manager.started`, the `ManagedEngine` handles, the per-module disposers)
-  kept in the dev-host state store (`infra/dev-host-state.ts`; `apps/kobato/AGENTS.md`) — never in
-  `import.meta.hot.data`, which no module under the package reads; nothing inside the package imports the composition
-  root (pinned). The engine lifecycles (`db-lifecycle`, `analytics-lifecycle`) are the one `bootstrap/` seam the request
-  pipeline and the analytics controllers reach. `assets/` is static data outside the import graph. A file belongs to
-  exactly one root.
-- `infra/*` imports nothing from `domains/`, `http/`, or `render/`. `domains/*` imports nothing from `bootstrap/*`:
-  wiring goes through `wire*` seams; background jobs self-register on `infra/job-registry`.
-- `http/controllers/*` and `http/loaders/*` orchestrate only; `render/*` never persists.
-- A domain's `repos/**` is private; cross-domain consumers import the surface
-  (`apps/kobato/tests/arch/server-public-surface.test.ts`). Domain imports stay acyclic — a cycle resolves through an
-  injected parameter wired by the caller.
-- `drizzle-orm` is a test-only devDependency; production source imports no persistence driver or unwrap seam. No barrel
-  `index.ts`, no `*.server.ts` suffix.
-- Naming: `kebab-case.ts`/`.tsx`; entity domains plural, mass nouns singular; `*.controller.ts` only for router-owning
-  controllers; every `http/loaders/*.ts` exports a loader.
-
-infra/ conventions (config table, cache planes, job registry, safe-fetch, SEA runtime, email rendering) live in
-`src/infra/AGENTS.md`; domains with dedicated docs: `src/domains/{backup,storage,fonts}/AGENTS.md`.
+- Only `bootstrap/` may know every layer; `startKobato` is the composition root and nothing inside the package imports
+  it. It wraps the app's fetch handler (`http/leaked-response.ts`) before anything binds it, listens (or adopts the
+  host's HTTP server), then runs migrations and secrets, the settings refresh and the comment-markdown backfill,
+  settings hydration, observability provisioning and retention, the job registry and schedulers, the setup token, and
+  the process pool — in that order. Run-once state lives in the dev-host state store (`infra/dev-host-state.ts`), never
+  in `import.meta.hot.data`, which no module under the package reads. The engine lifecycles (`db-lifecycle`,
+  `analytics-lifecycle`) are the one `bootstrap/` seam the request pipeline and the analytics controllers reach.
+- `floor/` is the server's half of the contract vocabulary: the detail/listing projections, the server message catalogs,
+  secrets (`SECRET_FIELDS`, redaction), app localization, representation scopes, and the telemetry identity. It imports
+  nothing from `infra/`, `domains/`, `http/`, `render/`, or `bootstrap/`; every other layer may import it. The
+  settings-bundle snapshot store and its readers are `floor/settings/snapshot.ts`; the pure readers that take an
+  explicit bundle are the contract's (`@kobato/api/floor/settings/getters`).
+- `infra/*` imports nothing from `domains/`, `http/`, or `render/`; `domains/*` import nothing from `bootstrap/*` —
+  wiring goes through `wire*` seams and background jobs self-register on `infra/job-registry`. Controllers and loaders
+  orchestrate only — logic stays in `domains/<x>/service.ts`; `render/*` never persists. A domain's `repos/**` is
+  private (`apps/kobato/tests/arch/server-public-surface.test.ts`); domain imports stay acyclic — a cycle resolves
+  through an injected parameter wired by the caller. A file belongs to exactly one root.
+- `drizzle-orm` is a test-only devDependency. No barrel `index.ts`, no `*.server.ts` suffix; `*.controller.ts` only for
+  router-owning controllers; every `http/loaders/*.ts` exports a loader.
+- `infra/` conventions live in `src/infra/AGENTS.md`; `src/domains/{backup,storage,fonts}/AGENTS.md` cover their
+  domains.
 
 ## domains/
 
-One folder per business domain; base vocabulary `schema.ts / repo.ts / service.ts / projection.ts / cache.ts` plus
-feature files. Once a subdirectory exists (`services/`, `repos/`), the root file MUST NOT coexist.
+One folder per business domain with the base vocabulary `schema.ts / repo.ts / service.ts / projection.ts / cache.ts`;
+once a subdirectory exists (`services/`, `repos/`) the root file must not coexist. Strata: Core (`content`, `posts`,
+`pages`, `settings`), Feature (`auth`, `users`, `comments`, `taxonomies`, `images`, `assets`, `fonts`, `music`,
+`friends`, `newsletter`, `webmentions`, `notifications`), Platform (`analytics`, `audit`, `backup`, `update`, `storage`)
+— Platform services are leaves, and `update/` must close the listen socket before spawning its replacement.
 
-- Strata: **Core** (`content`, `posts`, `pages`, `settings`), **Feature** (`auth`, `users`, `comments`, `taxonomies`,
-  `images`, `assets`, `fonts`, `music`, `friends`, `newsletter`, `webmentions`, `notifications`), **Platform**
-  (`analytics`, `audit`, `backup`, `update`, `storage`); Platform services are leaves. `update/` MUST close the listen
-  socket before spawning the replacement.
 - `notifications/`: creation fans out `notification_recipient` rows (unread = `readAt IS NULL`); recall is a soft delete
-  (`recalled_at` stamps only where NULL, every read filters it, audits fire only on the first call); `direct` is always
-  replyable, `admin` never, `broadcast` only for NON-ADMIN recipients (a reply to a replyable broadcast forks a new
-  `direct` thread); reads/replies gate on `isThreadParticipant`; broadcasts never email; every read resolves through
-  `domains/notifications/message.ts`.
-- `comments/`: a comment's wire `body` is its Markdown source (`COMMENT_BODY_MAX_CHARS` bound in the contract).
-  `services/canonicalize.ts` parses it through Inkling's headless `markdownToCommentState`, gates it (block/link/length
-  limits, blank check), and stores the prerendered `content` HTML beside the unchanged Markdown; `previewCommentContent`
-  is the same render without persistence, answering `public.comments.preview`, which draws on its own keyed budget
-  (`rateLimitByIp('comment-preview', 'resource')`) separate from the comment-post limiter. `services/comment-body.ts` is
-  the legacy-row seam: `isLegacyCommentState` detects a serialized Lexical state, `toCommentMarkdown` converts it back
-  to Markdown, and `commentPlainText` extracts plain text through the same seam. `services/backfill-markdown.ts`
-  converts legacy rows in id-ordered CAS pages at boot (best-effort logging, skipped under Vitest).
-- Outbound webmentions are `webmention_outbox` rows (UNIQUE(source,target)) driven by a sequential single-worker loop:
-  `sent` rows never re-send; a later republish only raises `nextRetryAt`.
+  (stamps only where NULL, every read filters it, audits fire only on the first call); `direct` is always replyable,
+  `admin` never, `broadcast` only for non-admin recipients (a reply forks a new `direct` thread); reads and replies gate
+  on `isThreadParticipant`; broadcasts never email.
+- `comments/`: the wire `body` is the Markdown source. `services/canonicalize.ts` parses it through the document model's
+  `markdownToCommentState`, gates it, and stores the prerendered `content` HTML beside the unchanged Markdown; the
+  preview procedure is the same render without persistence on its own keyed budget. Legacy Lexical rows convert through
+  `services/comment-body.ts` and are backfilled in id-ordered CAS pages at boot.
+- Outbound webmentions are `webmention_outbox` rows (UNIQUE(source, target)) driven by a sequential single-worker loop:
+  `sent` rows never re-send; a republish only raises `nextRetryAt`.
 
 ## http/
 
-HTTP perimeter only: `orpc-base.ts`, `contract-implementation.ts`, `request-context.ts` (the `RequestContext` interface;
-the deriving middleware lives in `middlewares/request-context.ts`), `middleware-pipeline.ts`, `hono-env.ts`,
-`api-router.ts`, `errors.ts`, `app.ts`, `orpc-trace.ts`, `content-not-found.ts`, `kobato-app.ts`, `spa-shell.ts`,
-`middlewares/`, `controllers/` (`public/`, `account/`, `admin/`), `loaders/`, `request/`. There is no `resources/`
-directory: every former Hono resource is a `public.*` procedure pair now, and kobato's Hono app serves only `/rpc/*`,
-`/health`, `/ready`, `/admin/assets/*`, and the workspace shell. `kobato-app.ts` assembles that app:
-`createKobatoApp(assetsRoot)` runs `configureMiddleware` and mounts the workspace — the `/admin/assets/*` statics with a
-one-year cache, the `/admin`, `/admin/*`, and `/editor/*` documents through `spa-shell.ts` (the pure nonce-CSP shell
-handler), and the final 404 — and `listenKobato(app)` is the production listener: the start-up log lines over
-`infra/http/listener.ts`'s `listenHono`, the package's one `@hono/node-server` `serve()` call site (the configured host
-and port, `overrideGlobalObjects: false`, and `serverOptions: HTTP_SERVER_OPTIONS` from
-`@kobato/base/utils/http-server-options` — the ONE source of the Node `http.ServerOptions` both Kobato listeners bind,
-sayaka's `createHonoServer` the other; `requestTimeout: 0` because the application-level `requestTimeout` middleware and
-its per-procedure overrides own the request deadline, never Node's 300 s default — the middleware rebuilds `c.req.raw`
-from its URL with the inbound signal composed with a deadline timer (`new Request(raw.url, …)`, never
-`new Request(raw, …)`: `@hono/node-server`'s lightweight requests carry no undici private state, so the request-object
-form throws), and when the deadline fires and the downstream unwinds with an error the answer is 503 with the
-`error.api.timeout` descriptor — reached either as a throw propagating through `next()` or as `c.error` observed after
-`next()`, since Hono's compose routes handler errors to `onError` instead of back up the middleware chain), which
-`infra/lifecycle.ts`'s `restartServer` serves through as well — a cold boot and a restart bind identical options. It
-serves files and a shell document and imports no web package, and only `bootstrap/start-kobato.ts` calls it. The
-pipeline keeps the static `secureHeaders` CSP (`overwrite: false` — a handler-set CSP, i.e. the SPA shell nonce policy,
-survives), the conditional HSTS header, and the generic static-asset `cache` middleware; there is no per-request dynamic
-CSP, `Accept-CH`, or Webmention `Link` — kobato no longer renders documents.
+The perimeter only: the middleware pipeline, the oRPC mount, the controllers, and the loaders. There is no `resources/`
+directory and kobato serves no Hono resource — the `/api` registry is empty and stays empty
+(`apps/kobato/tests/arch/api-resource-surface.test.ts`).
+`createKobatoApp({ mount?, installGate?, cookieExemptPrefixes? })` runs the pipeline (install gate, CSRF, body limits,
+request context) and hands the app to `mount`; with no mount it is a bare API shell serving `/rpc/*`, `/health`, and
+`/ready`. `listenKobato(app)` is the production listener over `infra/http/listener.ts`'s `listenHono` — the package's
+one `@hono/node-server` `serve()` call site, binding `HTTP_SERVER_OPTIONS` from
+`@kobato/api/floor/utils/http-server-options` (the one source both Kobato listeners bind). `requestTimeout: 0` there
+because the application-level timeout middleware owns the deadline (30 s by default, a procedure's declared
+`requestTimeoutMs` when larger) and answers 503 with `error.api.timeout`. The middleware and the body-limit middlewares
+rebuild the request as `new Request(raw.url, …)` — never `new Request(raw, …)`, which throws on `@hono/node-server`'s
+lightweight requests — with the inbound signal preserved. The pipeline keeps the static `secureHeaders` CSP
+(`overwrite: false`, so a handler-set nonce policy survives), the conditional HSTS header, and the static-asset `cache`
+middleware; there is no per-request dynamic CSP — kobato renders no documents.
 
-- Controllers and loaders **orchestrate only** — logic stays in `domains/<x>/service.ts`. `controllers/**` mirrors the
-  `apiRouter` groups one-to-one (`apiRouter.public.comments` ⇔ `controllers/public/comments-*.controller.ts`); only the
-  route-less shared factories (`admin/revision-shared.ts`, `account/auth-shared.ts`) are excepted. The promoted
-  interaction domains of ADR-0009 §2 implement in `controllers/public/` — `likes` / `friends` / `newsletter` on the
-  anonymous+CSRF `publicProc` base, `notifications` and the own-comment writes (`comments-own.controller.ts`) on
-  `authedProc` — while the "my comments" reads stay in `controllers/account/comments-authed.controller.ts`.
-- The ADR-0009 §8 document-like resources are procedure pairs: `controllers/public/feeds.controller.ts` and
-  `controllers/public/sitemap.controller.ts` own the six feed URLs and `/sitemap.xml`
-  (`rateLimitByIp('feed'/'sitemap', 'resource')` preserved, `infra/cache/registry` `through()` caching and
-  `infra/http/etag` fingerprints exactly where they were). The binary families are procedure pairs too:
-  `image.controller.ts` owns `images.og` + `images.calendar` (the former `resources/images.ts` adapter table, the
-  `through('og'/'calendar')` buckets, and the `rateLimitByIp('images', 'resource')` budget unchanged;
-  `@kobato/server/render/warmup/content-cache` still loads beside it), `avatar.controller.ts` owns `avatar.image` (the
-  avatar-ip + per-hash keyed budgets — the keyed limit runs in the handler because oRPC middleware cannot see the parsed
-  input), `branding.controller.ts` owns `branding.asset` (`resolveSiteAsset`/`ASSET_ROUTES` unchanged). The streaming
-  families are `fonts.controller.ts` and `storage.controller.ts`: a 200/206 answer is a bare `ReadableStream` (status +
-  header profile set on `context.responseHeaders`, marked with `RESOURCE_STREAM_HEADER` from
-  `@kobato/api/client/resource-stream`) while 304/302/416 ride the media envelope; `http/media-resource.ts` holds the
-  shared byte-range/conditional answer builder (`parseByteRange`, `mediaFileAnswer` — the exact etag equality of the old
-  local file responder, never weak-comparable), and `domains/storage/{redirect,local-object}.ts` own the S3-primary
-  redirect (now an envelope or `'unavailable'` signal) and the stat-backed local object lookup. Public-key invariants
-  are unchanged and load-bearing: a storage procedure serves only keys under `images/`, `musics/`, `branding/` with no
-  dot segments (`isPublicStorageKey` in the storage controller), a font procedure only keys that survive
-  `parseAssetUrlPath` with the `EMBEDDED_FONT_ROUTE_PREFIX` route (a `/storage/...` path is BAD_REQUEST there), and a
-  branding procedure only the exact `ASSET_ROUTES` paths. robots.txt, manifest.webmanifest, and the `/tags` + `/search`
-  301s are sayaka's (settings bundle reads and pure builders). The external-protocol families are procedure pairs too:
-  `webmentions.receive` (in `webmention-public.controller.ts` — the `webmention` IP rate limit rides the implementer,
-  the domain `webmentionReceiveSchema` validates inside the handler, and `enqueueWebmention` runs exactly where the
-  router called it) and `observability.rumIntake` (in `observability.controller.ts` — it keeps the relay gate, track
-  validation, query cap, byte-cap backstop, rate limit, token injection, upstream call, and the relay-outcome metrics;
-  the compressed/oversized vetoes and the `no-store` header profile live in sayaka's intake handler). kobato serves NO
-  Hono resources — its `/api` registry is empty (`apps/kobato/tests/arch/api-resource-surface.test.ts`).
-- Two URL surfaces, never conflated. The **route method/path metadata** from `@kobato/api` is a REST-style compatibility
-  record of deployed historical URLs — it must never drift and no REST surface is mounted from it. The **`/rpc/*`
-  transport URLs** derive from the ROUTER TREE KEYS (`/rpc/{public,account,admin}/...`) and are the ONLY transport:
-  every caller — in-repo or headless (`createKobatoPublicClient`) — uses them.
-- Sign-in & install (`account.auth.*` / `account.setup.*`) are anonymous ceremonies with their own rate limits: the
-  controllers adapt permissive wire inputs to the domain schemas (services own the user-visible error copy), re-validate
-  every `redirectTo` with `safeRedirectPath` themselves, and move flow cookies onto `context.responseHeaders` — never
-  the wire output. The workspace's signin and setup routes drive them from the BROWSER over `/rpc/*`; CSRF is enforced
-  by the perimeter (`csrfGuard`), so a failure surfaces as a FORBIDDEN error carrying the `error.api.csrfFailed`
-  descriptor.
-- Public content API (`public.content.*`, Ghost-Content-API style): implemented by
-  `controllers/public/content-*.controller.ts`; schemas in `@kobato/api/contracts/public/content.ts`. `loaders/*`
-  (`listing`, `search`, `sidebar`, `comments`, `detail-critical` + the `page-preview` / `post-detail` / `home`
-  pipelines) are the orchestration layer; pipelines RETURN the wire signal union (`ContentRedirectSignal` for 301/302)
-  and throw `ORPCError('NOT_FOUND')` via `http/content-not-found.ts` (`contentNotFound()`, the single definition) for a
-  missing entity — nothing under `domains/**`, `http/loaders/**`, or `http/controllers/**` imports `react-router` or
-  throws a `Response` for control flow (pinned by `apps/kobato/tests/arch/server-layers.test.ts`). Detail/listing ETags
-  fingerprint their payloads (`postEtag`/`pageEtag`/`listingEtag`); a served document records exactly one page view, a
-  304 never; sidebar "random" widgets are DETERMINISTIC per representation (a per-request CSPRNG would break the ETag).
-- `buildCspHeader` — hoisted into `@kobato/base/settings/csp`, imported by this pipeline and sayaka's perimeter — is the
-  single CSP builder and NEVER widens `connect-src`; the OpenObserve origin appears in no policy, document, or CORS
-  entry (browser RUM relays through sayaka's same-origin `/api/rum/intake` handler, which calls the
-  `observability.rumIntake` procedure). The SPA shell handler (`http/spa-shell.ts`) applies it with a per-request nonce
-  to the prerendered fallback document.
-
-### Base procedures
+- Controllers mirror the `apiRouter` groups one-to-one; only the route-less shared factories are excepted. The promoted
+  interaction domains implement in `controllers/public/` (`likes` / `friends` / `newsletter` on `publicProc`,
+  `notifications` and the own-comment writes on `authedProc`); the "my comments" reads stay under `account`.
+- Every former resource is a procedure pair. Feeds, the sitemap, the OG/calendar/avatar images, and the branding assets
+  keep their keyed `resource` rate limits, `through()` caching, and ETag fingerprints. The streaming families answer a
+  200/206 as a bare `ReadableStream` (status and header profile on `context.responseHeaders`, marked with
+  `RESOURCE_STREAM_HEADER`) while 304/302/416 ride the media envelope; `http/media-resource.ts` is the shared
+  byte-range/conditional builder with exact ETag equality. Public-key invariants are load-bearing: a storage procedure
+  serves only keys under `images/`, `musics/`, `branding/` with no dot segments; a font procedure only keys that survive
+  `parseAssetUrlPath` with the embedded-font prefix; a branding procedure only the exact `ASSET_ROUTES`. The inbound
+  protocols are procedures too — `webmentions.receive` keeps its IP rate limit and validates the domain schema inside
+  the handler; `observability.rumIntake` keeps the relay gate, track validation, caps, token injection, and the upstream
+  call.
+- Two URL surfaces, never conflated: the route `method`/`path` metadata is a REST-style compatibility record that must
+  never drift and is never served; the `/rpc/{public,account,admin}/*` transport URLs derive from the router tree keys
+  and are the only transport.
+- Sign-in and install are anonymous ceremonies with their own rate limits: controllers adapt permissive wire inputs to
+  the domain schemas, re-validate every `redirectTo` with `safeRedirectPath`, and move flow cookies onto
+  `context.responseHeaders` — never the wire output. CSRF failures surface as FORBIDDEN with `error.api.csrfFailed`.
+- Content loaders orchestrate; pipelines return the wire signal union (`ContentRedirectSignal` for 301/302) and throw
+  `ORPCError('NOT_FOUND')` through `http/content-not-found.ts` (`contentNotFound()`, the single definition). Nothing
+  under `domains/**`, `http/loaders/**`, or `http/controllers/**` imports `react-router` or throws a `Response` for
+  control flow. A served document records exactly one page view, a 304 never; sidebar "random" widgets are DETERMINISTIC
+  per representation (a per-request CSPRNG would break the ETag).
+- `buildCspHeader` (`@kobato/api/floor/settings/csp`) is the single CSP builder and never widens `connect-src`; the
+  OpenObserve origin appears in no policy, document, or CORS entry — the browser RUM relays through sayaka's same-origin
+  intake handler.
 
 | Base         | Guard                                 | Use for                    |
 | ------------ | ------------------------------------- | -------------------------- |
@@ -170,127 +101,76 @@ CSP, `Accept-CH`, or Webmention `Link` — kobato no longer renders documents.
 | `authorProc` | `requireRole('author')` + `csrfGuard` | Authors and admins         |
 | `adminProc`  | `requireRole('admin')` + `csrfGuard`  | Admins only                |
 
-`csrfGuard` runs on every `/rpc/*` request, safe methods included (the RPC transport POSTs reads too); anonymous
-sessions validate against the stateless `__csrf` double-submit token. Anonymous public reads are exempt only when
+`csrfGuard` runs on every `/rpc/*` request, safe methods included (the transport POSTs reads too); anonymous sessions
+validate against the stateless `__csrf` double-submit token. Anonymous public reads are exempt only when
 `~orpc.meta.publicRead === true` (declared in `@kobato/api`, derived by `request/public-read-rpc-path.ts`); a separate
-`csrfExempt` meta preserves exactly six legacy no-CSRF transports (the anonymous device beacon, the backup download, the
-two author music media GETs, and the two inbound protocols) with their role guards intact. Both sets are exact
-canonical-path, frozen-key tested; eligibility is never inferred from the HTTP method.
+`csrfExempt` meta preserves exactly six legacy no-CSRF transports with their role guards intact. Both sets are frozen
+and exact; eligibility is never inferred from the HTTP method.
 
 ### Contract-first procedures
 
-- Domains declare `method`/`path`/`input`/`output` ONCE in `@kobato/api`; controllers implement through the
-  `implement{Public,Authed,Author,Admin}` factories in `orpc-base.ts` (reference:
-  `controllers/public/likes.controller.ts`). A limiter that must run BEFORE input parsing rides the implementer;
-  `impl.router({...})` dedupes the shared leading guard.
-- The `contract-implementation.ts` types make an unbranded contract fail closed: `.router()` accepts only a tree
-  matching `ContractImplementation<typeof contract>`, and
-  `apiRouter = { … } satisfies ContractImplementation<typeof apiContract>` closes the loop. Shared route-less factories
-  stay generic over the host base path so the `defineProcedure` brand survives.
-
-### Adding an endpoint
-
-- Schema in `@kobato/api/contracts/<group>/<domain>.ts` (never inline; vocabulary a second audience needs lives in the
-  lower audience layer) → declare in `@kobato/api/rpc/<group>/` → implement on the right `implement*` base → register in
-  `apiRouter` and in the group composition root in `@kobato/api`.
+- A procedure is declared once in `@kobato/api` and implemented through the `implement{Public,Authed,Author,Admin}`
+  factories in `orpc-base.ts`. `contract-implementation.ts` fails closed: `.router()` accepts only a tree matching
+  `ContractImplementation<typeof contract>`, and `apiRouter` satisfies it. A limiter that must run before input parsing
+  rides the implementer; `impl.router({...})` dedupes the shared leading guard.
+- Adding an endpoint: schema in `@kobato/api/contracts/<group>/<domain>.ts` (never inline; vocabulary a second audience
+  needs lives in the lower audience layer) → declare in `@kobato/api/rpc/<group>/` → implement on the right base →
+  register in `apiRouter` and the group composition root in `@kobato/api`.
 - `requestTimeoutMs`, `requestBodyLimit`, `installGateExempt`, and `telemetryExcluded` are declared on the procedure and
-  derived through `@kobato/api/rpc/metadata` — no parallel Hono/browser path lists. The request deadline defaults to 30
-  s; per-procedure overrides come from the contract's `requestTimeoutMs` — the same metadata sayaka's forwarder bounds
-  by through `requestTimeoutMsForUrl` (`@kobato/api/client/request-timeout`). A procedure declares a longer timeout only
-  when its legitimate client can legitimately exceed the default: an interactive admin upload over a slow link
-  (branding, GeoIP, font uploads) or an in-request long job (backup create/restore, setup restore). A relay hop whose
-  caller buffers the body before calling server-to-server — sayaka's RUM intake relay — keeps the default.
-  `requestBodyLimit` is enforced in `createApiApp` by `middlewares/fixed-body-limit.ts` (per-procedure path, fixed cap,
-  buffers a chunked body and rebuilds via `new Request(raw.url, …)` with the inbound signal preserved) ahead of the
-  global `middlewares/dynamic-body-limit.ts` (a streaming pass-through that likewise rebuilds from the URL and preserves
-  the inbound signal); both accept chunked bodies (no `content-length`) — the sayaka forwarder strips `content-length`
-  and streams, so every forwarded bodied request arrives chunked.
-- A multi-column field-update procedure MUST use `mergePatchInput` from `@kobato/api/contracts/primitives`
-  (`clearable(...)` for nullable columns, `splitMergePatch(input)` in the handler) — pinned by
-  `apps/kobato/tests/arch/merge-patch-controllers.test.ts`, reference `admin.users.update`.
+  derived through `@kobato/api/rpc/metadata` — no parallel Hono or browser path lists. A longer timeout is declared only
+  when the legitimate client can exceed the default (an interactive admin upload over a slow link, an in-request long
+  job); a relay hop whose caller buffers the body first keeps the default. The body-limit middlewares accept chunked
+  bodies — the sayaka forwarder strips `content-length`, so every forwarded bodied request arrives chunked.
+- A multi-column field-update procedure uses `mergePatchInput` from `@kobato/api/contracts/primitives` (`clearable(...)`
+  for nullable columns, `splitMergePatch(input)` in the handler) —
+  `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
+- No business logic in handlers: throw `ORPCError('CODE', { message })`; services never throw `HTTPException`. Error
+  copy is a typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an
+  `ErrorMessageDescriptor`, and `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono command, query, upload, or
+  download route bypasses `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are
+  procedures.
 
-### Hono / oRPC rules
+## render/, sessions, databases
 
-- No business logic in procedure handlers. Throw `ORPCError('CODE', { message })`; services never throw `HTTPException`.
-- Error copy is a typed descriptor, not prose: producers throw `DomainError`/`ActionFailure` with an
-  `ErrorMessageDescriptor` and the boundaries translate per request; `ORPCError.data` is `{ descriptor, issues }`, never
-  a bare issue array. Client validation schemas carry a typed `UiMessageId` in `message`; entity nouns cross as MACHINE
-  kinds rendered by ICU `select`.
-- No ad-hoc Hono command/query/upload/download routes bypassing `apiRouter`: first-party JSON, File/Blob, binary
-  streams, event iterators, and both inbound external protocols (Webmention receive, RUM intake) are oRPC procedures.
-  There is no `resources/` directory; the `/api` resource registry is EMPTY and stays empty
-  (`apps/kobato/tests/arch/api-resource-surface.test.ts`) — a new external-protocol surface joins the contract tree.
+- `render/` produces strings, buffers, or responses and never persists; feed and calendar cache keys include the locale,
+  `APP_VERSION`, and the scope revision, and renderers receive the request context's PINNED settings bundle — never a
+  second snapshot read.
+- One perimeter middleware derives the canonical `RequestContext` (session, viewer, address, db, CSP nonce, pinned
+  settings and localization); both getters share one lazy capture and the `/rpc/*` mount hydrates settings before the
+  first read. Anonymous requests get the `__csrf` double-submit cookie minted on safe methods (unless the path is under
+  the mounting app's `cookieExemptPrefixes`) and, regardless of method, on every public-read RPC path. Same-session
+  mutations call `markSessionDirty()`; the middleware commits `Set-Cookie` after the response — the only commit point —
+  and `HandlerContext.responseHeaders` is merged in by the `/rpc/*` mount. The session container is Kobato-owned over
+  `infra/http/signed-cookie.ts`; its cookie wire format is byte-compatible with the historical React Router one in both
+  directions (oracle suites in `tests/unit/server/domains/auth/`), and a signed sid with no live row starts a FRESH
+  session.
+- Two embedded engines, zero services. Server source never imports `node:sqlite`/Drizzle, constructs SQL, or touches a
+  native client: it passes the opaque `Database`/`DatabaseHandle` tokens to `@kobato/db/sqlite/operations/*`, and every
+  transaction runs inside a db operation with sync callbacks (`db.transaction(async …)` is a compile error). Analytics
+  go through the single telemetry perimeter `domains/analytics/services/analytics-sql.ts::runAnalyticsQuery`. Write
+  batchers: a flush drains and the recovery policy owns a failed batch; `settle()` joins an in-flight flush without
+  draining — always await it before closing DuckDB; past 10 000 buffered events, incoming events are dropped and
+  counted.
 
-## render/
+## Configuration, install gate, content
 
-SSR output products (`seo/`, `feed/`, `og/`, `calendar/`, `warmup/`, `canvas-fonts.ts`, `pretext-layout.ts`) produce
-strings, `Buffer`s, or `Response`s and never persist. `feed`/`calendar` cache keys include locale + `APP_VERSION` +
-their scope revision; renderers receive the request context's PINNED `settings` bundle, never a second snapshot read.
-
-## Sessions & request context
-
-One perimeter middleware derives the canonical `RequestContext` (session, viewer, address, normalized URL, db, CSP
-nonce, pinned settings + localization); both getters share ONE lazy capture, and the `/rpc/*` mount hydrates settings
-before first read. Anonymous requests get the stateless `__csrf` double-submit cookie minted on safe methods
-(cookie-exempt prefixes are exactly `['/admin/assets/']` so the workspace shell's own assets never mint) and, regardless
-of method, on every public-read RPC path (the RPC transport POSTs reads). The former public resource path prefixes
-(`/fonts/`, `/images/`, `/favicon*`, `/logo*`, `/apple-touch-icon*`) and the dead `/assets/`, `/build/`, `/__manifest`,
-and `/api/` prefixes are gone from the install-gate and cookie-exempt lists — those URLs are sayaka's or procedural now,
-and kobato's remaining surface needs only the workspace assets. Same-session mutations call `markSessionDirty()`; the
-middleware commits `Set-Cookie` after the response — the only commit point. `HandlerContext` carries the same
-`markSessionDirty` plus a per-request `responseHeaders` for out-of-band headers, merged into the response by the
-`/rpc/*` mount. The session container and DB-backed storage are Kobato-owned (`domains/auth/session-storage.ts`) over
-`infra/http/signed-cookie.ts`; the cookie wire format is byte-compatible with the historical React Router one in both
-directions (pinned by the oracle suites in `tests/unit/server/domains/auth/session-storage.test.ts`), and a signed sid
-with no live row starts a FRESH session (no stale-id resurrection).
-
-## Databases
-
-Two embedded engines, zero services:
-
-- **Content DB** — SQLite at `storage.database`, owned by `@kobato/db`. Server src NEVER imports `node:sqlite`/Drizzle,
-  constructs SQL, or touches a native client: it passes the opaque `Database`/`DatabaseHandle` tokens to semantic
-  `@kobato/db/sqlite/operations/*`. Every transaction runs inside a db operation with sync callbacks
-  (`db.transaction(async …)` is a compile error).
-- **Analytics sidecar** — DuckDB at `storage.analyticsDatabase`, owned by `@kobato/db`. Server src holds only the opaque
-  capabilities from `@kobato/db/duckdb/connection` and the `AnalyticsHandle` token; the single telemetry perimeter is
-  `domains/analytics/services/analytics-sql.ts::runAnalyticsQuery`.
-- Write batchers (`infra/db/insert-batcher::FlushLoop`): a flush DRAINS and on failure the recovery policy owns the
-  batch; `settle()` joins an in-flight flush WITHOUT draining — always await it before closing DuckDB; past 10_000
-  buffered events, incoming events are DROPPED and counted.
-- Backup & restore: `src/domains/backup/AGENTS.md`. Page views, the env beacon, and daily maintenance run through the
-  same seams (`PageViewBatcher`, `DeviceEnvBeaconBatcher`, `infra/job-registry`).
-
-## Configuration & install gate
-
-- Source of truth: the `setting` table, one JSON row per section; the 19 Section schemas/defaults live in
-  `@kobato/api/floor/settings/sections`, the server registry adds write validation. Adding a section = one shared
-  Section module + one registry line.
-- SSR reads via `requireBlogSettingsSection('<key>')`; UI uses per-section hooks and MUST NOT read the whole bundle.
-- Install: `/admin/setup` creates the first admin and seeds defaults; `honoInstallGateMiddleware` gates on "has
-  admin" == "installed" and exempts `/admin/assets/` (an uninstalled instance must still serve its own setup shell
-  assets) alongside `/admin/signin` and `/admin/setup`. A verified setup session is bound to the LIVE token: on
-  `verifyToken` the session stores the flag plus a SHA-256 fingerprint of the verified token (`setupTokenVerifiedFor`),
-  and `install`/`restore` require flag AND fingerprint of the CURRENT live token — no live token or a re-minted token
-  answers `tokenExpired` and clears the stale flag (the browser cannot mint its way past expiry via `status`). Admin
-  saves: per-card Section patch; the server strict-checks keys, deep-merges, validates against the registry schema, and
-  writes only that row.
-
-## Content
-
-- `post` → `/posts/:slug`; `page` → `/:slug`; both render the saved `bodyHtml` (NULL falls back to on-the-fly headless
-  projection). `visible=false` posts stay in archives, tags, search, sitemap, and feeds; only home/random widgets
-  exclude them.
-- **Draft gate**: public-invisible when `status=draft` OR `publishedRevisionId=null`; every public query checks both via
-  `domains/content/schemas/live-gate.ts` (`isLive` / `liveContentWhere`) — never hand-assemble.
-- **Body projections**: the save pipeline (`domains/content/lifecycle.ts`) computes `bodyHtml` / `bodyText` /
-  `bodyHtmlFeed` via `infra/lexical/`; failure is best-effort (warn + NULL). Feeds render `bodyHtmlFeed`; search stores
-  `bodyText`.
-- **Slugs**: `infra/slug/derive::deriveSlug`; resolver `resolve::resolveSlug`. Validation stays server-side; fence +
-  in-transaction reservation live in `@kobato/db/sqlite/operations/content/entity-meta`; `rethrowSlugConflict` maps
-  raced UNIQUE violations to 409.
-- **Images**: bytes live in the active storage backend (`infra/storage/registry::activeBackend`) and each row persists
-  `storageDriver`. Writes use `activeBackend()`, reads/deletes `backendFor(driver)`, fleet scans `allBackends()` — never
-  import a backend directly. Test seam: `__setStorageBackendForTests`.
-- **Audit log**: every state-mutating admin operation and auth lifecycle event (read-only never), via
-  `recordAuditEventFromContext` after the mutation succeeds. Names are kebab-case present-tense `<entity>_<verb>`.
+- Source of truth: the `setting` table, one JSON row per section; the Section schemas and defaults live in
+  `@kobato/api/floor/settings/sections`, the server registry adds write validation (a new section is one shared module
+  plus one registry line). SSR reads through `requireSettingsSection('<key>')`; the UI reads per section, never the
+  whole bundle. Admin saves are per-card Section patches: the server strict-checks keys, deep-merges, validates against
+  the registry schema, and writes only that row.
+- `honoInstallGateMiddleware(policy?)` gates on "has an admin": `/ready` and the `installGateExempt` procedures always
+  pass; with a policy (the kobato app names its exempt document paths and the redirect target) every other path 303s
+  while uninstalled; without one only `/rpc/*` is gated (503) and document paths are left to whoever mounts them. A
+  verified setup session is bound to the LIVE token — the session stores a SHA-256 fingerprint of the verified token and
+  `install`/`restore` require flag AND fingerprint of the current token, so a re-minted token answers `tokenExpired`.
+- `post` → `/posts/:slug`, `page` → `/:slug`; both render the saved `bodyHtml` (NULL falls back to an on-the-fly
+  projection). `visible=false` posts stay in archives, tags, search, the sitemap, and feeds; only home and random
+  widgets exclude them. The draft gate — public-invisible when `status=draft` OR `publishedRevisionId=null` — is applied
+  through `domains/content/schemas/live-gate.ts` (`isLive` / `liveContentWhere`), never hand-assembled. The save
+  pipeline (`domains/content/lifecycle.ts`) computes the body projections best-effort (warn + NULL on failure). Slugs
+  are derived and resolved in `infra/slug/`; fence and in-transaction reservation live in the db operations and a raced
+  UNIQUE violation maps to 409. Image bytes live in the active storage backend — writes `activeBackend()`, reads and
+  deletes `backendFor(driver)`, fleet scans `allBackends()`; never import a backend directly. Every state-mutating admin
+  operation and auth lifecycle event records an audit entry after it succeeds (read-only never), named kebab-case
+  present-tense `<entity>_<verb>`.

@@ -4,7 +4,6 @@ import type { NewPageMeta, PageMetaRow } from '@kobato/db/sqlite/types'
 import type { MetaEntityDescriptor } from '@kobato/server/domains/content/entities/descriptor'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,
@@ -19,12 +18,13 @@ import { warmContentRenderCaches } from '@kobato/server/domains/content/render-w
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { toAdminPageDto, toCmsPage } from '@kobato/server/domains/pages/projection'
 import { assertPageExists, type PageMetaWriteInput } from '@kobato/server/domains/pages/services/shared'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 function pageOgTarget(meta: PageMetaRow) {
   return {
     slug: meta.slug,
     title: meta.title,
-    summary: meta.summary || requireBlogSettingsSection('siteIdentity').description,
+    summary: meta.summary || requireSettingsSection('siteIdentity').description,
     cover: meta.cover,
   }
 }

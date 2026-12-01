@@ -3,8 +3,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { NavigateFunction } from 'react-router'
 
 import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
-import { areLexicalEditorStatesEquivalent } from '@kobato/inkling/headless/equivalence'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { LocalDraftConfig } from '@/ui/editor-shell/drafts/use-local-draft'
@@ -16,6 +15,7 @@ import type {
   UseEditorShellStateArgs,
 } from '@/ui/editor-shell/editor-shell-types'
 
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAutosave, type AutosaveFlushOutcome, type AutosaveStatus } from '@/ui/editor-shell/drafts/use-autosave'
 import { deriveBaselineRevision, deriveBaselineUpdatedAtMs } from '@/ui/editor-shell/editor-shell-derived'
 import {

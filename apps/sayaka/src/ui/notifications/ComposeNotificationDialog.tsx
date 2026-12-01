@@ -1,7 +1,7 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { useInvalidateNotifications } from '@kobato/api/browser/use-notifications'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useInvalidateNotifications } from '@kobato/sdk/browser/use-notifications'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckIcon, Loader2Icon, SearchIcon } from 'lucide-react'
 import { useState } from 'react'

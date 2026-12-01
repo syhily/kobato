@@ -6,7 +6,7 @@ import type { ZodType } from 'zod'
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import {
   bumpGeneration,
   getItemRawWithExpiry,

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-import { UploadImageDialog } from '@kobato/ui/components/image-edit/UploadImageDialog'
-import { SidebarProvider } from '@kobato/ui/components/sidebar'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
+import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
+import { SidebarProvider } from '@/ui/design/components/sidebar'
 import { AdminSearchDialog } from '@/ui/shell/AdminSearchDialog'
 import { AdminShell } from '@/ui/shell/AdminShell'
 import { NavMenuItem } from '@/ui/shell/NavMenuItem'

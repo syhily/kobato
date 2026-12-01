@@ -1,4 +1,4 @@
-import type { SnippetSettings } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { SnippetSettings } from '@kobato/document/types/host-integration-config'
 
 import { $generateJSONFromSelectedNodes } from '@lexical/clipboard'
 import { $getNodeByKey, $getSelection, type LexicalEditor, type NodeKey } from 'lexical'

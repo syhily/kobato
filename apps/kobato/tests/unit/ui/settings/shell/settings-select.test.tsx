@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 
-import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { SETTINGS_SKIP_COMMIT } from '@/ui/settings/shell/settings-change-verdict'
 import { SettingsSelect } from '@/ui/settings/shell/SettingsSelect'
 

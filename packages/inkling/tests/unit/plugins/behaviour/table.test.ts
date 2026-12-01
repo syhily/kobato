@@ -1,8 +1,8 @@
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
-import { MathInlineNode, $createMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
+import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
+import { MathInlineNode, $createMathInlineNode } from '@kobato/document/nodes/math/MathInlineNode'
 import {
   $isTableCellNode,
   $isTableNode,
@@ -11,10 +11,10 @@ import {
   TableCellNode,
   TableNode,
   TableRowNode,
-} from '@kobato/inkling/nodes/table/TableNodes'
+} from '@kobato/document/nodes/table/TableNodes'
+import { registerDefaultTransforms } from '@kobato/document/transforms/default-transforms'
 import { $insertTable, INSERT_TABLE_COMMAND, registerTableBehaviour } from '@kobato/inkling/plugins/behaviour/table'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
-import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
 import { $createLinkNode, LinkNode } from '@lexical/link'
 import { registerRichText } from '@lexical/rich-text'
 import {

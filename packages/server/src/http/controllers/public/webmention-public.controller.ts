@@ -1,7 +1,7 @@
 import type { WebmentionReceiveOutput } from '@kobato/api/contracts/public/webmentions'
 
+import { isWebmentionReceiveEnabled } from '@kobato/api/floor/settings/getters'
 import { webmentionsContract } from '@kobato/api/rpc/public/webmentions'
-import { isWebmentionReceiveEnabled } from '@kobato/base/settings/getters'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'

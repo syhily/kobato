@@ -2,8 +2,6 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
-import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
@@ -12,6 +10,8 @@ import {
 } from '@kobato/server/domains/observability/runtime-manager'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

@@ -2,9 +2,9 @@
 
 import type { HeatmapCell } from '@kobato/api/contracts/admin/analytics'
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { makeAnalyticsState } from '@tests/utils/analytics-state'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it } from 'vitest'
 

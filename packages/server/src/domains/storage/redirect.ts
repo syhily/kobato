@@ -1,7 +1,7 @@
 import type { ResourceRedirect } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getPublicBaseUrl } from '@kobato/server/infra/storage/public-url'
 import { isS3Primary } from '@kobato/server/infra/storage/registry'
 
@@ -47,7 +47,7 @@ function buildRedirectLocation(objectUrl: string, search: string, settings: Blog
 
 function readUrlTemplate(settings: BlogSettingsBundle | null): string {
   try {
-    return requireBlogSettingsSection('assets', settings).storage.urlTemplate.trim()
+    return requireSettingsSection('assets', settings).storage.urlTemplate.trim()
   } catch {
     return ''
   }

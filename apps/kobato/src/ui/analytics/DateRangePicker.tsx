@@ -2,16 +2,16 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { DateRange as DayPickerRange } from 'react-day-picker'
 
+import { formatDate } from '@kobato/api/floor/settings/format'
 import { type DateRange, type PresetKey, PRESET_KEYS } from '@kobato/api/floor/utils/date-range'
-import { formatDate } from '@kobato/base/utils/format'
-import { Button } from '@kobato/ui/components/button'
-import { Calendar } from '@kobato/ui/components/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useState } from 'react'
 
 import { getClientTimezone } from '@/ui/analytics/use-analytics-state'
+import { Button } from '@/ui/design/components/button'
+import { Calendar } from '@/ui/design/components/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const PRESET_LABEL_IDS: Record<PresetKey, UiMessageId> = {
   'last-1h': 'admin.analytics.preset.last1h',

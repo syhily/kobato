@@ -1,5 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ReactNode } from 'react'
+
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 type TestTranslator = (
   id: string,
   values?: Record<string, string | number | Date | null | undefined | ReactNode | ((chunks: ReactNode[]) => ReactNode)>,
@@ -19,7 +21,12 @@ const MESSAGES = {
 }
 
 export function rootMatchesWithI18n(locale: AppLocale = 'zh-CN'): { id: string; loaderData: unknown }[] {
-  return [{ id: 'root', loaderData: { i18n: { locale, messages: MESSAGES[locale] } } }]
+  return [
+    {
+      id: 'root',
+      loaderData: { blogSettings: TEST_BLOG_SETTINGS_BUNDLE, i18n: { locale, messages: MESSAGES[locale] } },
+    },
+  ]
 }
 
 const intlCache = createIntlCache()

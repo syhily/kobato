@@ -1,8 +1,8 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ActiveImageFilter } from '@/ui/images/use-images-reducer'

@@ -1,9 +1,14 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { extractFriendHostSafe, retargetFriendPosterUrl } from '@kobato/api/floor/assets/images'
-import { Button } from '@kobato/ui/components/button'
-import { Checkbox } from '@kobato/ui/components/checkbox'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useMutation } from '@tanstack/react-query'
+import { SaveIcon, XIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/ui/design/components/button'
+import { Checkbox } from '@/ui/design/components/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -11,16 +16,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { CoverInputRow } from '@kobato/ui/components/image-edit/CoverInputRow'
-import { Input } from '@kobato/ui/components/input'
-import { Label } from '@kobato/ui/components/label'
-import { Textarea } from '@kobato/ui/components/textarea'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useMutation } from '@tanstack/react-query'
-import { SaveIcon, XIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
+} from '@/ui/design/components/dialog'
+import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
+import { Input } from '@/ui/design/components/input'
+import { Label } from '@/ui/design/components/label'
+import { Textarea } from '@/ui/design/components/textarea'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface EditFriendDialogProps {
   friend: AdminFriendDto | null | undefined

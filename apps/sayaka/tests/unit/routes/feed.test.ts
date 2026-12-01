@@ -1,7 +1,7 @@
 import type { ResourceOk } from '@kobato/api/contracts/primitives'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
+import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { ORPCError } from '@orpc/contract'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'

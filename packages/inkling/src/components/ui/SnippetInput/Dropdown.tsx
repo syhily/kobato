@@ -1,6 +1,7 @@
+import type { SnippetItem } from '@kobato/document/types/host-integration-config'
+
 import ReplaceIcon from '@kobato/inkling/assets/icons/inkling-sync.svg?react'
 import PlusIcon from '@kobato/inkling/assets/icons/plus.svg?react'
-import { type SnippetItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { interpolateLabel } from '@kobato/inkling/labels/inkling-labels'
 

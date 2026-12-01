@@ -18,7 +18,6 @@ export default defineConfig({
         'packages/sdk/src/**/*.{ts,tsx}',
         'packages/db/src/**/*.{ts,tsx}',
         'packages/server/src/**/*.{ts,tsx}',
-        'packages/base/src/**/*.{ts,tsx}',
       ],
       exclude: [
         '**/*.d.ts',

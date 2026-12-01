@@ -1,8 +1,8 @@
-import { Calendar } from '@kobato/ui/components/calendar'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { Calendar } from '@/ui/design/components/calendar'
 import { DateTimePicker } from '@/ui/editor-meta/DateTimePicker'
 
 const noop = () => undefined

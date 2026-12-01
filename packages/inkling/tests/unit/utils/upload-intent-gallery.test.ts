@@ -1,4 +1,4 @@
-import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { GalleryImage } from '@kobato/document/types/gallery'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { galleryUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'

@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/api/tests/utils/stub-kobato'
+import { createStubKobato, STUB_BOOTSTRAP, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'

@@ -1,8 +1,8 @@
 import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/document/nodes/footnote/FootnoteRefNode'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { $createFootnoteRefNode, $isFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
 import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
 import { createFootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import {

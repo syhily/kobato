@@ -2,9 +2,9 @@ import '@kobato/inkling/register-card-decorate-adapter'
 import type { LexicalEditor } from 'lexical'
 
 import { parseAssetUrlPath, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
+import { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/document/nodes/cards/card-commands'
+import { INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
-import { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
-import { INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { COMMAND_PRIORITY_HIGH } from 'lexical'
 

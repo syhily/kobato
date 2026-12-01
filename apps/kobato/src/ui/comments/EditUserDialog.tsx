@@ -1,10 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 import type { AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
-import { orpc } from '@kobato/api/browser/client'
-import { idStr } from '@kobato/base/utils/id'
-import { Button } from '@kobato/ui/components/button'
-import { Checkbox } from '@kobato/ui/components/checkbox'
+import { idStr } from '@kobato/api/floor/utils/id'
+import { orpc } from '@kobato/sdk/browser/client'
+import { useMutation } from '@tanstack/react-query'
+import { SaveIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+
+import { Button } from '@/ui/design/components/button'
+import { Checkbox } from '@/ui/design/components/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -12,15 +16,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { Input } from '@kobato/ui/components/input'
-import { Label } from '@kobato/ui/components/label'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/ui/lib/toast-api-error'
-import { useMutation } from '@tanstack/react-query'
-import { SaveIcon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-
+} from '@/ui/design/components/dialog'
+import { Input } from '@/ui/design/components/input'
+import { Label } from '@/ui/design/components/label'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 
 const DEFAULT_BADGE_TEXT_COLOR = '#ffffff'

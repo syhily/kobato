@@ -1,9 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { idStr } from '@kobato/base/utils/id'
-import { Button } from '@kobato/ui/components/button'
-import { CommentMarkdownEditor } from '@kobato/ui/components/CommentMarkdownEditor'
+import { idStr } from '@kobato/api/floor/utils/id'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { SaveIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/ui/design/components/button'
+import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
 import {
   Dialog,
   DialogContent,
@@ -11,15 +16,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@kobato/ui/components/dialog'
-import { Label } from '@kobato/ui/components/label'
-import { commentBodyPlainText } from '@kobato/ui/lib/comment-body-helpers'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { onMutationError } from '@kobato/ui/lib/toast-api-error'
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { SaveIcon, XIcon } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
+} from '@/ui/design/components/dialog'
+import { Label } from '@/ui/design/components/label'
+import { commentBodyPlainText } from '@/ui/design/lib/comment-body-helpers'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { onMutationError } from '@/ui/design/lib/toast-api-error'
 
 export interface EditCommentDialogProps {
   comment: AdminComment | null

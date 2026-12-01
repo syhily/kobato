@@ -3,12 +3,12 @@
 import type { DateRange } from '@kobato/api/floor/utils/date-range'
 import type { ReactElement } from 'react'
 
-import { calendarMachineDay } from '@kobato/ui/components/calendar'
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DateRangePicker } from '@/ui/analytics/DateRangePicker'
+import { calendarMachineDay } from '@/ui/design/components/calendar'
 
 const RANGE: DateRange = { startAt: 1_700_000_000, endAt: 1_700_100_000 }
 

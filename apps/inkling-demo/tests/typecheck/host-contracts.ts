@@ -2,7 +2,7 @@ import type {
   BookmarkEmbedOptions,
   BookmarkEmbedResponse,
   SnippetItem,
-} from '@kobato/inkling/context/InklingHostIntegrationContext'
+} from '@kobato/document/types/host-integration-config'
 
 import { useSnippets } from '@/hooks/use-snippets'
 import { fetchEmbed } from '@/utils/fetchEmbed'

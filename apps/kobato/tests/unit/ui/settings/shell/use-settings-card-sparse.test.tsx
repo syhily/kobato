@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'

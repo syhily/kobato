@@ -1,9 +1,10 @@
-import type { CardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
+import type { CardWidth } from '@kobato/document/nodes/base/utils/card-widths'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
+import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
 import InklingCardWrapper from '@kobato/inkling/components/InklingCardWrapper'
 import { useCardSelectionStore } from '@kobato/inkling/context/CardSelectionStoreContext'
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

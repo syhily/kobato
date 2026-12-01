@@ -1,4 +1,4 @@
-import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   buildCsrfCookieHeader,
   deriveStatelessCsrfToken,
@@ -10,6 +10,7 @@ import {
   validateCsrfToken,
   CSRF_HEADER,
 } from '@kobato/server/domains/auth/csrf'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 

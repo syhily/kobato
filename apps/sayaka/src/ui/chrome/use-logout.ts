@@ -1,4 +1,4 @@
-import { orpc, setCsrfToken } from '@kobato/api/browser/client'
+import { orpc, setCsrfToken } from '@kobato/sdk/browser/client'
 import { useCallback } from 'react'
 
 import { useDocumentCsrfToken } from '@/ui/document/use-document-csrf-token'

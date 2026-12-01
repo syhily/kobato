@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
+import { renderHookWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SettingsChangeVerdict } from '@/ui/settings/shell/settings-change-verdict'

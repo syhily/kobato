@@ -1,6 +1,7 @@
-import type { CardConfig, FileUploader, FileUploaderInput } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { CardConfig, FileUploader, FileUploaderInput } from '@kobato/document/types/host-integration-config'
 import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
 
+import { type InklingInitialEditorState, normalizeInitialEditorState } from '@kobato/document/utils/initial-document'
 import { buildInklingRootExtension } from '@kobato/inkling/components/inkling-root-extension'
 import { ComposerHandlesProvider } from '@kobato/inkling/context/ComposerHandlesProvider'
 import InklingCollaborationContext, {
@@ -13,7 +14,6 @@ import { resolveLabels, type InklingLabelsInput } from '@kobato/inkling/labels/i
 import { requireMultiplayerConfig } from '@kobato/inkling/services/multiplayer-config'
 import { setTelemetryHandler } from '@kobato/inkling/utils/analytics'
 import { normalizeFileUploader } from '@kobato/inkling/utils/file-uploader'
-import { type InklingInitialEditorState, normalizeInitialEditorState } from '@kobato/inkling/utils/initial-document'
 import { LexicalCollaboration } from '@lexical/react/LexicalCollaborationContext'
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { type CreateEditorArgs } from 'lexical'

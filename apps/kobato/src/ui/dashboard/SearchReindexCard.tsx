@@ -1,9 +1,10 @@
-import { orpc } from '@kobato/api/browser/client'
-import { Button } from '@kobato/ui/components/button'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { toastApiError } from '@kobato/ui/lib/toast-api-error'
+import { orpc } from '@kobato/sdk/browser/client'
 import { CheckIcon, Loader2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+
+import { Button } from '@/ui/design/components/button'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 interface ReindexProgress {
   phase: 'idle' | 'running' | 'success'

@@ -1,6 +1,6 @@
 import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,6 @@ const REPO_ROOT = process.cwd()
 const nodeRequire = createRequire(resolve(REPO_ROOT, 'apps/kobato/vite.config.ts'))
 
 const ENTRIES = {
-  root: 'packages/ui/src/styles/ui.css',
   admin: 'apps/kobato/src/styles/admin.css',
   sayaka: 'apps/sayaka/src/styles/public.css',
   demo: 'apps/inkling-demo/src/styles/public.css',
@@ -20,8 +19,8 @@ const SOURCE_ROOTS = [
   'apps/kobato/src',
   'apps/sayaka/src',
   'apps/inkling-demo/src',
-  'packages/ui/src',
   'packages/inkling/src',
+  'packages/sdk/src',
 ] as const
 
 const BRIDGE_SHEETS = {
@@ -136,16 +135,14 @@ function inlineStyleProperties(): Set<string> {
 describe('Tailwind compile contract', () => {
   it('pins each surface compile to its intended source scan', async () => {
     const expected: Record<string, string[]> = {
-      root: ['packages/ui/src/components', 'packages/ui/src/icons', 'packages/ui/src/lib'],
       admin: [
         'apps/kobato/src/root.tsx',
         'apps/kobato/src/routes/admin',
         'apps/kobato/src/routes/auth',
         'apps/kobato/src/routes/editor',
         'apps/kobato/src/ui',
-        'packages/inkling/src/cards',
-        'packages/inkling/src/headless/cards',
         'packages/inkling/src/host-cards',
+        'packages/sdk/src/cards',
       ],
       sayaka: [
         'apps/sayaka/src/document',
@@ -154,16 +151,9 @@ describe('Tailwind compile contract', () => {
         'apps/sayaka/src/routes',
         'apps/sayaka/src/rum',
         'apps/sayaka/src/ui',
-        'packages/inkling/src/cards',
-        'packages/inkling/src/headless/cards',
-        'packages/inkling/src/host-cards',
+        'packages/sdk/src/cards',
       ],
-      demo: [
-        'apps/inkling-demo/src/**/*.{ts,tsx}',
-        'packages/inkling/src/cards',
-        'packages/inkling/src/headless/cards',
-        'packages/inkling/src/host-cards',
-      ],
+      demo: ['apps/inkling-demo/src/**/*.{ts,tsx}', 'packages/inkling/src/host-cards', 'packages/sdk/src/cards'],
       inkling: ['packages/inkling/src'],
     }
     const compiled = new Map<string, CompiledSheet>()
@@ -175,20 +165,20 @@ describe('Tailwind compile contract', () => {
       expect(sheet, name).toBeDefined()
       expect(sheet!.scanPaths, `${name}: compiled scan set drifted from the intended map`).toEqual(paths)
     }
-    for (const name of ['root', 'admin', 'sayaka', 'demo']) {
+    for (const name of ['admin', 'sayaka', 'demo']) {
       expect(compiled.get(name)!.root, `${name}: entry must keep source(none)`).toBe('none')
     }
   })
 
   it('resolves every var() reference each document loads', async () => {
-    const [rootSheet, adminSheet, sayakaSheet, demoSheet, inklingSheet] = await Promise.all(
+    const [adminSheet, sayakaSheet, demoSheet, inklingSheet] = await Promise.all(
       Object.values(ENTRIES).map((entry) => compileEntry(entry)),
     )
     const inlineDefs = inlineStyleProperties()
     const documents: Record<string, string[]> = {
-      admin: [rootSheet.css, adminSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.admin.map(readRaw)],
+      admin: [adminSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.admin.map(readRaw)],
       sayaka: [sayakaSheet.css, inklingSheet.css, ...BRIDGE_SHEETS.public.map(readRaw)],
-      demo: [rootSheet.css, demoSheet.css],
+      demo: [demoSheet.css, inklingSheet.css],
     }
     for (const [document_, texts] of Object.entries(documents)) {
       const defs = new Set(inlineDefs)
@@ -211,7 +201,7 @@ describe('Tailwind compile contract', () => {
   })
 
   it('keeps the base border default after each sheet preflight', async () => {
-    const sheetNames = ['root', 'admin', 'sayaka', 'demo'] as const
+    const sheetNames = ['admin', 'sayaka', 'demo'] as const
     const sheets = await Promise.all(sheetNames.map((name) => compileEntry(ENTRIES[name])))
     for (const [index, name] of sheetNames.entries()) {
       const css = sheets[index]!.css
@@ -226,7 +216,28 @@ describe('Tailwind compile contract', () => {
       ).toBe(true)
     }
   })
+  it('every utility the persisted headless card markup uses is emitted by the public sheet — the sdk partial carries it without scanning inkling', async () => {
+    const reference = join(REPO_ROOT, 'apps/sayaka/src/styles/.headless-cards-reference.css')
+    writeFileSync(
+      reference,
+      readFileSync(join(REPO_ROOT, ENTRIES.sayaka), 'utf8') +
+        "\n@source '../../../../packages/document/src/headless/cards';\n",
+    )
+    try {
+      const [publicSheet, referenceSheet] = await Promise.all([compileEntry(ENTRIES.sayaka), compileEntry(reference)])
+      const missing = [...selectorsOf(referenceSheet.css)].filter(
+        (selector) => !selectorsOf(publicSheet.css).has(selector),
+      )
+      expect(missing, 'a class the server persists into body_html has no rule in the public sheet').toEqual([])
+    } finally {
+      rmSync(reference, { force: true })
+    }
+  })
 })
+
+function selectorsOf(css: string): Set<string> {
+  return new Set((css.match(/\.((?:[^\s\\{},:.>~+]|\\.)+)/g) ?? []).map((selector) => selector.slice(1)))
+}
 
 function readRaw(rel: string): string {
   return readFileSync(join(REPO_ROOT, rel), 'utf8')

@@ -2,7 +2,7 @@ import type { AvatarSource } from '@kobato/api/floor/assets/avatar'
 
 import { GRAVATAR_MIRROR_URLS } from '@kobato/api/floor/assets/gravatar'
 import { encodedEmail } from '@kobato/api/floor/auth/security'
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import {
@@ -25,6 +25,7 @@ import { type AvatarEntry, AvatarStatus, get, set } from '@kobato/server/infra/c
 import { imageWidth } from '@kobato/server/infra/image/compress'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Buffer } from 'node:buffer'
 import sharp from 'sharp'

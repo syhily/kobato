@@ -1,6 +1,6 @@
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { Link, Text } from '@kobato/server/infra/email/render'
 import { EmailLayout } from '@kobato/server/infra/email/templates/layout/EmailLayout'
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function AuthorInvite({ t, receiver, inviter, link }: Props) {
-  const siteIdentity = requireBlogSettingsSection('siteIdentity')
+  const siteIdentity = requireSettingsSection('siteIdentity')
 
   return (
     <EmailLayout

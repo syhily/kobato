@@ -1,11 +1,12 @@
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Dialog, DialogContent, DialogTitle } from '@kobato/ui/components/dialog'
-import { cn } from '@kobato/ui/lib/cn'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { FileTextIcon, Loader2Icon, NotebookPenIcon, SearchIcon } from 'lucide-react'
 import { type ComponentType, type ReactNode, memo, useEffect, useRef, useState, useTransition } from 'react'
 import { useNavigate } from 'react-router'
+
+import { Dialog, DialogContent, DialogTitle } from '@/ui/design/components/dialog'
+import { cn } from '@/ui/design/lib/cn'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface AdminSearchDialogProps {
   open: boolean

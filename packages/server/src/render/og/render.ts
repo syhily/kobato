@@ -2,7 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Image, SKRSContext2D } from '@napi-rs/canvas'
 
 import { isHttpUrl, redactUrlForLog } from '@kobato/api/floor/utils/safe-url'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { compressImage } from '@kobato/server/infra/image/compress'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { ensureCanvasFont, type FontSlot } from '@kobato/server/render/canvas-fonts'
@@ -119,8 +119,8 @@ export async function drawOpenGraph(
   settings?: BlogSettingsBundle | null,
 ): Promise<Buffer> {
   const ogFontSlot = await ensureFonts(settings)
-  const siteIdentity = requireBlogSettingsSection('siteIdentity', settings)
-  const seo = requireBlogSettingsSection('seo', settings)
+  const siteIdentity = requireSettingsSection('siteIdentity', settings)
+  const seo = requireSettingsSection('seo', settings)
 
   const [coverImage, logoBuffer] = await Promise.all([loadCover(cover, siteIdentity.website), logoDark()])
   const logoImage = await loadImage(logoBuffer)

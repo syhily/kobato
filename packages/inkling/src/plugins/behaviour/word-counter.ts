@@ -1,5 +1,5 @@
-import { countWords, throttle } from '@kobato/inkling/utils/index'
-import { getTopLevelEditor, isNestedEditor } from '@kobato/inkling/utils/lexical-internals'
+import { countWords, throttle } from '@kobato/document/utils/index'
+import { getTopLevelEditor, isNestedEditor } from '@kobato/document/utils/lexical-internals'
 import { mergeRegister } from '@lexical/utils'
 import {
   $getNodeByKey,

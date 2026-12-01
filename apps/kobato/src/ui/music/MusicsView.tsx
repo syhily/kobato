@@ -1,16 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@kobato/ui/components/dropdown-menu'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
-import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
-import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import {
   ArrowDownAZ,
   ArrowUpAZ,
@@ -25,6 +16,15 @@ import {
 import { Fragment, useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/ui/design/components/dropdown-menu'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
+import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
 import { AlbumCard } from '@/ui/music/AlbumCard'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions } from '@/ui/music/player/music-player-context'

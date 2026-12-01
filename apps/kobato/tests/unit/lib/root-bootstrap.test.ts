@@ -10,7 +10,7 @@ import { awaitRootBootstrap, loadRootBootstrap, requireRoleFromBootstrap } from 
 
 const bootstrap = vi.hoisted(() => vi.fn())
 
-vi.mock('@kobato/api/browser/client', () => ({
+vi.mock('@kobato/sdk/browser/client', () => ({
   orpc: { public: { content: { bootstrap } } },
 }))
 

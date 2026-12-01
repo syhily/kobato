@@ -1,10 +1,10 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
 import { entityPermalink } from '@kobato/server/domains/content/urls'
 import { findLivePageBySlug } from '@kobato/server/domains/pages/services/public-query'
 import { findLivePostBySlug } from '@kobato/server/domains/posts/services/single'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
 
 export interface WebmentionTarget {
@@ -31,7 +31,7 @@ export async function resolveWebmentionTarget(db: Database, rawTarget: string): 
   if (target === null || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
     return null
   }
-  const site = tryParseUrl(requireBlogSettingsSection('siteIdentity').website)
+  const site = tryParseUrl(requireSettingsSection('siteIdentity').website)
   if (site === null || target.host !== site.host) {
     return null
   }

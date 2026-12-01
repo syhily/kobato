@@ -11,7 +11,7 @@ import type {
 import type { FinalizeRequestMiddleware, HandlerExecutionContext } from '@smithy/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { requireBlogSettingsSection } from '@kobato/base/settings/getters'
+import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -77,7 +77,7 @@ function fingerprintFor(storage: S3StorageConfig): string {
 }
 
 async function resolveS3Context(options?: { requireEnabled?: boolean }): Promise<S3StorageContext> {
-  const settings = requireBlogSettingsSection('assets')
+  const settings = requireSettingsSection('assets')
   const storage = settings.storage
   if (options?.requireEnabled !== false && !storage.enabled) {
     throw new ActionFailure(503, descriptorFor('storage.error.disabled'))
@@ -383,7 +383,7 @@ function makeS3Backend(
 }
 
 function storageSettings() {
-  return requireBlogSettingsSection('assets').storage
+  return requireSettingsSection('assets').storage
 }
 
 export const s3Backend: StorageBackend = {

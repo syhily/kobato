@@ -41,7 +41,7 @@ vi.mock('@kobato/server/infra/email/templates/SignInLink', () => ({
   default: (props: unknown) => `link:${JSON.stringify(props)}`,
 }))
 
-import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
   checkMailReady,
   invalidateMailTransportCache,
@@ -52,6 +52,7 @@ import {
   sendSignInOtp,
   sendTestMail,
 } from '@kobato/server/infra/email/sender'
+import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
 beforeEach(() => {
   transportSendMock.mockReset()

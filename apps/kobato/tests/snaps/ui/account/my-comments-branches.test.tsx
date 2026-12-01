@@ -1,8 +1,8 @@
 import type { MyCommentItem } from '@kobato/api/contracts/account/comments'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
 import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
+import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MyCommentsView } from '@/ui/account/MyCommentsView'

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
+import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeComment } from '@kobato/api/tests/utils/catalog'
-import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { act } from '@testing-library/react'
 import { makeLeafContext } from '@tests/utils/comments-leaf'

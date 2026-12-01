@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { LazyMotionConfig } from '@/ui/design/components/LazyMotion'
+import { MotionConfig } from 'motion/react'
+
 import { defaultTransition } from '@/ui/design/lib/motion'
 import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 import { useDocumentFacts } from '@/ui/document/document-facts-context'
@@ -17,11 +18,11 @@ export function DocumentProviders({ children }: DocumentProvidersProps) {
   return (
     <ThemeProvider initialResolved={facts.theme ?? undefined}>
       <BlogSettingsProvider value={facts.settings}>
-        <LazyMotionConfig reducedMotion="user" transition={defaultTransition}>
+        <MotionConfig reducedMotion="user" transition={defaultTransition}>
           <LocaleSyncProvider locale={facts.locale} revision={facts.revision}>
             {children}
           </LocaleSyncProvider>
-        </LazyMotionConfig>
+        </MotionConfig>
       </BlogSettingsProvider>
     </ThemeProvider>
   )

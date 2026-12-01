@@ -2,10 +2,6 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ReactNode, Dispatch, SetStateAction } from 'react'
 import type { NavigateFunction } from 'react-router'
 
-import { Button } from '@kobato/ui/components/button'
-import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@kobato/ui/components/sheet'
-import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { Trash2Icon, Undo2Icon } from 'lucide-react'
 
 import type {
@@ -15,6 +11,10 @@ import type {
   SidebarSaveStatus,
 } from '@/ui/editor-shell/editor-shell-types'
 
+import { Button } from '@/ui/design/components/button'
+import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/ui/design/components/sheet'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { RevisionHistoryDrawer } from '@/ui/editor-shell/RevisionsDrawer'
 import { useEditorDeleteRestore } from '@/ui/editor-shell/use-editor-delete-restore'
 

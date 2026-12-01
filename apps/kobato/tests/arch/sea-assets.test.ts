@@ -17,11 +17,11 @@ import {
   SEA_PROCESS_WORKER_BUNDLE_KEY,
   SEA_SAYAKA_CLIENT_ASSET_PREFIX,
   SEA_SMOKE_WORKER_BUNDLE_KEY,
-} from '@kobato/base/distribution/sea-assets'
+} from '@kobato/server/infra/sea/sea-assets'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const BASE_MODULE = 'packages/base/src/distribution/sea-assets.ts'
+const BASE_MODULE = 'packages/server/src/infra/sea/sea-assets.ts'
 
 const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] = [
   {
@@ -120,14 +120,9 @@ const PARTIES: { file: string; names: string[]; forbiddenLiterals: string[] }[] 
     forbiddenLiterals: [`'observability/`, `'observability/dashboards/`, `'observability/rum-privacy.vrl'`],
   },
   {
-    file: 'apps/sayaka/src/server/hono/node.ts',
-    names: ['SEA_SAYAKA_CLIENT_ASSET_PREFIX'],
-    forbiddenLiterals: [`'sayaka-client/'`],
-  },
-  {
-    file: 'apps/sayaka/src/server/warmup-manifest.ts',
-    names: ['SEA_SAYAKA_CLIENT_ASSET_PREFIX'],
-    forbiddenLiterals: [`'sayaka-client/'`],
+    file: 'apps/kobato/src/server/client-assets-root.ts',
+    names: ['SEA_CLIENT_ASSET_PREFIX'],
+    forbiddenLiterals: [`'client/'`],
   },
 ]
 
@@ -160,7 +155,7 @@ describe('contract: SEA embedded-asset keys', () => {
   it('writer and readers all import their keys from the shared module', () => {
     for (const { file, names } of PARTIES) {
       const source = readSource(file)
-      expect(source, `${file} must import from the distribution SEA assets module`).toContain('distribution/sea-assets')
+      expect(source, `${file} must import from the server's SEA assets module`).toContain('infra/sea/sea-assets')
       for (const name of names) {
         expect(source, `${file} must reference ${name}`).toContain(name)
       }
@@ -188,7 +183,18 @@ describe('contract: SEA embedded-asset keys', () => {
     expect(source).not.toMatch(/(?:export\s+)?const\s+SEA_MANIFEST_KEY\s*=/)
     expect(source).not.toMatch(/(?:export\s+)?const\s+SEA_SMOKE_WORKER_BUNDLE_KEY\s*=/)
     expect(source).not.toMatch(/(?:export\s+)?const\s+NATIVE_ASSET_PREFIX\s*=/)
-    expect(source).toMatch(/import\s*\{[^}]*SEA_MANIFEST_KEY[^}]*\}\s*from\s*'@kobato\/base\/distribution\/sea-assets'/)
+    expect(source).toMatch(/import\s*\{[^}]*SEA_MANIFEST_KEY[^}]*\}\s*from\s*'@kobato\/server\/infra\/sea\/sea-assets'/)
+  })
+
+  it('sayaka reads its client prefix from its own module, and the value is the one kobato writes', () => {
+    const source = readSource('apps/sayaka/src/server/sea-assets.ts')
+    expect(source).toContain(`= '${SEA_SAYAKA_CLIENT_ASSET_PREFIX}'`)
+    for (const reader of ['apps/sayaka/src/server/hono/node.ts', 'apps/sayaka/src/server/warmup-manifest.ts']) {
+      expect(readSource(reader), `${reader} imports the prefix, never a literal`).toContain(
+        ['from ', "'@/server/", "sea-assets'"].join(''),
+      )
+      expect(readSource(reader)).not.toContain(`'${SEA_SAYAKA_CLIENT_ASSET_PREFIX}'`)
+    }
   })
 
   it('pins the asset codec union in the shared module', () => {
@@ -204,8 +210,8 @@ describe('contract: SEA embedded-asset keys', () => {
     ]) {
       const source = readSource(file)
       expect(source, `${file} must reference SeaAssetCodec`).toContain('SeaAssetCodec')
-      expect(source, `${file} must import SeaAssetCodec from the distribution SEA assets module`).toMatch(
-        /import\s*\{[^}]*type SeaAssetCodec[^}]*\}\s*from\s*'@kobato\/base\/distribution\/sea-assets'/,
+      expect(source, `${file} must import SeaAssetCodec from the server's SEA assets module`).toMatch(
+        /import\s*\{[^}]*type SeaAssetCodec[^}]*\}\s*from\s*'@kobato\/server\/infra\/sea\/sea-assets'/,
       )
     }
   })

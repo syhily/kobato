@@ -1,7 +1,9 @@
-import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { CalloutNode, $createCalloutNode } from '@kobato/inkling/nodes/CalloutNode'
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
+import { CalloutNode, $createCalloutNode } from '@kobato/document/nodes/CalloutNode'
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
+import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { CalloutNodeComponent } from '@kobato/inkling/nodes/CalloutNodeComponent'
-import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'

@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { renderHook } from '@kobato/ui/tests/utils/hook'
+import { renderHook } from '@tests/utils/hook'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'

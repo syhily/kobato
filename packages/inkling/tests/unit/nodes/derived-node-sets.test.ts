@@ -1,10 +1,10 @@
 import type { Transformer } from '@lexical/markdown'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { DEFAULT_HTML_NODES } from '@kobato/inkling/html/default-html-nodes'
+import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
 import '@kobato/inkling/register-card-decorate-adapter'
-import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/inkling/markdown/round-trip'
-import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
+import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/document/markdown/round-trip'
+import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { describe, expect, it } from 'vitest'
 
@@ -115,7 +115,7 @@ describe('derived node sets match the pinned literals', () => {
     ])
   })
 
-  it('@kobato/inkling/html/default-html-nodes DEFAULT_HTML_NODES', () => {
+  it('@kobato/document/html/default-html-nodes DEFAULT_HTML_NODES', () => {
     expect(nodeSetSnapshot(DEFAULT_HTML_NODES)).toEqual([
       'heading',
       'link',
@@ -158,7 +158,7 @@ describe('derived node sets match the pinned literals', () => {
     ])
   })
 
-  it('@kobato/inkling/markdown/round-trip MARKDOWN_NODES', () => {
+  it('@kobato/document/markdown/round-trip MARKDOWN_NODES', () => {
     expect(nodeSetSnapshot(MARKDOWN_NODES)).toEqual([
       'heading',
       'quote',
@@ -184,7 +184,7 @@ describe('derived node sets match the pinned literals', () => {
     ])
   })
 
-  it('@kobato/inkling/markdown/round-trip CARD_TRANSFORMERS (by card node type)', () => {
+  it('@kobato/document/markdown/round-trip CARD_TRANSFORMERS (by card node type)', () => {
     expect(transformerSnapshot(CARD_TRANSFORMERS)).toEqual([
       'image',
       'audio',

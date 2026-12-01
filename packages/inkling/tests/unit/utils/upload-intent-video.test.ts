@@ -1,4 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $createVideoNode, VideoNode, type VideoNodeInstance as VideoNodeType } from '@kobato/document/nodes/VideoNode'
 import {
   customThumbnailUploadIntent,
   videoFlowUploadIntent,
@@ -7,7 +8,6 @@ import {
   type UploadFn,
   type VideoFlowMetadata,
 } from '@kobato/inkling/nodes/upload-intent'
-import { $createVideoNode, VideoNode, type VideoNodeInstance as VideoNodeType } from '@kobato/inkling/nodes/VideoNode'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { createHeadlessEditor } from '@lexical/headless'
