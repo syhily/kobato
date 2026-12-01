@@ -7,9 +7,9 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
 - `apps/` — the deployables. `kobato` is the backend and the workspace in one app: `src/server.ts` boots the
   `@kobato/server` API app through `startKobato({ mount })` and mounts the workspace shell from `src/server/workspace/`;
   the workspace is a React Router 8 SPA under `/admin/`, built as `build/workspace/client` by `vite.config.ts`, the
-  backend bundle as `build/server/index.js` by `vite.backend.config.ts`, neither writing into the other's directory.
-  `sayaka` is the public front-end (React Router 8 SSR) on its way to its own repository; it reaches kobato only through
-  `@kobato/sdk` and `@kobato/api`. `inkling-demo` is the editor playground (`pnpm demo`, port 4323).
+  backend bundle as `build/server/index.js` by the same file's `vite build --ssr` branch, neither build writing into the
+  other's directory. `sayaka` is the public front-end (React Router 8 SSR) on its way to its own repository; it reaches
+  kobato only through `@kobato/sdk` and `@kobato/api`. `inkling-demo` is the editor playground (`pnpm demo`, port 4323).
 - `packages/` — the product packages (`packages/AGENTS.md` is the umbrella). Two are public and will be published: `api`
   (the contract and the wire vocabulary — it depends on no kobato package and no framework, not even as a type) and
   `sdk` (the kit for an application standing in front of kobato: the perimeter, the browser assembly, the rendered
@@ -35,9 +35,10 @@ Runtime facts:
 - `pnpm dev` / `pnpm start` run with cwd at the repository root (cwd-anchored `kobato.config.json` / `./data`);
   build-time code anchors paths on `import.meta.url` or the repository root, never `process.cwd()`, and the backend
   finds the workspace's client build beside its own bundle (`clientAssetsRoot()`), never through the working directory.
-- Dev is three commands: `pnpm dev` (the backend on `127.0.0.1:4320`), `pnpm dev:admin` (the workspace on 4321, proxying
-  `/rpc`, `/health`, `/ready` to the backend through `KOBATO_DEV_BACKEND_URL`), and `pnpm dev:public` (sayaka on 4322,
-  forwarding to the workspace origin; `SAYAKA_KOBATO_RPC_URL` points it at the backend directly).
+- Dev is two commands: `pnpm dev` (kobato on `127.0.0.1:4321` — ONE Vite dev server from `apps/kobato/vite.config.ts`:
+  the React Router workspace SPA with hot reload, and the Hono API through `honoDevHost`, which passes only the SPA's
+  own paths (`/` and `/admin/*`) to Vite), and `pnpm dev:public` (sayaka on 4322, forwarding to kobato's origin;
+  `SAYAKA_KOBATO_RPC_URL` points it elsewhere).
 - Distribution is a pair of SEA executables from `pnpm run sea:build`: `dist-sea/kobato` (the backend + the workspace
   SPA) and `dist-sea/sayaka`, each with a `.sha256` sidecar; runtime config is `kobato.config.json` (`CONFIG_TABLE`).
   `apps/kobato/package.json` is the version source of truth (`pnpm version:sync` repairs drift).

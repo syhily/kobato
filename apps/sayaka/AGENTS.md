@@ -122,8 +122,8 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
 
 ## Commands
 
-- `pnpm dev:public` (root) — dev server on 4322; it forwards to the workspace origin on 4321 by default or straight to
-  the backend through `SAYAKA_KOBATO_RPC_URL`.
+- `pnpm dev:public` (root) — dev server on 4322; it talks to kobato's dev origin on 4321 (`/rpc`) by default or to
+  another kobato through `SAYAKA_KOBATO_RPC_URL`.
 - `pnpm -C apps/sayaka build` / `node apps/sayaka/build/server/index.js` (needs `SAYAKA_KOBATO_RPC_URL`).
   `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4322, sayaka's own
   `__APP_*__` identity, the SSR server entry, the Hono dev host, and `routeWarmupPlugin` (`@kobato/warmup/plugin`)

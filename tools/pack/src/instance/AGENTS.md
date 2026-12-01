@@ -14,19 +14,19 @@ imports this layer. Keep every module importable with zero side effects.
 Everything that drives an instance as a real separate process, in two halves with no dependencies between them:
 
 - **Lifecycle** (CLI entry scripts only) — `temp.ts` (per-run temp roots and smoke databases), `sea-instance.ts` (the
-  built SEA binaries as HTTP instances), `dev-instance.ts` (the repository DEV servers: the backend, the workspace, and
-  sayaka, each through the app's own `dev` script with the Vite passthrough flags `--host`, `--port`, `--strictPort`,
-  `--logLevel`), `seed.ts` (plain-SQL state for STOPPED instances), `suite-instance.ts` (the PAIR boot: fresh kobato
-  proves the `/health` 303 gate → fresh sayaka proves the `/` 303 gate through sayaka → stop kobato → seed → restart
-  kobato behind the RUNNING sayaka; `stopSuiteInstance` SIGTERMs both and removes the temp root), `analytics.ts` (the
-  DuckDB sidecar AFTER shutdown), `split-smoke.ts` (the `split:smoke` entry: boots the BUILT node servers as a pair — or
-  the `dist-sea` binaries with `--sea` — and verifies the split perimeter), and `sdk-smoke.ts` (the `sdk:smoke` entry:
-  boots kobato alone behind `reference-front.ts` — a Hono app composing the four `createKobatoHono` middlewares, the one
-  driver module that imports the sdk — and runs ten checks: the front's own document, the forwarded bootstrap answering
-  kobato's envelope alike beyond the volatile `csrfToken`, the forwarded workspace shell with its nonce CSP, the
-  forwarded `/editor/*` shell, a forwarded asset miss answering kobato's 404, the webmention cap, the RUM relay's cap
-  and compressed-batch veto, an in-range batch relayed `no-store`, and an unreachable upstream answering 502). The
-  seeded-post helpers stay inline in `split-smoke.ts`.
+  built SEA binaries as HTTP instances), `dev-instance.ts` (the repository DEV servers: kobato — one server, the API and
+  the workspace — and sayaka, each through the app's own `dev` script with the Vite passthrough flags `--host`,
+  `--port`, `--strictPort`, `--logLevel`), `seed.ts` (plain-SQL state for STOPPED instances), `suite-instance.ts` (the
+  PAIR boot: fresh kobato proves the `/health` 303 gate → fresh sayaka proves the `/` 303 gate through sayaka → stop
+  kobato → seed → restart kobato behind the RUNNING sayaka; `stopSuiteInstance` SIGTERMs both and removes the temp
+  root), `analytics.ts` (the DuckDB sidecar AFTER shutdown), `split-smoke.ts` (the `split:smoke` entry: boots the BUILT
+  node servers as a pair — or the `dist-sea` binaries with `--sea` — and verifies the split perimeter), and
+  `sdk-smoke.ts` (the `sdk:smoke` entry: boots kobato alone behind `reference-front.ts` — a Hono app composing the four
+  `createKobatoHono` middlewares, the one driver module that imports the sdk — and runs ten checks: the front's own
+  document, the forwarded bootstrap answering kobato's envelope alike beyond the volatile `csrfToken`, the forwarded
+  workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded asset miss answering kobato's 404,
+  the webmention cap, the RUM relay's cap and compressed-batch veto, an in-range batch relayed `no-store`, and an
+  unreachable upstream answering 502). The seeded-post helpers stay inline in `split-smoke.ts`.
 - **`client/`** (what the live-instance suites speak) — `http.ts` (`E2eClient`, the `KOBATO_E2E_*` env contract:
   `KOBATO_E2E_BASE_URL` is kobato's origin for backend-direct checks, `KOBATO_E2E_PUBLIC_URL` is sayaka's origin for
   everything a browser reaches; the oRPC signin helpers over the auth flow), `rpc.ts` (`callE2eRpc`; `path` is the

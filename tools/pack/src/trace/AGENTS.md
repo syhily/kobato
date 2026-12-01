@@ -4,8 +4,8 @@ Optional DEV-only OpenObserve container tooling: `pnpm dev`, `pnpm test`, and `p
 need Docker. The scripts own exactly the throwaway container + volume, the 1-day dev retention policy, and the local
 credentials state file; everything else (RUM token, privacy pipeline, dashboards, runtime) is provisioned by the SERVER
 during the admin connection test. Nothing here writes `kobato.config.json`. Full manual: `docs/manual/Trace.md`. The
-scripts boot the three DEV servers and sign in through `@kobato/pack/instance/*`; protocol names come from
-`@kobato/server/floor/settings/telemetry`; dashboard and VRL assets are read from
+scripts boot the two DEV servers (kobato and sayaka) and sign in through `@kobato/pack/instance/*`; protocol names come
+from `@kobato/server/floor/settings/telemetry`; dashboard and VRL assets are read from
 `packages/server/src/domains/observability/assets`, never copied.
 
 | Command                 | What it does                                                            |
@@ -25,7 +25,7 @@ tracing, server logs, and frontend RUM, save, then **Test connection** provision
 ## Container defaults and safety
 
 - Pinned `v1.1.2`; container/volume `kobato-openobserve-dev(-data)`; bound to `127.0.0.1` only; CORS origins exactly the
-  workspace origin (`localhost` / `127.0.0.1` on 4321), fixed at container creation — change the app port or origins
+  kobato dev origin (`localhost` / `127.0.0.1` on 4321), fixed at container creation — change the app port or origins
   before the first `trace:up`, or run `trace:down` first. Browser RUM relays through the app origin.
 - Env overrides:
   `KOBATO_TRACE_{STATE_DIR,PORT,ENDPOINT,CONTAINER,VOLUME,ORG,ROOT_EMAIL,ROOT_PASSWORD,RUM_TOKEN, APPLICATION_ID,APP_PORT,CORS_ORIGINS}`;

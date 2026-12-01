@@ -25,15 +25,17 @@ imports it.
     `resolve.tsconfigPaths`, Vite's dev `server.warmup.clientFiles`, and `server.port`; the three app configs are each
     one call. `appOptimizeDeps(appDir)` reads the named app's dependency table — Vite pre-bundles only what the served
     app's root can resolve, so an unresolvable include is a per-entry warning at dev boot.
-  - `hono-dev-host.ts` is the backend's dev host (`honoDevHost({ entry })` over `@hono/vite-dev-server`) and owns what
-    both dev hosts share: the `globalThis` slot keyed by `Symbol.for('kobato.vite-dev-server')` (each app keeps an
-    app-side `dev-server-ref.ts` that reads it), the `x-remote-*` request-header middleware, and `forceDevMode`. The
-    backend host marks the process as a dev host before the entry loads (`markDevHost`, read by
-    `@kobato/server/infra/dev-host-state` through its own copy of the key) and drops Vite's own `--config` / `-c` flag
-    from `process.argv` — the kobato server reads the same flag for `kobato.config.json`, so under the dev host it must
-    fall through to `KOBATO_CONFIG_FILE` or the cwd default. Both dev hosts load their entry through Vite's
-    `ssrLoadModule` compat runner (`hmr: false`): neither server graph has an `import.meta.hot`, nothing under
-    `packages/server/src` reads one, and a server-side edit re-evaluates on the next request.
+  - `hono-dev-host.ts` is kobato's dev host (`honoDevHost({ entry, exclude? })` over `@hono/vite-dev-server`, serve
+    only) and owns what both dev hosts share: the `globalThis` slot keyed by `Symbol.for('kobato.vite-dev-server')`
+    (each app keeps an app-side `dev-server-ref.ts` that reads it), the `x-remote-*` request-header middleware, and
+    `forceDevMode`. It is a pre-middleware: every request but Vite's own module paths and the app's `exclude` patterns
+    reaches the Hono app first — kobato's `vite.config.ts` excludes `/` and `/admin/*` so the workspace SPA passes to
+    Vite and React Router in the same server. The host marks the process as a dev host before the entry loads
+    (`markDevHost`, read by `@kobato/server/infra/dev-host-state` through its own copy of the key) and drops Vite's own
+    `--config` / `-c` flag from `process.argv` — the kobato server reads the same flag for `kobato.config.json`, so
+    under the dev host it must fall through to `KOBATO_CONFIG_FILE` or the cwd default. Both dev hosts load their entry
+    through Vite's `ssrLoadModule` compat runner (`hmr: false`): neither server graph has an `import.meta.hot`, nothing
+    under `packages/server/src` reads one, and a server-side edit re-evaluates on the next request.
   - `react-router-hono-server.ts` is sayaka's dev host — every request is served through its Hono app.
 - `vite.config.ts` is the SEA bundle config behind the `SEA_BUNDLE` loop: `root` is pinned to the repository root, a
   bare `vite` run from the package directory fails fast unless `SEA_BUNDLE` names a bundle, and the package scripts run

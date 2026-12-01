@@ -22,9 +22,10 @@ truth for every package and for the `__APP_*__` build globals of both builds.
   `/admin/assets/*` statics with a one-year cache, the `/admin/*` and `/editor/*` documents through the nonce-CSP shell,
   the final 404, plus the two workspace facts handed to `startKobato`. These and `src/server.ts` are the app's only
   server-side modules.
-- `vite.backend.config.ts` is the backend's Vite project for both of its faces: on `serve` the backend dev host
-  (`honoDevHost`, `tools/pack/AGENTS.md`) loading `src/server.ts`; on `build` the backend bundle (`src/server.ts` in,
-  `build/server/index.js` out, with the process worker written beside it).
+- `vite.config.ts` is one config with two branches on `isSsrBuild`: everything else — `react-router dev`,
+  `react-router build`, `typegen` — is the workspace SPA; `vite build --ssr` is the backend bundle (`src/server.ts` in,
+  `build/server/index.js` out, with the process worker written beside it), building the `ssr` environment alone so it
+  never touches the workspace build.
 
 ## The workspace SPA
 
@@ -61,15 +62,18 @@ truth for every package and for the `__APP_*__` build globals of both builds.
   directory. No product code resolves the client build through the working directory — `client-assets-root.ts` and the
   SEA asset collection are the only readers. `pnpm start` runs `node ./apps/kobato/build/server/index.js`, which finds
   the workspace build beside itself; `pnpm run sea:build` turns the same outputs into `dist-sea/kobato`.
-- `pnpm dev` runs the backend on `127.0.0.1:4320` (`/rpc/*`, `/health`, `/ready`); `pnpm dev:admin` runs the workspace
-  on `127.0.0.1:4321`, proxying those three path families to the backend through `KOBATO_DEV_BACKEND_URL` — a browser
-  never talks to 4320 directly, and the workspace never boots the Hono app. A dev-only pre-middleware rewrites
-  `/editor/*` → `/admin/editor/*` so Vite's base middleware lets them through. Both dev scripts take the Vite CLI
-  passthrough flags, which is how the instance driver boots them on free ports.
-- `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4321, kobato's
-  `__APP_*__` identity, the `/admin/` base, the `/editor` rewrite and `svgr` around the shared plugin list, the backend
-  proxy, and the dependency pre-bundling. Vite `base: '/admin/'` prefixes every client asset URL while route URLs stay
-  `/admin/...` and `/editor/...` — React Router's `basename` stays `/`, independent of Vite's `base`.
+- `pnpm dev` is ONE server on `127.0.0.1:4321`: the API (`/rpc/*`, `/health`, `/ready`) and the workspace SPA on the
+  same origin. `vite.config.ts`'s Vite dev server hosts both — `honoDevHost` (`tools/pack/AGENTS.md`) loads
+  `src/server.ts` and serves every request through the Hono app except the SPA's own paths, `/` and `/admin/*`, which
+  pass to Vite and React Router (the dev documents come from React Router's dev handler, not the production nonce-CSP
+  shell). A dev-only pre-middleware rewrites `/editor/*` → `/admin/editor/*` so Vite's base middleware lets them
+  through. The dev script takes the Vite CLI passthrough flags, which is how the instance driver boots it on a free
+  port.
+- `vite.config.ts`'s default branch is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4321,
+  kobato's `__APP_*__` identity, the `/admin/` base, the `/editor` rewrite, `honoDevHost` (`src/server.ts`, excluding
+  `/` and `/admin/*`), and `svgr` around the shared plugin list, and the dependency pre-bundling. Vite `base: '/admin/'`
+  prefixes every client asset URL while route URLs stay `/admin/...` and `/editor/...` — React Router's `basename` stays
+  `/`, independent of Vite's `base`.
 - `pnpm -C apps/kobato typegen` writes the route types; `pnpm run lint` and the pre-commit hook run it first. `tests/` —
   see `tests/AGENTS.md`.
 

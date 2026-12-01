@@ -13,8 +13,6 @@ const POLL_INTERVAL_MS = 400
 const HEALTH_FETCH_TIMEOUT_MS = 1_500
 const KOBATO_PACKAGE = 'kobato'
 const SAYAKA_PACKAGE = 'sayaka'
-const WORKSPACE_DEV_SCRIPT = 'dev:admin'
-const WORKSPACE_BACKEND_URL_ENV = 'KOBATO_DEV_BACKEND_URL'
 
 export interface DevServer {
   child: ChildProcess
@@ -23,17 +21,10 @@ export interface DevServer {
   logPath: string
 }
 
-export interface BootBackendDevServerOptions {
+export interface BootKobatoDevServerOptions {
   repoRoot: string
   configPath: string
   port: number
-  logPath: string
-}
-
-export interface BootWorkspaceDevServerOptions {
-  repoRoot: string
-  port: number
-  backendUrl: string
   logPath: string
 }
 
@@ -117,7 +108,7 @@ async function waitForDevServer(server: DevServer, probePath: string): Promise<D
   throw new Error(`DEV server did not answer ${probePath} within ${BOOT_TIMEOUT_MS / 1000}s; see ${server.logPath}`)
 }
 
-export async function bootBackendDevServer(options: BootBackendDevServerOptions): Promise<DevServer> {
+export async function bootKobatoDevServer(options: BootKobatoDevServerOptions): Promise<DevServer> {
   const server = spawnDevServer(
     options.repoRoot,
     KOBATO_PACKAGE,
@@ -127,18 +118,6 @@ export async function bootBackendDevServer(options: BootBackendDevServerOptions)
     options.logPath,
   )
   return waitForDevServer(server, '/health')
-}
-
-export async function bootWorkspaceDevServer(options: BootWorkspaceDevServerOptions): Promise<DevServer> {
-  const server = spawnDevServer(
-    options.repoRoot,
-    KOBATO_PACKAGE,
-    WORKSPACE_DEV_SCRIPT,
-    options.port,
-    { [WORKSPACE_BACKEND_URL_ENV]: options.backendUrl },
-    options.logPath,
-  )
-  return waitForDevServer(server, '/admin/signin')
 }
 
 export async function bootSayakaDevServer(options: BootSayakaDevServerOptions): Promise<DevServer> {

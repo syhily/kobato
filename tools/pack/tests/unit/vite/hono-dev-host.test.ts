@@ -1,7 +1,11 @@
+import type { AddressInfo } from 'node:net'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { honoDevHost, withoutViteConfigFlag } from '@kobato/pack/vite/hono-dev-host'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
 import { __resetDevHostStateForTests, devHostState } from '@kobato/server/infra/dev-host-state'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer as createHttpServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'vite'
@@ -47,12 +51,13 @@ describe('honoDevHost', () => {
     expect(devHostState()).toBeUndefined()
     process.argv = [
       process.execPath,
-      'vite',
+      'react-router',
+      'dev',
       'apps/kobato',
       '--config',
-      'apps/kobato/vite.backend.config.ts',
+      'apps/kobato/vite.config.ts',
       '--port',
-      '4320',
+      '4321',
     ]
     writeFileSync(
       join(root, 'src/server.ts'),
@@ -86,7 +91,7 @@ describe('honoDevHost', () => {
         probe.argv,
         "Vite's --config names the Vite config; the kobato server reads the same flag for kobato.config.json, so the dev host " +
           'drops it before the entry evaluates and leaves every other Vite flag in place',
-      ).toEqual(['apps/kobato', '--port', '4320'])
+      ).toEqual(['dev', 'apps/kobato', '--port', '4321'])
       expect(devHostState(), 'the server-side reader sees the marker the plugin set').toBeDefined()
       if (!isRecord(entry) || !isRecord(entry.default) || !isFetchHandler(entry.default.fetch)) {
         throw new TypeError('the dev-host probe entry exposes no default fetch handler')
@@ -112,11 +117,41 @@ describe('honoDevHost', () => {
     expect(withoutViteConfigFlag(['node', 'vite', '--config'])).toEqual(['node', 'vite'])
   })
 
+  it('serves every path through the entry except the ones excluded for Vite', async () => {
+    writeFileSync(join(root, 'src/server.ts'), "export default { fetch: () => new Response('ok') }")
+
+    const server = await createServer({
+      root,
+      configFile: false,
+      logLevel: 'silent',
+      appType: 'custom',
+      plugins: [honoDevHost({ entry: 'src/server.ts', exclude: [/^\/admin(?:\/|$)/] })],
+      server: { middlewareMode: true, hmr: false, watch: null },
+    })
+    const http = createHttpServer((req, res) => {
+      server.middlewares(req, res)
+    })
+    await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve))
+    const port = unsafeCast<AddressInfo>(http.address()).port
+    try {
+      const api = await fetch(`http://127.0.0.1:${port}/rpc/ping`)
+      expect(api.status).toBe(200)
+      expect(await api.text()).toBe('ok')
+
+      const spa = await fetch(`http://127.0.0.1:${port}/admin/signin`, { headers: { accept: 'text/html' } })
+      expect(spa.status, 'an excluded path never reaches the entry and falls through to Vite').toBe(404)
+      expect(await spa.text()).not.toBe('ok')
+    } finally {
+      await new Promise<void>((resolve) => http.close(() => resolve()))
+      await server.close()
+    }
+  }, 30_000)
+
   it('stays in lockstep with the server config-arg reader: no spelling it reads survives the strip', () => {
     const spellings = [
-      ['node', 'vite', 'apps/kobato', '--config', 'vite.backend.config.ts'],
-      ['node', 'vite', 'apps/kobato', '--config=vite.backend.config.ts'],
-      ['node', 'vite', 'apps/kobato', '-c', 'vite.backend.config.ts'],
+      ['node', 'vite', 'apps/kobato', '--config', 'vite.config.ts'],
+      ['node', 'vite', 'apps/kobato', '--config=vite.config.ts'],
+      ['node', 'vite', 'apps/kobato', '-c', 'vite.config.ts'],
     ]
     for (const argv of spellings) {
       expect(parseConfigArg(argv), `${argv.join(' ')} is a spelling the server reads`).toBeDefined()

@@ -1,11 +1,16 @@
-import type { Plugin } from 'vite'
+import type { ConfigEnv, Plugin, UserConfig } from 'vite'
 
+import { inlinePackageDataPlugin } from '@kobato/pack/sea/inline-package-data'
+import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { frontEndConfig } from '@kobato/pack/vite/front-end-config'
+import { honoDevHost } from '@kobato/pack/vite/hono-dev-host'
+import { sanitizeEngineAliasPlugin } from '@kobato/pack/vite/sanitize-engine-alias'
+import { processWorkerEntryPlugin } from '@kobato/server/infra/image/worker-entry-plugin'
 import { defineConfig } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
-const BACKEND_URL_ENV = 'KOBATO_DEV_BACKEND_URL'
-const DEFAULT_BACKEND_URL = 'http://127.0.0.1:4320'
+const SERVER_ENTRY = 'src/server.ts'
+const SPA_PATHS: readonly RegExp[] = [/^\/$/, /^\/admin(?:\/|$)/]
 
 function editorDocumentRewritePlugin(): Plugin {
   return {
@@ -24,26 +29,58 @@ function editorDocumentRewritePlugin(): Plugin {
   }
 }
 
-const backendUrl = process.env[BACKEND_URL_ENV] ?? DEFAULT_BACKEND_URL
-const proxyRule = { target: backendUrl, changeOrigin: true }
+const workspace = frontEndConfig({
+  appDir: 'apps/kobato',
+  port: 4321,
+  base: ({ isPreview }) => (isPreview ? '/' : '/admin/'),
+  optimizeDeps: true,
+  plugins: {
+    leading: [editorDocumentRewritePlugin(), honoDevHost({ entry: SERVER_ENTRY, exclude: SPA_PATHS })],
+    trailing: [svgr()],
+  },
+  server: {
+    host: '127.0.0.1',
+  },
+})
 
-export default defineConfig(
-  frontEndConfig({
-    appDir: 'apps/kobato',
-    port: 4321,
-    base: ({ isPreview }) => (isPreview ? '/' : '/admin/'),
-    optimizeDeps: true,
-    plugins: {
-      leading: [editorDocumentRewritePlugin()],
-      trailing: [svgr()],
+function backendBundle(): UserConfig {
+  return {
+    ssr: {
+      noExternal: true,
+      target: 'node',
+      external: ['sharp', '@napi-rs/canvas', '@duckdb/node-api'],
     },
-    server: {
-      host: '127.0.0.1',
-      proxy: {
-        '/rpc': proxyRule,
-        '/health': proxyRule,
-        '/ready': proxyRule,
+    builder: {
+      buildApp: async (builder) => {
+        await builder.build(builder.environments.ssr)
       },
     },
-  }),
-)
+    environments: {
+      ssr: {
+        resolve: {
+          conditions: ['node'],
+        },
+        build: {
+          emitAssets: true,
+          outDir: 'build/server',
+          emptyOutDir: true,
+          chunkSizeWarningLimit: 500,
+          rolldownOptions: {
+            input: { index: SERVER_ENTRY },
+            output: {
+              entryFileNames: 'index.js',
+              chunkFileNames: 'assets/[name]-[hash].js',
+            },
+          },
+        },
+      },
+    },
+    plugins: [sanitizeEngineAliasPlugin(), inlinePackageDataPlugin(), processWorkerEntryPlugin()],
+    resolve: {
+      tsconfigPaths: true,
+    },
+    define: appDefines(readAppPackage()),
+  }
+}
+
+export default defineConfig((env: ConfigEnv) => (env.isSsrBuild ? backendBundle() : workspace(env)))

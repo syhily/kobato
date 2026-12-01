@@ -26,9 +26,8 @@
   },
   "type": "module",
   "scripts": {
-    "build": "react-router build && vite build --config vite.backend.config.ts",
-    "dev": "cd ../.. && vite apps/kobato --config apps/kobato/vite.backend.config.ts",
-    "dev:admin": "cd ../.. && react-router dev apps/kobato",
+    "build": "react-router build && vite build --ssr",
+    "dev": "cd ../.. && react-router dev apps/kobato",
     "start": "cd ../.. && node ./apps/kobato/build/server/index.js",
     "typegen": "cd ../.. && react-router typegen apps/kobato"
   },

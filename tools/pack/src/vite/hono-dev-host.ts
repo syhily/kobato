@@ -49,8 +49,11 @@ async function applyHonoDevServer(plugin: Plugin, server: ViteDevServer): Promis
   throw new Error('Cannot apply dev server plugin configureServer hook')
 }
 
+const VITE_INTERNAL_REQUESTS: readonly RegExp[] = [/^\/@/, /^\/node_modules\//, /^\/\.vite\//, /\?import(\?.*)?$/]
+
 export interface HonoDevHostOptions {
   entry: string
+  exclude?: readonly RegExp[]
 }
 
 export function honoDevHost(options: HonoDevHostOptions): Plugin {
@@ -59,11 +62,12 @@ export function honoDevHost(options: HonoDevHostOptions): Plugin {
     injectClientScript: false,
     entry: options.entry,
     export: 'default',
-    exclude: [/^\/@/, /^\/node_modules\//, /^\/\.vite\//, /\?import(\?.*)?$/],
+    exclude: [...VITE_INTERNAL_REQUESTS, ...(options.exclude ?? [])],
   })
 
   return {
     name: 'kobato-hono-dev-host',
+    apply: 'serve',
     enforce: 'post',
     configureServer(server) {
       forceDevMode()

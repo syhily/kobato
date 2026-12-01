@@ -82,13 +82,12 @@ describe('frontEndConfig', () => {
   })
 
   it('keeps the port, the route warmup files, and the limits while the application adds its own rules', () => {
-    const proxyRule = { target: 'http://127.0.0.1:4320', changeOrigin: true }
     const config = frontEndConfig({
       appDir: 'apps/kobato',
       port: 4321,
       base: ({ isPreview }) => (isPreview ? '/' : '/admin/'),
       optimizeDeps: true,
-      server: { host: '127.0.0.1', proxy: { '/rpc': proxyRule } },
+      server: { host: '127.0.0.1' },
     })
     expect(config(SERVE).base).toBe('/admin/')
     expect(config(PREVIEW).base).toBe('/')
@@ -98,7 +97,6 @@ describe('frontEndConfig', () => {
     expect(served.server).toEqual({
       warmup: { clientFiles: ['./src/root.tsx', './src/routes.ts', './src/routes/**/*.{ts,tsx}'] },
       host: '127.0.0.1',
-      proxy: { '/rpc': proxyRule },
       port: 4321,
     })
     expect(served.optimizeDeps).toEqual(appOptimizeDeps('apps/kobato'))
