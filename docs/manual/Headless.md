@@ -1,9 +1,9 @@
 # Headless
 
-Kobato's headless mode is a **delivery form**, not a switch: the product ships as two SEA binaries — `kobato`, the
-backend, and `sayaka`, the public site — and `sayaka` is nothing but the reference consumer of the backend's public
-contract. Your frontend replaces it: render the public site by calling the contract over HTTP, exactly the way sayaka
-does. Public procedures are always mounted; there is no runtime toggle. The decision record is
+Kobato's headless mode is a **delivery form**, not a switch: the product ships as two Node-runtime release tarballs —
+`kobato`, the backend, and `sayaka`, the public site — and `sayaka` is nothing but the reference consumer of the
+backend's public contract. Your frontend replaces it: render the public site by calling the contract over HTTP, exactly
+the way sayaka does. Public procedures are always mounted; there is no runtime toggle. The decision record is
 [ADR-0009](../adr/0009-optional-headless-frontends.md); the workspace conventions live in the root
 [AGENTS.md](../../AGENTS.md) and each package's own `AGENTS.md`.
 

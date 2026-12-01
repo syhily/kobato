@@ -1,7 +1,6 @@
 import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { parseConfigArg } from '@kobato/server/infra/config-arg'
-import { isSea } from '@kobato/server/infra/sea/sea'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -108,7 +107,6 @@ function argvConfigPath(argv: string[]): string | null {
 }
 
 export interface ConfigCandidateEnv {
-  sea: boolean
   cwd: string
   home: string
   configFile?: string
@@ -117,17 +115,15 @@ export interface ConfigCandidateEnv {
 export function configCandidates(argv: string[], env?: ConfigCandidateEnv): string[] {
   const explicit = argvConfigPath(argv)
   const resolvedEnv = env ?? {
-    sea: isSea(),
     cwd: process.cwd(),
     home: homedir(),
     configFile: process.env.KOBATO_CONFIG_FILE,
   }
-  const { sea, cwd, home } = resolvedEnv
+  const { cwd, home } = resolvedEnv
   const envConfig = resolvedEnv.configFile === undefined ? null : resolve(cwd, resolvedEnv.configFile)
   const candidates: (string | null)[] = [
     explicit,
     envConfig,
-    sea ? join(dirname(process.execPath), CONFIG_FILE_NAME) : null,
     join(cwd, CONFIG_FILE_NAME),
     join(home, '.config', CONFIG_FILE_NAME),
   ]

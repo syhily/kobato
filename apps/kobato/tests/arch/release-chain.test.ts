@@ -2,15 +2,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const sea = readFileSync('.github/workflows/sea.yml', 'utf-8')
+const release = readFileSync('.github/workflows/release.yml', 'utf-8')
 const releaseTs = readFileSync('tools/pack/src/release.ts', 'utf-8')
-const packageTs = readFileSync('tools/pack/src/sea/package.ts', 'utf-8')
+const buildTs = readFileSync('tools/pack/src/dist/build.ts', 'utf-8')
+const manifestTs = readFileSync('tools/pack/src/dist/manifest.ts', 'utf-8')
 
-function buildBlock(): string {
-  const jobBlocks = sea.slice(sea.indexOf('jobs:')).split(/\n  (?=\S)/)
-  const build = jobBlocks.find((b) => b.startsWith('build:'))
-  expect(build, 'sea.yml job block for build').toBeDefined()
-  return unsafeCast<string>(build)
+function jobBlock(name: string): string {
+  const jobBlocks = release.slice(release.indexOf('jobs:')).split(/\n  (?=\S)/)
+  const block = jobBlocks.find((candidate) => candidate.startsWith(`${name}:`))
+  expect(block, `release.yml job block for ${name}`).toBeDefined()
+  return unsafeCast<string>(block)
 }
 
 describe('release chain: the draft-release flow stays triggerable', () => {
@@ -26,72 +27,89 @@ describe('release chain: the draft-release flow stays triggerable', () => {
     expect(releaseTs).toMatch(/gh release create[^\n]*--draft/)
   })
 
-  it('sea.yml triggers on tag pushes (draft releases fire no release events)', () => {
-    const onBlock = sea.split('jobs:')[0]
+  it('release.yml triggers on tag pushes (draft releases fire no release events)', () => {
+    const onBlock = release.split('jobs:')[0]!
     expect(onBlock).toMatch(/push:[\s\S]*tags:/)
   })
 
-  it('sea.yml does not trigger release builds on main branch pushes', () => {
-    const pushBlock = sea.slice(sea.indexOf('push:'), sea.indexOf('pull_request:'))
+  it('release.yml does not trigger release builds on main branch pushes', () => {
+    const pushBlock = release.slice(release.indexOf('push:'), release.indexOf('pull_request:'))
     expect(pushBlock).toMatch(/branches: \[develop\]/)
     expect(pushBlock).toMatch(/tags: \['\*'\]/)
 
-    expect(buildBlock()).not.toMatch(/github\.ref == 'refs\/heads\/main'/)
+    expect(jobBlock('build')).not.toMatch(/github\.ref == 'refs\/heads\/main'/)
   })
 
-  it('sea.yml build matrix gate admits tag pushes', () => {
-    expect(buildBlock()).toMatch(/if:.*startsWith\(github\.ref, 'refs\/tags\/'\)/)
+  it('release.yml build matrix gate admits tag pushes', () => {
+    expect(jobBlock('build')).toMatch(/if:.*startsWith\(github\.ref, 'refs\/tags\/'\)/)
   })
 
-  it('the merged build matrix still covers all five delivery targets', () => {
-    for (const target of ['linux-x64', 'linux-arm64', 'darwin-arm64', 'win32-x64', 'win32-arm64']) {
-      expect(buildBlock(), `matrix entry for ${target}`).toMatch(new RegExp(`target: ${target}\n`))
+  it('the build matrix covers exactly the two Linux delivery targets on matching runners', () => {
+    const build = jobBlock('build')
+    expect(build).toMatch(/os: ubuntu-24\.04\n\s+target: linux-x64/)
+    expect(build).toMatch(/os: ubuntu-24\.04-arm\n\s+target: linux-arm64/)
+    for (const gone of ['darwin-arm64', 'win32-x64', 'win32-arm64', 'macos-', 'windows-']) {
+      expect(build, `${gone} left the matrix`).not.toContain(gone)
     }
+    expect(build).toMatch(/process\.platform \+ "-" \+ process\.arch/)
   })
 
-  it('sea.yml release-upload runs on the tag push and publishes the draft', () => {
-    expect(sea).toMatch(
-      /release-upload:[\s\S]*if: github\.event_name == 'release' \|\| \(github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/'\)\)/,
+  it('release.yml release-upload runs on the tag push and publishes the draft', () => {
+    expect(release).toMatch(
+      /release-upload:[\s\S]*if: github\.event_name == 'release' \|\| \(github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/'\)/,
     )
-    expect(sea).toMatch(/gh release edit "[^"]*" --draft=false/)
+    expect(release).toMatch(/gh release edit "[^"]*" --draft=false/)
   })
 
-  it('sea.yml release-upload stays gated on the full build matrix and uploads BEFORE publishing (fix-review)', () => {
-    expect(sea).toMatch(/release-upload:[\s\S]*?needs: build\n/)
-    const uploadIdx = sea.indexOf('gh release upload')
-    const publishIdx = sea.indexOf('--draft=false')
+  it('release.yml release-upload stays gated on the full build matrix and uploads BEFORE publishing (fix-review)', () => {
+    expect(release).toMatch(/release-upload:[\s\S]*?needs: build\n/)
+    const uploadIdx = release.indexOf('gh release upload')
+    const publishIdx = release.indexOf('--draft=false')
     expect(uploadIdx).toBeGreaterThan(-1)
     expect(publishIdx).toBeGreaterThan(-1)
     expect(uploadIdx).toBeLessThan(publishIdx)
   })
 
-  it('sea.yml release-upload addresses the release via github.ref_name (release context is null on tag pushes)', () => {
-    expect(sea).not.toMatch(/github\.event\.release\.tag_name/)
-    expect(sea).toMatch(/gh release upload "\$\{\{ github\.ref_name \}\}"/)
+  it('release.yml release-upload addresses the release via github.ref_name (release context is null on tag pushes)', () => {
+    expect(release).not.toMatch(/github\.event\.release\.tag_name/)
+    expect(release).toMatch(/gh release upload "\$\{\{ github\.ref_name \}\}"/)
   })
 
-  it('ships no Debian packages — release assets are tar.gz archives and bare binaries only', () => {
-    const jobBlocks = sea.slice(sea.indexOf('jobs:')).split(/\n  (?=\S)/)
-    const releaseUpload = jobBlocks.find((block) => block.startsWith('release-upload:'))
+  it('ships no Debian packages — release assets are the two tar.gz archives and their checksums only', () => {
+    const releaseUpload = jobBlock('release-upload')
 
-    expect(buildBlock()).not.toMatch(/--deb/)
-    expect(buildBlock()).not.toMatch(/amd64\.deb/)
+    expect(jobBlock('build')).not.toMatch(/--deb/)
+    expect(jobBlock('build')).not.toMatch(/amd64\.deb/)
     expect(releaseUpload).not.toMatch(/amd64\.deb/)
-    expect(packageTs).not.toMatch(/build-deb/)
+    expect(release).toMatch(/dist\/kobato-\$\{\{ matrix\.target \}\}\.tar\.gz\*/)
+    expect(release).toMatch(/dist\/sayaka-\$\{\{ matrix\.target \}\}\.tar\.gz\*/)
+    expect(release).toMatch(/gh release upload "\$\{\{ github\.ref_name \}\}" dist\/kobato-\* dist\/sayaka-\*/)
   })
 
-  it('sea:package owns the platform packaging the per-OS shell steps used to do (checksums via node:crypto)', () => {
-    expect(packageTs).toMatch(/createHash\('sha256'\)/)
-    expect(packageTs).toMatch(/`\$\{app\}-\$\{target\}\.tar\.gz`/)
-    expect(packageTs).toMatch(/writeVerifiedChecksum/)
+  it('dist:build owns the packaging (tarball + sha256 sidecar) with no binary renaming step', () => {
+    expect(buildTs).toMatch(/writeTarGz\(stageDir, tarballPath/)
+    expect(buildTs).toMatch(/distSha256Path\(tarballPath\)/)
+    expect(manifestTs).toMatch(/sha256File\(path\)/)
+    expect(release).not.toMatch(/sea:package/)
+    expect(release).not.toMatch(/sea:/)
   })
 
-  it('sea.yml release-upload deletes the workflow artifacts after the release is published', () => {
-    const jobBlocks = sea.slice(sea.indexOf('jobs:')).split(/\n  (?=\S)/)
-    const releaseUpload = jobBlocks.find((block) => block.startsWith('release-upload:'))
+  it('every release and CI leg runs the release build, the managed smoke, and the browser journeys over the tarballs', () => {
+    for (const name of ['build', 'build-verification']) {
+      const block = jobBlock(name)
+      expect(block).toMatch(/pnpm run dist:build/)
+      expect(block).toMatch(/pnpm run dist:smoke/)
+      expect(block).toMatch(/pnpm run dist:e2e/)
+      expect(block).toMatch(/pnpm run dist:browser/)
+      expect(block).not.toMatch(/patchelf/)
+    }
+  })
 
-    const publishIdx = sea.indexOf('--draft=false')
-    const deleteIdx = sea.indexOf('actions/artifacts/')
+  it('release.yml release-upload deletes the workflow artifacts after the release is published', () => {
+    const releaseUpload = jobBlock('release-upload')
+
+    const publishIdx = release.indexOf('--draft=false')
+    const deleteIdx = release.indexOf('actions/artifacts/')
     expect(publishIdx).toBeGreaterThan(-1)
     expect(deleteIdx).toBeGreaterThan(-1)
     expect(publishIdx).toBeLessThan(deleteIdx)

@@ -657,25 +657,18 @@ describe('infra/config — CONFIG_TABLE', () => {
 })
 
 describe('infra/config — configCandidates', () => {
-  const seaEnv = { sea: false, cwd: '/work/app', home: '/home/user' }
+  const env = { cwd: '/work/app', home: '/home/user' }
 
-  it('orders --config > KOBATO_CONFIG_FILE > execDir (SEA) > cwd > ~/.config', () => {
-    expect(configCandidates([], { ...seaEnv, configFile: undefined })).toEqual([
+  it('orders --config > KOBATO_CONFIG_FILE > cwd > ~/.config', () => {
+    expect(configCandidates([], { ...env, configFile: undefined })).toEqual([
       '/work/app/kobato.config.json',
       '/home/user/.config/kobato.config.json',
     ])
-    expect(configCandidates([], { ...seaEnv, sea: true, configFile: undefined })).toEqual([
-      join(dirname(process.execPath), 'kobato.config.json'),
-      '/work/app/kobato.config.json',
-      '/home/user/.config/kobato.config.json',
-    ])
-    expect(configCandidates(['--config', '/tmp/x.json'], { ...seaEnv, configFile: undefined })[0]).toBe('/tmp/x.json')
-    expect(configCandidates([], { ...seaEnv, configFile: 'trace/kobato.config.json' })[0]).toBe(
+    expect(configCandidates(['--config', '/tmp/x.json'], { ...env, configFile: undefined })[0]).toBe('/tmp/x.json')
+    expect(configCandidates([], { ...env, configFile: 'trace/kobato.config.json' })[0]).toBe(
       '/work/app/trace/kobato.config.json',
     )
-    expect(
-      configCandidates(['--config', '/tmp/x.json'], { ...seaEnv, configFile: 'trace/kobato.config.json' }),
-    ).toEqual([
+    expect(configCandidates(['--config', '/tmp/x.json'], { ...env, configFile: 'trace/kobato.config.json' })).toEqual([
       '/tmp/x.json',
       '/work/app/trace/kobato.config.json',
       '/work/app/kobato.config.json',

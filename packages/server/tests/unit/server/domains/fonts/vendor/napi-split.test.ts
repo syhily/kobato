@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const addon = vi.hoisted(() => ({ fontSplit: vi.fn(), fontSplitAlgorithmVersion: vi.fn(() => 'fingerprint') }))
 
-vi.mock('@kobato/server/infra/sea/native-require', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/server/infra/sea/native-require')>()
+vi.mock('@kobato/server/infra/distribution/native-require', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/native-require')>()
   return { ...actual, nativeRequire: vi.fn(() => addon) }
 })
 

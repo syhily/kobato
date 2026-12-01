@@ -33,7 +33,7 @@ const CASES: Case[] = [
     },
   },
   {
-    key: 'update.error.binaryHashMismatch',
+    key: 'update.error.contentsHashMismatch',
     messages: {
       'en-US': 'The update package contents failed verification; the update was aborted',
       'zh-CN': '更新包内容校验失败，已中止',
@@ -42,12 +42,50 @@ const CASES: Case[] = [
     },
   },
   {
-    key: 'update.error.binaryMissing',
+    key: 'update.error.releaseInvalid',
     messages: {
-      'en-US': 'No executable was found inside the update package',
-      'zh-CN': '更新包内未找到可执行文件',
-      'zh-TW': '更新套件內未找到可執行檔',
-      'zh-HK': '更新套件內未找到可執行檔',
+      'en-US': 'The update package does not contain a valid release',
+      'zh-CN': '更新包内未找到有效的发布内容',
+      'zh-TW': '更新套件內未找到有效的發布內容',
+      'zh-HK': '更新套件內未找到有效的發布內容',
+    },
+  },
+  {
+    key: 'update.error.targetMismatch',
+    params: { target: 'linux-arm64', current: 'linux-x64' },
+    messages: {
+      'en-US': 'The update package was built for linux-arm64, but this machine is linux-x64',
+      'zh-CN': '更新包面向 linux-arm64 平台，而当前机器为 linux-x64',
+      'zh-TW': '更新套件面向 linux-arm64 平台，而目前機器為 linux-x64',
+      'zh-HK': '更新套件面向 linux-arm64 平台，而目前機器為 linux-x64',
+    },
+  },
+  {
+    key: 'update.error.nodeTooOld',
+    params: { required: '99.0.0', current: '26.0.0' },
+    messages: {
+      'en-US': 'This update requires Node.js 99.0.0 or newer; this machine runs 26.0.0',
+      'zh-CN': '此更新需要 Node.js 99.0.0 或更高版本，当前为 26.0.0',
+      'zh-TW': '此更新需要 Node.js 99.0.0 或更新版本，目前為 26.0.0',
+      'zh-HK': '此更新需要 Node.js 99.0.0 或更新版本，目前為 26.0.0',
+    },
+  },
+  {
+    key: 'update.error.feedFetchFailed',
+    messages: {
+      'en-US': 'Could not fetch the update feed. Please try again later.',
+      'zh-CN': '无法获取更新源，请稍后再试。',
+      'zh-TW': '無法取得更新來源，請稍後再試。',
+      'zh-HK': '無法取得更新來源，請稍後再試。',
+    },
+  },
+  {
+    key: 'update.error.feedInvalid',
+    messages: {
+      'en-US': 'The update feed returned an unexpected document',
+      'zh-CN': '更新源返回了无法识别的文档',
+      'zh-TW': '更新來源傳回了無法辨識的文件',
+      'zh-HK': '更新來源傳回了無法辨識的文件',
     },
   },
   {

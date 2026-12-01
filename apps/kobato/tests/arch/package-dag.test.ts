@@ -263,6 +263,10 @@ const DRIVER_FILES = sourceFiles('tools/pack/src/instance').filter(
   (file) => !file.startsWith('tools/pack/src/instance/browser/'),
 )
 const DRIVER_BROWSER_SPECIFIER = /^@kobato\/pack\/instance\/browser\//
+const DRIVER_RELEASE_SEAM = new Set([
+  '@kobato/server/infra/distribution/layout',
+  '@kobato/server/infra/distribution/tarball',
+])
 
 function workspaceTargetsOf(file: string): Array<readonly [string, string | undefined]> {
   return importSpecifiers(readSource(file)).map((specifier) => [
@@ -440,6 +444,13 @@ describe('package DAG', () => {
         if (target === '@kobato/test' && specifier === '@kobato/test/repo-root') {
           continue
         }
+        if (
+          target === '@kobato/server' &&
+          file.endsWith('/release-instance.ts') &&
+          DRIVER_RELEASE_SEAM.has(specifier)
+        ) {
+          continue
+        }
         if (target === '@kobato/sdk' && file.endsWith('/reference-front.ts') && specifier.startsWith('@kobato/sdk/')) {
           continue
         }
@@ -449,7 +460,7 @@ describe('package DAG', () => {
     expect(
       offenders,
       'tools/pack/src/instance/*.ts (the lifecycle half and client/ with process.ts) drive running processes: they import only ' +
-        '@kobato/api/floor/settings, @kobato/api/floor/utils, @kobato/test/repo-root, and their own modules — the one exception is the reference front, whose whole job is to compose @kobato/sdk',
+        '@kobato/api/floor/settings, @kobato/api/floor/utils, @kobato/test/repo-root, and their own modules — the exceptions are the reference front, whose whole job is to compose @kobato/sdk, and release-instance.ts, which reads a release archive through the same reader the self-update uses',
     ).toEqual([])
   })
 

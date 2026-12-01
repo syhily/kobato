@@ -1,29 +1,59 @@
 # Deployment
 
-Every release ships TWO self-contained single executables — no Node.js runtime, no `node_modules`, no database server.
-`kobato` is the backend: the admin workspace, the oRPC transport, the database, and the native packages (sharp, canvas,
-DuckDB extract to a cache directory on first run). `sayaka` is the public site: the server-rendered public frontend that
-talks to kobato over oRPC and forwards `/rpc/*`, `/admin/*`, and `/editor/*` to it — **it is the only listener a browser
-needs**. The server bundles, client assets, and database migrations are embedded in each binary.
+Kobato ships as two Node.js release tarballs — `kobato-linux-<arch>.tar.gz` (the backend: the admin workspace, the oRPC
+transport, the databases, and the native libraries) and `sayaka-linux-<arch>.tar.gz` (the public site), each with a
+`.sha256` sidecar. You provide Node.js 26 or newer; the tarballs carry everything else, including the native dynamic
+libraries for the target. Upgrading Node.js never requires a new release, and a new release never requires a new Node.
 
-Targets: `linux-x64`, `linux-arm64` (glibc), `darwin-arm64`, `win32-x64`, and `win32-arm64`.
+Targets: `linux-x64` and `linux-arm64` (glibc). Each release is built on its own architecture, so the native libraries
+always match the target.
+
+- `kobato` binds a private address (default `127.0.0.1:4321`) and serves `/rpc/*`, `/health`, `/ready`, and the admin
+  workspace under `/admin/*`.
+- `sayaka` is the only listener a browser needs: it serves every public document and resource and forwards `/rpc/*`,
+  `/admin/*`, and `/editor/*` to kobato.
 
 ## Install from a release
 
-Download the archives for your platform (e.g. `kobato-linux-x64.tar.gz` and `sayaka-linux-x64.tar.gz`) with their
-`.sha256` sidecars from the [latest release](https://github.com/syhily/kobato/releases/latest), verify, extract, and
-install:
+Download both archives for your platform from the [latest release](https://github.com/syhily/kobato/releases/latest),
+verify, unpack, and run each release's installer as root:
 
 ```bash
-sha256sum -c kobato-linux-x64.tar.gz.sha256
-sha256sum -c sayaka-linux-x64.tar.gz.sha256
+sha256sum -c kobato-linux-x64.tar.gz.sha256 sayaka-linux-x64.tar.gz.sha256
 tar -xzf kobato-linux-x64.tar.gz
 tar -xzf sayaka-linux-x64.tar.gz
-install -m 0755 kobato-linux-x64 /usr/local/bin/kobato
-install -m 0755 sayaka-linux-x64 /usr/local/bin/sayaka
-kobato --version          # prints the baked-in version
-sayaka --version
+sudo ./kobato-1.0.0/scripts/install.sh
+sudo ./sayaka-1.0.0/scripts/install.sh
 ```
+
+`install.sh` is a `/bin/sh` script that needs systemd, GNU coreutils, and Node.js 26+ on `PATH`:
+
+1. Checks the Node.js version against the release manifest.
+2. Copies the release to `/opt/kobato/releases/kobato-<version>` (sayaka: `/opt/sayaka/releases/sayaka-<version>`),
+   records the release `current` pointed at, switches `current` to the new release, and removes releases beyond the
+   three most recently activated (the previous one is always kept).
+3. Links `kobato` and `sayaka` into `/usr/local/bin`.
+4. Creates the `kobato` system user, `/var/lib/kobato` (kobato's data), and `/etc/kobato` / `/etc/sayaka`.
+5. On first install writes `/etc/kobato/kobato.config.json` with generated secrets (never overwritten afterwards) and
+   `/etc/sayaka/sayaka.env`.
+6. Renders `kobato.service` and `sayaka.service` with the absolute path of the `node` it found, enables and restarts
+   them. For kobato the installer also writes a sudoers rule (`/etc/sudoers.d/kobato`) letting the service user run
+   exactly `systemctl restart kobato.service` — that is how the admin console restarts the backend after a self-update;
+   without it (no `visudo` on the host) the updated process still comes back through the unit's `Restart=always`, and a
+   root service user calls `systemctl` directly.
+
+Options: `--prefix DIR`, `--config-dir DIR`, `--data-dir DIR`, `--port N`, `--host ADDR`, `--service-user USER` (default
+`kobato`; `root` skips the sudoers rule), `--no-start`; sayaka also takes `--kobato-rpc-url URL` (default
+`http://127.0.0.1:4321/rpc`). Run `install.sh --help` for the full list.
+
+Once kobato is up, open `/admin/setup` through sayaka and enter the setup token printed in the console (it stays valid
+until the first admin is created). The token is in `journalctl -u kobato`.
+
+### Running without systemd
+
+Unpack anywhere and run the launcher — `./kobato-1.0.0/bin/kobato` (or `sayaka`) — from a directory that may hold
+`./kobato.config.json` and `./data`. This form cannot self-update from the admin console (`kobato doctor` reports
+`update.gate.notManaged`); upgrade by unpacking the new release next to it.
 
 ## Topology
 
@@ -37,6 +67,27 @@ kobato must honor the visitor address sayaka forwards. sayaka derives it from th
 trusted automatically. When sayaka runs on a DIFFERENT host, add sayaka's host to kobato's `security.trustedProxies` —
 otherwise kobato keys every per-IP rate limit on sayaka's address instead of the visitor's.
 
+## Release layout
+
+```
+/opt/kobato/
+├── current -> releases/kobato-1.0.0
+├── releases/
+│   ├── kobato-1.0.0/            the unpacked release
+│   └── kobato-0.9.9/            kept for rollback (the three most recently activated releases are kept)
+├── .previous                    the release the last activation or rollback replaced
+└── bin/kobato -> ../current/bin/kobato
+```
+
+A kobato release directory holds `manifest.json` (version, target, Node floor, and the sha256 of every file —
+`kobato doctor` verifies the installation against it), `server/` (the backend bundle), `client/` (the workspace SPA),
+`drizzle/` (migrations), `observability/` (the dashboards and the privacy pipeline), `node_modules/` (only the native
+packages and their dependencies), `bin/kobato`, `scripts/`, and `systemd/kobato.service`. A sayaka release holds
+`server/`, `client/`, the manifest, its launcher, scripts, and unit.
+
+Configuration and data never live inside a release directory, so an upgrade keeps them:
+`/etc/kobato/kobato.config.json`, `/etc/sayaka/sayaka.env`, `/var/lib/kobato`.
+
 ## sayaka environment variables
 
 | Variable                 | Meaning                                                                    |
@@ -46,98 +97,58 @@ otherwise kobato keys every per-IP rate limit on sayaka's address instead of the
 | `SAYAKA_KOBATO_RPC_URL`  | kobato's oRPC origin, e.g. `http://127.0.0.1:4321/rpc` (required)          |
 | `SAYAKA_TRUSTED_PROXIES` | Comma-separated proxies in front of sayaka (same CIDR grammar as kobato's) |
 
-## First boot
+## kobato configuration
 
-On first boot the kobato binary creates `kobato.config.json` next to itself with defaults (see
-[Configuration](Configuration.md)). `storage.data` defaults to `./data` relative to the working directory — set it
-explicitly for a system install, either by editing the file or by passing `__`-style environment variables once and
-letting them be written into the file:
+`kobato.config.json` (see [Configuration](Configuration.md)) is created with defaults when missing. The unit passes
+`--config /etc/kobato/kobato.config.json` explicitly. `__`-style environment variables override config values and are
+written back into the file:
 
 ```ini
 Environment=storage__data=/var/lib/kobato
 ```
 
-Database migrations run automatically at the kobato boot. The native libraries extract into the cache directory on first
-run — `$XDG_CACHE_HOME/kobato` (or `~/.cache/kobato`) on Linux/macOS, `%LOCALAPPDATA%\kobato` on Windows, overridable
-with `KOBATO_CACHE_DIR`.
-
-Once kobato is up, open `/admin/setup` through sayaka and enter the setup token printed in the console (it stays valid
-until the first admin is created) to create the admin account. Settings are seeded automatically.
-
-## Running as a service
-
-Two minimal systemd units — sayaka is the public listener, kobato the backend:
-
-```ini
-[Unit]
-Description=Kobato blog CMS (backend)
-After=network-online.target
-
-[Service]
-Type=simple
-# Generate real secrets with e.g. `openssl rand -hex 32` — the schema
-# requires both ≥ 32 chars and encryptionKey ≥ 10 distinct characters.
-Environment=security__sessionSecret=change-me
-Environment=security__encryptionKey=change-me
-Environment=storage__data=/var/lib/kobato
-ExecStart=/usr/local/bin/kobato
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```ini
-[Unit]
-Description=Kobato public site (sayaka)
-After=network-online.target
-
-[Service]
-Type=simple
-Environment=SAYAKA_HOST=127.0.0.1
-Environment=SAYAKA_PORT=4322
-Environment=SAYAKA_KOBATO_RPC_URL=http://127.0.0.1:4321/rpc
-ExecStart=/usr/local/bin/sayaka
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-On Windows there is no SIGTERM — shutdown relies on Ctrl+C signals, so wrap both binaries with a service wrapper such as
-WinSW or NSSM (stop = send Ctrl+C).
+Database migrations run automatically at kobato boot. The native libraries load straight from the release's
+`node_modules/`; there is no cache directory and no first-run extraction.
 
 ## Command-line reference
 
-| Command                               | Effect                                                                                                     |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `kobato`                              | Start the backend server                                                                                   |
-| `sayaka`                              | Start the public-site server                                                                               |
-| `kobato --version`, `-v`              | Print the version and exit                                                                                 |
-| `sayaka --version`, `-v`              | Print the version and exit                                                                                 |
-| `kobato --help`, `-h`                 | Print the full help and exit                                                                               |
-| `sayaka --help`, `-h`                 | Print the full help and exit                                                                               |
-| `kobato --config <path>`, `-c <path>` | Use an explicit config file                                                                                |
-| `kobato rollback`                     | Swap the `kobato.bak` sibling from the last self-update back into place; restart the service afterwards    |
-| `kobato doctor [--json]`              | Diagnostic report: version, native libraries, config validation, self-update readiness; exits 1 on failure |
+| Command                               | Effect                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `kobato`                              | Start the backend server                                                                                                 |
+| `sayaka`                              | Start the public-site server                                                                                             |
+| `kobato --version`, `-v`              | Print the version and exit                                                                                               |
+| `kobato --help`, `-h`                 | Print the full help and exit                                                                                             |
+| `kobato --config <path>`, `-c <path>` | Use an explicit config file                                                                                              |
+| `kobato doctor [--json]`              | Node floor, release integrity, native libraries, Intl data, config validation, self-update readiness; exits 1 on failure |
+| `kobato rollback`                     | Point `current` back at the previous release; restart the service afterwards (`sudo systemctl restart kobato`)           |
 
 ## Updates
 
-kobato self-updates from the admin console (see below). **sayaka is updated by replacing its binary** — it has no
-self-update surface: stop the sayaka service, swap the executable, start it again. Keep the pair on the same release
-version.
+**kobato** self-updates from the admin console (below) or by running the new release's `install.sh`, which switches
+`current`, records the previous release, and restarts the service.
 
-## Self-update (kobato)
+**sayaka** has no self-update surface: run the new release's `install.sh` (it restarts `sayaka.service`). Keep the pair
+on the same release version.
 
-Bare-metal installations update from the admin console: open the version dialog → 检查更新 → 立即更新. The binary
-downloads the release asset for the current platform, verifies the sha256, swaps the executable in place (the previous
-one is kept as `kobato.bak`), and restarts. The update gate requires a non-development Linux x64/arm64 SEA build running
-outside a container with a writable binary directory — Docker and Windows/macOS deployments update by replacing the
-binary manually.
+### Self-update (kobato)
 
-If an update misbehaves, run `kobato rollback` and restart the service.
+From a managed installation (`install.sh`, Linux x64/arm64, outside a container, writable release store, non-`-dev`
+build) open the version dialog → 检查更新 → 立即更新. kobato downloads `kobato-linux-<arch>.tar.gz` and its checksum for
+the latest GitHub release, verifies the archive hash, extracts it with its own reader, verifies every file against the
+release manifest and the Node floor, moves it into `releases/`, switches `current`, prunes releases beyond the three
+most recently activated (the previous one is always kept), and keeps the replaced release as the rollback target. It
+then restarts: through `systemctl` when the sudoers rule allows it, otherwise by exiting so the unit's `Restart=always`
+starts the new release (a managed release running outside any unit respawns in process). A mirror can replace the GitHub
+lookup with `KOBATO_UPDATE_FEED`, a JSON document `{ tagName, htmlUrl, assetsBaseUrl }`.
+
+If an update misbehaves, run `sudo kobato rollback` and `sudo systemctl restart kobato`. The update gate and its reasons
+are listed by `kobato doctor`.
+
+## Uninstall
+
+`sudo /opt/kobato/current/scripts/uninstall.sh [--purge]` stops and removes the service, the sudoers rule, and the
+command symlink; configuration, data, and the release store are kept unless `--purge` is given. The same script
+uninstalls sayaka.
 
 ## Backups
 
@@ -147,10 +158,14 @@ into a single `.tar.gz` archive (optional password encryption). Legacy content-o
 ## Building from source
 
 ```bash
-pnpm run sea:build    # → dist-sea/kobato + dist-sea/sayaka (each with a .sha256 sidecar)
+pnpm --filter @kobato/fonts run build   # once per machine: the Rust addon the release ships
+pnpm run dist:build                     # → dist/kobato-<platform>-<arch>.tar.gz + dist/sayaka-<platform>-<arch>.tar.gz
 ```
 
-The build embeds the build machine's native libraries and Node executable, so build on the delivery target's platform
-and architecture. It requires Node.js ≥ 26.10 (earlier 26.x ships a broken VFS addon loader on Linux). Companion
-verification scripts: `pnpm run sea:smoke` (managed smoke over the pair), `pnpm run sea:probe` (VFS capability matrix),
-`pnpm run sea:e2e` and `pnpm run sea:browser` (binary test suites over the booted pair).
+`dist:build` runs `pnpm run build`, stages each app, collects the native closure from the installed tree, writes the
+manifest, checks the server bundles (no unshipped relative import, no browser telemetry, no undefined build global), and
+writes the tarballs and their sidecars; each tarball is budgeted at 96 MB. Build on the delivery target's platform and
+architecture — pnpm installs the runner's native packages. Companion verification suites: `pnpm run dist:smoke` (unpacks
+the tarballs, runs the launchers, `doctor`, the native and worker probes, then the managed pair with its HTTP checks),
+`pnpm run dist:e2e` (the e2e suites over the booted pair plus, on a systemd Linux host with sudo, an install → upgrade →
+rollback → uninstall leg), and `pnpm run dist:browser` (the Playwright journeys over the booted pair).

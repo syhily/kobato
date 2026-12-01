@@ -6,7 +6,6 @@ import { type ServeStaticOptions, serveStatic } from '@hono/node-server/serve-st
 import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { type Env, Hono } from 'hono'
 import { createMiddleware } from 'hono/factory'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequestHandler } from 'react-router'
 
@@ -18,15 +17,11 @@ import { bindIncomingRequestSocketInfo, getBuildMode, importBuild } from '@/serv
 import { cache } from '@/server/hono/cache-middleware'
 import { getViteDevServer } from '@/server/hono/dev-server-ref'
 import { getLogger } from '@/server/logger'
-import { seaVfsRoot } from '@/server/sea'
-import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@/server/sea-assets'
 
 const log = getLogger('hono')
 
 export function clientAssetsRoot(): string {
-  const diskRoot = fileURLToPath(new URL('../client', import.meta.url))
-  const root = seaVfsRoot()
-  return root === null ? diskRoot : join(root, SEA_SAYAKA_CLIENT_ASSET_PREFIX.replace(/\/$/, ''))
+  return fileURLToPath(new URL('../client', import.meta.url))
 }
 
 interface HonoNodeServerOptions<E extends Env = BlankEnv> extends HonoServerOptionsBase<E> {

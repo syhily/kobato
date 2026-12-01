@@ -1,6 +1,12 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { APP_REPOSITORY } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
+import {
+  ReleaseFeedError,
+  fetchReleaseFeed,
+  releaseAssetsBaseUrl,
+  updateFeedUrl,
+} from '@kobato/server/infra/distribution/update-feed'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 
@@ -9,6 +15,7 @@ export interface LatestRelease {
   htmlUrl: string
   name: string
   publishedAt: string
+  assetsBaseUrl: string
 }
 
 export function parseRepo(full: string): { owner: string; repo: string } | null {
@@ -33,7 +40,7 @@ function isGitHubRelease(
   )
 }
 
-export async function fetchLatestRelease(): Promise<LatestRelease> {
+async function fetchGitHubLatest(): Promise<LatestRelease> {
   const parsed = parseRepo(APP_REPOSITORY)
   if (!parsed) {
     throw new DomainError('INTERNAL', descriptorFor('update.error.repositoryInvalid'))
@@ -55,6 +62,33 @@ export async function fetchLatestRelease(): Promise<LatestRelease> {
       htmlUrl: json.html_url,
       name: json.name,
       publishedAt: json.published_at,
+      assetsBaseUrl: releaseAssetsBaseUrl(json.tag_name),
     }
   })
+}
+
+async function fetchFeedLatest(url: string): Promise<LatestRelease> {
+  try {
+    const feed = await fetchReleaseFeed(url)
+    return {
+      tagName: feed.tagName,
+      htmlUrl: feed.htmlUrl,
+      name: feed.name,
+      publishedAt: feed.publishedAt,
+      assetsBaseUrl: feed.assetsBaseUrl,
+    }
+  } catch (error) {
+    if (error instanceof ReleaseFeedError) {
+      throw new DomainError(
+        'INTERNAL',
+        descriptorFor(error.kind === 'invalid' ? 'update.error.feedInvalid' : 'update.error.feedFetchFailed'),
+      )
+    }
+    throw error
+  }
+}
+
+export async function fetchLatestRelease(): Promise<LatestRelease> {
+  const feedUrl = updateFeedUrl()
+  return feedUrl === null ? fetchGitHubLatest() : fetchFeedLatest(feedUrl)
 }

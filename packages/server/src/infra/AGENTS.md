@@ -6,8 +6,10 @@ name a persistence table, a settings-section field, or a task-domain noun — se
 site-origin derivation, and Webmention headers live in `domains/`. There is no `infra/hono/`: the workspace SPA is
 served by the package's own Hono app (`http/kobato-app.ts`), the backend's dev host plugin lives in
 `tools/pack/src/vite/hono-dev-host.ts`, and the static-asset cache middleware is `http/middlewares/cache.ts`. Build-time
-Vite plugins are NOT infra — never import a tool package from here. `sea/` owns the SEA runtime (CLI/bootstrap, VFS
-reads/patches, natives, rollback, self-update gate).
+Vite plugins are NOT infra — never import a tool package from here. `distribution/` owns the release runtime: the layout
+contract and manifest (`layout.ts`), the native specifier loader, the tarball reader, the release store
+(activate/rollback/prune), the self-update gate, the restart strategy, the update feed, the probes, the doctor report,
+and the Intl probe.
 
 - Paths: `db/paths.ts` resolves validated config into both engines' paths and `data-paths.ts` is its non-database twin;
   the engines themselves open in `@kobato/db`. `__setEnginePathsForTests` pins both for a test file.
@@ -54,15 +56,14 @@ are the inliner's contract; an unknown rule or dark name throws at render time.
   `kobato.config.json` configures it. `trace/config.ts` validates endpoint security (plain HTTP only for loopback or
   private IP literals), then safely disables the affected pipeline.
 
-## SEA runtime rules
+## Release runtime rules
 
 - Import native packages through their owning packages — `sharp` and `@napi-rs/canvas` directly, the DuckDB engine
   through `@kobato/db/duckdb/self-check`; server code never imports `@duckdb/node-api` itself. The font-slicing addon is
   the one workspace native, loaded through `nativeRequire(FONTS_ADDON_SPEC)` — a specifier string, never a static
-  import.
-- A `requireExternal('sharp' | …)` call site hides the package from the bundler and crashes under SEA (`requireExternal`
-  remains only as `nativeRequire`'s resolver) — banned by the boundaries contract test.
-- SEA-safe file reads go through `seaAssetPath` (raw assets, main thread only) or `getEmbeddedAsset` (packed
-  `natives/*`, worker-safe). Never `seaAssetPath` a `natives/*` key — it throws on zstd bytes.
-- Embedded asset keys are owned by `packages/server/src/infra/sea/sea-assets.ts`; never hardcode one. A new resource
-  type goes into `tools/pack/src/sea/assets.ts` AND is read through the sea helpers with a non-SEA fallback.
+  import. In a release these resolve from the release's `node_modules/` by plain Node resolution.
+- Every runtime reader of a shipped resource (the client tree, the migrations, the observability assets, the worker)
+  goes through `releaseResource(RELEASE_LAYOUT.<path>)` and keeps a non-release fallback; the layout paths are owned by
+  `distribution/layout.ts` — never hardcode one (`apps/kobato/tests/arch/distribution-layout.test.ts`). A new resource
+  type is added to `RELEASE_LAYOUT`, staged by `tools/pack/src/dist/build.ts`, and read through the same seam.
+- `releaseDir()` resolves from `process.argv[1]`, never `import.meta.dirname` (which moves with code splitting).

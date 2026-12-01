@@ -1,7 +1,7 @@
 import type { ConfigEnv, Plugin, PluginOption, PreviewOptions, ServerOptions, UserConfigFnObject } from 'vite'
 
-import { inlinePackageDataPlugin } from '@kobato/pack/sea/inline-package-data'
 import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
+import { inlinePackageDataPlugin } from '@kobato/pack/vite/inline-package-data'
 import { appOptimizeDeps } from '@kobato/pack/vite/optimize-deps'
 import { reactCompilerPlugin } from '@kobato/pack/vite/react-compiler-plugin'
 import { sanitizeEngineAliasPlugin } from '@kobato/pack/vite/sanitize-engine-alias'

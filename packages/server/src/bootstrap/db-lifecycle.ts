@@ -49,7 +49,7 @@ import {
   wireJobFailureNotifier,
   wireJobRunRecorder,
 } from '@kobato/server/infra/db/job-run-recorder'
-import { resolveDatabasePath, resolveEmbeddedMigrationsRoot } from '@kobato/server/infra/db/paths'
+import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
@@ -79,10 +79,9 @@ const engine = new ManagedEngine<DatabaseHandle>(
 const migrationLog = getLogger('db:migrations')
 
 async function migrateContentDatabase(db: Database): Promise<void> {
-  const embeddedFolder = resolveEmbeddedMigrationsRoot()
+  const migrationsRoot = resolveMigrationsRoot()
   migrateDatabase(db, {
-    migrationsFolder: defaultMigrationsFolder(embeddedFolder ?? undefined),
-    embedded: embeddedFolder !== null,
+    migrationsFolder: defaultMigrationsFolder(migrationsRoot ?? undefined),
     logger: migrationLog,
   })
 }

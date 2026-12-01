@@ -3,23 +3,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { clientAssetsRoot } from '@/server/client-assets-root'
 
-vi.mock('@kobato/server/infra/sea/sea', () => ({
-  seaVfsRoot: vi.fn(() => null),
-}))
+vi.mock('@kobato/server/infra/distribution/layout', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/layout')>()
+  return { ...actual, releaseResource: vi.fn(() => null) }
+})
 
-const { seaVfsRoot } = await import('@kobato/server/infra/sea/sea')
-const seaVfsRootMock = vi.mocked(seaVfsRoot)
+const { releaseResource } = await import('@kobato/server/infra/distribution/layout')
+const releaseResourceMock = vi.mocked(releaseResource)
 const workspaceClientBuild = resolve(import.meta.dirname, '..', '..', '..', 'build', 'workspace', 'client')
 
 afterEach(() => {
-  seaVfsRootMock.mockReset()
-  seaVfsRootMock.mockReturnValue(null)
+  releaseResourceMock.mockReset()
+  releaseResourceMock.mockReturnValue(null)
 })
 
 describe('clientAssetsRoot', () => {
-  it('resolves the workspace client build beside the backend bundle, outside the SEA binary', () => {
+  it('resolves the workspace client build beside the backend bundle when running from the build tree', () => {
     expect(clientAssetsRoot()).toBe(workspaceClientBuild)
-    expect(seaVfsRootMock).toHaveBeenCalledTimes(1)
+    expect(releaseResourceMock).toHaveBeenCalledTimes(1)
   })
 
   it('never consults the working directory', () => {
@@ -31,9 +32,9 @@ describe('clientAssetsRoot', () => {
     }
   })
 
-  it('resolves the embedded client/ VFS prefix under the SEA binary', () => {
-    seaVfsRootMock.mockReturnValue('/vfs/kobato')
+  it('resolves the client tree of the release directory when running from a release', () => {
+    releaseResourceMock.mockReturnValue('/opt/kobato/current/client')
 
-    expect(clientAssetsRoot()).toBe('/vfs/kobato/client')
+    expect(clientAssetsRoot()).toBe('/opt/kobato/current/client')
   })
 })

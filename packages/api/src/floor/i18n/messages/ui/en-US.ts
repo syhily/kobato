@@ -3184,11 +3184,12 @@ export const uiMessagesEnUS = {
   'update.error.gateBlocked': 'This deployment cannot self-update.',
   'update.gate.containerized': 'Docker deployments must pull a new image to upgrade.',
   'update.gate.devBuild': 'Development builds do not support self-update.',
-  'update.gate.notSea':
-    'This deployment is not a single-file SEA binary; upgrade through the package manager or a container image.',
-  'update.gate.platform': 'Self-update is only available for Linux (x64/arm64) binaries.',
-  'update.gate.unwritable':
-    'The directory containing the binary is not writable, so the executable cannot be replaced.',
+  'update.gate.notDistribution':
+    'This deployment is not a release installation; upgrade through your package manager or a container image.',
+  'update.gate.notManaged':
+    'This release was not installed through install.sh; unpack the new release archive over this directory to upgrade.',
+  'update.gate.platform': 'Self-update is only available for Linux (x64/arm64) release installations.',
+  'update.gate.unwritable': 'The release directory is not writable, so the new release cannot be activated.',
   'update.error.jobRunning': 'An update task is already running',
   'likes.error.rateLimited': 'Too many likes. Please try again later.',
   'likes.error.stale': 'The like state has expired; refresh the page and try again',
@@ -3211,12 +3212,14 @@ export const uiMessagesEnUS = {
   'analytics.error.geoipInvalid': 'The downloaded GeoIP database is invalid; the update was aborted',
   'update.error.downloadFailed': 'Downloading the update package failed (HTTP {status})',
   'update.error.packageTooLarge': 'The update package exceeds the {max} size limit',
-  'update.error.binaryMissing': 'No executable was found inside the update package',
+  'update.error.releaseInvalid': 'The update package does not contain a valid release',
   'update.error.sidecarInvalid': 'The update checksum file is malformed',
   'update.error.sidecarDownloadFailed': 'Downloading the update checksums failed (HTTP {status})',
   'update.error.archiveHashMismatch': 'The update package checksum did not match; the update was aborted',
   'update.error.extractFailed': 'Extracting the update package failed; the update was aborted',
-  'update.error.binaryHashMismatch': 'The update package contents failed verification; the update was aborted',
+  'update.error.contentsHashMismatch': 'The update package contents failed verification; the update was aborted',
+  'update.error.nodeTooOld': 'This update requires Node.js {required} or newer; this machine runs {current}',
+  'update.error.targetMismatch': 'The update package was built for {target}, but this machine is {current}',
   'common.error.httpUrlRequired': 'Enter an http(s) URL',
   'admin.settings.comments.avatar.mirrorPreset.gravatarOfficial': 'Gravatar official (www.gravatar.com)',
   'admin.settings.comments.avatar.mirrorPreset.gravatarCn': 'Gravatar China (cn.gravatar.com)',
@@ -3238,6 +3241,8 @@ export const uiMessagesEnUS = {
   'update.error.repositoryInvalid': 'The configured GitHub repository is invalid',
   'update.error.releaseFetchFailed': 'Could not fetch the latest release from GitHub. Please try again later.',
   'update.error.releaseInvalidResponse': 'GitHub returned an unexpected release response',
+  'update.error.feedFetchFailed': 'Could not fetch the update feed. Please try again later.',
+  'update.error.feedInvalid': 'The update feed returned an unexpected document',
 } as const
 
 export type UiMessageId = keyof typeof uiMessagesEnUS

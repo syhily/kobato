@@ -34,7 +34,7 @@ vi.mock('@kobato/db/sqlite/database', () => ({
 
 vi.mock('@kobato/server/infra/db/paths', () => ({
   resolveDatabasePath: () => ':memory:',
-  resolveEmbeddedMigrationsRoot: () => null,
+  resolveMigrationsRoot: () => null,
 }))
 
 vi.mock('@kobato/db/sqlite/migrate', () => ({

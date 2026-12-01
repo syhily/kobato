@@ -3,6 +3,9 @@
 - Status: accepted and **implemented** — the split landed 2026-11-26, the package topology 2026-11-27, 2026-11-29, and
   2026-12-01. One step remains, sayaka's exit (§19), which waits for its repository. See "Implementation notes" for
   where the tree refined the Decision.
+- Amended 2026-12-01 ([ADR-0012](0012-node-runtime-tarball-distribution.md)): the two deliverables ship as two
+  Node-runtime tarballs with install scripts instead of two SEA binaries; every "SEA binary" below reads as "release
+  tarball", and the `useVfs` seams named here no longer exist.
 - Date: 2026-11-22. Consolidated 2026-11-23 with the first-party-JSON and canonical-transport records; rewritten
   2026-11-25 for the `kobato`/`sayaka` split; consolidated again 2026-12-01 with the three package-topology records that
   amended it in turn — front-end packages by what they may import (2026-11-27), five roots by who may import them
@@ -70,7 +73,8 @@ repository, so the only kobato code it can reach is what kobato publishes.
 
 ### 1. Two deliverables: `kobato` and `sayaka`
 
-Kobato ships as two SEA binaries, built from two apps and released together under one version.
+Kobato ships as two deliverables (two SEA binaries when this was written; two Node-runtime release tarballs since
+[ADR-0012](0012-node-runtime-tarball-distribution.md)), built from two apps and released together under one version.
 
 **`kobato`** (`apps/kobato`) is the backend: the `/rpc/*` oRPC transport on the Hono perimeter, the operational probes,
 and — served by that same Hono app — the admin, editor, and auth screens as a React Router **SPA** (`ssr: false`: a

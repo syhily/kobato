@@ -26,7 +26,7 @@ product helpers cross-package from `@kobato/server/tests/utils/`; React Router's
   product-free Node setup.
 - **DuckDB** — every file that spins up the real DuckDB engine lives in `tests/it/` named `*.duckdb.test.ts`; membership
   is by filename, never a manual list (`tests/arch/duckdb-project-files.test.ts`). Run with `pnpm test:duckdb`.
-- **`tests/e2e/`** — true HTTP e2e over a real kobato+sayaka pair (booted by `sea:e2e`) via plain `fetch`; admin and
+- **`tests/e2e/`** — true HTTP e2e over a real kobato+sayaka pair (booted by `dist:e2e`) via plain `fetch`; admin and
   workspace surfaces talk to kobato's origin directly, public-document checks go through sayaka's. No in-process
   shortcuts, no `vi.mock`. **Not part of `pnpm test`.** The `KOBATO_E2E_*` env contract is injected, plus
   `KOBATO_E2E_DATABASE` — the one sanctioned seam for state no HTTP surface can stage (use only when no admin RPC
@@ -35,7 +35,7 @@ product helpers cross-package from `@kobato/server/tests/utils/`; React Router's
 - **`tests/browser/`** — real-browser Playwright journeys for behavior jsdom cannot prove; admin/editor/settings
   journeys only (the public-site journeys live in `apps/sayaka/tests/browser`). Spec files import the SHARED journey
   support from `@kobato/pack/instance/browser/*`. **Not part of `pnpm test`**: `pnpm run test:browser` boots a throwaway
-  pair or targets `KOBATO_BROWSER_BASE_URL`; `pnpm run sea:browser [kobato-binary]` always boots the built pair.
+  pair or targets `KOBATO_BROWSER_BASE_URL`; `pnpm run dist:browser` always boots the pair from the release tarballs.
   Browsers: the bundled Chromium unless `KOBATO_BROWSER_CHANNEL` names another. One worker, files serial; never point an
   external target at production.
 
@@ -47,5 +47,5 @@ HTML report land under the ignored `tmp/`.
 pnpm run test:duckdb
 pnpm test apps/kobato/tests/unit apps/kobato/tests/arch
 pnpm run test:browser
-pnpm sea:browser dist-sea/kobato
+pnpm run dist:browser
 ```

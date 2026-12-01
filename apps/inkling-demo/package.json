@@ -1,6 +1,6 @@
 {
   "name": "@kobato/inkling-demo",
-  "version": "8.2.2-dev",
+  "version": "1.0.0-dev",
   "private": true,
   "description": "The standalone Inkling editor playground, a React Router 8 SPA",
   "homepage": "https://github.com/syhily/kobato",

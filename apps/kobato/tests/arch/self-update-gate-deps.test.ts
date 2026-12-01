@@ -1,14 +1,15 @@
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/sea/self-update-gate'
+import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/distribution/self-update-gate'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const ENTRY = 'packages/server/src/infra/sea/self-update-gate.ts'
+const ENTRY = 'packages/server/src/infra/distribution/self-update-gate.ts'
 const BANNED = [
   'packages/server/src/infra/config.ts',
   'packages/server/src/infra/i18n.ts',
   'packages/server/src/infra/http/error-descriptor.ts',
+  'packages/server/src/infra/logger.ts',
 ] as const
 
 const SPECIFIER = /(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g
@@ -60,13 +61,14 @@ function importClosure(entry: string): Set<string> {
   return seen
 }
 
-describe('server/infra/sea/self-update-gate — zero-side-effect import contract', () => {
+describe('server/infra/distribution/self-update-gate — zero-side-effect import contract', () => {
   it('never reaches the config, translator or error-descriptor modules', () => {
     const closure = importClosure(ENTRY)
 
     expect(closure.size).toBeGreaterThan(3)
     expect(closure.has(ENTRY)).toBe(true)
-    expect(closure.has('packages/server/src/infra/sea/sea.ts')).toBe(true)
+    expect(closure.has('packages/server/src/infra/distribution/layout.ts')).toBe(true)
+    expect(closure.has('packages/server/src/infra/distribution/release-store.ts')).toBe(true)
     expect(closure.has('packages/api/src/floor/i18n/messages/ui/en-US.ts')).toBe(true)
 
     for (const banned of BANNED) {

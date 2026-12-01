@@ -4,7 +4,7 @@ Self-hosted web-font slicing. `slice.ts` drives the `@kobato/fonts` Node-API nat
 [KonghaYao/cn-font-split](https://github.com/KonghaYao/cn-font-split) living at `packages/fonts/` with its own
 AGENTS.md. The binding runs on the libuv pool, so the event loop is never blocked. `vendor/napi-split.ts` is the binding
 seam, loading the addon through `nativeRequire(FONTS_ADDON_SPEC)`: dev resolves the workspace package's `./fonts.node`
-export, SEA the extracted `natives/fonts.node` (asset key owned by `@kobato/server/infra/sea/sea-assets`).
+export; a release ships the package trimmed to `package.json` + `fonts.node` under the release's `node_modules/`.
 
 - A rejection by the addon is rethrown by the seam as `FontSplitRejectedError`; `sliceFont` turns it into
   `DomainError('BAD_REQUEST', 'fonts.error.unreadable')` and logs the native reason. A font that passes the
@@ -22,6 +22,6 @@ export, SEA the extracted `natives/fonts.node` (asset key owned by `@kobato/serv
   valid; under the same version and family name the upload is a no-op. Concurrent uploads of identical bytes coalesce
   process-locally on the sha256.
 - The addon is compiled, not vendored as a binary: `pnpm --filter @kobato/fonts run build` must run once per machine
-  before `pnpm dev` or any test touching `sliceFont`, and in CI before `sea:build` — the seam throws an actionable error
-  when it is missing. Updating: take upstream fixes into `packages/fonts/` by hand following its AGENTS.md; `cargo test`
-  plus the real-TTF `sliceFont` unit test are the drift guards.
+  before `pnpm dev` or any test touching `sliceFont`, and in CI before `dist:build` — the seam throws an actionable
+  error when it is missing. Updating: take upstream fixes into `packages/fonts/` by hand following its AGENTS.md;
+  `cargo test` plus the real-TTF `sliceFont` unit test are the drift guards.

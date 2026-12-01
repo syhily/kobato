@@ -11,14 +11,14 @@ import {
   watchChildExit,
   writeLine,
 } from '@kobato/pack/instance/process'
-import { waitForHttp } from '@kobato/pack/instance/sea-instance'
+import { waitForHttp } from '@kobato/pack/instance/release-instance'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import bcrypt from 'bcryptjs'
-import { spawn, spawnSync, execSync } from 'node:child_process'
+import { spawn, execSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { createWriteStream, existsSync, readFileSync, rmSync } from 'node:fs'
+import { createWriteStream, existsSync, rmSync } from 'node:fs'
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -37,48 +37,8 @@ interface RunningServer {
 }
 
 const SHUTDOWN_TIMEOUT_MS = 15_000
-const VERSION_TIMEOUT_MS = 30_000
-const SEA_MODE = process.argv.includes('--sea')
-const kobatoBinary = join(REPO_ROOT, 'dist-sea/kobato')
-const sayakaBinary = join(REPO_ROOT, 'dist-sea/sayaka')
-const kobatoNodeEntry = join(REPO_ROOT, 'apps/kobato/build/server/index.js')
+const kobatoNodeEntry = join(REPO_ROOT, 'apps/kobato/build/server/cli.js')
 const sayakaNodeEntry = join(REPO_ROOT, 'apps/sayaka/build/server/index.js')
-const kobatoCommand = SEA_MODE ? kobatoBinary : process.execPath
-const sayakaCommand = SEA_MODE ? sayakaBinary : process.execPath
-const kobatoBaseArgs = SEA_MODE ? [] : [kobatoNodeEntry]
-const sayakaBaseArgs = SEA_MODE ? [] : [sayakaNodeEntry]
-
-interface AppIdentity {
-  name: string
-  version: string
-}
-
-function readAppIdentity(app: 'kobato' | 'sayaka'): AppIdentity {
-  const manifest: unknown = JSON.parse(readFileSync(join(REPO_ROOT, 'apps', app, 'package.json'), 'utf-8'))
-  if (!isRecord(manifest) || typeof manifest.name !== 'string' || typeof manifest.version !== 'string') {
-    throw new Error(`${app} package.json carries no name/version`)
-  }
-  return { name: manifest.name, version: manifest.version }
-}
-
-async function checkBinaryVersion(binary: string, identity: AppIdentity): Promise<string> {
-  const result = spawnSync(binary, ['--version'], { encoding: 'utf-8', timeout: VERSION_TIMEOUT_MS })
-  if (result.error !== undefined) {
-    throw new Error(`--version failed to run: ${result.error.message}`)
-  }
-  if (result.status !== 0) {
-    throw new Error(
-      `--version exited ${result.status ?? 'by signal'} (expected 0 without booting a listener); stderr: ${
-        result.stderr ?? ''
-      }`,
-    )
-  }
-  const expected = `${identity.name} ${identity.version}\n`
-  if (result.stdout !== expected) {
-    throw new Error(`stdout ${JSON.stringify(result.stdout)} != expected ${JSON.stringify(expected)}`)
-  }
-  return `exit 0, ${JSON.stringify(result.stdout)}`
-}
 
 const results: CheckResult[] = []
 
@@ -274,8 +234,7 @@ async function check(name: string, fn: () => string | undefined | Promise<string
 }
 
 async function bootNode(
-  command: string,
-  baseArgs: string[],
+  entry: string,
   args: string[],
   env: Record<string, string>,
   cwd: string,
@@ -283,7 +242,7 @@ async function bootNode(
   logPath: string,
 ): Promise<RunningServer> {
   const logStream = createWriteStream(logPath, { flags: 'a' })
-  const child = spawn(command, [...baseArgs, ...args], {
+  const child = spawn(process.execPath, [entry, ...args], {
     cwd,
     env: { ...scrubbedParentEnv(), NODE_ENV: 'production', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -602,14 +561,12 @@ function smokeLexicalBody(): Record<string, unknown> {
 }
 
 async function main(): Promise<void> {
-  for (const artifact of SEA_MODE ? [kobatoBinary, sayakaBinary] : [kobatoNodeEntry, sayakaNodeEntry]) {
+  for (const artifact of [kobatoNodeEntry, sayakaNodeEntry]) {
     await stat(artifact).catch(() => {
-      throw new Error(`${artifact} not found — run ${SEA_MODE ? 'pnpm run sea:build' : 'pnpm run build'} first`)
+      throw new Error(`${artifact} not found — run pnpm run build first`)
     })
   }
-  const kobatoIdentity = readAppIdentity('kobato')
-  const sayakaIdentity = readAppIdentity('sayaka')
-  writeLine(`    mode: ${SEA_MODE ? 'SEA binaries (dist-sea)' : 'node builds (build/server)'}`)
+  writeLine('    mode: node builds (build/server)')
 
   const dirs = await makeTempDirs()
   smokeState.tempRoot = dirs.root
@@ -637,14 +594,6 @@ async function main(): Promise<void> {
   let keepTemp = false
 
   try {
-    if (SEA_MODE) {
-      await check(`dist-sea/kobato --version prints the ${kobatoIdentity.name} identity and exits zero`, async () => {
-        return checkBinaryVersion(kobatoBinary, kobatoIdentity)
-      })
-      await check(`dist-sea/sayaka --version prints the ${sayakaIdentity.name} identity and exits zero`, async () => {
-        return checkBinaryVersion(sayakaBinary, sayakaIdentity)
-      })
-    }
     await writeFile(
       configPath,
       `${JSON.stringify(
@@ -667,23 +616,14 @@ async function main(): Promise<void> {
       )}\n`,
       { mode: 0o600 },
     )
-    kobato = await bootNode(
-      kobatoCommand,
-      kobatoBaseArgs,
-      ['--config', configPath],
-      {},
-      dirs.cwd,
-      kobatoPort,
-      kobatoLog,
-    )
+    kobato = await bootNode(kobatoNodeEntry, ['--config', configPath], {}, dirs.cwd, kobatoPort, kobatoLog)
     smokeState.kobato = kobato
     const kobatoGate = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
     if (kobatoGate.status !== 303) {
       throw new Error(`expected kobato /health 303 on a fresh instance, got ${kobatoGate.status}`)
     }
     sayaka = await bootNode(
-      sayakaCommand,
-      sayakaBaseArgs,
+      sayakaNodeEntry,
       [],
       {
         SAYAKA_HOST: '127.0.0.1',
@@ -788,15 +728,7 @@ async function main(): Promise<void> {
       email: adminEmail,
       passwordHash: bcrypt.hashSync(adminPassword, 10),
     })
-    kobato = await bootNode(
-      kobatoCommand,
-      kobatoBaseArgs,
-      ['--config', configPath],
-      {},
-      dirs.cwd,
-      kobatoPort,
-      kobatoLog,
-    )
+    kobato = await bootNode(kobatoNodeEntry, ['--config', configPath], {}, dirs.cwd, kobatoPort, kobatoLog)
     smokeState.kobato = kobato
     const seededHealth = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
     if (seededHealth.status !== 200) {
@@ -1915,15 +1847,7 @@ async function main(): Promise<void> {
     await stopServer(kobato)
     restrictResourceRateLimit(databases.database)
     disableWebmentionReceive(databases.database)
-    kobato = await bootNode(
-      kobatoCommand,
-      kobatoBaseArgs,
-      ['--config', configPath],
-      {},
-      dirs.cwd,
-      kobatoPort,
-      kobatoLog,
-    )
+    kobato = await bootNode(kobatoNodeEntry, ['--config', configPath], {}, dirs.cwd, kobatoPort, kobatoLog)
     smokeState.kobato = kobato
     const restrictedHealth = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
     if (restrictedHealth.status !== 200) {

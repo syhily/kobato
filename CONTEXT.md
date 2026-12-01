@@ -94,7 +94,7 @@ a message catalog, an enum of four locales
 loader) and `messages/server/<locale>` (email, notifications, jobs). English defines the message-id type, others
 `satisfies` it; `@kobato/api/floor/i18n/catalog.ts` aggregates, merges the English baseline, and validates the ICU
 contract (variables, argument kinds, legal plural categories, select coverage). New copy goes into all four locales,
-never inline. _Avoid_: translations file, messages JSON (TS modules in the SEA bundle), "just the Chinese strings"
+never inline. _Avoid_: translations file, messages JSON (TS modules in the server bundle), "just the Chinese strings"
 
 **Time format**: `siteIdentity.timeFormat` — `null` follows the UI locale (Intl short date + short time in the site time
 zone); a string is a custom token pattern substituted token-by-token, never handed to date-fns. _Avoid_: default date

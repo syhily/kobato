@@ -100,18 +100,18 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
 - `src/server/hono/` is the vendored `react-router-hono-server` glue (MIT, see its `LICENSE`): it imports sayaka's own
   config/logger, never `@kobato/server`. Its listener binds `HTTP_SERVER_OPTIONS`
   (`@kobato/api/floor/utils/http-server-options` — the one source of Node `http.ServerOptions` both Kobato listeners
-  bind). `clientAssetsRoot()` in `node.ts` is the one SEA seam (under the sayaka binary `<vfs-root>/sayaka-client`, on
-  disk `../client` beside the built server); the SEA awareness sayaka needs lives in `src/server/sea.ts`. The
-  injected-entry side (`tools/pack/src/sea/sayaka-entry.ts` and its CLI) belongs to the SEA pipeline, never to `src/`;
-  the build-time dev plugin is `@kobato/pack/vite/react-router-hono-server`, which hands the Vite dev server to the app
-  through a `globalThis` slot (`dev-server-ref.ts`, dev only).
+  bind). `clientAssetsRoot()` in `node.ts` resolves `../client` beside the built server — the geometry a release keeps
+  (`server/` and `client/` siblings), so sayaka carries no distribution awareness; the release's launcher handles
+  `--version`/`--help` and runs `server/index.js`. The build-time dev plugin is
+  `@kobato/pack/vite/react-router-hono-server`, which hands the Vite dev server to the app through a `globalThis` slot
+  (`dev-server-ref.ts`, dev only).
 - Route warmup is split build tooling from run time. The tool is `@kobato/warmup/plugin` (`tools/warmup/AGENTS.md`) — a
   self-contained, product-free Vite plugin fed sayaka's tiers and excluded chunk patterns from `vite.config.ts` as data
   options: it parses the React Router client manifest itself, compiles its own idle script into
   `virtual:kobato-route-warmup` (the compiled script and the sentinel, typed by
   `src/route-warmup/compiled-script.d.ts`), and writes `warmup-manifest.json` v2 — entry chunks, the flat route tree
   with pre-filtered chunks, tier1, tier2 — into the client assets. The run time is sayaka's: the manifest guard
-  (`src/route-warmup/warmup-manifest.ts`), the server reader over the SEA VFS (`src/server/warmup-manifest.ts` —
+  (`src/route-warmup/warmup-manifest.ts`), the server reader beside the client build (`src/server/warmup-manifest.ts` —
   `getWarmupManifest`, `getCriticalChunksForPathname` matching the artifact's route tree), the sentinel injection
   (`inject.ts`), and `RouteWarmupScript` with the CSP nonce. The artifact file is the whole contract between the two;
   `tests/it/vite/route-warmup.test.ts` runs the real plugin over a real client manifest and through the server reader. A
@@ -128,10 +128,10 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
   `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4322, sayaka's own
   `__APP_*__` identity, the SSR server entry, the Hono dev host, and `routeWarmupPlugin` (`@kobato/warmup/plugin`)
   around the shared plugin list.
-- `pnpm run sea:build` (root) builds the sayaka SEA binary too (`dist-sea/sayaka` + `sayaka.sha256`), covered by
-  `pnpm run split:smoke --sea` together with `dist-sea/kobato`.
-- `pnpm run split:smoke` — the two-process boot + perimeter smoke (`@kobato/pack`'s instance driver); `--sea` runs it
-  against the binaries.
+- `pnpm run dist:build` (root) packages the sayaka release too (`dist/sayaka-<target>.tar.gz` + sidecar), covered by
+  `pnpm run dist:smoke` together with the kobato tarball.
+- `pnpm run split:smoke` — the two-process boot + perimeter smoke (`@kobato/pack`'s instance driver) over the node
+  builds.
 
 ## Live-instance suites
 
@@ -144,9 +144,9 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
   shared sign-in and staging helpers reach the admin through sayaka's forwarded families. Browser channel: bundled
   Chromium unless `KOBATO_BROWSER_CHANNEL` names another (`KOBATO_BROWSER_CHANNEL=chrome` drives the installed Google
   Chrome).
-- Neither tree is registered in the Vitest project table — run them through `pnpm run sea:e2e` / `pnpm run sea:browser`
-  (built binaries, managed pair boot) or `pnpm run test:browser` against `KOBATO_BROWSER_BASE_URL` with
-  `KOBATO_BROWSER_ADMIN_EMAIL` / `KOBATO_BROWSER_ADMIN_PASSWORD`.
+- Neither tree is registered in the Vitest project table — run them through `pnpm run dist:e2e` /
+  `pnpm run dist:browser` (release tarballs, managed pair boot) or `pnpm run test:browser` against
+  `KOBATO_BROWSER_BASE_URL` with `KOBATO_BROWSER_ADMIN_EMAIL` / `KOBATO_BROWSER_ADMIN_PASSWORD`.
 - A callback Playwright serializes into the page (`page.evaluate`, `page.waitForFunction`, `locator.evaluate`) runs
   without this module's imports: reference no module value inside it — `unsafeCast` included — and type the page through
   a type annotation, which is erased before serialization (`public-popups.spec.ts`'s `CaptureWindow`).

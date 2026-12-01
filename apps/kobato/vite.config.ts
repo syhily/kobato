@@ -1,15 +1,16 @@
 import type { ConfigEnv, Plugin, UserConfig } from 'vite'
 
-import { inlinePackageDataPlugin } from '@kobato/pack/sea/inline-package-data'
 import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { frontEndConfig } from '@kobato/pack/vite/front-end-config'
 import { honoDevHost } from '@kobato/pack/vite/hono-dev-host'
+import { inlinePackageDataPlugin } from '@kobato/pack/vite/inline-package-data'
 import { sanitizeEngineAliasPlugin } from '@kobato/pack/vite/sanitize-engine-alias'
 import { processWorkerEntryPlugin } from '@kobato/server/infra/image/worker-entry-plugin'
 import { defineConfig } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
 const SERVER_ENTRY = 'src/server.ts'
+const CLI_ENTRY = 'src/cli.ts'
 const SPA_PATHS: readonly RegExp[] = [/^\/$/, /^\/admin(?:\/|$)/]
 
 function editorDocumentRewritePlugin(): Plugin {
@@ -66,9 +67,9 @@ function backendBundle(): UserConfig {
           emptyOutDir: true,
           chunkSizeWarningLimit: 500,
           rolldownOptions: {
-            input: { index: SERVER_ENTRY },
+            input: { index: SERVER_ENTRY, cli: CLI_ENTRY },
             output: {
-              entryFileNames: 'index.js',
+              entryFileNames: '[name].js',
               chunkFileNames: 'assets/[name]-[hash].js',
             },
           },

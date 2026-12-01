@@ -7,8 +7,6 @@ import { matchRoutes, type RouteObject } from 'react-router'
 import type { WarmupManifest } from '@/route-warmup/warmup-manifest'
 
 import { isWarmupManifest } from '@/route-warmup/warmup-manifest'
-import { seaVfsRoot } from '@/server/sea'
-import { SEA_SAYAKA_CLIENT_ASSET_PREFIX } from '@/server/sea-assets'
 
 let cached: WarmupManifest | null | undefined
 
@@ -23,9 +21,7 @@ export function __setWarmupAssetsDirForTests(dir: string | null): void {
 }
 
 function assetsRoot(): string {
-  const diskRoot = testAssetsDir ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'assets')
-  const root = seaVfsRoot()
-  return root === null ? diskRoot : join(root, SEA_SAYAKA_CLIENT_ASSET_PREFIX, 'assets')
+  return testAssetsDir ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'assets')
 }
 
 export function getWarmupManifest(): WarmupManifest | null {

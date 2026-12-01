@@ -5,7 +5,7 @@ const gateMocks = vi.hoisted(() => ({ evaluateSelfUpdateGate: vi.fn() }))
 const releaseMocks = vi.hoisted(() => ({ fetchLatestRelease: vi.fn() }))
 const jobMocks = vi.hoisted(() => ({ startUpdateJob: vi.fn() }))
 
-vi.mock('@kobato/server/infra/sea/self-update-gate', () => ({
+vi.mock('@kobato/server/infra/distribution/self-update-gate', () => ({
   evaluateSelfUpdateGate: gateMocks.evaluateSelfUpdateGate,
 }))
 vi.mock('@kobato/server/domains/update/release', () => ({ fetchLatestRelease: releaseMocks.fetchLatestRelease }))
@@ -20,6 +20,7 @@ function release(tagName: string) {
     htmlUrl: `https://github.com/syhily/kobato/releases/tag/${tagName}`,
     name: `Release ${tagName}`,
     publishedAt: '2026-07-19T00:00:00Z',
+    assetsBaseUrl: `https://github.com/syhily/kobato/releases/download/${tagName}`,
   }
 }
 
@@ -71,7 +72,9 @@ describe('update/service', () => {
   it('apply starts the job and returns the from/to versions', async () => {
     const result = await applyUpdate()
     expect(result).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
-    expect(jobMocks.startUpdateJob).toHaveBeenCalledWith('v6.5.0')
+    expect(jobMocks.startUpdateJob).toHaveBeenCalledWith('v6.5.0', {
+      assetsBaseUrl: 'https://github.com/syhily/kobato/releases/download/v6.5.0',
+    })
   })
 
   it('apply re-checks freshness and refuses when no update is available', async () => {
@@ -89,7 +92,7 @@ describe('update/service', () => {
       },
       {
         messageKey: 'update.gate.unwritable',
-        fallbackMessage: 'The directory containing the binary is not writable, so the executable cannot be replaced.',
+        fallbackMessage: 'The release directory is not writable, so the new release cannot be activated.',
       },
     ]
     gateMocks.evaluateSelfUpdateGate.mockReturnValue({

@@ -32,7 +32,7 @@ Manuals: [Configuration](docs/manual/Configuration.md) · [Deployment](docs/manu
 
 ## Requirements
 
-- Node.js 26+ for development (the SEA binary deployment needs no runtime); `pnpm run sea:build` requires Node.js 26
+- Node.js 26+ — for development and for running a release (`pnpm run dist:build` packages the release tarballs)
 
 No database server: SQLite and DuckDB are embedded.
 

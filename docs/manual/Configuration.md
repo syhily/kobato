@@ -12,11 +12,11 @@ Kobato splits configuration into two layers:
 `kobato.config.json` is always present: it is auto-created with defaults when missing (file mode `0600`). The first
 existing file wins:
 
-1. `--config <path>` / `-c <path>` — explicit; the file is created at this path if missing
+1. `--config <path>` / `-c <path>` — explicit; the file is created at this path if missing (the systemd unit passes
+   `/etc/kobato/kobato.config.json`)
 2. `KOBATO_CONFIG_FILE` — dev tooling; resolved against the working directory, also treated as explicit
-3. `<binary dir>/kobato.config.json` — SEA binary only
-4. `./kobato.config.json`
-5. `~/.config/kobato.config.json`
+3. `./kobato.config.json`
+4. `~/.config/kobato.config.json`
 
 See [`kobato.config.example.json`](../../kobato.config.example.json) for the full shape:
 

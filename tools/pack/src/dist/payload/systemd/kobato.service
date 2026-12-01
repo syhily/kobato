@@ -1,0 +1,24 @@
+[Unit]
+Description=Kobato blog CMS (backend)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+Environment=NODE_ENV=production
+Environment=KOBATO_SERVICES=@SERVICE@
+ExecStart=@NODE_BIN@ @PREFIX@/current/server/cli.js --config @CONFIG_DIR@/kobato.config.json
+WorkingDirectory=@DATA_DIR@
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+UMask=0027
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=@CONFIG_DIR@ @DATA_DIR@ @PREFIX@
+
+[Install]
+WantedBy=multi-user.target

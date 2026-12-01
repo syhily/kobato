@@ -1,6 +1,7 @@
 # ADR-0002: node:vfs status and adoption
 
-- Status: accepted (adopted for SEA assets; Node 26 `useVfs`)
+- Status: superseded by [ADR-0012](0012-node-runtime-tarball-distribution.md) (2026-12-01) — the SEA distribution, its
+  `useVfs` mount, and every patch this record describes were removed; the Decision below is kept as history.
 - Date: 2026-07-27
 - Amended 2026-11-26 ([ADR-0009](0009-optional-headless-frontends.md)): the SEA pipeline now builds TWO executables —
   `dist-sea/kobato` and `dist-sea/sayaka` — on the same `useVfs` mount design, and the build tooling moved from

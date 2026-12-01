@@ -1,0 +1,24 @@
+[Unit]
+Description=Kobato public site (sayaka)
+After=network-online.target kobato.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+Environment=NODE_ENV=production
+EnvironmentFile=@CONFIG_DIR@/sayaka.env
+ExecStart=@NODE_BIN@ @PREFIX@/current/server/index.js
+WorkingDirectory=@PREFIX@
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+UMask=0027
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadOnlyPaths=@PREFIX@
+
+[Install]
+WantedBy=multi-user.target

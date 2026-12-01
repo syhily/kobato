@@ -4,6 +4,8 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { runSelfUpdate } from '@kobato/server/domains/update/pipeline'
+import { managedInstall } from '@kobato/server/infra/distribution/release-store'
+import { managedServices, respawnArgs, restartManagedServices } from '@kobato/server/infra/distribution/restart'
 import { carriesErrorMessageDescriptor, descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -32,7 +34,7 @@ export function getUpdateJobStatus(locale: AppLocale = DEFAULT_LOCALE): UpdateJo
   return { ...current, error: createServerTranslator(locale).format(messageKey, params) }
 }
 
-function scheduleSelfRestart(): void {
+function scheduleSelfRestart(respawn: readonly string[]): void {
   void (async () => {
     await closeHttpServer(8_000)
     const recover = async (err: unknown): Promise<void> => {
@@ -48,8 +50,20 @@ function scheduleSelfRestart(): void {
       currentErrorDescriptor = undefined
       current = { ...current, state: 'failed', error: message }
     }
+    const services = managedServices()
+    if (services.length > 0) {
+      if (await restartManagedServices(services)) {
+        log.info('self-update activated the new release; restarting through systemd', { services })
+      } else {
+        log.warn('systemd refused the restart; exiting so the unit restarts the service on the new release', {
+          services,
+        })
+      }
+      requestShutdown('self-update restart')
+      return
+    }
     try {
-      const child = spawn(process.execPath, process.argv.slice(1), {
+      const child = spawn(process.execPath, [...respawn], {
         detached: true,
         stdio: 'inherit',
       })
@@ -57,7 +71,7 @@ function scheduleSelfRestart(): void {
         void recover(err)
       })
       child.unref()
-      log.info('self-update swapped the binary; restarting', { pid: child.pid ?? null })
+      log.info('self-update activated the new release; respawning', { pid: child.pid ?? null })
     } catch (err) {
       await recover(err)
       return
@@ -67,7 +81,8 @@ function scheduleSelfRestart(): void {
 }
 
 export interface StartUpdateJobOptions {
-  restart?: () => void
+  restart?: (respawn: readonly string[]) => void
+  assetsBaseUrl?: string
 }
 
 export function startUpdateJob(tagName: string, options: StartUpdateJobOptions = {}): void {
@@ -76,18 +91,20 @@ export function startUpdateJob(tagName: string, options: StartUpdateJobOptions =
   }
   currentErrorDescriptor = undefined
   current = { state: 'downloading', targetVersion: tagName }
+  const respawn = respawnArgs({ store: managedInstall()?.store ?? null })
   const restart = options.restart ?? scheduleSelfRestart
 
   void (async () => {
     try {
       await runSelfUpdate({
         tagName,
+        assetsBaseUrl: options.assetsBaseUrl,
         onState: (state) => {
           current = { ...current, state }
         },
       })
       current = { ...current, state: 'restarting' }
-      restart()
+      restart(respawn)
     } catch (err) {
       log.error('self-update failed', {
         targetVersion: tagName,

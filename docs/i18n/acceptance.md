@@ -24,7 +24,7 @@ human review / real-browser verification**. It is both a template and a snapshot
   no "reviewed" claims unless a reviewer has actually signed the matrix below. Author self-checks are not independent
   review.
 - **Real-browser results have been filled in and the final re-run is complete.** `@playwright/test` 1.65.0 is in the
-  catalog / `devDependencies`, and `tests/browser/**` plus `pnpm run sea:browser` / `pnpm run test:browser` are in
+  catalog / `devDependencies`, and `tests/browser/**` plus `pnpm run dist:browser` / `pnpm run test:browser` are in
   place. First recorded 2026-11-08 20:58, final re-run 21:03: **7/7 tests passed** on local Google Chrome 156.0.8078.80
   (macOS 15.8.1, 1440×1000); the CI PR gate runs the same suite on bundled Chromium (§7). One local run is not a human
   review or cross-device acceptance of en-US / zh-HK / zh-TW.
@@ -75,12 +75,12 @@ pnpm test apps/kobato/tests/unit/ui/settings apps/kobato/tests/unit/ui/design/li
 pnpm test packages/server/tests/it/server/http packages/server/tests/it/server/domains/settings
 pnpm test packages/server/tests/unit/server/http/resources/calendar.test.ts
 
-# Real HTTP journeys in four languages (needs the SEA binary; not part of pnpm test)
-pnpm run sea:e2e
+# Real HTTP journeys in four languages (needs the release tarballs; not part of pnpm test)
+pnpm run dist:e2e
 
-# Real Chromium browser journeys (needs the SEA binary; not part of pnpm test)
-pnpm run sea:browser
-pnpm run test:browser   # managed SEA boot, or KOBATO_BROWSER_BASE_URL pointing at an external instance
+# Real Chromium browser journeys (needs the release tarballs; not part of pnpm test)
+pnpm run dist:browser
+pnpm run test:browser   # managed release boot, or KOBATO_BROWSER_BASE_URL pointing at an external instance
 ```
 
 **What automation can prove:** the four catalogs have identical key sets, ICU parameters and branches are valid, no
@@ -139,23 +139,22 @@ in parallel (UI was 2796 at drafting time and later grew to 2800), so:
 ## 7. Real-browser acceptance
 
 Environment: **Google Chrome 156.0.8078.80** (local system Chrome channel, headless), **macOS 15.8.1 (24H32), x86_64**,
-viewport **1440×1000**. The instance is `dist-sea/kobato` (built with the official Node v26.13.0 darwin-x64 build; the
-local `/usr/local/bin/node` is a universal binary and `--build-sea` rejects it because of multiple sentinels). Worktree
-baseline `bcc0ccfe` plus uncommitted changes (commits are forbidden in this worktree, so there is no new SHA). UI locale
-baseline is zh-CN; each journey switches to en-US / zh-HK / zh-TW internally and returns to zh-CN.
+viewport **1440×1000**. The instance is a built release (at the time `dist-sea/kobato`; releases are Node-runtime
+tarballs since ADR-0012). Worktree baseline `bcc0ccfe` plus uncommitted changes (commits are forbidden in this worktree,
+so there is no new SHA). UI locale baseline is zh-CN; each journey switches to en-US / zh-HK / zh-TW internally and
+returns to zh-CN.
 
-Commands: `pnpm run sea:browser` → exit 0, `7 passed (36.9s)` (final worktree re-run); `pnpm run test:browser` (same
+Commands: `pnpm run dist:browser` → exit 0, `7 passed (36.9s)` (final worktree re-run); `pnpm run test:browser` (same
 suite, managed boot) → exit 0, `7 passed (38.0s)`. Trace/screenshot/video are kept only on failure; there were no
 failure attachments this round, and the HTML report is at `tmp/browser-report/index.html` (`tmp/` is gitignored).
 
 CI gate (same suite as the local result):
 
 - The `build` job in `.github/workflows/ci.yml` runs, on **pull_request** events (targeting `main` / `develop`),
-  `sea:build` → `pnpm --filter @kobato/pack exec playwright install --with-deps chromium` →
-  `pnpm run sea:browser dist-sea/kobato`, with `KOBATO_BROWSER_CHANNEL=chromium` set; plain pushes in that workflow only
-  run `pnpm run build`.
-- `build-develop` in `.github/workflows/sea.yml` runs the full chain on PRs and develop pushes (`sea:build` →
-  `sea:smoke` → `sea:e2e` → Chromium → `sea:browser`); the `build` matrix runs the same browser journeys on main / tag /
+  `dist:build` → `dist:smoke` → `dist:e2e` → `pnpm --filter @kobato/pack exec playwright install --with-deps chromium` →
+  `dist:browser`, with `KOBATO_BROWSER_CHANNEL=chromium` set; plain pushes in that workflow only run `pnpm run build`.
+- `build-verification` in `.github/workflows/release.yml` runs the full chain on PRs and develop pushes (`dist:build` →
+  `dist:smoke` → `dist:e2e` → Chromium → `dist:browser`); the `build` matrix runs the same browser journeys on tag /
   release / dispatch.
 - Locally the default is the system Chrome channel; CI uses Playwright's bundled Chromium. The test set, the 7 tests,
   and the assertions are identical. This document records the local 7/7; the result of a CI PR run is whatever that

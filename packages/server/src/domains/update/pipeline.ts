@@ -2,40 +2,62 @@ import type { UpdateJobState } from '@kobato/api/contracts/admin/update'
 import type { ReadableStream as WebReadableStream } from 'node:stream/web'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { APP_REPOSITORY } from '@kobato/server/infra/app-identity'
+import {
+  readReleaseManifest,
+  releaseName,
+  releaseTarget,
+  satisfiesMinNodeVersion,
+  sha256File,
+  verifyReleaseIntegrity,
+} from '@kobato/server/infra/distribution/layout'
+import {
+  activateRelease,
+  managedInstall,
+  pruneReleases,
+  releaseDirOf,
+  stageRelease,
+  type ManagedInstall,
+} from '@kobato/server/infra/distribution/release-store'
+import { extractTarGz } from '@kobato/server/infra/distribution/tarball'
+import { releaseAssetsBaseUrl } from '@kobato/server/infra/distribution/update-feed'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { createHash } from 'node:crypto'
-import { createReadStream, createWriteStream } from 'node:fs'
-import { chmod, mkdir, open, rename, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { createWriteStream } from 'node:fs'
+import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { createGunzip } from 'node:zlib'
 
 const log = getLogger('update.pipeline')
 
 const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
 const DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000
-const STAGE_DIR_NAME = '.kobato-update'
-const STAGED_ARCHIVE_NAME = 'kobato.tar.gz'
-const STAGED_BINARY_NAME = 'kobato'
-const BACKUP_SUFFIX = '.bak'
-const TAR_BLOCK_SIZE = 512
+const STAGED_ARCHIVE_NAME = 'release.tar.gz'
+const STAGED_RELEASE_DIR = 'release'
 
 export interface RunSelfUpdateOptions {
   tagName: string
-  execPath?: string
+  assetsBaseUrl?: string
+  install?: ManagedInstall | null
   onState?: (state: UpdateJobState) => void
 }
 
-function assetName(): string {
-  return `kobato-linux-${process.arch}.tar.gz`
+export interface SelfUpdateResult {
+  name: string
+  version: string
+  releaseDir: string
 }
 
-function binaryHashAssetName(): string {
-  return assetName().replace(/\.tar\.gz$/, '.sha256')
+export function releaseArchiveName(): string {
+  return `kobato-${releaseTarget()}.tar.gz`
+}
+
+export function releaseAssetsUrl(tagName: string, assetsBaseUrl?: string): string {
+  if (assetsBaseUrl !== undefined) {
+    return assetsBaseUrl.replace(/\/+$/, '')
+  }
+  return releaseAssetsBaseUrl(tagName)
 }
 
 function byteLimitLabel(bytes: number): string {
@@ -68,47 +90,6 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
   )
 }
 
-async function sha256File(path: string): Promise<string> {
-  const hash = createHash('sha256')
-  const reader: AsyncIterable<Uint8Array> = createReadStream(path)
-  for await (const chunk of reader) {
-    hash.update(chunk)
-  }
-  return hash.digest('hex')
-}
-
-async function extractBinaryFromTarGz(archivePath: string, destPath: string): Promise<void> {
-  const tarPath = `${archivePath}.tar`
-  await pipeline(createReadStream(archivePath), createGunzip(), createWriteStream(tarPath))
-
-  const fh = await open(tarPath, 'r')
-  try {
-    const header = Buffer.alloc(TAR_BLOCK_SIZE)
-    let offset = 0
-    for (;;) {
-      const { bytesRead } = await fh.read(header, 0, TAR_BLOCK_SIZE, offset)
-      if (bytesRead < TAR_BLOCK_SIZE || header.every((byte) => byte === 0)) {
-        throw new DomainError('INTERNAL', descriptorFor('update.error.binaryMissing'))
-      }
-      const typeFlag = header[156]
-      const size = Number.parseInt(header.toString('latin1', 124, 136), 8) || 0
-      if (typeFlag === 0 || typeFlag === 48) {
-        await pipeline(
-          createReadStream(tarPath, {
-            start: offset + TAR_BLOCK_SIZE,
-            end: offset + TAR_BLOCK_SIZE + size - 1,
-          }),
-          createWriteStream(destPath),
-        )
-        return
-      }
-      offset += TAR_BLOCK_SIZE + Math.ceil(size / TAR_BLOCK_SIZE) * TAR_BLOCK_SIZE
-    }
-  } finally {
-    await fh.close()
-  }
-}
-
 export function parseSha256Sidecar(text: string): string {
   const hash = text.trim().split(/\s+/)[0] ?? ''
   if (!/^[0-9a-f]{64}$/i.test(hash)) {
@@ -117,63 +98,83 @@ export function parseSha256Sidecar(text: string): string {
   return hash.toLowerCase()
 }
 
-export async function runSelfUpdate({ tagName, execPath = process.execPath, onState }: RunSelfUpdateOptions) {
-  const execDir = dirname(execPath)
-  const stageDir = join(execDir, STAGE_DIR_NAME)
-  const stagedArchivePath = join(stageDir, STAGED_ARCHIVE_NAME)
-  const stagedPath = join(stageDir, STAGED_BINARY_NAME)
-  const backupPath = execPath + BACKUP_SUFFIX
-  const assetBaseUrl = `${APP_REPOSITORY}/releases/download/${tagName}`
-  const assetUrl = `${assetBaseUrl}/${assetName()}`
+function notManaged(): DomainError {
+  return new DomainError('FORBIDDEN', descriptorFor('update.gate.notManaged'))
+}
 
-  await rm(stageDir, { recursive: true, force: true })
-  await mkdir(stageDir, { recursive: true })
+export async function runSelfUpdate({
+  tagName,
+  assetsBaseUrl,
+  install,
+  onState,
+}: RunSelfUpdateOptions): Promise<SelfUpdateResult> {
+  const managed = install === undefined ? managedInstall() : install
+  if (managed === null) {
+    throw notManaged()
+  }
+  const { store } = managed
+  const assetUrl = `${releaseAssetsUrl(tagName, assetsBaseUrl)}/${releaseArchiveName()}`
+  const stagedDir = await stageRelease(store, releaseName('kobato', 'update'))
+  const archivePath = join(stagedDir, STAGED_ARCHIVE_NAME)
+  const extractedDir = join(stagedDir, STAGED_RELEASE_DIR)
 
-  let backedUp = false
   try {
     onState?.('downloading')
-    await downloadToFile(assetUrl, stagedArchivePath)
+    await downloadToFile(assetUrl, archivePath)
 
     onState?.('verifying')
-    const [shaRes, binShaRes] = await Promise.all([
-      fetch(`${assetUrl}.sha256`, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) }),
-      fetch(`${assetBaseUrl}/${binaryHashAssetName()}`, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) }),
-    ])
-    if (!shaRes.ok || !binShaRes.ok) {
-      const status = shaRes.ok ? binShaRes.status : shaRes.status
-      throw new DomainError('INTERNAL', descriptorFor('update.error.sidecarDownloadFailed', { status }))
+    const shaRes = await fetch(`${assetUrl}.sha256`, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
+    if (!shaRes.ok) {
+      throw new DomainError('INTERNAL', descriptorFor('update.error.sidecarDownloadFailed', { status: shaRes.status }))
     }
     const expected = parseSha256Sidecar(await shaRes.text())
-    const expectedBinary = parseSha256Sidecar(await binShaRes.text())
-    const actual = await sha256File(stagedArchivePath)
-    if (actual !== expected) {
+    const actual = await sha256File(archivePath)
+    if (actual === null || actual !== expected) {
       throw new DomainError('INTERNAL', descriptorFor('update.error.archiveHashMismatch'))
     }
+
     try {
-      await extractBinaryFromTarGz(stagedArchivePath, stagedPath)
-    } catch (err) {
-      if (err instanceof DomainError) {
-        throw err
-      }
-      log.error('update package extraction failed', { err: err instanceof Error ? err.message : String(err) })
+      await extractTarGz(archivePath, extractedDir, { stripComponents: 1 })
+    } catch (error) {
+      log.error('update package extraction failed', { err: error instanceof Error ? error.message : String(error) })
       throw new DomainError('INTERNAL', descriptorFor('update.error.extractFailed'))
     }
-    const actualBinary = await sha256File(stagedPath)
-    if (actualBinary !== expectedBinary) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.binaryHashMismatch'))
-    }
-    await chmod(stagedPath, 0o755)
 
-    onState?.('swapping')
-    await rename(execPath, backupPath)
-    backedUp = true
-    await rename(stagedPath, execPath)
-  } catch (err) {
-    if (backedUp) {
-      await rename(backupPath, execPath).catch(() => undefined)
+    const manifest = readReleaseManifest(extractedDir)
+    if (manifest?.app !== 'kobato') {
+      throw new DomainError('INTERNAL', descriptorFor('update.error.releaseInvalid'))
     }
-    throw err
+    if (manifest.target !== releaseTarget()) {
+      throw new DomainError(
+        'INTERNAL',
+        descriptorFor('update.error.targetMismatch', { target: manifest.target, current: releaseTarget() }),
+      )
+    }
+    if (!satisfiesMinNodeVersion(process.versions.node, manifest.minNodeVersion)) {
+      throw new DomainError(
+        'INTERNAL',
+        descriptorFor('update.error.nodeTooOld', { required: manifest.minNodeVersion, current: process.versions.node }),
+      )
+    }
+    const integrity = await verifyReleaseIntegrity(extractedDir)
+    if (integrity.status !== 'ok') {
+      log.error('update package contents failed verification', { issues: integrity.issues })
+      throw new DomainError('INTERNAL', descriptorFor('update.error.contentsHashMismatch'))
+    }
+
+    const name = releaseName('kobato', manifest.version)
+    onState?.('swapping')
+    if (releaseDirOf(store, name) === managed.releaseDir) {
+      throw new DomainError('INTERNAL', descriptorFor('update.error.alreadyLatest'))
+    }
+    const activated = await activateRelease(store, extractedDir, name)
+    await pruneReleases(store).catch((error: unknown) => {
+      log.warn('update activated, but superseded releases were not pruned', {
+        err: error instanceof Error ? error.message : String(error),
+      })
+    })
+    return { name, version: manifest.version, releaseDir: activated.releaseDir }
   } finally {
-    await rm(stageDir, { recursive: true, force: true }).catch(() => undefined)
+    await rm(stagedDir, { recursive: true, force: true }).catch(() => undefined)
   }
 }

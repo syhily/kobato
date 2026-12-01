@@ -69,6 +69,20 @@ describe('update/job startUpdateJob', () => {
     expect(restart).toHaveBeenCalledOnce()
   })
 
+  it('hands the release feed asset base URL to the pipeline', async () => {
+    const job = await loadJob()
+    pipelineMocks.runSelfUpdate.mockResolvedValue(undefined)
+
+    job.startUpdateJob('v9.9.9', { restart, assetsBaseUrl: 'https://mirror.example/download/v9.9.9' })
+    await vi.waitFor(() => {
+      expect(restart).toHaveBeenCalledOnce()
+    })
+
+    expect(pipelineMocks.runSelfUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ tagName: 'v9.9.9', assetsBaseUrl: 'https://mirror.example/download/v9.9.9' }),
+    )
+  })
+
   it('marks the job failed on pipeline error and allows a retry', async () => {
     const job = await loadJob()
     const gate = deferred<undefined>()

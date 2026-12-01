@@ -18,8 +18,8 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
   only through `nativeRequire` with a specifier string, never an import). The workspace's design system is the app's own
   (`apps/kobato/src/ui/design/`), not a package.
 - `tools/` — dev support that never ships: `test` (everything an in-process test needs; it depends on no product
-  package), `pack` (the SEA pipeline, the Vite plugins, the release scripts, the out-of-process `instance/` layer, and
-  `trace/`), and `warmup` (the self-contained route-warmup Vite plugin for React Router front-ends). Product `src/`
+  package), `pack` (the release pipeline, the Vite plugins, the release scripts, the out-of-process `instance/` layer,
+  and `trace/`), and `warmup` (the self-contained route-warmup Vite plugin for React Router front-ends). Product `src/`
   never imports a tools package; the tools packages point at `@kobato/test` alone among themselves, and the workspace
   dependency graph has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
 
@@ -39,9 +39,12 @@ Runtime facts:
   the React Router workspace SPA with hot reload, and the Hono API through `honoDevHost`, which passes only the SPA's
   own paths (`/` and `/admin/*`) to Vite), and `pnpm dev:public` (sayaka on 4322, forwarding to kobato's origin;
   `SAYAKA_KOBATO_RPC_URL` points it elsewhere).
-- Distribution is a pair of SEA executables from `pnpm run sea:build`: `dist-sea/kobato` (the backend + the workspace
-  SPA) and `dist-sea/sayaka`, each with a `.sha256` sidecar; runtime config is `kobato.config.json` (`CONFIG_TABLE`).
-  `apps/kobato/package.json` is the version source of truth (`pnpm version:sync` repairs drift).
+- Distribution is a pair of Node-runtime release tarballs from `pnpm run dist:build`:
+  `dist/kobato-<platform>-<arch>.tar.gz` (the backend + the workspace SPA + the native closure + install scripts) and
+  `dist/sayaka-<platform>-<arch>.tar.gz`, each with a `.sha256` sidecar; the layout contract is
+  `packages/server/src/infra/distribution/layout.ts`, the Node floor is `MIN_NODE_VERSION` (26.0.0), and runtime config
+  is `kobato.config.json` (`CONFIG_TABLE`). `apps/kobato/package.json` is the version source of truth
+  (`pnpm version:sync` repairs drift).
 - Tailwind: exactly one compile per surface — the ownership contract is `apps/kobato/src/styles/AGENTS.md`.
 
 ## Documentation
@@ -73,9 +76,8 @@ and attribution notices. A comment describes the present, never a past state of 
 - A wildcard export over a code tree is the conditional `{ types: ["./*.ts", "./*.tsx"], default: "./*" }`, and a
   directory entry landing on an `index.ts` names it. `@kobato/api` and the tools packages keep explicit `.ts` targets
   because Vite's config loader hands their graphs to plain Node.
-- No relative specifiers in source or tests. Exceptions: React Router's generated `./+types/*`; the SEA pipeline's two
-  build-output entries and `sayaka-entry.ts`'s tools-internal `./sayaka-sea-cli`; generated probe JavaScript; and
-  import-scanner fixtures.
+- No relative specifiers in source or tests. Exceptions: React Router's generated `./+types/*`; generated probe
+  JavaScript; and import-scanner fixtures.
 - Only the kobato app and the demo compose the editor through `@kobato/inkling/<path>`; the backend reaches the stored
   document model through `@kobato/document`, never the editor, and the rendered cards a front-end hydrates are the
   sdk's.
@@ -99,8 +101,8 @@ manifests). Package composition rules live in each package's own `AGENTS.md`.
   one copy in the consumer under `peerDependencies`, `files: ["src"]`.
 - `@kobato/server` knows no workspace: `createKobatoApp({ mount, installGate, cookieExemptPrefixes })` builds the API
   app and hands it to `mount`, and the workspace shell is the app's. `bootstrap/start-kobato` is the server's
-  composition root — nothing inside the package imports it — and the app reaches the package through it and the SEA VFS
-  seam alone. `@kobato/server` and `@kobato/db` import neither the sdk nor the editor.
+  composition root — nothing inside the package imports it — and the app reaches the package through it and the
+  release-layout seam alone. `@kobato/server` and `@kobato/db` import neither the sdk nor the editor.
 - Web direction: the design system is the kobato app's own, sayaka's public UI is its own fork, and the only front-end
   code they share is the sdk's. Root route data reaches shared modules only as document facts through the document shell
   — never `useRouteLoaderData`. The workspace's client tree (everything under `apps/kobato/src` but `server.ts` and
@@ -120,8 +122,8 @@ skills are pinned in `skills-lock.json`.
 
 - `pnpm run build` builds the workspace, then the backend bundle, then sayaka. The live-instance suites:
   `pnpm run split:smoke` (the built kobato + sayaka pair — install gate, CSP/ETag/304, forwarded RPCs, rate-limit
-  keying), `pnpm run sdk:smoke` (kobato behind the reference front — the sdk's perimeter without sayaka), and the binary
-  suites `sea:smoke`, `sea:e2e`, `sea:browser` (`tools/pack/AGENTS.md`).
+  keying), `pnpm run sdk:smoke` (kobato behind the reference front — the sdk's perimeter without sayaka), and the
+  release suites `dist:smoke`, `dist:e2e`, `dist:browser` over the unpacked tarballs (`tools/pack/AGENTS.md`).
 - `pnpm run dev` is a Vite SSR host whose `honoDevHost` plugin loads `src/server.ts` through `@hono/vite-dev-server` and
   publishes the dev server on a `globalThis` slot that `startKobato` adopts instead of binding a port; a server-side
   edit re-evaluates on the next request behind the dev-host run-once guards (`@kobato/server/infra/dev-host-state` — the
@@ -200,9 +202,9 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
   undeclared import fails typecheck. Workspace links are `"workspace:*"`.
 - Only native-dynamic-library packages required at production runtime belong in the ROOT `package.json` `dependencies`
   (`@napi-rs/canvas`, `sharp`, `@duckdb/node-api`, `@kobato/fonts`). Everything else is a devDependencies entry of the
-  importing package — the SEA binary builds from the full dev install — save for the two public packages, whose
-  manifests say what a consumer must install; `private` stays `true` and their export targets stay `.ts` until the
-  publishing format is decided.
+  importing package — the release bundles from the full dev install and stages only the native closure under
+  `node_modules/` — save for the two public packages, whose manifests say what a consumer must install; `private` stays
+  `true` and their export targets stay `.ts` until the publishing format is decided.
 - One exception: a root-run `vite-node` ENTRY file's direct bare imports resolve against the repository root's
   `node_modules`, so every EXTERNAL package an entry imports directly is a root devDependency.
 - Engine-upgrade protocol (drizzle-orm/kit pairing, `.mapWith(Number)` on raw integer `sql` fields, the DuckDB 2.0 peer

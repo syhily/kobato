@@ -1,0 +1,131 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  MIN_NODE_VERSION,
+  RELEASE_LAYOUT,
+  RELEASE_LAYOUT_ID,
+  releaseTarget,
+} from '@kobato/server/infra/distribution/layout'
+import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const REPO_ROOT = process.cwd()
+const LAYOUT_MODULE = 'packages/server/src/infra/distribution/layout.ts'
+
+interface Party {
+  file: string
+  names: string[]
+  forbiddenLiterals?: string[]
+}
+
+const READERS: Party[] = [
+  {
+    file: 'apps/kobato/src/server/client-assets-root.ts',
+    names: ['RELEASE_LAYOUT.client', 'releaseResource'],
+    forbiddenLiterals: [`join(import.meta.dirname, 'client')`],
+  },
+  {
+    file: 'packages/server/src/infra/db/paths.ts',
+    names: ['RELEASE_LAYOUT.drizzle', 'releaseResource'],
+    forbiddenLiterals: [`'drizzle'`],
+  },
+  {
+    file: 'packages/server/src/domains/observability/assets.ts',
+    names: ['RELEASE_LAYOUT.observability', 'releaseResource'],
+    forbiddenLiterals: [`'observability'`],
+  },
+  {
+    file: 'packages/server/src/infra/image/process-pool.ts',
+    names: ['RELEASE_LAYOUT.worker', 'releaseResource'],
+  },
+  {
+    file: 'packages/server/src/infra/distribution/restart.ts',
+    names: ['RELEASE_LAYOUT.serverCli', 'RELEASE_STORE.currentLink'],
+  },
+]
+
+const WRITERS: Party[] = [
+  {
+    file: 'tools/pack/src/dist/build.ts',
+    names: [
+      'RELEASE_LAYOUT.server',
+      'RELEASE_LAYOUT.client',
+      'RELEASE_LAYOUT.drizzle',
+      'RELEASE_LAYOUT.observability',
+      'RELEASE_LAYOUT.natives',
+      'RELEASE_LAYOUT.manifest',
+      'releaseName',
+      'releaseTarget',
+    ],
+  },
+  {
+    file: 'tools/pack/src/dist/manifest.ts',
+    names: ['RELEASE_LAYOUT.manifest', 'RELEASE_LAYOUT_ID', 'MIN_NODE_VERSION', 'releaseTarget'],
+  },
+  {
+    file: 'tools/pack/src/instance/release-instance.ts',
+    names: ['RELEASE_LAYOUT.serverCli', 'RELEASE_LAYOUT.serverEntry', 'RELEASE_LAYOUT.manifest', 'RELEASE_LAYOUT_ID'],
+  },
+]
+
+function readSource(path: string): string {
+  return readFileSync(join(REPO_ROOT, path), 'utf-8')
+}
+
+describe('contract: release layout', () => {
+  it('pins the layout paths, the layout id, and the node floor in the shared module', () => {
+    expect(RELEASE_LAYOUT).toEqual({
+      manifest: 'manifest.json',
+      server: 'server',
+      serverEntry: 'server/index.js',
+      serverCli: 'server/cli.js',
+      worker: 'server/process-worker.js',
+      client: 'client',
+      drizzle: 'drizzle',
+      observability: 'observability',
+      natives: 'node_modules',
+    })
+    expect(RELEASE_LAYOUT_ID).toBe('kobato-release')
+    expect(MIN_NODE_VERSION).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(releaseTarget()).toBe(`${process.platform}-${process.arch}`)
+    expect(RELEASE_STORE.releasesDir).toBe('releases')
+    expect(RELEASE_STORE.currentLink).toBe('current')
+  })
+
+  it('the declared Node floor is the one the repository engines field asks for', () => {
+    const pkg: unknown = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf-8'))
+    const engines = unsafeCast<{ engines?: { node?: string } }>(pkg).engines?.node
+    expect(engines).toBe(`>=${MIN_NODE_VERSION}`)
+  })
+
+  it('every reader takes its release paths from the layout module, never a literal', () => {
+    for (const { file, names, forbiddenLiterals } of READERS) {
+      const source = readSource(file)
+      expect(source, `${file} must import the release layout`).toContain('infra/distribution/layout')
+      for (const name of names) {
+        expect(source, `${file} must reference ${name}`).toContain(name)
+      }
+      for (const literal of forbiddenLiterals ?? []) {
+        expect(source, `${file} must not hardcode ${literal} (owned by ${LAYOUT_MODULE})`).not.toContain(literal)
+      }
+    }
+  })
+
+  it('the packaging pipeline writes the layout the readers open', () => {
+    for (const { file, names } of WRITERS) {
+      const source = readSource(file)
+      expect(source, `${file} must import the release layout`).toContain('infra/distribution/layout')
+      for (const name of names) {
+        expect(source, `${file} must reference ${name}`).toContain(name)
+      }
+    }
+  })
+
+  it('the manifest schema pins the layout id and the target shape', () => {
+    const source = readSource(LAYOUT_MODULE)
+    expect(source).toContain('layout: z.literal(RELEASE_LAYOUT_ID)')
+    expect(source).toMatch(/target: z\.string\(\)\.min\(1\)/)
+    expect(source).toContain('sha256: z.string().regex(/^[0-9a-f]{64}$/)')
+  })
+})

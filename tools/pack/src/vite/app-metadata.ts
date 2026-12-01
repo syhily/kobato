@@ -1,4 +1,4 @@
-import { repoRoot } from '@kobato/pack/sea/paths'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
@@ -17,7 +17,7 @@ const appPackageSchema = z.object({
 export type AppPackage = z.infer<typeof appPackageSchema>
 
 export function readAppPackage(appDir = 'apps/kobato'): AppPackage {
-  const raw = readFileSync(resolve(repoRoot, appDir, 'package.json'), 'utf-8')
+  const raw = readFileSync(resolve(REPO_ROOT, appDir, 'package.json'), 'utf-8')
   return appPackageSchema.parse(JSON.parse(raw))
 }
 
@@ -29,12 +29,5 @@ export function appDefines(pkg: AppPackage): Record<string, string> {
     __APP_AUTHOR_NAME__: JSON.stringify(pkg.author.name),
     __APP_HOMEPAGE__: JSON.stringify(pkg.homepage),
     __APP_REPOSITORY__: JSON.stringify(pkg.repository.url),
-  }
-}
-
-export function seaAppDefines(pkg: AppPackage): Record<string, string> {
-  return {
-    __SEA_APP_VERSION__: JSON.stringify(pkg.version),
-    ...appDefines(pkg),
   }
 }

@@ -5,9 +5,9 @@ to live here and does ship, `@kobato/fonts`, is a product package under `package
 
 - `test` — everything an in-process test needs (`tools/test/AGENTS.md`): PRODUCT-FREE, it depends on no product package
   and no other tools package.
-- `pack` — build, release, and out-of-process tooling (`tools/pack/AGENTS.md`): the SEA pipeline, the binary-suite entry
-  scripts, the build-time Vite plugins and the front-end config factory, release automation, and two internal layers —
-  `src/instance/` (everything that runs out of process) and `src/trace/`.
+- `pack` — build, release, and out-of-process tooling (`tools/pack/AGENTS.md`): the release pipeline, the release-suite
+  entry scripts, the build-time Vite plugins and the front-end config factory, release automation, and two internal
+  layers — `src/instance/` (everything that runs out of process) and `src/trace/`.
 - `warmup` — the route-warmup build tool (`tools/warmup/AGENTS.md`): a self-contained, product-free Vite plugin for
   React Router framework-mode front-ends, taking the app's facts as data options and shipping nothing but its artifacts
   — the tiered `warmup-manifest.json` and the compiled idle script behind `virtual:kobato-route-warmup`.

@@ -61,9 +61,7 @@ jobs:
           workspaces: packages/fonts
       - run: pnpm --filter @kobato/fonts run build
         if: github.event_name == 'pull_request'
-      - run: command -v patchelf >/dev/null || sudo apt-get install -y patchelf
-        if: github.event_name == 'pull_request'
-      - run: pnpm run sea:build
+      - run: pnpm run dist:build
         if: github.event_name == 'pull_request'
       - name: production trace/rum bundle guard
         run: |
@@ -74,7 +72,11 @@ jobs:
           KOBATO_REQUIRE_PRODUCTION_BUILD: '1'
       - run: pnpm --filter @kobato/pack exec playwright install --with-deps chromium
         if: github.event_name == 'pull_request'
-      - run: pnpm run sea:browser dist-sea/kobato
+      - run: pnpm run dist:smoke
+        if: github.event_name == 'pull_request'
+      - run: pnpm run dist:e2e
+        if: github.event_name == 'pull_request'
+      - run: pnpm run dist:browser
         if: github.event_name == 'pull_request'
         env:
           KOBATO_BROWSER_CHANNEL: chromium

@@ -48,23 +48,13 @@ async function listFiles(dir: string): Promise<string[]> {
 }
 
 describe('cache root', () => {
-  it('isolates the in-memory test runtime in a private temp dir and ignores KOBATO_CACHE_DIR', async () => {
-    const nativesDir = path.join(tmpdir(), `kobato-natives-${process.pid}-${Date.now()}`)
-    const previous = process.env.KOBATO_CACHE_DIR
-    process.env.KOBATO_CACHE_DIR = nativesDir
-    try {
-      await setItem('feed', 'feed:kobato-cache-dir', 1)
-      const root = resolveCacheRoot()
-      expect(path.basename(root)).toMatch(/^kobato-cache-/)
-      expect(root.startsWith(nativesDir)).toBe(false)
-      await expect(stat(nativesDir)).rejects.toMatchObject({ code: 'ENOENT' })
-    } finally {
-      if (previous === undefined) {
-        delete process.env.KOBATO_CACHE_DIR
-      } else {
-        process.env.KOBATO_CACHE_DIR = previous
-      }
-    }
+  it('isolates the in-memory test runtime in a private temp dir', async () => {
+    const unrelatedDir = path.join(tmpdir(), `kobato-unrelated-${process.pid}-${Date.now()}`)
+    await setItem('feed', 'feed:isolated', 1)
+    const root = resolveCacheRoot()
+    expect(path.basename(root)).toMatch(/^kobato-cache-/)
+    expect(root.startsWith(unrelatedDir)).toBe(false)
+    await expect(stat(unrelatedDir)).rejects.toMatchObject({ code: 'ENOENT' })
   })
 
   it('rejects bucket ids that could escape the cache root', async () => {

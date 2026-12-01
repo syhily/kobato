@@ -1,16 +1,16 @@
-import type { SmokeServer } from '@kobato/pack/instance/sea-instance'
+import type { PreparedRelease, ReleaseSource, SmokeServer } from '@kobato/pack/instance/release-instance'
 import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 
 import { pickFreePort } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
   bootServer,
-  ensureBinaryExists,
+  prepareRelease,
+  releaseInstanceEnv,
   sayakaInstanceEnv,
-  seaInstanceEnv,
   waitForExit,
   waitForHttp,
-} from '@kobato/pack/instance/sea-instance'
+} from '@kobato/pack/instance/release-instance'
 import { relaxRateLimits, seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import bcrypt from 'bcryptjs'
@@ -31,10 +31,14 @@ export interface SuiteInstance {
   publicBaseUrl: string
   adminEmail: string
   adminPassword: string
+  kobato: PreparedRelease
+  sayakaRelease: PreparedRelease
 }
 
 export interface SuiteInstanceOptions {
   adminEmail: string
+  kobato: ReleaseSource
+  sayaka: ReleaseSource
   log?: (message: string) => void
 }
 
@@ -55,20 +59,13 @@ async function dispose(dirs: TempDirs, kobato: SmokeServer | null, sayaka: Smoke
   await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
 }
 
-export async function bootSuiteInstance(
-  kobatoBinaryPath: string,
-  sayakaBinaryPath: string,
-  options: SuiteInstanceOptions,
-): Promise<SuiteInstance> {
+export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<SuiteInstance> {
   const log = options.log ?? ((): void => undefined)
-  await ensureBinaryExists(kobatoBinaryPath)
-  await ensureBinaryExists(sayakaBinaryPath)
-
   const dirs = await makeTempDirs()
   const databases = smokeDatabases(dirs)
   const serverLogPath = join(dirs.root, 'kobato.log')
   const sayakaLogPath = join(dirs.root, 'sayaka.log')
-  const env = seaInstanceEnv(dirs, databases)
+  const env = releaseInstanceEnv(dirs, databases)
   const kobatoPort = await pickFreePort()
   const sayakaPort = await pickFreePort()
   const publicBaseUrl = `http://127.0.0.1:${sayakaPort}`
@@ -76,12 +73,14 @@ export async function bootSuiteInstance(
   let sayaka: SmokeServer | null = null
 
   try {
-    log(`    kobato:   ${kobatoBinaryPath}`)
-    log(`    sayaka:   ${sayakaBinaryPath}`)
+    const kobatoRelease = await prepareRelease(options.kobato, 'kobato', dirs.root)
+    const sayakaRelease = await prepareRelease(options.sayaka, 'sayaka', dirs.root)
+    log(`    kobato:   ${kobatoRelease.releaseDir} (${kobatoRelease.manifest.version})`)
+    log(`    sayaka:   ${sayakaRelease.releaseDir} (${sayakaRelease.manifest.version})`)
     log(`    database: ${databases.database}`)
     log(`    temp dir: ${dirs.root}`)
 
-    const fresh = await bootServer(kobatoBinaryPath, dirs, env, serverLogPath, { port: kobatoPort })
+    const fresh = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
     kobato = fresh
     log(`    waiting for ${healthUrl(fresh)} (log: ${serverLogPath})`)
     const gate = await waitForHttp(healthUrl(fresh), fresh.exitState)
@@ -90,7 +89,7 @@ export async function bootSuiteInstance(
     }
 
     const freshSayaka = await bootSayakaServer(
-      sayakaBinaryPath,
+      sayakaRelease.releaseDir,
       sayakaInstanceEnv(`http://127.0.0.1:${kobatoPort}`, sayakaPort),
       sayakaLogPath,
       { cwd: dirs.cwd },
@@ -116,7 +115,7 @@ export async function bootSuiteInstance(
     })
     relaxRateLimits(databases.database)
 
-    const seeded = await bootServer(kobatoBinaryPath, dirs, env, serverLogPath, { port: kobatoPort })
+    const seeded = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
     kobato = seeded
     log(`    waiting for ${healthUrl(seeded)} (seeded restart behind the running sayaka)`)
     const health = await waitForHttp(healthUrl(seeded), seeded.exitState)
@@ -139,6 +138,8 @@ export async function bootSuiteInstance(
       publicBaseUrl,
       adminEmail: options.adminEmail,
       adminPassword,
+      kobato: kobatoRelease,
+      sayakaRelease,
     }
   } catch (error) {
     await dispose(dirs, kobato, sayaka)

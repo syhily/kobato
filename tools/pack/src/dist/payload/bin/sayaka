@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+script="$0"
+while [ -L "$script" ]; do
+  target="$(readlink "$script")"
+  case "$target" in
+    /*) script="$target" ;;
+    *) script="$(dirname "$script")/$target" ;;
+  esac
+done
+release_dir="$(cd "$(dirname "$script")/.." && pwd -P)"
+case "${1:-}" in
+  -v|--version)
+    exec node -e 'const m = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); process.stdout.write(`sayaka ${m.version}\n`)' "$release_dir/manifest.json"
+    ;;
+  -h|--help)
+    cat <<'USAGE'
+sayaka — the public front end of Kobato
+
+Usage:
+  sayaka                   Start the server
+  sayaka --version, -v     Print the version and exit
+  sayaka --help, -h        Print this help and exit
+
+Configuration (environment variables):
+  SAYAKA_HOST              Bind address (default 0.0.0.0)
+  SAYAKA_PORT              Listen port (default 4322)
+  SAYAKA_KOBATO_RPC_URL    Full RPC URL of the kobato backend
+                           (required in a production build)
+  SAYAKA_TRUSTED_PROXIES   Comma-separated trusted proxy IPs / CIDRs
+USAGE
+    exit 0
+    ;;
+esac
+exec node "$release_dir/server/index.js" "$@"

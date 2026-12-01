@@ -11,7 +11,7 @@ import {
   writeLine,
 } from '@kobato/pack/instance/process'
 import { REFERENCE_FRONT_DOCUMENT, startReferenceFront } from '@kobato/pack/instance/reference-front'
-import { waitForHttp } from '@kobato/pack/instance/sea-instance'
+import { waitForHttp } from '@kobato/pack/instance/release-instance'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { spawn } from 'node:child_process'
@@ -33,11 +33,7 @@ interface RunningServer {
 }
 
 const SHUTDOWN_TIMEOUT_MS = 15_000
-const SEA_MODE = process.argv.includes('--sea')
-const kobatoBinary = join(REPO_ROOT, 'dist-sea/kobato')
-const kobatoNodeEntry = join(REPO_ROOT, 'apps/kobato/build/server/index.js')
-const kobatoCommand = SEA_MODE ? kobatoBinary : process.execPath
-const kobatoBaseArgs = SEA_MODE ? [] : [kobatoNodeEntry]
+const kobatoNodeEntry = join(REPO_ROOT, 'apps/kobato/build/server/cli.js')
 
 const results: CheckResult[] = []
 
@@ -67,7 +63,7 @@ function normalizeBootstrap(envelope: Record<string, unknown>): Record<string, u
 
 async function bootKobato(args: string[], cwd: string, port: number, logPath: string): Promise<RunningServer> {
   const logStream = createWriteStream(logPath, { flags: 'a' })
-  const child = spawn(kobatoCommand, [...kobatoBaseArgs, ...args], {
+  const child = spawn(process.execPath, [kobatoNodeEntry, ...args], {
     cwd,
     env: { ...scrubbedParentEnv(), NODE_ENV: 'production' },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -89,11 +85,10 @@ async function stopServer(server: RunningServer): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const artifact = SEA_MODE ? kobatoBinary : kobatoNodeEntry
-  if (!existsSync(artifact)) {
-    throw new Error(`${artifact} not found — run ${SEA_MODE ? 'pnpm run sea:build' : 'pnpm run build'} first`)
+  if (!existsSync(kobatoNodeEntry)) {
+    throw new Error(`${kobatoNodeEntry} not found — run pnpm run build first`)
   }
-  writeLine(`    mode: ${SEA_MODE ? 'SEA binary (dist-sea/kobato)' : 'node build (build/server)'}`)
+  writeLine('    mode: node build (build/server)')
 
   const dirs = await makeTempDirs()
   const databases = smokeDatabases(dirs)

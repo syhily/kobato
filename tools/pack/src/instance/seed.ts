@@ -41,7 +41,7 @@ export async function seedInstalledInstance(
   const website = options.website ?? 'http://127.0.0.1'
   const general = JSON.stringify({
     title: options.title ?? 'Kobato Smoke',
-    description: options.description ?? 'SEA smoke test instance',
+    description: options.description ?? 'Release smoke test instance',
     website,
     keywords: [],
     author: { name: 'Smoke Admin', email: admin.email, url: website },

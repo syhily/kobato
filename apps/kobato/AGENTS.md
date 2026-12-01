@@ -15,13 +15,17 @@ truth for every package and for the `__APP_*__` build globals of both builds.
   its cookie-exempt asset prefix; in production the package binds the listener, under Vite the entry hands over the dev
   server's `httpServer`. It default-exports the app and carries no `import.meta.hot.accept()` — the dev host loads this
   graph with `hmr: false`, so an HMR boundary here would be dead code (`tests/arch/server-public-surface.test.ts`).
-- `src/server/` holds what only the app knows: `client-assets-root` (`clientAssetsRoot()` resolves the VFS `client/`
-  prefix under the SEA binary and `build/workspace/client` relative to its own module on disk — right from `src/server/`
-  in dev and from `build/server/index.js` in the bundle, whatever the working directory), `dev-server-ref` (the Vite dev
-  server from the `globalThis` slot), and `workspace/` — the shell the entry mounts over the API app: the
-  `/admin/assets/*` statics with a one-year cache, the `/admin/*` and `/editor/*` documents through the nonce-CSP shell,
-  the final 404, plus the two workspace facts handed to `startKobato`. These and `src/server.ts` are the app's only
-  server-side modules.
+- `src/cli.ts` is the `kobato` command: `--version`, `--help`, `doctor [--json]`, `rollback`, and the `--smoke-*` probes
+  are handled through dynamic imports of `@kobato/server/infra/distribution/*` and exit before the server graph
+  evaluates (the config module creates the config file and exits on an invalid one at import time); everything else
+  `await import('@/server')`. It is the second entry of the backend bundle (`build/server/cli.js`).
+- `src/server/` holds what only the app knows: `client-assets-root` (`clientAssetsRoot()` resolves `client/` of the
+  release directory through `releaseResource()` when running from a release, and `build/workspace/client` relative to
+  its own module on disk otherwise — right from `src/server/` in dev and from `build/server/index.js` in the bundle,
+  whatever the working directory), `dev-server-ref` (the Vite dev server from the `globalThis` slot), and `workspace/` —
+  the shell the entry mounts over the API app: the `/admin/assets/*` statics with a one-year cache, the `/admin/*` and
+  `/editor/*` documents through the nonce-CSP shell, the final 404, plus the two workspace facts handed to
+  `startKobato`. These and `src/server.ts` are the app's only server-side modules.
 - `vite.config.ts` is one config with two branches on `isSsrBuild`: everything else — `react-router dev`,
   `react-router build`, `typegen` — is the workspace SPA; `vite build --ssr` is the backend bundle (`src/server.ts` in,
   `build/server/index.js` out, with the process worker written beside it), building the `ssr` environment alone so it
@@ -60,8 +64,9 @@ truth for every package and for the `__APP_*__` build globals of both builds.
 - `pnpm -C apps/kobato build` builds the workspace first (`build/workspace/client` referenced as `/admin/assets/*`, plus
   the prerender-only server build), then the backend bundle into `build/server`; neither build writes into the other's
   directory. No product code resolves the client build through the working directory — `client-assets-root.ts` and the
-  SEA asset collection are the only readers. `pnpm start` runs `node ./apps/kobato/build/server/index.js`, which finds
-  the workspace build beside itself; `pnpm run sea:build` turns the same outputs into `dist-sea/kobato`.
+  release staging are the only readers. The backend bundle has two entries (`index` from `src/server.ts`, `cli` from
+  `src/cli.ts`); `pnpm start` runs `node ./apps/kobato/build/server/cli.js`, which finds the workspace build beside
+  itself; `pnpm run dist:build` turns the same outputs into `dist/kobato-<target>.tar.gz`.
 - `pnpm dev` is ONE server on `127.0.0.1:4321`: the API (`/rpc/*`, `/health`, `/ready`) and the workspace SPA on the
   same origin. `vite.config.ts`'s Vite dev server hosts both — `honoDevHost` (`tools/pack/AGENTS.md`) loads
   `src/server.ts` and serves every request through the Hono app except the SPA's own paths, `/` and `/admin/*`, which

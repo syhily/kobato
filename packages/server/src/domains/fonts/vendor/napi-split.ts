@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { FONTS_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/distribution/native-require'
 import { getLogger } from '@kobato/server/infra/logger'
-import { FONTS_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/sea/native-require'
 
 const log = getLogger('fonts.napi-split')
 

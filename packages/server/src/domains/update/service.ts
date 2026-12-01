@@ -3,31 +3,13 @@ import type { UpdateCheckResult } from '@kobato/api/contracts/admin/update'
 import { startUpdateJob } from '@kobato/server/domains/update/job'
 import { fetchLatestRelease } from '@kobato/server/domains/update/release'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { compareVersionTriples, parseVersionTriple } from '@kobato/server/infra/distribution/layout'
+import { evaluateSelfUpdateGate } from '@kobato/server/infra/distribution/self-update-gate'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { evaluateSelfUpdateGate } from '@kobato/server/infra/sea/self-update-gate'
-
-function parseTriple(version: string): [number, number, number] {
-  const core = version.replace(/^v/, '').split('-', 2)[0] ?? ''
-  const parts = core.split('.')
-  const nums: number[] = []
-  for (let i = 0; i < 3; i++) {
-    const n = Number.parseInt(parts[i] ?? '', 10)
-    nums.push(Number.isNaN(n) ? 0 : n)
-  }
-  return [nums[0]!, nums[1]!, nums[2]!]
-}
 
 export function isNewerVersion(latest: string, current: string): boolean {
-  const [lx, ly, lz] = parseTriple(latest)
-  const [cx, cy, cz] = parseTriple(current)
-  if (lx !== cx) {
-    return lx > cx
-  }
-  if (ly !== cy) {
-    return ly > cy
-  }
-  return lz > cz
+  return compareVersionTriples(parseVersionTriple(latest), parseVersionTriple(current)) > 0
 }
 
 export async function checkForUpdate(): Promise<UpdateCheckResult> {
@@ -45,13 +27,14 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
 }
 
 export async function applyUpdate(): Promise<{ fromVersion: string; toVersion: string }> {
-  const check = await checkForUpdate()
-  if (!check.updateAvailable) {
+  const release = await fetchLatestRelease()
+  if (!isNewerVersion(release.tagName, APP_VERSION)) {
     throw new DomainError('CONFLICT', descriptorFor('update.error.alreadyLatest'))
   }
-  if (!check.canSelfUpdate) {
-    throw new DomainError('FORBIDDEN', descriptorFor('update.error.gateBlocked'), check.reasons)
+  const gate = evaluateSelfUpdateGate()
+  if (!gate.canSelfUpdate) {
+    throw new DomainError('FORBIDDEN', descriptorFor('update.error.gateBlocked'), gate.reasonDescriptors)
   }
-  startUpdateJob(check.tagName)
-  return { fromVersion: check.currentVersion, toVersion: check.latestVersion }
+  startUpdateJob(release.tagName, { assetsBaseUrl: release.assetsBaseUrl })
+  return { fromVersion: APP_VERSION, toVersion: release.tagName.replace(/^v/, '') }
 }

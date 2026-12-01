@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const calls = vi.hoisted(() => ({ order: [] as string[] }))
+const calls = vi.hoisted(() => {
+  const order: string[] = []
+  return { order }
+})
 
 const childRef = vi.hoisted(() => ({
   errorListener: undefined as ((err: Error) => void) | undefined,
@@ -16,9 +19,29 @@ const childProcessMocks = vi.hoisted(() => ({ spawn: vi.fn() }))
 
 const pipelineMocks = vi.hoisted(() => ({ runSelfUpdate: vi.fn() }))
 
+const restartMocks = vi.hoisted(() => ({
+  managedServices: vi.fn((): string[] => []),
+  restartManagedServices: vi.fn((): Promise<boolean> => Promise.resolve(false)),
+}))
+
 vi.mock('@kobato/server/infra/lifecycle', () => lifecycleMocks)
 vi.mock('node:child_process', () => ({ spawn: childProcessMocks.spawn }))
 vi.mock('@kobato/server/domains/update/pipeline', () => ({ runSelfUpdate: pipelineMocks.runSelfUpdate }))
+vi.mock('@kobato/server/infra/distribution/restart', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/restart')>()
+  return {
+    ...actual,
+    managedServices: restartMocks.managedServices,
+    restartManagedServices: restartMocks.restartManagedServices,
+  }
+})
+
+const storeMocks = vi.hoisted(() => ({ managedInstall: vi.fn() }))
+
+vi.mock('@kobato/server/infra/distribution/release-store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@kobato/server/infra/distribution/release-store')>()
+  return { ...actual, managedInstall: storeMocks.managedInstall }
+})
 
 async function loadJob() {
   return import('@kobato/server/domains/update/job')
@@ -30,6 +53,9 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     calls.order.length = 0
     childRef.errorListener = undefined
     pipelineMocks.runSelfUpdate.mockReset().mockResolvedValue(undefined)
+    restartMocks.managedServices.mockReset().mockReturnValue([])
+    restartMocks.restartManagedServices.mockReset().mockResolvedValue(false)
+    storeMocks.managedInstall.mockReset().mockReturnValue(null)
     lifecycleMocks.closeHttpServer.mockReset().mockImplementation(async () => {
       calls.order.push('close')
     })
@@ -68,6 +94,69 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
       stdio: 'inherit',
     })
     expect(childRef.errorListener).toBeDefined()
+  })
+
+  it('captures the respawn target before the update runs, so a respawn follows the store that existed at job start', async () => {
+    const job = await loadJob()
+    const store = {
+      root: '/opt/kobato',
+      releasesDir: '/opt/kobato/releases',
+      currentLink: '/opt/kobato/current',
+      previousFile: '/opt/kobato/.previous',
+    }
+    storeMocks.managedInstall.mockReturnValue({ store, releaseDir: '/opt/kobato/releases/kobato-1.0.0' })
+    pipelineMocks.runSelfUpdate.mockImplementation(async () => {
+      storeMocks.managedInstall.mockReturnValue(null)
+    })
+    const captured: string[][] = []
+
+    job.startUpdateJob('v9.9.9', {
+      restart: (respawn) => {
+        captured.push([...respawn])
+      },
+    })
+
+    await vi.waitFor(() => {
+      expect(captured.length).toBe(1)
+    })
+    expect(captured[0]).toEqual(['/opt/kobato/current/server/cli.js', ...process.argv.slice(2)])
+  })
+
+  it('restarts through systemd instead of respawning when the unit names managed services', async () => {
+    restartMocks.managedServices.mockReturnValue(['kobato.service'])
+    restartMocks.restartManagedServices.mockResolvedValue(true)
+    const job = await loadJob()
+    job.startUpdateJob('v9.9.9')
+
+    await vi.waitFor(
+      () => {
+        expect(lifecycleMocks.requestShutdown).toHaveBeenCalledOnce()
+      },
+      { timeout: 2_000 },
+    )
+
+    expect(restartMocks.restartManagedServices).toHaveBeenCalledWith(['kobato.service'])
+    expect(calls.order).toEqual(['close', 'shutdown'])
+    expect(childProcessMocks.spawn).not.toHaveBeenCalled()
+  })
+
+  it('exits without respawning when systemd refuses the restart, so the unit alone restarts the service', async () => {
+    restartMocks.managedServices.mockReturnValue(['kobato.service'])
+    restartMocks.restartManagedServices.mockResolvedValue(false)
+    const job = await loadJob()
+    job.startUpdateJob('v9.9.9')
+
+    await vi.waitFor(
+      () => {
+        expect(lifecycleMocks.requestShutdown).toHaveBeenCalledOnce()
+      },
+      { timeout: 2_000 },
+    )
+
+    expect(restartMocks.restartManagedServices).toHaveBeenCalledWith(['kobato.service'])
+    expect(calls.order).toEqual(['close', 'shutdown'])
+    expect(childProcessMocks.spawn).not.toHaveBeenCalled()
+    expect(lifecycleMocks.restartServer).not.toHaveBeenCalled()
   })
 
   it('recovers when the spawned child emits an async error', async () => {

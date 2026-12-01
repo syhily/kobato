@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop]
+    tags: ['*']
+  pull_request:
+    branches: [main]
+  release:
+    types: [created]
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+      - run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/fonts
+          key: ${{ matrix.target }}
+      - run: pnpm --filter @kobato/fonts run build
+      - name: The runner builds the target it packages (pnpm installs the runner's native platform packages)
+        run: test "$(node -p 'process.platform + "-" + process.arch')" = "${{ matrix.target }}"
+      - run: pnpm run dist:build
+      - run: pnpm run dist:smoke
+      - run: pnpm run dist:e2e
+      - run: pnpm --filter @kobato/pack exec playwright install --with-deps chromium
+      - run: pnpm run dist:browser
+        env:
+          KOBATO_BROWSER_CHANNEL: chromium
+      - name: Stage per-target artifact set
+        shell: bash
+        run: |
+          mkdir -p artifact
+          cp dist/kobato-${{ matrix.target }}.tar.gz* dist/sayaka-${{ matrix.target }}.tar.gz* artifact/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kobato-${{ matrix.target }}
+          retention-days: 7
+          path: artifact/*
+
+  build-verification:
+    name: build (linux-x64, verification)
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v3
+      - run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/fonts
+          key: linux-x64
+      - run: pnpm --filter @kobato/fonts run build
+      - run: pnpm run dist:build
+      - run: pnpm run dist:smoke
+      - run: pnpm run dist:e2e
+      - run: pnpm --filter @kobato/pack exec playwright install --with-deps chromium
+      - run: pnpm run dist:browser
+        env:
+          KOBATO_BROWSER_CHANNEL: chromium
+
+  release-upload:
+    name: upload release assets
+    if: github.event_name == 'release' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: kobato-*
+          path: dist
+          merge-multiple: true
+      - name: Upload packages to the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release upload "${{ github.ref_name }}" dist/kobato-* dist/sayaka-* --clobber
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "${{ github.ref_name }}" --draft=false
+      - name: Remove assets from older releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CURRENT_TAG: ${{ github.ref_name }}
+        run: |
+          current_created_at="$(gh release view "$CURRENT_TAG" --json createdAt --jq .createdAt)"
+          asset_ids="$(
+            CURRENT_CREATED_AT="$current_created_at" gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+              --jq '.[] | select(.created_at < env.CURRENT_CREATED_AT) | .assets[].id'
+          )"
+          for asset_id in $asset_ids; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/$asset_id"
+          done
+      - name: Delete uploaded build artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ids="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[].id')"
+          for id in $ids; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id"
+          done

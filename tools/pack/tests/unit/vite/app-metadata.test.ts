@@ -1,4 +1,4 @@
-import { appDefines, readAppPackage, seaAppDefines } from '@kobato/pack/vite/app-metadata'
+import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { describe, expect, it } from 'vitest'
 
 describe('readAppPackage', () => {
@@ -20,14 +20,5 @@ describe('appDefines', () => {
       __APP_HOMEPAGE__: JSON.stringify(pkg.homepage),
       __APP_REPOSITORY__: JSON.stringify(pkg.repository.url),
     })
-  })
-})
-
-describe('seaAppDefines', () => {
-  it('adds __SEA_APP_VERSION__ on top of the app globals', () => {
-    const pkg = readAppPackage()
-    const defines = seaAppDefines(pkg)
-    expect(defines.__SEA_APP_VERSION__).toBe(JSON.stringify(pkg.version))
-    expect(Object.keys(defines)).toHaveLength(7)
   })
 })

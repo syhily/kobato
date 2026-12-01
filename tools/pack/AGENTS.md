@@ -1,30 +1,35 @@
 # @kobato/pack
 
-Build and release tooling for the two-binary SEA distribution (`dist-sea/kobato` and `dist-sea/sayaka`, both from
-`pnpm run sea:build`): the SEA pipeline, the build-time Vite plugins, the binary-suite entry scripts, and the
-out-of-process `src/instance/` layer (`src/instance/AGENTS.md`) and `src/trace/` layer (`src/trace/AGENTS.md`). Nothing
-here ships inside the product binaries. It depends on `@kobato/test` for its Vitest config; nothing under `@kobato/test`
-imports it.
+Build and release tooling for the two Node-runtime release tarballs (`dist/kobato-<target>.tar.gz` and
+`dist/sayaka-<target>.tar.gz`, both from `pnpm run dist:build`): the release pipeline, the build-time Vite plugins, the
+release-suite entry scripts, and the out-of-process `src/instance/` layer (`src/instance/AGENTS.md`) and `src/trace/`
+layer (`src/trace/AGENTS.md`). Nothing here ships inside the releases. It depends on `@kobato/test` for its Vitest
+config; nothing under `@kobato/test` imports it.
 
 ## Layout
 
-- `src/sea/` — the SEA pipeline (`build.ts` drives the `SEA_BUNDLE` loop, asset discovery and embedding, injection,
-  `check-bundle.ts`, smoke/probe) and the binary-suite entry scripts (`smoke.ts`, `e2e.ts`, `browser.ts`).
-  `server-entry.ts` and `sayaka-entry.ts` are the two injected mains; sayaka's entry bootstrap (`sayaka-sea-cli.ts` +
-  `sayaka-sea-vfs-fs-patch.ts`) is reached through the tools-internal relative specifier so the pipeline holds no
-  dependency on the sayaka app. `src/release.ts` is the version sync and release preparation. `paths.ts` anchors the
-  workspace's client build on the repository root — the same output the backend's `clientAssetsRoot()` finds beside its
-  bundle.
+- `src/dist/` — the release pipeline. `build.ts` (the `dist:build` entry: `pnpm run build`, stage each app, collect the
+  native closure, write the manifest, check the bundles, write the tarballs and their `.sha256` sidecars, enforce
+  `TARBALL_MAX_BYTES`), `natives.ts` (the closure walk from `sharp`, `@napi-rs/canvas`, `@duckdb/node-api`, and
+  `@kobato/fonts` over the installed tree's `dependencies` + installed `optionalDependencies`, resolved beside each
+  dependent package; fails on a missing platform package), `tarball.ts` (the in-process ustar writer: fixed mtime,
+  sorted entries, modes), `manifest.ts` (per-file sha256), `check-release.ts` (the bundle scanner: every relative import
+  must resolve to a shipped file, bare specifiers must be builtins or the per-app externals, no browser telemetry, no
+  `import.meta.env`, no undefined `__APP_*__`/`__SEA_*__`), `payload/` (the static launchers, the install and uninstall
+  scripts, the systemd units — copied verbatim), `payload.ts`, `paths.ts`, `budget.ts`, `exec.ts`, `sources.ts` (the
+  suites' `[kobato] [sayaka]` release-dir-or-tarball arguments), and the suite entries `smoke.ts`, `e2e.ts` (+
+  `install-leg.ts`, the systemd install → upgrade → rollback → uninstall leg), `browser.ts`. `src/release.ts` is the
+  version sync and release preparation. `src/workspace-packages.ts` lists the workspace.
 - `src/vite/` — every build-time plugin and config helper behind the apps' Vite configs. BUILD code: only a
-  `vite.config.ts` or a test of the plugin may import it, through `@kobato/pack/vite/*` — never a product `src/` module
-  — and it never moves back into `packages/server/src/infra/`. The relative imports left under `src/` are the two
-  injected mains' build-output entries and `sayaka-entry.ts`'s `./sayaka-sea-cli`.
+  `vite.config.ts` or a test of the plugin may import it, through `@kobato/pack/vite/*` — never a product `src/` module.
   - `front-end-config.ts` is the one front-end config factory both React Router configs call: the shared plugin list
     with the application's own around it (`plugins.leading` / `plugins.trailing`), the `__APP_*__` defines from
     `readAppPackage(identityDir)` (default `apps/kobato`, the version source of truth), the chunk-size limits,
     `resolve.tsconfigPaths`, Vite's dev `server.warmup.clientFiles`, and `server.port`; the three app configs are each
     one call. `appOptimizeDeps(appDir)` reads the named app's dependency table — Vite pre-bundles only what the served
-    app's root can resolve, so an unresolvable include is a per-entry warning at dev boot.
+    app's root can resolve, so an unresolvable include is a per-entry warning at dev boot. `inline-package-data.ts`
+    stubs jsdom's `require.resolve('./xhr-sync-worker.js')` so the bundled sanitize engine never carries a dangling
+    relative require.
   - `hono-dev-host.ts` is kobato's dev host (`honoDevHost({ entry, exclude? })` over `@hono/vite-dev-server`, serve
     only) and owns what both dev hosts share: the `globalThis` slot keyed by `Symbol.for('kobato.vite-dev-server')`
     (each app keeps an app-side `dev-server-ref.ts` that reads it), the `x-remote-*` request-header middleware, and
@@ -37,96 +42,63 @@ imports it.
     through Vite's `ssrLoadModule` compat runner (`hmr: false`): neither server graph has an `import.meta.hot`, nothing
     under `packages/server/src` reads one, and a server-side edit re-evaluates on the next request.
   - `react-router-hono-server.ts` is sayaka's dev host — every request is served through its Hono app.
-- `vite.config.ts` is the SEA bundle config behind the `SEA_BUNDLE` loop: `root` is pinned to the repository root, a
-  bare `vite` run from the package directory fails fast unless `SEA_BUNDLE` names a bundle, and the package scripts run
-  through `vite-node` from the repository root (`cd ../.. && vite-node tools/pack/src/<script>.ts`) so vite-node never
-  picks this config up. Per-app bundles land in per-app intermediates (`dist-sea/intermediates` vs
-  `dist-sea/sayaka-intermediates`).
+- Package scripts run through `vite-node` from the repository root (`cd ../.. && vite-node tools/pack/src/<script>.ts`);
+  an entry file's direct bare imports resolve against the root `node_modules`, so entries reach externals through
+  non-entry modules.
 
-## Runtime shape
+## Release shape
 
-The production servers ship as Node.js SEAs (Node **26**, `"useVfs": true`): blob assets mount as a read-only VFS, the
-injected ESM `main` runs from the mount root, and every asset key maps 1:1 to a VFS path under `import.meta.dirname`.
-`dist-sea/kobato` embeds kobato's SPA, the drizzle migrations, the observability assets, the worker bundles, and the
-natives; `dist-sea/sayaka` embeds only the public-site client build plus its manifest — sayaka has no natives to extract
-and owns its SEA awareness in `apps/sayaka/src/server` (it may never import `@kobato/server`).
+The releases run on the user's Node.js (`MIN_NODE_VERSION`, 26.0.0) and are built on the delivery target's own
+architecture — pnpm installs the runner's native platform packages. The layout is the contract
+`packages/server/src/infra/distribution/layout.ts` owns (`RELEASE_LAYOUT`, the manifest schema): the pipeline writes it,
+the runtime reads it, and `apps/kobato/tests/arch/distribution-layout.test.ts` pins both sides.
+`pnpm --filter @kobato/fonts run build` must precede `dist:build` (the addon is staged from the workspace package).
 
-- Worker threads can neither start from nor see VFS paths (`ENOTDIR`) — the `eval:true` worker dispatch stays.
-- Addons with companion libraries fail `ERR_DLOPEN_FAILED` from the private temp image — only the zstd-packed
-  `natives/*` ride the `node:sea` getAsset channel and extract to a flat cache dir on first run, because `dlopen` needs
-  real files. The blob stores everything else uncompressed; `manifest.json` rides raw as the codec/integrity registry.
-- Async `fs.readv`/`fs.writev` crash on ANY fd under a mount — `packages/server/src/infra/sea/sea-vfs-fs-patch.ts`
-  replaces both, installed by `sea-cli` AND `sea-bootstrap`; the sayaka binary installs its own entry-side copy from
-  `sayaka-sea-cli`.
-- **Node pin.** Toolchain pinned to 26.13.1 (`devEngines.runtime`); `build.ts` gates on >= 26.10.0 (earlier 26.x coerced
-  a missing VFS dlopen flags argument to mode 0 — glibc rejects it, darwin tolerates it, so the linux CI smoke is the
-  only detector). Capability matrix: `pnpm run sea:probe`.
-
-## Bootstrap ordering (`mainFormat: "module"`)
-
-No CJS prelude and no filesystem `import()` in the injected script. The kobato entry shim runs, in order: `zod/compile`
-(so config-graph schemas compile on first parse) → `sea-cli.ts` (argv: `--version`/`--help` exit zero-side-effect;
-`--smoke-*` probes bootstrap + run + exit) → `sea-bootstrap.ts` (the fs patch, then natives extraction
-
-- `KOBATO_NATIVES_DIR` — MUST complete before the server graph, because sharp's platform detection runs at module
-  evaluation) → the server graph. The sayaka entry shim runs the same shape with the pipeline-owned bootstrap:
-  `zod/compile`, then `sayaka-sea-cli.ts` (fs patch + `--version`/`--help` exit — no `--smoke-*`, rollback, or doctor
-  surface), then sayaka's built server graph; it has no native extraction.
-
-## Bundles and natives
-
-Vite builds four minified single-file bundles (`ssr.noExternal: true`): kobato's `server.mjs` (injected main),
-`process-worker.mjs`, `smoke-worker.mjs`, and sayaka's `sayaka-server.mjs`. `check-bundle.ts` fails the build on
-leftover external specifiers or uncovered `__APP_*__`/`__SEA_*__` identifiers, scanning each app's bundles against that
-app's define table and external allowlist: kobato allows the two `@aws-sdk/signature-*` error-string mentions; sayaka
-allows `@napi-rs/canvas` (jsdom's optional canvas require survives inside its own try/catch, the sanitize engine never
-draws, and the split smoke proves the fallback on the real binary). The kobato server bundle CARRIES the OpenTelemetry
-SDK and must never carry the browser RUM SDK.
-
-Extraction writes exactly 6 files (8 on win32) into the FLAT `<cache>/natives-<manifest-hash>/`: rpath-patched
-`sharp.node` + libvips, `skia.node`, rpath-patched `duckdb.node` + libduckdb, the self-contained `fonts.node`, and
-win32-only `icudtl.dat` (missing = FATAL). `redirect-native-requires.ts` rewrites the natives' platform `require(...)`
-sites to `nativeRequire` against the flat dir. `fonts.node` is staged from the workspace build of `@kobato/fonts`
-(`pnpm --filter @kobato/fonts run build` must precede `sea:build`).
+- A kobato release: `manifest.json`, `package.json` (`type: module`), `server/` (the backend bundle: `cli.js`,
+  `index.js`, lazy chunks, `process-worker.js`), `client/`, `drizzle/`, `observability/`, `node_modules/` (the native
+  closure only), `bin/kobato`, `scripts/{install.sh,uninstall.sh}`, `systemd/kobato.service`, `LICENSE`,
+  `DEPLOYMENT.md`. A sayaka release is `apps/sayaka/build/` plus the manifest, `bin/sayaka`, the scripts, its unit, the
+  licence, and the manual.
+- The tarball's top-level directory is `<app>-<version>`; the archive is ustar + gzip written in process and is
+  byte-identical for the same input. The updater reads it with `@kobato/server/infra/distribution/tarball`.
+- `payload/scripts/{install,uninstall}.sh` are `/bin/sh` scripts for systemd hosts (GNU coreutils), read `manifest.json`
+  for the app, version, and Node floor, and name the store the server opens (`releases/`, `current`, `.previous`) — pin
+  those literals against `RELEASE_STORE`. `install.sh` records `.previous` before it switches `current` with `ln -sfn`,
+  keeps the newest `KEEP_RELEASES` releases, renders the unit through `node` (no `sed`), and hands the kobato release
+  store to the service user so self-update can prune it. The launchers resolve `$0` through symlink chains, so
+  `/usr/local/bin/<app>` → `<prefix>/bin/<app>` → `current/bin/<app>` finds the release.
 
 ## Tests
 
 `tests/unit/` runs under the `pack-unit` Vitest project; run with `pnpm test tools/pack` — the config anchors at the
-REPOSITORY ROOT, so filters resolve from there. The tree is `tests/unit/` only, so it also holds the real-resource
-suites beside the pure-logic ones: the SEA compression contract across the writer/reader seam, the sayaka VFS fs-patch
-shapes, the `check-bundle` scanner, the inline-package-data rewrite against the INSTALLED packages, the installed native
-platform specifiers, and the build-time plugins (the config factory's plugin order and the dev host's
-marker-before-entry guarantee through a real Vite dev server). Cross-package asset-key pins live in
-`apps/kobato/tests/arch/`.
+REPOSITORY ROOT, so filters resolve from there. `tests/unit/dist/` covers the pipeline (the tarball writer against the
+server's reader and the system `tar`, the native closure against the INSTALLED tree, the manifest, the scanner, the
+payload's static pins); `tests/unit/vite/` the build-time plugins (the config factory's plugin order and the dev host's
+marker-before-entry guarantee through a real Vite dev server); `tests/unit/trace/` the OpenObserve tooling.
 
 ## Commands
 
-- `pnpm run sea:build` → `dist-sea/kobato` + `dist-sea/sayaka` (each with a `.sha256` sidecar), each budgeted at 250 MB
-  (`BINARY_MAX_BYTES`). Deliberately NOT UPX-compressed — do not re-add. `--build-sea` is the only injector — no
-  postject; it needs an official **single-architecture** Node distribution, which the repository root's
-  `devEngines.runtime` already is under pnpm; on darwin it ad-hoc re-signs the injected binary (`resignDarwinBinary` in
-  `src/sea/inject.ts`).
-- `pnpm run sea:smoke [kobato-binary]` — the deep managed smoke over the PAIR (`--external <sayaka-url>` runs only the
-  public HTTP checks, `--binary-only` the service-free ones); `pnpm run sea:probe [node-binary]` — the VFS capability
-  matrix (needs an official Node dist); `pnpm run sea:package rename|archive --target <target>` — the CI
-  release-artifact packaging for both binaries (`rename` verifies both checksums first, `archive` tars and writes the
-  sidecars).
-- `pnpm run sea:e2e [kobato-binary]` / `sea:browser [kobato-binary]` / `test:browser` — the binary suites over the
-  booted pair; `pnpm run split:smoke [--sea]` — the split perimeter smoke; `pnpm run sdk:smoke [--sea]` — kobato alone
-  behind the reference front. What each boots and proves, and the binary-argument rules, are in
+- `pnpm run dist:build [-- --skip-build]` → `dist/kobato-<target>.tar.gz` + `dist/sayaka-<target>.tar.gz`, each with a
+  `.sha256` sidecar, each budgeted at 96 MB (`TARBALL_MAX_BYTES`).
+- `pnpm run dist:smoke [kobato-release] [sayaka-release]` — unpacks the tarballs (or takes release directories), checks
+  the sidecars and the budget, runs the launchers, `doctor --json`, the native/worker/Intl probes, and the managed pair
+  (`--service-free` runs only the first half, `--external <sayaka-url>` only the public HTTP checks).
+- `pnpm run dist:e2e [kobato-release] [sayaka-release]` / `dist:browser` / `test:browser` — the suites over the booted
+  pair; `dist:e2e` ends with the systemd install leg where the host allows it. `pnpm run split:smoke` and
+  `pnpm run sdk:smoke` boot the node builds under `apps/*/build/server` instead. What each boots and proves is in
   `src/instance/AGENTS.md`.
 
 ## Delivery targets
 
-linux-x64 / linux-arm64 / darwin-arm64 / win32-x64 / win32-arm64 via `.github/workflows/sea.yml`: every leg runs the
-full managed smoke, e2e, and the browser journeys over the PAIR, and carries both binaries and both checksum sets.
-develop pushes and PRs run only `build-verification`; `ci.yml` additionally gates PRs with `sea:build` + `sea:browser`.
-On Windows the binaries carry `.exe`, the natives cache defaults to `%LOCALAPPDATA%\kobato`, and there is no SIGTERM
-(service deployments wrap with WinSW/NSSM).
+linux-x64 / linux-arm64 via `.github/workflows/release.yml`: every leg runs `dist:build`, `dist:smoke`, `dist:e2e`, and
+the browser journeys over the tarballs; develop pushes and PRs run only `build-verification`; `ci.yml` additionally
+gates PRs with the same chain. The pipeline itself is platform-independent (a darwin tarball builds and smokes locally);
+the install scripts are Linux + systemd.
 
 ## Self-update & rollback
 
-Bare-metal SEA deployments self-update from the admin shell; the pipeline lives in
-`packages/server/src/domains/update/`. The restart MUST close the listen socket before spawning the detached
-replacement. Gate: `isSea()`, linux x64/arm64, not containerized, writable binary directory, non-`-dev` build. Manual
-rollback: `kobato rollback && systemctl restart <service>`; `kobato doctor [--json]` prints aggregated diagnostics.
+Managed installations (installed through `install.sh`) self-update from the admin shell; the pipeline lives in
+`packages/server/src/domains/update/` over `infra/distribution/{tarball,release-store,restart}`. The restart MUST close
+the listen socket before the replacement starts. Gate: a managed release, linux x64/arm64, not containerized, writable
+store, non-`-dev` build. Manual rollback: `kobato rollback && systemctl restart kobato`; `kobato doctor [--json]` prints
+aggregated diagnostics.

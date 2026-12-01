@@ -119,7 +119,7 @@ The state file is validated by a strict Zod schema. Container/volume overrides m
 `kobato-openobserve-dev` / `kobato-trace-smoke-<8hex>` namespace. Every container/volume is created with the
 `kobato.trace=development` label, and `down --volumes` refuses to remove any Docker resource whose name or label is not
 owned by this tooling — corrupt/tampered state cannot target unrelated containers or volumes. The volume is completely
-separate from Kobato's SQLite/DuckDB files, backup archives, and the SEA binary; deleting it deletes every trace,
+separate from Kobato's SQLite/DuckDB files, backup archives, and the release directory; deleting it deletes every trace,
 metric, RUM, and server log row.
 
 ## Retention
@@ -244,7 +244,7 @@ Not part of `pnpm test`: unit/integration builds never require Docker or Playwri
 
 The ordinary CI test job runs before any build exists, so the production-bundle guard
 `apps/kobato/tests/arch/production-rum-bundle.test.ts` (run with `pnpm run test:production-rum`) runs explicitly in the
-CI build job after `pnpm run build` (push) or `pnpm run sea:build` (PR); it scans the real build outputs — the
+CI build job after `pnpm run build` (push) or `pnpm run dist:build` (PR); it scans the real build outputs — the
 workspace's `apps/kobato/build/workspace/client` and the backend's `apps/kobato/build/server` — for OpenObserve/RUM and
 server OTel markers. `trace:smoke` itself is a local tool and is not wired into CI.
 

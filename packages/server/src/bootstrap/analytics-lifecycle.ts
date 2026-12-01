@@ -10,7 +10,7 @@ import { wireAnalyticsQueryTelemetry } from '@kobato/server/domains/analytics/se
 import { wireAccessLogBatcher } from '@kobato/server/domains/analytics/services/batcher'
 import { wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/services/env-beacon'
 import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
-import { resolveAnalyticsPath, resolveEmbeddedMigrationsRoot } from '@kobato/server/infra/db/paths'
+import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { getLogger } from '@kobato/server/infra/logger'
 import { nextDailyMaintenanceDelayMs, scheduleJob, type ScheduledJob } from '@kobato/server/infra/scheduler-utils'
@@ -19,10 +19,9 @@ import { copyFile } from 'node:fs/promises'
 const engine = new ManagedEngine<AnalyticsHandle>(
   {
     open: () => {
-      const migrationsRoot = resolveEmbeddedMigrationsRoot()
+      const migrationsRoot = resolveMigrationsRoot()
       return openAnalyticsDatabase(resolveAnalyticsPath(), {
         migrationsRoot: migrationsRoot ?? undefined,
-        embedded: migrationsRoot !== null,
         logger: getLogger('analytics.duckdb'),
       })
     },

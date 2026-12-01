@@ -1,4 +1,4 @@
-import { repoRoot } from '@kobato/pack/sea/paths'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
@@ -134,7 +134,7 @@ function packageNameOf(entry: string): string {
 
 function depOwnerMap(appDeclared: ReadonlySet<string>): Map<string, string> {
   const manifests = DEPENDENCY_OWNER_DIRS.map((dir) =>
-    workspacePackageSchema.parse(JSON.parse(readFileSync(resolve(repoRoot, dir, 'package.json'), 'utf-8'))),
+    workspacePackageSchema.parse(JSON.parse(readFileSync(resolve(REPO_ROOT, dir, 'package.json'), 'utf-8'))),
   )
   const depOwner = new Map<string, string>()
   for (const manifest of manifests) {
@@ -151,7 +151,9 @@ function depOwnerMap(appDeclared: ReadonlySet<string>): Map<string, string> {
 }
 
 export function appOptimizeDeps(appDir: string): { include: string[]; exclude: string[] } {
-  const pkg = workspacePackageSchema.parse(JSON.parse(readFileSync(resolve(repoRoot, appDir, 'package.json'), 'utf-8')))
+  const pkg = workspacePackageSchema.parse(
+    JSON.parse(readFileSync(resolve(REPO_ROOT, appDir, 'package.json'), 'utf-8')),
+  )
   const appDeclared = new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})])
   const depOwner = depOwnerMap(appDeclared)
   const include: string[] = []

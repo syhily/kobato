@@ -10,14 +10,13 @@ import type { Span } from '@kobato/server/infra/trace/facade'
 import type { ImageOperation, ImageSizeBucket } from '@kobato/server/infra/trace/sanitize'
 
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
+import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { domainErrorFromWire } from '@kobato/server/infra/http/errors'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
-import { isSea, getEmbeddedAsset, seaAssetPath } from '@kobato/server/infra/sea/sea'
-import { SEA_PROCESS_WORKER_BUNDLE_KEY } from '@kobato/server/infra/sea/sea-assets'
 import { startSpan } from '@kobato/server/infra/trace/facade'
 import { imageSizeBucket, recordImageExecution, recordImageQueue } from '@kobato/server/infra/trace/metrics'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -362,18 +361,12 @@ export function __resetWorkerFactory(): void {
 }
 
 function defaultCreateWorker(): Worker {
-  if (isSea()) {
-    const bundlePath = seaAssetPath(SEA_PROCESS_WORKER_BUNDLE_KEY)
-    const code =
-      bundlePath !== null
-        ? readFileSync(bundlePath, 'utf-8')
-        : getEmbeddedAsset(SEA_PROCESS_WORKER_BUNDLE_KEY)?.toString('utf-8')
-    if (code === undefined) {
-      throw new Error(`Embedded worker asset missing: ${SEA_PROCESS_WORKER_BUNDLE_KEY}`)
-    }
-    return new Worker(code, { eval: true, execArgv: ['--input-type=module'] })
+  const candidates: URL[] = []
+  const released = releaseResource(RELEASE_LAYOUT.worker)
+  if (released !== null) {
+    candidates.push(pathToFileURL(released))
   }
-  const candidates = [new URL('./process-worker.js', import.meta.url), new URL('../process-worker.js', import.meta.url)]
+  candidates.push(new URL('./process-worker.js', import.meta.url), new URL('../process-worker.js', import.meta.url))
   if (process.argv[1]) {
     candidates.push(pathToFileURL(join(dirname(process.argv[1]), 'process-worker.js')))
   }

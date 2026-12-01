@@ -1,17 +1,34 @@
-import { assertDownloadSize, parseSha256Sidecar, runSelfUpdate } from '@kobato/server/domains/update/pipeline'
+import type { ManagedInstall } from '@kobato/server/infra/distribution/release-store'
+
+import {
+  assertDownloadSize,
+  parseSha256Sidecar,
+  releaseArchiveName,
+  releaseAssetsUrl,
+  runSelfUpdate,
+} from '@kobato/server/domains/update/pipeline'
+import { RELEASE_STORE, openReleaseStore } from '@kobato/server/infra/distribution/release-store'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
-import { createHash } from 'node:crypto'
-import { chmodSync } from 'node:fs'
-import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import {
+  buildReleaseTarGz,
+  buildTarGz,
+  releaseEntries,
+  sha256,
+  writeReleaseDir,
+  type ReleaseFiles,
+} from '@kobato/server/tests/utils/release-fixture'
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const OLD_BINARY = 'old-binary-v1'
-const NEW_BINARY = 'new-binary-v2-payload'
+const RELEASE_FILES: ReleaseFiles = {
+  'server/cli.js': 'export {};',
+  'server/index.js': 'export {};',
+  'server/process-worker.js': 'export {};',
+}
 
 function captureError(fn: () => void): unknown {
   try {
@@ -24,126 +41,236 @@ function captureError(fn: () => void): unknown {
 
 const fetchMock = vi.fn<typeof globalThis.fetch>()
 
-function sha256(data: Buffer): string {
-  return createHash('sha256').update(data).digest('hex')
-}
-
-function makeTarGz(name: string, payload: string, typeFlag = '0'): Buffer {
-  const data = Buffer.from(payload)
-  const header = Buffer.alloc(512)
-  header.write(name, 0, 'latin1')
-  header.write('0000755\0', 100, 'latin1')
-  header.write('0000000\0', 108, 'latin1')
-  header.write('0000000\0', 116, 'latin1')
-  header.write(`${data.length.toString(8).padStart(11, '0')}\0`, 124, 'latin1')
-  header.write('00000000000\0', 136, 'latin1')
-  header.write('        ', 148, 'latin1')
-  header.write(typeFlag, 156, 'latin1')
-  header.write('ustar\0', 257, 'latin1')
-  let sum = 0
-  for (const byte of header) {
-    sum += byte
-  }
-  header.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148, 'latin1')
-  const padding = Buffer.alloc((512 - (data.length % 512)) % 512)
-  const end = Buffer.alloc(1024)
-  return gzipSync(Buffer.concat([header, data, padding, end]))
-}
-
-function serveUpdate(payload: string | Buffer, sidecars: { archiveShaText?: string; binaryShaText?: string } = {}) {
-  const binaryName = `kobato-linux-${process.arch}`
-  const archive = typeof payload === 'string' ? makeTarGz(binaryName, payload) : payload
-  const archiveHash = sha256(archive)
-  const binaryHash = typeof payload === 'string' ? sha256(Buffer.from(payload)) : '0'.repeat(64)
-  fetchMock.mockImplementation(async (input: unknown) => {
-    const url = String(input)
-    if (url.endsWith('.tar.gz.sha256')) {
-      return new Response(sidecars.archiveShaText ?? `${archiveHash}  ${binaryName}.tar.gz\n`)
-    }
-    if (url.endsWith('.sha256')) {
-      return new Response(sidecars.binaryShaText ?? `${binaryHash}  ${binaryName}\n`)
-    }
-    return new Response(new Uint8Array(archive))
-  })
-}
-
 describe('update/pipeline', () => {
-  let dir: string
-  let execPath: string
+  let root: string
+  let releasesDir: string
+  let install: ManagedInstall
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockReset()
-    dir = await mkdtemp(join(tmpdir(), 'kobato-update-'))
-    execPath = join(dir, 'kobato')
-    await writeFile(execPath, OLD_BINARY, { mode: 0o755 })
+    root = realpathSync(mkdtempSync(join(tmpdir(), 'kobato-update-')))
+    releasesDir = join(root, 'releases')
+    const current = join(releasesDir, 'kobato-1.0.0')
+    writeReleaseDir(current, 'kobato', { 'server/cli.js': '1.0.0' }, '1.0.0')
+    symlinkSync(join(RELEASE_STORE.releasesDir, 'kobato-1.0.0'), join(root, RELEASE_STORE.currentLink))
+    const store = openReleaseStore(current)
+    if (store === null) {
+      throw new Error('fixture store did not open')
+    }
+    install = { store, releaseDir: current }
   })
 
-  afterEach(async () => {
+  afterEach(() => {
     vi.unstubAllGlobals()
-    await chmod(dir, 0o755).catch(() => undefined)
-    await rm(dir, { recursive: true, force: true })
+    chmodSync(releasesDir, 0o755)
+    rmSync(root, { recursive: true, force: true })
   })
 
-  it('downloads, verifies, swaps and keeps a .bak sibling', async () => {
-    serveUpdate(NEW_BINARY)
+  function serveUpdate(
+    options: {
+      archive?: Buffer
+      sidecar?: string
+      tagName?: string
+      assetsBaseUrl?: string
+      archiveStatus?: number
+      sidecarStatus?: number
+    } = {},
+  ) {
+    const archive = options.archive ?? buildReleaseTarGz('kobato', RELEASE_FILES)
+    const archiveName = releaseArchiveName()
+    const tagName = options.tagName ?? 'v9.9.9'
+    const base = releaseAssetsUrl(tagName, options.assetsBaseUrl)
+    const archiveSha = sha256(archive)
+    fetchMock.mockImplementation(async (input: unknown) => {
+      const url = assertString(input)
+      if (url === `${base}/${archiveName}.sha256`) {
+        return new Response(options.sidecar ?? `${archiveSha}  ${archiveName}\n`, {
+          status: options.sidecarStatus ?? 200,
+        })
+      }
+      if (url === `${base}/${archiveName}`) {
+        return new Response(new Uint8Array(archive), { status: options.archiveStatus ?? 200 })
+      }
+      return new Response('not found', { status: 404 })
+    })
+    return { base, archiveName, archiveSha }
+  }
+
+  function currentTarget(): string {
+    return realpathSync(join(root, RELEASE_STORE.currentLink))
+  }
+
+  it('downloads, verifies, extracts, activates the new release, and keeps the old one as previous', async () => {
+    const { base, archiveName } = serveUpdate()
     const states: string[] = []
 
-    await runSelfUpdate({ tagName: 'v9.9.9', execPath, onState: (s) => states.push(s) })
+    const result = await runSelfUpdate({
+      tagName: 'v9.9.9',
+      install,
+      onState: (state) => states.push(state),
+    })
 
-    expect(await readFile(execPath, 'utf8')).toBe('new-binary-v2-payload')
-    expect(await readFile(`${execPath}.bak`, 'utf8')).toBe('old-binary-v1')
-    const awaited1 = await stat(execPath)
-    expect(awaited1.mode & 0o777).toBe(0o755)
-    expect(await readdir(dir)).not.toContain('.kobato-update')
+    expect(result).toEqual({ name: 'kobato-9.9.9', version: '9.9.9', releaseDir: join(releasesDir, 'kobato-9.9.9') })
     expect(states).toEqual(['downloading', 'verifying', 'swapping'])
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-9.9.9'))
+    expect(readFileSync(join(root, RELEASE_STORE.previousFile), 'utf-8')).toBe('{"name":"kobato-1.0.0"}\n')
+    expect(readdirSync(releasesDir).sort()).toEqual(['kobato-1.0.0', 'kobato-9.9.9'])
+    expect(readdirSync(join(releasesDir, 'kobato-9.9.9')).sort()).toEqual(['manifest.json', 'server'])
 
     const urls = fetchMock.mock.calls.map((call) => assertString(call[0]))
-    expect(urls[0]).toContain(`/releases/download/v9.9.9/kobato-linux-${process.arch}.tar.gz`)
-    expect(urls[1]).toBe(`${urls[0]}.sha256`)
-    expect(urls[2]).toContain(`/releases/download/v9.9.9/kobato-linux-${process.arch}.sha256`)
+    expect(base).toBe('https://github.com/syhily/kobato/releases/download/v9.9.9')
+    expect(urls).toEqual([`${base}/${archiveName}`, `${base}/${archiveName}.sha256`])
   })
 
-  it('aborts on sha256 mismatch without touching the live binary', async () => {
-    serveUpdate(NEW_BINARY, { archiveShaText: `${'0'.repeat(64)}  kobato-linux-${process.arch}.tar.gz\n` })
+  it('honours an assets base URL from the release feed', async () => {
+    const { base, archiveName } = serveUpdate({ assetsBaseUrl: 'https://mirror.example/releases/download/v9.9.9/' })
 
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
+    await runSelfUpdate({
+      tagName: 'v9.9.9',
+      assetsBaseUrl: 'https://mirror.example/releases/download/v9.9.9/',
+      install,
+    })
+
+    expect(base).toBe('https://mirror.example/releases/download/v9.9.9')
+    expect(fetchMock.mock.calls.map((call) => assertString(call[0]))).toEqual([
+      `${base}/${archiveName}`,
+      `${base}/${archiveName}.sha256`,
+    ])
+  })
+
+  it('refuses to run outside a managed installation', async () => {
+    serveUpdate()
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install: null })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      descriptor: { messageKey: 'update.gate.notManaged' },
+    })
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+  })
+
+  it('aborts on archive sha256 mismatch without touching the live release', async () => {
+    serveUpdate({ sidecar: `${'0'.repeat(64)}  ${releaseArchiveName()}\n` })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
       descriptor: { messageKey: 'update.error.archiveHashMismatch' },
     })
 
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
-    expect(await readdir(dir)).not.toContain('.kobato-update')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
   })
 
-  it('aborts when the extracted binary fails its own checksum', async () => {
-    serveUpdate(NEW_BINARY, { binaryShaText: `${'1'.repeat(64)}  kobato-linux-${process.arch}\n` })
+  it('aborts when an extracted file fails its manifest hash', async () => {
+    const entries = releaseEntries('kobato', RELEASE_FILES)
+    entries[1] = { ...entries[1]!, data: 'tampered' }
+    serveUpdate({ archive: buildTarGz(entries) })
 
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
-      descriptor: { messageKey: 'update.error.binaryHashMismatch' },
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.contentsHashMismatch' },
     })
 
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
-    expect(await readdir(dir)).not.toContain('.kobato-update')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
   })
 
-  it('aborts on a corrupt archive without touching the live binary', async () => {
-    serveUpdate(Buffer.from('not-a-gzip-archive'))
+  it('aborts when the package targets another platform', async () => {
+    const other = `${process.platform === 'linux' ? 'darwin' : 'linux'}-x64`
+    serveUpdate({ archive: buildReleaseTarGz('kobato', RELEASE_FILES, { manifest: { target: other } }) })
 
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: {
+        messageKey: 'update.error.targetMismatch',
+        params: { target: other, current: `${process.platform}-${process.arch}` },
+      },
+    })
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+  })
+
+  it('aborts when the package carries no kobato release manifest', async () => {
+    serveUpdate({ archive: buildReleaseTarGz('sayaka', RELEASE_FILES) })
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.releaseInvalid' },
+    })
+
+    fetchMock.mockReset()
+    serveUpdate({ archive: buildTarGz([{ path: 'kobato-9.9.9/server/cli.js', data: 'x' }]) })
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.releaseInvalid' },
+    })
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+  })
+
+  it('aborts when the package needs a newer Node.js than this machine runs', async () => {
+    serveUpdate({ archive: buildReleaseTarGz('kobato', RELEASE_FILES, { manifest: { minNodeVersion: '99.0.0' } }) })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: {
+        messageKey: 'update.error.nodeTooOld',
+        params: { required: '99.0.0', current: process.versions.node },
+      },
+    })
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
+  })
+
+  it('aborts when the archive carries a file the manifest does not describe', async () => {
+    const entries = releaseEntries('kobato', RELEASE_FILES)
+    entries.splice(entries.length - 1, 0, { path: 'kobato-9.9.9/node_modules/evil.js', data: 'export {};' })
+    serveUpdate({ archive: buildTarGz(entries) })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.contentsHashMismatch' },
+    })
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
+  })
+
+  it('aborts when the manifest describes a path outside the release', async () => {
+    const files: ReleaseFiles = { 'server/cli.js': 'x' }
+    const archive = buildTarGz([
+      ...releaseEntries('kobato', files).slice(0, -1),
+      {
+        path: 'kobato-9.9.9/manifest.json',
+        data: JSON.stringify({
+          layout: 'kobato-release',
+          app: 'kobato',
+          version: '9.9.9',
+          target: `${process.platform}-${process.arch}`,
+          minNodeVersion: '26.0.0',
+          files: [{ path: '../escape', sha256: 'a'.repeat(64), size: 1 }],
+        }),
+      },
+    ])
+    serveUpdate({ archive })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.releaseInvalid' },
+    })
+  })
+
+  it('aborts when the package is the release already running', async () => {
+    serveUpdate({ archive: buildReleaseTarGz('kobato', RELEASE_FILES, { manifest: { version: '1.0.0' } }) })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
+      descriptor: { messageKey: 'update.error.alreadyLatest' },
+    })
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
+  })
+
+  it('aborts on a corrupt archive without touching the live release', async () => {
+    serveUpdate({ archive: Buffer.from('not-a-gzip-archive') })
+
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
       descriptor: { messageKey: 'update.error.extractFailed' },
     })
 
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
-    expect(await readdir(dir)).not.toContain('.kobato-update')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
   })
 
-  it('aborts on download HTTP failure without touching the live binary', async () => {
-    fetchMock.mockResolvedValue(new Response('not found', { status: 404 }))
+  it('aborts on download HTTP failure without touching the live release', async () => {
+    serveUpdate({ archiveStatus: 404 })
 
-    const error = await runSelfUpdate({ tagName: 'v9.9.9', execPath }).catch((err: unknown) => err)
+    const error = await runSelfUpdate({ tagName: 'v9.9.9', install }).catch((err: unknown) => err)
     expect(error).toBeInstanceOf(DomainError)
     expect(assertInstance(error, DomainError).code).toBe('INTERNAL')
     expect(assertInstance(error, DomainError).descriptor).toEqual(
@@ -153,37 +280,13 @@ describe('update/pipeline', () => {
         fallbackMessage: 'Downloading the update package failed (HTTP 404)',
       }),
     )
-    expect(assertInstance(error, DomainError).message).toBe('Downloading the update package failed (HTTP 404)')
     expect(assertInstance(error, DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
 
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
-    expect(await readdir(dir)).not.toContain('.kobato-update')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
+    expect(readdirSync(releasesDir)).toEqual(['kobato-1.0.0'])
   })
 
-  it('restores the live binary when the swap fails after backup', async () => {
-    const stageDir = join(dir, '.kobato-update')
-    serveUpdate(NEW_BINARY)
-
-    await expect(
-      runSelfUpdate({
-        tagName: 'v9.9.9',
-        execPath,
-        onState: (state) => {
-          if (state === 'swapping') {
-            chmodSync(stageDir, 0o555)
-          }
-        },
-      }),
-    ).rejects.toThrow()
-
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
-
-    await chmod(stageDir, 0o755)
-  })
-
-  it('parses the sha256 sidecar format produced by sea.yml', () => {
+  it('parses the sha256 sidecar format produced by the release workflow', () => {
     const hash = 'a'.repeat(64)
     expect(parseSha256Sidecar(`${hash}  kobato-linux-x64.tar.gz\n`)).toBe(hash)
     expect(parseSha256Sidecar(`${hash} kobato-linux-arm64.tar.gz`)).toBe(hash)
@@ -200,38 +303,21 @@ describe('update/pipeline', () => {
   })
 
   it('reports a served sidecar that does not parse as a descriptor, not raw prose', async () => {
-    serveUpdate(NEW_BINARY, { archiveShaText: 'garbage\n' })
+    serveUpdate({ sidecar: 'garbage\n' })
 
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
       descriptor: { messageKey: 'update.error.sidecarInvalid' },
     })
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
   })
 
   it('reports a sidecar download HTTP failure with its status', async () => {
-    serveUpdate(NEW_BINARY)
-    const serve = fetchMock.getMockImplementation()!
-    fetchMock.mockImplementation(async (input) => {
-      if (assertString(input).endsWith('.tar.gz.sha256')) {
-        return new Response('nope', { status: 502 })
-      }
-      return serve(input)
-    })
+    serveUpdate({ sidecarStatus: 502 })
 
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
+    await expect(runSelfUpdate({ tagName: 'v9.9.9', install })).rejects.toMatchObject({
       descriptor: { messageKey: 'update.error.sidecarDownloadFailed', params: { status: 502 } },
     })
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-  })
-
-  it('reports a missing executable inside a well-formed archive', async () => {
-    serveUpdate(makeTarGz(`kobato-linux-${process.arch}/`, '', '5'))
-
-    await expect(runSelfUpdate({ tagName: 'v9.9.9', execPath })).rejects.toMatchObject({
-      descriptor: { messageKey: 'update.error.binaryMissing' },
-    })
-    expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
-    await expect(stat(`${execPath}.bak`)).rejects.toThrow()
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-1.0.0'))
   })
 
   it('size cap: reports the descriptor with the formatted ceiling', () => {
@@ -255,5 +341,14 @@ describe('update/pipeline', () => {
       )
       expect(assertInstance(error, DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
     }
+  })
+
+  it('reads an archive whose top-level directory carries an unrelated version string', async () => {
+    serveUpdate({ archive: buildReleaseTarGz('kobato', RELEASE_FILES, { topLevelDir: 'kobato-v9.9.9' }) })
+
+    const result = await runSelfUpdate({ tagName: 'v9.9.9', install })
+
+    expect(result.name).toBe('kobato-9.9.9')
+    expect(currentTarget()).toBe(join(releasesDir, 'kobato-9.9.9'))
   })
 })

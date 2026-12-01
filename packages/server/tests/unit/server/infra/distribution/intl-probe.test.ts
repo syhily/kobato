@@ -1,0 +1,62 @@
+import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { formatDuration } from '@kobato/api/floor/settings/format'
+import {
+  INTL_LOCALE_EXPECTATIONS,
+  INTL_PROBE_DURATION_MS,
+  INTL_PROBE_INSTANT,
+  probeIntlLocale,
+  runIntlProbe,
+} from '@kobato/server/infra/distribution/intl-probe'
+import { describe, expect, it } from 'vitest'
+
+describe('server/infra/distribution/intl-probe', () => {
+  it('uses a fixed UTC instant', () => {
+    expect(INTL_PROBE_INSTANT.toISOString()).toBe('2026-01-02T15:04:05.000Z')
+  })
+
+  it.each(SUPPORTED_LOCALES)('renders %s with real ICU data', (locale) => {
+    const result = probeIntlLocale(locale)
+    expect(result).toEqual({ locale, ...INTL_LOCALE_EXPECTATIONS[locale] })
+  })
+
+  it('resolves the locale on every Intl constructor the probe uses (no silent fallback)', () => {
+    expect(typeof Intl.ListFormat).toBe('function')
+    expect(typeof Intl.Collator).toBe('function')
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(Intl.DateTimeFormat.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.NumberFormat.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.PluralRules.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.RelativeTimeFormat.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.DisplayNames.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.ListFormat.supportedLocalesOf([locale])).toContain(locale)
+      expect(Intl.Collator.supportedLocalesOf([locale])).toContain(locale)
+    }
+  })
+
+  it('runs the real formatDuration surface and pins its literal output', () => {
+    const normalize = (value: string) => value.replace(/\s+/g, ' ').trim()
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(normalize(formatDuration(INTL_PROBE_DURATION_MS, { locale }))).toBe(
+        INTL_LOCALE_EXPECTATIONS[locale].duration,
+      )
+    }
+  })
+
+  it('distinguishes the locale plural rules (en-US one, Chinese other)', () => {
+    expect(probeIntlLocale('en-US').pluralCategory).toBe('one')
+    for (const locale of ['zh-CN', 'zh-TW', 'zh-HK'] as const) {
+      expect(probeIntlLocale(locale).pluralCategory).toBe('other')
+    }
+  })
+
+  it('writes one line per locale plus the success line', () => {
+    const lines: string[] = []
+    runIntlProbe((line) => lines.push(line))
+
+    expect(lines).toHaveLength(SUPPORTED_LOCALES.length + 1)
+    for (const locale of SUPPORTED_LOCALES) {
+      expect(lines.some((line) => line.includes(locale))).toBe(true)
+    }
+    expect(lines[lines.length - 1]).toBe(`Intl probe passed: ${SUPPORTED_LOCALES.join(', ')}\n`)
+  })
+})

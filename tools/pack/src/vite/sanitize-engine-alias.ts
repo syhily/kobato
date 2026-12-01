@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite'
 
-import { repoRoot } from '@kobato/pack/sea/paths'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { resolve } from 'node:path'
 
 export function sanitizeEngineAliasPlugin(): Plugin {
@@ -11,7 +11,7 @@ export function sanitizeEngineAliasPlugin(): Plugin {
       filter: { id: /(^|\/)engine\.node(\.ts)?$/ },
       handler() {
         if (this.environment.name === 'client') {
-          return resolve(repoRoot, 'packages/api/src/floor/sanitize/engine.browser.ts')
+          return resolve(REPO_ROOT, 'packages/api/src/floor/sanitize/engine.browser.ts')
         }
         return null
       },

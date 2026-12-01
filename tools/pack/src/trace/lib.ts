@@ -1,6 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/sea/paths'
+import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/dist/paths'
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
 import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'

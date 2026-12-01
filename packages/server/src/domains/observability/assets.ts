@@ -1,14 +1,10 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { RUM_PRIVACY_VRL_SHA256 } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { secretHmac } from '@kobato/server/infra/crypto/secret-encryption'
+import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { getLogger } from '@kobato/server/infra/logger'
-import { readAssetTextOrDisk } from '@kobato/server/infra/sea/sea-asset'
-import {
-  OBSERVABILITY_DASHBOARD_FILES,
-  SEA_OBSERVABILITY_DASHBOARD_PREFIX,
-  SEA_OBSERVABILITY_RUM_PRIVACY_VRL_KEY,
-} from '@kobato/server/infra/sea/sea-assets'
 import { createHash } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const log = getLogger('observability.assets')
@@ -17,6 +13,13 @@ const ASSET_DIR = join(import.meta.dirname, 'assets')
 
 const ASSET_FINGERPRINT_PURPOSE = 'observability-assets'
 const ASSET_FINGERPRINT_VERSION = 1
+
+export const OBSERVABILITY_DASHBOARD_FILES = [
+  'browser.json',
+  'correlation.json',
+  'overview.json',
+  'server.json',
+] as const
 
 export interface ObservabilityDashboardAsset {
   file: string
@@ -32,21 +35,21 @@ export interface ObservabilityAssets {
 
 let cached: ObservabilityAssets | undefined
 
-function assetText(key: string, diskPath: string): string {
-  const text = readAssetTextOrDisk(key, join(ASSET_DIR, diskPath))
-  if (text === null) {
-    throw new Error(`Observability asset missing: ${key}`)
+function assetText(diskPath: string): string {
+  const path = releaseResource(RELEASE_LAYOUT.observability, diskPath) ?? join(ASSET_DIR, diskPath)
+  if (!existsSync(path)) {
+    throw new Error(`Observability asset missing: ${path}`)
   }
-  return text
+  return readFileSync(path, 'utf-8')
 }
 
 function readVrl(): string {
-  return assetText(SEA_OBSERVABILITY_RUM_PRIVACY_VRL_KEY, 'rum-privacy.vrl').trim()
+  return assetText('rum-privacy.vrl').trim()
 }
 
 function readDashboards(): ObservabilityDashboardAsset[] {
   return OBSERVABILITY_DASHBOARD_FILES.map((file) => {
-    const raw = assetText(`${SEA_OBSERVABILITY_DASHBOARD_PREFIX}${file}`, join('dashboards', file))
+    const raw = assetText(join('dashboards', file))
     let parsed: unknown
     try {
       parsed = JSON.parse(raw)

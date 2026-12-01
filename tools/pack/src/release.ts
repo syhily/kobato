@@ -138,7 +138,7 @@ function cmdTag(args: string[]): void {
   run(`gh release create "${version}" --draft --title "Kobato ${version}" ${notesFlag} ${prerelease}`)
   process.stdout.write(
     `GitHub draft release created: https://github.com/syhily/kobato/releases/tag/${version}\n` +
-      `It stays a draft until sea.yml finishes uploading the SEA assets.`,
+      `It stays a draft until release.yml finishes uploading the release tarballs.`,
   )
 }
 

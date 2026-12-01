@@ -10,7 +10,7 @@ const env = e2eEnv()
 function e2eDatabasePath(): string {
   const path = process.env.KOBATO_E2E_DATABASE
   if (!path) {
-    throw new Error('KOBATO_E2E_DATABASE is not set — run the suite via pnpm run sea:e2e')
+    throw new Error('KOBATO_E2E_DATABASE is not set — run the suite via pnpm run dist:e2e')
   }
   return path
 }

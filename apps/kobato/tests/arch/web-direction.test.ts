@@ -8,7 +8,7 @@ const UI_ROOT = 'apps/kobato/src/ui/design'
 const WORKSPACE_UI_ROOT = 'apps/kobato/src/ui'
 const SDK_BROWSER_ROOT = 'packages/sdk/src/browser'
 const APP_SOURCE_ROOT = 'apps/kobato/src'
-const APP_SERVER_SIDE = ['apps/kobato/src/server.ts', 'apps/kobato/src/server'] as const
+const APP_SERVER_SIDE = ['apps/kobato/src/server.ts', 'apps/kobato/src/server', 'apps/kobato/src/cli.ts'] as const
 const CLIENT_TREES = [
   'apps/kobato/src/routes',
   'apps/kobato/src/ui',
@@ -101,7 +101,7 @@ describe('web direction', () => {
     ).toEqual([])
   })
 
-  it('keeps the kobato client tree off the backend: nothing under src but server.ts and server/ imports @kobato/server, @kobato/db, @/server, or the sayaka app', () => {
+  it('keeps the kobato client tree off the backend: nothing under src but server.ts, server/, and cli.ts imports @kobato/server, @kobato/db, @/server, or the sayaka app', () => {
     for (const entry of APP_SERVER_SIDE) {
       expect(existsSync(`${REPO_ROOT}/${entry}`), `${entry} must exist — it is the pinned server-side exception`).toBe(
         true,
