@@ -68,6 +68,7 @@ eparams
 epub
 esbuild
 ethantw
+extensionless
 extversion
 firis
 fkey
