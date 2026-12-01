@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
 import { CHUNKS_SENTINEL, WARMUP_GLOBAL_EXCLUDED_PATTERNS } from './src/route-warmup/route-warmup'
+import { readClientManifestIndex } from './vite/route-warmup-reader'
 
 export default defineConfig(
   frontEndConfig({
@@ -24,6 +25,7 @@ export default defineConfig(
           excludedChunkPatterns: WARMUP_GLOBAL_EXCLUDED_PATTERNS,
           chunksSentinel: CHUNKS_SENTINEL,
           warmupEntry: fileURLToPath(new URL('./src/route-warmup/idle-script.entry.ts', import.meta.url)),
+          readClientManifest: readClientManifestIndex,
         }),
       ],
     },

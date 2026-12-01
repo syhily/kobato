@@ -294,8 +294,8 @@ describe('module cycles', () => {
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/document/headless')!)).toBe(
       'packages/document/src/headless/index.ts',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@/ui/design/components/button')!)).toBe(
-      'apps/sayaka/src/ui/design/components/button.tsx',
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@/ui/design/components/Button')!)).toBe(
+      'apps/sayaka/src/ui/design/components/Button.tsx',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/document/nodes/base/nodes/at-link/index')!)).toBe(
       'packages/document/src/nodes/base/nodes/at-link/index.ts',

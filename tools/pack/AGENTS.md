@@ -36,11 +36,12 @@ imports it.
     `packages/server/src` reads one, and a server-side edit re-evaluates on the next request.
   - `react-router-hono-server.ts` is sayaka's dev host — every request is served through its Hono app.
   - `route-warmup.ts` is the public site's route-warmup plugin, a build tool that takes the app's facts as options
-    (`routeWarmupPlugin({ warmupEntry, tier1Routes, tier2Prefixes, excludedChunkPatterns, chunksSentinel, idleSizeLimit? })`:
+    (`routeWarmupPlugin({ warmupEntry, tier1Routes, tier2Prefixes, excludedChunkPatterns, chunksSentinel, idleSizeLimit?, readClientManifest })`:
     it bundles the idle-script entry into the `virtual:kobato-route-warmup` module and, after the server build, tiers
-    the React Router client manifest into `warmup-manifest.json`). It imports no app: sayaka's server reads the same
-    client manifest at request time through its own reader, so the plugin carries its own copy, and
-    `apps/sayaka/tests/it/vite/route-warmup.test.ts` pins that the two agree.
+    the client manifest into `warmup-manifest.json`). It knows no manifest format: the app hands in
+    `readClientManifest(clientAssetsDir)`, returning an index — the route ids, the entry imports, and each route's
+    chunks — over the same reader its server uses at request time. The plugin imports no app, and
+    `apps/sayaka/tests/it/vite/route-warmup.test.ts` runs the real pair end to end.
 - `vite.config.ts` is the SEA bundle config behind the `SEA_BUNDLE` loop: `root` is pinned to the repository root, a
   bare `vite` run from the package directory fails fast unless `SEA_BUNDLE` names a bundle, and the package scripts run
   through `vite-node` from the repository root (`cd ../.. && vite-node tools/pack/src/<script>.ts`) so vite-node never

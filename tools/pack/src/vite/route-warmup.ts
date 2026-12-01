@@ -1,37 +1,20 @@
 import type { Plugin } from 'vite'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { build } from 'vite'
-
-export interface RouteManifestEntry {
-  module: string
-  imports: string[]
-}
-
-export interface RouteManifestRoute {
-  id: string
-  parentId?: string
-  path?: string
-  index?: boolean
-  module: string
-  imports: string[]
-  clientActionModule?: string
-  clientLoaderModule?: string
-  clientMiddlewareModule?: string
-  hydrateFallbackModule?: string
-}
-
-export interface RouteManifest {
-  entry: RouteManifestEntry
-  routes: Record<string, RouteManifestRoute>
-}
 
 export interface WarmupManifest {
   version: number
   tier1: string[]
   tier2: string[]
+}
+
+export interface RouteWarmupClientManifest {
+  routeIds: readonly string[]
+  entryImports: readonly string[]
+  chunksOf: (routeId: string) => readonly string[]
 }
 
 export const DEFAULT_IDLE_SIZE_LIMIT = 100 * 1024
@@ -50,69 +33,12 @@ export interface RouteWarmupPluginOptions extends RouteWarmupTiering {
   excludedChunkPatterns: readonly string[]
   chunksSentinel: string
   idleSizeLimit?: number
+  readClientManifest: (clientAssetsDir: string) => RouteWarmupClientManifest | null
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === 'string')
-}
-
-function isRouteManifestRoute(value: unknown): value is RouteManifestRoute {
-  if (!isRecord(value)) {
-    return false
-  }
-  return (
-    typeof value.id === 'string' &&
-    typeof value.module === 'string' &&
-    isStringArray(value.imports) &&
-    (value.parentId === undefined || typeof value.parentId === 'string') &&
-    (value.path === undefined || typeof value.path === 'string') &&
-    (value.index === undefined || typeof value.index === 'boolean') &&
-    (value.clientActionModule === undefined || typeof value.clientActionModule === 'string') &&
-    (value.clientLoaderModule === undefined || typeof value.clientLoaderModule === 'string') &&
-    (value.clientMiddlewareModule === undefined || typeof value.clientMiddlewareModule === 'string') &&
-    (value.hydrateFallbackModule === undefined || typeof value.hydrateFallbackModule === 'string')
-  )
-}
-
-function isRouteManifest(value: unknown): value is RouteManifest {
-  if (!isRecord(value)) {
-    return false
-  }
-  const entry = value.entry
-  if (!isRecord(entry) || typeof entry.module !== 'string' || !isStringArray(entry.imports)) {
-    return false
-  }
-  const routes = value.routes
-  if (!isRecord(routes)) {
-    return false
-  }
-  for (const route of Object.values(routes)) {
-    if (!isRouteManifestRoute(route)) {
-      return false
-    }
-  }
-  return true
-}
-
-export function parseClientManifest(content: string): RouteManifest | null {
-  const prefix = 'window.__reactRouterManifest='
-  if (!content.startsWith(prefix)) {
-    return null
-  }
-  try {
-    const jsonText = content.slice(prefix.length).replace(/;\s*$/, '')
-    const parsed: unknown = JSON.parse(jsonText)
-    if (!isRouteManifest(parsed)) {
-      return null
-    }
-    return parsed
-  } catch {
-    return null
-  }
+export function deriveTier2RouteIds(routeIds: readonly string[], tiering: RouteWarmupTiering): string[] {
+  const tier1 = new Set<string>(tiering.tier1Routes)
+  return routeIds.filter((id) => !tier1.has(id) && tiering.tier2Prefixes.some((prefix) => id.startsWith(prefix)))
 }
 
 function matchesAny(chunk: string, patterns: readonly RegExp[]): boolean {
@@ -120,82 +46,9 @@ function matchesAny(chunk: string, patterns: readonly RegExp[]): boolean {
   return patterns.some((p) => p.test(name))
 }
 
-export function collectManifestChunks(
-  manifest: RouteManifest,
-  ids: readonly string[],
-  excludePatterns: readonly RegExp[] = [],
-): string[] {
-  const chunks = new Set<string>()
-  const add = (chunk: string) => {
-    if (!matchesAny(chunk, excludePatterns)) {
-      chunks.add(chunk)
-    }
-  }
-  for (const id of ids) {
-    if (id === 'entry') {
-      const entry = manifest.entry
-      if (entry) {
-        add(entry.module)
-        for (const imp of entry.imports) {
-          add(imp)
-        }
-      }
-      continue
-    }
-    const route = manifest.routes[id]
-    if (!route) {
-      continue
-    }
-    add(route.module)
-    for (const imp of route.imports) {
-      add(imp)
-    }
-    for (const extra of [
-      route.clientActionModule,
-      route.clientLoaderModule,
-      route.clientMiddlewareModule,
-      route.hydrateFallbackModule,
-    ]) {
-      if (extra) {
-        add(extra)
-      }
-    }
-  }
-  return [...chunks]
-}
-
-export function deriveTier2RouteIds(manifest: RouteManifest, tiering: RouteWarmupTiering): string[] {
-  const tier1 = new Set<string>(tiering.tier1Routes)
-  return Object.keys(manifest.routes).filter(
-    (id) => !tier1.has(id) && tiering.tier2Prefixes.some((prefix) => id.startsWith(prefix)),
-  )
-}
-
-function loadClientManifest(clientAssetsDir: string): RouteManifest | null {
-  try {
-    const files = readdirSync(clientAssetsDir)
-    const manifestFile = files.find((f) => f.startsWith('manifest-') && f.endsWith('.js'))
-    if (!manifestFile) {
-      console.error('[route-warmup] React Router client manifest not found in', clientAssetsDir)
-      return null
-    }
-
-    const content = readFileSync(join(clientAssetsDir, manifestFile), 'utf-8')
-    const manifest = parseClientManifest(content)
-    if (!manifest) {
-      console.error('[route-warmup] failed to parse the React Router client manifest')
-      return null
-    }
-    return manifest
-  } catch (err) {
-    console.error('[route-warmup] failed to load the client manifest', err instanceof Error ? err.message : String(err))
-    return null
-  }
-}
-
-function loadChunkSizes(clientAssetsDir: string, manifest: RouteManifest): Map<string, number> {
+function loadChunkSizes(clientAssetsDir: string, hrefs: Iterable<string>): Map<string, number> {
   const sizes = new Map<string, number>()
-  for (const href of collectManifestChunks(manifest, ['entry', ...Object.keys(manifest.routes)])) {
+  for (const href of hrefs) {
     const file = href.split('/').pop()
     if (file === undefined) {
       continue
@@ -211,7 +64,7 @@ function loadChunkSizes(clientAssetsDir: string, manifest: RouteManifest): Map<s
 const RESOLVED_VIRTUAL_ID = `\0${ROUTE_WARMUP_VIRTUAL_ID}`
 
 export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
-  const { warmupEntry, chunksSentinel } = options
+  const { warmupEntry, chunksSentinel, readClientManifest } = options
   const tiering: RouteWarmupTiering = { tier1Routes: options.tier1Routes, tier2Prefixes: options.tier2Prefixes }
   const idleSizeLimit = options.idleSizeLimit ?? DEFAULT_IDLE_SIZE_LIMIT
   const excludedPatterns = options.excludedChunkPatterns.map((pattern) => new RegExp(pattern))
@@ -301,25 +154,26 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
           return
         }
 
-        const manifest = loadClientManifest(clientAssetsDir)
+        const manifest = readClientManifest(clientAssetsDir)
         if (!manifest) {
+          console.error('[route-warmup] React Router client manifest not found or unreadable in', clientAssetsDir)
           return
         }
 
-        if (Object.keys(manifest.routes).length === 0) {
+        if (manifest.routeIds.length === 0) {
           console.error('[route-warmup] parsed manifest has 0 routes — likely a parser regression')
           return
         }
 
-        const chunkSizes = loadChunkSizes(clientAssetsDir, manifest)
+        const tier1Chunks = [...tiering.tier1Routes.flatMap((id) => manifest.chunksOf(id)), ...manifest.entryImports]
+        const tier2Ids = deriveTier2RouteIds(manifest.routeIds, tiering)
+        const tier2Chunks = tier2Ids.flatMap((id) => manifest.chunksOf(id))
+        const chunkSizes = loadChunkSizes(clientAssetsDir, [...tier1Chunks, ...tier2Chunks])
 
         const filterTier = (chunks: readonly string[], isIdle: boolean, excludeAlreadyIn: ReadonlySet<string>) => {
           const result: string[] = []
           for (const chunk of chunks) {
-            if (excludeAlreadyIn.has(chunk)) {
-              continue
-            }
-            if (matchesAny(chunk, excludedPatterns)) {
+            if (excludeAlreadyIn.has(chunk) || matchesAny(chunk, excludedPatterns)) {
               continue
             }
             if (isIdle && (chunkSizes.get(chunk) ?? 0) > idleSizeLimit) {
@@ -330,17 +184,8 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
           return [...new Set(result)]
         }
 
-        const tier1Chunks = collectManifestChunks(manifest, tiering.tier1Routes, excludedPatterns)
-        for (const imp of manifest.entry.imports) {
-          tier1Chunks.push(imp)
-        }
-
         const tier1 = filterTier(tier1Chunks, false, new Set())
-        const tier2 = filterTier(
-          collectManifestChunks(manifest, deriveTier2RouteIds(manifest, tiering), excludedPatterns),
-          true,
-          new Set(tier1),
-        )
+        const tier2 = filterTier(tier2Chunks, true, new Set(tier1))
 
         const warmupManifest: WarmupManifest = {
           version: 1,

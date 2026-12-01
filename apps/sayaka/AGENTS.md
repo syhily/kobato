@@ -107,8 +107,10 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
 - Route warmup is sayaka's alone: the runtime half (`src/route-warmup/` — the idle script, the manifest readers — and
   the server reader `src/server/warmup-manifest.ts`) is sayaka's; the Vite plugin that writes `warmup-manifest.json` is
   build tooling (`@kobato/pack/vite/route-warmup`), fed sayaka's own tiers, sentinel, and excluded patterns from
-  `vite.config.ts`; `tests/it/vite/route-warmup.test.ts` pins that the plugin's output is a manifest the server reader
-  accepts.
+  `vite.config.ts`, plus the client-manifest reader (`vite/route-warmup-reader.ts`, the one manifest-format knowledge
+  the build needs — the same parser the server uses). A `vite.config.ts` import chain may carry no runtime `@/` import:
+  Vite bundles the config without tsconfig paths, so build-side adapters live beside the config and import `src/`
+  relatively. `tests/it/vite/route-warmup.test.ts` runs the real plugin over the real reader.
 - No comments in source, no `any`/`as` (`@kobato/api/floor/utils/unsafe-cast`), kebab-case modules, no barrels.
 
 ## Commands

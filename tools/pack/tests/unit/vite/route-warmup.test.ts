@@ -3,14 +3,12 @@ import type { Plugin } from 'vite'
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
-  collectManifestChunks,
   DEFAULT_IDLE_SIZE_LIMIT,
   deriveTier2RouteIds,
-  parseClientManifest,
   ROUTE_WARMUP_VIRTUAL_ID,
   routeWarmupPlugin,
   WARMUP_MANIFEST_FILE_NAME,
-  type RouteManifest,
+  type RouteWarmupClientManifest,
   type RouteWarmupPluginOptions,
   type WarmupManifest,
 } from '@kobato/pack/vite/route-warmup'
@@ -23,6 +21,51 @@ const SENTINEL = '__ROUTE_WARMUP_CHUNKS__'
 const TIERING = { tier1Routes: ['root', 'routes/layout', 'routes/home'], tier2Prefixes: ['routes/'] }
 const IDLE_SIZE_LIMIT = 4 * 1024
 const RESOLVED_VIRTUAL_ID = `\0${ROUTE_WARMUP_VIRTUAL_ID}`
+
+interface FixtureRoute {
+  module: string
+  imports: string[]
+  clientLoaderModule?: string
+}
+
+interface FixtureManifest {
+  entry: { module: string; imports: string[] }
+  routes: Record<string, FixtureRoute>
+}
+
+function fixtureManifest(assetBase = '/assets/'): FixtureManifest {
+  const asset = (name: string) => `${assetBase}${name}.js`
+  return {
+    entry: { module: asset('entry'), imports: [asset('runtime')] },
+    routes: {
+      root: { module: asset('root'), imports: [] },
+      'routes/layout': { module: asset('layout'), imports: [asset('layout-shared')] },
+      'routes/home': { module: asset('home'), imports: [asset('shared')], clientLoaderModule: asset('home-loader') },
+      'routes/archives': { module: asset('archives'), imports: [asset('shared')] },
+      'routes/post/detail': { module: asset('post-detail'), imports: [asset('canvas-hl')] },
+      'home-page': { module: asset('home'), imports: [] },
+    },
+  }
+}
+
+function indexOf(manifest: FixtureManifest): RouteWarmupClientManifest {
+  return {
+    routeIds: Object.keys(manifest.routes),
+    entryImports: manifest.entry.imports,
+    chunksOf: (id) => {
+      if (id === 'entry') {
+        return [manifest.entry.module, ...manifest.entry.imports]
+      }
+      const route = manifest.routes[id]
+      if (route === undefined) {
+        return []
+      }
+      return [route.module, ...route.imports, ...(route.clientLoaderModule ? [route.clientLoaderModule] : [])]
+    },
+  }
+}
+
+const NO_ROUTES: RouteWarmupClientManifest = { routeIds: [], entryImports: [], chunksOf: () => [] }
 
 let buildRoot: string
 let assetsDir: string
@@ -46,37 +89,10 @@ function pluginOptions(overrides: Partial<RouteWarmupPluginOptions> = {}): Route
     chunksSentinel: SENTINEL,
     excludedChunkPatterns: ['^canvas-'],
     idleSizeLimit: IDLE_SIZE_LIMIT,
+    readClientManifest: () => indexOf(fixtureManifest()),
     ...TIERING,
     ...overrides,
   }
-}
-
-function buildManifest(prefix: string, assetBase = '/assets/'): string {
-  const asset = (name: string) => `${assetBase}${name}.js`
-  return `${prefix}${JSON.stringify(
-    {
-      entry: { module: asset('entry'), imports: [asset('runtime')] },
-      routes: {
-        root: { id: 'root', module: asset('root'), imports: [] },
-        'routes/layout': { id: 'routes/layout', module: asset('layout'), imports: [asset('layout-shared')] },
-        'routes/home': {
-          id: 'routes/home',
-          module: asset('home'),
-          imports: [asset('shared')],
-          clientLoaderModule: asset('home-loader'),
-        },
-        'routes/archives': { id: 'routes/archives', module: asset('archives'), imports: [asset('shared')] },
-        'routes/post/detail': {
-          id: 'routes/post/detail',
-          module: asset('post-detail'),
-          imports: [asset('canvas-hl')],
-        },
-        'home-page': { id: 'home-page', module: asset('home'), imports: [] },
-      },
-    },
-    null,
-    2,
-  )};\n`
 }
 
 function manifestPath(): string {
@@ -87,8 +103,17 @@ function addChunk(name: string, size = 1024): void {
   writeFileSync(join(assetsDir, `${name}.js`), Buffer.alloc(size, 1))
 }
 
-function addManifestFile(content: string): void {
-  writeFileSync(join(assetsDir, 'manifest-abc.js'), content)
+function addFixtureChunks(assetBase = '/assets/'): void {
+  const index = indexOf(fixtureManifest(assetBase))
+  const names = new Set<string>()
+  for (const id of ['entry', ...index.routeIds]) {
+    for (const chunk of index.chunksOf(id)) {
+      names.add(chunk.split('/').pop() ?? chunk)
+    }
+  }
+  for (const name of names) {
+    writeFileSync(join(assetsDir, name), Buffer.alloc(1024, 1))
+  }
 }
 
 interface PluginContext {
@@ -182,66 +207,63 @@ describe('routeWarmupPlugin — writeBundle handler', () => {
     expect(plugin.writeBundle).toBeDefined()
   })
 
-  it('skips when there is no server outDir', async () => {
+  it('skips when there is no server outDir, without asking the reader', async () => {
     const { ctx } = buildPluginContext()
     ctx.options = {}
-    await invokeWriteBundle(ctx)
+    let asked = false
+    await invokeWriteBundle(ctx, {
+      readClientManifest: () => {
+        asked = true
+        return indexOf(fixtureManifest())
+      },
+    })
+    expect(asked).toBe(false)
   })
 
-  it('skips when the client assets dir does not exist', async () => {
+  it('skips when the client assets dir does not exist, without asking the reader', async () => {
     rmSync(assetsDir, { recursive: true, force: true })
     const { ctx } = buildPluginContext()
-    await invokeWriteBundle(ctx)
+    let asked = false
+    await invokeWriteBundle(ctx, {
+      readClientManifest: () => {
+        asked = true
+        return indexOf(fixtureManifest())
+      },
+    })
+    expect(asked).toBe(false)
     expect(existsSync(manifestPath())).toBe(false)
   })
 
-  it('skips when no manifest file is found in the client assets dir', async () => {
-    addChunk('entry', 100)
-
+  it('hands the reader the resolved client assets dir', async () => {
+    addFixtureChunks()
+    let seen: string | undefined
     const { ctx } = buildPluginContext()
-    await invokeWriteBundle(ctx)
+    await invokeWriteBundle(ctx, {
+      readClientManifest: (dir) => {
+        seen = dir
+        return indexOf(fixtureManifest())
+      },
+    })
+    expect(seen).toBe(assetsDir)
+    expect(existsSync(manifestPath())).toBe(true)
+  })
 
+  it('skips when the reader answers null', async () => {
+    addFixtureChunks()
+    const { ctx } = buildPluginContext()
+    await invokeWriteBundle(ctx, { readClientManifest: () => null })
     expect(existsSync(manifestPath())).toBe(false)
   })
 
-  it('skips when the manifest is present but malformed (no window prefix)', async () => {
-    addManifestFile('not-the-expected-prefix')
-
+  it('skips when the manifest has 0 routes', async () => {
+    addFixtureChunks()
     const { ctx } = buildPluginContext()
-    await invokeWriteBundle(ctx)
-
-    expect(existsSync(manifestPath())).toBe(false)
-  })
-
-  it('skips when the parsed manifest has 0 routes', async () => {
-    addManifestFile(
-      `window.__reactRouterManifest=${JSON.stringify({ entry: { module: '', imports: [] }, routes: {} })};`,
-    )
-
-    const { ctx } = buildPluginContext()
-    await invokeWriteBundle(ctx)
-
+    await invokeWriteBundle(ctx, { readClientManifest: () => NO_ROUTES })
     expect(existsSync(manifestPath())).toBe(false)
   })
 
   it('writes a warmup-manifest.json with a tier1 and one tier2 that tier, dedupe, and filter chunks', async () => {
-    addManifestFile(buildManifest('window.__reactRouterManifest='))
-
-    for (const name of [
-      'entry',
-      'runtime',
-      'root',
-      'layout',
-      'layout-shared',
-      'home',
-      'shared',
-      'home-loader',
-      'archives',
-      'post-detail',
-      'canvas-hl',
-    ]) {
-      addChunk(name)
-    }
+    addFixtureChunks()
 
     const { ctx } = buildPluginContext()
     await invokeWriteBundle(ctx)
@@ -274,16 +296,12 @@ describe('routeWarmupPlugin — writeBundle handler', () => {
   })
 
   it('keys the idle cap on the hrefs the manifest carries: an oversized chunk under a base prefix is excluded', async () => {
-    addManifestFile(buildManifest('window.__reactRouterManifest=', '/admin/assets/'))
-
-    for (const name of ['entry', 'runtime', 'root', 'layout', 'home', 'shared', 'home-loader', 'post-detail']) {
-      addChunk(name)
-    }
+    addFixtureChunks('/admin/assets/')
     addChunk('archives', IDLE_SIZE_LIMIT + 1)
     addChunk('layout-shared', IDLE_SIZE_LIMIT + 1)
 
     const { ctx } = buildPluginContext()
-    await invokeWriteBundle(ctx)
+    await invokeWriteBundle(ctx, { readClientManifest: () => indexOf(fixtureManifest('/admin/assets/')) })
 
     const manifest = readWarmupManifest()
     expect(manifest.tier2).toContain('/admin/assets/post-detail.js')
@@ -292,10 +310,7 @@ describe('routeWarmupPlugin — writeBundle handler', () => {
   })
 
   it('falls back to the 100 KB default idle cap when none is given', async () => {
-    addManifestFile(buildManifest('window.__reactRouterManifest='))
-    for (const name of ['entry', 'runtime', 'root', 'layout', 'layout-shared', 'home', 'shared', 'home-loader']) {
-      addChunk(name)
-    }
+    addFixtureChunks()
     addChunk('archives', DEFAULT_IDLE_SIZE_LIMIT + 1)
     addChunk('post-detail', DEFAULT_IDLE_SIZE_LIMIT)
 
@@ -310,7 +325,7 @@ describe('routeWarmupPlugin — writeBundle handler', () => {
 
 describe('routeWarmupPlugin — environment guards', () => {
   it('skips when running under the client Vite environment', async () => {
-    addManifestFile(buildManifest('window.__reactRouterManifest='))
+    addFixtureChunks()
     const { ctx } = buildPluginContext()
     ctx.environment = { name: 'client' }
 
@@ -320,7 +335,7 @@ describe('routeWarmupPlugin — environment guards', () => {
   })
 
   it('skips older Vite SSR builds (no environment API + options.ssr)', async () => {
-    addManifestFile(buildManifest('window.__reactRouterManifest='))
+    addFixtureChunks()
     const { ctx } = buildPluginContext()
     ctx.options.ssr = true
 
@@ -331,28 +346,18 @@ describe('routeWarmupPlugin — environment guards', () => {
 })
 
 describe('route-warmup tier derivation', () => {
-  const manifestOf = (ids: string[]): RouteManifest => ({
-    entry: { module: '/assets/entry.js', imports: [] },
-    routes: Object.fromEntries(ids.map((id) => [id, { id, module: `/assets/${id}.js`, imports: [] }])),
-  })
-
   it('takes every prefixed id outside tier 1, skipping tier 1 and unprefixed ids', () => {
-    const manifest = manifestOf([
-      'root',
-      'routes/layout',
-      'routes/home',
-      'routes/archives',
-      'routes/post/detail',
-      'home-page',
-      'branding-logo',
-    ])
-    expect(deriveTier2RouteIds(manifest, TIERING)).toEqual(['routes/archives', 'routes/post/detail'])
+    expect(
+      deriveTier2RouteIds(
+        ['root', 'routes/layout', 'routes/home', 'routes/archives', 'routes/post/detail', 'home-page', 'branding-logo'],
+        TIERING,
+      ),
+    ).toEqual(['routes/archives', 'routes/post/detail'])
   })
 
   it('honours the tiering it is given', () => {
-    const manifest = manifestOf(['root', 'routes/public/home', 'routes/admin/dashboard', 'routes/editor/post/new'])
     expect(
-      deriveTier2RouteIds(manifest, {
+      deriveTier2RouteIds(['root', 'routes/public/home', 'routes/admin/dashboard', 'routes/editor/post/new'], {
         tier1Routes: ['root', 'routes/public/home'],
         tier2Prefixes: ['routes/admin/', 'routes/editor/'],
       }),
@@ -361,57 +366,7 @@ describe('route-warmup tier derivation', () => {
 
   it('never places a tier-1 route in tier 2', () => {
     for (const id of TIERING.tier1Routes) {
-      expect(deriveTier2RouteIds(manifestOf([id]), TIERING), `tier-1 route "${id}" leaked into tier 2`).toEqual([])
+      expect(deriveTier2RouteIds([id], TIERING), `tier-1 route "${id}" leaked into tier 2`).toEqual([])
     }
-  })
-})
-
-describe('route-warmup client manifest reader', () => {
-  const manifest: RouteManifest = {
-    entry: { module: '/assets/entry.js', imports: ['/assets/runtime.js'] },
-    routes: {
-      home: {
-        id: 'home',
-        module: '/assets/home.js',
-        imports: ['/assets/shared.js', '/assets/canvas-hl.js'],
-        clientLoaderModule: '/assets/home-loader.js',
-        hydrateFallbackModule: '/assets/home-fallback.js',
-      },
-      bare: { id: 'bare', module: '/assets/bare.js', imports: [] },
-    },
-  }
-
-  it('parses the window-assigned manifest and tolerates the trailing semicolon', () => {
-    const content = `window.__reactRouterManifest=${JSON.stringify(manifest)};`
-    expect(parseClientManifest(content)).toEqual(manifest)
-  })
-
-  it('rejects content without the window prefix, invalid JSON, and malformed routes', () => {
-    expect(parseClientManifest(JSON.stringify(manifest))).toBeNull()
-    expect(parseClientManifest('window.__reactRouterManifest={')).toBeNull()
-    expect(
-      parseClientManifest(
-        `window.__reactRouterManifest=${JSON.stringify({ entry: { module: '', imports: [] }, routes: { x: { id: 'x' } } })};`,
-      ),
-    ).toBeNull()
-  })
-
-  it('collects the entry, every route module with its imports and split modules, and skips unknown ids', () => {
-    expect(collectManifestChunks(manifest, ['entry', 'home', 'bare', 'missing'])).toEqual([
-      '/assets/entry.js',
-      '/assets/runtime.js',
-      '/assets/home.js',
-      '/assets/shared.js',
-      '/assets/canvas-hl.js',
-      '/assets/home-loader.js',
-      '/assets/home-fallback.js',
-      '/assets/bare.js',
-    ])
-  })
-
-  it('excludes by the chunk file name, extension included', () => {
-    expect(collectManifestChunks(manifest, ['entry', 'home'], [/^canvas-/])).not.toContain('/assets/canvas-hl.js')
-    expect(collectManifestChunks(manifest, ['entry', 'home'], [/^runtime\.js$/])).not.toContain('/assets/runtime.js')
-    expect(collectManifestChunks(manifest, ['entry', 'home'], [/^home$/])).toContain('/assets/home.js')
   })
 })

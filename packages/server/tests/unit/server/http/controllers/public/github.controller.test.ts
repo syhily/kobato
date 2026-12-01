@@ -1,5 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
+import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
+import { __flushCacheWritesForTests, clear } from '@kobato/server/infra/cache/registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -31,10 +33,14 @@ async function call(path: string, input: unknown) {
 describe('github controller', () => {
   const mockFetch = installFetch()
 
-  beforeEach(() => {
+  beforeEach(async () => {
     mockFetch.reset()
     __resetRateLimitsForTests()
     globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
+    await __flushCacheWritesForTests()
+    clear('githubAvatar')
+    clear('githubRelease')
+    __resetMemoryCacheForTests()
   })
 
   it('avatar returns the data URL produced by the domain service', async () => {

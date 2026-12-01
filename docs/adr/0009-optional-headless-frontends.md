@@ -484,9 +484,9 @@ model is `commentBodySchema`.
   shared plugin list with the application's own around it, the `__APP_*__` defines, the chunk-size limits, the tsconfig
   path resolution, Vite's dev `server.warmup.clientFiles`, and the port — not two copies of the plugin list. The
   route-warmup plugin is build tooling and lives in pack too (`tools/pack/src/vite/route-warmup.ts`), taking the app's
-  facts as options — the tiers, the chunk sentinel, the excluded chunk patterns, the idle-script entry — because pack
-  may import no app: the plugin carries its own copy of the React Router client-manifest reader, which sayaka's server
-  also reads at request time through its own, and an integration test pins that the two agree. Route warmup is a
+  facts as options — the tiers, the chunk sentinel, the excluded chunk patterns, the idle-script entry, and the
+  client-manifest reader, because pack may import no app: the plugin knows no manifest format, the app hands in an index
+  built over the same reader its server uses at request time, and one reader means no drift to pin. Route warmup is a
   public-site device (anonymous visitors, an empty cache, a first navigation); the workspace, which is cache-cold once
   per session, mounts none.
 - Product `src/` never imports a tools package. Scripts anchor their output on the repository root, so reports and
@@ -510,9 +510,9 @@ legs of the pack scripts and `sea.yml`, and `dev:public`. The live-instance suit
 `tools/pack/src/instance/reference-front.ts` composes a minimal Hono front from `createKobatoHono` alone — the one
 driver module that imports the sdk — and `pnpm run sdk:smoke` proves the perimeter against kobato through the sdk: the
 forwarded `/rpc`, the forwarded workspace shell, both relays, 502 and 504. The public site's browser journeys go with
-sayaka, and so does its route-warmup plugin — from pack into sayaka's repository, where it rejoins the runtime half it
-shares a manifest reader with. `docs/manual/Headless.md` becomes the sdk's guide, and the two card-zone lint hints that
-name sayaka's public entry repoint at the workspace's.
+sayaka, and so does its route-warmup plugin — from pack into sayaka's repository, where the reader it takes as an option
+becomes a direct import. `docs/manual/Headless.md` becomes the sdk's guide, and the two card-zone lint hints that name
+sayaka's public entry repoint at the workspace's.
 
 ## What the types guarantee — and what they do not
 

@@ -1,4 +1,5 @@
 import type { CalendarImageOutput, OgImageOutput } from '@kobato/api/contracts/public/images'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -10,19 +11,40 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
-import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { __flushCacheWritesForTests, resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
 import { assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { __resetRateLimitsForTests, tryResourceRateLimit } = await import('@kobato/server/infra/rate-limit')
 const { imageRouter } = await import('@kobato/server/http/controllers/public/image.controller')
 
 const db = getTestDb()
+
+function bundleWithLocalQuotes(): BlogSettingsBundle {
+  const sidebar = TEST_BLOG_SETTINGS_BUNDLE.sidebar!
+  return {
+    ...TEST_BLOG_SETTINGS_BUNDLE,
+    sidebar: { sidebar: { ...sidebar.sidebar, dailyQuote: { source: 'local', customQuotes: [] } } },
+  }
+}
+
+const LOCAL_QUOTE_BUNDLE = bundleWithLocalQuotes()
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('offline', { status: 503 })),
+  )
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 const COVER_DATA_URI =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -247,7 +269,8 @@ describe('imageRouter.og', () => {
 describe('imageRouter.calendar', () => {
   beforeEach(async () => {
     __resetRateLimitsForTests()
-    setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
+    setBlogSettingsBundleForTests(LOCAL_QUOTE_BUNDLE)
+    await __flushCacheWritesForTests()
     await wipeCache()
     __resetMemoryCacheForTests()
     resetCacheCounterMemo()
@@ -322,9 +345,9 @@ describe('imageRouter.calendar', () => {
 
   it('counts calendar renders against the images bucket', async () => {
     setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
+      ...LOCAL_QUOTE_BUNDLE,
       rateLimit: {
-        ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!,
+        ...LOCAL_QUOTE_BUNDLE.rateLimit!,
         resource: { windowSeconds: 60, maxAttempts: 1 },
       },
     })

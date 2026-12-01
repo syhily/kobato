@@ -256,6 +256,23 @@ async function writeEntry(id: CacheBucketId, key: string, slot: ResolvedSlot, va
 
 const inflight = createInflight<unknown>()
 
+const pendingWrites = new Map<string, Promise<void>>()
+
+function writeAfterLoad(id: CacheBucketId, key: string, slot: ResolvedSlot, joinKey: string, value: unknown): void {
+  const write = writeEntry(id, key, slot, value).finally(() => {
+    if (pendingWrites.get(joinKey) === write) {
+      pendingWrites.delete(joinKey)
+    }
+  })
+  pendingWrites.set(joinKey, write)
+}
+
+export async function __flushCacheWritesForTests(): Promise<void> {
+  while (pendingWrites.size > 0) {
+    await Promise.all(pendingWrites.values())
+  }
+}
+
 export async function through<K extends CacheBucketId, V>(
   id: K,
   params: CacheParamsMap[K],
@@ -291,7 +308,7 @@ export async function through<K extends CacheBucketId, V>(
         }
         const loaded = await loader()
         if (behavior.cacheWhen === undefined || behavior.cacheWhen(loaded)) {
-          void writeEntry(id, key, slot, loaded)
+          writeAfterLoad(id, key, slot, joinKey, loaded)
         }
         return loaded
       })

@@ -23,6 +23,7 @@ import { representationRevisionsFor } from '@kobato/server/floor/settings/repres
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import {
+  __flushCacheWritesForTests,
   __resetCacheCountersForTests,
   AvatarStatus,
   bumpCounter,
@@ -158,6 +159,45 @@ describe('cache registry — through', () => {
     await expect(through('sitemap', { settingsRevision: 'rev' }, loader)).resolves.toEqual(['c1'])
     expect(fileStoreMock.setItem).toHaveBeenCalledTimes(1)
     releaseWrite('["c1"]')
+  })
+
+  it('tracks a fire-and-forget write so a cold-cache reset can wait for it', async () => {
+    const rendered = Buffer.from('calendar-png')
+    let releaseWrite!: () => void
+    let persisted: Buffer | null = null
+    fileStoreMock.setItemRaw.mockImplementation(async () => {
+      await new Promise<void>((resolve) => {
+        releaseWrite = resolve
+      })
+      persisted = rendered
+    })
+    fileStoreMock.getItemRawWithExpiry.mockImplementation(async () =>
+      persisted === null ? null : { value: persisted, expiresAtMs: Date.now() + 60_000 },
+    )
+    const loader = vi.fn().mockResolvedValue(rendered)
+    const params = {
+      date: '2026-06-17',
+      theme: 'light',
+      locale: 'zh-CN',
+      version: 'v1',
+      settingsRevision: 'rev',
+    } as const
+
+    await expect(through('calendar', params, loader)).resolves.toBe(rendered)
+
+    let flushed = false
+    const flushing = __flushCacheWritesForTests().then(() => {
+      flushed = true
+    })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(flushed).toBe(false)
+
+    releaseWrite()
+    await expect(flushing).resolves.toBeUndefined()
+    await expect(__flushCacheWritesForTests()).resolves.toBeUndefined()
+
+    await expect(through('calendar', params, loader)).resolves.toBe(rendered)
+    expect(loader).toHaveBeenCalledTimes(1)
   })
 
   it('still returns the loader value when the write fails, without an unhandled rejection', async () => {

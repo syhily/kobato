@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
-import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { basename, dirname, join, resolve } from 'node:path'
 
 const REPO_ROOT = process.cwd()
 
@@ -41,8 +41,29 @@ function splitPattern(key: string): Pattern {
   return { prefix: key.slice(0, star), suffix: key.slice(star + 1) }
 }
 
+const DIRECTORY_LISTINGS = new Map<string, ReadonlySet<string> | null>()
+
+function directoryListing(dir: string): ReadonlySet<string> | null {
+  const cached = DIRECTORY_LISTINGS.get(dir)
+  if (cached !== undefined) {
+    return cached
+  }
+  let names: ReadonlySet<string> | null = null
+  try {
+    names = new Set(readdirSync(dir))
+  } catch {
+    names = null
+  }
+  DIRECTORY_LISTINGS.set(dir, names)
+  return names
+}
+
 function isFile(path: string): boolean {
-  return existsSync(path) && statSync(path).isFile()
+  const names = directoryListing(dirname(path))
+  if (names === null || !names.has(basename(path))) {
+    return false
+  }
+  return statSync(path).isFile()
 }
 
 function probe(path: string): string | null {
