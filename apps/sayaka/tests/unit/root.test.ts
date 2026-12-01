@@ -10,7 +10,7 @@ import { loader } from '@/root'
 import { createSayakaRequestContext, sayakaRequestContext } from '@/server/request-context'
 import { getWarmupManifest } from '@/server/warmup-manifest'
 
-vi.mock('virtual:kobato-route-warmup', () => ({ default: '' }))
+vi.mock('virtual:kobato-route-warmup', () => ({ default: '', CHUNKS_SENTINEL: '__ROUTE_WARMUP_CHUNKS__' }))
 
 vi.mock('@/server/warmup-manifest', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/server/warmup-manifest')>()
@@ -79,7 +79,9 @@ describe('root loader', () => {
 
   it('preloads the manifest tier1 and hands tier2, minus the preloads, to the inline idle script', async () => {
     vi.mocked(getWarmupManifest).mockReturnValue({
-      version: 1,
+      version: 2,
+      entry: ['/assets/entry.js'],
+      routes: [],
       tier1: ['/assets/root.js', '/assets/home.js'],
       tier2: ['/assets/home.js', '/assets/archives.js', '/assets/archives.js'],
     })

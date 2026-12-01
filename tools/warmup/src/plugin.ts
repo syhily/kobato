@@ -1,20 +1,26 @@
 import type { Plugin } from 'vite'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { collectManifestChunks, readClientManifest, type RouteManifestRoute } from '@kobato/warmup/client-manifest'
+import { CHUNKS_SENTINEL } from '@kobato/warmup/protocol'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
+
+export interface WarmupRouteEntry {
+  id: string
+  parentId?: string
+  path?: string
+  index?: boolean
+  chunks: string[]
+}
 
 export interface WarmupManifest {
   version: number
+  entry: string[]
+  routes: WarmupRouteEntry[]
   tier1: string[]
   tier2: string[]
-}
-
-export interface RouteWarmupClientManifest {
-  routeIds: readonly string[]
-  entryImports: readonly string[]
-  chunksOf: (routeId: string) => readonly string[]
 }
 
 export const DEFAULT_IDLE_SIZE_LIMIT = 100 * 1024
@@ -29,11 +35,8 @@ export interface RouteWarmupTiering {
 }
 
 export interface RouteWarmupPluginOptions extends RouteWarmupTiering {
-  warmupEntry: string
   excludedChunkPatterns: readonly string[]
-  chunksSentinel: string
   idleSizeLimit?: number
-  readClientManifest: (clientAssetsDir: string) => RouteWarmupClientManifest | null
 }
 
 export function deriveTier2RouteIds(routeIds: readonly string[], tiering: RouteWarmupTiering): string[] {
@@ -61,10 +64,58 @@ function loadChunkSizes(clientAssetsDir: string, hrefs: Iterable<string>): Map<s
   return sizes
 }
 
+function routeEntry(route: RouteManifestRoute, chunks: string[]): WarmupRouteEntry {
+  return {
+    id: route.id,
+    parentId: route.parentId,
+    path: route.path,
+    index: route.index,
+    chunks,
+  }
+}
+
+interface ViteEnvironment {
+  name?: unknown
+}
+
+function carriesEnvironment(value: unknown): value is { environment?: ViteEnvironment } {
+  return typeof value === 'object' && value !== null && 'environment' in value
+}
+
+function environmentName(hookThis: unknown): string | undefined {
+  if (carriesEnvironment(hookThis)) {
+    const name = hookThis.environment?.name
+    if (typeof name === 'string') {
+      return name
+    }
+  }
+  return undefined
+}
+
+function legacySsrFlag(options: unknown): boolean | undefined {
+  if (typeof options === 'object' && options !== null && 'ssr' in options && typeof options.ssr === 'boolean') {
+    return options.ssr
+  }
+  return undefined
+}
+
 const RESOLVED_VIRTUAL_ID = `\0${ROUTE_WARMUP_VIRTUAL_ID}`
+const WARMUP_ENTRY = fileURLToPath(new URL('./idle-script-entry.ts', import.meta.url))
+const SELF_SPECIFIER_PREFIX = '@kobato/warmup/'
+
+function warmupSelfResolver(): Plugin {
+  return {
+    name: 'kobato-warmup-self-resolver',
+    resolveId(id) {
+      if (!id.startsWith(SELF_SPECIFIER_PREFIX)) {
+        return null
+      }
+      return fileURLToPath(new URL(`./${id.slice(SELF_SPECIFIER_PREFIX.length)}.ts`, import.meta.url))
+    },
+  }
+}
 
 export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
-  const { warmupEntry, chunksSentinel, readClientManifest } = options
   const tiering: RouteWarmupTiering = { tier1Routes: options.tier1Routes, tier2Prefixes: options.tier2Prefixes }
   const idleSizeLimit = options.idleSizeLimit ?? DEFAULT_IDLE_SIZE_LIMIT
   const excludedPatterns = options.excludedChunkPatterns.map((pattern) => new RegExp(pattern))
@@ -77,14 +128,14 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
         const result = await build({
           configFile: false,
           logLevel: 'warn',
-          resolve: { tsconfigPaths: true },
+          plugins: [warmupSelfResolver()],
           build: {
             write: false,
             minify: true,
             sourcemap: false,
             target: 'es2020',
             rolldownOptions: {
-              input: warmupEntry,
+              input: WARMUP_ENTRY,
               output: { format: 'iife' },
             },
           },
@@ -93,7 +144,7 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
         const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => ('output' in r ? r.output : []))
         for (const chunk of outputs) {
           if (chunk.type === 'chunk' && chunk.fileName.endsWith('.js')) {
-            if (!chunk.code.includes(chunksSentinel)) {
+            if (!chunk.code.includes(CHUNKS_SENTINEL)) {
               throw new Error(
                 '[route-warmup] bundled inline script is missing the chunk sentinel — did the minifier config change?',
               )
@@ -126,21 +177,20 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
         return
       }
       if (isServe) {
-        return 'export default ""\n'
+        return `export const CHUNKS_SENTINEL = ${JSON.stringify(CHUNKS_SENTINEL)}\nexport default ""\n`
       }
       const code = await bundleWarmupScript()
-      return `export default ${JSON.stringify(code)}\n`
+      return `export const CHUNKS_SENTINEL = ${JSON.stringify(CHUNKS_SENTINEL)}\nexport default ${JSON.stringify(code)}\n`
     },
 
     writeBundle: {
       order: 'post',
       async handler(options, _bundle) {
-        const env = unsafeCast<{ environment?: { name?: string } }>(this).environment
-
-        if (env?.name === 'client') {
+        const envName = environmentName(this)
+        if (envName === 'client') {
           return
         }
-        if (!env && unsafeCast<{ ssr?: boolean }>(options).ssr) {
+        if (envName === undefined && legacySsrFlag(options)) {
           return
         }
 
@@ -160,14 +210,18 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
           return
         }
 
-        if (manifest.routeIds.length === 0) {
+        const routeIds = Object.keys(manifest.routes)
+        if (routeIds.length === 0) {
           console.error('[route-warmup] parsed manifest has 0 routes — likely a parser regression')
           return
         }
 
-        const tier1Chunks = [...tiering.tier1Routes.flatMap((id) => manifest.chunksOf(id)), ...manifest.entryImports]
-        const tier2Ids = deriveTier2RouteIds(manifest.routeIds, tiering)
-        const tier2Chunks = tier2Ids.flatMap((id) => manifest.chunksOf(id))
+        const tier1Chunks = [
+          ...tiering.tier1Routes.flatMap((id) => collectManifestChunks(manifest, [id])),
+          ...manifest.entry.imports,
+        ]
+        const tier2Ids = deriveTier2RouteIds(routeIds, tiering)
+        const tier2Chunks = tier2Ids.flatMap((id) => collectManifestChunks(manifest, [id]))
         const chunkSizes = loadChunkSizes(clientAssetsDir, [...tier1Chunks, ...tier2Chunks])
 
         const filterTier = (chunks: readonly string[], isIdle: boolean, excludeAlreadyIn: ReadonlySet<string>) => {
@@ -187,8 +241,17 @@ export function routeWarmupPlugin(options: RouteWarmupPluginOptions): Plugin {
         const tier1 = filterTier(tier1Chunks, false, new Set())
         const tier2 = filterTier(tier2Chunks, true, new Set(tier1))
 
+        const entry = [...new Set([manifest.entry.module, ...manifest.entry.imports])].filter(
+          (chunk) => !matchesAny(chunk, excludedPatterns),
+        )
+        const routes = Object.values(manifest.routes).map((route) =>
+          routeEntry(route, collectManifestChunks(manifest, [route.id], excludedPatterns)),
+        )
+
         const warmupManifest: WarmupManifest = {
-          version: 1,
+          version: 2,
+          entry,
+          routes,
           tier1,
           tier2,
         }

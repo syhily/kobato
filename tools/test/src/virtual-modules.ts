@@ -12,7 +12,7 @@ export function routeWarmupScriptStubPlugin(): Plugin {
     },
     load(id) {
       if (id === resolved) {
-        return 'export default ""'
+        return 'export const CHUNKS_SENTINEL = "__ROUTE_WARMUP_CHUNKS__"\nexport default ""'
       }
     },
   }

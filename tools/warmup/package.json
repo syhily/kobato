@@ -1,0 +1,18 @@
+{
+  "name": "@kobato/warmup",
+  "version": "8.2.2-dev",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tests/*": "./tests/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "devDependencies": {
+    "@kobato/api": "workspace:*",
+    "@kobato/test": "workspace:*",
+    "@types/node": "catalog:",
+    "happy-dom": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

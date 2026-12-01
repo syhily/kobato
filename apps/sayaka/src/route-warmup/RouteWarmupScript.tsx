@@ -1,4 +1,4 @@
-import compiledScript from 'virtual:kobato-route-warmup'
+import compiledScript, { CHUNKS_SENTINEL } from 'virtual:kobato-route-warmup'
 
 import { injectWarmupChunks } from '@/route-warmup/inject'
 
@@ -15,6 +15,6 @@ export function RouteWarmupScript({ chunks, nonce }: RouteWarmupScriptProps) {
     return null
   }
 
-  const html = injectWarmupChunks(compiledScript, chunks)
+  const html = injectWarmupChunks(compiledScript, chunks, CHUNKS_SENTINEL)
   return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: html }} />
 }

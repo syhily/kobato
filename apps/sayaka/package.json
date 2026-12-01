@@ -39,6 +39,7 @@
     "@kobato/pack": "workspace:*",
     "@kobato/sdk": "workspace:*",
     "@kobato/test": "workspace:*",
+    "@kobato/warmup": "workspace:*",
     "@napi-rs/canvas": "catalog:",
     "@number-flow/react": "catalog:",
     "@openobserve/browser-rum-slim": "catalog:",

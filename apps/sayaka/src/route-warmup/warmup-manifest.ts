@@ -1,126 +1,58 @@
-import type { RouteManifest, RouteManifestRoute } from '@/route-warmup/route-warmup'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
+export interface WarmupRouteEntry {
+  id: string
+  parentId?: string
+  path?: string
+  index?: boolean
+  chunks: string[]
 }
 
 export interface WarmupManifest {
   version: number
+  entry: string[]
+  routes: WarmupRouteEntry[]
   tier1: string[]
   tier2: string[]
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
 }
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
-export function isWarmupManifest(value: unknown): value is WarmupManifest {
+function isWarmupRouteEntry(value: unknown): value is WarmupRouteEntry {
   if (!isRecord(value)) {
     return false
   }
-  return typeof value.version === 'number' && isStringArray(value.tier1) && isStringArray(value.tier2)
-}
-
-function isRouteManifestRoute(value: unknown): value is RouteManifestRoute {
-  if (!isRecord(value)) {
+  if (typeof value.id !== 'string' || !isStringArray(value.chunks)) {
     return false
   }
-  return (
-    typeof value.id === 'string' &&
-    typeof value.module === 'string' &&
-    isStringArray(value.imports) &&
-    (value.parentId === undefined || typeof value.parentId === 'string') &&
-    (value.path === undefined || typeof value.path === 'string') &&
-    (value.index === undefined || typeof value.index === 'boolean') &&
-    (value.clientActionModule === undefined || typeof value.clientActionModule === 'string') &&
-    (value.clientLoaderModule === undefined || typeof value.clientLoaderModule === 'string') &&
-    (value.clientMiddlewareModule === undefined || typeof value.clientMiddlewareModule === 'string') &&
-    (value.hydrateFallbackModule === undefined || typeof value.hydrateFallbackModule === 'string')
-  )
-}
-
-export function isRouteManifest(value: unknown): value is RouteManifest {
-  if (!isRecord(value)) {
+  if (value.parentId !== undefined && typeof value.parentId !== 'string') {
     return false
   }
-  const entry = value.entry
-  if (!isRecord(entry) || typeof entry.module !== 'string' || !isStringArray(entry.imports)) {
+  if (value.path !== undefined && typeof value.path !== 'string') {
     return false
   }
-  const routes = value.routes
-  if (!isRecord(routes)) {
+  if (value.index !== undefined && typeof value.index !== 'boolean') {
     return false
-  }
-  for (const route of Object.values(routes)) {
-    if (!isRouteManifestRoute(route)) {
-      return false
-    }
   }
   return true
 }
 
-export function parseClientManifest(content: string): RouteManifest | null {
-  const prefix = 'window.__reactRouterManifest='
-  if (!content.startsWith(prefix)) {
-    return null
+export function isWarmupManifest(value: unknown): value is WarmupManifest {
+  if (!isRecord(value)) {
+    return false
   }
-  try {
-    const jsonText = content.slice(prefix.length).replace(/;\s*$/, '')
-    const parsed: unknown = JSON.parse(jsonText)
-    if (!isRouteManifest(parsed)) {
-      return null
-    }
-    return parsed
-  } catch {
-    return null
+  if (value.version !== 2) {
+    return false
   }
-}
-
-function matchesAny(chunk: string, patterns: RegExp[]): boolean {
-  const name = chunk.split('/').pop() ?? chunk
-  return patterns.some((p) => p.test(name))
-}
-
-export function collectManifestChunks(
-  manifest: RouteManifest,
-  ids: string[],
-  excludePatterns: RegExp[] = [],
-): string[] {
-  const chunks = new Set<string>()
-  const add = (chunk: string) => {
-    if (!matchesAny(chunk, excludePatterns)) {
-      chunks.add(chunk)
-    }
+  if (!isStringArray(value.entry) || !isStringArray(value.tier1) || !isStringArray(value.tier2)) {
+    return false
   }
-  for (const id of ids) {
-    if (id === 'entry') {
-      const entry = manifest.entry
-      if (entry) {
-        add(entry.module)
-        for (const imp of entry.imports) {
-          add(imp)
-        }
-      }
-      continue
-    }
-    const route = manifest.routes[id]
-    if (!route) {
-      continue
-    }
-    add(route.module)
-    for (const imp of route.imports) {
-      add(imp)
-    }
-    for (const extra of [
-      route.clientActionModule,
-      route.clientLoaderModule,
-      route.clientMiddlewareModule,
-      route.hydrateFallbackModule,
-    ]) {
-      if (extra) {
-        add(extra)
-      }
-    }
+  if (!Array.isArray(value.routes) || !value.routes.every((route) => isWarmupRouteEntry(route))) {
+    return false
   }
-  return [...chunks]
+  return true
 }

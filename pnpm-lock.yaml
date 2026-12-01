@@ -984,6 +984,9 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:../../tools/test
+      '@kobato/warmup':
+        specifier: workspace:*
+        version: link:../../tools/warmup
       '@napi-rs/canvas':
         specifier: 'catalog:'
         version: 1.2.1
@@ -1778,6 +1781,27 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 4.6.7
+
+  tools/warmup:
+    devDependencies:
+      '@kobato/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+      '@kobato/test':
+        specifier: workspace:*
+        version: link:../test
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      happy-dom:
+        specifier: 'catalog:'
+        version: 21.0.4
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.4.0(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
 packages:
 

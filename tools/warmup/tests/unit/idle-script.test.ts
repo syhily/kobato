@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
+import { startRouteWarmup } from '@kobato/warmup/idle-script'
+import { CHUNKS_SENTINEL } from '@kobato/warmup/protocol'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { startRouteWarmup } from '@/route-warmup/idle-script'
 
 interface StubLink {
   rel: string
@@ -59,6 +59,17 @@ describe('startRouteWarmup', () => {
     vi.stubGlobal('navigator', { connection: { saveData: false, effectiveType: '2g' } })
 
     startRouteWarmup(['/assets/a.js'])
+    vi.advanceTimersByTime(10_000)
+
+    expect(doc.createElement).not.toHaveBeenCalled()
+  })
+
+  it('skips when handed the unreplaced sentinel placeholder instead of a chunk list', () => {
+    const { doc } = setupDocument()
+    vi.stubGlobal('document', doc)
+    vi.stubGlobal('navigator', {})
+
+    startRouteWarmup(CHUNKS_SENTINEL)
     vi.advanceTimersByTime(10_000)
 
     expect(doc.createElement).not.toHaveBeenCalled()

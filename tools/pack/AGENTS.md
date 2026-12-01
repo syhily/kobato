@@ -35,13 +35,6 @@ imports it.
     `ssrLoadModule` compat runner (`hmr: false`): neither server graph has an `import.meta.hot`, nothing under
     `packages/server/src` reads one, and a server-side edit re-evaluates on the next request.
   - `react-router-hono-server.ts` is sayaka's dev host — every request is served through its Hono app.
-  - `route-warmup.ts` is the public site's route-warmup plugin, a build tool that takes the app's facts as options
-    (`routeWarmupPlugin({ warmupEntry, tier1Routes, tier2Prefixes, excludedChunkPatterns, chunksSentinel, idleSizeLimit?, readClientManifest })`:
-    it bundles the idle-script entry into the `virtual:kobato-route-warmup` module and, after the server build, tiers
-    the client manifest into `warmup-manifest.json`). It knows no manifest format: the app hands in
-    `readClientManifest(clientAssetsDir)`, returning an index — the route ids, the entry imports, and each route's
-    chunks — over the same reader its server uses at request time. The plugin imports no app, and
-    `apps/sayaka/tests/it/vite/route-warmup.test.ts` runs the real pair end to end.
 - `vite.config.ts` is the SEA bundle config behind the `SEA_BUNDLE` loop: `root` is pinned to the repository root, a
   bare `vite` run from the package directory fails fast unless `SEA_BUNDLE` names a bundle, and the package scripts run
   through `vite-node` from the repository root (`cd ../.. && vite-node tools/pack/src/<script>.ts`) so vite-node never
@@ -100,8 +93,8 @@ sites to `nativeRequire` against the flat dir. `fonts.node` is staged from the w
 REPOSITORY ROOT, so filters resolve from there. The tree is `tests/unit/` only, so it also holds the real-resource
 suites beside the pure-logic ones: the SEA compression contract across the writer/reader seam, the sayaka VFS fs-patch
 shapes, the `check-bundle` scanner, the inline-package-data rewrite against the INSTALLED packages, the installed native
-platform specifiers, and the build-time plugins (the config factory's plugin order, the route-warmup plugin, and the dev
-host's marker-before-entry guarantee through a real Vite dev server). Cross-package asset-key pins live in
+platform specifiers, and the build-time plugins (the config factory's plugin order and the dev host's
+marker-before-entry guarantee through a real Vite dev server). Cross-package asset-key pins live in
 `apps/kobato/tests/arch/`.
 
 ## Commands

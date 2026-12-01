@@ -21,7 +21,7 @@ const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts
 
 type ExportTarget = string | readonly ExportTarget[] | { readonly [condition: string]: ExportTarget }
 
-const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/api'])
+const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/api', '@kobato/warmup'])
 
 function packageExports(dir: string): Record<string, ExportTarget> {
   return (
@@ -71,10 +71,11 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/test': [],
 
   kobato: INTERNAL_SCOPES,
-  sayaka: ['@kobato/api', '@kobato/sdk', '@kobato/pack', '@kobato/test'],
+  sayaka: ['@kobato/api', '@kobato/sdk', '@kobato/pack', '@kobato/test', '@kobato/warmup'],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/api', '@kobato/test'],
+  '@kobato/warmup': ['@kobato/api', '@kobato/test'],
 }
 
 const SRC_TARGETS: Record<string, readonly string[]> = {
@@ -93,6 +94,7 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/fonts': ['@kobato/fonts', '@kobato/api'],
+  '@kobato/warmup': ['@kobato/warmup'],
 }
 
 const SRC_IMPORT_EXCEPTIONS: readonly { file: string; specifier: string }[] = []
@@ -106,8 +108,6 @@ const RELATIVE_ESCAPE_EXCEPTIONS = new Set([
 ])
 
 const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
-  'apps/sayaka/tests/it/vite/route-warmup.test.ts',
-  'apps/sayaka/tests/it/vite/route-warmup-virtual-module.test.ts',
   'apps/kobato/tests/arch/client-bundle.test.ts',
   'apps/kobato/tests/arch/comment-closure.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
@@ -491,16 +491,21 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('pack → test is the only direction between the two tooling packages', () => {
+  it('nothing under tools/test imports another tools package', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('tools/test')) {
       for (const specifier of importSpecifiers(readSource(file))) {
-        if (specifier === '@kobato/pack' || specifier.startsWith('@kobato/pack/')) {
+        if (
+          specifier === '@kobato/pack' ||
+          specifier.startsWith('@kobato/pack/') ||
+          specifier === '@kobato/warmup' ||
+          specifier.startsWith('@kobato/warmup/')
+        ) {
           offenders.push(`${file}: ${specifier}`)
         }
       }
     }
-    expect(offenders, 'nothing under tools/test imports @kobato/pack').toEqual([])
+    expect(offenders, 'nothing under tools/test imports @kobato/pack or @kobato/warmup').toEqual([])
   })
 
   it('@kobato/test is product-free', () => {
@@ -1012,6 +1017,7 @@ describe('package DAG', () => {
       '@kobato/inkling',
       '@kobato/test',
       '@kobato/pack',
+      '@kobato/warmup',
     ])
     const offenders: string[] = []
     for (const pkg of REPO_PACKAGES.filter((entry) => rootAnchored.has(entry.name))) {

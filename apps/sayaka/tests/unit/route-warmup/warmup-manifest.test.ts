@@ -1,139 +1,27 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-import type { RouteManifest } from '@/route-warmup/route-warmup'
+import type { WarmupManifest } from '@/route-warmup/warmup-manifest'
 
-import { collectManifestChunks, isWarmupManifest, parseClientManifest } from '@/route-warmup/warmup-manifest'
+import { isWarmupManifest } from '@/route-warmup/warmup-manifest'
 
-const PREFIX = 'window.__reactRouterManifest='
-
-function makeManifest(): RouteManifest {
+function writtenManifest(): WarmupManifest {
   return {
-    entry: { module: '/assets/entry.js', imports: ['/assets/runtime.js'] },
-    routes: {
-      root: {
-        id: 'root',
-        module: '/assets/root.js',
-        imports: ['/assets/runtime.js', '/assets/root-shared.js'],
-        clientLoaderModule: '/assets/root-loader.js',
-      },
-      'routes/public/home': {
-        id: 'routes/public/home',
-        parentId: 'root',
-        index: true,
-        module: '/assets/home.js',
-        imports: ['/assets/shared.js'],
-        clientActionModule: '/assets/home-action.js',
-        clientLoaderModule: '/assets/home-loader.js',
-        clientMiddlewareModule: '/assets/home-middleware.js',
-        hydrateFallbackModule: '/assets/home-fallback.js',
-      },
-    },
+    version: 2,
+    entry: ['/assets/entry.js', '/assets/runtime.js'],
+    routes: [
+      { id: 'root', chunks: ['/assets/root.js'] },
+      { id: 'routes/layout', parentId: 'root', chunks: ['/assets/layout.js'] },
+      { id: 'routes/home', parentId: 'routes/layout', index: true, path: undefined, chunks: ['/assets/home.js'] },
+      { id: 'routes/archives', parentId: 'routes/layout', path: 'archives', chunks: ['/assets/archives.js'] },
+    ],
+    tier1: ['/assets/root.js', '/assets/home.js'],
+    tier2: ['/assets/archives.js'],
   }
 }
 
-function serializeManifest(manifest: unknown): string {
-  return `${PREFIX}${JSON.stringify(manifest)};\n`
-}
-
-describe('distribution/warmup-manifest — parseClientManifest', () => {
-  it('strips the window.__reactRouterManifest= prefix and trailing semicolon', () => {
-    const manifest = makeManifest()
-    expect(parseClientManifest(serializeManifest(manifest))).toEqual(manifest)
-  })
-
-  it('round-trips a well-formed manifest without a trailing semicolon', () => {
-    const manifest = makeManifest()
-    expect(parseClientManifest(`${PREFIX}${JSON.stringify(manifest)}`)).toEqual(manifest)
-  })
-
-  it('returns null for a wrong prefix', () => {
-    expect(parseClientManifest('not-the-expected-prefix')).toBeNull()
-  })
-
-  it('returns null for malformed JSON', () => {
-    expect(parseClientManifest(`${PREFIX}{not json};`)).toBeNull()
-  })
-
-  it('returns null when a route is missing its id', () => {
-    const manifest = makeManifest()
-    const routes = unsafeCast<Record<string, Record<string, unknown>>>(JSON.parse(JSON.stringify(manifest.routes)))
-    delete routes.root!.id
-    expect(parseClientManifest(serializeManifest({ ...manifest, routes }))).toBeNull()
-  })
-
-  it('returns null when the entry shape is invalid', () => {
-    expect(parseClientManifest(serializeManifest({ entry: {}, routes: {} }))).toBeNull()
-  })
-})
-
-describe('distribution/warmup-manifest — collectManifestChunks', () => {
-  it("resolves 'entry' to the manifest entry (module + imports)", () => {
-    expect(collectManifestChunks(makeManifest(), ['entry'])).toEqual(['/assets/entry.js', '/assets/runtime.js'])
-  })
-
-  it("resolves 'root' through the generic route path WITH client* extras", () => {
-    expect(collectManifestChunks(makeManifest(), ['root'])).toEqual([
-      '/assets/root.js',
-      '/assets/runtime.js',
-      '/assets/root-shared.js',
-      '/assets/root-loader.js',
-    ])
-  })
-
-  it('collects module, imports, and all four extras for ordinary routes', () => {
-    expect(collectManifestChunks(makeManifest(), ['routes/public/home'])).toEqual([
-      '/assets/home.js',
-      '/assets/shared.js',
-      '/assets/home-action.js',
-      '/assets/home-loader.js',
-      '/assets/home-middleware.js',
-      '/assets/home-fallback.js',
-    ])
-  })
-
-  it('skips unknown ids', () => {
-    expect(collectManifestChunks(makeManifest(), ['routes/does/not/exist', 'entry'])).toEqual([
-      '/assets/entry.js',
-      '/assets/runtime.js',
-    ])
-  })
-
-  it('dedupes chunks in insertion order', () => {
-    expect(collectManifestChunks(makeManifest(), ['entry', 'root'])).toEqual([
-      '/assets/entry.js',
-      '/assets/runtime.js',
-      '/assets/root.js',
-      '/assets/root-shared.js',
-      '/assets/root-loader.js',
-    ])
-  })
-
-  it('applies exclusion patterns against the chunk basename only', () => {
-    const manifest = makeManifest()
-    manifest.routes.root!.imports.push('/assets/canvas-hl.js')
-    expect(collectManifestChunks(manifest, ['root'], [/^canvas-/])).toEqual([
-      '/assets/root.js',
-      '/assets/runtime.js',
-      '/assets/root-shared.js',
-      '/assets/root-loader.js',
-    ])
-    expect(collectManifestChunks(makeManifest(), ['entry'], [/^assets/])).toEqual([
-      '/assets/entry.js',
-      '/assets/runtime.js',
-    ])
-  })
-})
-
-describe('distribution/warmup-manifest — isWarmupManifest', () => {
-  it('accepts the shape the writer emits', () => {
-    expect(
-      isWarmupManifest({
-        version: 1,
-        tier1: ['/assets/root.js'],
-        tier2: ['/assets/archives.js'],
-      }),
-    ).toBe(true)
+describe('warmup-manifest — isWarmupManifest', () => {
+  it('accepts the shape the warmup tool writes', () => {
+    expect(isWarmupManifest(writtenManifest())).toBe(true)
   })
 
   it('rejects non-record values', () => {
@@ -141,7 +29,8 @@ describe('distribution/warmup-manifest — isWarmupManifest', () => {
     expect(isWarmupManifest('warmup-manifest')).toBe(false)
   })
 
-  it('rejects the retired four-bucket shape: a missing tier field', () => {
+  it('rejects the retired version-1 tier-only shape', () => {
+    expect(isWarmupManifest({ version: 1, tier1: ['/assets/root.js'], tier2: [] })).toBe(false)
     expect(
       isWarmupManifest({
         version: 1,
@@ -152,34 +41,25 @@ describe('distribution/warmup-manifest — isWarmupManifest', () => {
         tier2_auth: [],
       }),
     ).toBe(false)
-    expect(isWarmupManifest({ version: 1, tier1: [], tier2: [] })).toBe(true)
-    expect(isWarmupManifest({ version: 1, tier2: [] })).toBe(false)
   })
 
-  it('rejects a non-string-array tier field', () => {
-    expect(
-      isWarmupManifest({
-        version: 1,
-        tier1: ['/ok', 42],
-        tier2: [],
-      }),
-    ).toBe(false)
-    expect(
-      isWarmupManifest({
-        version: 1,
-        tier1: [],
-        tier2: '/assets/chunk.js',
-      }),
-    ).toBe(false)
+  it('rejects a non-2 version', () => {
+    expect(isWarmupManifest({ ...writtenManifest(), version: 3 })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), version: '2' })).toBe(false)
   })
 
-  it('rejects a non-number version', () => {
-    expect(
-      isWarmupManifest({
-        version: '1',
-        tier1: [],
-        tier2: [],
-      }),
-    ).toBe(false)
+  it('rejects a missing or non-string-array chunk field', () => {
+    expect(isWarmupManifest({ ...writtenManifest(), tier1: undefined })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), tier2: '/assets/chunk.js' })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), entry: ['/ok', 42] })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), routes: [] })).toBe(true)
+  })
+
+  it('rejects a malformed route entry', () => {
+    expect(isWarmupManifest({ ...writtenManifest(), routes: [{ chunks: [] }] })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), routes: [{ id: 'root' }] })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), routes: [{ id: 'root', chunks: '/assets/root.js' }] })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), routes: [{ id: 'root', parentId: 7, chunks: [] }] })).toBe(false)
+    expect(isWarmupManifest({ ...writtenManifest(), routes: { root: { id: 'root', chunks: [] } } })).toBe(false)
   })
 })

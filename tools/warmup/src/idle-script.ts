@@ -3,7 +3,11 @@ interface NetworkInformationLike {
   readonly effectiveType?: string
 }
 
-export function startRouteWarmup(chunks: string[]): void {
+export function startRouteWarmup(chunks: string | string[]): void {
+  if (typeof chunks === 'string') {
+    return
+  }
+
   const connection = (navigator as Navigator & { connection?: NetworkInformationLike }).connection
   if (connection?.saveData) {
     return

@@ -18,9 +18,10 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
   only through `nativeRequire` with a specifier string, never an import). The workspace's design system is the app's own
   (`apps/kobato/src/ui/design/`), not a package.
 - `tools/` — dev support that never ships: `test` (everything an in-process test needs; it depends on no product
-  package) and `pack` (the SEA pipeline, the Vite plugins, the release scripts, the out-of-process `instance/` layer,
-  and `trace/`). Product `src/` never imports a tools package; `pack` → `test` is the only direction between them, and
-  the workspace dependency graph has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
+  package), `pack` (the SEA pipeline, the Vite plugins, the release scripts, the out-of-process `instance/` layer, and
+  `trace/`), and `warmup` (the self-contained route-warmup Vite plugin for React Router front-ends). Product `src/`
+  never imports a tools package; the tools packages point at `@kobato/test` alone among themselves, and the workspace
+  dependency graph has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 Package shape: `package.json`, `AGENTS.md` (required), `src/`, `tests/` mirroring `src/`, config files at the package
 root (`drizzle/` for db). Naming is pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`: `kebab-case.ts`
@@ -69,8 +70,8 @@ and attribution notices. A comment describes the present, never a past state of 
   specifier. Source never imports another package's `tests/` tree: the one sanctioned seam is
   `@kobato/<owner>/tests/utils/<name>` (`tools/test/AGENTS.md` holds the registry).
 - A wildcard export over a code tree is the conditional `{ types: ["./*.ts", "./*.tsx"], default: "./*" }`, and a
-  directory entry landing on an `index.ts` names it. `@kobato/api` and the two tools packages keep explicit `.ts`
-  targets because Vite's config loader hands their graphs to plain Node.
+  directory entry landing on an `index.ts` names it. `@kobato/api` and the tools packages keep explicit `.ts` targets
+  because Vite's config loader hands their graphs to plain Node.
 - No relative specifiers in source or tests. Exceptions: React Router's generated `./+types/*`; the SEA pipeline's two
   build-output entries and `sayaka-entry.ts`'s tools-internal `./sayaka-sea-cli`; generated probe JavaScript; and
   import-scanner fixtures.
