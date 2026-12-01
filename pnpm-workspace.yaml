@@ -4,7 +4,7 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@aws-sdk/client-s3': ^3.1181.0
+  '@aws-sdk/client-s3': ^3.1182.0
   '@base-ui/react': ^1.9.0
   '@chenglou/pretext': ^1.0.0
   '@codemirror/autocomplete': ^6.20.4
@@ -54,10 +54,10 @@ catalog:
   '@opentelemetry/sdk-logs': ^3.1.1
   '@opentelemetry/sdk-metrics': ^3.1.1
   '@opentelemetry/sdk-trace': ^3.1.1
-  '@orpc/client': ^1.17.0
-  '@orpc/contract': ^1.17.0
-  '@orpc/react-query': ^1.17.0
-  '@orpc/server': ^1.17.0
+  '@orpc/client': ^1.17.3
+  '@orpc/contract': ^1.17.3
+  '@orpc/react-query': ^1.17.3
+  '@orpc/server': ^1.17.3
   '@playwright/test': ^1.65.1
   '@react-router/dev': ^8.5.3
   '@react-router/node': ^8.5.3
@@ -82,8 +82,8 @@ catalog:
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
   '@types/trusted-types': ^2.0.7
-  '@uiw/codemirror-extensions-basic-setup': ^4.25.13
-  '@uiw/react-codemirror': ^4.25.13
+  '@uiw/codemirror-extensions-basic-setup': ^4.25.14
+  '@uiw/react-codemirror': ^4.25.14
   '@unovis/react': ^1.8.1
   '@unovis/ts': ^1.8.1
   '@vitejs/plugin-react': ^6.3.0
@@ -110,7 +110,7 @@ catalog:
   katex: ^0.19.1
   lexical: ^0.53.0
   lint-staged: ^17.6.3
-  lucide-react: ^1.84.0
+  lucide-react: ^1.85.0
   lunar-typescript: ^1.8.7
   markdown-it: ^15.0.3
   markdown-it-footnote: ^4.0.0
@@ -124,8 +124,8 @@ catalog:
   nodemailer: ^10.6.2
   opencc-js: ^1.4.2
   oxc-transform-react: ^0.158.0
-  oxfmt: ^0.80.0
-  oxlint: ^1.95.0
+  oxfmt: ^0.81.0
+  oxlint: ^1.96.0
   oxlint-tailwindcss: ^1.17.2
   oxlint-tsgolint: ^7.0.2009
   pino: ^10.4.0
