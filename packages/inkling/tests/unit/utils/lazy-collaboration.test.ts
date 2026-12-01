@@ -1,5 +1,6 @@
 import type { LexicalProviderFactory } from '@kobato/inkling/context/InklingCollaborationContext'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createLazyProviderFactory, type CollaborationChunk } from '@kobato/inkling/services/lazy-collaboration'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +14,7 @@ function deferred<T>() {
 
 function fakeChunk(): CollaborationChunk {
   return {
-    createWebsocketProviderFactory: () => vi.fn() as unknown as LexicalProviderFactory,
+    createWebsocketProviderFactory: () => unsafeCast<LexicalProviderFactory>(vi.fn()),
   }
 }
 

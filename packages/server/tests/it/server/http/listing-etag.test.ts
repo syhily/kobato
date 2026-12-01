@@ -139,9 +139,8 @@ describe('listing representation ETags — same representation', () => {
     const first = await read<OkListing>('/public/content/home', { num: '2' })
     expect(first.kind).toBe('ok')
     expect(first.listing.pageNum).toBe(2)
-    expect((await read<NotModified>('/public/content/home', { num: '2', ifNoneMatch: first.etag })).kind).toBe(
-      'not-modified',
-    )
+    const awaited1 = await read<NotModified>('/public/content/home', { num: '2', ifNoneMatch: first.etag })
+    expect(awaited1.kind).toBe('not-modified')
   })
 
   it('search answers not-modified on a repeat request', async () => {
@@ -149,9 +148,8 @@ describe('listing representation ETags — same representation', () => {
 
     const first = await read<OkListing>('/public/content/search', { keyword: 'react' })
     expect(first.kind).toBe('ok')
-    expect(
-      (await read<NotModified>('/public/content/search', { keyword: 'react', ifNoneMatch: first.etag })).kind,
-    ).toBe('not-modified')
+    const awaited2 = await read<NotModified>('/public/content/search', { keyword: 'react', ifNoneMatch: first.etag })
+    expect(awaited2.kind).toBe('not-modified')
   })
 
   it('category and tag listings answer not-modified on a repeat request', async () => {
@@ -164,25 +162,19 @@ describe('listing representation ETags — same representation', () => {
       scope: { type: 'category', slug: 'general' },
     })
     expect(category.kind).toBe('ok')
-    expect(
-      (
-        await read<NotModified>('/public/content/posts/list', {
-          scope: { type: 'category', slug: 'general' },
-          ifNoneMatch: category.etag,
-        })
-      ).kind,
-    ).toBe('not-modified')
+    const awaited3 = await read<NotModified>('/public/content/posts/list', {
+      scope: { type: 'category', slug: 'general' },
+      ifNoneMatch: category.etag,
+    })
+    expect(awaited3.kind).toBe('not-modified')
 
     const tag = await read<OkListing>('/public/content/posts/list', { scope: { type: 'tag', slug: 'typescript' } })
     expect(tag.kind).toBe('ok')
-    expect(
-      (
-        await read<NotModified>('/public/content/posts/list', {
-          scope: { type: 'tag', slug: 'typescript' },
-          ifNoneMatch: tag.etag,
-        })
-      ).kind,
-    ).toBe('not-modified')
+    const awaited4 = await read<NotModified>('/public/content/posts/list', {
+      scope: { type: 'tag', slug: 'typescript' },
+      ifNoneMatch: tag.etag,
+    })
+    expect(awaited4.kind).toBe('not-modified')
   })
 
   it('archives answers not-modified on a repeat request', async () => {
@@ -190,7 +182,8 @@ describe('listing representation ETags — same representation', () => {
 
     const first = await read<{ kind: string; etag: string }>('/public/content/archives', {})
     expect(first.kind).toBe('ok')
-    expect((await read<NotModified>('/public/content/archives', { ifNoneMatch: first.etag })).kind).toBe('not-modified')
+    const awaited5 = await read<NotModified>('/public/content/archives', { ifNoneMatch: first.etag })
+    expect(awaited5.kind).toBe('not-modified')
   })
 
   it('categories list answers not-modified on a repeat request', async () => {
@@ -198,9 +191,8 @@ describe('listing representation ETags — same representation', () => {
 
     const first = await read<{ kind: string; etag: string }>('/public/content/categories/list', {})
     expect(first.kind).toBe('ok')
-    expect((await read<NotModified>('/public/content/categories/list', { ifNoneMatch: first.etag })).kind).toBe(
-      'not-modified',
-    )
+    const awaited6 = await read<NotModified>('/public/content/categories/list', { ifNoneMatch: first.etag })
+    expect(awaited6.kind).toBe('not-modified')
   })
 })
 

@@ -110,7 +110,7 @@ function githubSearchResponse(items: unknown[]): Response {
 
 function mockFetch(responses: Array<Response | (() => Response)>) {
   let i = 0
-  const fn = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
+  const fn = vi.fn(async (_input: string | URL, _init?: RequestInit) => {
     const r = responses[i]
     i += 1
     return typeof r === 'function' ? r() : (r ?? new Response(null, { status: 404 }))
@@ -847,7 +847,7 @@ describe('domains/comments/services/avatar — serveAvatar', () => {
 
 describe('domains/comments/services/avatar — probeAvatarMirrors', () => {
   it('reports every preset, marking 2xx and 404 reachable and network failures unreachable', async () => {
-    const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+    const fetchFn = vi.fn(async (input: string | URL) => {
       const url = String(input)
       if (url.startsWith('https://gravatar.loli.net/')) {
         return new Response(null, { status: 200 })

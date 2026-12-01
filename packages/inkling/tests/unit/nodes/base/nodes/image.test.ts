@@ -1,7 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
-import { BaseImageNode, $createBaseImageNode, $isImageNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseImageNode, $createBaseImageNode, $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -99,7 +101,7 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const imageNode = $createBaseImageNode({} as Record<string, unknown>)
+          const imageNode = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
 
           expect(imageNode.src).toBe('')
           imageNode.src = '/content/images/2022/11/inkling-lexical.jpg'
@@ -163,7 +165,7 @@ describe('BaseImageNode', function () {
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-image-card inkling-card-hascaption">
                 <img
@@ -200,7 +202,7 @@ describe('BaseImageNode', function () {
             caption: 'Caption \u003cscript\u003ealert(1)\u003c/script\u003e \u003cimg src=x onerror=alert(1)\u003e',
           })
           const { element } = imageNode.exportDOM(editor, exportOptions)
-          const html = (element as HTMLElement).outerHTML
+          const html = htmlElement(element).outerHTML
 
           expect(html).not.toContain('\u003cscript')
           expect(html).not.toContain('onerror')
@@ -221,7 +223,7 @@ describe('BaseImageNode', function () {
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-image-card inkling-card-hascaption">
                 <a href="https://example.com"
@@ -259,7 +261,7 @@ describe('BaseImageNode', function () {
             href: 'javascript:alert(1)',
           })
           const { element } = imageNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).not.toContain('<a')
           expect(output).not.toContain('javascript:')
@@ -277,7 +279,7 @@ describe('BaseImageNode', function () {
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-image-card">
                 <img src="/image.png" class="inkling-image" alt="" loading="lazy" />
@@ -293,10 +295,10 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const imageNode = $createBaseImageNode({} as Record<string, unknown>)
+          const imageNode = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).outerHTML).toBe('<span></span>')
+          expect(htmlElement(element).outerHTML).toBe('<span></span>')
         },
       ),
     )
@@ -318,7 +320,7 @@ describe('BaseImageNode', function () {
               const imageNode = $createBaseImageNode({ src })
               const { element } = imageNode.exportDOM(editor, exportOptions)
 
-              expect((element as HTMLElement).querySelector('img')!.getAttribute('src')).toBe(src)
+              expect(htmlElement(element).querySelector('img')!.getAttribute('src')).toBe(src)
             },
           ),
         )
@@ -341,7 +343,7 @@ describe('BaseImageNode', function () {
               canTransformImage,
               canTransformImageToFormat,
             })
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toBe('<span></span>')
             expect(output).not.toContain('unsupported-scheme:payload')
@@ -361,7 +363,7 @@ describe('BaseImageNode', function () {
           const imageNode = $createBaseImageNode(dataset)
           const { element } = imageNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).classList.contains('inkling-width-wide')).toBe(true)
+          expect(htmlElement(element).classList.contains('inkling-width-wide')).toBe(true)
         },
       ),
     )
@@ -373,12 +375,12 @@ describe('BaseImageNode', function () {
         async function () {
           dataset.width = 3000
           dataset.height = 6000
-          ;(exportOptions.imageOptimization as Record<string, unknown>).defaultMaxWidth = 2000
+          unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
           exportOptions.canTransformImage = () => true
 
           const imageNode = $createBaseImageNode(dataset)
           const { element } = imageNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).toContain('width="2000"')
           expect(output).toContain('height="4000"')
@@ -393,12 +395,12 @@ describe('BaseImageNode', function () {
         async function () {
           dataset.width = 3000
           dataset.height = null
-          ;(exportOptions.imageOptimization as Record<string, unknown>).defaultMaxWidth = 2000
+          unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth = 2000
           exportOptions.canTransformImage = () => true
 
           const imageNode = $createBaseImageNode(dataset)
           const { element } = imageNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).not.toContain('height="0"')
           expect(output).not.toContain('width="2000"')
@@ -417,7 +419,7 @@ describe('BaseImageNode', function () {
 
           const imageNode = $createBaseImageNode(dataset)
           const { element } = imageNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).toContain('width="3000" height="6000"')
         },
@@ -435,7 +437,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('https://example.com/content/images/size/w600/2022/11/inkling-lexical.jpg 600w')
           },
@@ -451,7 +453,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
           },
@@ -463,11 +465,11 @@ describe('BaseImageNode', function () {
         editorTest(
           () => editor,
           async function () {
-            ;(exportOptions.imageOptimization as Record<string, unknown>).srcsets = false
+            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
           },
@@ -483,7 +485,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
           },
@@ -499,7 +501,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
           },
@@ -516,7 +518,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
           },
@@ -533,7 +535,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('/content/images/size/w1600/2022/11/inkling-lexical.jpg 1600w')
             expect(output).toContain('/content/images/2022/11/inkling-lexical.jpg 2000w')
@@ -551,7 +553,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('srcset="/blog/content/images/size/w600/2022/11/inkling-lexical.jpg 600w')
           },
@@ -568,7 +570,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain(
               'https://example.com/blog/content/images/size/w600/2022/11/inkling-lexical.jpg 600w',
@@ -589,7 +591,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('sizes="(min-width: 720px) 720px"')
           },
@@ -607,7 +609,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('sizes="(min-width: 1200px) 1200px"')
           },
@@ -619,11 +621,11 @@ describe('BaseImageNode', function () {
         editorTest(
           () => editor,
           async function () {
-            ;(exportOptions.imageOptimization as Record<string, unknown>).srcsets = false
+            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('srcset=')
             expect(output).not.toContain('sizes=')
@@ -640,7 +642,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).not.toContain('sizes=')
           },
@@ -656,7 +658,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('sizes="(min-width: 720px) 720px"')
           },
@@ -673,7 +675,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('srcset=')
             expect(output).not.toContain('sizes=')
@@ -692,7 +694,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('srcset=')
             expect(output).not.toContain('sizes=')
@@ -711,7 +713,7 @@ describe('BaseImageNode', function () {
 
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
 
             expect(output).toContain('srcset=')
             expect(output).not.toContain('sizes=')
@@ -734,7 +736,7 @@ describe('BaseImageNode', function () {
           async function () {
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, pictureOptions())
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             const picture = el.querySelector('picture')
             expect(picture).not.toBeNull()
@@ -761,7 +763,7 @@ describe('BaseImageNode', function () {
           async function () {
             const imageNode = $createBaseImageNode({ ...dataset, href: 'https://example.com' })
             const { element } = imageNode.exportDOM(editor, pictureOptions())
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             const link = el.querySelector('a[href="https://example.com"]')
             expect(link).not.toBeNull()
@@ -777,7 +779,7 @@ describe('BaseImageNode', function () {
           async function () {
             const imageNode = $createBaseImageNode({ ...dataset, src: '/content/images/2022/11/animation.gif' })
             const { element } = imageNode.exportDOM(editor, pictureOptions())
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             expect(el.querySelector('picture')).toBeNull()
             expect(el.querySelector('img')).not.toBeNull()
@@ -796,7 +798,7 @@ describe('BaseImageNode', function () {
               pictureImageFormats: true,
               canTransformImageToFormat: () => false,
             })
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             expect(el.querySelector('picture')).toBeNull()
             expect(el.querySelector('img')).not.toBeNull()
@@ -811,7 +813,7 @@ describe('BaseImageNode', function () {
           async function () {
             const imageNode = $createBaseImageNode(dataset)
             const { element } = imageNode.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             expect(el.querySelector('picture')).toBeNull()
           },
@@ -829,7 +831,7 @@ describe('BaseImageNode', function () {
           const document = createDocument(`
             <img src="/image.png" alt="Alt text" title="Title text" width="3000" height="2000" />
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/image.png')
@@ -851,7 +853,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" alt="Alt test" title="Title test" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -872,7 +874,7 @@ describe('BaseImageNode', function () {
               <figcaption>&nbsp; <strong>Caption test</strong></figcaption>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -891,7 +893,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('wide')
         },
@@ -908,7 +910,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('full')
@@ -926,7 +928,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" width="640" height="480" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -946,7 +948,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" data-width="640" data-height="480" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -966,7 +968,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" data-image-dimensions="640x480" />
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -988,7 +990,7 @@ describe('BaseImageNode', function () {
               </a>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -1007,7 +1009,7 @@ describe('BaseImageNode', function () {
               <img src="http://example.com/test.png" />
             </a>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseImageNode[]
+          const nodes = unsafeCast<BaseImageNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('http://example.com/test.png')
@@ -1070,7 +1072,7 @@ describe('BaseImageNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [imageNode] = $getRoot().getChildren() as BaseImageNode[]
+            const [imageNode] = unsafeCast<BaseImageNode[]>($getRoot().getChildren())
 
             expect(imageNode.src).toBe('/content/images/2022/11/inkling-lexical.jpg')
             expect(imageNode.width!).toBe(3840)
@@ -1094,7 +1096,7 @@ describe('BaseImageNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseImageNode({} as Record<string, unknown>)
+          const node = $createBaseImageNode(unsafeCast<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

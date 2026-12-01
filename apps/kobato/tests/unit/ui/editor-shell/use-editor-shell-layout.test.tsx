@@ -1,12 +1,14 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
-
 import { renderHook } from '@testing-library/react'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useEditorShellLayout } from '@/ui/editor-shell/use-editor-shell-layout'
 
 const mod_AdminShell = await import('@/ui/shell/AdminShell')
-vi.spyOn(mod_AdminShell, 'useAdminScrollTopLift').mockImplementation(vi.fn() as never)
+vi.spyOn(mod_AdminShell, 'useAdminScrollTopLift').mockImplementation(
+  unsafeCast<typeof mod_AdminShell.useAdminScrollTopLift>(vi.fn()),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()

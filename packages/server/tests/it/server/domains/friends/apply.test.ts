@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
@@ -9,6 +10,7 @@ import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friend
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc } from '@kobato/server/tests/utils/rpc-call'
@@ -45,7 +47,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   enableMail()
 })
 
@@ -60,8 +62,12 @@ async function friendRows(): Promise<(typeof friend.$inferSelect)[]> {
 function lastMailBody(): { to: string; subject: string; html: string } {
   const mailCall = mockFetch.calls.at(-1)
   expect(mailCall).toBeDefined()
-  const body = mailCall!.init?.body as FormData
-  return { to: body.get('to') as string, subject: body.get('subject') as string, html: body.get('html') as string }
+  const body = assertFormData(mailCall!.init?.body)
+  return {
+    to: assertString(body.get('to')),
+    subject: assertString(body.get('subject')),
+    html: assertString(body.get('html')),
+  }
 }
 
 async function seedAdmin(): Promise<number> {
@@ -201,7 +207,7 @@ describe('integration / friends apply → admin approve', () => {
 
   afterEach(async () => {
     await flushAuditLog()
-    resetAllBatchers()
+    await resetAllBatchers()
   })
 
   it('flips visible on approve and the friend appears in listPublicFriends', async () => {

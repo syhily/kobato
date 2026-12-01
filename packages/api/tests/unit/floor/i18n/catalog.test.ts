@@ -8,13 +8,14 @@ import {
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
 type Overrides = Partial<Record<AppLocale, Record<string, string | null>>>
 
 function source(base: Record<string, string>, overrides: Overrides = {}) {
-  const catalogs = {} as Record<AppLocale, Record<string, string>>
+  const catalogs = unsafeCast<Record<AppLocale, Record<string, string>>>({})
   for (const locale of SUPPORTED_LOCALES) {
     const messages: Record<string, string> = { ...base }
     for (const [key, value] of Object.entries(overrides[locale] ?? {})) {

@@ -1,6 +1,8 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 import type { O2Client } from '@kobato/server/domains/observability/o2-client'
+import type { ObservabilitySettingsPatch } from '@kobato/server/domains/observability/provision'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getObservabilityAssets, observabilityAssetFingerprint } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import { testObservabilityConnection } from '@kobato/server/domains/observability/connection'
@@ -11,6 +13,7 @@ import {
 } from '@kobato/server/domains/observability/provision'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
@@ -56,21 +59,21 @@ function fakeClient(overrides: Partial<O2Client> = {}): FakeClient {
     upsertPipeline: vi.fn(async () => 'pid'),
     upsertDashboard: vi.fn(async () => 'dash'),
   }
-  return {
+  return unsafeCast<FakeClient>({
     calls,
     health: vi.fn(async () => undefined),
     listOrganizations: vi.fn(async () => []),
     getVersion: vi.fn(async () => 'v1.1.2'),
     ...calls,
     ...overrides,
-  } as FakeClient
+  })
 }
 
 describe('observability provisioning', () => {
   it('provisions the token, privacy pipeline and all four dashboards on the first run', async () => {
     const assets = getObservabilityAssets()
     const client = fakeClient()
-    const persist = vi.fn(async () => undefined)
+    const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const result = await runObservabilityProvisioning({
       client,
@@ -104,7 +107,7 @@ describe('observability provisioning', () => {
 
   it('reuses a matching token and is idempotent', async () => {
     const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-existing') } as Partial<O2Client>)
-    const persist = vi.fn(async () => undefined)
+    const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const result = await runObservabilityProvisioning({
       client,
@@ -121,7 +124,7 @@ describe('observability provisioning', () => {
 
   it('rotates a token that no longer matches the OpenObserve side', async () => {
     const client = fakeClient({ getRumToken: vi.fn(async () => 'rum-old') } as Partial<O2Client>)
-    const persist = vi.fn(async () => undefined)
+    const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const result = await runObservabilityProvisioning({
       client,
@@ -141,7 +144,7 @@ describe('observability provisioning', () => {
         throw new O2ClientError('forbidden', 'pipelines', 403)
       }),
     } as Partial<O2Client>)
-    const persist = vi.fn(async () => undefined)
+    const persist = vi.fn<(patch: ObservabilitySettingsPatch) => Promise<void>>(async () => undefined)
 
     const error = await runObservabilityProvisioning({
       client,
@@ -151,8 +154,12 @@ describe('observability provisioning', () => {
     }).catch((thrown: unknown) => thrown)
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).descriptor?.messageKey).toBe('admin.settings.observability.error.forbidden')
-    expect(persist).not.toHaveBeenCalledWith(expect.objectContaining({ provisionedFingerprint: expect.anything() }))
+    expect(assertInstance(error, DomainError).descriptor?.messageKey).toBe(
+      'admin.settings.observability.error.forbidden',
+    )
+    for (const [arg] of persist.mock.calls) {
+      expect(arg.provisionedFingerprint).toBeUndefined()
+    }
   })
 
   it('keeps the asset fingerprint deterministic and content-sensitive', () => {
@@ -176,7 +183,7 @@ describe('connection test', () => {
       (thrown: unknown) => thrown,
     )
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).descriptor).toMatchObject({
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
       messageKey: 'admin.settings.observability.error.incomplete',
       params: { field: 'password' },
     })

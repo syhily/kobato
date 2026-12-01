@@ -1,29 +1,31 @@
 import type { FriendRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const sendAdminNotification = vi
   .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
-  .mockImplementation(async () => ({ ok: true }) as never)
+  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 const { sendNewFriendApplication } = await import('@kobato/server/domains/friends/email')
 
 afterAll(() => {
   sendAdminNotification.mockRestore()
 })
 
-const friend = {
+const friend = unsafeCast<FriendRow>({
   website: '小鱼的博客',
   homepage: 'https://blog.example.com',
   description: '记录前端与生活',
   rssUrl: 'https://blog.example.com/feed.xml',
-} as FriendRow
+})
 
 function lastCall(): { subject: string; props: Record<string, unknown> } {
   const calls = sendAdminNotification.mock.calls
   const [{ subject, element }] = calls[calls.length - 1]
-  return { subject, props: element.props as Record<string, unknown> }
+  return { subject, props: assertRecord(element.props) }
 }
 
 describe('friends/email — sendNewFriendApplication', () => {

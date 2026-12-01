@@ -1,6 +1,7 @@
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -50,7 +51,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 async function seedUser(overrides: Record<string, unknown> = {}) {
@@ -77,7 +78,7 @@ async function callResetAction(body: Record<string, string>): Promise<unknown> {
     body: new URLSearchParams({ ...body, csrf_token: CSRF_TOKEN }).toString(),
   })
   try {
-    return await clientAction({ request } as never)
+    return await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request }))
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -87,11 +88,11 @@ async function callResetAction(body: Record<string, string>): Promise<unknown> {
 }
 
 async function readActionData<T>(promise: Promise<unknown>): Promise<T> {
-  const result = (await promise) as { data: T } | T
-  if (result !== null && typeof result === 'object' && 'data' in (result as object)) {
-    return (result as { data: T }).data
+  const result = unsafeCast<{ data: T } | T>(await promise)
+  if (result !== null && typeof result === 'object' && 'data' in unsafeCast<object>(result)) {
+    return unsafeCast<{ data: T }>(result).data
   }
-  return result as T
+  return unsafeCast<T>(result)
 }
 
 describe('routes/signin — password-reset session-revocation (real db + tokens)', () => {

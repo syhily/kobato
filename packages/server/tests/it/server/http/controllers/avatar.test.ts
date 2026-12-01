@@ -69,20 +69,24 @@ describe('avatarRouter.image', () => {
 
   it('buckets the per-avatar key on the lowercased hash — five per second', async () => {
     for (let i = 0; i < 5; i += 1) {
-      expect((await callImage({ hash: 'ABCDEF0123456789' })).kind).toBe('redirect')
+      const awaited1 = await callImage({ hash: 'ABCDEF0123456789' })
+      expect(awaited1.kind).toBe('redirect')
     }
     await expect(callImage({ hash: 'abcdef0123456789' })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
-    expect((await callImage({ hash: 'fedcba9876543210' })).kind).toBe('redirect')
+    const awaited2 = await callImage({ hash: 'fedcba9876543210' })
+    expect(awaited2.kind).toBe('redirect')
   })
 
   it('keeps distinct hashes on independent keyed windows behind one IP bucket', async () => {
     for (let i = 0; i < 5; i += 1) {
-      expect((await callImage({ hash: '1111111111111111' }, '203.0.113.9')).kind).toBe('redirect')
+      const awaited3 = await callImage({ hash: '1111111111111111' }, '203.0.113.9')
+      expect(awaited3.kind).toBe('redirect')
     }
     await expect(callImage({ hash: '1111111111111111' }, '203.0.113.9')).rejects.toMatchObject({
       code: 'TOO_MANY_REQUESTS',
     })
-    expect((await callImage({ hash: '2222222222222222' }, '203.0.113.9')).kind).toBe('redirect')
+    const awaited4 = await callImage({ hash: '2222222222222222' }, '203.0.113.9')
+    expect(awaited4.kind).toBe('redirect')
   })
 
   it('threads the ?s= size query into the domain default bucket', async () => {

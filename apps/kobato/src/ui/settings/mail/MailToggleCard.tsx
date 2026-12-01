@@ -49,9 +49,7 @@ export function MailToggleCard({ mail }: { mail: MailLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="mail-enabled" className="font-normal">
-              {t('admin.settings.mail.toggle.enableLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="mail-enabled">{t('admin.settings.mail.toggle.enableLabel')}</FieldLabel>
           </div>
         </SettingsRow>
         <SettingsRow
@@ -72,7 +70,7 @@ export function MailToggleCard({ mail }: { mail: MailLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="mail-notification-emails" className="font-normal">
+            <FieldLabel htmlFor="mail-notification-emails">
               {t('admin.settings.mail.toggle.notificationsLabel')}
             </FieldLabel>
           </div>

@@ -8,7 +8,7 @@ export { INSERT_BOOKMARK_COMMAND } from '@kobato/inkling/nodes/cards/card-comman
 export type { BookmarkNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const BookmarkNode = assembleCardNodeOnce(bookmarkDeclaration)
-export type BookmarkNode = InstanceType<typeof BookmarkNode>
-export const $createBookmarkNode = (dataset: BookmarkNodeDataset): BookmarkNode => {
+export type BookmarkNodeInstance = InstanceType<typeof BookmarkNode>
+export const $createBookmarkNode = (dataset: BookmarkNodeDataset): BookmarkNodeInstance => {
   return new BookmarkNode(dataset)
 }

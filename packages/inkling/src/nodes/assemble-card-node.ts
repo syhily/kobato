@@ -17,7 +17,6 @@ import { decorateCardNode } from '@kobato/inkling/nodes/card-decorate-slot'
 export type CardNodeClass<TNode extends LexicalNode, D = unknown> = {
   [k in keyof typeof LexicalNode]: (typeof LexicalNode)[k]
 } & {
-  // oxlint-disable-next-line typescript/no-explicit-any
   new (...args: any[]): TNode & { decorate(): ReactNode } & CardSpecFieldMap<D> &
     CardSpecAccessorMap<D> & {
       getDataset(): Record<string, unknown>
@@ -40,9 +39,7 @@ export type CardAssemblyDeclaration = Pick<
 export function assembleCardNode<
   TNode extends LexicalNode,
   D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
-  // oxlint-disable-next-line typescript/no-explicit-any
 >(declaration: D & { baseNode: new (...args: any[]) => TNode }): CardNodeClass<TNode, D> {
-  // oxlint-disable-next-line typescript/no-explicit-any
   const baseNode = declaration.baseNode as new (...args: any[]) => LexicalNode
   class AssembledCardNode extends baseNode {
     static nestedEditors = declaration.nestedEditors
@@ -74,7 +71,6 @@ var assembledCardNodeCache: WeakMap<object, CardNodeClass<LexicalNode>> | undefi
 export function assembleCardNodeOnce<
   TNode extends LexicalNode,
   D extends CardAssemblyDeclaration = CardAssemblyDeclaration,
-  // oxlint-disable-next-line typescript/no-explicit-any
 >(declaration: D & { baseNode: new (...args: any[]) => TNode }): CardNodeClass<TNode, D> {
   assembledCardNodeCache ??= new WeakMap()
   const cached = assembledCardNodeCache.get(declaration)

@@ -1,15 +1,12 @@
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowRightIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Form } from 'react-router'
 
 import type { LoginActionData } from '@/ui/auth/AdminCredentialsForm'
-
-import { inputClasses } from '@/ui/auth/input-classes'
 
 export interface OtpFormProps {
   email: string
@@ -58,7 +55,7 @@ export function OtpForm({ email, sentAt, isSubmitting, csrfToken, actionData }: 
       <Form method="post" action="?action=verifyotp" id="otpForm" className="flex w-full flex-col gap-6">
         {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
         <div className="flex w-full flex-col gap-2">
-          <Label htmlFor="otpForm-otp" className="text-admin-base font-semibold">
+          <Label htmlFor="otpForm-otp" variant="section">
             {t('auth.otp.code')}
           </Label>
           <Input
@@ -73,22 +70,21 @@ export function OtpForm({ email, sentAt, isSubmitting, csrfToken, actionData }: 
             maxLength={6}
             pattern="[0-9]{6}"
             disabled={isSubmitting}
-            className={cn(inputClasses, 'text-center tracking-[0.5em]')}
+            variant="auth"
+            otp
           />
         </div>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-        >
-          {isSubmitting ? (
-            t('auth.otp.verifying')
-          ) : (
-            <>
-              {t('auth.otp.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
-            </>
-          )}
-        </Button>
+        <div className="mt-7">
+          <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+            {isSubmitting ? (
+              t('auth.otp.verifying')
+            ) : (
+              <>
+                {t('auth.otp.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
+              </>
+            )}
+          </Button>
+        </div>
       </Form>
 
       <div className="flex items-center justify-between">

@@ -113,9 +113,12 @@ describe('rate-limit — bucket routing', () => {
 
   it('scopes invite-email counters per admin', async () => {
     const email = 'peer@example.com'
-    expect((await tryInviteByEmailRateLimit(1, email)).count).toBe(1)
-    expect((await tryInviteByEmailRateLimit(2, email)).count).toBe(1)
-    expect((await tryInviteByEmailRateLimit(1, email)).count).toBe(2)
+    const awaited1 = await tryInviteByEmailRateLimit(1, email)
+    expect(awaited1.count).toBe(1)
+    const awaited2 = await tryInviteByEmailRateLimit(2, email)
+    expect(awaited2.count).toBe(1)
+    const awaited3 = await tryInviteByEmailRateLimit(1, email)
+    expect(awaited3.count).toBe(2)
   })
 })
 
@@ -133,7 +136,8 @@ describe('rate-limit — window + exceed branches', () => {
 
   it('reports exceeded=true when the count strictly exceeds maxAttempts', async () => {
     for (let i = 0; i < 60; i += 1) {
-      expect((await tryResourceRateLimit('8.8.8.8')).exceeded).toBe(false)
+      const awaited4 = await tryResourceRateLimit('8.8.8.8')
+      expect(awaited4.exceeded).toBe(false)
     }
 
     const result = await tryResourceRateLimit('8.8.8.8')
@@ -144,16 +148,22 @@ describe('rate-limit — window + exceed branches', () => {
 
   it('reports exceeded=false exactly at the threshold (count === maxAttempts)', async () => {
     expect(await tryInviteByEmailRateLimit(7, 'a@b.c')).toEqual({ count: 1, exceeded: false })
-    expect((await tryInviteByEmailRateLimit(7, 'a@b.c')).exceeded).toBe(false)
-    expect((await tryInviteByEmailRateLimit(7, 'a@b.c')).exceeded).toBe(false)
-    expect((await tryInviteByEmailRateLimit(7, 'a@b.c')).exceeded).toBe(true)
+    const awaited5 = await tryInviteByEmailRateLimit(7, 'a@b.c')
+    expect(awaited5.exceeded).toBe(false)
+    const awaited6 = await tryInviteByEmailRateLimit(7, 'a@b.c')
+    expect(awaited6.exceeded).toBe(false)
+    const awaited7 = await tryInviteByEmailRateLimit(7, 'a@b.c')
+    expect(awaited7.exceeded).toBe(true)
   })
 
   it('applies the settings-driven windowSeconds to the window length', async () => {
-    expect((await tryResourceRateLimit('10.0.0.1')).count).toBe(1)
+    const awaited8 = await tryResourceRateLimit('10.0.0.1')
+    expect(awaited8.count).toBe(1)
     vi.setSystemTime(T0 + 59_000)
-    expect((await tryResourceRateLimit('10.0.0.1')).count).toBe(2)
+    const awaited9 = await tryResourceRateLimit('10.0.0.1')
+    expect(awaited9.count).toBe(2)
     vi.setSystemTime(T0 + 61_000)
-    expect((await tryResourceRateLimit('10.0.0.1')).count).toBe(1)
+    const awaited10 = await tryResourceRateLimit('10.0.0.1')
+    expect(awaited10.count).toBe(1)
   })
 })

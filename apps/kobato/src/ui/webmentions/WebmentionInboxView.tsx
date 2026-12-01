@@ -129,17 +129,19 @@ function VerificationBadge({ mention }: { mention: AdminWebmentionWire }) {
   const streak =
     mention.verifyFailStreak > 0 ? t('admin.webmentions.verifyStreak', { days: mention.verifyFailStreak }) : ''
   return (
-    <Tooltip>
-      <Tooltip.Trigger as="span" className="cursor-help">
-        <Badge variant="destructive">
-          <CircleAlertIcon /> {t('admin.webmentions.verifyFailed')}
-        </Badge>
-      </Tooltip.Trigger>
-      <Tooltip.Content>
-        {mention.lastError ?? t('admin.webmentions.unknownError')}
-        {streak}
-      </Tooltip.Content>
-    </Tooltip>
+    <span className="cursor-help">
+      <Tooltip>
+        <Tooltip.Trigger as="span">
+          <Badge variant="destructive">
+            <CircleAlertIcon /> {t('admin.webmentions.verifyFailed')}
+          </Badge>
+        </Tooltip.Trigger>
+        <Tooltip.Content>
+          {mention.lastError ?? t('admin.webmentions.unknownError')}
+          {streak}
+        </Tooltip.Content>
+      </Tooltip>
+    </span>
   )
 }
 
@@ -169,7 +171,7 @@ function InboxRow({ mention, onApprove, onReject, onReverify, isBusy }: InboxRow
           href={mention.sourceUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-link text-sm break-all hover:underline"
+          className="text-sm break-all text-link hover:underline"
         >
           {mention.title ?? mention.sourceUrl}
         </a>

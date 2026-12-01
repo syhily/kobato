@@ -10,7 +10,7 @@ import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/re
 import { registerLinkMatching } from '@kobato/inkling/plugins/behaviour/register-link-matching'
 import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
 import { registerPasteHandler } from '@kobato/inkling/plugins/behaviour/register-paste-handler'
-import { registerDefaultTransforms } from '@kobato/inkling/transforms/index'
+import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister } from '@lexical/utils'
 import { type RefObject, useEffect, useMemo } from 'react'

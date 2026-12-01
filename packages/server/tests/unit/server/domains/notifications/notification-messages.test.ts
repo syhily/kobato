@@ -2,6 +2,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
 import { createServerTranslator, isServerMessageId } from '@kobato/server/infra/i18n'
 import { describe, expect, it } from 'vitest'
@@ -80,7 +81,7 @@ const CASES: Case[] = [
 
 describe('server notification messages — four locales', () => {
   it('keeps the released key set append-only', () => {
-    const catalogKeys = (Object.keys(serverMessagesEnUS) as ServerMessageId[]).filter((key) =>
+    const catalogKeys = unsafeCast<ServerMessageId[]>(Object.keys(serverMessagesEnUS)).filter((key) =>
       key.startsWith('notification.'),
     )
     expect(catalogKeys).toEqual(expect.arrayContaining([...RELEASED_NOTIFICATION_KEYS]))

@@ -1,33 +1,45 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminFriend } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
 import { FriendsView } from '@/ui/friends/FriendsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: [] as unknown[] } as unknown,
+  data: { pages: unsafeCast<unknown[]>([]) },
   isLoading: true,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
   error: null,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
@@ -42,8 +54,19 @@ describe('snapshot: FriendsView', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the header, search box, include-hidden toggle and skeleton while loading', () => {
@@ -51,6 +74,15 @@ describe('snapshot: FriendsView', () => {
       ...queryMocks.infinite,
       isLoading: true,
       data: { pages: [] },
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).toContain('友链管理')
@@ -66,6 +98,15 @@ describe('snapshot: FriendsView', () => {
       ...queryMocks.infinite,
       isLoading: false,
       data: { pages: [{ friends: [], total: 0, hasMore: false }] },
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).toContain('友链管理')

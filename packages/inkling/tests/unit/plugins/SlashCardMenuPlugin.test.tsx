@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { INSERT_HTML_COMMAND } from '@kobato/inkling/nodes/HtmlNode'
@@ -28,7 +29,7 @@ function createTestEditor(): LexicalEditor {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_NODES,
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -57,37 +58,36 @@ async function setupSlashPlugin() {
     if (!paragraph) {
       return null
     }
-    return {
+    return unsafeCast<Node>({
       nodeType: Node.TEXT_NODE,
       nodeValue: '',
       parentNode: paragraph,
       textContent: '',
-    } as unknown as Node
+    })
   }
 
-  vi.spyOn(window, 'getSelection').mockImplementation(
-    () =>
-      ({
-        get anchorNode() {
-          return getAnchorNode()
-        },
-        get focusNode() {
-          return getAnchorNode()
-        },
-        anchorOffset: 0,
-        focusOffset: 0,
-        get isCollapsed() {
-          return true
-        },
-        get rangeCount() {
-          return 1
-        },
-        removeAllRanges: () => {},
-        addRange: () => {},
-        setBaseAndExtent: () => {},
-        getRangeAt: () => ({}) as Range,
-        toString: () => '',
-      }) as unknown as Selection,
+  vi.spyOn(window, 'getSelection').mockImplementation(() =>
+    unsafeCast<Selection>({
+      get anchorNode() {
+        return getAnchorNode()
+      },
+      get focusNode() {
+        return getAnchorNode()
+      },
+      anchorOffset: 0,
+      focusOffset: 0,
+      get isCollapsed() {
+        return true
+      },
+      get rangeCount() {
+        return 1
+      },
+      removeAllRanges: () => undefined,
+      addRange: () => undefined,
+      setBaseAndExtent: () => undefined,
+      getRangeAt: () => unsafeCast<Range>({}),
+      toString: () => '',
+    }),
   )
 
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({

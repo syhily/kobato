@@ -2,19 +2,19 @@ import type { GalleryImage } from '@kobato/inkling/types/gallery'
 import type { ElementTransformer, MultilineElementTransformer } from '@lexical/markdown'
 import type { Klass, LexicalNode } from 'lexical'
 
-import { $createAudioNode, type AudioNode } from '@kobato/inkling/nodes/AudioNode'
+import { $createAudioNode, type AudioNodeInstance } from '@kobato/inkling/nodes/AudioNode'
 import { getNestedEditorSpecs } from '@kobato/inkling/nodes/base/card-specs'
-import { $createBookmarkNode, type BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
-import { $createButtonNode, type ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
-import { $createCalloutNode, type CalloutNode } from '@kobato/inkling/nodes/CalloutNode'
+import { $createBookmarkNode, type BookmarkNodeInstance } from '@kobato/inkling/nodes/BookmarkNode'
+import { $createButtonNode, type ButtonNodeInstance } from '@kobato/inkling/nodes/ButtonNode'
+import { $createCalloutNode, type CalloutNodeInstance } from '@kobato/inkling/nodes/CalloutNode'
 import { CARD_WRAPPER_NODES } from '@kobato/inkling/nodes/cards/card-wrappers'
 import { type CARD_DECLARATIONS, type CardNodeType } from '@kobato/inkling/nodes/cards/index'
-import { $createFileNode, type FileNode } from '@kobato/inkling/nodes/FileNode'
-import { $createGalleryNode, type GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
-import { $createHtmlNode, type HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+import { $createFileNode, type FileNodeInstance } from '@kobato/inkling/nodes/FileNode'
+import { $createGalleryNode, type GalleryNodeInstance } from '@kobato/inkling/nodes/GalleryNode'
+import { $createHtmlNode, type HtmlNodeInstance } from '@kobato/inkling/nodes/HtmlNode'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
-import { $createToggleNode, type ToggleNode } from '@kobato/inkling/nodes/ToggleNode'
-import { $createVideoNode, type VideoNode } from '@kobato/inkling/nodes/VideoNode'
+import { $createToggleNode, type ToggleNodeInstance } from '@kobato/inkling/nodes/ToggleNode'
+import { $createVideoNode, type VideoNodeInstance } from '@kobato/inkling/nodes/VideoNode'
 
 export const IMAGE_CARD_TRANSFORMER: ElementTransformer = {
   dependencies: [ImageNode],
@@ -142,7 +142,7 @@ type FenceCardNodeType = Extract<(typeof CARD_DECLARATIONS)[number], { markdown:
 
 const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
   audio: {
-    getData: (node: AudioNode) => ({
+    getData: (node: AudioNodeInstance) => ({
       src: node.src,
       caption: node.title,
     }),
@@ -153,7 +153,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   bookmark: {
-    getData: (node: BookmarkNode) => ({
+    getData: (node: BookmarkNodeInstance) => ({
       url: node.url,
       title: node.title,
       description: node.description,
@@ -168,7 +168,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   button: {
-    getData: (node: ButtonNode) => ({
+    getData: (node: ButtonNodeInstance) => ({
       buttonUrl: node.buttonUrl,
       buttonText: node.buttonText,
     }),
@@ -179,7 +179,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   callout: {
-    getData: (node: CalloutNode) => ({
+    getData: (node: CalloutNodeInstance) => ({
       text: node.calloutText,
       backgroundColor: node.backgroundColor,
     }),
@@ -190,7 +190,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   file: {
-    getData: (node: FileNode) => ({
+    getData: (node: FileNodeInstance) => ({
       src: node.src,
       fileName: node.fileName,
       fileCaption: node.fileCaption,
@@ -203,7 +203,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   gallery: {
-    getData: (node: GalleryNode) => ({
+    getData: (node: GalleryNodeInstance) => ({
       images: node.images.flatMap((image) => (typeof image.src === 'string' ? [{ src: image.src }] : [])),
       caption: node.caption,
     }),
@@ -214,11 +214,11 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   html: {
-    getData: (node: HtmlNode) => ({ html: node.html }),
+    getData: (node: HtmlNodeInstance) => ({ html: node.html }),
     createNode: (data) => $createHtmlNode({ html: str(data.html, 'html.html') }),
   },
   toggle: {
-    getData: (node: ToggleNode) => ({
+    getData: (node: ToggleNodeInstance) => ({
       heading: node.heading,
       content: node.content,
     }),
@@ -229,7 +229,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
       }),
   },
   video: {
-    getData: (node: VideoNode) => ({
+    getData: (node: VideoNodeInstance) => ({
       src: node.src,
       caption: node.caption,
       thumbnailSrc: node.thumbnailSrc,

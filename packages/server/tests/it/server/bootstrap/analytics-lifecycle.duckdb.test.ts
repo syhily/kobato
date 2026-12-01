@@ -53,7 +53,7 @@ function makeEvent(overrides: Partial<EnrichedAccessEvent> = {}): EnrichedAccess
 
 async function accessLogPaths(handle: AnalyticsHandle): Promise<unknown[]> {
   const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events ORDER BY blob1')
-  const objects = await rows.getRowObjects()
+  const objects = rows.getRowObjects()
   return objects.map((row) => row.path)
 }
 
@@ -97,7 +97,7 @@ describe('snapshotAnalyticsTo', () => {
 
   it('loses no appends across the window: an event pushed during CHECKPOINT lands after resume', async () => {
     const realWriter = engineOf(analyticsHandle).writer
-    const decorated = Object.create(realWriter) as DuckDbEngine['writer']
+    const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
     decorated.run = async (sql: string) => {
       if (sql === 'CHECKPOINT') {
         pushAccessEvent({ event: makeEvent({ path: '/during' }), envServer: null })
@@ -133,7 +133,7 @@ describe('snapshotAnalyticsTo', () => {
     await flushAccessLog()
 
     const realWriter = engineOf(analyticsHandle).writer
-    const decorated = Object.create(realWriter) as DuckDbEngine['writer']
+    const decorated = unsafeCast<DuckDbEngine['writer']>(Object.create(realWriter))
     let checkpointEntered!: () => void
     const entered = new Promise<void>((resolve) => {
       checkpointEntered = resolve
@@ -151,7 +151,7 @@ describe('snapshotAnalyticsTo', () => {
     }
     decorated.runAndReadAll = (sql: string, params?: never) => realWriter.runAndReadAll(sql, params)
     const realReader = engineOf(analyticsHandle).reader
-    const decoratedReader = Object.create(realReader) as DuckDbEngine['reader']
+    const decoratedReader = unsafeCast<DuckDbEngine['reader']>(Object.create(realReader))
     const maintenanceStatements: string[] = []
     decoratedReader.runAndReadAll = (sql: string, params?: never) => {
       maintenanceStatements.push(sql)

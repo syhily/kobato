@@ -1,6 +1,7 @@
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import { ExtendedTextNode, extendedTextNodeReplacement, TKNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { render, screen } from '@testing-library/react'
 import { createEditor } from 'lexical'
@@ -92,7 +93,7 @@ describe('collaboration context ancestry', () => {
     const nestedEditor = createEditor({
       namespace: 'nested',
       nodes: [ExtendedTextNode, extendedTextNodeReplacement, TKNode],
-      onError: () => {},
+      onError: () => undefined,
     })
     render(
       <>

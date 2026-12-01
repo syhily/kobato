@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 async function seedRegistryRow(slug: string, entityType: 'post' | 'page', entityId: number): Promise<void> {
@@ -40,7 +40,7 @@ function restoreSlug(entityType: 'post' | 'page', entityId: number, slug: string
 
 describe('restoreEntityReclaimingSlug', () => {
   it('reclaims a free slug and returns no warning', async () => {
-    const result = await restoreSlug('post', 1, 'hello')
+    const result = restoreSlug('post', 1, 'hello')
 
     expect(result.restored).toBe(true)
     expect(result.slugConflict).toBeUndefined()
@@ -73,7 +73,7 @@ describe('restoreEntityReclaimingSlug', () => {
     async ({ restoring, owner }) => {
       await seedRegistryRow('hello', owner, 2)
 
-      const result = await restoreSlug(restoring, 1, 'hello')
+      const result = restoreSlug(restoring, 1, 'hello')
 
       expect(result.slugConflict).toEqual({ occupantType: owner })
       const row = await registryRowFor('hello')

@@ -78,7 +78,7 @@ export function FriendApplyForm() {
               </label>
               <Input
                 id="friend-apply-website"
-                className="bg-canvas"
+                variant="canvas"
                 placeholder={t('public.friends.siteName')}
                 name="website"
                 type="text"
@@ -91,7 +91,7 @@ export function FriendApplyForm() {
               </label>
               <Input
                 id="friend-apply-homepage"
-                className="bg-canvas"
+                variant="canvas"
                 placeholder={t('public.friends.homepage')}
                 name="homepage"
                 type="url"
@@ -103,7 +103,7 @@ export function FriendApplyForm() {
               </label>
               <Textarea
                 id="friend-apply-description"
-                className="bg-canvas"
+                variant="canvas"
                 placeholder={t('public.friends.descriptionPlaceholder')}
                 name="description"
                 maxLength={999}
@@ -114,7 +114,7 @@ export function FriendApplyForm() {
               </label>
               <Input
                 id="friend-apply-poster"
-                className="bg-canvas"
+                variant="canvas"
                 placeholder={t('public.friends.poster')}
                 name="poster"
                 type="url"
@@ -124,7 +124,7 @@ export function FriendApplyForm() {
               </label>
               <Input
                 id="friend-apply-rss"
-                className="bg-canvas"
+                variant="canvas"
                 placeholder={t('public.friends.rss')}
                 name="rssUrl"
                 type="url"
@@ -153,7 +153,7 @@ function readFormString(data: FormData, name: string): string | undefined {
 
 function FriendApplyHoneypot() {
   return (
-    <div className="absolute left-[-10000px] size-px overflow-hidden" aria-hidden="true">
+    <div className="absolute left-offscreen size-px overflow-hidden" aria-hidden="true">
       <label htmlFor="friend-apply-contact">Contact</label>
       <input
         id="friend-apply-contact"

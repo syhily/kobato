@@ -6,7 +6,7 @@ interface WordCountProps {
 
 const WordCount = ({ wordCount, selectionWordCount, tkCount }: WordCountProps) => {
   return (
-    <div className="text-grey-600 absolute top-4 left-6 z-20 block cursor-pointer rounded bg-white px-2 py-1 font-mono text-sm tracking-tight dark:bg-transparent">
+    <div className="absolute top-4 left-6 z-20 block cursor-pointer rounded bg-white px-2 py-1 font-mono text-sm tracking-tight text-grey-600 dark:bg-transparent">
       {selectionWordCount !== null && (
         <>
           <span data-testid="selection-word-count">{selectionWordCount}</span>

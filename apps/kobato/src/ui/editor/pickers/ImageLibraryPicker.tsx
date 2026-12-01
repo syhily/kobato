@@ -53,30 +53,32 @@ export function ImageLibraryPicker({ trigger, onPick, open: openProp, onOpenChan
             }
           />
         ) : null}
-        <DialogContent className="max-h-dialog-max-h max-w-3xl">
+        <DialogContent height="viewport" width="3xl">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.imagePicker.title')}</DialogTitle>
           </DialogHeader>
           <div className="flex items-center gap-2">
             <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('admin.editor.imagePicker.search')}
-              className="max-w-md"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="ml-auto"
-              onClick={() => {
-                setOpen(false)
-                setUploadOpen(true)
-              }}
-            >
-              <UploadIcon /> {t('admin.images.upload')}
-            </Button>
+            <div className="w-full max-w-md min-w-0">
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t('admin.editor.imagePicker.search')}
+              />
+            </div>
+            <div className="ml-auto">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setOpen(false)
+                  setUploadOpen(true)
+                }}
+              >
+                <UploadIcon /> {t('admin.images.upload')}
+              </Button>
+            </div>
           </div>
           <div className="max-h-dialog-max-h-sm overflow-y-auto">
             {listQuery.isPending ? (

@@ -1,5 +1,6 @@
 import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 function uniqueViolation(failed: string): Error {
@@ -23,8 +24,8 @@ describe('rethrowSlugConflict', () => {
     const thrown = catchThrown(() => rethrowSlugConflict(uniqueViolation(constraint), entityType, 'hello'))
 
     expect(thrown).toBeInstanceOf(DomainError)
-    expect((thrown as DomainError).code).toBe('CONFLICT')
-    expect((thrown as DomainError).descriptor).toMatchObject({
+    expect(assertInstance(thrown, DomainError).code).toBe('CONFLICT')
+    expect(assertInstance(thrown, DomainError).descriptor).toMatchObject({
       messageKey: 'content.error.slugConflict',
       params: { slug: 'hello' },
     })
@@ -36,8 +37,8 @@ describe('rethrowSlugConflict', () => {
       const thrown = catchThrown(() => rethrowSlugConflict(uniqueViolation('slug_registry.slug'), entityType, 'hello'))
 
       expect(thrown).toBeInstanceOf(DomainError)
-      expect((thrown as DomainError).code).toBe('CONFLICT')
-      expect((thrown as DomainError).descriptor).toMatchObject({
+      expect(assertInstance(thrown, DomainError).code).toBe('CONFLICT')
+      expect(assertInstance(thrown, DomainError).descriptor).toMatchObject({
         messageKey: 'content.error.slugConflict',
         params: { slug: 'hello' },
       })
@@ -50,8 +51,8 @@ describe('rethrowSlugConflict', () => {
     const thrown = catchThrown(() => rethrowSlugConflict(wrapped, 'page', 'hello'))
 
     expect(thrown).toBeInstanceOf(DomainError)
-    expect((thrown as DomainError).code).toBe('CONFLICT')
-    expect((thrown as DomainError).descriptor).toMatchObject({
+    expect(assertInstance(thrown, DomainError).code).toBe('CONFLICT')
+    expect(assertInstance(thrown, DomainError).descriptor).toMatchObject({
       messageKey: 'content.error.slugConflict',
       params: { slug: 'hello' },
     })

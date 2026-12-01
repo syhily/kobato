@@ -71,9 +71,11 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
         <div className="flex flex-col items-center justify-center gap-2 py-32 text-muted-foreground">
           <p className="text-lg text-foreground">{t('admin.list.loadFailed')}</p>
           <p className="text-sm">{userQuery.error?.message ?? t('admin.list.retryHint')}</p>
-          <Button type="button" variant="outline" className="mt-4" onClick={() => void userQuery.refetch()}>
-            {t('common.action.retry')}
-          </Button>
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => void userQuery.refetch()}>
+              {t('common.action.retry')}
+            </Button>
+          </div>
         </div>
       </AdminListPage>
     )
@@ -84,6 +86,10 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
   }
 
   const initial = (user.name || user.email || '?').slice(0, 1).toUpperCase()
+  const badgeStyle: { [key: `--${string}`]: string } = {
+    '--badge-bg': user.badgeColor || 'var(--brand)',
+    '--badge-fg': user.badgeTextColor || 'var(--primary-foreground)',
+  }
 
   return (
     <AdminListPage>
@@ -108,10 +114,12 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-1">
           <Card>
-            <CardContent className="flex flex-col items-center gap-4 text-center">
-              <Avatar className="size-20">
+            <CardContent layout="stack" align="center">
+              <Avatar size="xl">
                 <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-                <AvatarFallback className="bg-muted text-lg font-semibold">{initial}</AvatarFallback>
+                <AvatarFallback size="lg" weight="semibold">
+                  {initial}
+                </AvatarFallback>
               </Avatar>
               <div>
                 <div className="text-lg font-semibold">{user.name}</div>
@@ -123,22 +131,14 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
                 {user.role === 'visitor' && <Badge variant="secondary">{t(ROLE_LABEL_KEYS.visitor)}</Badge>}
                 {user.role === null && <Badge variant="outline">{t('common.role.anonymous')}</Badge>}
                 {user.deletedAt ? (
-                  <Badge variant="outline" className="text-muted-foreground">
-                    {t('admin.users.status.deleted')}
-                  </Badge>
+                  <Badge variant="quiet">{t('admin.users.status.deleted')}</Badge>
                 ) : user.isMuted ? (
                   <Badge variant="destructive">{t('admin.users.status.muted')}</Badge>
                 ) : (
                   <Badge variant="secondary">{t('admin.users.status.normal')}</Badge>
                 )}
                 {user.badgeName && (
-                  <Badge
-                    className="border-transparent"
-                    style={{
-                      backgroundColor: user.badgeColor || 'var(--brand)',
-                      color: user.badgeTextColor || '#fff',
-                    }}
-                  >
+                  <Badge variant="custom" style={badgeStyle}>
                     {user.badgeName}
                   </Badge>
                 )}
@@ -151,7 +151,7 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
               <CardTitle>{t('admin.users.detail.stats')}</CardTitle>
               <CardDescription>{t('admin.users.detail.statsDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-2 text-sm">
+            <CardContent layout="stack-sm" text="sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.users.detail.commentCount')}</span>
                 <span className="font-medium">{user.commentCount}</span>
@@ -168,7 +168,9 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
                   {user.lastCommentAt ? formatLocalDate(new Date(user.lastCommentAt), DATE_FORMAT, config) : '—'}
                 </span>
               </div>
-              <Separator className="my-2" />
+              <div className="my-2">
+                <Separator />
+              </div>
 
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.users.detail.registered')}</span>
@@ -196,19 +198,23 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between gap-2">
-                <span>{t('admin.users.detail.recentComments')}</span>
-                {comments.length > 0 && (
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {t('admin.users.detail.showing', { count: comments.length })}
-                  </span>
-                )}
+              <CardTitle>
+                <span className="flex items-center justify-between gap-2">
+                  <span>{t('admin.users.detail.recentComments')}</span>
+                  {comments.length > 0 && (
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {t('admin.users.detail.showing', { count: comments.length })}
+                    </span>
+                  )}
+                </span>
               </CardTitle>
               <CardDescription>{t('admin.users.detail.recentCommentsDescription')}</CardDescription>
             </CardHeader>
             <CardContent>
               {commentsQuery.isPending && comments.length === 0 ? (
-                <Skeleton className="h-32 w-full" />
+                <div className="h-32 w-full">
+                  <Skeleton fill />
+                </div>
               ) : commentsQuery.isError ? (
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm text-destructive">{t('admin.users.detail.commentsLoadFailed')}</p>
@@ -236,10 +242,9 @@ export function UserDetailView({ userId, currentUserId, navigate, passkeyEnabled
                         </span>
                         {c.isPending && <Badge variant="destructive">{t('admin.users.detail.pending')}</Badge>}
                       </div>
-                      <CommentContentHtml
-                        content={c.content}
-                        className="comment-content typeset typeset-comment mt-1 line-clamp-3 text-sm leading-snug wrap-break-word whitespace-normal [&>*]:!my-0"
-                      />
+                      <div className="mt-1">
+                        <CommentContentHtml content={c.content} variant="excerpt" />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -256,17 +261,27 @@ function UserDetailSkeleton() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <Card>
-        <CardContent className="flex flex-col items-center gap-3">
-          <Skeleton className="size-20 rounded-full" />
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-3 w-32" />
+        <CardContent layout="stack-md" align="center">
+          <div className="size-20">
+            <Skeleton radius="full" fill />
+          </div>
+          <div className="h-4 w-24">
+            <Skeleton fill />
+          </div>
+          <div className="h-3 w-32">
+            <Skeleton fill />
+          </div>
         </CardContent>
       </Card>
-      <Card className="lg:col-span-2">
-        <CardContent>
-          <Skeleton className="h-64 w-full" />
-        </CardContent>
-      </Card>
+      <div className="lg:col-span-2">
+        <Card>
+          <CardContent>
+            <div className="h-64 w-full">
+              <Skeleton fill />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

@@ -27,7 +27,7 @@ export function SettingGroup({ title, description, children, className, actions,
               {description && <p className="mt-1 mr-5 text-sm text-muted-foreground">{description}</p>}
             </div>
           )}
-          <div className="mt-[-5px] -mr-1 flex shrink-0 items-center gap-2">
+          <div className="-mt-1.25 -mr-1 flex shrink-0 items-center gap-2">
             {actions}
             {saveState === 'saving' ? (
               <span className="flex items-center gap-1 text-xs text-muted-foreground">

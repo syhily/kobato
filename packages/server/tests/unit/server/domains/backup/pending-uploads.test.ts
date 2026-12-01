@@ -9,6 +9,7 @@ import {
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let seq = 0
@@ -105,8 +106,10 @@ describe('pending encrypted uploads', () => {
       }
     })()
     expect(error).toBeInstanceOf(ActionFailure)
-    expect((error as ActionFailure).status).toBe(429)
-    expect((error as ActionFailure).descriptor).toMatchObject({ messageKey: 'backup.error.decryptQueueFull' })
+    expect(assertInstance(error, ActionFailure).status).toBe(429)
+    expect(assertInstance(error, ActionFailure).descriptor).toMatchObject({
+      messageKey: 'backup.error.decryptQueueFull',
+    })
   })
 })
 

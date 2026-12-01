@@ -1,5 +1,6 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
-import { $createImageNode, ImageNode, type ImageNode as ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, ImageNode, type ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
@@ -54,7 +55,7 @@ describe('selector-insertion', () => {
       expect(images).toHaveLength(1)
       expect(images[0].getKey()).not.toBe(placeholderKey)
       expect(images[0].src).toBe('https://example.com/picked.gif')
-      expect((images[0] as ImageNodeInstance).__isImageHidden).toBeFalsy()
+      expect(unsafeCast<ImageNodeInstance>(images[0]).__isImageHidden).toBeFalsy()
     })
   })
 

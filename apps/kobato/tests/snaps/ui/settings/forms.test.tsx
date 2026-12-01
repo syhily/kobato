@@ -8,8 +8,9 @@ import type {
   SocialItem,
 } from '@kobato/api/floor/settings/types'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { CacheView } from '@/ui/settings/cache/CacheView'
@@ -17,17 +18,25 @@ import { FontsForm } from '@/ui/settings/FontsForm'
 import { NavigationEditor } from '@/ui/settings/navigation/NavigationEditor'
 import { SecurityForm } from '@/ui/settings/security/SecurityForm'
 
-const cacheQueryMocks = mockTanstackQuery()
+const cacheQueryMocks = typedQueryMocks()
 
 cacheQueryMocks.query = {
-  data: null as AdminCacheStatsDto | null,
+  data: unsafeCast<AdminCacheStatsDto | null>(null),
   isPending: false,
-  error: null as unknown,
+  error: null,
+  isLoading: false,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
 }
 
 cacheQueryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 vi.mock('react-router', async () => {
@@ -39,16 +48,15 @@ vi.mock('react-router', async () => {
 })
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        cache: {
-          getStats: vi.fn(async () => ({})),
-          clear: vi.fn(async () => ({})),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      cache: {
+        getStats: vi.fn(async () => ({})),
+        clear: vi.fn(async () => ({})),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {
@@ -177,7 +185,7 @@ describe('snapshot: NavigationEditor', () => {
     const nav: NavigationSettings = {
       navigation: {
         sideNav: [],
-        footerNav: [{ type: 'social', network: 'wechat' } as FooterNavItem],
+        footerNav: [unsafeCast<FooterNavItem>({ type: 'social', network: 'wechat' })],
       },
     }
     const html = stableHtml(renderToHtml(<NavigationEditor navigation={nav} socials={socials} />))
@@ -243,6 +251,10 @@ describe('snapshot: CacheView', () => {
       data: makePopulatedStats(),
       isPending: false,
       error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderToHtml(<CacheView cache={baseCacheSlice} />))
     expect(html).toContain('一键清空')
@@ -259,7 +271,15 @@ describe('snapshot: CacheView', () => {
   })
 
   it('renders the loading description when stats are still pending', () => {
-    cacheQueryMocks.query = { data: null, isPending: true, error: null }
+    cacheQueryMocks.query = {
+      data: null,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderToHtml(<CacheView cache={baseCacheSlice} />))
     expect(html).toContain('正在读取缓存统计…')
     expect(html).toContain('受保护的缓存（只读）')
@@ -270,6 +290,10 @@ describe('snapshot: CacheView', () => {
       data: null,
       isPending: false,
       error: new Error('boom'),
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderToHtml(<CacheView cache={baseCacheSlice} />))
     expect(html).toContain('读取缓存统计失败')
@@ -280,6 +304,10 @@ describe('snapshot: CacheView', () => {
       data: { ...makePopulatedStats(), total: 0, buckets: [], reserved: [] },
       isPending: false,
       error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderToHtml(<CacheView cache={baseCacheSlice} />))
     expect(html).toContain('当前共 0 条缓存')

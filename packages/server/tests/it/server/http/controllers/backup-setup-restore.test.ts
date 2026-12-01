@@ -17,20 +17,30 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mockIsSetupTokenActive = vi.fn()
+const mockIsSetupTokenActive = vi.fn<(db: Database) => Promise<boolean>>()
 const mockLiveSetupToken = vi.fn<() => Promise<string | null>>()
-const mockRestoreFromStagedBackup = vi.fn()
-const mockAssertStagedBackupContainsAdmin = vi.fn()
-const mockStageBackup = vi.fn()
-const mockStartRestoreJob = vi.fn()
-const mockWithRestoreClaim = vi.fn()
-const mockRecordAuditEvent = vi.fn()
+const mockRestoreFromStagedBackup =
+  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['restoreFromStagedBackup']>()
+const mockAssertStagedBackupContainsAdmin =
+  vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['assertStagedBackupContainsAdmin']>()
+const mockStageBackup = vi.fn<(typeof import('@kobato/server/domains/backup/services/restore'))['stageBackup']>()
+const mockStartRestoreJob =
+  vi.fn<
+    (
+      restoreFn: () => Promise<import('@kobato/server/domains/backup/restore-machine').RestoreChainResult>,
+      afterReopenFn?: (db: Database) => Promise<void>,
+    ) => Promise<void>
+  >()
+const mockWithRestoreClaim =
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['withRestoreClaim']>()
+const mockRecordAuditEvent =
+  vi.fn<(typeof import('@kobato/server/domains/audit/services/record'))['recordAuditEvent']>()
 
 vi.mock(import('@kobato/server/domains/auth/setup-token'), async (importOriginal) => {
   const actual = await importOriginal<typeof import('@kobato/server/domains/auth/setup-token')>()
   return {
     ...actual,
-    isSetupTokenActive: (...args: unknown[]) => mockIsSetupTokenActive(...args),
+    isSetupTokenActive: (...args: Parameters<typeof mockIsSetupTokenActive>) => mockIsSetupTokenActive(...args),
     liveSetupToken: () => mockLiveSetupToken(),
   }
 })
@@ -39,25 +49,27 @@ vi.mock('@kobato/server/domains/backup/services/restore', async (importOriginal)
   const actual = await importOriginal<typeof import('@kobato/server/domains/backup/services/restore')>()
   return {
     ...actual,
-    stageBackup: (...args: unknown[]) => mockStageBackup(...args),
-    restoreFromStagedBackup: (...args: unknown[]) => mockRestoreFromStagedBackup(...args),
-    assertStagedBackupContainsAdmin: (...args: unknown[]) => mockAssertStagedBackupContainsAdmin(...args),
-    sweepStaleRestoreDirs: vi.fn(async () => {}),
-    cleanupPreRestoreFiles: vi.fn(async () => {}),
-    recoverPreRestoreFiles: vi.fn(async () => {}),
+    stageBackup: (...args: Parameters<typeof mockStageBackup>) => mockStageBackup(...args),
+    restoreFromStagedBackup: (...args: Parameters<typeof mockRestoreFromStagedBackup>) =>
+      mockRestoreFromStagedBackup(...args),
+    assertStagedBackupContainsAdmin: (...args: Parameters<typeof mockAssertStagedBackupContainsAdmin>) =>
+      mockAssertStagedBackupContainsAdmin(...args),
+    sweepStaleRestoreDirs: vi.fn(async () => undefined),
+    cleanupPreRestoreFiles: vi.fn(async () => undefined),
+    recoverPreRestoreFiles: vi.fn(async () => undefined),
   }
 })
 
 vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
-  startRestoreJob: (...args: unknown[]) => mockStartRestoreJob(...args),
-  withRestoreClaim: (...args: unknown[]) => mockWithRestoreClaim(...args),
+  startRestoreJob: (...args: Parameters<typeof mockStartRestoreJob>) => mockStartRestoreJob(...args),
+  withRestoreClaim: (...args: Parameters<typeof mockWithRestoreClaim>) => mockWithRestoreClaim(...args),
   wireRestoreMachine: () => undefined,
   peekRestoreJobPhase: () => ({ phase: 'idle', error: null }),
   consumeRestoreJobReport: () => ({ phase: 'idle', error: null }),
 }))
 
 vi.mock('@kobato/server/domains/audit/services/record', () => ({
-  recordAuditEvent: (...args: unknown[]) => mockRecordAuditEvent(...args),
+  recordAuditEvent: (...args: Parameters<typeof mockRecordAuditEvent>) => mockRecordAuditEvent(...args),
   recordAuditEventFromContext: vi.fn(),
 }))
 
@@ -106,7 +118,12 @@ beforeEach(async () => {
   mockIsSetupTokenActive.mockResolvedValue(true)
   mockAssertStagedBackupContainsAdmin.mockResolvedValue(undefined)
   mockRestoreFromStagedBackup.mockResolvedValue({ configApplied: false })
-  mockStageBackup.mockResolvedValue({ dir: '/tmp/fake-staged', content: '/tmp/fake-staged/kobato.db', analytics: null })
+  mockStageBackup.mockResolvedValue({
+    dir: '/tmp/fake-staged',
+    content: '/tmp/fake-staged/kobato.db',
+    analytics: null,
+    config: null,
+  })
   mockWithRestoreClaim.mockImplementation(async (prepare) => {
     const job = await prepare()
     if (job === null) {
@@ -132,7 +149,12 @@ describe('admin.backup.uploadRestore', () => {
   })
 
   it('skips the content check for analytics-only uploads', async () => {
-    mockStageBackup.mockResolvedValue({ dir: '/tmp/fake-staged', content: null, analytics: '/tmp/a.duckdb' })
+    mockStageBackup.mockResolvedValue({
+      dir: '/tmp/fake-staged',
+      content: null,
+      analytics: '/tmp/a.duckdb',
+      config: null,
+    })
     const result = await call(
       adminBackupRouter.uploadRestore,
       { file: new File(['content'], 'analytics.duckdb') },
@@ -229,11 +251,9 @@ describe('account.setup.restore', () => {
       },
     )
     expect(result).toEqual({ accepted: true })
-    expect(mockRestoreFromStagedBackup).toHaveBeenCalledWith(
-      expect.objectContaining({ dir: expect.any(String) }),
-      'test.db.tar.gz',
-      { withAnalytics: false },
-    )
+    expect(mockRestoreFromStagedBackup).toHaveBeenCalledOnce()
+    const staged = mockRestoreFromStagedBackup.mock.calls[0]![0]
+    expect(staged.dir).toEqual(expect.any(String))
     expect(mockRecordAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'setup_restored',

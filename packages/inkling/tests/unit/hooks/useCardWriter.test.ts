@@ -11,7 +11,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
 }))
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: [HtmlNode], onError: () => {} })
+  return createEditor({ namespace: 'test', nodes: [HtmlNode], onError: () => undefined })
 }
 
 function addHtmlNode(editor: LexicalEditor): Promise<NodeKey> {
@@ -26,7 +26,7 @@ function addHtmlNode(editor: LexicalEditor): Promise<NodeKey> {
 }
 
 async function flushCommit() {
-  await act(async () => {})
+  await act(async () => undefined)
 }
 
 describe('useCardWriter', () => {

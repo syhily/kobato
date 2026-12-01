@@ -1,11 +1,14 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mathMock = vi.hoisted(() => vi.fn())
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() => ({ admin: { renders: { math: mathMock } } }) as never)
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({ admin: { renders: { math: mathMock } } }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()

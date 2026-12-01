@@ -2,13 +2,11 @@ import { MIN_PASSWORD_LENGTH } from '@kobato/api/floor/auth/security'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Form } from 'react-router'
 
-import { inputClasses } from '@/ui/auth/input-classes'
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
 
 export interface ResetPasswordFormProps {
@@ -27,7 +25,7 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
       <input type="hidden" name="reset_token" value={token} />
       {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
       <div className="flex w-full flex-col gap-2">
-        <Label htmlFor="loginForm-password" className="text-admin-base font-semibold">
+        <Label htmlFor="loginForm-password" variant="section">
           {t('auth.reset.newPassword')}
         </Label>
         <div className="relative w-full">
@@ -40,26 +38,25 @@ export function ResetPasswordForm({ action, token, isSubmitting, csrfToken }: Re
             required
             minLength={MIN_PASSWORD_LENGTH}
             disabled={isSubmitting}
-            className={cn(inputClasses, 'pr-12')}
+            variant="auth"
+            iconEnd="lg"
           />
-          <div className="absolute top-3 right-2 bottom-3 flex items-center">
+          <div className="absolute inset-y-3 right-2 flex items-center">
             <PasswordToggle show={showPassword} onToggle={() => setShowPassword((v) => !v)} />
           </div>
         </div>
       </div>
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-      >
-        {isSubmitting ? (
-          t('auth.reset.saving')
-        ) : (
-          <>
-            {t('auth.reset.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
-          </>
-        )}
-      </Button>
+      <div className="mt-7">
+        <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+          {isSubmitting ? (
+            t('auth.reset.saving')
+          ) : (
+            <>
+              {t('auth.reset.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
+            </>
+          )}
+        </Button>
+      </div>
     </Form>
   )
 }

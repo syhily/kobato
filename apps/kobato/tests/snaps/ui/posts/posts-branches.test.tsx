@@ -1,64 +1,80 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PostFilterFieldKey } from '@/ui/posts/filter-fields'
 
 import { PostsView } from '@/ui/posts/PostsView'
 
-const mocks = mockTanstackQuery()
+const mocks = typedQueryMocks<{ posts: AdminPostDto[]; total: number; hasMore: boolean }>()
 
-mocks.filters = [] as ActiveFilter<PostFilterFieldKey>[]
+let filters: ActiveFilter<PostFilterFieldKey>[] = []
 
-mocks.dispatch = vi.fn()
+let dispatch = vi.fn()
 
-mocks.sources = {
-  categories: [] as { id: string; name: string }[],
-  tags: [] as string[],
-  authors: [] as { id: string; name: string }[],
+let sources = {
+  categories: unsafeCast<{ id: string; name: string }[]>([]),
+  tags: unsafeCast<string[]>([]),
+  authors: unsafeCast<{ id: string; name: string }[]>([]),
 }
+
+mocks.filters = filters
+
+mocks.dispatch = dispatch
+
+mocks.sources = sources
 
 mocks.infinite = {
-  data: undefined as { pages: { posts: AdminPostDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: undefined,
   isLoading: true,
-  error: null as Error | null,
-  hasNextPage: false,
-  isFetchingNextPage: false,
-  fetchNextPage: vi.fn(),
-}
-
-mocks.query = {
-  data: null as unknown,
   isPending: false,
   isFetching: false,
+  isError: false,
+  isFetchingNextPage: false,
+  isFetchNextPageError: false,
+  error: null,
+  hasNextPage: false,
+  fetchNextPage: vi.fn(),
+  refetch: vi.fn(),
+} satisfies InfiniteMockSlot<{ posts: AdminPostDto[]; total: number; hasMore: boolean }>
+
+mocks.query = {
+  data: null,
+  isLoading: false,
+  isPending: false,
+  isFetching: false,
+  isError: false,
   error: null,
   refetch: vi.fn(),
-}
+} satisfies QueryMockSlot
 
 const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
 const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
-vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((() => ({
-  filters: mocks.filters,
-  hasFilters: mocks.filters.length > 0,
-  dispatch: mocks.dispatch,
-  queryInput: () => ({}),
-  text: () => ({ op: 'contains', value: '' }),
-  dateSingle: () => null,
-  dateRange: () => null,
-  bar: {
-    fields: buildPostFilterFields(mocks.sources, tZhCN),
-    filters: mocks.filters,
-    search: {},
-    onAddFilter: vi.fn(),
-    onRemoveFilter: vi.fn(),
-    onClearFilters: vi.fn(),
-  },
-})) as never)
+vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(() =>
+  unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
+    filters,
+    hasFilters: filters.length > 0,
+    dispatch,
+    queryInput: () => ({}),
+    text: () => ({ op: 'contains', value: '' }),
+    dateSingle: () => null,
+    dateRange: () => null,
+    bar: {
+      fields: buildPostFilterFields(sources, tZhCN),
+      filters,
+      search: {},
+      onAddFilter: vi.fn(),
+      onRemoveFilter: vi.fn(),
+      onClearFilters: vi.fn(),
+    },
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -92,9 +108,12 @@ function resetQueries(): void {
 
 describe('snapshot: PostsView branches', () => {
   beforeEach(() => {
-    mocks.filters = []
-    mocks.dispatch = vi.fn()
-    mocks.sources = { categories: [], tags: [], authors: [] }
+    filters = []
+    dispatch = vi.fn()
+    sources = { categories: [], tags: [], authors: [] }
+    mocks.filters = filters
+    mocks.dispatch = dispatch
+    mocks.sources = sources
     resetQueries()
   })
 
@@ -145,7 +164,8 @@ describe('snapshot: PostsView branches', () => {
     ['deleted', '已删除'],
   ] as const)('renders the status pill labelled %s for the %s value', (value, label) => {
     setList([])
-    mocks.filters = [{ field: 'status', value, label }]
+    filters = [{ field: 'status', value, label }]
+    mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
     expect(html).toContain('状态')
     expect(html).toContain(label)
@@ -155,8 +175,9 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the category pill with the resolved option label', () => {
     setList([])
-    mocks.sources.categories = [{ id: 'c-1', name: '前端' }]
-    mocks.filters = [{ field: 'category', value: 'c-1', label: '前端' }]
+    sources.categories = [{ id: 'c-1', name: '前端' }]
+    filters = [{ field: 'category', value: 'c-1', label: '前端' }]
+    mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
     expect(html).toContain('分类')
     expect(html).toContain('前端')
@@ -164,8 +185,9 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the tag pill', () => {
     setList([])
-    mocks.sources.tags = ['react']
-    mocks.filters = [{ field: 'tag', value: 'react', label: 'react' }]
+    sources.tags = ['react']
+    filters = [{ field: 'tag', value: 'react', label: 'react' }]
+    mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
     expect(html).toContain('标签')
     expect(html).toContain('react')
@@ -173,8 +195,9 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the author pill with the resolved option label', () => {
     setList([])
-    mocks.sources.authors = [{ id: 'u-1', name: '雨帆' }]
-    mocks.filters = [{ field: 'author', value: 'u-1', label: '雨帆' }]
+    sources.authors = [{ id: 'u-1', name: '雨帆' }]
+    filters = [{ field: 'author', value: 'u-1', label: '雨帆' }]
+    mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
     expect(html).toContain('作者')
     expect(html).toContain('雨帆')

@@ -4,7 +4,7 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@aws-sdk/client-s3': ^3.1179.0
+  '@aws-sdk/client-s3': ^3.1181.0
   '@base-ui/react': ^1.9.0
   '@chenglou/pretext': ^1.0.0
   '@codemirror/autocomplete': ^6.20.4
@@ -54,13 +54,14 @@ catalog:
   '@opentelemetry/sdk-logs': ^3.1.1
   '@opentelemetry/sdk-metrics': ^3.1.1
   '@opentelemetry/sdk-trace': ^3.1.1
-  '@orpc/client': ^1.16.7
-  '@orpc/contract': ^1.16.7
-  '@orpc/react-query': ^1.16.7
-  '@orpc/server': ^1.16.7
+  '@orpc/client': ^1.17.0
+  '@orpc/contract': ^1.17.0
+  '@orpc/react-query': ^1.17.0
+  '@orpc/server': ^1.17.0
   '@playwright/test': ^1.65.1
   '@react-router/dev': ^8.5.3
   '@react-router/node': ^8.5.3
+  '@shadcn/lint': ^0.2.5
   '@shikijs/transformers': ^4.6.0
   '@simplewebauthn/browser': ^14.0.0
   '@simplewebauthn/server': ^14.1.0
@@ -120,11 +121,12 @@ catalog:
   medium-zoom: ^1.1.2
   motion: ^14.14.0
   node-device-detector: ^2.2.9
-  nodemailer: ^10.6.1
+  nodemailer: ^10.6.2
   opencc-js: ^1.4.2
   oxc-transform-react: ^0.158.0
   oxfmt: ^0.80.0
   oxlint: ^1.95.0
+  oxlint-tailwindcss: ^1.17.2
   oxlint-tsgolint: ^7.0.2009
   pino: ^10.4.0
   pinyin-pro: ^3.29.5

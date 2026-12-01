@@ -67,12 +67,11 @@ describe('lexical/toc', () => {
   it('carries the heading fields and an empty child list on every leaf', () => {
     const toc = generateToC([heading(2, 'a'), heading(2, 'b')], { minHeadingLevel: 2, maxHeadingLevel: 4 })
     for (const item of toc) {
-      expect(item).toEqual({
-        depth: expect.any(Number),
-        slug: expect.any(String),
-        text: expect.any(String),
-        children: [],
-      })
+      expect(Object.keys(item).sort()).toEqual(['children', 'depth', 'slug', 'text'])
+      expect(typeof item.depth).toBe('number')
+      expect(typeof item.slug).toBe('string')
+      expect(typeof item.text).toBe('string')
+      expect(item.children).toEqual([])
     }
   })
 })

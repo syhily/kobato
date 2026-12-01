@@ -1,16 +1,18 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { describe, expect, it, vi } from 'vitest'
 
-function stubLog(): Logger {
-  return { warn: vi.fn() } as unknown as Logger
+function stubLog(): { logger: Logger; warn: ReturnType<typeof vi.fn> } {
+  const warn = vi.fn()
+  return { logger: unsafeCast<Logger>({ warn }), warn }
 }
 
 describe('runDueRows', () => {
   it('handles every picked row in order and returns the picked count', async () => {
     const handled: number[] = []
-    const log = stubLog()
+    const { logger: log, warn } = stubLog()
     const processed = await runDueRows({
       pick: () => Promise.resolve([{ id: 1 }, { id: 2 }, { id: 3 }]),
       handleRow: (row) => {
@@ -23,12 +25,12 @@ describe('runDueRows', () => {
 
     expect(handled).toEqual([1, 2, 3])
     expect(processed).toBe(3)
-    expect(log.warn).not.toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
   })
 
   it('isolates a throwing row: later rows still run, count still returned', async () => {
     const handled: number[] = []
-    const log = stubLog()
+    const { logger: log, warn } = stubLog()
     const processed = await runDueRows<{ id: number }>({
       pick: () => Promise.resolve([{ id: 1 }, { id: 2 }, { id: 3 }]),
       handleRow: (row) => {
@@ -44,12 +46,12 @@ describe('runDueRows', () => {
 
     expect(handled).toEqual([1, 3])
     expect(processed).toBe(3)
-    expect(log.warn).toHaveBeenCalledWith('Webmention test row processing threw', { id: 2, error: 'Error: boom' })
+    expect(warn).toHaveBeenCalledWith('Webmention test row processing threw', { id: 2, error: 'Error: boom' })
   })
 
   it('runs onRowError with the row and error after the warn line', async () => {
     const order: string[] = []
-    const log = stubLog()
+    const { logger: log } = stubLog()
     log.warn = vi.fn(() => order.push('warn'))
     const onRowError = vi.fn(async (row: { id: number }) => {
       order.push(`recover:${row.id}`)
@@ -76,7 +78,7 @@ describe('runDueRows', () => {
       runDueRows({
         pick: () => Promise.reject(new Error('db down')),
         handleRow,
-        log: stubLog(),
+        log: stubLog().logger,
         rowThrewMessage: 'row threw',
       }),
     ).rejects.toThrow('db down')

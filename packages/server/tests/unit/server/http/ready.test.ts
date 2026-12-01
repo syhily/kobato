@@ -2,6 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { ServerPhase } from '@kobato/server/infra/lifecycle'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   peekRestoreJobPhase,
   resetRestoreMachine,
@@ -22,10 +23,10 @@ function resetPhaseTo(phase: ServerPhase): void {
 
 function wireNoopMachine(): void {
   const deps: RestoreMachineDeps = {
-    drain: () => {},
-    prepareForSwap: () => {},
-    reopenAfterSwap: async () => ({}) as Database,
-    complete: async () => {},
+    drain: () => undefined,
+    prepareForSwap: () => undefined,
+    reopenAfterSwap: async () => unsafeCast<Database>({}),
+    complete: async () => undefined,
   }
   wireRestoreMachine(deps)
 }
@@ -49,7 +50,7 @@ describe('/ready endpoint', () => {
   it('returns 200 when phase is running', async () => {
     const res = await app().request('/ready')
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { status: string }
+    const body = unsafeCast<{ status: string }>(await res.json())
     expect(body.status).toBe('ok')
   })
 
@@ -60,7 +61,7 @@ describe('/ready endpoint', () => {
 
     const res = await app().request('/ready')
     expect(res.status).toBe(503)
-    const body = (await res.json()) as { status: string; restore: { phase: string } }
+    const body = unsafeCast<{ status: string; restore: { phase: string } }>(await res.json())
     expect(body.status).toBe('restarting')
     expect(body.restore.phase).toBe('draining')
   })
@@ -78,7 +79,7 @@ describe('/ready endpoint', () => {
 
     const res = await app().request('/ready')
     expect(res.status).toBe(503)
-    const body = (await res.json()) as { status: string; restore: { phase: string; error?: string } }
+    const body = unsafeCast<{ status: string; restore: { phase: string; error?: string } }>(await res.json())
     expect(body.restore.phase).toBe('failed')
     expect(body.restore.error).toBe('restore exited with code 1')
   })
@@ -89,10 +90,13 @@ describe('/ready endpoint', () => {
     const { honoInstallGateMiddleware } = await import('@kobato/server/http/middlewares/install-gate')
     const gated = new Hono<Env>()
     gated.use('*', async (c, next) => {
-      c.set('requestContext', {
-        url: new URL(c.req.url),
-        db,
-      } as unknown as Env['Variables']['requestContext'])
+      c.set(
+        'requestContext',
+        unsafeCast<Env['Variables']['requestContext']>({
+          url: new URL(c.req.url),
+          db,
+        }),
+      )
       await next()
     })
     gated.use(honoInstallGateMiddleware)

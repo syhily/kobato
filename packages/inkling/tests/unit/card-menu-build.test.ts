@@ -1,10 +1,36 @@
 import type { CardConfig, SnippetItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import type { CardMenuSource, ResolveMenuLabel } from '@kobato/inkling/nodes/cards/card-menu-build'
+import type { CardMenuSource, ResolveMenuLabel, ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { buildCardMenu } from '@kobato/inkling/nodes/cards/card-menu-build'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { createCommand } from 'lexical'
 import { describe, expect, it } from 'vitest'
+
+function expectSnippetMenuItem(name: string, value: string): Record<string, unknown> {
+  return {
+    insertCommand: { type: 'INSERT_SNIPPET_COMMAND' },
+    insertParams: { name, value },
+    label: name,
+    section: 'Snippets',
+    type: 'snippet',
+  }
+}
+
+function expectSnippetMenuFunctions(items: ResolvedMenuItem[], withDelete: boolean): void {
+  const expectedKeys = withDelete
+    ? ['Icon', 'insertCommand', 'insertParams', 'label', 'matches', 'onRemove', 'section', 'type']
+    : ['Icon', 'insertCommand', 'insertParams', 'label', 'matches', 'section', 'type']
+  expect(items).toHaveLength(2)
+  for (const item of items) {
+    expect(Object.keys(item).sort()).toEqual(expectedKeys)
+    expect(typeof item.Icon).toBe('function')
+    expect(typeof item.matches).toBe('function')
+    if (withDelete) {
+      expect(typeof item.onRemove).toBe('function')
+    }
+  }
+}
 
 const Icon = () => null
 type NodeEntries = Array<[string, CardMenuSource]>
@@ -676,45 +702,18 @@ describe('buildCardMenu', function () {
         { name: 'One snippet', value: '<p>One</p>' },
         { name: 'Two snippet', value: '<p>Two</p>' },
       ]
-      const cardMenu = buildCardMenu([], { query: 'snip', config: { snippets, deleteSnippet: () => {} } })
+      const cardMenu = buildCardMenu([], { query: 'snip', config: { snippets, deleteSnippet: () => undefined } })
 
-      expect(cardMenu.sections).toEqual([
+      expect(cardMenu.sections).toMatchObject([
         {
           label: 'Snippets',
           items: [
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'One snippet',
-                value: '<p>One</p>',
-              },
-              label: 'One snippet',
-              matches: expect.any(Function),
-              onRemove: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'Two snippet',
-                value: '<p>Two</p>',
-              },
-              label: 'Two snippet',
-              matches: expect.any(Function),
-              onRemove: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
+            expectSnippetMenuItem('One snippet', '<p>One</p>'),
+            expectSnippetMenuItem('Two snippet', '<p>Two</p>'),
           ],
         },
       ])
+      expectSnippetMenuFunctions(cardMenu.sections[0]?.items ?? [], true)
     })
 
     it(`doesn't show delete option if createSnippet is not defined`, async function () {
@@ -723,41 +722,16 @@ describe('buildCardMenu', function () {
         { name: 'Two snippet', value: '<p>Two</p>' },
       ]
       const cardMenu = buildCardMenu([], { query: 'snippets', config: { snippets } })
-      expect(cardMenu.sections).toEqual([
+      expect(cardMenu.sections).toMatchObject([
         {
           label: 'Snippets',
           items: [
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'One snippet',
-                value: '<p>One</p>',
-              },
-              label: 'One snippet',
-              matches: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'Two snippet',
-                value: '<p>Two</p>',
-              },
-              label: 'Two snippet',
-              matches: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
+            expectSnippetMenuItem('One snippet', '<p>One</p>'),
+            expectSnippetMenuItem('Two snippet', '<p>Two</p>'),
           ],
         },
       ])
+      expectSnippetMenuFunctions(cardMenu.sections[0]?.items ?? [], false)
     })
 
     it('returns empty value if no snippet matches ', async function () {
@@ -774,45 +748,15 @@ describe('buildCardMenu', function () {
         { name: 'Test1', value: '<p>Test 1</p>' },
         { name: 'Test2', value: '<p>Test 2</p>' },
       ]
-      const cardMenu = buildCardMenu([], { query: 'snippets', config: { snippets, deleteSnippet: () => {} } })
+      const cardMenu = buildCardMenu([], { query: 'snippets', config: { snippets, deleteSnippet: () => undefined } })
 
-      expect(cardMenu.sections).toEqual([
+      expect(cardMenu.sections).toMatchObject([
         {
           label: 'Snippets',
-          items: [
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'Test1',
-                value: '<p>Test 1</p>',
-              },
-              label: 'Test1',
-              matches: expect.any(Function),
-              onRemove: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
-            {
-              Icon: expect.any(Function),
-              insertCommand: {
-                type: 'INSERT_SNIPPET_COMMAND',
-              },
-              insertParams: {
-                name: 'Test2',
-                value: '<p>Test 2</p>',
-              },
-              label: 'Test2',
-              matches: expect.any(Function),
-              onRemove: expect.any(Function),
-              section: 'Snippets',
-              type: 'snippet',
-            },
-          ],
+          items: [expectSnippetMenuItem('Test1', '<p>Test 1</p>'), expectSnippetMenuItem('Test2', '<p>Test 2</p>')],
         },
       ])
+      expectSnippetMenuFunctions(cardMenu.sections[0]?.items ?? [], true)
     })
   })
 
@@ -914,7 +858,7 @@ describe('buildCardMenu', function () {
         ],
       ]
 
-      const resolveLabel = ((): string | undefined => undefined) as ResolveMenuLabel
+      const resolveLabel = unsafeCast<ResolveMenuLabel>((): string | undefined => undefined)
 
       const cardMenu = buildCardMenu(nodes, { resolveLabel })
 

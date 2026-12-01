@@ -1,5 +1,6 @@
 import type { ServerTraceRuntimeConfig } from '@kobato/server/infra/trace/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   RUM_PRIVACY_FUNCTION_NAME,
   RUM_PRIVACY_PIPELINE_DESCRIPTION,
@@ -168,7 +169,7 @@ describe('RUM privacy pipeline verifier', () => {
     expect(__pipelineVerification.verifiedPipeline(pipeline({ enabled: 'true' }), 'default')).toBe(false)
 
     const extraNode = [
-      ...(pipeline().nodes as unknown[]),
+      ...unsafeCast<unknown[]>(pipeline().nodes),
       {
         id: 'extra',
         io_type: 'default',
@@ -177,7 +178,10 @@ describe('RUM privacy pipeline verifier', () => {
     ]
     expect(__pipelineVerification.verifiedPipeline(pipeline({ nodes: extraNode }), 'default')).toBe(false)
 
-    const extraEdge = [...(pipeline().edges as unknown[]), { id: 'einput-output', source: 'input', target: 'output' }]
+    const extraEdge = [
+      ...unsafeCast<unknown[]>(pipeline().edges),
+      { id: 'einput-output', source: 'input', target: 'output' },
+    ]
     expect(__pipelineVerification.verifiedPipeline(pipeline({ edges: extraEdge }), 'default')).toBe(false)
 
     expect(

@@ -51,8 +51,10 @@ describe('fonts benchmark options', () => {
       try {
         parseOptions(argv)
       } catch (error) {
-        expect(error).toBeInstanceOf(UsageError)
-        return (error as UsageError).message
+        if (!(error instanceof UsageError)) {
+          throw error
+        }
+        return error.message
       }
       throw new Error('expected a usage error')
     }

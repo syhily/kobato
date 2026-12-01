@@ -32,7 +32,7 @@ export function BackupRestoreDialog({ restoreKey, isPending, phase, onConfirm, o
         }
       }}
     >
-      <AlertDialogContent className="sm:max-w-sm">
+      <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>
             {phase === 'confirm'
@@ -50,7 +50,7 @@ export function BackupRestoreDialog({ restoreKey, isPending, phase, onConfirm, o
             <>
               <AlertDialogCancel disabled={isPending}>{t('common.action.cancel')}</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-destructive text-white hover:bg-destructive/90"
+                variant="destructive-strong"
                 disabled={isPending}
                 onClick={() => onConfirm(restoreKey)}
               >

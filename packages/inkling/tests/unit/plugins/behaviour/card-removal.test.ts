@@ -16,7 +16,7 @@ import {
 import { beforeEach, describe, expect, it } from 'vitest'
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => {} })
+  return createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => undefined })
 }
 
 describe('$replaceCardWithParagraph', () => {

@@ -60,11 +60,19 @@ type RootLoaderData = Route.ComponentProps['loaderData']
 export function HydrateFallback() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background">
-      <BrandLogo alt="" className="h-16 w-auto opacity-80" />
+      <div className="h-16 opacity-80">
+        <BrandLogo alt="" fit="height" />
+      </div>
       <div className="flex w-56 flex-col gap-2">
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-4/5" />
-        <Skeleton className="h-3 w-3/5" />
+        <div className="h-3 w-full">
+          <Skeleton fill />
+        </div>
+        <div className="h-3 w-4/5">
+          <Skeleton fill />
+        </div>
+        <div className="h-3 w-3/5">
+          <Skeleton fill />
+        </div>
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { ButtonNode } from '@kobato/inkling/nodes/ButtonNode'
 import { ButtonNodeComponent } from '@kobato/inkling/nodes/ButtonNodeComponent'
@@ -21,7 +22,7 @@ class ResizeObserverMock {
   disconnect = vi.fn()
 }
 
-global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver
+global.ResizeObserver = unsafeCast<typeof ResizeObserver>(ResizeObserverMock)
 
 function createSelection(
   nodeKey: NodeKey = 'button-1',

@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 describe('db/query/metric', () => {

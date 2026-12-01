@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DragDropHandleContext } from '@kobato/inkling/context/DragDropHandleContext'
 import useGalleryReorder, { type GalleryImage } from '@kobato/inkling/hooks/useGalleryReorder'
 import { createDragDropHandle } from '@kobato/inkling/plugins/behaviour/drag-drop-handle'
@@ -73,21 +74,12 @@ describe('useGalleryReorder', () => {
       result.current.setContainerRef(container)
     })
 
-    expect(registerContainer).toHaveBeenCalledWith(
-      container,
-      expect.objectContaining({
-        draggable: expect.objectContaining({
-          getDraggableInfo: expect.any(Function),
-        }),
-        droppable: expect.objectContaining({
-          onDrop: expect.any(Function),
-          getIndicatorPosition: expect.any(Function),
-        }),
-        lifecycle: expect.objectContaining({
-          onDropEnd: expect.any(Function),
-        }),
-      }),
-    )
+    const [registeredContainer, options] = registerContainer.mock.calls[0]
+    expect(registeredContainer).toBe(container)
+    expect(typeof options.draggable.getDraggableInfo).toBe('function')
+    expect(typeof options.droppable.onDrop).toBe('function')
+    expect(typeof options.droppable.getIndicatorPosition).toBe('function')
+    expect(typeof options.lifecycle?.onDropEnd).toBe('function')
     expect(updateImages).not.toHaveBeenCalled()
   })
 
@@ -140,10 +132,10 @@ describe('useGalleryReorder', () => {
     ]
     const { options, container, updateImages } = await getRegisteredOptions(images)
 
-    const draggableElement = container.children[0]
+    const draggableElement = unsafeCast<HTMLElement>(container.children[0])
 
     const draggableInfo = imageDrag({
-      element: draggableElement as HTMLElement,
+      element: draggableElement,
       dataset: { src: 'https://example.com/one.jpg' },
     })
 
@@ -169,7 +161,7 @@ describe('useGalleryReorder', () => {
     const [, options] = registerContainer.mock.calls[0]
 
     const draggableInfo = imageDrag({
-      element: container.children[1] as HTMLElement,
+      element: unsafeCast<HTMLElement>(container.children[1]),
       dataset: { src: 'https://example.com/two.jpg' },
     })
 
@@ -183,10 +175,10 @@ describe('useGalleryReorder', () => {
     const images: GalleryImage[] = [{ src: 'https://example.com/one.jpg' }, { src: 'https://example.com/two.jpg' }]
     const { options, onDropEnd, container, updateImages } = await getRegisteredOptions(images)
 
-    const draggableElement = container.children[0]
+    const draggableElement = unsafeCast<HTMLElement>(container.children[0])
 
     const draggableInfo = imageDrag({
-      element: draggableElement as HTMLElement,
+      element: draggableElement,
       dataset: { src: 'https://example.com/one.jpg' },
     })
 
@@ -206,7 +198,7 @@ describe('useGalleryReorder', () => {
     const { onDropEnd, container, updateImages } = await getRegisteredOptions(images)
 
     const draggableInfo = imageDrag({
-      element: container.children[0] as HTMLElement,
+      element: unsafeCast<HTMLElement>(container.children[0]),
       dataset: { src: 'https://example.com/one.jpg' },
     })
 
@@ -230,14 +222,12 @@ describe('useGalleryReorder', () => {
     const { options, container } = await getRegisteredOptions(images)
 
     const imgContainer = container.children[0]
-    const draggableInfo = options.draggable.getDraggableInfo(imgContainer as HTMLElement)
+    const draggableInfo = options.draggable.getDraggableInfo(unsafeCast<HTMLElement>(imgContainer))
 
-    expect(draggableInfo).toEqual(
-      expect.objectContaining({
-        type: 'image',
-        dataset: expect.objectContaining({ src: 'https://example.com/one.jpg', fileName: 'one.jpg' }),
-      }),
-    )
+    expect(draggableInfo).toMatchObject({
+      type: 'image',
+      dataset: { src: 'https://example.com/one.jpg', fileName: 'one.jpg' },
+    })
   })
 
   it('returns false from getDraggableInfo when the element is not a gallery image', async () => {

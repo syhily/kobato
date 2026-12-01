@@ -1,5 +1,5 @@
-import SerializedStateTextarea from '@/components/SerializedStateTextarea'
-import TreeView from '@/components/TreeView'
+import SerializedStateTextarea from '@/inkling/SerializedStateTextarea'
+import TreeView from '@/inkling/TreeView'
 
 interface SidebarProps {
   isOpen: boolean
@@ -10,13 +10,13 @@ interface SidebarProps {
 const Sidebar = ({ isOpen, view, saveContent }: SidebarProps) => {
   return (
     <div
-      className={`border-grey-100 h-full grow overflow-hidden bg-black pb-16 transition-all ease-in-out ${isOpen ? 'right-0 w-full opacity-100 sm:w-[440px]' : 'right-[-100%] w-0 opacity-0'}`}
+      className={`h-full grow overflow-hidden border-grey-100 bg-black pb-16 transition-all ease-in-out ${isOpen ? 'right-0 w-full opacity-100 sm:w-176' : '-right-full w-0 opacity-0'}`}
     >
       {view === 'json' && <SerializedStateTextarea isOpen={isOpen} />}
       {view === 'tree' && <TreeView />}
 
       {view === 'json' && (
-        <div className="absolute bottom-[1.1em] left-[1em]">
+        <div className="absolute bottom-overlay-inset-y left-overlay-inset-x">
           <button type="button" onClick={saveContent}>
             💾
           </button>

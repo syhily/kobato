@@ -8,7 +8,7 @@ export { INSERT_VIDEO_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 export type { VideoNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const VideoNode = assembleCardNodeOnce(videoDeclaration)
-export type VideoNode = InstanceType<typeof VideoNode>
-export const $createVideoNode = (dataset: VideoNodeDataset): VideoNode => {
+export type VideoNodeInstance = InstanceType<typeof VideoNode>
+export const $createVideoNode = (dataset: VideoNodeDataset): VideoNodeInstance => {
   return new VideoNode(dataset)
 }

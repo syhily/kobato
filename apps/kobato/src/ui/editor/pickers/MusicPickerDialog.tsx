@@ -53,18 +53,19 @@ export function MusicPickerDialog({ trigger, onPick, open: openProp, onOpenChang
             }
           />
         ) : null}
-        <DialogContent className="max-h-dialog-max-h max-w-2xl">
+        <DialogContent height="viewport" width="2xl">
           <DialogHeader>
             <DialogTitle>{t('admin.editor.musicPicker.title')}</DialogTitle>
           </DialogHeader>
           <div className="flex items-center gap-2">
             <SearchIcon className="size-4 text-muted-foreground" />
-            <Input
-              value={qInput}
-              onChange={(e) => setQInput(e.target.value)}
-              placeholder={t('admin.editor.musicPicker.search')}
-              className="max-w-md"
-            />
+            <div className="w-full max-w-md min-w-0">
+              <Input
+                value={qInput}
+                onChange={(e) => setQInput(e.target.value)}
+                placeholder={t('admin.editor.musicPicker.search')}
+              />
+            </div>
             <div className="flex-1" />
             <Button type="button" variant="outline" size="sm" onClick={() => setAddOpen(true)}>
               <PlusIcon /> {t('admin.musics.add')}

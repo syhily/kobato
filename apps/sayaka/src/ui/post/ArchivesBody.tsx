@@ -28,7 +28,7 @@ export function ArchivesBody({ resolvedPosts, listingNowIso }: ArchivesBodyProps
   })
 
   return (
-    <div className="py-4 md:py-6 lg:px-2 2xl:px-12 2xl:py-12">
+    <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
       <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>

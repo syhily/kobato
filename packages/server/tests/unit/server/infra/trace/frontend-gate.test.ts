@@ -5,6 +5,7 @@ import type {
   TraceConfigResolution,
 } from '@kobato/server/infra/trace/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { activeFrontendRelay, activeFrontendRum, traceEnvironment } from '@kobato/server/infra/trace/config'
 import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
 import {
@@ -50,8 +51,8 @@ function resolution(): TraceConfigResolution {
 }
 
 beforeEach(() => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   __resetFrontendGateForTests()
 })
@@ -99,8 +100,8 @@ describe('frontend RUM verification gate', () => {
   })
 
   it('runs the verification and exposes the bootstrap in a production build too', async () => {
-    vi.stubEnv('DEV', false as never)
-    vi.stubEnv('PROD', true as never)
+    vi.stubEnv('DEV', unsafeCast<never>(false))
+    vi.stubEnv('PROD', unsafeCast<never>(true))
     expect(traceEnvironment()).toBe('production')
 
     let verified = 0

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -38,14 +39,14 @@ describe('brandingRouter.asset', () => {
   })
 
   it('answers the default favicon with the revalidation profile and a quoted strong etag', async () => {
-    const answer = (await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: makePublicCtx({ db }) })) as {
+    const answer = unsafeCast<{
       kind: 'ok'
       body: Blob
       etag: string
       contentType: string
       cacheControl: string
       contentLanguage: string | null
-    }
+    }>(await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: makePublicCtx({ db }) }))
     expect(answer.kind).toBe('ok')
     expect(answer.contentType).toBe('image/svg+xml')
     expect(answer.cacheControl).toBe('public, max-age=3600, must-revalidate')
@@ -69,7 +70,9 @@ describe('brandingRouter.asset', () => {
 
   it('answers not-modified for a matching If-None-Match with the same header profile', async () => {
     const ctx = makePublicCtx({ db })
-    const first = (await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: ctx })) as { etag: string }
+    const first = unsafeCast<{ etag: string }>(
+      await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: ctx }),
+    )
     const second = await call(brandingRouter.asset, { path: '/favicon.svg', ifNoneMatch: first.etag }, { context: ctx })
     expect(second).toMatchObject({
       kind: 'not-modified',
@@ -88,12 +91,12 @@ describe('brandingRouter.asset', () => {
         branding: { faviconSvg: ref('cafe', 'image/svg+xml') },
       },
     })
-    const answer = (await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: makePublicCtx({ db }) })) as {
+    const answer = unsafeCast<{
       kind: 'ok'
       body: Blob
       etag: string
       contentType: string
-    }
+    }>(await call(brandingRouter.asset, { path: '/favicon.svg' }, { context: makePublicCtx({ db }) }))
     expect(answer.etag).toBe('"cafe"')
     expect(answer.contentType).toBe('image/svg+xml')
     expect(await answer.body.text()).toContain('branded')
@@ -107,11 +110,9 @@ describe('brandingRouter.asset', () => {
         branding: { faviconSvg: ref('cafe', 'image/svg+xml') },
       },
     })
-    const answer = (await call(
-      brandingRouter.asset,
-      { path: '/favicon.svg', original: true },
-      { context: makePublicCtx({ db }) },
-    )) as { kind: string; etag: string }
+    const answer = unsafeCast<{ kind: string; etag: string }>(
+      await call(brandingRouter.asset, { path: '/favicon.svg', original: true }, { context: makePublicCtx({ db }) }),
+    )
     expect(answer.kind).toBe('ok')
     expect(answer.etag).not.toBe('"cafe"')
     expect(answer.etag).toMatch(/^"[a-f0-9]{64}"$/)
@@ -120,11 +121,11 @@ describe('brandingRouter.asset', () => {
   it('serves the bundled binary defaults for the icon and open-graph slots', async () => {
     const ctx = makePublicCtx({ db })
     for (const path of ['/favicon.ico', '/apple-touch-icon.png', '/images/open-graph.png']) {
-      const answer = (await call(brandingRouter.asset, { path }, { context: ctx })) as {
+      const answer = unsafeCast<{
         kind: string
         body: Blob
         contentType: string
-      }
+      }>(await call(brandingRouter.asset, { path }, { context: ctx }))
       expect(answer.kind).toBe('ok')
       expect(answer.body.size).toBeGreaterThan(0)
       expect(answer.contentType).not.toBe('')

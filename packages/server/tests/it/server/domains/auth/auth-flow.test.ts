@@ -7,6 +7,7 @@ import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
@@ -22,7 +23,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 function buildRequest(): Request {
@@ -85,12 +86,12 @@ describe('services/auth/flow — signUpInitialAdminWithSession (install stage 1,
       expect(byScope.has(scope), `missing settings scope ${scope}`).toBe(true)
     }
 
-    const general = byScope.get('blog.general')!.data as Record<string, any>
+    const general = assertRecord(byScope.get('blog.general')!.data)
     expect(general.title).toBe('My Blog')
     expect(general.locale).toBe('zh-CN')
     expect(general.author).toMatchObject({ name: 'Admin', email: 'admin@example.com' })
 
-    const assets = byScope.get('blog.assets')!.data as Record<string, any>
+    const assets = assertRecord(byScope.get('blog.assets')!.data)
     expect(assets.asset).toEqual({ host: 'localhost', scheme: 'https' })
 
     expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe('My Blog')

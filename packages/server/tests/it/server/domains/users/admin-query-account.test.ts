@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
@@ -213,7 +214,7 @@ describe('infra/db/operations/user — softDeleteUserById / restoreUserById', ()
   it('soft-deletes then restores a user', async () => {
     const u = await seedUser({ name: 'Del', email: 'd@example.com' })
 
-    expect(await userOps.softDeleteUserById(db, u.id)).toBe(true)
+    expect(userOps.softDeleteUserById(db, u.id)).toBe(true)
     const afterDelete = await sqliteOf(db).select().from(user).where(eq(user.id, u.id)).limit(1)
     expect(afterDelete[0].deletedAt).not.toBeNull()
 
@@ -224,7 +225,7 @@ describe('infra/db/operations/user — softDeleteUserById / restoreUserById', ()
 
   it('returns false when soft-deleting an already-deleted row', async () => {
     const u = await seedUser({ name: 'Del', email: 'd@example.com', deletedAt: new Date() })
-    expect(await userOps.softDeleteUserById(db, u.id)).toBe(false)
+    expect(userOps.softDeleteUserById(db, u.id)).toBe(false)
   })
 })
 
@@ -315,7 +316,7 @@ describe('users/services/admin — updateUserRoleWithGuard', () => {
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
     expect(
-      ((rejected[0] as PromiseRejectedResult).reason as { descriptor?: { messageKey?: string } }).descriptor,
+      unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
     ).toMatchObject({ messageKey: 'users.error.cannotDemoteSoleAdmin' })
     expect(userOps.countAdmins(db)).toBe(1)
   })
@@ -357,7 +358,7 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
     expect(
-      ((rejected[0] as PromiseRejectedResult).reason as { descriptor?: { messageKey?: string } }).descriptor,
+      unsafeCast<{ descriptor?: { messageKey?: string } }>((rejected[0] as PromiseRejectedResult).reason).descriptor,
     ).toMatchObject({ messageKey: 'users.error.cannotDeleteSoleAdmin' })
     expect(userOps.countAdmins(db)).toBe(1)
   })
@@ -373,7 +374,8 @@ describe('users/services/admin — inviteAuthorWithRollback', () => {
       'Admin',
     )
     expect(result.success).toBe(true)
-    expect((await mail.nextMessage()).to).toContain('jane@example.com')
+    const awaited1 = await mail.nextMessage()
+    expect(awaited1.to).toContain('jane@example.com')
 
     const rows = await sqliteOf(db).select().from(user).where(eq(user.email, 'jane@example.com'))
     expect(rows).toHaveLength(1)
@@ -419,7 +421,8 @@ describe('users/services/admin — sendPasswordResetToUser', () => {
 
     const result = await admin.sendPasswordResetToUser(db, 'reset@example.com', 'https://blog.example.com')
     expect(result.userId).toBeDefined()
-    expect((await mail.nextMessage()).to).toContain('reset@example.com')
+    const awaited2 = await mail.nextMessage()
+    expect(awaited2.to).toContain('reset@example.com')
   })
 })
 

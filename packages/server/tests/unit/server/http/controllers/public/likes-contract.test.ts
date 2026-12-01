@@ -1,5 +1,6 @@
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
@@ -18,7 +19,7 @@ interface ImplementedDef {
 const LIKE_KEYS = ['increase', 'decrease', 'validate'] as const
 
 function def(procedure: unknown): ImplementedDef {
-  return (procedure as { '~orpc': ImplementedDef })['~orpc']
+  return unsafeCast<{ '~orpc': ImplementedDef }>(procedure)['~orpc']
 }
 
 describe('likesRouter ⇄ likesContract parity', () => {
@@ -72,7 +73,7 @@ describe('likesRouter wire validation', () => {
   it('rejects an increase without a key before any handler work', async () => {
     const res = await rpc('/likes/increase', {})
     expect(res.status).toBe(400)
-    const body = (await res.json()) as { json: { code: string; message: string } }
+    const body = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
     expect(body.json.code).toBe('BAD_REQUEST')
     expect(body.json.message).toContain('key')
   })

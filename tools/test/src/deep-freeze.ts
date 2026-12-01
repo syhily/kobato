@@ -7,7 +7,7 @@ export function deepFreeze<T>(obj: T): T {
   }
   Object.freeze(obj)
   for (const key of Reflect.ownKeys(obj)) {
-    const value = (obj as Record<PropertyKey, unknown>)[key]
+    const value: unknown = Reflect.get(obj, key)
     if (value !== null && typeof value === 'object') {
       deepFreeze(value)
     }

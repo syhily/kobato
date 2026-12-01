@@ -22,13 +22,7 @@ function Portal({
   }
 
   return createPortal(
-    <div
-      className="inkling-lexical"
-      style={{ width: 'fit-content' }}
-      data-inkling-portal
-      data-testid={dataTestId}
-      onMouseDown={cancelEvents}
-    >
+    <div className="inkling-lexical w-fit" data-inkling-portal data-testid={dataTestId} onMouseDown={cancelEvents}>
       <div className={`${darkMode ? 'dark' : ''} ${className || ''}`}>{children}</div>
     </div>,
     container,

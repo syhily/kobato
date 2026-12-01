@@ -2,6 +2,7 @@ import type { Role } from '@kobato/api/floor/auth/roles'
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import {
   createNotificationWithRecipients,
@@ -24,6 +25,7 @@ import {
   unreadCount,
 } from '@kobato/server/domains/notifications/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertArray, assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -92,8 +94,10 @@ describe('notifications / producers', () => {
     for (const targetId of [9999, visitorId]) {
       const error = captureError(() => sendDirectMessage(db, adminId, targetId, { title: 't', body: 'b' }))
       expect(error).toBeInstanceOf(DomainError)
-      expect((error as DomainError).code).toBe('NOT_FOUND')
-      expect((error as DomainError).descriptor).toMatchObject({ messageKey: 'notifications.error.targetNotFound' })
+      expect(assertInstance(error, DomainError).code).toBe('NOT_FOUND')
+      expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+        messageKey: 'notifications.error.targetNotFound',
+      })
     }
   })
 
@@ -126,28 +130,28 @@ describe('notifications / producers', () => {
 
     const lateId = await seedUser('visitor', 'late')
     expect(unreadCount(db, lateId)).toBe(0)
-    expect((await listInbox(db, lateId, { tab: 'all', limit: 10 })).items).toHaveLength(0)
-    expect((await listInbox(db, lateId, { tab: 'announce', limit: 10 })).items).toHaveLength(0)
+    const awaited1 = await listInbox(db, lateId, { tab: 'all', limit: 10 })
+    expect(awaited1.items).toHaveLength(0)
+    const awaited2 = await listInbox(db, lateId, { tab: 'announce', limit: 10 })
+    expect(awaited2.items).toHaveLength(0)
 
     expect(unreadCount(db, earlyId)).toBe(1)
   })
 
   it('rejects a broadcast on a single-admin site with an honest 400', async () => {
     const adminId = await seedUser('admin', 'admin')
-    expect(() => sendBroadcast(db, adminId, { title: 't', body: 'b', replyable: false })).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({ messageKey: 'notifications.error.noAudience' }),
-      }),
-    )
+    const error = captureError(() => sendBroadcast(db, adminId, { title: 't', body: 'b', replyable: false }))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'notifications.error.noAudience',
+    })
   })
 
   it('rejects a direct message to oneself', async () => {
     const adminId = await seedUser('admin', 'admin')
-    expect(() => sendDirectMessage(db, adminId, adminId, { title: 't', body: 'b' })).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({ messageKey: 'notifications.error.selfDirect' }),
-      }),
-    )
+    const error = captureError(() => sendDirectMessage(db, adminId, adminId, { title: 't', body: 'b' }))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'notifications.error.selfDirect',
+    })
   })
 })
 
@@ -251,7 +255,7 @@ describe('notifications / inbox', () => {
       const query = notificationInboxQuery(db, 1, filters).toSQL()
       const plan = client
         .prepare(`EXPLAIN QUERY PLAN ${query.sql}`)
-        .all(...(query.params as number[]))
+        .all(...unsafeCast<Array<string | number | null>>(assertArray(query.params)))
         .map((row) => String(row.detail))
       expect(plan, label).toContain(
         'SEARCH notification_recipient USING INDEX idx_notification_recipient_user_nid (user_id=?)',
@@ -491,7 +495,8 @@ describe('notifications / recall', () => {
     })
     expect(followUp.message.mine).toBe(true)
     expect(followUp.threadId).toBe(forkThreadId)
-    expect((await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)).messages).toHaveLength(2)
+    const awaited3 = await getThread(db, viewer(visitorId, 'visitor'), forkThreadId)
+    expect(awaited3.messages).toHaveLength(2)
   })
 
   it('gives the creator a pre-read self-row and lets them recall from it', async () => {
@@ -507,7 +512,8 @@ describe('notifications / recall', () => {
 
     const recalled = recallMessage(db, Number(inbox.items[0]!.id))
     expect(recalled.newlyRecalled).toBe(true)
-    expect((await listInbox(db, adminId, { tab: 'announce', limit: 10 })).items).toHaveLength(0)
+    const awaited4 = await listInbox(db, adminId, { tab: 'announce', limit: 10 })
+    expect(awaited4.items).toHaveLength(0)
   })
 
   it('is idempotent — a second recall is a no-op keeping the first timestamp', async () => {
@@ -538,32 +544,30 @@ describe('notifications / recall', () => {
     const visitorId = await seedUser('visitor', 'visitor')
     const direct = sendDirectMessage(db, adminId, visitorId, { title: '私信', body: 'hello' })
 
-    expect(() => recallMessage(db, direct.id)).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({ messageKey: 'notifications.error.recallDirect' }),
-      }),
-    )
+    const error = captureError(() => recallMessage(db, direct.id))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'notifications.error.recallDirect',
+    })
     const inbox = await listInbox(db, visitorId, { tab: 'direct', limit: 10 })
     expect(inbox.items).toHaveLength(1)
     expect(inbox.items[0]!.title).toBe('私信')
   })
 
   it('rejects recalling a missing message', async () => {
-    expect(() => recallMessage(db, 9999)).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({ messageKey: 'notifications.error.messageNotFound' }),
-      }),
-    )
+    const error = captureError(() => recallMessage(db, 9999))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'notifications.error.messageNotFound',
+    })
   })
 
   it('refuses a broadcast when the author is the only user, creating no rows', async () => {
     const adminId = await seedUser('admin', 'admin')
-    expect(() => sendBroadcast(db, adminId, { title: 't', body: 'b', replyable: false })).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({ messageKey: 'notifications.error.noAudience' }),
-      }),
-    )
-    expect((await listInbox(db, adminId, { tab: 'all', limit: 10 })).items).toHaveLength(0)
+    const error = captureError(() => sendBroadcast(db, adminId, { title: 't', body: 'b', replyable: false }))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'notifications.error.noAudience',
+    })
+    const awaited5 = await listInbox(db, adminId, { tab: 'all', limit: 10 })
+    expect(awaited5.items).toHaveLength(0)
     expect(unreadCount(db, adminId)).toBe(0)
   })
 })
@@ -625,7 +629,7 @@ describe('notifications / localized system messages', () => {
       const inbox = await listInbox(db, adminId, {
         tab: 'all',
         limit: 10,
-        locale: locale as keyof typeof expected,
+        locale: unsafeCast<keyof typeof expected>(locale),
       })
       expect(inbox.items[0]!.title).toBe(text.title)
       expect(inbox.items[0]!.body).toBe(text.body)
@@ -682,7 +686,8 @@ describe('notifications / localized system messages', () => {
     })!
 
     const inbox = await listInbox(db, adminId, { tab: 'all', limit: 10, locale: 'zh-CN' })
-    const full = (await getThread(db, viewer(adminId, 'admin'), row.threadId, 'zh-CN')).messages[0]!.body
+    const awaited6 = await getThread(db, viewer(adminId, 'admin'), row.threadId, 'zh-CN')
+    const full = awaited6.messages[0]!.body
 
     expect(full).toContain(error)
     expect(full.length).toBeGreaterThan(200)

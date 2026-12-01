@@ -128,7 +128,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   mail.restore()
 })
 
@@ -255,7 +255,8 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
     expect(hasApprovedComments).toHaveBeenCalledWith(db, userId)
-    expect((await userRow(userId))!.role).toBeNull()
+    const awaited1 = await userRow(userId)
+    expect(awaited1!.role).toBeNull()
     expect(await sqliteOf(db).select().from(verification)).toHaveLength(0)
     expect(await mail.noMessage()).toBe(true)
     expect(await auditRowsFor('password_reset_requested')).toHaveLength(0)
@@ -268,9 +269,11 @@ describe('auth/password-flow — requestPasswordReset (real db + tokens)', () =>
     const result = await requestPasswordReset(db, CLIENT, request(), formWith({ email: 'anon@example.com' }), resetDeps)
 
     expect(result).toMatchObject({ type: 'success', descriptor: { messageKey: GENERIC_KEY } })
-    expect((await userRow(userId))!.role).toBe('visitor')
+    const awaited2 = await userRow(userId)
+    expect(awaited2!.role).toBe('visitor')
     expect(await resetTokenRow(userId)).toBeDefined()
-    expect((await mail.nextMessage()).to).toContain('anon@example.com')
+    const awaited3 = await mail.nextMessage()
+    expect(awaited3.to).toContain('anon@example.com')
     const audits = await auditRowsFor('password_reset_requested')
     expect(audits).toHaveLength(1)
     expect(audits[0]).toMatchObject({ actorId: userId, actorRole: 'visitor' })
@@ -485,11 +488,11 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
 
   it('still succeeds when passkey cleanup fails (best-effort)', async () => {
     const userId = await seedUser()
-    const ddlRows = await sqliteOf(db).all<{ type: string; name: string; sql: string }>(
+    const ddlRows = sqliteOf(db).all<{ type: string; name: string; sql: string }>(
       sql`SELECT type, name, sql FROM sqlite_master WHERE tbl_name = 'passkey_credential' AND sql IS NOT NULL ORDER BY type = 'index', name`,
     )
     expect(ddlRows.length).toBeGreaterThan(0)
-    await sqliteOf(db).run(sql`DROP TABLE passkey_credential`)
+    sqliteOf(db).run(sql`DROP TABLE passkey_credential`)
     try {
       const { token } = issueResetToken(db, userId)
 
@@ -506,7 +509,7 @@ describe('auth/password-flow — resetPasswordWithToken (real db + tokens)', () 
       expect(await bcrypt.compare('LongEnough1', row.password)).toBe(true)
     } finally {
       for (const ddlRow of ddlRows) {
-        await sqliteOf(db).run(sql.raw(ddlRow.sql))
+        sqliteOf(db).run(sql.raw(ddlRow.sql))
       }
     }
   })

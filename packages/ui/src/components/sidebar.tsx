@@ -1,6 +1,6 @@
+import { Separator as BaseSeparator } from '@base-ui/react/separator'
 import { useRender } from '@base-ui/react/use-render'
-import { Button } from '@kobato/ui/components/button'
-import { Separator } from '@kobato/ui/components/separator'
+import { buttonVariants } from '@kobato/ui/components/button'
 import { Sheet, SheetContent } from '@kobato/ui/components/sheet'
 import { Tooltip } from '@kobato/ui/components/tooltip'
 import { cn } from '@kobato/ui/lib/cn'
@@ -68,7 +68,7 @@ function SidebarProvider({
 
   return (
     <SidebarContext value={contextValue}>
-      <div ref={ref} className={cn('group/sidebar-wrapper relative flex h-full w-full', className)} {...props}>
+      <div ref={ref} className={cn('group/sidebar-wrapper relative flex size-full', className)} {...props}>
         {children}
       </div>
     </SidebarContext>
@@ -95,12 +95,7 @@ function Sidebar({
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetContent
-          side="left"
-          className={cn('w-[90vw] max-w-[24rem] border-r-0 bg-sidebar p-0 text-sidebar-foreground')}
-          data-mobile="true"
-          data-sidebar="sidebar"
-        >
+        <SheetContent side="left" variant="sidebar" data-mobile="true" data-sidebar="sidebar">
           <nav id="app-sidebar" className="flex size-full flex-col">
             {children}
           </nav>
@@ -135,7 +130,7 @@ function Sidebar({
           'relative h-full w-(--sidebar-width) bg-transparent',
           'group-data-[collapsible=offcanvas]:w-0',
           variant === 'floating' || variant === 'inset'
-            ? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_1.6rem)]'
+            ? 'group-data-[collapsible=icon]:w-sidebar-icon-collapsed'
             : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
         )}
       />
@@ -143,10 +138,10 @@ function Sidebar({
         className={cn(
           'absolute inset-y-0 z-10 hidden h-full max-h-dvh w-(--sidebar-width) md:flex',
           side === 'left'
-            ? 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]'
-            : 'right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]',
+            ? 'left-0 group-data-[collapsible=offcanvas]:-left-(--sidebar-width)'
+            : 'right-0 group-data-[collapsible=offcanvas]:-right-(--sidebar-width)',
           variant === 'floating' || variant === 'inset'
-            ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_1.6rem_+_2px)]'
+            ? 'p-2 group-data-[collapsible=icon]:w-sidebar-icon-collapsed-bordered'
             : 'border-sidebar-border group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
           className,
         )}
@@ -163,17 +158,16 @@ function Sidebar({
   )
 }
 
-function SidebarTrigger({ className, onClick, ref, ...props }: ComponentProps<typeof Button>) {
+function SidebarTrigger({ className, onClick, ref, ...props }: ComponentProps<'button'>) {
   const { toggleSidebar } = useSidebar()
   const { t } = useI18n()
 
   return (
-    <Button
+    <button
       ref={ref}
+      type="button"
       data-slot="sidebar-trigger"
-      variant="ghost"
-      size="icon"
-      className={cn('size-9', className)}
+      className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), className)}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
@@ -182,20 +176,69 @@ function SidebarTrigger({ className, onClick, ref, ...props }: ComponentProps<ty
     >
       <PanelLeft />
       <span className="sr-only">{t('common.sidebar.toggle')}</span>
-    </Button>
+    </button>
   )
 }
 
-function SidebarInset({ className, ref, ...props }: ComponentProps<'div'>) {
-  return <div ref={ref} className={cn('relative flex h-full flex-1 flex-col bg-background', className)} {...props} />
+const sidebarInsetVariants = cva('relative flex h-full flex-1 flex-col bg-background', {
+  variants: {
+    clip: {
+      true: 'overflow-x-hidden',
+    },
+    clearance: {
+      'mobile-nav': 'max-h-sidebar-inset-clearance md:max-h-full',
+    },
+  },
+})
+
+interface SidebarInsetProps extends ComponentProps<'div'>, VariantProps<typeof sidebarInsetVariants> {}
+
+function SidebarInset({ className, clip, clearance, ref, ...props }: SidebarInsetProps) {
+  return <div ref={ref} className={cn(sidebarInsetVariants({ clip, clearance }), className)} {...props} />
 }
 
-function SidebarHeader({ className, ref, ...props }: ComponentProps<'div'>) {
-  return <div ref={ref} data-slot="sidebar-header" className={cn('flex flex-col gap-2 p-2', className)} {...props} />
+const sidebarSectionVariants = cva('flex flex-col', {
+  variants: {
+    padding: {
+      default: 'p-2',
+      none: 'p-0',
+      lg: 'p-5',
+    },
+    gap: {
+      default: 'gap-2',
+      none: 'gap-0',
+    },
+  },
+  defaultVariants: {
+    padding: 'default',
+    gap: 'default',
+  },
+})
+
+interface SidebarHeaderProps extends ComponentProps<'div'>, VariantProps<typeof sidebarSectionVariants> {}
+
+function SidebarHeader({ className, padding, gap, ref, ...props }: SidebarHeaderProps) {
+  return (
+    <div
+      ref={ref}
+      data-slot="sidebar-header"
+      className={cn(sidebarSectionVariants({ padding, gap }), className)}
+      {...props}
+    />
+  )
 }
 
-function SidebarFooter({ className, ref, ...props }: ComponentProps<'div'>) {
-  return <div ref={ref} data-slot="sidebar-footer" className={cn('flex flex-col gap-2 p-2', className)} {...props} />
+interface SidebarFooterProps extends ComponentProps<'div'>, VariantProps<typeof sidebarSectionVariants> {}
+
+function SidebarFooter({ className, padding, gap, ref, ...props }: SidebarFooterProps) {
+  return (
+    <div
+      ref={ref}
+      data-slot="sidebar-footer"
+      className={cn(sidebarSectionVariants({ padding, gap }), className)}
+      {...props}
+    />
+  )
 }
 
 function SidebarContent({ className, ref, ...props }: ComponentProps<'div'>) {
@@ -253,10 +296,16 @@ const sidebarMenuButtonVariants = cva(
         sm: 'h-7 text-xs',
         lg: 'h-12 text-base',
       },
+      iconVisibility: {
+        visible: '',
+        'hover-hidden': '[&>svg]:transition-opacity group-hover/menu-item:[&>svg]:opacity-0',
+        hidden: '[&>svg]:opacity-0 [&>svg]:transition-opacity',
+      },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      iconVisibility: 'visible',
     },
   },
 )
@@ -271,6 +320,7 @@ function SidebarMenuButton({
   isActive = false,
   variant = 'default',
   size = 'default',
+  iconVisibility,
   tooltip,
   className,
   render,
@@ -288,7 +338,7 @@ function SidebarMenuButton({
       'data-active': isActive,
       'data-size': size,
       ...props,
-      className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+      className: cn(sidebarMenuButtonVariants({ variant, size, iconVisibility }), className),
     },
   })
 
@@ -304,20 +354,29 @@ function SidebarMenuButton({
   )
 }
 
-function SidebarMenuBadge({ className, ref, ...props }: ComponentProps<'div'>) {
+const sidebarMenuBadgeVariants = cva(
+  'pointer-events-none absolute right-2 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-sm font-medium text-muted-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[active=true]/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-2 peer-data-[size=lg]/menu-button:top-3.5 peer-data-[size=sm]/menu-button:top-1.5',
+  {
+    variants: {
+      variant: {
+        default: '',
+        error: 'bg-status-error-bg text-status-error-fg',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+)
+
+interface SidebarMenuBadgeProps extends ComponentProps<'div'>, VariantProps<typeof sidebarMenuBadgeVariants> {}
+
+function SidebarMenuBadge({ className, variant, ref, ...props }: SidebarMenuBadgeProps) {
   return (
     <div
       ref={ref}
       data-slot="sidebar-menu-badge"
-      className={cn(
-        'pointer-events-none absolute right-2 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-sm font-medium text-muted-foreground tabular-nums select-none',
-        'peer-data-[size=sm]/menu-button:top-1.5',
-        'peer-data-[size=default]/menu-button:top-2',
-        'peer-data-[size=lg]/menu-button:top-3.5',
-        'peer-data-[active=true]/menu-button:text-sidebar-accent-foreground',
-        'group-data-[collapsible=icon]:hidden',
-        className,
-      )}
+      className={cn(sidebarMenuBadgeVariants({ variant }), className)}
       {...props}
     />
   )
@@ -336,7 +395,7 @@ function SidebarMenuAction({
       data-slot="sidebar-menu-action"
       className={cn(
         'absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
-        'after:absolute after:-inset-2 after:md:hidden',
+        'after:absolute after:-inset-2 md:after:hidden',
         'peer-data-[size=sm]/menu-button:top-0.5',
         'peer-data-[size=default]/menu-button:top-1.5',
         'peer-data-[size=lg]/menu-button:top-2.5',
@@ -350,12 +409,16 @@ function SidebarMenuAction({
   )
 }
 
-function SidebarSeparator({ className, ref, ...props }: ComponentProps<typeof Separator>) {
+function SidebarSeparator({ className, ref, ...props }: ComponentProps<typeof BaseSeparator>) {
   return (
-    <Separator
+    <BaseSeparator
       ref={ref}
       data-slot="sidebar-separator"
-      className={cn('mx-2 w-auto bg-sidebar-border', className)}
+      orientation="horizontal"
+      className={cn(
+        'mx-2 w-auto shrink-0 bg-sidebar-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px',
+        className,
+      )}
       {...props}
     />
   )

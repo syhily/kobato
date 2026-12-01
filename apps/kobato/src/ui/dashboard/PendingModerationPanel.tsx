@@ -96,7 +96,7 @@ export function PendingModerationPanel({ initial, emptyStateLineId }: PendingMod
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1
 
   return (
-    <div className="flex min-h-[280px] flex-col rounded-xl border bg-card p-5">
+    <div className="flex min-h-70 flex-col rounded-xl border bg-card p-5">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-medium">
@@ -195,11 +195,11 @@ function PendingRow({ item, disabled, onApprove, onReject, onApproveDeletion, on
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground">
           <span className="truncate font-medium text-foreground">{item.authorName}</span>
           {isDeletion ? (
-            <Badge variant="destructive" className="h-5 px-1.5 text-xs font-normal">
+            <Badge variant="destructive" size="sm">
               {t('admin.welcome.pending.deletionBadge')}
             </Badge>
           ) : (
-            <Badge variant="secondary" className="h-5 px-1.5 text-xs font-normal">
+            <Badge variant="secondary" size="sm">
               {t('admin.welcome.pending.reviewBadge')}
             </Badge>
           )}
@@ -225,7 +225,7 @@ function PendingRow({ item, disabled, onApprove, onReject, onApproveDeletion, on
             </>
           )}
         </div>
-        <p className="line-clamp-2 text-admin-base leading-snug break-words text-foreground">
+        <p className="line-clamp-2 text-admin-base leading-snug wrap-break-word text-foreground">
           {item.excerpt || t('admin.welcome.pending.emptyComment')}
         </p>
       </div>
@@ -244,8 +244,7 @@ function PendingRow({ item, disabled, onApprove, onReject, onApproveDeletion, on
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="border-ink-4"
+              variant="outline-strong"
               disabled={disabled}
               onClick={() => onRejectDeletion(item)}
             >
@@ -274,7 +273,7 @@ function EmptyState({ line }: { line: string }) {
         <LightbulbIcon
           aria-hidden="true"
           strokeWidth={1.4}
-          className="size-14 text-status-warn-fg drop-shadow-[0_2px_10px_var(--status-warn-fg)]"
+          className="size-14 text-status-warn-fg drop-shadow-status-warn"
         />
       </div>
       <p className="max-w-md text-admin-base text-muted-foreground">{line}</p>

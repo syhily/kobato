@@ -1,4 +1,4 @@
-import type { CardConfig, LibraryImageItem } from '@kobato/inkling'
+import type { CardConfig, LibraryImageItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { I18nValue } from '@kobato/ui/lib/I18nProvider'
 
 import { orpc } from '@kobato/api/browser/client'

@@ -4,8 +4,9 @@ import {
   BaseHorizontalRuleNode,
   $createBaseHorizontalRuleNode,
   $isHorizontalRuleNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/horizontalrule/HorizontalRuleNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -46,7 +47,7 @@ describe('HorizontalNode', function () {
           const hrNode = $createBaseHorizontalRuleNode()
           const { element } = hrNode.exportDOM(editor, exportOptions)
 
-          await expectHtml((element as HTMLElement).outerHTML, ` <hr /> `)
+          await expectHtml(htmlElement(element).outerHTML, ` <hr /> `)
         },
       ),
     )

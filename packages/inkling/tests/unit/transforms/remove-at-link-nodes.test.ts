@@ -1,8 +1,9 @@
 import type { LexicalEditor } from 'lexical'
 
-import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling/nodes/base/index'
+import { AtLinkNode, AtLinkSearchNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
-import { registerRemoveAtLinkNodesTransform } from '@kobato/inkling/transforms/index'
+import { registerRemoveAtLinkNodesTransform } from '@kobato/inkling/transforms/remove-at-link-nodes'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'
 
@@ -531,6 +532,6 @@ describe('Remove AtLink nodes transform', function () {
     const editor = createEditor({ nodes: [] })
 
     registerTransforms(editor)
-    editor.update(() => {}, { discrete: true })
+    editor.update(() => undefined, { discrete: true })
   })
 })

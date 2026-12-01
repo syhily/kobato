@@ -15,11 +15,10 @@ const db = getTestDb()
 
 const drawSpy = vi.spyOn(await import('@kobato/server/render/og/render'), 'drawOpenGraph')
 
-const coverDataUri = `data:image/png;base64,${(
-  await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
-    .png()
-    .toBuffer()
-).toString('base64')}`
+const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
+  .png()
+  .toBuffer()
+const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
 beforeEach(async () => {
   drawSpy.mockClear()
@@ -121,13 +120,15 @@ describe('OG image slug resolution', () => {
   it('falls back when post is not public', async () => {
     await seedPost({ slug: 'draft-post', published: false, withRevision: false })
 
-    expect((await requestOg('draft-post')).kind).toBe('redirect')
+    const awaited2 = await requestOg('draft-post')
+    expect(awaited2.kind).toBe('redirect')
   })
 
   it('falls back when page is scheduled (publishedAt in the future)', async () => {
     await seedPage({ slug: 'scheduled-page', publishedAt: new Date('2099-01-01') })
 
-    expect((await requestOg('scheduled-page')).kind).toBe('redirect')
+    const awaited3 = await requestOg('scheduled-page')
+    expect(awaited3.kind).toBe('redirect')
   })
 
   it('uses post data when both post and page match (post wins)', async () => {
@@ -141,6 +142,7 @@ describe('OG image slug resolution', () => {
   })
 
   it('falls back for an empty slug', async () => {
-    expect((await requestOg('')).kind).toBe('redirect')
+    const awaited4 = await requestOg('')
+    expect(awaited4.kind).toBe('redirect')
   })
 })

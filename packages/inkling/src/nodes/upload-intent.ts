@@ -1,17 +1,15 @@
+import type { BaseFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import type { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
-import {
-  $isAudioNode,
-  $isFileNode,
-  $isHeaderNode,
-  $isImageNode,
-  $isVideoNode,
-  $updateCardNode,
-  MAX_IMAGES,
-  recalculateImageRows,
-  type BaseFileNode,
-  type BaseImageNode,
-} from '@kobato/inkling/nodes/base/index'
+import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import { MAX_IMAGES } from '@kobato/inkling/nodes/base/nodes/gallery/gallery-rows'
+import { recalculateImageRows } from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
+import { $isHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 import { getAudioMetadata } from '@kobato/inkling/utils/get-audio-metadata'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import prettifyFileName from '@kobato/inkling/utils/prettify-file-name'

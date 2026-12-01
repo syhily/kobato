@@ -83,7 +83,7 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-fit">
+      <DialogContent size="fit">
         <DialogHeader>
           <DialogTitle>{isEditing ? t('admin.tags.form.editTitle') : t('admin.tags.form.newTitle')}</DialogTitle>
           <DialogDescription>
@@ -102,7 +102,7 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
             }
             submit(payload)
           }}
-          className="grid grid-cols-1 gap-4 md:grid-cols-[auto_auto]"
+          className="grid grid-cols-1 gap-4 md:grid-cols-auto-pair"
         >
           <div className="flex w-full flex-col gap-4 md:w-64">
             <div className="flex flex-col gap-2">
@@ -140,11 +140,11 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
               onChange={(value) => setDraft((prev) => ({ ...prev, ogImage: value }))}
               uploadKind={{ kind: 'generic' }}
               fallbackSrc={defaultOgImage}
-              thumbnailClassName="aspect-[1200/630] w-full"
+              thumbnail="og"
             />
           </div>
           {errorMessage ? <p className="text-sm text-destructive md:col-span-2">{errorMessage}</p> : null}
-          <DialogFooter className="md:col-span-2">
+          <DialogFooter span="md">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 
 const SAFE_USER_COLUMNS = [
@@ -22,7 +23,7 @@ const SAFE_USER_COLUMNS = [
 
 function createSelectCapture(rows: unknown[]) {
   const captured: { projections: Record<string, unknown>[] } = { projections: [] }
-  const db = {
+  const db = unsafeCast<Database>({
     select: vi.fn((projection: Record<string, unknown>) => {
       captured.projections.push(projection)
       return {
@@ -33,7 +34,7 @@ function createSelectCapture(rows: unknown[]) {
         }),
       }
     }),
-  } as unknown as Database
+  })
   return { db, captured }
 }
 

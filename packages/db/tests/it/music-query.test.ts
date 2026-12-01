@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 describe('db/query/music — insertMusic', () => {

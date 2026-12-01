@@ -526,7 +526,7 @@ async function uploadLargeImage(page: Page, adminOrigin: string, jpeg: Buffer): 
     { timeout: 90_000 },
   )
   const error = await page.evaluate(() => {
-    const value = Reflect.get(window, '__kobatoTraceImageUploadError')
+    const value: unknown = Reflect.get(window, '__kobatoTraceImageUploadError')
     return typeof value === 'string' ? value : ''
   })
   assert(error === '', `image upload failed: ${error}`)
@@ -576,7 +576,7 @@ async function measureBrowserNavigation(
     await samplePage.goto(origin, { waitUntil: 'load' })
     await samplePage.waitForTimeout(300)
     const measured = await samplePage.evaluate(() => {
-      const lcp = Reflect.get(window, '__kobatoTraceLcp')
+      const lcp: unknown = Reflect.get(window, '__kobatoTraceLcp')
       const navigation = performance.getEntriesByType('navigation')[0]
       return {
         navigationMs: navigation?.duration ?? 0,
@@ -1775,16 +1775,15 @@ async function main(): Promise<void> {
       await waitForRumStatus(origin, true, 30_000)
       await waitForBrowserRumConsent(openPage, 'granted', 30_000)
       const rumState = await openPage.evaluate(() => {
-        const state = Reflect.get(window, Symbol.for('kobato.rum.runtime'))
+        const state: unknown = Reflect.get(window, Symbol.for('kobato.rum.runtime'))
         if (state === undefined || state === null) {
           return null
         }
-        return {
-          status: Reflect.get(state, 'status'),
-          consent: Reflect.get(state, 'consent'),
-          polling: Reflect.get(state, 'pollTimer') !== null,
-          revoked: Reflect.get(state, 'revokedByGate'),
-        }
+        const status: unknown = Reflect.get(state, 'status')
+        const consent: unknown = Reflect.get(state, 'consent')
+        const polling: boolean = Reflect.get(state, 'pollTimer') !== null
+        const revoked: unknown = Reflect.get(state, 'revokedByGate')
+        return { status, consent, polling, revoked }
       })
       const sameDocument = await openPage.evaluate(
         (token) => Reflect.get(window, '__kobatoSmokeDocumentToken') === token,

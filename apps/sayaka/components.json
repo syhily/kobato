@@ -1,0 +1,8 @@
+{
+  "aliases": {
+    "ui": "@/ui/design/components"
+  },
+  "tailwind": {
+    "css": "src/styles/public.css"
+  }
+}

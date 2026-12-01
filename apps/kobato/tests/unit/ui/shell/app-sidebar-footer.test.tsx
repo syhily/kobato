@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -10,7 +10,7 @@ vi.mock('@kobato/ui/lib/use-logout', () => ({
   useLogout: () => vi.fn(),
 }))
 
-mockTanstackQuery()
+typedQueryMocks()
 
 const { AppSidebarFooter } = await import('@/ui/shell/AppSidebarFooter')
 

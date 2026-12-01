@@ -48,9 +48,9 @@ describe('editableHint — pending/non-pending branch coverage', () => {
 describe('commentAvatarClass / commentContentClass — depth boundaries', () => {
   it('uses the larger avatar size only at exactly depth 1', () => {
     expect(commentAvatarClass(1)).toContain('size-10')
-    expect(commentAvatarClass(0)).toContain('size-[30px]')
-    expect(commentAvatarClass(2)).toContain('size-[30px]')
-    expect(commentAvatarClass(5)).toContain('size-[30px]')
+    expect(commentAvatarClass(0)).toContain('size-7.5')
+    expect(commentAvatarClass(2)).toContain('size-7.5')
+    expect(commentAvatarClass(5)).toContain('size-7.5')
   })
 
   it('uses the wider content spacing only at exactly depth 1', () => {

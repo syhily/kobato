@@ -156,28 +156,28 @@ describe('pages/repo — countPageMetas', () => {
 
 describe('pages/repo — findPageMetaById / findPageMetaBySlug', () => {
   it('returns null for unknown id', async () => {
-    expect(await repo.findPageMetaById(db, 9999)).toBeNull()
+    expect(repo.findPageMetaById(db, 9999)).toBeNull()
   })
 
   it('returns null for unknown slug', async () => {
-    expect(await repo.findPageMetaBySlug(db, 'nope')).toBeNull()
+    expect(repo.findPageMetaBySlug(db, 'nope')).toBeNull()
   })
 
   it('returns row by id', async () => {
     const p = await seedPage({ title: 'Hi' })
-    const r = await repo.findPageMetaById(db, p.id)
+    const r = repo.findPageMetaById(db, p.id)
     expect(r?.title).toBe('Hi')
   })
 
   it('returns row by slug', async () => {
     const p = await seedPage({ slug: 'find-me', title: 'Hi' })
-    const r = await repo.findPageMetaBySlug(db, 'find-me')
+    const r = repo.findPageMetaBySlug(db, 'find-me')
     expect(r?.id).toBe(p.id)
   })
 
   it('returns row by slug for update', async () => {
     const p = await seedPage({ slug: 'lock-me', title: 'Hi' })
-    const r = await repo.findPageMetaBySlugForUpdate(db, 'lock-me')
+    const r = repo.findPageMetaBySlugForUpdate(db, 'lock-me')
     expect(r?.id).toBe(p.id)
   })
 })
@@ -185,12 +185,12 @@ describe('pages/repo — findPageMetaById / findPageMetaBySlug', () => {
 describe('pages/services/public-query — findPublicPageMetaBySlug', () => {
   it('returns null for soft-deleted', async () => {
     await seedPage({ slug: 'gone', deletedAt: new Date() })
-    expect(await publicQuery.findPublicPageMetaBySlug(db, 'gone')).toBeNull()
+    expect(publicQuery.findPublicPageMetaBySlug(db, 'gone')).toBeNull()
   })
 
   it('returns the row when not deleted', async () => {
     await seedPage({ slug: 'live' })
-    expect(await publicQuery.findPublicPageMetaBySlug(db, 'live')).not.toBeNull()
+    expect(publicQuery.findPublicPageMetaBySlug(db, 'live')).not.toBeNull()
   })
 })
 
@@ -218,34 +218,34 @@ describe('pages/services/public-query — listSitemapPages', () => {
 
 describe('pages/repo — insert/update/softDelete/restore', () => {
   it('inserts a new row', async () => {
-    const r = await repo.insertPageMeta(db, { slug: 'new', title: 'New' })
+    const r = repo.insertPageMeta(db, { slug: 'new', title: 'New' })
     expect(r.id).toBeDefined()
     expect(r.title).toBe('New')
   })
 
   it('updates by id', async () => {
     const p = await seedPage({ title: 'Old' })
-    const r = await repo.updatePageMetaById(db, p.id, { title: 'New' })
+    const r = repo.updatePageMetaById(db, p.id, { title: 'New' })
     expect(r?.title).toBe('New')
   })
 
   it('soft-deletes a row', async () => {
     const p = await seedPage()
-    expect(await repo.softDeletePageMeta(db, p.id)).toBe(true)
-    const after = await repo.findPageMetaById(db, p.id)
+    expect(repo.softDeletePageMeta(db, p.id)).toBe(true)
+    const after = repo.findPageMetaById(db, p.id)
     expect(after?.deletedAt).not.toBeNull()
   })
 
   it('soft-delete is idempotent (returns false on second call)', async () => {
     const p = await seedPage()
-    expect(await repo.softDeletePageMeta(db, p.id)).toBe(true)
-    expect(await repo.softDeletePageMeta(db, p.id)).toBe(false)
+    expect(repo.softDeletePageMeta(db, p.id)).toBe(true)
+    expect(repo.softDeletePageMeta(db, p.id)).toBe(false)
   })
 
   it('restores a soft-deleted row', async () => {
     const p = await seedPage({ deletedAt: new Date() })
-    expect(await repo.restorePageMeta(db, p.id)).toBe(true)
-    const after = await repo.findPageMetaById(db, p.id)
+    expect(repo.restorePageMeta(db, p.id)).toBe(true)
+    const after = repo.findPageMetaById(db, p.id)
     expect(after?.deletedAt).toBeNull()
   })
 })
@@ -446,4 +446,4 @@ describe('content/lifecycle (page adapter) — save result projection', () => {
   })
 })
 
-afterAll(() => {})
+afterAll(() => undefined)

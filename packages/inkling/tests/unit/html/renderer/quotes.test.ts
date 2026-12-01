@@ -1,4 +1,5 @@
-import { AsideNode, ExtendedQuoteNode } from '@kobato/inkling/nodes/base/index'
+import { AsideNode } from '@kobato/inkling/nodes/base/nodes/aside/AsideNode'
+import { ExtendedQuoteNode } from '@kobato/inkling/nodes/base/nodes/ExtendedQuoteNode'
 import shouldRender from '@kobato/inkling/tests/utils/should-render'
 import { describe, it } from 'vitest'
 

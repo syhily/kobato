@@ -22,7 +22,7 @@ describe('Select value label resolution', () => {
     const html = renderToHtml(
       <Select value="a">
         <SelectTrigger>
-          <SelectValue>{(value) => (value === 'a' ? 'Alpha' : (value ?? ''))}</SelectValue>
+          <SelectValue>{(value) => (value === 'a' ? 'Alpha' : String(value ?? ''))}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="a">Alpha</SelectItem>

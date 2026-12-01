@@ -1,7 +1,13 @@
 import type { LexicalEditor } from 'lexical'
 
-import { BaseButtonNode, $createBaseButtonNode, $isButtonNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  BaseButtonNode,
+  $createBaseButtonNode,
+  $isButtonNode,
+} from '@kobato/inkling/nodes/base/nodes/button/ButtonNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -155,7 +161,7 @@ describe('BaseButtonNode', function () {
         async function () {
           const buttonNode = $createBaseButtonNode(dataset)
           const result = buttonNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -174,7 +180,7 @@ describe('BaseButtonNode', function () {
         async function () {
           const buttonNode = $createBaseButtonNode()
           const result = buttonNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.outerHTML).toBe('<span></span>')
         },
@@ -192,7 +198,7 @@ describe('BaseButtonNode', function () {
             alignment: 'center',
           })
           const result = buttonNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.outerHTML).toBe('<span></span>')
         },
@@ -210,7 +216,7 @@ describe('BaseButtonNode', function () {
             alignment: 'center',
           })
           const result = buttonNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.innerHTML).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
           expect(element.innerHTML).not.toContain('<script>alert(1)</script>')
@@ -264,7 +270,7 @@ describe('BaseButtonNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [buttonNode] = $getRoot().getChildren() as BaseButtonNode[]
+            const [buttonNode] = unsafeCast<BaseButtonNode[]>($getRoot().getChildren())
 
             expect(buttonNode.buttonUrl).toBe(dataset.buttonUrl)
             expect(buttonNode.buttonText).toBe(dataset.buttonText)
@@ -313,7 +319,7 @@ describe('BaseButtonNode', function () {
               <a href="http://someblog.com/somepost" class="inkling-btn inkling-btn-accent">click me</a>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseButtonNode[]
+          const nodes = unsafeCast<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].buttonUrl).toBe('http://someblog.com/somepost')
           expect(nodes[0].buttonText).toBe('click me')
@@ -332,7 +338,7 @@ describe('BaseButtonNode', function () {
               <a href="#/portal/signup" class="inkling-btn inkling-btn-accent">Subscribe 1</a>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseButtonNode[]
+          const nodes = unsafeCast<BaseButtonNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].buttonUrl).toBe('#/portal/signup')
           expect(nodes[0].buttonText).toBe('Subscribe 1')

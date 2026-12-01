@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { cn } from '@kobato/ui/lib/cn'
+import { cva, type VariantProps } from '@kobato/ui/lib/cva'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, ChevronDownIcon, SearchIcon } from 'lucide-react'
 
@@ -13,20 +14,35 @@ function ComboboxValue({ ...props }: ComponentProps<typeof BaseCombobox.Value>) 
   return <BaseCombobox.Value data-slot="combobox-value" {...props} />
 }
 
-function ComboboxTrigger({
-  className,
-  size = 'default',
-  children,
-  ...props
-}: ComponentProps<typeof BaseCombobox.Trigger> & { size?: 'sm' | 'default' }) {
+const comboboxTriggerVariants = cva(
+  "flex w-fit items-center justify-between gap-2 rounded-md border border-line-muted bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-interactive outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring data-popup-open:shadow-focus data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=combobox-value]:flex *:data-[slot=combobox-value]:items-center *:data-[slot=combobox-value]:gap-2 *:data-[slot=combobox-value]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: '',
+        embedded: 'h-full border-0 px-3 shadow-none data-popup-open:ring-0',
+      },
+      full: {
+        true: 'w-full',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+)
+
+export interface ComboboxTriggerProps
+  extends ComponentProps<typeof BaseCombobox.Trigger>, VariantProps<typeof comboboxTriggerVariants> {
+  size?: 'sm' | 'default'
+}
+
+function ComboboxTrigger({ className, size = 'default', variant, full, children, ...props }: ComboboxTriggerProps) {
   return (
     <BaseCombobox.Trigger
       data-slot="combobox-trigger"
       data-size={size}
-      className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-line-muted bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-[popup-open]:border-ring data-[popup-open]:shadow-focus data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=combobox-value]:line-clamp-1 *:data-[slot=combobox-value]:flex *:data-[slot=combobox-value]:items-center *:data-[slot=combobox-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
-        className,
-      )}
+      className={cn(comboboxTriggerVariants({ variant, full }), className)}
       {...props}
     >
       {children}
@@ -63,7 +79,7 @@ function ComboboxContent<Item>({
         <BaseCombobox.Popup
           data-slot="combobox-content"
           className={cn(
-            'relative z-(--z-modal) flex max-h-[var(--available-height)] min-w-[var(--anchor-width)] origin-[var(--transform-origin)] flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-popover transition-all duration-[250ms] ease-[cubic-bezier(0.16,1,0.3,1)] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+            'relative z-(--z-modal) flex max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
             className,
           )}
           {...props}
@@ -78,7 +94,7 @@ function ComboboxContent<Item>({
           <BaseCombobox.Empty className="text-center text-sm text-muted-foreground not-empty:px-3 not-empty:py-6">
             {empty}
           </BaseCombobox.Empty>
-          <BaseCombobox.List className="flex max-h-[min(var(--available-height),20rem)] flex-col gap-0.5 overflow-y-auto p-1">
+          <BaseCombobox.List className="flex max-h-combobox-list flex-col gap-0.5 overflow-y-auto p-1">
             {children}
           </BaseCombobox.List>
         </BaseCombobox.Popup>
@@ -92,7 +108,7 @@ function ComboboxItem({ className, children, ...props }: ComponentProps<typeof B
     <BaseCombobox.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
         className,
       )}
       {...props}

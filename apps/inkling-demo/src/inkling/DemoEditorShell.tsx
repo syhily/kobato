@@ -1,10 +1,10 @@
-import {
-  type CardConfig,
-  CORE_PLUGINS,
-  type ExternalControlAPI,
-  InklingComposableEditor,
-  InklingComposer,
-} from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { type ComponentProps, type ReactNode, useCallback, useRef, useState } from 'react'
 
 import { DemoChrome, useDemoSidebar } from '@/components/DemoChrome'
@@ -12,10 +12,7 @@ import { fileTypes, useFileUpload } from '@/hooks/use-file-upload'
 import { useFocusBelowCanvas } from '@/hooks/use-focus-below-canvas'
 import { useSnippets } from '@/hooks/use-snippets'
 import { klipyConfig, tenorConfig } from '@/utils/gifConfig'
-const cardConfig: CardConfig = {
-  tenor: tenorConfig ?? undefined,
-  klipy: klipyConfig ?? undefined,
-}
+const cardConfig: CardConfig = { tenor: tenorConfig ?? undefined, klipy: klipyConfig ?? undefined }
 
 type InklingComposerNodes = ComponentProps<typeof InklingComposer>['nodes']
 
@@ -31,7 +28,7 @@ export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNo
   }, [])
 
   return (
-    <div className="inkling-lexical top">
+    <div className="inkling-lexical relative flex size-full overflow-x-hidden">
       <InklingComposer
         {...(nodes ? { nodes } : {})}
         cardConfig={{ ...cardConfig, snippets, createSnippet, deleteSnippet }}
@@ -39,7 +36,7 @@ export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNo
       >
         <div className="relative h-full grow">
           <div ref={containerRef} className="h-full overflow-auto" onClick={onClick}>
-            <div className="mx-auto max-w-[740px] px-6 py-[15vmin] lg:px-0">
+            <div className="mx-auto max-w-296 px-6 py-page-pad lg:px-0">
               <InklingComposableEditor corePlugins={CORE_PLUGINS} registerAPI={handleRegisterAPI}>
                 {children}
               </InklingComposableEditor>

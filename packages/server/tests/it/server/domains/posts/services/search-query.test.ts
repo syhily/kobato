@@ -122,7 +122,7 @@ describe('services/search — search result cache invalidation', () => {
     const stale = await searchPosts(db, 'cache', 10)
     expect(stale.hits).toEqual(['cache-alpha'])
 
-    await bumpCounter('searchResult')
+    bumpCounter('searchResult')
     const fresh = await searchPosts(db, 'cache', 10)
     expect(fresh.hits).toEqual(['cache-beta', 'cache-alpha'])
     await waitForCachedSearch('cache', 1)
@@ -131,7 +131,7 @@ describe('services/search — search result cache invalidation', () => {
     const staleAgain = await searchPosts(db, 'cache', 10)
     expect(staleAgain.hits).toEqual(['cache-beta', 'cache-alpha'])
 
-    await bumpCounter('searchResult')
+    bumpCounter('searchResult')
     const freshAgain = await searchPosts(db, 'cache', 10)
     expect(freshAgain.hits).toEqual(['cache-gamma', 'cache-beta', 'cache-alpha'])
   })

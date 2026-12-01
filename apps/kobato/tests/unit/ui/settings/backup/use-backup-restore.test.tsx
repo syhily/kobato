@@ -1,5 +1,5 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
-
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act, waitFor } from '@testing-library/react'
@@ -16,23 +16,22 @@ import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
 
 const api = vi.hoisted(() => ({
-  restoreProgress: vi.fn(),
-  restoreStatus: vi.fn(),
-  uploadRestoreDecrypt: vi.fn(),
+  restoreProgress: vi.fn<(input: unknown, options?: unknown) => unknown>(),
+  restoreStatus: vi.fn<(input: unknown, options?: unknown) => unknown>(),
+  uploadRestoreDecrypt: vi.fn<(input: unknown, options?: unknown) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        backup: {
-          restoreProgress: (input: unknown, options?: unknown) => api.restoreProgress(input, options),
-          restoreStatus: (input: unknown, options?: unknown) => api.restoreStatus(input, options),
-          uploadRestoreDecrypt: (input: unknown, options?: unknown) => api.uploadRestoreDecrypt(input, options),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      backup: {
+        restoreProgress: (input: unknown, options?: unknown) => api.restoreProgress(input, options),
+        restoreStatus: (input: unknown, options?: unknown) => api.restoreStatus(input, options),
+        uploadRestoreDecrypt: (input: unknown, options?: unknown) => api.uploadRestoreDecrypt(input, options),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {
@@ -52,7 +51,9 @@ class FakeXhr {
     this.url = url
   }
 
-  setRequestHeader(): void {}
+  setRequestHeader(): void {
+    return undefined
+  }
 
   send(): void {
     queueMicrotask(() => {
@@ -96,7 +97,7 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     await waitFor(() => expect(hook.result.current.state.step).toBe('switching'))
     expect(api.uploadRestoreDecrypt).toHaveBeenCalledWith(
       { token: 'tok-1', password: 'right-password' },
-      { signal: expect.any(AbortSignal) },
+      { signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)) },
     )
     expect(hook.result.current.state.pendingToken).toBeNull()
     expect(toastMock.error).not.toHaveBeenCalled()
@@ -150,7 +151,9 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     })
 
     await waitFor(() => expect(hook.result.current.state.step).toBe('switching'))
-    expect(api.restoreProgress).toHaveBeenCalledWith(undefined, { signal: expect.any(AbortSignal) })
+    expect(api.restoreProgress).toHaveBeenCalledWith(undefined, {
+      signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)),
+    })
     expect(toastMock.error).not.toHaveBeenCalled()
     hook.unmount()
   })
@@ -173,7 +176,9 @@ describe('waitForRestartAndReport over oRPC', () => {
     await expect(waitForRestartAndReport(new AbortController().signal, tZhCN)).resolves.toBe(true)
     expect(toastMock.success).toHaveBeenCalledWith('备份已还原；配置文件已替换，将在下次重启后生效')
     expect(reload).toHaveBeenCalled()
-    expect(api.restoreStatus).toHaveBeenCalledWith(undefined, { signal: expect.any(AbortSignal) })
+    expect(api.restoreStatus).toHaveBeenCalledWith(undefined, {
+      signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)),
+    })
   })
 
   it('reports a failed restore through the error toast', async () => {

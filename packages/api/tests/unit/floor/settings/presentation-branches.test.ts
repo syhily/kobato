@@ -1,6 +1,7 @@
 import type { BrandingObjectRef, SidebarSettings } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix, extractXHandle, isSidebarWidgetEnabled } from '@kobato/api/floor/settings/presentation'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 function sidebarSettings(widgets: SidebarSettings['sidebar']['widgets']): SidebarSettings {
@@ -29,27 +30,27 @@ describe('settings/presentation — isSidebarWidgetEnabled', () => {
 describe('settings/presentation — extractXHandle', () => {
   it('returns undefined when no X network is present', () => {
     expect(extractXHandle([])).toBeUndefined()
-    expect(extractXHandle([{ network: 'github' as never, link: 'https://github.com/x' }])).toBeUndefined()
+    expect(extractXHandle([{ network: 'github', link: 'https://github.com/x' }])).toBeUndefined()
   })
 
   it('returns undefined when X is present but link is empty', () => {
-    expect(extractXHandle([{ network: 'x' as never, link: '' }])).toBeUndefined()
+    expect(extractXHandle([{ network: 'x', link: '' }])).toBeUndefined()
   })
 
   it('returns undefined when the link is not a valid URL', () => {
-    expect(extractXHandle([{ network: 'x' as never, link: 'not a url' }])).toBeUndefined()
+    expect(extractXHandle([{ network: 'x', link: 'not a url' }])).toBeUndefined()
   })
 
   it('returns undefined when the URL pathname is empty (root only)', () => {
-    expect(extractXHandle([{ network: 'x' as never, link: 'https://x.com/' }])).toBeUndefined()
+    expect(extractXHandle([{ network: 'x', link: 'https://x.com/' }])).toBeUndefined()
   })
 
   it('prepends @ to the handle when missing', () => {
-    expect(extractXHandle([{ network: 'x' as never, link: 'https://x.com/elonmusk' }])).toBe('@elonmusk')
+    expect(extractXHandle([{ network: 'x', link: 'https://x.com/elonmusk' }])).toBe('@elonmusk')
   })
 
   it('preserves a leading @ in the handle', () => {
-    expect(extractXHandle([{ network: 'x' as never, link: 'https://x.com/@elonmusk' }])).toBe('@elonmusk')
+    expect(extractXHandle([{ network: 'x', link: 'https://x.com/@elonmusk' }])).toBe('@elonmusk')
   })
 })
 
@@ -60,18 +61,18 @@ describe('settings/presentation — brandingVersionSuffix', () => {
   })
 
   it('returns empty string when updatedAt is missing or unparseable', () => {
-    expect(brandingVersionSuffix({ updatedAt: '' } as BrandingObjectRef)).toBe('')
-    expect(brandingVersionSuffix({ updatedAt: 'not-a-date' } as BrandingObjectRef)).toBe('')
+    expect(brandingVersionSuffix(unsafeCast<BrandingObjectRef>({ updatedAt: '' }))).toBe('')
+    expect(brandingVersionSuffix(unsafeCast<BrandingObjectRef>({ updatedAt: 'not-a-date' }))).toBe('')
   })
 
   it('appends the updatedAt ms timestamp as ?v=', () => {
-    const ref = { updatedAt: '2026-07-15T11:14:00.817Z' } as BrandingObjectRef
+    const ref = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
     expect(brandingVersionSuffix(ref)).toBe(`?v=${Date.parse('2026-07-15T11:14:00.817Z')}`)
   })
 
   it('changes when the ref is re-uploaded (new updatedAt)', () => {
-    const before = { updatedAt: '2026-07-15T11:14:00.817Z' } as BrandingObjectRef
-    const after = { updatedAt: '2026-11-07T01:00:00.000Z' } as BrandingObjectRef
+    const before = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-07-15T11:14:00.817Z' })
+    const after = unsafeCast<BrandingObjectRef>({ updatedAt: '2026-11-07T01:00:00.000Z' })
     expect(brandingVersionSuffix(before)).not.toBe(brandingVersionSuffix(after))
   })
 })

@@ -2,16 +2,16 @@
 
 import type { HeatmapCell } from '@kobato/api/contracts/admin/analytics'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { makeAnalyticsState } from '@tests/utils/analytics-state'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'
 import { Heatmap } from '@/ui/analytics/Heatmap'
 
-const control = mockTanstackQuery()
+const control = typedQueryMocks()
 
 const CELLS: HeatmapCell[] = [
   { weekday: 1, hour: 0, visits: 5, visitors: 2 },

@@ -1,11 +1,13 @@
 import type { NewsletterSubscriberRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { newsletterSubscriber } from '@kobato/db/sqlite/schema/newsletter'
 import { signUnsubscribeId } from '@kobato/server/domains/newsletter/signing'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc } from '@kobato/server/tests/utils/rpc-call'
@@ -42,7 +44,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   enableNewsletter()
 })
 
@@ -58,8 +60,12 @@ async function findRow(email: string): Promise<NewsletterSubscriberRow | null> {
 function lastMailBody(): { to: string; subject: string; html: string } {
   const call = mockFetch.calls.at(-1)
   expect(call).toBeDefined()
-  const body = call!.init?.body as FormData
-  return { to: body.get('to') as string, subject: body.get('subject') as string, html: body.get('html') as string }
+  const body = assertFormData(call!.init?.body)
+  return {
+    to: assertString(body.get('to')),
+    subject: assertString(body.get('subject')),
+    html: assertString(body.get('html')),
+  }
 }
 
 function extractConfirmToken(): string {
@@ -122,7 +128,8 @@ describe('integration / newsletter', () => {
     const again = await callRpc('/public/newsletter/subscribe', { email: 'stay@example.com' }, ctx)
     expect(again.status).toBe(200)
     expect(mockFetch.calls).toHaveLength(1)
-    expect((await findRow('stay@example.com'))!.status).toBe('confirmed')
+    const awaited1 = await findRow('stay@example.com')
+    expect(awaited1!.status).toBe('confirmed')
   })
 
   it('rejects a bad confirm token and a replayed (single-use) one', async () => {
@@ -133,8 +140,10 @@ describe('integration / newsletter', () => {
 
     await callRpc('/public/newsletter/subscribe', { email: 'once@example.com' }, ctx)
     const token = extractConfirmToken()
-    expect((await callRpc('/public/newsletter/confirm', { token }, ctx)).status).toBe(200)
-    expect((await callRpc('/public/newsletter/confirm', { token }, ctx)).status).toBe(400)
+    const awaited2 = await callRpc('/public/newsletter/confirm', { token }, ctx)
+    expect(awaited2.status).toBe(200)
+    const awaited3 = await callRpc('/public/newsletter/confirm', { token }, ctx)
+    expect(awaited3.status).toBe(400)
   })
 
   it('unsubscribes via the signed link and stays idempotent on re-click', async () => {
@@ -149,7 +158,8 @@ describe('integration / newsletter', () => {
     const tampered = sig.endsWith('0') ? `${sig.slice(0, -1)}1` : `${sig.slice(0, -1)}0`
     const forged = await callRpc('/public/newsletter/unsubscribe', { id, sig: tampered }, ctx)
     expect(forged.status).toBe(400)
-    expect((await findRow('bye@example.com'))!.status).toBe('confirmed')
+    const awaited4 = await findRow('bye@example.com')
+    expect(awaited4!.status).toBe('confirmed')
 
     const first = await callRpc('/public/newsletter/unsubscribe', { id, sig }, ctx)
     expect(first.status).toBe(200)

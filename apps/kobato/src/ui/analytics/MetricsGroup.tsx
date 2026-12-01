@@ -3,7 +3,6 @@ import type { MetricGroup, MetricRow, MetricType } from '@kobato/api/contracts/a
 import { METRIC_GROUP_TABS } from '@kobato/api/contracts/admin/analytics'
 import { Card } from '@kobato/ui/components/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@kobato/ui/components/tabs'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 
 import { METRIC_TYPE_LABEL_IDS } from '@/ui/analytics/metric-labels'
@@ -13,28 +12,27 @@ import { type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
 export interface MetricsGroupProps {
   group: MetricGroup
   initial?: Partial<Record<MetricType, MetricRow[]>>
-  className?: string
   scope?: AnalyticsScope
 }
 
-export function MetricsGroup({ group, initial, className, scope }: MetricsGroupProps) {
+export function MetricsGroup({ group, initial, scope }: MetricsGroupProps) {
   const { t } = useI18n()
   const tabs = METRIC_GROUP_TABS[group]
 
   return (
-    <Card className={cn('flex flex-col gap-0 overflow-hidden py-0 shadow-none lg:h-[500px]', className)}>
-      <Tabs defaultValue={tabs[0]} className="flex min-h-0 flex-1 flex-col gap-0">
+    <Card gap="none" padding="none-y" clip height="panel">
+      <Tabs defaultValue={tabs[0]} gap="none" fill>
         <div className="max-w-full shrink-0 overflow-x-auto border-b p-2">
-          <TabsList className="h-8 min-w-max">
+          <TabsList size="sm" fitContent>
             {tabs.map((metricType) => (
-              <TabsTrigger key={metricType} value={metricType} className="px-3 py-1 text-xs">
+              <TabsTrigger key={metricType} value={metricType} size="sm">
                 {t(METRIC_TYPE_LABEL_IDS[metricType])}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
         {tabs.map((metricType) => (
-          <TabsContent key={metricType} value={metricType} className="mt-0 flex min-h-0 flex-1 flex-col">
+          <TabsContent key={metricType} value={metricType} layout="column">
             <MetricList
               type={metricType}
               title={t(METRIC_TYPE_LABEL_IDS[metricType])}

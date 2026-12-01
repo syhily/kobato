@@ -70,14 +70,18 @@ export function NotificationsDrawer({ open, onOpenChange, isAdmin, unreadCount }
 
   return (
     <Sheet open={open} onOpenChange={closeDrawer}>
-      <SheetContent side="right" className="gap-0 p-0 sm:max-w-md">
+      <SheetContent side="right" bare size="md">
         {selected === null ? (
           <>
-            <SheetHeader className="flex-row items-center gap-2 border-b pr-12">
-              <SheetTitle className="flex-1 text-base">
-                {t('public.chrome.notifications')}
-                <NotificationBadge count={unreadCount ?? 0} className="ml-2" />
-              </SheetTitle>
+            <SheetHeader variant="bar">
+              <div className="flex-1">
+                <SheetTitle size="base">
+                  {t('public.chrome.notifications')}
+                  <span className="ml-2">
+                    <NotificationBadge count={unreadCount ?? 0} />
+                  </span>
+                </SheetTitle>
+              </div>
               {isAdmin ? (
                 <Button
                   variant="ghost"
@@ -108,9 +112,9 @@ export function NotificationsDrawer({ open, onOpenChange, isAdmin, unreadCount }
                   }
                 }}
               >
-                <TabsList className="w-full">
+                <TabsList full>
                   {TAB_VALUES.map((value) => (
-                    <TabsTrigger key={value} value={value} className="flex-1">
+                    <TabsTrigger key={value} value={value}>
                       {t(TAB_LABEL_IDS[value])}
                     </TabsTrigger>
                   ))}

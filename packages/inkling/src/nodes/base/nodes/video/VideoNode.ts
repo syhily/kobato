@@ -1,10 +1,6 @@
-import type {
-  CardSpecFieldMapFor,
-  DecoratorNodeProperty,
-  NestedEditorSpec,
-  TransientPropSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+import type { EditorState, LexicalEditor } from 'lexical'
 
 import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
@@ -105,14 +101,18 @@ export type VideoData = DecoratorNodeData<typeof videoProperties>
 
 export type SerializedVideoNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof videoProperties>>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseVideoNode extends CardSpecFieldMapFor<typeof videoTransientProps, typeof videoNestedEditors> {}
 export class BaseVideoNode extends generateDecoratorNode({
   nodeType: 'video',
   properties: videoProperties,
   defaultRenderFn: renderVideoNode,
   importSpec: videoImportSpec,
 }) {
+  declare __triggerFileDialog: boolean
+  declare triggerFileDialog: boolean
+  declare __initialFile: File | undefined
+  declare __captionEditor: LexicalEditor | null
+  declare __captionEditorInitialState: EditorState | undefined
+
   get formattedDuration() {
     return formatVideoDuration(this.duration)
   }

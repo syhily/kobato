@@ -27,7 +27,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [MentionNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 

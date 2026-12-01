@@ -2,54 +2,71 @@ import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPage } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PageFilterFieldKey } from '@/ui/pages/filter-fields'
 
 import { PagesView } from '@/ui/pages/PagesView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: undefined as { pages: { pages: AdminPageDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: unsafeCast<{ pages: { pages: AdminPageDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isPending: false,
-  error: null as unknown,
+  error: null,
+  isLoading: false,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
 }
 
-queryMocks.filters = [] as ActiveFilter<PageFilterFieldKey>[]
+let filters: ActiveFilter<PageFilterFieldKey>[] = []
 
-queryMocks.dispatch = vi.fn()
+let dispatch = vi.fn()
+
+queryMocks.filters = filters
+
+queryMocks.dispatch = dispatch
 
 const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
-vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((({ fields }: { fields: unknown }) => ({
-  filters: queryMocks.filters,
-  hasFilters: queryMocks.filters.length > 0,
-  dispatch: queryMocks.dispatch,
-  queryInput: () => ({}),
-  text: () => ({ op: 'contains', value: '' }),
-  dateSingle: () => null,
-  dateRange: () => null,
-  bar: {
-    fields,
-    filters: queryMocks.filters,
-    search: {},
-    onAddFilter: vi.fn(),
-    onRemoveFilter: vi.fn(),
-    onClearFilters: vi.fn(),
-  },
-})) as never)
+vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(
+  (options: Parameters<typeof filterPillsMod.useFilterPills>[0]) =>
+    unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
+      filters,
+      hasFilters: filters.length > 0,
+      dispatch,
+      queryInput: () => ({}),
+      text: () => ({ op: 'contains', value: '' }),
+      dateSingle: () => null,
+      dateRange: () => null,
+      bar: {
+        fields: options.fields,
+        filters,
+        search: {},
+        onAddFilter: vi.fn(),
+        onRemoveFilter: vi.fn(),
+        onClearFilters: vi.fn(),
+      },
+    }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -68,7 +85,7 @@ const aboutPage: Partial<AdminPageDto> = {
 }
 
 function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
-  return {
+  return unsafeCast<AdminUserDto>({
     id: '1',
     name: '雨帆',
     email: 'syhily@gmail.com',
@@ -81,7 +98,7 @@ function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
     postCount: 0,
     pageCount: 0,
     ...overrides,
-  } as AdminUserDto
+  })
 }
 
 function renderView() {
@@ -97,10 +114,25 @@ describe('snapshot: PagesView', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.query = { data: { users: [makeAdminUser()], total: 1 }, isPending: false, error: null }
-    queryMocks.filters = []
-    queryMocks.dispatch = vi.fn()
+    queryMocks.query = {
+      data: { users: [makeAdminUser()], total: 1 },
+      isPending: false,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
+    filters = []
+    dispatch = vi.fn()
+    queryMocks.filters = filters
+    queryMocks.dispatch = dispatch
   })
 
   it('renders the header chrome (title, filter bar, new-page link) regardless of query state', () => {
@@ -124,6 +156,15 @@ describe('snapshot: PagesView', () => {
       ...queryMocks.infinite,
       isLoading: false,
       data: { pages: [{ pages: [], total: 0, hasMore: false }] },
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderView()
     expect(html).toContain('页面管理')
@@ -136,6 +177,15 @@ describe('snapshot: PagesView', () => {
       ...queryMocks.infinite,
       isLoading: false,
       data: { pages: [{ pages: [makeAdminPage({ ...aboutPage })], total: 1, hasMore: false }] },
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderView()
     expect(html).toContain('关于')
@@ -143,8 +193,17 @@ describe('snapshot: PagesView', () => {
   })
 
   it('renders the author pill with the label resolved from the seeded author list', () => {
-    queryMocks.query = { data: { users: [makeAdminUser({ name: '雨帆' })], total: 1 }, isPending: false, error: null }
-    queryMocks.filters = [{ field: 'author', value: '1', label: '雨帆' }]
+    queryMocks.query = {
+      data: { users: [makeAdminUser({ name: '雨帆' })], total: 1 },
+      isPending: false,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
+    filters = [{ field: 'author', value: '1', label: '雨帆' }]
+    queryMocks.filters = filters
     const html = renderView()
     expect(html).toContain('作者')
     expect(html).toContain('雨帆')
@@ -153,7 +212,8 @@ describe('snapshot: PagesView', () => {
   })
 
   it('renders a status pill labelled for the draft value', () => {
-    queryMocks.filters = [{ field: 'status', value: 'draft', label: '草稿' }]
+    filters = [{ field: 'status', value: 'draft', label: '草稿' }]
+    queryMocks.filters = filters
     const html = renderView()
     expect(html).toContain('状态')
     expect(html).toContain('草稿')

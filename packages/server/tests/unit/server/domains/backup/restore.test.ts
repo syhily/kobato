@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createBackupCipher, isEncryptedBackup } from '@kobato/server/domains/backup/services/crypto'
 import {
   EncryptedBackupPasswordRequired,
@@ -217,7 +218,7 @@ describe('services/backup — stageBackup encrypted archives', () => {
     const encrypted = await encryptBytes(await gzipBytes(fakeSqliteFile()), 'right-password')
     const error: unknown = await stageBackup(encrypted).catch((caught: unknown) => caught)
     expect(error).toBeInstanceOf(EncryptedBackupPasswordRequired)
-    const dir = (error as EncryptedBackupPasswordRequired).dir
+    const dir = unsafeCast<EncryptedBackupPasswordRequired>(error).dir
     expect(existsSync(dir)).toBe(true)
     rmSync(dir, { recursive: true, force: true })
   })

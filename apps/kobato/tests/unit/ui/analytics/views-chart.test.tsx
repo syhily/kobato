@@ -1,28 +1,34 @@
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 import { ViewsChart } from '@/ui/analytics/ViewsChart'
 
-const control = mockTanstackQuery()
+const control = typedQueryMocks()
 
-const captured = vi.hoisted(() => ({ inputs: [] as Record<string, unknown>[] }))
+const captured = vi.hoisted(() => {
+  const state: { inputs: Record<string, unknown>[] } = { inputs: [] }
+  return state
+})
 
 const orpcQueryMod = await import('@kobato/api/browser/orpc-query')
-vi.spyOn(orpcQueryMod, 'orpcQuery', 'get').mockImplementation((() => ({
-  admin: {
-    analytics: {
-      views: {
-        queryOptions: (options: { input: Record<string, unknown> }) => {
-          captured.inputs.push(options.input)
-          return { queryKey: ['analytics', 'views', options.input] }
+vi.spyOn(orpcQueryMod, 'orpcQuery', 'get').mockImplementation(() =>
+  unsafeCast<typeof orpcQueryMod.orpcQuery>({
+    admin: {
+      analytics: {
+        views: {
+          queryOptions: (options: { input: Record<string, unknown> }) => {
+            captured.inputs.push(options.input)
+            return { queryKey: ['analytics', 'views', options.input] }
+          },
         },
       },
     },
-  },
-})) as never)
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()

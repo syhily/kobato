@@ -1,13 +1,13 @@
-import type { ExportDOMDom, ExportDOMOptions } from '@kobato/inkling/nodes/base/index'
+import type { ExportDOMDom, ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+import type { DefaultTransformsOptions } from '@kobato/inkling/transforms/default-transforms'
 import type { CreateEditorArgs, LexicalNodeConfig, SerializedEditorState } from 'lexical'
 
 import { resolveHeadlessDom } from '@kobato/inkling/html/headless-dom'
 import { prepareHeadlessRenderEditor } from '@kobato/inkling/html/headless-editor'
-import { htmlToLexical } from '@kobato/inkling/html/html-to-lexical/index'
+import { htmlToLexical } from '@kobato/inkling/html/html-to-lexical/html-to-lexical'
 import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
 import { registerLoadedPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import { pasteDialect } from '@kobato/inkling/markdown/paste-dialect'
-import { type DefaultTransformsOptions } from '@kobato/inkling/transforms/index'
 import { $getRoot } from 'lexical'
 
 registerLoadedPasteDialect({ pasteDialect })

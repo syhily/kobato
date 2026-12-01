@@ -1,4 +1,4 @@
-import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { EditorState, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
@@ -25,13 +25,16 @@ const twoColumnNestedEditors = [
   { ...TWO_COLUMN_NESTED_EDITORS[1]!, nodes: EDITOR_BASE_NODES, nullable: true },
 ] as const satisfies readonly NestedEditorSpec[]
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseTwoColumnNode extends CardSpecFieldMapFor<readonly [], typeof twoColumnNestedEditors> {}
 export class BaseTwoColumnNode extends generateDecoratorNode({
   nodeType: TWO_COLUMN_NODE_TYPE,
   properties: TWO_COLUMN_CARD_PROPERTIES,
   defaultRenderFn: renderTwoColumnCard,
-}) {}
+}) {
+  declare __leftEditor: LexicalEditor | null
+  declare __leftEditorInitialState: EditorState | undefined
+  declare __rightEditor: LexicalEditor | null
+  declare __rightEditorInitialState: EditorState | undefined
+}
 
 export type TwoColumnCardNode = InstanceType<typeof BaseTwoColumnNode>
 

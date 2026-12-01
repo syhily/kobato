@@ -1,7 +1,8 @@
 import { isKnownLocaleValue } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import { parseAst } from 'vite'
+import { parseSync } from 'vite'
 
 export type ScanRule =
   | 'jsx-text'
@@ -72,7 +73,7 @@ interface AstNode {
 }
 
 function isNode(value: unknown): value is AstNode {
-  return value !== null && typeof value === 'object' && typeof (value as AstNode).type === 'string'
+  return value !== null && typeof value === 'object' && typeof unsafeCast<AstNode>(value).type === 'string'
 }
 
 function lineStartOffsets(source: string): number[] {
@@ -123,7 +124,7 @@ function templateQuasis(node: AstNode): TemplateQuasis | null {
   }
   const parts: string[] = []
   for (const quasi of quasis) {
-    const value = (quasi as { value?: { cooked?: string; raw?: string } }).value
+    const value = unsafeCast<{ value?: { cooked?: string; raw?: string } }>(quasi).value
     parts.push(value?.cooked ?? value?.raw ?? '')
   }
   const expressions = node.expressions
@@ -376,8 +377,11 @@ export function scanSourceForI18nLiterals(source: string, file: string): ScanVio
     return []
   }
   const violations: ScanViolation[] = []
-  const program = parseAst(source, { lang: file.endsWith('.tsx') ? 'tsx' : 'ts' }, file)
-  visit(program as unknown as AstNode, {
+  const parsed = parseSync(file, source, { lang: file.endsWith('.tsx') ? 'tsx' : 'ts' })
+  if (parsed.errors.length > 0) {
+    throw new Error(`failed to parse ${file}`)
+  }
+  visit(unsafeCast<AstNode>(parsed.program), {
     lineStarts: lineStartOffsets(source),
     file,
     violations,

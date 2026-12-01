@@ -1,7 +1,12 @@
 // @vitest-environment node
 import type { LexicalEditor, EditorConfig } from 'lexical'
 
-import { AtLinkSearchNode, $createAtLinkSearchNode, $isAtLinkSearchNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  AtLinkSearchNode,
+  $createAtLinkSearchNode,
+  $isAtLinkSearchNode,
+} from '@kobato/inkling/nodes/base/nodes/at-link/index'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -12,7 +17,7 @@ const editorNodes = [AtLinkSearchNode]
 describe('AtLinkSearchNode', function () {
   let editor: LexicalEditor
 
-  const config = { theme: { atLinkSearch: 'multiple classes' } } as unknown as EditorConfig
+  const config = unsafeCast<EditorConfig>({ theme: { atLinkSearch: 'multiple classes' } })
 
   beforeEach(function () {
     editor = createHeadlessEditor({ nodes: editorNodes })
@@ -92,9 +97,9 @@ describe('AtLinkSearchNode', function () {
     editorTest(
       () => editor,
       function () {
-        const atLinkSearch = AtLinkSearchNode.importJSON({ text: 'test', placeholder: 'placeholder' } as ReturnType<
-          AtLinkSearchNode['exportJSON']
-        >)
+        const atLinkSearch = AtLinkSearchNode.importJSON(
+          unsafeCast<ReturnType<AtLinkSearchNode['exportJSON']>>({ text: 'test', placeholder: 'placeholder' }),
+        )
         expect(atLinkSearch.getTextContent()).toBe('test')
         expect(atLinkSearch.getPlaceholder()!).toBe('placeholder')
       },

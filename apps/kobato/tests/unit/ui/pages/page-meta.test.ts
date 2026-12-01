@@ -1,4 +1,5 @@
 import { type UpsertPageMetaInput, upsertPageMetaSchema } from '@kobato/api/contracts/admin/pages'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -71,7 +72,7 @@ describe('cms-pages meta shape contract', () => {
     const ids = new Set<string>()
     for (const field of PAGE_META_TOGGLE_FIELDS) {
       expect(field.key in EMPTY_PAGE_META_DRAFT).toBe(true)
-      expect(typeof (EMPTY_PAGE_META_DRAFT as unknown as Record<string, unknown>)[field.key]).toBe('boolean')
+      expect(typeof unsafeCast<Record<string, unknown>>(EMPTY_PAGE_META_DRAFT)[field.key]).toBe('boolean')
       expect(ids.has(field.id)).toBe(false)
       ids.add(field.id)
     }

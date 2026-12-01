@@ -14,7 +14,7 @@ function createListOptionItem(label: string, value: string | null): ListOptionIt
 
 describe('KeyboardSelectionWithGroups', () => {
   it('lets Enter fall through when there is no selectable item', () => {
-    const onKeyDown = vi.fn()
+    const onKeyDown = vi.fn<React.KeyboardEventHandler<HTMLDivElement>>()
     const onSelect = vi.fn()
 
     render(
@@ -37,7 +37,7 @@ describe('KeyboardSelectionWithGroups', () => {
   })
 
   it('consumes Enter and calls onEnterWithoutSelection when provided and no item is selectable', () => {
-    const onKeyDown = vi.fn()
+    const onKeyDown = vi.fn<React.KeyboardEventHandler<HTMLDivElement>>()
     const onEnterWithoutSelection = vi.fn()
     const onSelect = vi.fn()
 
@@ -90,9 +90,9 @@ describe('KeyboardSelectionWithGroups', () => {
       <KeyboardSelectionWithGroups
         getGroup={() => <></>}
         getItem={(item, selected) => (
-          <li key={item.label} aria-selected={selected} role="option">
+          <button key={item.label} aria-selected={selected} role="option" type="button">
             {item.label}
-          </li>
+          </button>
         )}
         groups={[{ label: '', items: [placeholder, real] }]}
         onSelect={vi.fn()}
@@ -104,7 +104,7 @@ describe('KeyboardSelectionWithGroups', () => {
   })
 
   it('still lets Enter fall through a flagged link input before any navigation (inkling behavior)', () => {
-    const onKeyDown = vi.fn()
+    const onKeyDown = vi.fn<React.KeyboardEventHandler<HTMLDivElement>>()
     const onSelect = vi.fn()
     const item = createListOptionItem('Example', 'https://example.com')
 

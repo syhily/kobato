@@ -1,4 +1,5 @@
-import { FileNode, $createFileNode, type FileNode as FileNodeType } from '@kobato/inkling/nodes/FileNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { FileNode, $createFileNode, type FileNodeInstance as FileNodeType } from '@kobato/inkling/nodes/FileNode'
 import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -9,7 +10,7 @@ describe('fileUploadIntent', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: [FileNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [FileNode], onError: () => undefined })
   })
 
   async function createFileNodeInEditor(): Promise<string> {
@@ -29,7 +30,7 @@ describe('fileUploadIntent', () => {
 
   function readFileFields(nodeKey: string): Pick<FileNodeType, 'src' | 'fileName' | 'fileSize' | 'fileTitle'> {
     return editor.getEditorState().read(() => {
-      const node = $getNodeByKey(nodeKey) as FileNodeType | null
+      const node = unsafeCast<FileNodeType | null>($getNodeByKey(nodeKey))
       return {
         src: node?.src ?? '',
         fileName: node?.fileName ?? '',

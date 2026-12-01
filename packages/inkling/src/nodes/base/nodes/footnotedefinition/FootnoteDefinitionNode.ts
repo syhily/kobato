@@ -1,10 +1,6 @@
-import type {
-  DecoratorNodeProperty,
-  NestedEditorFieldMap,
-  NestedEditorSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
-import type { LexicalEditor, LexicalNode } from 'lexical'
+import type { EditorState, LexicalEditor, LexicalNode } from 'lexical'
 
 import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { parseFootnoteDefinitionSection } from '@kobato/inkling/nodes/base/nodes/footnotedefinition/footnotedefinition-parser'
@@ -29,13 +25,14 @@ const footnoteDefinitionProperties = [
 
 export type FootnoteDefinitionData = DecoratorNodeData<typeof footnoteDefinitionProperties>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseFootnoteDefinitionNode extends NestedEditorFieldMap<typeof footnoteDefinitionNestedEditors> {}
 export class BaseFootnoteDefinitionNode extends generateDecoratorNode({
   nodeType: 'footnotedefinition',
   properties: footnoteDefinitionProperties,
   hasEditMode: false,
 }) {
+  declare __contentEditor: LexicalEditor | null
+  declare __contentEditorInitialState: EditorState | undefined
+
   static importDOM() {
     return parseFootnoteDefinitionSection(this)
   }

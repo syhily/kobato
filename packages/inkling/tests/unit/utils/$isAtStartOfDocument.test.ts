@@ -16,7 +16,7 @@ describe('$isAtStartOfDocument', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ onError: () => {} })
+    editor = createHeadlessEditor({ onError: () => undefined })
   })
 
   it('returns true when the caret is at the start of the document', async () => {

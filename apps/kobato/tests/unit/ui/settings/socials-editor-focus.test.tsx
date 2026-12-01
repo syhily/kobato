@@ -10,6 +10,7 @@ function renderUi(ui: ReactElement) {
 }
 import type { SocialsSettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SocialsEditor } from '@/ui/settings/SocialsEditor'
@@ -42,7 +43,7 @@ describe('SocialsEditor — focus retention across revalidates', () => {
   it('keeps focus when a revalidate delivers an identical snapshot', () => {
     const { rerender } = renderUi(<SocialsEditor socials={socials} />)
 
-    const input = screen.getByDisplayValue('https://github.com/example') as HTMLInputElement
+    const input = unsafeCast<HTMLInputElement>(screen.getByDisplayValue('https://github.com/example'))
     input.focus()
     expect(document.activeElement).toBe(input)
 
@@ -55,7 +56,7 @@ describe('SocialsEditor — focus retention across revalidates', () => {
   it('keeps focus when the revalidate after this card’s own save lands', async () => {
     const { rerender } = renderUi(<SocialsEditor socials={socials} />)
 
-    const input = screen.getByDisplayValue('https://github.com/example') as HTMLInputElement
+    const input = unsafeCast<HTMLInputElement>(screen.getByDisplayValue('https://github.com/example'))
     input.focus()
     fireEvent.change(input, { target: { value: 'https://github.com/exampleX' } })
     fireEvent.blur(input)

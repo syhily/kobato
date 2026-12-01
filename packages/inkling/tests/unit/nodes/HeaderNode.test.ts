@@ -12,7 +12,7 @@ describe('HeaderNode', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
   })
 
   it('matches node with $isHeaderNode', async () => {
@@ -46,7 +46,7 @@ describe('HeaderNode', () => {
       const node = $createHeaderNode({})
 
       const makeEditor = () => {
-        const nested = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+        const nested = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
         nested.update(
           () => {
             const root = $getRoot()

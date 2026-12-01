@@ -17,7 +17,7 @@ describe('CalloutNode', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
   })
 
   it('matches node with $isCalloutNode', async () => {
@@ -52,7 +52,7 @@ describe('CalloutNode', () => {
       const node = $createCalloutNode({})
       node.__calloutTextEditor = createHeadlessEditor({
         nodes: editorNodes,
-        onError: () => {},
+        onError: () => undefined,
       })
 
       node.__calloutTextEditor.update(

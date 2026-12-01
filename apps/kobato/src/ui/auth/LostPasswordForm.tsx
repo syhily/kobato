@@ -5,8 +5,6 @@ import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SendIcon } from 'lucide-react'
 import { Form, Link } from 'react-router'
 
-import { inputClasses } from '@/ui/auth/input-classes'
-
 export interface LostPasswordFormProps {
   action?: string
   isSubmitting: boolean
@@ -19,7 +17,7 @@ export function LostPasswordForm({ action, isSubmitting, csrfToken }: LostPasswo
     <Form method="post" action={action} id="loginForm" className="flex w-full flex-col gap-6">
       {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
       <div className="flex w-full flex-col gap-2">
-        <Label htmlFor="loginForm-email" className="text-admin-base font-semibold">
+        <Label htmlFor="loginForm-email" variant="section">
           {t('auth.lost.title')}
         </Label>
         <Input
@@ -30,22 +28,20 @@ export function LostPasswordForm({ action, isSubmitting, csrfToken }: LostPasswo
           placeholder={t('auth.shared.emailPlaceholder')}
           required
           disabled={isSubmitting}
-          className={inputClasses}
+          variant="auth"
         />
       </div>
-      <Button
-        type="submit"
-        disabled={isSubmitting}
-        className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-      >
-        {isSubmitting ? (
-          t('auth.lost.sending')
-        ) : (
-          <>
-            {t('auth.lost.submit')} <SendIcon className="ml-1 inline-block" size={18} />
-          </>
-        )}
-      </Button>
+      <div className="mt-7">
+        <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+          {isSubmitting ? (
+            t('auth.lost.sending')
+          ) : (
+            <>
+              {t('auth.lost.submit')} <SendIcon className="ml-1 inline-block" size={18} />
+            </>
+          )}
+        </Button>
+      </div>
       <p className="text-center text-admin-sm text-muted-foreground">
         <Link to="/admin/signin" className="transition-colors hover:text-foreground">
           {t('auth.lost.back')}

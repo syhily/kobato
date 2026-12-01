@@ -1,6 +1,8 @@
 import { assetsValidationMessages, assetsWriteSchema } from '@kobato/api/floor/settings/sections/assets'
 import { securitySchema, securityValidationMessages } from '@kobato/api/floor/settings/sections/security'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { zodIssueToWire } from '@kobato/server/infra/http/error-descriptor'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 function issueOf(
@@ -9,7 +11,7 @@ function issueOf(
 ) {
   const parsed = schema.safeParse(input)
   expect(parsed.success).toBe(false)
-  return zodIssueToWire(parsed.error!.issues[0] as Parameters<typeof zodIssueToWire>[0])
+  return zodIssueToWire(unsafeCast<Parameters<typeof zodIssueToWire>[0]>(parsed.error!.issues[0]))
 }
 
 const VALID_ASSETS = {
@@ -61,7 +63,7 @@ describe('settings/assets — typed validation messages', () => {
     })
 
     expect(wire.messageKey).toBe(assetsValidationMessages.s3FieldRequired)
-    expect(wire.params).toMatchObject({ label: expect.any(String) })
+    expect(typeof assertRecord(wire.params).label).toBe('string')
     expect(wire.path?.[0]).toBe('storage')
   })
 

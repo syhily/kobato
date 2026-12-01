@@ -1,4 +1,7 @@
-import { $isImageNode, createHeadlessEditor, ImageNode, type LexicalEditor } from '@kobato/inkling'
+import type { LexicalEditor } from 'lexical'
+
+import '@kobato/inkling/register-card-decorate-adapter'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
 import {
   IMAGE_RENDER_ENV_META_KIND,
@@ -7,7 +10,9 @@ import {
   normalizeKobatoImageLayout,
 } from '@kobato/inkling/headless/cards/kobato-image'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
+import { $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { DARK_IMAGE_DIM_CLASS } from '@kobato/ui/components/Image'
+import { createHeadlessEditor } from '@lexical/headless'
 import { JSDOM } from 'jsdom'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -22,7 +27,7 @@ Object.assign(globalThis, {
 let editor: LexicalEditor
 
 beforeEach(() => {
-  editor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => {} })
+  editor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => undefined })
 })
 
 const FULL_DATASET = {
@@ -114,7 +119,7 @@ describe('KobatoImageNode — dataset persistence', () => {
   it('keeps the four keys across clone (getDataset) and normalizes garbage layout', () => {
     let copy!: KobatoImageNode
     editor.update(() => {
-      copy = KobatoImageNode.clone(new KobatoImageNode(FULL_DATASET)) as KobatoImageNode
+      copy = unsafeCast<KobatoImageNode>(KobatoImageNode.clone(new KobatoImageNode(FULL_DATASET)))
     })
     expect(copy).toBeInstanceOf(KobatoImageNode)
     expect(copy.__thumbhash).toBe('th-abcd')
@@ -218,7 +223,7 @@ describe('KobatoImageNode — importSpec (paste path)', () => {
     let snapshot: Record<string, unknown> | null = null
     editor.update(() => {
       const result = convert.conversion?.(figure) ?? null
-      const node = (result === null ? null : result.node) as KobatoImageNode | null
+      const node = unsafeCast<KobatoImageNode | null>(result === null ? null : result.node)
       if (node) {
         snapshot = {
           isKobato: node instanceof KobatoImageNode,

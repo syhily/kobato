@@ -1,9 +1,11 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   buildDefaultSectionPayloads,
   SECTION_REGISTRY,
   validateSectionDefaults,
 } from '@kobato/server/domains/settings/sections/registry'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 const CORRUPT_LIMITS_MESSAGE =
@@ -13,7 +15,7 @@ function thrownMessage(fn: () => unknown): string {
   try {
     fn()
   } catch (error) {
-    return (error as Error).message
+    return assertInstance(error, Error).message
   }
   throw new Error('Expected the function to throw')
 }
@@ -29,7 +31,7 @@ describe('server/domains/settings/sections/registry', () => {
   })
 
   it('rejects a corrupt section default through the same validator on both paths', () => {
-    const mutableRegistry = SECTION_REGISTRY as unknown as Record<string, { defaults: unknown }>
+    const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {

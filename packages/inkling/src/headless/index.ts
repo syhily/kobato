@@ -15,7 +15,7 @@ export type {
 export { createHeadingIdTracker } from '@kobato/inkling/utils/heading-id-tracker'
 export { slugify } from '@kobato/inkling/utils/slugify'
 
-export type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
+export type { ExportDOMDom } from '@kobato/inkling/nodes/base/export-dom'
 export { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 export type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
 

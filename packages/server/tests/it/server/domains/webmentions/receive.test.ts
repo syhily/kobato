@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -13,7 +14,7 @@ __setDnsLookupForTests(dnsSeam)
 
 const sendNewWebmention = vi
   .spyOn(await import('@kobato/server/domains/webmentions/email'), 'sendNewWebmention')
-  .mockImplementation(async () => ({ ok: true }) as never)
+  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -42,7 +43,7 @@ async function receive(source: string) {
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   vi.mocked(sendNewWebmention).mockClear()
 })

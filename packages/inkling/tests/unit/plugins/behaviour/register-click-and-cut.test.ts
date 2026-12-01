@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -16,7 +17,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -43,18 +44,18 @@ describe('registerClickAndCut', () => {
     document.body.appendChild(input)
     const cleanup = registerClickAndCut(editor)
 
-    const event = { target: input } as unknown as ClipboardEvent
+    const event = unsafeCast<ClipboardEvent>({ target: input })
     expect(editor.dispatchCommand(CUT_COMMAND, event)).toBe(true)
 
     cleanup()
 
-    expect(editor.dispatchCommand(CUT_COMMAND, { target: input } as unknown as ClipboardEvent)).toBe(false)
+    expect(editor.dispatchCommand(CUT_COMMAND, unsafeCast<ClipboardEvent>({ target: input }))).toBe(false)
   })
 
   it('lets cut events from ordinary targets fall through to Lexical', () => {
     const cleanup = registerClickAndCut(editor)
 
-    const event = { target: document.body } as unknown as ClipboardEvent
+    const event = unsafeCast<ClipboardEvent>({ target: document.body })
     expect(editor.dispatchCommand(CUT_COMMAND, event)).toBe(false)
 
     cleanup()
@@ -63,7 +64,7 @@ describe('registerClickAndCut', () => {
   it('lets clicks on ordinary elements fall through to Lexical', () => {
     const cleanup = registerClickAndCut(editor)
 
-    const event = { target: document.createElement('p') } as unknown as MouseEvent
+    const event = unsafeCast<MouseEvent>({ target: document.createElement('p') })
     expect(editor.dispatchCommand(CLICK_COMMAND, event)).toBe(false)
 
     cleanup()
@@ -101,7 +102,7 @@ describe('registerClickAndCut', () => {
     expect(decoratorElement).not.toBeNull()
 
     const preventDefault = vi.fn()
-    const event = { target: decoratorElement, preventDefault } as unknown as MouseEvent
+    const event = unsafeCast<MouseEvent>({ target: decoratorElement, preventDefault })
     let result = false
     await new Promise<void>((resolve) => {
       editor.update(

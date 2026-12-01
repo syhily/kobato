@@ -1,5 +1,6 @@
 import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/base/lexical/walk'
 import { describe, expect, it } from 'vitest'
 
@@ -12,11 +13,11 @@ function text(value: string, extra: Record<string, unknown> = {}) {
 }
 
 function emptyLexicalBody(): LexicalEditorState {
-  return { root: element('root', []) } as LexicalEditorState
+  return unsafeCast<LexicalEditorState>({ root: element('root', []) })
 }
 
 function lexicalBodyWith(children: unknown[]): LexicalEditorState {
-  return { root: element('root', children) } as LexicalEditorState
+  return unsafeCast<LexicalEditorState>({ root: element('root', children) })
 }
 
 function lexicalParagraph(value: string) {
@@ -74,7 +75,7 @@ describe('lexical/walk — visitLexicalNodes', () => {
 
 describe('lexical/walk — lexicalNodeTextContent', () => {
   it('returns the text of a text node', () => {
-    const node = lexicalParagraph('hello').children[0] as LexicalNodeJson
+    const node = unsafeCast<LexicalNodeJson>(lexicalParagraph('hello').children[0])
     expect(lexicalNodeTextContent(node)).toBe('hello')
   })
 
@@ -107,7 +108,7 @@ describe('lexical/walk — lexicalNodeTextContent', () => {
   })
 
   it('concatenates nested element children', () => {
-    const quoteNode = quote([lexicalParagraph('ab'), lexicalParagraph('cd')]) as LexicalNodeJson
+    const quoteNode = unsafeCast<LexicalNodeJson>(quote([lexicalParagraph('ab'), lexicalParagraph('cd')]))
     expect(lexicalNodeTextContent(quoteNode)).toBe('abcd')
   })
 })

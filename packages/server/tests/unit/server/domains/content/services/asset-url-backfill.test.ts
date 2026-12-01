@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   rewriteAssetReference,
   rewriteLexicalBodyAssetUrls,
@@ -9,7 +10,7 @@ const CDN = 'https://cdn.example.com'
 
 describe('rewriteLexicalBodyAssetUrls', () => {
   function firstSrc(state: ReturnType<typeof lexicalBodyWith>): string {
-    return (state.root.children[0] as unknown as { src: string }).src
+    return unsafeCast<{ src: string }>(state.root.children[0]).src
   }
 
   it('re-stamps an image node carrying storagePath regardless of the baked host', () => {
@@ -82,7 +83,7 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    const quote = state.root.children[0] as unknown as { children: { src: string }[] }
+    const quote = unsafeCast<{ children: { src: string }[] }>(state.root.children[0])
     expect(quote.children[0]!.src).toBe('/storage/images/deep.jpg')
   })
 
@@ -109,11 +110,13 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    const [solution, twoColumn, footnote] = state.root.children as unknown as {
-      content?: string
-      left?: string
-      right?: string
-    }[]
+    const [solution, twoColumn, footnote] = unsafeCast<
+      {
+        content?: string
+        left?: string
+        right?: string
+      }[]
+    >(state.root.children)
     expect(solution.content).toContain('src="/storage/images/a.jpg"')
     expect(solution.content).toContain('src="https://external.example/x.jpg"')
     expect(twoColumn.left).toContain('src="/storage/images/b.jpg"')
@@ -131,7 +134,7 @@ describe('rewriteLexicalBodyAssetUrls', () => {
     ])
     const { changed } = rewriteLexicalBodyAssetUrls(state, CDN)
     expect(changed).toBe(true)
-    expect((state.root.children[0] as unknown as { content: string }).content).toContain(
+    expect(unsafeCast<{ content: string }>(state.root.children[0]).content).toContain(
       'src="/storage/images/a.jpg?v=1&amp;dit=2"',
     )
   })

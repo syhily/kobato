@@ -1,5 +1,7 @@
 import type { DraggableInfo, DropResolution, DropResult } from '@kobato/inkling/utils/draggable/DragDropContainer'
+type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable/reorder-rules').resolveDrop>
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
@@ -33,20 +35,25 @@ const captured = vi.hoisted(() => ({
 
 const ink_utils_draggable_use_drag_drop_container =
   await import('@kobato/inkling/utils/draggable/use-drag-drop-container')
-vi.spyOn(ink_utils_draggable_use_drag_drop_container, 'useDragDropContainer').mockImplementation(((
-  options: CapturedContainerOptions,
-) => {
-  captured.containerOptions = options
-  return { refresh: vi.fn() }
-}) as never)
+vi.spyOn(ink_utils_draggable_use_drag_drop_container, 'useDragDropContainer').mockImplementation(
+  unsafeCast<typeof ink_utils_draggable_use_drag_drop_container.useDragDropContainer>(
+    (options: CapturedContainerOptions) => {
+      captured.containerOptions = options
+      return { refresh: vi.fn() }
+    },
+  ),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
 const reorderRulesMod = await import('@kobato/inkling/utils/draggable/reorder-rules')
-vi.spyOn(reorderRulesMod, 'resolveDrop').mockImplementation(((...args: unknown[]) =>
-  captured.resolveDrop(...args)) as never)
+vi.spyOn(reorderRulesMod, 'resolveDrop').mockImplementation(
+  unsafeCast<typeof reorderRulesMod.resolveDrop>((...args: ResolveDropArgs) =>
+    unsafeCast<DropResolution | false>(captured.resolveDrop(...args)),
+  ),
+)
 
 function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
   const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
@@ -85,7 +92,7 @@ describe('DragDropReorderPlugin onDrop result mapping', () => {
   beforeEach(async () => {
     captured.containerOptions = undefined
     captured.resolveDrop.mockReset()
-    editor = createEditor({ namespace: 'test', nodes: [ImageNode], onError: () => {} })
+    editor = createEditor({ namespace: 'test', nodes: [ImageNode], onError: () => undefined })
     rootElement = document.createElement('div')
     rootElement.setAttribute('contenteditable', 'true')
     document.body.appendChild(rootElement)

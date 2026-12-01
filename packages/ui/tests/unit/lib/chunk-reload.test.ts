@@ -22,7 +22,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
       location: { reload: vi.fn() },
       sessionStorage: undefined,
       requestAnimationFrame: undefined,
-      setTimeout: vi.fn(() => 0 as unknown as NodeJS.Timeout),
+      setTimeout: vi.fn(() => 0),
     })
   })
   afterEach(() => {
@@ -69,7 +69,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
 
   it('schedules a reload via setTimeout when requestAnimationFrame is unavailable', async () => {
     vi.resetModules()
-    const setTimeoutMock = vi.fn(() => 0 as unknown as NodeJS.Timeout)
+    const setTimeoutMock = vi.fn(() => 0)
     vi.stubGlobal('window', {
       location: { reload: vi.fn() },
       sessionStorage: undefined,
@@ -91,7 +91,7 @@ describe('lib/chunk-reload — triggerChunkReload', () => {
       location: { reload: vi.fn() },
       sessionStorage: undefined,
       requestAnimationFrame: raf,
-      setTimeout: vi.fn(() => 0 as unknown as NodeJS.Timeout),
+      setTimeout: vi.fn(() => 0),
     })
     const mod = await import('@kobato/ui/lib/chunk-reload')
     mod.triggerChunkReload()

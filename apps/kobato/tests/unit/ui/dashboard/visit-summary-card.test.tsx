@@ -2,15 +2,15 @@
 
 import type { ViewsDto } from '@kobato/api/contracts/admin/analytics'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render, screen } from '@testing-library/react'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { VisitSummaryCard } from '@/ui/dashboard/VisitSummaryCard'
 
-const control = mockTanstackQuery()
+const control = typedQueryMocks()
 
 const SUMMARY = { visits: 0, visitors: 0, referers: 0 }
 

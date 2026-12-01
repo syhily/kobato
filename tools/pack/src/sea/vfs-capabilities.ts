@@ -1,4 +1,4 @@
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { tryRun } from '@kobato/pack/sea/exec'
 import { repoRoot, SEA_SENTINEL_FUSE } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'
@@ -42,21 +42,25 @@ function check(name: string, fn: () => string | undefined) {
   try {
     const detail = fn() ?? ''
     results.push({ name, status: 'pass', detail })
-    console.log(`  ✓ ${name}${detail === '' ? '' : ` — ${detail}`}`)
+    writeLine(`  ✓ ${name}${detail === '' ? '' : ` — ${detail}`}`)
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     results.push({ name, status: 'fail', detail })
-    console.log(`  ✗ ${name} — ${detail}`)
+    writeLine(`  ✗ ${name} — ${detail}`)
   }
 }
 
 function skip(name: string, reason: string) {
   results.push({ name, status: 'skip', detail: reason })
-  console.log(`  - ${name} — SKIP: ${reason}`)
+  writeLine(`  - ${name} — SKIP: ${reason}`)
 }
 
 function tailLines(text: string, count: number) {
   return text.trim().split('\n').slice(-count).join('\n')
+}
+
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function runUserlandProbe(script: string, args: string[] = []): Record<string, unknown> {
@@ -71,7 +75,11 @@ function runUserlandProbe(script: string, args: string[] = []): Record<string, u
   if (result.status !== 0) {
     throw new Error(`probe exited with code ${result.status ?? 'unknown'}: ${tailLines(result.stderr, 8)}`)
   }
-  return JSON.parse(result.stdout.trim())
+  const parsed: unknown = JSON.parse(result.stdout.trim())
+  if (!isJsonObject(parsed)) {
+    throw new Error('probe did not print a JSON object')
+  }
+  return parsed
 }
 
 const PROBE_MOUNT_LIFECYCLE = `
@@ -259,9 +267,9 @@ function hasVfsSupport() {
 }
 
 function runUserlandGroup() {
-  console.log('\nGroup A — userland node:vfs probes')
+  writeLine('\nGroup A — userland node:vfs probes')
   if (!hasVfsSupport()) {
-    console.log(`  SKIP group A: ${nodeBinary} does not support node:vfs (--experimental-vfs)`)
+    writeLine(`  SKIP group A: ${nodeBinary} does not support node:vfs (--experimental-vfs)`)
     return
   }
 
@@ -554,7 +562,7 @@ ${nativeProbes.join('\n')}
 }
 
 function runSeaGroup() {
-  console.log('\nGroup B — mini SEA with "useVfs": true')
+  writeLine('\nGroup B — mini SEA with "useVfs": true')
 
   const binary = readFileSync(nodeBinary)
   if (!binary.includes(SEA_SENTINEL_FUSE)) {
@@ -773,14 +781,14 @@ function runSeaGroup() {
   }
 }
 
-console.log(`VFS capability suite — node binary: ${nodeBinary}`)
+writeLine(`VFS capability suite — node binary: ${nodeBinary}`)
 runUserlandGroup()
 runSeaGroup()
 
 const passed = results.filter((r) => r.status === 'pass').length
 const failed = results.filter((r) => r.status === 'fail').length
 const skipped = results.filter((r) => r.status === 'skip').length
-console.log(`\nSummary: ${passed} passed, ${failed} failed, ${skipped} skipped (${assertionCount} assertions)`)
+writeLine(`\nSummary: ${passed} passed, ${failed} failed, ${skipped} skipped (${assertionCount} assertions)`)
 if (failed > 0) {
   fail(`${failed} VFS capability check(s) failed`)
 }

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
@@ -272,7 +273,7 @@ describe('structure conventions', () => {
     const offenders: string[] = []
     for (const file of walk(contractRoot).filter((entry) => entry.endsWith('.ts'))) {
       const first = relative(contractRoot, file).split('/')[0]
-      const layer = (layers as readonly string[]).includes(first) ? first : 'root'
+      const layer = unsafeCast<readonly string[]>(layers).includes(first) ? first : 'root'
       const source = readFileSync(file, 'utf8')
       for (const match of source.matchAll(/@kobato\/api\/contracts\/(public|account|admin)\/[a-z0-9-]+/g)) {
         if (!allowed[layer].includes(match[1])) {

@@ -83,33 +83,35 @@ export function RevisionHistoryDrawer({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="sm" className="w-full justify-start" type="button">
+          <Button variant="ghost" size="sm" width="full" align="start" type="button">
             <HistoryIcon /> {t('admin.editor.revisions.title')}
           </Button>
         }
       />
-      <SheetContent side="right" className="flex min-h-0 w-full flex-col sm:max-w-160">
-        <SheetHeader className="shrink-0">
-          <SheetTitle className="flex items-center gap-2">
-            {selectedRevision !== null ? (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setSelectedId(null)}
-                  title={t('admin.editor.backToList')}
-                  aria-label={t('admin.editor.backToList')}
-                >
-                  <ArrowLeftIcon />
-                </Button>
-                <span>{t('admin.editor.revisions.compareTitle', { revision: selectedRevision.revisionNo })}</span>
-              </>
-            ) : (
-              <>
-                <HistoryIcon className="size-4" />
-                <span>{t('admin.editor.revisions.title')}</span>
-              </>
-            )}
+      <SheetContent side="right" scrollable full size="xl">
+        <SheetHeader pinned>
+          <SheetTitle>
+            <span className="flex items-center gap-2">
+              {selectedRevision !== null ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setSelectedId(null)}
+                    title={t('admin.editor.backToList')}
+                    aria-label={t('admin.editor.backToList')}
+                  >
+                    <ArrowLeftIcon />
+                  </Button>
+                  <span>{t('admin.editor.revisions.compareTitle', { revision: selectedRevision.revisionNo })}</span>
+                </>
+              ) : (
+                <>
+                  <HistoryIcon className="size-4" />
+                  <span>{t('admin.editor.revisions.title')}</span>
+                </>
+              )}
+            </span>
           </SheetTitle>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -163,7 +165,7 @@ function RevisionListView({ revisions, currentToken, isFetching, onSelect, onRef
             ? t('admin.editor.revisions.count', { count: revisions.length })
             : t('common.state.loading')}
         </span>
-        <Button variant="outline" size="sm" className="border-ink-4" onClick={onRefresh} disabled={isFetching}>
+        <Button variant="outline-strong" size="sm" onClick={onRefresh} disabled={isFetching}>
           <RefreshCcwIcon /> {t('common.action.reload')}
         </Button>
       </div>

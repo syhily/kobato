@@ -4,6 +4,7 @@ import type { ContractRouterClient } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 
 interface CapturedCall {
@@ -81,7 +82,7 @@ async function captureCall(clientAddress?: string): Promise<CapturedCall> {
 function makeHangingFetch(): NonNullable<KobatoServerClientOptions['fetch']> {
   return (_request, init) =>
     new Promise<Response>((_resolve, reject) => {
-      const signal = (init as { signal?: AbortSignal }).signal
+      const signal = unsafeCast<{ signal?: AbortSignal }>(init).signal
       signal?.addEventListener(
         'abort',
         () => {
@@ -365,12 +366,12 @@ describe('api/client/create-server-client — resource stream capture', () => {
         ['cache-control', 'public, max-age=31536000, immutable'],
         ['accept-ranges', 'bytes'],
         ...(init.compressed === true
-          ? ([
+          ? unsafeCast<[string, string][]>([
               ['content-encoding', 'gzip'],
               ['content-length', '28'],
-            ] as [string, string][])
+            ])
           : []),
-        ...(init.etag === undefined ? [] : [['etag', init.etag] as [string, string]]),
+        ...(init.etag === undefined ? [] : [unsafeCast<[string, string]>(['etag', init.etag])]),
         ['set-cookie', '__csrf=should-not-leak; Path=/'],
       ],
     })

@@ -1,15 +1,23 @@
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CategoryField } from '@/ui/posts/meta/CategoryField'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 const CATEGORIES = [{ id: '1', name: '技术' }]
 
 beforeEach(() => {
-  queryMocks.query = { data: { categories: CATEGORIES }, isLoading: false }
+  queryMocks.query = {
+    data: { categories: CATEGORIES },
+    isLoading: false,
+    isPending: false,
+    isFetching: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }
 })
 
 describe('CategoryField select value label', () => {

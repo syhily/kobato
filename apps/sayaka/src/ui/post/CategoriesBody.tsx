@@ -15,7 +15,7 @@ export interface CategoriesBodyProps {
 export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
   const { t } = useI18n()
   return (
-    <div className="py-4 md:py-6 lg:px-2 2xl:px-12 2xl:py-12">
+    <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
       <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>{title}</h1>
@@ -30,7 +30,7 @@ export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
                 <div className="relative block aspect-3/1 shrink-0 overflow-hidden">
                   <Link
                     to={category.permalink}
-                    className="absolute inset-0 rounded-[inherit] border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
+                    className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
                     prefetch="intent"
                   >
                     <Image
@@ -40,7 +40,9 @@ export function CategoriesBody({ title, categories }: CategoriesBodyProps) {
                       height={200}
                       thumbhash={category.coverThumbhash}
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="block size-full object-cover"
+                      fill
+                      fit="cover"
+                      block
                     />
                   </Link>
                 </div>

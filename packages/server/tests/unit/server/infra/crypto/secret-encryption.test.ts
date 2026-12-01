@@ -109,9 +109,11 @@ describe('secret-encryption', () => {
     })
 
     it('derives its key from the deployment encryption key', async () => {
-      const first = (await importModule(MOCK_KEY)).secretHmac('observability', 'payload')
+      const awaited1 = await importModule(MOCK_KEY)
+      const first = awaited1.secretHmac('observability', 'payload')
       clean()
-      const rotated = (await importModule('b1c2d3e4f5g6h7i8j9k0b1c2d3e4f5g6h')).secretHmac('observability', 'payload')
+      const awaited2 = await importModule('b1c2d3e4f5g6h7i8j9k0b1c2d3e4f5g6h')
+      const rotated = awaited2.secretHmac('observability', 'payload')
       expect(rotated).not.toBe(first)
     })
   })

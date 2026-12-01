@@ -433,7 +433,8 @@ describe('commentsRouter.edit', () => {
       ),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
-    expect((await readComment(id))?.content).toBe('hello')
+    const awaited1 = await readComment(id)
+    expect(awaited1?.content).toBe('hello')
   })
 
   it('rejects a token scoped to another comment (no cross-comment rewrite)', async () => {
@@ -447,7 +448,8 @@ describe('commentsRouter.edit', () => {
       call(commentsRouter.edit, { rid: String(other), body: makeCommentBody('hijacked') }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
-    expect((await readComment(other))?.content).toBe('hello')
+    const awaited2 = await readComment(other)
+    expect(awaited2?.content).toBe('hello')
   })
 
   it('keeps an approved comment approved when the token edit lands inside the grace window', async () => {
@@ -535,7 +537,8 @@ describe('commentsRouter.edit', () => {
       call(commentsRouter.edit, { rid: String(id), body: makeCommentBody('edited') }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'CONFLICT', message: '已申请删除，无法编辑。' })
 
-    expect((await readComment(id))?.content).toBe('hello')
+    const awaited3 = await readComment(id)
+    expect(awaited3?.content).toBe('hello')
   })
 
   it('refuses a token edit once an approved reply exists', async () => {
@@ -549,7 +552,8 @@ describe('commentsRouter.edit', () => {
       call(commentsRouter.edit, { rid: String(id), body: makeCommentBody('edited') }, { context: ctx }),
     ).rejects.toMatchObject({ code: 'CONFLICT', message: '已有回复，无法再编辑。' })
 
-    expect((await readComment(id))?.content).toBe('hello')
+    const awaited4 = await readComment(id)
+    expect(awaited4?.content).toBe('hello')
   })
 })
 

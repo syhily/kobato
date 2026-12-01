@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { seedMetric } from '@kobato/server/tests/utils/db'
 import { regularSession } from '@kobato/server/tests/utils/session'
@@ -29,7 +30,7 @@ const POST_TIMING = { type: 'post' as const, ownerId: 1 }
 const POST_EMPTY = { type: 'post' as const, ownerId: 2 }
 const POST_ONE_UPSERT = { type: 'post' as const, ownerId: 3 }
 
-const mockDb = {} as Database
+const mockDb = unsafeCast<Database>({})
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -69,13 +70,15 @@ describe('services/comments/page-data — comments/critical split', () => {
 
     commentsGate.resolve({ count: 0, roots_count: 0, comments: [] })
     likesGate.resolve(0)
-    sidebarGate.resolve({
-      recentPosts: [],
-      recentComments: [],
-      pendingComments: [],
-      tags: [],
-      isAdmin: false,
-    } as unknown as Awaited<ReturnType<typeof sidebar.loadSidebarData>>)
+    sidebarGate.resolve(
+      unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
+        recentPosts: [],
+        recentComments: [],
+        pendingComments: [],
+        tags: [],
+        isAdmin: false,
+      }),
+    )
     fingerprintGate.resolve('comments-fingerprint')
 
     const [{ commentItems }, critical] = await loaders
@@ -105,13 +108,15 @@ describe('services/comments/page-data — comments/critical split', () => {
       comments: [],
     })
     queryLikes.mockResolvedValue(0)
-    loadSidebarData.mockResolvedValue({
-      recentPosts: [],
-      recentComments: [],
-      pendingComments: [],
-      tags: [],
-      isAdmin: false,
-    } as unknown as Awaited<ReturnType<typeof sidebar.loadSidebarData>>)
+    loadSidebarData.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof sidebar.loadSidebarData>>>({
+        recentPosts: [],
+        recentComments: [],
+        pendingComments: [],
+        tags: [],
+        isAdmin: false,
+      }),
+    )
     const session = regularSession()
 
     await loadDetailPageCritical(mockDb, session, POST_ONE_UPSERT, TEST_BLOG_SETTINGS_BUNDLE)

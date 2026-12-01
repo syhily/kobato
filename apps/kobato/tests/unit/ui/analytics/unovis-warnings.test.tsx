@@ -6,10 +6,10 @@ import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-const captured = vi.hoisted(() => ({
-  crosshairY: undefined as unknown,
-  mapAreas: undefined as unknown,
-}))
+const captured = vi.hoisted(() => {
+  const state: { crosshairY: unknown; mapAreas: unknown } = { crosshairY: undefined, mapAreas: undefined }
+  return state
+})
 
 vi.mock('@unovis/react', () => ({
   VisArea: () => null,

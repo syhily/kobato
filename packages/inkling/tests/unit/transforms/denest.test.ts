@@ -1,8 +1,10 @@
 import type { LexicalEditor } from 'lexical'
 
-import { ExtendedHeadingNode, BaseImageNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedHeadingNode } from '@kobato/inkling/nodes/base/nodes/ExtendedHeadingNode'
+import { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
-import { registerDefaultTransforms, registerDenestTransform } from '@kobato/inkling/transforms/index'
+import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
+import { registerDenestTransform } from '@kobato/inkling/transforms/denest'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import { $createHeadingNode, HeadingNode } from '@lexical/rich-text'
 import { $createParagraphNode, $createTextNode, $getRoot, ParagraphNode, TextNode } from 'lexical'
@@ -696,7 +698,7 @@ describe('Denest transform', function () {
       )
     }
     registerTransforms(editor)
-    editor.update(() => {}, { discrete: true })
+    editor.update(() => undefined, { discrete: true })
 
     editor.getEditorState().read(() => {
       const types = $getRoot()

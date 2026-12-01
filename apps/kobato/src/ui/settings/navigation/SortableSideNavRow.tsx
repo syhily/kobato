@@ -3,6 +3,7 @@ import type { NavigationSettings } from '@kobato/api/floor/settings/types'
 import { Button } from '@kobato/ui/components/button'
 import { Field, FieldLabel } from '@kobato/ui/components/field'
 import { Label } from '@kobato/ui/components/label'
+import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
@@ -30,11 +31,19 @@ export function SortableSideNavRow({
   onRemove: (index: number) => void
 }) {
   const { t } = useI18n()
-  const { setNodeRef, style: rowStyle, isDragging, dragHandleProps } = useSortableRow({ id: field.clientId })
-  const style = { ...rowStyle, opacity: isDragging ? 0.5 : 1 }
+  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({ id: field.clientId })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
+  }
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
+    <div
+      ref={setNodeRef}
+      {...motionProps}
+      style={style}
+      className={cn('flex items-center gap-3 rounded-xl border bg-muted/30 p-3', isDragging && 'opacity-50')}
+    >
       <SortableDragHandle {...dragHandleProps} />
       <div className="flex flex-1 flex-col gap-2 sm:flex-row">
         <div className="flex flex-col gap-1 sm:flex-1">
@@ -57,24 +66,24 @@ export function SortableSideNavRow({
           />
         </div>
         <div className="flex items-center gap-3">
-          <Field orientation="horizontal" className="w-fit">
-            <Controller
-              control={form.control}
-              name={`sideNavRows.${index}.newTab` as const}
-              render={({ field }) => (
-                <SettingsCheckbox
-                  name={field.name}
-                  id={`nav-newtab-${index}`}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  save={save}
-                />
-              )}
-            />
-            <FieldLabel htmlFor={`nav-newtab-${index}`} className="font-normal">
-              {t('admin.settings.navigation.side.newTab')}
-            </FieldLabel>
-          </Field>
+          <div className="w-fit">
+            <Field orientation="horizontal">
+              <Controller
+                control={form.control}
+                name={`sideNavRows.${index}.newTab` as const}
+                render={({ field }) => (
+                  <SettingsCheckbox
+                    name={field.name}
+                    id={`nav-newtab-${index}`}
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    save={save}
+                  />
+                )}
+              />
+              <FieldLabel htmlFor={`nav-newtab-${index}`}>{t('admin.settings.navigation.side.newTab')}</FieldLabel>
+            </Field>
+          </div>
           <Button
             type="button"
             variant="destructive-soft"

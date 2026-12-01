@@ -26,7 +26,7 @@ const SORT_OPTIONS: { value: SortOrder; labelId: UiMessageId }[] = [
 ]
 
 interface UsersToolbarProps {
-  role: RoleFilter
+  roleFilter: RoleFilter
   sortBy: SortOrder
   includeDeleted: boolean
   onRoleChange: (value: RoleFilter) => void
@@ -35,7 +35,7 @@ interface UsersToolbarProps {
 }
 
 export function UsersToolbar({
-  role,
+  roleFilter,
   sortBy,
   includeDeleted,
   onRoleChange,
@@ -44,24 +44,19 @@ export function UsersToolbar({
 }: UsersToolbarProps) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const hasFilters = role !== 'all' || includeDeleted
+  const hasFilters = roleFilter !== 'all' || includeDeleted
 
   return (
     <div className="flex items-center gap-2">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className={cn(hasFilters && 'border-foreground/30 bg-secondary')}
-            >
+            <Button type="button" variant={hasFilters ? 'outline-active' : 'outline'} size="sm">
               <FilterIcon /> {t('admin.users.toolbar.filter')}
             </Button>
           }
         />
-        <PopoverContent className="w-64" align="end">
+        <PopoverContent width="xl" align="end">
           <div className="flex flex-col gap-4">
             <div>
               <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -74,7 +69,7 @@ export function UsersToolbar({
                     type="button"
                     className={cn(
                       'rounded-xl px-2.5 py-1 text-sm transition-colors',
-                      role === option.value
+                      roleFilter === option.value
                         ? 'bg-secondary font-medium text-secondary-foreground'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}
@@ -97,7 +92,7 @@ export function UsersToolbar({
                 value={sortBy}
                 onValueChange={(value) => onSortByChange((value ?? 'recent') as SortOrder)}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger full>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,9 +119,9 @@ export function UsersToolbar({
                 <Separator />
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="quiet"
                   size="sm"
-                  className="w-full justify-center text-muted-foreground hover:text-foreground"
+                  width="full"
                   onClick={() => {
                     onRoleChange('all')
                     onIncludeDeletedChange(false)

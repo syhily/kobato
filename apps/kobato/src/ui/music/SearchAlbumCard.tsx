@@ -43,15 +43,9 @@ export function SearchAlbumCard({ hit, adding, added, isCurrent, isPlaying, onAd
         )}
       >
         {hit.coverUrl ? (
-          <Image
-            src={hit.coverUrl}
-            alt={hit.name}
-            width={300}
-            height={300}
-            className={cn('h-full w-full object-cover transition-transform duration-300', 'group-hover:scale-105')}
-          />
+          <Image src={hit.coverUrl} alt={hit.name} width={300} height={300} fill fit="cover" zoom />
         ) : (
-          <div className="h-full w-full bg-surface-dim" />
+          <div className="size-full bg-surface-dim" />
         )}
 
         <div className="absolute inset-0 bg-black/0 p-3 transition-all duration-200 group-hover:bg-black/40">

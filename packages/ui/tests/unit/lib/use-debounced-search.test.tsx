@@ -59,8 +59,8 @@ describe('ui/shared/use-debounced-search', () => {
   })
 
   it('honors a fresh onChange closure without resetting the window', () => {
-    const first = vi.fn()
-    const second = vi.fn()
+    const first = vi.fn<(value: string) => void>()
+    const second = vi.fn<(value: string) => void>()
     let change = first
     const { result, rerender } = renderHook(() =>
       useDebouncedSearch({

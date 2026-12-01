@@ -12,7 +12,7 @@ import { OtpForm } from '@/ui/auth/OtpForm'
 
 const SENT_LONG_AGO = Date.now() - 120_000
 
-const control: { setActionData: (data: LoginActionData | null) => void } = { setActionData: () => {} }
+const control: { setActionData: (data: LoginActionData | null) => void } = { setActionData: () => undefined }
 
 function Harness() {
   const [actionData, setActionData] = useState<LoginActionData | null>(null)

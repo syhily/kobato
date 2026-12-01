@@ -2,15 +2,16 @@
 
 import type { ReactElement, MouseEvent } from 'react'
 
+import '@kobato/inkling/register-card-decorate-adapter'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import {
   MUSIC_PLAYER_NODE_TYPE,
   SOLUTION_NODE_TYPE,
   TWO_COLUMN_NODE_TYPE,
 } from '@kobato/api/floor/lexical/node-whitelist'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
 import { tZhCN, makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { createHeadlessEditor } from '@kobato/inkling'
 import { MUSIC_PLAYER_META_KEYS } from '@kobato/inkling/headless/artifacts'
 import { type CardRenderContext, FEED_VARIANT_META_KIND } from '@kobato/inkling/headless/cards/card-html'
 import {
@@ -49,6 +50,7 @@ import {
 import { lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { getHostCard } from '@kobato/inkling/nodes/cards/host-card-registry'
 import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
+import { createHeadlessEditor } from '@lexical/headless'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'
 import { JSDOM } from 'jsdom'
@@ -72,7 +74,7 @@ vi.mock('@/ui/editor/pickers/MusicPickerDialog', () => ({
   },
 }))
 
-const sharedEditor: LexicalEditor = createHeadlessEditor({ nodes: [musicPlayerCard.node], onError: () => {} })
+const sharedEditor: LexicalEditor = createHeadlessEditor({ nodes: [musicPlayerCard.node], onError: () => undefined })
 vi.mocked(useLexicalComposerContext).mockReturnValue([sharedEditor, { getTheme: () => null }])
 
 const dom = new JSDOM('')
@@ -108,7 +110,7 @@ function renderClient(ui: ReactElement) {
 }
 
 function outerHtml(output: { element: unknown }): string {
-  return (output.element as HTMLElement).outerHTML
+  return unsafeCast<HTMLElement>(output.element).outerHTML
 }
 
 describe('host card parity — solution', () => {
@@ -444,11 +446,12 @@ describe('music-player editing chrome', () => {
       dataTestId: 'remove-music-card',
     })
 
-    const event = { stopPropagation: vi.fn() } as unknown as MouseEvent
+    const stopPropagation = vi.fn()
+    const event = unsafeCast<MouseEvent>({ stopPropagation })
     if (replace?.kind === 'custom') {
       replace.onClick(event)
     }
-    expect(event.stopPropagation).toHaveBeenCalled()
+    expect(stopPropagation).toHaveBeenCalled()
     expect(onReplace).toHaveBeenCalledTimes(1)
     if (remove?.kind === 'custom') {
       remove.onClick(event)

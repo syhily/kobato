@@ -112,7 +112,7 @@ export function DailyQuoteCard({ sidebar }: { sidebar: SidebarSettings }) {
             name="source"
             render={({ field }) => (
               <SettingsSelect name={field.name} value={field.value} onValueChange={field.onChange} save={save}>
-                <SelectTrigger id="sidebar-daily-quote-source" className="w-full">
+                <SelectTrigger id="sidebar-daily-quote-source" full>
                   <SelectValue>
                     {(value: string | null) => {
                       const option = SOURCE_OPTIONS.find((o) => o.value === value)

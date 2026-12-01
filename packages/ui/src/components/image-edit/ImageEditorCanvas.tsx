@@ -329,8 +329,7 @@ export function ImageEditorCanvas({
         <canvas
           ref={canvasRef}
           aria-label={t('admin.shared.imageEditor.canvasAria')}
-          className="block max-w-full cursor-move select-none"
-          style={{ touchAction: 'none' }}
+          className="block max-w-full cursor-move touch-none select-none"
           onPointerDown={(event) => beginDrag(event, 'move')}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -341,13 +340,14 @@ export function ImageEditorCanvas({
             type="button"
             aria-label={t('admin.shared.imageEditor.resizeAria')}
             className={cn(
-              'absolute flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize items-center justify-center text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] hover:text-white/80',
+              'absolute top-(--crop-handle-y) left-(--crop-handle-x) flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-nwse-resize touch-none items-center justify-center text-white drop-shadow-crop-handle hover:text-white/80',
             )}
-            style={{
-              left: `${((crop.x + crop.width) / displayLayout.sourceWidth) * 100}%`,
-              top: `${((crop.y + crop.height) / displayLayout.sourceHeight) * 100}%`,
-              touchAction: 'none',
-            }}
+            style={
+              {
+                '--crop-handle-x': `${((crop.x + crop.width) / displayLayout.sourceWidth) * 100}%`,
+                '--crop-handle-y': `${((crop.y + crop.height) / displayLayout.sourceHeight) * 100}%`,
+              } as { [key: `--${string}`]: string }
+            }
             onPointerDown={(event) => {
               event.stopPropagation()
               beginDrag(event, 'resize')

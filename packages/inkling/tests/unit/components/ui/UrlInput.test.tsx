@@ -7,7 +7,7 @@ import { createEditor, KEY_ENTER_COMMAND, type LexicalEditor } from 'lexical'
 import { describe, expect, it, vi } from 'vitest'
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 function createComposerValue(editor: LexicalEditor): ContextType<typeof LexicalComposerContext> {

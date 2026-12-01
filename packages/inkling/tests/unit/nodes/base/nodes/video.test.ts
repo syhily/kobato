@@ -1,12 +1,10 @@
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
-import {
-  BaseVideoNode,
-  $createBaseVideoNode,
-  $isVideoNode,
-  type ExportDOMOptions,
-} from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseVideoNode, $createBaseVideoNode, $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -109,7 +107,7 @@ describe('BaseVideoNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const videoNode = $createBaseVideoNode({} as Record<string, unknown>)
+          const videoNode = $createBaseVideoNode(unsafeCast<Record<string, unknown>>({}))
 
           expect(videoNode.src).toBe('')
           videoNode.src = '/content/images/2022/12/inkling-lexical.mp4'
@@ -265,7 +263,7 @@ describe('BaseVideoNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [videoNode] = $getRoot().getChildren() as BaseVideoNode[]
+            const [videoNode] = unsafeCast<BaseVideoNode[]>($getRoot().getChildren())
 
             expect(videoNode.src).toBe(dataset.src)
             expect(videoNode.caption).toBe(dataset.caption)
@@ -306,7 +304,7 @@ describe('BaseVideoNode', function () {
           const { element } = videoNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure
                 class="inkling-card inkling-video-card inkling-width-regular"
@@ -391,7 +389,7 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).not.toContain('nullxnull')
           expect(output).not.toContain(' width="null"')
@@ -417,7 +415,7 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
           expect(output).toContain('inkling-card inkling-video-card inkling-width-wide')
         },
       ),
@@ -439,7 +437,7 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
           expect(output).toContain('loop')
         },
       ),
@@ -461,7 +459,7 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
           expect(output).toContain(
             '<figure class="inkling-card inkling-video-card inkling-width-regular inkling-card-hascaption"',
           )
@@ -487,7 +485,7 @@ describe('BaseVideoNode', function () {
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).outerHTML).toBe('<span></span>')
+          expect(htmlElement(element).outerHTML).toBe('<span></span>')
         },
       ),
     )
@@ -509,7 +507,7 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).toContain('<figcaption>&lt;img src=x onerror=alert(1)&gt;</figcaption>')
           expect(output).not.toContain('javascript:alert(1)')
@@ -533,11 +531,11 @@ describe('BaseVideoNode', function () {
 
           const videoNode = $createBaseVideoNode(payload)
           const { element } = videoNode.exportDOM(editor, exportOptions)
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).toContain('data-inkling-thumbnail="/x&quot;')
           expect(output).toContain('&quot;')
-          expect((element as HTMLElement).querySelectorAll('img').length).toBe(0)
+          expect(htmlElement(element).querySelectorAll('img').length).toBe(0)
         },
       ),
     )
@@ -627,7 +625,7 @@ describe('BaseVideoNode', function () {
               <figcaption>Video caption</figcaption>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/content/images/2022/11/inkling-lexical.mp4')
           expect(nodes[0].width!).toBe(200)
@@ -711,7 +709,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].caption).toBe('')
         },
@@ -787,7 +785,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].thumbnailSrc).toBe('')
           expect(nodes[0].customThumbnailSrc).toBe('/content/images/2022/11/inkling-lexical-custom.jpg')
@@ -822,7 +820,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].width).toBe(null)
@@ -852,7 +850,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].cardWidth).toBe('wide')
@@ -881,7 +879,7 @@ describe('BaseVideoNode', function () {
               </div>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseVideoNode[]
+          const nodes = unsafeCast<BaseVideoNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].duration).toBe(0)
@@ -916,7 +914,7 @@ describe('BaseVideoNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseVideoNode({} as Record<string, unknown>)
+          const node = $createBaseVideoNode(unsafeCast<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

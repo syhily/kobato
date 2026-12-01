@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
@@ -50,9 +51,13 @@ describe('SocialsEditor', () => {
     expect(commit).toHaveBeenCalledWith(
       'socials',
       expect.objectContaining({
-        socials: expect.arrayContaining([
-          expect.objectContaining({ network: 'github', link: 'https://github.com/updated' }),
-        ]),
+        socials: unsafeCast<unknown>(
+          expect.arrayContaining([
+            unsafeCast<{ network: string; link: string }>(
+              expect.objectContaining({ network: 'github', link: 'https://github.com/updated' }),
+            ),
+          ]),
+        ),
       }),
     )
   })

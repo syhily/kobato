@@ -11,12 +11,22 @@ const VIRTUAL = 'virtual:kobato-route-warmup'
 const RESOLVED = `\0${VIRTUAL}`
 
 describe('routeWarmupPlugin — virtual module hooks', () => {
-  function makePlugin() {
-    return routeWarmupPlugin({ warmupEntry: WARMUP_ENTRY }) as {
-      config?: (config: unknown, env: { command: 'serve' | 'build'; mode: string }) => void
-      resolveId?: (id: string) => string | undefined
-      load?: (id: string) => Promise<string | undefined>
+  interface WarmupHooks {
+    config?(config: unknown, env: { command: 'serve' | 'build'; mode: string }): void
+    resolveId?(id: string): string | undefined
+    load?(id: string): Promise<string | undefined>
+  }
+
+  function isWarmupHooks(value: unknown): value is WarmupHooks {
+    return typeof value === 'object' && value !== null
+  }
+
+  function makePlugin(): WarmupHooks {
+    const plugin: unknown = routeWarmupPlugin({ warmupEntry: WARMUP_ENTRY })
+    if (!isWarmupHooks(plugin)) {
+      throw new TypeError('routeWarmupPlugin did not return the warmup hook shape')
     }
+    return plugin
   }
 
   it('resolves only the warmup virtual id', () => {

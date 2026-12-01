@@ -12,14 +12,14 @@ export const light = {
 } as const
 
 export const dark = {
-  textPrimary: '#E2E8F0',
-  textSecondary: '#94A3B8',
-  textMuted: '#64748B',
-  cardBg: '#1E293B',
+  textPrimary: '#e2e8f0',
+  textSecondary: '#94a3b8',
+  textMuted: '#64748b',
+  cardBg: '#1e293b',
   cardBgAlt: '#334155',
   borderColor: '#334155',
-  accentColor: '#2DD4BF',
-  bodyBg: '#0F172A',
-  ctaBg: '#2DD4BF',
-  ctaText: '#0F172A',
+  accentColor: '#2dd4bf',
+  bodyBg: '#0f172a',
+  ctaBg: '#2dd4bf',
+  ctaText: '#0f172a',
 } as const

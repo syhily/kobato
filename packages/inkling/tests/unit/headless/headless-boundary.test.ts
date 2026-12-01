@@ -73,7 +73,7 @@ function headlessRuntimeClosure(): Closure {
   const queue = walk(HEADLESS_DIR, [])
 
   while (queue.length > 0) {
-    const file = queue.pop() as string
+    const file = queue.pop()!
     if (seen.has(file)) {
       continue
     }

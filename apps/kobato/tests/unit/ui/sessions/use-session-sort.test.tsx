@@ -7,7 +7,7 @@ import { SESSION_SORT_OPTIONS } from '@/ui/sessions/sort'
 import { useSessionSort } from '@/ui/sessions/use-session-sort'
 
 const mock = vi.hoisted(() => ({
-  setSearchParams: vi.fn(),
+  setSearchParams: vi.fn<(update: URLSearchParams) => void>(),
   useSearchParams: vi.fn(),
 }))
 

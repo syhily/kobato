@@ -1,6 +1,7 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __resetTraceFacadeForTests, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import {
   addHttpServerActive,
@@ -36,8 +37,8 @@ function spanHarness(): SpanExporter {
 let reader: TestMetricReader
 
 beforeEach(() => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   reader = new TestMetricReader()
 })
@@ -126,7 +127,7 @@ describe('trace metrics — closed catalog', () => {
     })
     expect(point!.attributes).not.toHaveProperty('trace_id')
     expect(point!.attributes).not.toHaveProperty('span_id')
-    expect((point as unknown as { exemplars?: unknown }).exemplars).toBeUndefined()
+    expect(unsafeCast<{ exemplars?: unknown }>(point).exemplars).toBeUndefined()
   })
 
   it('drops non-finite and negative metric values in both the runtime and the facade', async () => {
@@ -152,8 +153,8 @@ describe('trace metrics — closed catalog', () => {
   it('drops invalid SSR outcomes and cache buckets at the typed helper boundary', async () => {
     await start()
 
-    recordSsrPhase('shell', 'bogus' as never, 5)
-    recordCacheLookup('not-a-bucket' as never, 'hit', false)
+    recordSsrPhase('shell', unsafeCast<never>('bogus'), 5)
+    recordCacheLookup(unsafeCast<never>('not-a-bucket'), 'hit', false)
 
     const metrics = await reader.collectResourceMetrics()
     expect(dataPointsOf(metrics, METRIC.ssrShellDuration)).toHaveLength(0)
@@ -208,7 +209,7 @@ describe('trace metrics — closed catalog', () => {
     recordRumRelayOutcome('upstream_error')
     recordRumRelayOutcome('rate_limited')
     recordRumRelayOutcome('oversized')
-    recordRumRelayOutcome('gate_closed' as never)
+    recordRumRelayOutcome(unsafeCast<never>('gate_closed'))
 
     const metrics = await reader.collectResourceMetrics()
     const points = dataPointsOf(metrics, METRIC.rumRelayOutcomes)

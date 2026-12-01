@@ -1,5 +1,6 @@
 import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -20,17 +21,25 @@ import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const swaMocks = vi.hoisted(() => ({
-  generateRegistrationOptions: vi.fn(),
-  verifyRegistrationResponse: vi.fn(),
-  generateAuthenticationOptions: vi.fn(),
-  verifyAuthenticationResponse: vi.fn(),
+  generateRegistrationOptions: vi.fn<(typeof import('@simplewebauthn/server'))['generateRegistrationOptions']>(),
+  verifyRegistrationResponse: vi.fn<(typeof import('@simplewebauthn/server'))['verifyRegistrationResponse']>(),
+  generateAuthenticationOptions: vi.fn<(typeof import('@simplewebauthn/server'))['generateAuthenticationOptions']>(),
+  verifyAuthenticationResponse: vi.fn<(typeof import('@simplewebauthn/server'))['verifyAuthenticationResponse']>(),
 }))
 
 vi.mock('@simplewebauthn/server', () => ({
-  generateRegistrationOptions: vi.fn((...args: unknown[]) => swaMocks.generateRegistrationOptions(...args)),
-  verifyRegistrationResponse: vi.fn((...args: unknown[]) => swaMocks.verifyRegistrationResponse(...args)),
-  generateAuthenticationOptions: vi.fn((...args: unknown[]) => swaMocks.generateAuthenticationOptions(...args)),
-  verifyAuthenticationResponse: vi.fn((...args: unknown[]) => swaMocks.verifyAuthenticationResponse(...args)),
+  generateRegistrationOptions: vi.fn((...args: Parameters<typeof swaMocks.generateRegistrationOptions>) =>
+    swaMocks.generateRegistrationOptions(...args),
+  ),
+  verifyRegistrationResponse: vi.fn((...args: Parameters<typeof swaMocks.verifyRegistrationResponse>) =>
+    swaMocks.verifyRegistrationResponse(...args),
+  ),
+  generateAuthenticationOptions: vi.fn((...args: Parameters<typeof swaMocks.generateAuthenticationOptions>) =>
+    swaMocks.generateAuthenticationOptions(...args),
+  ),
+  verifyAuthenticationResponse: vi.fn((...args: Parameters<typeof swaMocks.verifyAuthenticationResponse>) =>
+    swaMocks.verifyAuthenticationResponse(...args),
+  ),
 }))
 
 const db = getTestDb()
@@ -42,8 +51,8 @@ beforeEach(async () => {
   vi.clearAllMocks()
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 const PASSKEY_ON: BlogSettingsBundle = {
@@ -209,7 +218,8 @@ describe('account controller', () => {
       )
 
       expect(res.user.link).toBe('https://example.com/blog')
-      expect((await userRow(id)).link).toBe('https://example.com/blog')
+      const awaited1 = await userRow(id)
+      expect(awaited1.link).toBe('https://example.com/blog')
     })
 
     it('rejects a non-http(s) profile link', async () => {
@@ -218,7 +228,8 @@ describe('account controller', () => {
       await expect(
         call(accountRouter.updateProfile, { link: 'javascript:alert(1)' }, { context: ctxFor(id, { role: 'admin' }) }),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
-      expect((await userRow(id)).link).not.toBe('javascript:alert(1)')
+      const awaited2 = await userRow(id)
+      expect(awaited2.link).not.toBe('javascript:alert(1)')
     })
 
     it('clears the stored link and badge fields when null is sent', async () => {
@@ -259,7 +270,8 @@ describe('account controller', () => {
       )
 
       expect(res.success).toBe(true)
-      expect(await bcrypt.compare('NewPassword1', (await userRow(id)).password)).toBe(true)
+      const awaited3 = await userRow(id)
+      expect(await bcrypt.compare('NewPassword1', awaited3.password)).toBe(true)
       expect(await sessionRow('session-2')).toBeUndefined()
       expect(await sessionRow('session-1')).toBeDefined()
       expect(await auditRowsFor('password_changed')).toHaveLength(1)
@@ -283,7 +295,8 @@ describe('account controller', () => {
         ),
       ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
 
-      expect(await bcrypt.compare('NewPassword1', (await userRow(id)).password)).toBe(true)
+      const awaited4 = await userRow(id)
+      expect(await bcrypt.compare('NewPassword1', awaited4.password)).toBe(true)
     })
 
     it('rejects a weak new password with a validation error', async () => {
@@ -380,7 +393,9 @@ describe('account controller', () => {
       setBlogSettingsBundleForTests(withBucket(PASSKEY_ON, 'passkeyManage', 1))
       const id = await seedUser()
       const ip = nextIp()
-      swaMocks.generateRegistrationOptions.mockResolvedValue({ challenge: 'reg-rl' })
+      swaMocks.generateRegistrationOptions.mockResolvedValue(
+        unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({ challenge: 'reg-rl' }),
+      )
 
       await call(accountRouter.passkeyRegisterBegin, {}, { context: ctxFor(id, { ip }) })
       await expect(call(accountRouter.passkeyRegisterBegin, {}, { context: ctxFor(id, { ip }) })).rejects.toMatchObject(
@@ -398,7 +413,9 @@ describe('account controller', () => {
     it('forwards the SafeUser to the ceremony and stores the challenge row', async () => {
       setBlogSettingsBundleForTests(PASSKEY_ON)
       const id = await seedUser({ email: 'yubi@example.com' })
-      swaMocks.generateRegistrationOptions.mockResolvedValue({ challenge: 'reg-challenge-1' })
+      swaMocks.generateRegistrationOptions.mockResolvedValue(
+        unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({ challenge: 'reg-challenge-1' }),
+      )
 
       const res = await call(accountRouter.passkeyRegisterBegin, { deviceName: 'YubiKey' }, { context: ctxFor(id) })
 
@@ -469,13 +486,15 @@ describe('account controller', () => {
       setBlogSettingsBundleForTests(PASSKEY_ON)
       const id = await seedUser()
       await seedRegChallenge('stored-challenge', id)
-      swaMocks.verifyRegistrationResponse.mockResolvedValue({
-        verified: true,
-        registrationInfo: {
-          credential: { id: 'cred-1', publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ['internal'] },
-          credentialBackedUp: true,
-        },
-      })
+      swaMocks.verifyRegistrationResponse.mockResolvedValue(
+        unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+          verified: true,
+          registrationInfo: {
+            credential: { id: 'cred-1', publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ['internal'] },
+            credentialBackedUp: true,
+          },
+        }),
+      )
 
       const res = await call(accountRouter.passkeyRegisterFinish, validFinish, { context: ctxFor(id) })
 
@@ -535,7 +554,8 @@ describe('account controller', () => {
         call(accountRouter.setLoginMethod, { method: 'passkey' }, { context: ctxFor(id) }),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
 
-      expect((await userRow(id)).loginMethod).toBe('password')
+      const awaited5 = await userRow(id)
+      expect(awaited5.loginMethod).toBe('password')
       expect(await auditRowsFor('login_method_changed')).toHaveLength(0)
     })
 
@@ -547,7 +567,8 @@ describe('account controller', () => {
       const res = await call(accountRouter.setLoginMethod, { method: 'passkey' }, { context: ctxFor(id) })
 
       expect(res.success).toBe(true)
-      expect((await userRow(id)).loginMethod).toBe('passkey')
+      const awaited6 = await userRow(id)
+      expect(awaited6.loginMethod).toBe('passkey')
       const audits = await auditRowsFor('login_method_changed')
       expect(audits).toHaveLength(1)
       expect(audits[0]!.details).toMatchObject({ method: 'passkey' })
@@ -559,7 +580,8 @@ describe('account controller', () => {
       const res = await call(accountRouter.setLoginMethod, { method: 'password' }, { context: ctxFor(id) })
 
       expect(res.success).toBe(true)
-      expect((await userRow(id)).loginMethod).toBe('password')
+      const awaited7 = await userRow(id)
+      expect(awaited7.loginMethod).toBe('password')
     })
 
     it('throws BAD_REQUEST when choosing passkey while passkeys are disabled', async () => {
@@ -570,7 +592,8 @@ describe('account controller', () => {
         call(accountRouter.setLoginMethod, { method: 'passkey' }, { context: ctxFor(id) }),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
 
-      expect((await userRow(id)).loginMethod).toBe('password')
+      const awaited8 = await userRow(id)
+      expect(awaited8.loginMethod).toBe('password')
     })
 
     it('throws BAD_REQUEST when choosing magic-link while mail is not configured', async () => {
@@ -580,7 +603,8 @@ describe('account controller', () => {
         call(accountRouter.setLoginMethod, { method: 'magic-link' }, { context: ctxFor(id) }),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
 
-      expect((await userRow(id)).loginMethod).toBe('password')
+      const awaited9 = await userRow(id)
+      expect(awaited9.loginMethod).toBe('password')
     })
 
     it('switches to magic-link when mail is ready', async () => {
@@ -590,7 +614,8 @@ describe('account controller', () => {
       const res = await call(accountRouter.setLoginMethod, { method: 'magic-link' }, { context: ctxFor(id) })
 
       expect(res.success).toBe(true)
-      expect((await userRow(id)).loginMethod).toBe('magic-link')
+      const awaited10 = await userRow(id)
+      expect(awaited10.loginMethod).toBe('magic-link')
       const audits = await auditRowsFor('login_method_changed')
       expect(audits).toHaveLength(1)
       expect(audits[0]!.details).toMatchObject({ method: 'magic-link' })

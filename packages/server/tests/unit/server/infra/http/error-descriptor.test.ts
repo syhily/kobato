@@ -3,6 +3,7 @@ import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import { SUPPORTED_LOCALES, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   descriptorFor,
   descriptorMessage,
@@ -95,10 +96,10 @@ describe('server/infra/http/error-descriptor — Zod issues', () => {
   })
 
   it('falls back to fallbackMessage for a descriptor whose key the catalog does not know', () => {
-    const retired = {
+    const retired = unsafeCast<ErrorMessageDescriptor>({
       messageKey: 'retired.catalog.key',
       fallbackMessage: 'Retired English copy.',
-    } as unknown as ErrorMessageDescriptor
+    })
     expect(descriptorMessage(retired, createServerTranslator('zh-CN'))).toBe('Retired English copy.')
   })
 
@@ -114,7 +115,7 @@ describe('server/infra/http/error-descriptor — Zod issues', () => {
   })
 
   it('merges bounds with a custom params bag, keeping only primitive wire values', () => {
-    const issue = {
+    const issue = unsafeCast<z.core.$ZodIssue>({
       code: 'custom',
       message: 'admin.settings.assets.error.s3FieldRequired',
       path: [],
@@ -126,7 +127,7 @@ describe('server/infra/http/error-descriptor — Zod issues', () => {
         nested: { ignored: true },
         list: ['ignored'],
       },
-    } as unknown as z.core.$ZodIssue
+    })
 
     const wire = zodIssueToWire(issue)
     expect(wire.params).toEqual({ min: 5, label: 'Bucket', enabled: true, nullable: null })

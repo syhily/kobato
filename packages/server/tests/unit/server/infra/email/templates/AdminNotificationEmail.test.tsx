@@ -67,7 +67,7 @@ describe('email/templates/AdminNotificationEmail', () => {
     const html = renderTemplate({ rows: [{ html: '<p>写得非常<strong>清楚</strong></p>' }] })
     expect(html).toContain('<p>写得非常<strong>清楚</strong></p>')
     expect(html).toContain('data-safe-html-strategy="email"')
-    expect(html).toContain('class="dark-text-secondary"')
+    expect(html).toContain('data-email-dark="text-secondary"')
   })
 
   it('escapes HTML in text rows, titles and notes', () => {

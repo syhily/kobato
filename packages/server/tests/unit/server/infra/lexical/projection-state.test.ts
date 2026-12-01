@@ -1,6 +1,7 @@
 import { lexicalEditorStateSchema, type LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import { MUSIC_PLAYER_PROJECTION_PLACEHOLDER } from '@kobato/inkling/headless/cards/music-player'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
+import { assertArray, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
@@ -9,9 +10,11 @@ function parse(state: unknown): LexicalEditorState {
 }
 
 function paragraphText(node: unknown): string {
-  const paragraph = node as { type: string; children: { text: string }[] }
+  const paragraph = assertRecord(node)
   expect(paragraph.type).toBe('paragraph')
-  return paragraph.children.map((child) => child.text).join('')
+  return assertArray(paragraph.children)
+    .map((child) => assertString(assertRecord(child).text))
+    .join('')
 }
 
 const MATH = { type: 'math', version: 1, tex: 'E=mc^2', mathml: '<math/>', svg: '<svg/>' }

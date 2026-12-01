@@ -116,7 +116,7 @@ describe('integration / admin webmentions approve + reject', () => {
 
   afterEach(async () => {
     await flushAuditLog()
-    resetAllBatchers()
+    await resetAllBatchers()
   })
 
   async function auditRowsFor(action: string) {
@@ -191,7 +191,8 @@ describe('integration / admin webmentions approve + reject', () => {
       summary: null,
     })
     expect(outcome).toBe('demoted')
-    expect((await sqliteOf(db).select().from(webmention).where(eq(webmention.id, id)))[0]!.status).toBe('pending')
+    const awaited1 = await sqliteOf(db).select().from(webmention).where(eq(webmention.id, id))
+    expect(awaited1[0]!.status).toBe('pending')
 
     const ctx = adminCtx(adminId)
     await call(adminWebmentionsRouter.approve, { id: id.toString() }, { context: ctx })

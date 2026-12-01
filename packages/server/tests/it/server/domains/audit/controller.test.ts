@@ -1,5 +1,6 @@
 import type { AuditLogRow } from '@kobato/db/sqlite/schema/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 const { parseDate, clampDateToRetention, toAuditLogItemDto } = await import('@kobato/server/domains/audit/projection')
@@ -75,7 +76,7 @@ describe('audit/controller helpers', () => {
 
   describe('toAuditLogItemDto', () => {
     it('maps a row to the item DTO', () => {
-      const row = {
+      const row = unsafeCast<AuditLogRow>({
         id: 1,
         action: 'login',
         actorId: 42,
@@ -86,7 +87,7 @@ describe('audit/controller helpers', () => {
         ipAddress: '192.168.1.1',
         userAgent: 'Mozilla/5.0',
         createdAt: new Date('2026-05-20T12:00:00Z'),
-      } as unknown as AuditLogRow
+      })
 
       const dto = toAuditLogItemDto(row, 'Alice')
       expect(dto.id).toBe('1')
@@ -100,7 +101,7 @@ describe('audit/controller helpers', () => {
     })
 
     it('handles null actorId and missing actorName', () => {
-      const row = {
+      const row = unsafeCast<AuditLogRow>({
         id: 2,
         action: 'search',
         actorId: null,
@@ -111,7 +112,7 @@ describe('audit/controller helpers', () => {
         ipAddress: null,
         userAgent: null,
         createdAt: new Date('2026-05-20T12:00:00Z'),
-      } as unknown as AuditLogRow
+      })
 
       const dto = toAuditLogItemDto(row, null)
       expect(dto.actorId).toBeNull()

@@ -8,6 +8,7 @@ const fileStoreMock = vi.hoisted(() => ({
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 
 const where = vi.fn().mockResolvedValue(undefined)
@@ -21,7 +22,7 @@ const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-re
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => ({ db: currentDb }) as never })
+setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
 
 describe('kv-maintenance scheduler', () => {
   beforeEach(() => {
@@ -94,7 +95,7 @@ describe('sweepExpiredKvEntries', () => {
   it('issues one delete per auth table and sweeps every declared bucket', async () => {
     const localWhere = vi.fn().mockResolvedValue(undefined)
     const localDb = { delete: vi.fn(() => ({ where: localWhere })) }
-    await sweepExpiredKvEntries(localDb as unknown as Database)
+    await sweepExpiredKvEntries(unsafeCast<Database>(localDb))
     expect(localDb.delete).toHaveBeenCalledTimes(2)
     expect(localWhere).toHaveBeenCalledTimes(2)
     expect(fileStoreMock.sweepBucket.mock.calls.map(([bucket]) => bucket)).toEqual(
@@ -111,7 +112,7 @@ describe('sweepExpiredKvEntries', () => {
     })
     const localDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
 
-    await expect(sweepExpiredKvEntries(localDb as unknown as Database)).resolves.toBeUndefined()
+    await expect(sweepExpiredKvEntries(unsafeCast<Database>(localDb))).resolves.toBeUndefined()
     expect(fileStoreMock.sweepBucket).toHaveBeenCalledTimes(CACHE_DECLARATIONS.length)
     expect(
       __logCaptureForTests().some(

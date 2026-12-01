@@ -1,5 +1,6 @@
 import type { ReactNode, ChangeEvent, ComponentProps } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { HeaderCard } from '@kobato/inkling/components/ui/cards/HeaderCard/HeaderCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -9,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@kobato/inkling/components/ui/MediaUploader', () => ({
   MediaUploader: ({ additionalActions, ...props }: Record<string, unknown>) => (
     <div data-testid="media-uploader" {...props}>
-      {additionalActions as ReactNode}
+      {unsafeCast<ReactNode>(additionalActions)}
     </div>
   ),
 }))
@@ -98,7 +99,7 @@ vi.mock('fast-average-color', () => ({
 }))
 
 function createEditorInstance() {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 type FlatHeaderCardProps = ComponentProps<typeof HeaderCard>['view'] &
@@ -157,12 +158,12 @@ const EDITOR_KEYS = [
 function groupProps(flat: FlatHeaderCardProps): ComponentProps<typeof HeaderCard> {
   const pick = (keys: readonly (keyof FlatHeaderCardProps)[]) =>
     Object.fromEntries(keys.filter((key) => key in flat).map((key) => [key, flat[key]]))
-  return {
+  return unsafeCast<ComponentProps<typeof HeaderCard>>({
     view: pick(VIEW_KEYS),
     handlers: pick(HANDLER_KEYS),
     upload: pick(UPLOAD_KEYS),
     editors: pick(EDITOR_KEYS),
-  } as unknown as ComponentProps<typeof HeaderCard>
+  })
 }
 
 describe('HeaderCard', () => {
@@ -301,13 +302,17 @@ describe('HeaderCard', () => {
       />,
     )
     const container = screen.getByTestId('header-card-container')
-    expect(container.style.backgroundImage).toContain('https://example.com/bg.jpg')
+    expect(container.style.getPropertyValue('--header-bg-image')).toContain('https://example.com/bg.jpg')
+    expect(container.style.getPropertyValue('--header-bg-size')).toBe('cover')
+    expect(container.style.getPropertyValue('--header-bg-position')).toBe('center center')
+    expect(container.style.getPropertyValue('--header-bg-color')).toBe('var(--color-white)')
   })
 
   it('applies background color style', () => {
     render(<HeaderCard {...groupProps({ ...defaultProps, backgroundColor: '#ff0000', textColor: '#ffffff' })} />)
     const container = screen.getByTestId('header-card-container')
-    expect(container.style.backgroundColor).toBe('rgb(255, 0, 0)')
+    expect(container.style.getPropertyValue('--header-bg-color')).toBe('#ff0000')
+    expect(container.style.getPropertyValue('--header-fg-color')).toBe('#ffffff')
   })
 
   it('renders read-only overlay when not editing', () => {

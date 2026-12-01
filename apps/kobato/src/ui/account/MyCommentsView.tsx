@@ -296,9 +296,11 @@ function MyCommentRow({
       className="group grid grid-cols-1 gap-4 px-4 py-3 transition-colors hover:bg-muted/50"
     >
       <div className="flex min-w-0 items-start gap-3">
-        <Avatar className="size-10 shrink-0">
+        <Avatar size="lg">
           <AvatarImage src={avatarImageUrl(currentUser.id)} alt={currentUser.name} />
-          <AvatarFallback className="bg-muted text-sm font-semibold text-muted-foreground">{initial}</AvatarFallback>
+          <AvatarFallback variant="muted" size="sm" weight="semibold">
+            {initial}
+          </AvatarFallback>
         </Avatar>
 
         <div className="min-w-0 flex-1">
@@ -337,22 +339,20 @@ function MyCommentRow({
             </p>
           )}
 
-          <CommentContentHtml
-            content={item.content}
-            className="comment-content typeset typeset-comment mt-2 leading-copy wrap-break-word whitespace-normal"
-          />
+          <div className="mt-2">
+            <CommentContentHtml content={item.content} />
+          </div>
 
           {!isDeleted && (
             <div className="mt-4 flex flex-row flex-wrap items-center gap-2">
               {canEdit && (
                 <Button
                   type="button"
-                  size="sm"
-                  variant="ghost"
+                  size="xs"
+                  variant="quiet"
                   onClick={onEdit}
                   disabled={submitting}
                   aria-label={t('admin.my.comments.editAria')}
-                  className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <SquarePenIcon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.my.comments.edit')}</span>
@@ -361,12 +361,11 @@ function MyCommentRow({
               {hasPendingDelete ? (
                 <Button
                   type="button"
-                  size="sm"
-                  variant="ghost"
+                  size="xs"
+                  variant="quiet"
                   onClick={() => onCancelDelete(item.id)}
                   disabled={submitting}
                   aria-label={t('admin.my.comments.withdrawAria')}
-                  className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <RotateCcwIcon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.my.comments.withdraw')}</span>
@@ -374,12 +373,11 @@ function MyCommentRow({
               ) : (
                 <Button
                   type="button"
-                  size="sm"
-                  variant="ghost"
+                  size="xs"
+                  variant="quiet-danger"
                   onClick={() => onRequestDelete(item.id)}
                   disabled={submitting}
                   aria-label={t('admin.my.comments.requestDeleteAria')}
-                  className="h-7 px-2.5 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2Icon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.my.comments.requestDelete')}</span>
@@ -398,11 +396,19 @@ function MyCommentsSkeleton() {
     <>
       {skeletonKeys(3).map((key) => (
         <div key={key} className="flex gap-3 px-4 py-3">
-          <Skeleton className="size-10 shrink-0 rounded-full" />
+          <div className="size-10 shrink-0">
+            <Skeleton fill radius="full" />
+          </div>
           <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-1/4" />
-            <Skeleton className="h-3 w-1/3" />
-            <Skeleton className="h-12 w-full" />
+            <div className="h-4 w-1/4">
+              <Skeleton fill />
+            </div>
+            <div className="h-3 w-1/3">
+              <Skeleton fill />
+            </div>
+            <div className="h-12">
+              <Skeleton fill />
+            </div>
           </div>
         </div>
       ))}

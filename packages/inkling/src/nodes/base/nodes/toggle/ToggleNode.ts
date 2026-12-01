@@ -1,9 +1,6 @@
-import type {
-  DecoratorNodeProperty,
-  NestedEditorFieldMap,
-  NestedEditorSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
+import type { EditorState, LexicalEditor } from 'lexical'
 
 import {
   generateDecoratorNode,
@@ -56,14 +53,17 @@ export type ToggleData = DecoratorNodeData<typeof toggleProperties>
 
 export type SerializedToggleNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof toggleProperties>>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseToggleNode extends NestedEditorFieldMap<typeof toggleNestedEditors> {}
 export class BaseToggleNode extends generateDecoratorNode({
   nodeType: 'toggle',
   properties: toggleProperties,
   defaultRenderFn: renderToggleNode,
   importSpec: toggleImportSpec,
 }) {
+  declare __titleEditor: LexicalEditor | null
+  declare __titleEditorInitialState: EditorState | undefined
+  declare __contentEditor: LexicalEditor | null
+  declare __contentEditorInitialState: EditorState | undefined
+
   isEmpty() {
     if (!this.__titleEditor || !this.__contentEditor) {
       return false

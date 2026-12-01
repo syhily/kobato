@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createWordCounter, type WordCounterThrottle } from '@kobato/inkling/plugins/behaviour/word-counter'
 import {
   cleanupSelectionEditors,
@@ -26,13 +27,15 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 const passthrough_utils = await import('@kobato/inkling/utils/index')
 const { countWords: realCountWords } = await import('@kobato/inkling/utils/index')
-vi.spyOn(passthrough_utils, 'countWords').mockImplementation(realCountWords as never)
+vi.spyOn(passthrough_utils, 'countWords').mockImplementation(
+  unsafeCast<typeof passthrough_utils.countWords>(realCountWords),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const synchronousThrottle: WordCounterThrottle = (fn) => Object.assign(() => fn(), { cancel: () => {} })
+const synchronousThrottle: WordCounterThrottle = (fn) => Object.assign(() => fn(), { cancel: () => undefined })
 
 function attachCounter(editor: LexicalEditor, onChange: (count: number) => void) {
   const counter = createWordCounter({ editor, onChange, throttleFn: synchronousThrottle })
@@ -401,7 +404,7 @@ describe('createWordCounter selection channel', () => {
   it('emits null initially and for collapsed selections, then the selected count', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
 
     const counter = attachSelectionCounter(editor, onSelectionChange)
     expect(onSelectionChange).toHaveBeenCalledTimes(1)
@@ -427,7 +430,7 @@ describe('createWordCounter selection channel', () => {
   it('counts selected text across block boundaries', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world', 'foo bar'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
 
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
@@ -440,7 +443,7 @@ describe('createWordCounter selection channel', () => {
   it('counts with the counter language (CJK word segmentation)', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['我今天在家吃了好多好多好吃的现在的我非常开心非常满足'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
 
     const counter = attachSelectionCounter(editor, onSelectionChange, 'zh')
     focusEditor(editor)
@@ -454,7 +457,7 @@ describe('createWordCounter selection channel', () => {
   it('sees selection-only updates even though their dirty maps are empty', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
 
@@ -469,7 +472,7 @@ describe('createWordCounter selection channel', () => {
   it('distinguishes a zero-word selection from a collapsed selection', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['!!!'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
 
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
@@ -487,7 +490,7 @@ describe('createWordCounter selection channel', () => {
   it('clears on blur immediately and recomputes on focus', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
 
@@ -816,7 +819,7 @@ describe('createWordCounter selection channel', () => {
     await seedSelectionEditor(editor, paragraphs)
     vi.mocked(countWords).mockClear()
 
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
 
@@ -932,7 +935,7 @@ describe('createWordCounter selection channel', () => {
   it('removes a read-only editor from the selection and restores it when editable', async () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world'])
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
     const counter = attachSelectionCounter(editor, onSelectionChange)
     focusEditor(editor)
     await selectText(editor, firstTextKey(editor), 0, 5)
@@ -963,7 +966,7 @@ describe('createWordCounter selection channel', () => {
     const editor = createSelectionEditor({ root: false })
     await seedSelectionEditor(editor, ['Hello world'])
     const onChange = vi.fn()
-    const onSelectionChange = vi.fn()
+    const onSelectionChange = vi.fn<(count: number | null) => void>()
 
     const counter = createWordCounter({
       editor,

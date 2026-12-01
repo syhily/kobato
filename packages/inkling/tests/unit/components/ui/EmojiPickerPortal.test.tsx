@@ -1,5 +1,6 @@
 import type { EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-search-index'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import EmojiPickerPortal from '@kobato/inkling/components/ui/EmojiPickerPortal'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
@@ -10,10 +11,12 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 const pickerPropsSpy = vi.hoisted(() => vi.fn())
 
 const ink_components_ui_EmojiPicker = await import('@kobato/inkling/components/ui/EmojiPicker')
-vi.spyOn(ink_components_ui_EmojiPicker, 'default').mockImplementation(((props: Record<string, unknown>) => {
-  pickerPropsSpy(props)
-  return <div data-testid="emoji-picker" />
-}) as never)
+vi.spyOn(ink_components_ui_EmojiPicker, 'default').mockImplementation(
+  unsafeCast<typeof ink_components_ui_EmojiPicker.default>((props: Record<string, unknown>) => {
+    pickerPropsSpy(props)
+    return <div data-testid="emoji-picker" />
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -47,22 +50,22 @@ describe('EmojiPickerPortal', () => {
     document.documentElement.scrollLeft = 100
     const positionRef = createAnchor({ top: 300, left: 400 })
 
-    render(<EmojiPickerPortal onEmojiClick={() => {}} positionRef={positionRef} />)
+    render(<EmojiPickerPortal onEmojiClick={() => undefined} positionRef={positionRef} />)
 
     const container = screen.getByTestId('emoji-picker-container')
-    expect(container.style.position).toBe('fixed')
-    expect(container.style.left).toBe('400px')
-    expect(container.style.top).toBe('300px')
+    expect(container).toHaveClass('fixed')
+    expect(container.style.getPropertyValue('--emoji-picker-left')).toBe('400px')
+    expect(container.style.getPropertyValue('--emoji-picker-top')).toBe('300px')
   })
 
   it('flips the picker above the anchor when it would overflow the viewport bottom', () => {
     const positionRef = createAnchor({ top: 700, left: 50 })
 
-    render(<EmojiPickerPortal onEmojiClick={() => {}} positionRef={positionRef} />)
+    render(<EmojiPickerPortal onEmojiClick={() => undefined} positionRef={positionRef} />)
 
     const container = screen.getByTestId('emoji-picker-container')
-    expect(container.style.top).toBe('313px')
-    expect(container.style.left).toBe('50px')
+    expect(container.style.getPropertyValue('--emoji-picker-top')).toBe('313px')
+    expect(container.style.getPropertyValue('--emoji-picker-left')).toBe('50px')
   })
 
   it('does not forward unknown props to the picker', () => {
@@ -70,10 +73,10 @@ describe('EmojiPickerPortal', () => {
 
     render(
       <EmojiPickerPortal
-        onEmojiClick={() => {}}
+        onEmojiClick={() => undefined}
         positionRef={positionRef}
         // @ts-expect-error - unknown props are rejected by the tightened props type
-        togglePortal={() => {}}
+        togglePortal={() => undefined}
       />,
     )
 
@@ -90,19 +93,19 @@ describe('EmojiPickerPortal', () => {
       const positionRef = createAnchor({ top: 300, left: 400 })
       render(
         emojiLocale === undefined ? (
-          <EmojiPickerPortal onEmojiClick={() => {}} positionRef={positionRef} />
+          <EmojiPickerPortal onEmojiClick={() => undefined} positionRef={positionRef} />
         ) : (
           <ComposerPrefs emojiLocale={emojiLocale}>
-            <EmojiPickerPortal onEmojiClick={() => {}} positionRef={positionRef} />
+            <EmojiPickerPortal onEmojiClick={() => undefined} positionRef={positionRef} />
           </ComposerPrefs>
         ),
       )
     }
 
     renderPortal('zh')
-    expect(typeof pickerPropsSpy.mock.calls.at(-1)?.[0].emojiData).toBe('function')
+    expect(typeof unsafeCast<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBe('function')
 
     renderPortal()
-    expect(pickerPropsSpy.mock.calls.at(-1)?.[0].emojiData).toBeUndefined()
+    expect(unsafeCast<{ emojiData?: unknown }>(pickerPropsSpy.mock.calls.at(-1)?.[0]).emojiData).toBeUndefined()
   })
 })

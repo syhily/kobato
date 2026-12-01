@@ -20,7 +20,9 @@ is not a ui module but the contract's own, under `@kobato/api/browser` (ADR-0011
   `components/CommentContentHtml.tsx`) included — so the consuming surfaces need no feature-scan partial
   (`src/styles/AGENTS.md`, `apps/kobato/tests/arch/tailwind-source-ownership.test.ts`).
 - `components/` contains reusable primitives, not product screens or domain orchestration; a component file never
-  defines or exports a hook — a context/hook pair lives in `lib/`.
+  defines or exports a hook — a context/hook pair lives in `lib/`. A design-system primitive takes no `className` from
+  its callers (`shadcn/no-restyle`): appearance and spacing are role-named props (`size`, `variant`, `block`, `radius`,
+  …) composed through `cva`, and a caller's layout class goes on a wrapper element.
 - `components/document-shell/` is the document shell the workspace root mounts (`DocumentShell` renders `<html>`:
   language, theme class, font style variables, font links, preconnects, `I18nProvider`, `ChunkReloadOverlay`, and the
   `head` / `bodyEnd` slots the app fills with React Router's `Meta`/`Links`/`Scripts` and its own document scripts;
@@ -58,9 +60,13 @@ is not a ui module but the contract's own, under `@kobato/api/browser` (ADR-0011
     `components/SearchShortcutHint.tsx` (the ⌘K/Ctrl K hint, hydration-safe through `react-dom`'s `browser` partial).
   - `lib/sortable.tsx` — the dnd-list adapter (`useSortableRow`, `useSortableSensors`, `resolveSortableMove`,
     `sortableIndexOf`, the `SortableDragHandle` chrome; destructure the hook result — member access trips the
-    react-compiler ref heuristic). It lives in `lib/` although it exports one component because the module is the dnd
-    adapter family, not a primitive. `lib/mask.ts` is the IP/UA display masker; `lib/use-file-upload.ts` owns file/field
-    guards, typed-oRPC submission, error unwrap, and toast choreography — never hand-roll a fetch upload.
+    react-compiler ref heuristic). `useSortableRow` returns `motion` (dnd-kit's raw transform and transition) and
+    `motionProps`: a row spreads `motionProps` — a `data-sortable-motion` attribute, present only while dnd-kit supplies
+    motion — and builds its `--sortable-transform` / `--sortable-transition` custom-property style literal locally; the
+    unlayered rule in `styles/tailwind.css` consumes them, so a sortable row never writes `transform` or `transition`
+    inline. It lives in `lib/` although it exports one component because the module is the dnd adapter family, not a
+    primitive. `lib/mask.ts` is the IP/UA display masker; `lib/use-file-upload.ts` owns file/field guards, typed-oRPC
+    submission, error unwrap, and toast choreography — never hand-roll a fetch upload.
 - The comment surface (ADR-0012 §1): `components/CommentMarkdownEditor.tsx` is the Markdown comment editor — a
   controlled editor (props `value`, `onChange`, `disabled?`, `focusOnMount?`, `id?` so a host `<label htmlFor>` works,
   `ariaLabel`, `className?`, `rows?`) rendering a toolbar of lucide icon buttons that apply a Markdown action to the
@@ -106,13 +112,14 @@ is not a ui module but the contract's own, under `@kobato/api/browser` (ADR-0011
   `aria-hidden="true"`; a labelled icon overrides it and passes its own `aria-label`. Named imports only, never runtime
   name lookups.
 - `lib/` is flat and role-prefixed: `use-*.ts` is a hook, `*Provider.tsx` a provider, `kebab-case-context.tsx` a
-  context, `*.ts` a pure helper — `lib/motion.ts` holds the motion presets consumers pass to the `lazy-motion` facade,
-  and `lib/use-now.ts` is the ticking-clock hook behind the notifications family's relative timestamps. Browser product
-  state and routes belong in the workspace (`apps/kobato`) or sayaka's own fork (`apps/sayaka/src/ui`), editor glue in
-  `@kobato/inkling`.
+  context, `*.ts` a pure helper — `lib/motion.ts` holds the motion presets consumers pass to the eager `EagerMotion*`
+  elements of `lib/motion-elements.ts`, and `lib/use-now.ts` is the ticking-clock hook behind the notifications family's
+  relative timestamps. Browser product state and routes belong in the workspace (`apps/kobato`) or sayaka's own fork
+  (`apps/sayaka/src/ui`), editor glue in `@kobato/inkling`.
 - Consumers import directly from `@kobato/ui/<path>`; there is no barrel. The package imports itself through its own
   specifier (`@kobato/ui/<path>`, helpers as `@kobato/ui/tests/utils/<name>`), never a relative path.
-- Preserve SSR/hydration parity and the lazy-motion facade rules.
+- Preserve SSR/hydration parity and the motion seams: `components/lazy-motion.tsx` (`LazyMotionConfig`) and
+  `lib/motion-elements.ts` are the package's only `motion/react` importers.
 
 ## Backend access
 
@@ -131,7 +138,8 @@ is not a ui module but the contract's own, under `@kobato/api/browser` (ADR-0011
 - Production sources are browser-safe (no `node:*` value imports).
 - Interface copy is a UI message id resolved through `useI18n()`; icons are named `lucide-react` imports or `?react`
   imports of the package's own `icons/brand/*.svg` files; conditional classNames go through `cn()`; JS-driven animation
-  only through the `@kobato/ui/components/lazy-motion` facade with constants from `@kobato/ui/lib/motion`.
+  only through the `EagerMotion*` elements of `@kobato/ui/lib/motion-elements` under
+  `@kobato/ui/components/lazy-motion`'s `LazyMotionConfig`, with constants from `@kobato/ui/lib/motion`.
 - Never import `shiki` here — highlighted code arrives pre-rendered (SSR-only).
 - Heavy widgets reach the bundle via React.lazy + Suspense, not top-level imports.
 - Tests mirror the source tree under `tests/unit/` and `tests/snaps/` (the `ui-unit` / `ui-snaps` projects,

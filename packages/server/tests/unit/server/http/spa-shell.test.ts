@@ -95,8 +95,10 @@ describe('createSpaShellHandler', () => {
 
   it('mints a fresh nonce per request', async () => {
     const app = shellApp(DOCUMENT)
-    const first = cspNonce((await app.request('/admin')).headers.get('Content-Security-Policy') ?? '')
-    const second = cspNonce((await app.request('/admin')).headers.get('Content-Security-Policy') ?? '')
+    const awaited1 = await app.request('/admin')
+    const first = cspNonce(awaited1.headers.get('Content-Security-Policy') ?? '')
+    const awaited2 = await app.request('/admin')
+    const second = cspNonce(awaited2.headers.get('Content-Security-Policy') ?? '')
     expect(first).not.toBe(second)
   })
 })

@@ -1,12 +1,12 @@
 import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { describe, expect, it, vi } from 'vitest'
 
 import { StorageCards } from '@/ui/settings/storage/StorageCards'
 
-mockTanstackQuery()
+typedQueryMocks()
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual<typeof import('react-router')>('react-router')

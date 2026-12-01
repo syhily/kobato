@@ -38,7 +38,7 @@ export interface HeaderProps {
 const asideShellClass = cn(
   'group/aside',
   'sticky top-0 block h-screen shrink-0',
-  'lg:w-[220px] xl:w-[260px]',
+  'lg:w-55 xl:w-65',
   'max-lg:fixed max-lg:size-full',
   'max-lg:pointer-events-none max-lg:invisible max-lg:opacity-0',
   'max-lg:transition-all max-lg:duration-500',
@@ -51,7 +51,7 @@ const asideShellClass = cn(
 
 const asideInnerClass = cn(
   'flex h-full flex-col bg-aside-bg',
-  'max-lg:fixed max-lg:w-[240px]',
+  'max-lg:fixed max-lg:w-60',
   'max-lg:transition-transform max-lg:duration-400 max-lg:ease-in-out',
   'max-lg:-translate-x-full',
   'max-md:w-3/4',
@@ -79,8 +79,6 @@ const navbarBrandClass = cn(
 const navbarBrandImgClass = 'max-h-10 lg:max-h-15'
 
 const mobileBrandClass = cn('block border-b border-line bg-canvas py-4 lg:hidden', 'sticky top-0 z-40')
-
-const mobileBrandImgClass = 'max-h-9 md:max-h-10'
 
 const menuTogglerClass = cn(
   'inline-flex items-center justify-center',
@@ -214,31 +212,32 @@ export function Header({
             {socials.map((social) => {
               if (social.type === 'qrcode') {
                 return (
-                  <QRDialog
-                    key={social.name}
-                    url={social.link}
-                    name={social.name}
-                    title={social.title ?? social.name}
-                    trigger={<SocialNavIcon network={social.network} className="m-icon-inset" />}
-                  />
+                  <span key={social.name} className="mr-2">
+                    <QRDialog
+                      url={social.link}
+                      name={social.name}
+                      title={social.title ?? social.name}
+                      trigger={<SocialNavIcon network={social.network} className="m-icon-inset" />}
+                    />
+                  </span>
                 )
               }
               return (
-                <Button
-                  key={social.name}
-                  variant="dark"
-                  size="iconSm"
-                  shape="circle"
-                  className="mr-2"
-                  render={
-                    <a href={social.link} target="_blank" rel="noreferrer" aria-label={social.title ?? social.name} />
-                  }
-                  title={social.title ?? social.name}
-                >
-                  <IconButtonContent>
-                    <SocialNavIcon network={social.network} className="m-icon-inset" />
-                  </IconButtonContent>
-                </Button>
+                <span key={social.name} className="mr-2">
+                  <Button
+                    variant="dark"
+                    size="iconSm"
+                    shape="circle"
+                    render={
+                      <a href={social.link} target="_blank" rel="noreferrer" aria-label={social.title ?? social.name} />
+                    }
+                    title={social.title ?? social.name}
+                  >
+                    <IconButtonContent>
+                      <SocialNavIcon network={social.network} className="m-icon-inset" />
+                    </IconButtonContent>
+                  </Button>
+                </span>
               )
             })}
             <ThemeToggle mode="public" />
@@ -250,7 +249,7 @@ export function Header({
         <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
           <div className="flex items-center">
             <Link to="/" title={title} className="block" prefetch="intent">
-              <BrandLogo className={mobileBrandImgClass} alt={title} />
+              <BrandLogo fit="nav" alt={title} />
             </Link>
             <div className="flex-1" />
             {currentUser && (

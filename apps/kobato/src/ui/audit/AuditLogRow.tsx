@@ -23,15 +23,10 @@ function isKnownRole(value: string): value is Role {
   return value in ROLE_LEVELS
 }
 
-function roleBadgeClasses(role: Role): string {
-  switch (role) {
-    case 'admin':
-      return 'border-transparent bg-(--status-error-bg) text-(--status-error-fg) hover:bg-(--status-error-bg)'
-    case 'author':
-      return 'border-transparent bg-(--status-info-bg) text-(--status-info-fg) hover:bg-(--status-info-bg)'
-    case 'visitor':
-      return 'border-transparent bg-(--status-success-bg) text-(--status-success-fg) hover:bg-(--status-success-bg)'
-  }
+const ROLE_BADGE_VARIANTS: Record<Role, 'error' | 'info' | 'success'> = {
+  admin: 'error',
+  author: 'info',
+  visitor: 'success',
 }
 
 function hasAuditDetails(row: AuditLogItemDto): boolean {
@@ -104,7 +99,7 @@ export function AuditLogRow({ row }: AuditLogRowProps) {
             <span className="text-xs text-muted-foreground">—</span>
           )}
           {row.actorRole && isKnownRole(row.actorRole) && (
-            <Badge variant="secondary" className={roleBadgeClasses(row.actorRole)}>
+            <Badge variant={ROLE_BADGE_VARIANTS[row.actorRole]} soft>
               {t(ROLE_LABEL_KEYS[row.actorRole])}
             </Badge>
           )}

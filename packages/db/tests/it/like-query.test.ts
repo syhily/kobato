@@ -14,7 +14,7 @@ const db = getTestDb()
 const POST_A = { type: 'post' as const, ownerId: 1 }
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 describe('db/query/like.server', () => {
@@ -61,7 +61,7 @@ describe('db/query/like.server', () => {
         { token: 'tok-deleted', type: 'post', ownerId: 1, deletedAt: new Date() },
       ])
 
-    const result = await consumeLikeAndDecrement(db, POST_A, 'tok-consume')
+    const result = consumeLikeAndDecrement(db, POST_A, 'tok-consume')
     expect(result).toBe(true)
 
     const rows = await sqliteOf(db)
@@ -70,6 +70,6 @@ describe('db/query/like.server', () => {
       .where(eq(like.token, 'tok-consume'))
     expect(rows[0]?.deletedAt).not.toBeNull()
 
-    expect(await consumeLikeAndDecrement(db, POST_A, 'tok-deleted')).toBe(false)
+    expect(consumeLikeAndDecrement(db, POST_A, 'tok-deleted')).toBe(false)
   })
 })

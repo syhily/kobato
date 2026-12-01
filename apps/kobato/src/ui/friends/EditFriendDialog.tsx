@@ -160,7 +160,7 @@ export function EditFriendDialog({ friend, onClose, onSaved }: EditFriendDialogP
               onChange={(value) => setDraft((prev) => ({ ...prev, poster: value }))}
               uploadKind={friendHost === null ? null : { kind: 'friend', host: friendHost }}
               objectFit="contain"
-              thumbnailClassName="aspect-3/1 w-full"
+              thumbnail="banner"
             />
           </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
@@ -190,13 +190,15 @@ export function EditFriendDialog({ friend, onClose, onSaved }: EditFriendDialogP
               checked={draft.visible}
               onCheckedChange={(value) => setDraft((prev) => ({ ...prev, visible: value === true }))}
             />
-            <Label htmlFor="friend-visible" className="cursor-pointer font-normal">
-              {t('admin.friends.form.visible')}
-            </Label>
+            <span className="cursor-pointer">
+              <Label htmlFor="friend-visible" weight="normal">
+                {t('admin.friends.form.visible')}
+              </Label>
+            </span>
             <span className="text-xs text-muted-foreground">{t('admin.friends.form.visibleHint')}</span>
           </div>
           {errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{errorMessage}</p> : null}
-          <DialogFooter className="sm:col-span-2">
+          <DialogFooter span="sm">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

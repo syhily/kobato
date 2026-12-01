@@ -1,5 +1,7 @@
-import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseMathNode, $createBaseMathNode, $isMathNode } from '@kobato/inkling/nodes/base/nodes/math/MathNode'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot, type LexicalEditor } from 'lexical'
@@ -54,7 +56,7 @@ describe('BaseMathNode', function () {
 
         editorState.read(() => {
           try {
-            const mathNode = $getRoot().getChildren()[0] as BaseMathNode
+            const mathNode = unsafeCast<BaseMathNode>($getRoot().getChildren()[0])
             expect(mathNode.tex).toBe('x^2 + y^2 = z^2')
             expect(mathNode.mathml).toBe('<math><mi>x</mi></math>')
             expect(mathNode.svg).toBe("<svg><path d='M0 0'/></svg>")
@@ -81,7 +83,9 @@ describe('BaseMathNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = JSON.parse(JSON.stringify(editor.getEditorState()))
+        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+          JSON.parse(JSON.stringify(editor.getEditorState())),
+        )
 
         expect(parsedExport.root.children).toEqual([
           {
@@ -156,14 +160,16 @@ describe('BaseMathNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = JSON.parse(JSON.stringify(editor.getEditorState()))
+        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+          JSON.parse(JSON.stringify(editor.getEditorState())),
+        )
         expect(parsedExport.root.children[0].svg).toBe(artifact)
 
         const roundTrippedEditor = createHeadlessEditor({ nodes: editorNodes })
         const roundTrippedState = roundTrippedEditor.parseEditorState(JSON.stringify(parsedExport))
         roundTrippedState.read(() => {
           try {
-            const mathNode = $getRoot().getChildren()[0] as BaseMathNode
+            const mathNode = unsafeCast<BaseMathNode>($getRoot().getChildren()[0])
             expect(mathNode.tex).toBe('x^2')
             expect(mathNode.mathml).toBe('<math/>')
             expect(mathNode.svg).toBe(artifact)
@@ -258,7 +264,7 @@ describe('BaseMathNode', function () {
             svg: '<svg viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg>',
           })
           const { element } = mathNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -279,7 +285,7 @@ describe('BaseMathNode', function () {
         async function () {
           const mathNode = $createBaseMathNode({ tex: 'x^2', mathml: '<math><mi>x</mi><msup><mi>2</mi></msup></math>' })
           const { element } = mathNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -302,7 +308,7 @@ describe('BaseMathNode', function () {
         async function () {
           const mathNode = $createBaseMathNode({ tex: 'a < b & "c"' })
           const { element } = mathNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(el.outerHTML, ` <pre><code>a &lt; b &amp; "c"</code></pre> `)
         },
@@ -316,7 +322,7 @@ describe('BaseMathNode', function () {
         async function () {
           const mathNode = $createBaseMathNode({ tex: '' })
           const { element } = mathNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           expect(el.outerHTML).toBe('<span></span>')
         },
@@ -333,7 +339,7 @@ describe('BaseMathNode', function () {
             svg: '<svg viewBox="0 0 10 10"><path d="M0 0z"/></svg><script>alert(2)</script>',
           })
           const { element } = mathNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           expect(el.outerHTML).not.toContain('<script')
           expect(el.outerHTML).toContain('<svg viewBox="0 0 10 10"><path d="M0 0z"></path></svg>')

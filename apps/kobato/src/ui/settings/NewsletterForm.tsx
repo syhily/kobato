@@ -57,7 +57,7 @@ export function NewsletterForm({ newsletter }: NewsletterFormProps) {
                     onCheckedChange={field.onChange}
                     save={save}
                   />
-                  <FieldLabel htmlFor="newsletter-enabled" className="font-normal">
+                  <FieldLabel htmlFor="newsletter-enabled">
                     {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                   </FieldLabel>
                 </div>

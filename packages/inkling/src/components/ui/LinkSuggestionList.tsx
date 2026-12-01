@@ -4,7 +4,6 @@ import { InputListGroup, InputListLoadingItem } from '@kobato/inkling/components
 import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
 import { LinkInputSearchItem } from '@kobato/inkling/components/ui/LinkInputSearchItem'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { POPUP_LIST_MAX_HEIGHT } from '@kobato/inkling/utils/selection-anchored-popup'
 import { useEffect, useEffectEvent } from 'react'
 export function useLinkDropdownOpenedTracking(context: string, enabled: boolean): void {
   const trackOpened = useEffectEvent(() => {
@@ -85,7 +84,7 @@ export function LinkSuggestionList({
   )
 
   return (
-    <ul className="dark:bg-grey-950 w-full overflow-y-auto bg-white py-1" style={{ maxHeight: POPUP_LIST_MAX_HEIGHT }}>
+    <ul className="max-h-popup-list w-full overflow-y-auto bg-white py-1 dark:bg-grey-950">
       {showLoadingItem && isLoading && !groups.length && <InputListLoadingItem dataTestId={dataTestId} />}
       <KeyboardSelectionWithGroups
         getGroup={getGroup}

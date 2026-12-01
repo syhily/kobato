@@ -1,4 +1,4 @@
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { collectSeaAssets } from '@kobato/pack/sea/assets'
 import { BINARY_MAX_BYTES } from '@kobato/pack/sea/budget'
 import { run } from '@kobato/pack/sea/exec'
@@ -42,11 +42,11 @@ async function writeBinaryChecksum(app: SeaApp) {
 const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1)
 
 async function buildAppBinary(app: SeaApp) {
-  console.log(`==> collect assets (${app})`)
+  writeLine(`==> collect assets (${app})`)
   const { assets, stats } = await collectSeaAssets(app)
-  console.log(`    ${assets.size} embedded assets, ${mb(stats.rawBytes)} MB raw -> ${mb(stats.packedBytes)} MB packed`)
+  writeLine(`    ${assets.size} embedded assets, ${mb(stats.rawBytes)} MB raw -> ${mb(stats.packedBytes)} MB packed`)
 
-  console.log(`==> inject blob into the ${app} binary (--build-sea)`)
+  writeLine(`==> inject blob into the ${app} binary (--build-sea)`)
   await runInjectStep(assets, app)
 
   await writeBinaryChecksum(app)
@@ -56,7 +56,7 @@ async function buildAppBinary(app: SeaApp) {
   if (size > BINARY_MAX_BYTES) {
     fail(`the ${app} binary is ${binaryMb} MB, over the ${BINARY_MAX_BYTES / 1024 / 1024} MB budget`)
   }
-  console.log(
+  writeLine(
     `==> ${app} binary complete: ${seaBinaryPath(app)} (${binaryMb} MB, within the ${
       BINARY_MAX_BYTES / 1024 / 1024
     } MB budget)`,
@@ -65,12 +65,12 @@ async function buildAppBinary(app: SeaApp) {
 
 async function main() {
   ensureNodeVersion()
-  console.log(`==> SEA build (${process.platform}-${process.arch}, node ${process.versions.node})`)
+  writeLine(`==> SEA build (${process.platform}-${process.arch}, node ${process.versions.node})`)
 
-  console.log('==> pnpm run build (workspace, backend, sayaka)')
+  writeLine('==> pnpm run build (workspace, backend, sayaka)')
   run('pnpm', ['run', 'build'], { env: { ...process.env, NODE_ENV: 'production' } })
 
-  console.log('==> vite bundles')
+  writeLine('==> vite bundles')
   for (const app of SEA_APPS) {
     await rm(seaIntermediatesDir(app), { recursive: true, force: true })
   }
@@ -80,7 +80,7 @@ async function main() {
     })
   }
 
-  console.log('==> bundle check')
+  writeLine('==> bundle check')
   run(process.execPath, [join(import.meta.dirname, 'check-bundle.ts')])
 
   for (const app of SEA_APPS) {

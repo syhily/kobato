@@ -1,6 +1,7 @@
 import type { ElementNode, LexicalEditor } from 'lexical'
 
-import { TKNode, $createTKNode, $isTKNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TKNode, $createTKNode, $isTKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'
@@ -110,7 +111,7 @@ describe('TKNode', function () {
         editor.getEditorState().read(() => {
           try {
             const [tkNode] = $getRoot().getChildren()
-            expect((tkNode as ElementNode).getChildren()[0]).toBeInstanceOf(TKNode)
+            expect(unsafeCast<ElementNode>(tkNode).getChildren()[0]).toBeInstanceOf(TKNode)
 
             resolve()
           } catch (e) {

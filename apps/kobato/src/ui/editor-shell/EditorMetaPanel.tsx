@@ -87,22 +87,17 @@ export function EditorMetaPanel<TMeta>({
         <div className="group/delete rounded-xl border border-destructive/30 p-2 transition-colors hover:bg-destructive">
           {entity.deletedAt !== null ? (
             <Button
-              variant="ghost"
+              variant="destructive-row"
               size="sm"
-              className="w-full justify-start text-destructive group-hover/delete:text-white hover:bg-transparent hover:text-white"
+              width="full"
+              align="start"
               type="button"
               onClick={handleRestore}
             >
               <Undo2Icon /> {t('admin.editor.meta.restore', { entity: entityLabel })}
             </Button>
           ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full justify-start text-destructive group-hover/delete:text-white hover:bg-transparent hover:text-white"
-              type="button"
-              onClick={handleDelete}
-            >
+            <Button variant="destructive-row" size="sm" width="full" align="start" type="button" onClick={handleDelete}>
               <Trash2Icon /> {t('admin.editor.meta.delete', { entity: entityLabel })}
             </Button>
           )}
@@ -127,8 +122,8 @@ export function EditorMetaPanel<TMeta>({
     <>
       {useSheet ? (
         <Sheet open={metaOpen} onOpenChange={setMetaOpen}>
-          <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-sm">
-            <SheetHeader className="border-b">
+          <SheetContent side="right" bare full>
+            <SheetHeader separated>
               <SheetTitle>{t('admin.editor.meta.infoTitle', { entity: entityLabel })}</SheetTitle>
               <SheetDescription>{t('admin.editor.meta.infoDescription')}</SheetDescription>
             </SheetHeader>

@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
 const useLogoutSpy = vi.spyOn(await import('@/ui/chrome/use-logout'), 'useLogout')
-useLogoutSpy.mockImplementation((() => vi.fn()) as never)
+useLogoutSpy.mockImplementation(() => vi.fn())
 
 afterAll(() => {
   useLogoutSpy.mockRestore()
@@ -23,7 +23,7 @@ const currentUser: HeaderCurrentUser = { id: '1', name: '管理员', role: 'admi
 const defaultProps = {
   currentUser,
   logoutRedirectTo: '/',
-  onOpenNotifications: () => {},
+  onOpenNotifications: () => undefined,
 }
 
 function renderLazy(unreadCount: number | null = 0) {

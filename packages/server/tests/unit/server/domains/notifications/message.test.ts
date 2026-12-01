@@ -1,6 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { NotificationRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -155,7 +156,7 @@ describe('notification message — write-time validation', () => {
   it('rejects an unregistered key', () => {
     expect(() =>
       encodeNotificationDescriptor({
-        titleKey: 'notification.notAKey' as never,
+        titleKey: unsafeCast<never>('notification.notAKey'),
         bodyKey: valid.bodyKey,
       }),
     ).toThrow(/not registered/)
@@ -164,7 +165,7 @@ describe('notification message — write-time validation', () => {
   it('rejects a key outside the notification namespace', () => {
     expect(() =>
       encodeNotificationDescriptor({
-        titleKey: 'email.common.greeting' as never,
+        titleKey: unsafeCast<never>('email.common.greeting'),
         bodyKey: valid.bodyKey,
       }),
     ).toThrow(/notification\. namespace/)
@@ -187,21 +188,21 @@ describe('notification message — write-time validation', () => {
       /finite number/,
     )
     expect(() =>
-      encodeNotificationDescriptor({ ...valid, bodyParams: { nested: { fn: (() => 1) as never } } }),
+      encodeNotificationDescriptor({ ...valid, bodyParams: { nested: { fn: unsafeCast<never>(() => 1) } } }),
     ).toThrow(/JSON-serializable/)
-    expect(() => encodeNotificationDescriptor({ ...valid, bodyParams: { missing: undefined as never } })).toThrow(
-      /JSON-serializable/,
-    )
+    expect(() =>
+      encodeNotificationDescriptor({ ...valid, bodyParams: { missing: unsafeCast<never>(undefined) } }),
+    ).toThrow(/JSON-serializable/)
   })
 
   it('rejects class instances and circular structures', () => {
-    expect(() => encodeNotificationDescriptor({ ...valid, titleParams: { when: new Date(0) as never } })).toThrow(
-      /plain JSON object/,
-    )
+    expect(() =>
+      encodeNotificationDescriptor({ ...valid, titleParams: { when: unsafeCast<never>(new Date(0)) } }),
+    ).toThrow(/plain JSON object/)
 
     const circular: Record<string, unknown> = {}
     circular.self = circular
-    expect(() => encodeNotificationDescriptor({ ...valid, titleParams: circular as never })).toThrow(
+    expect(() => encodeNotificationDescriptor({ ...valid, titleParams: unsafeCast<never>(circular) })).toThrow(
       /circular reference/,
     )
   })

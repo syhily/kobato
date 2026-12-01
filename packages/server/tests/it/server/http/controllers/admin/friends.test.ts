@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -84,7 +85,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('adminFriendsRouter.list', () => {
@@ -141,7 +142,7 @@ describe('adminFriendsRouter.upsert', () => {
     })
 
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { json: { friend: { poster: string; website: string } } }
+    const body = unsafeCast<{ json: { friend: { poster: string; website: string } } }>(await res.json())
     expect(body.json.friend).toMatchObject({
       website: '羽忆江南',
       poster: '/storage/images/links/example.example.com.jpg',
@@ -176,7 +177,7 @@ describe('adminFriendsRouter.upsert', () => {
     )
 
     expect(res.status).toBe(403)
-    const body = (await res.json()) as { error: { message: string } }
+    const body = unsafeCast<{ error: { message: string } }>(await res.json())
     expect(body.error.message).toBe('安全校验失败，请刷新页面后重试。')
   })
 })

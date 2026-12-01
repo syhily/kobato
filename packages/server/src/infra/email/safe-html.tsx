@@ -1,20 +1,22 @@
-import type { CSSProperties } from 'react'
+import type { EmailDarkName, EmailRuleName } from '@kobato/server/infra/email/render'
+
 export function RawEmailHtml({
   html,
   tag = 'div',
-  style,
-  className,
+  emailRule,
+  dark,
 }: {
   html: string
   tag?: 'div' | 'span'
-  style?: CSSProperties
-  className?: string
+  emailRule?: EmailRuleName
+  dark?: EmailDarkName | readonly EmailDarkName[]
 }) {
   const Tag = tag
+  const darkAttribute = dark === undefined ? undefined : typeof dark === 'string' ? dark : dark.join(' ')
   return (
     <Tag
-      style={style}
-      className={className}
+      data-email-rule={emailRule}
+      data-email-dark={darkAttribute}
       data-safe-html-strategy="email"
       dangerouslySetInnerHTML={{ __html: html }}
     />

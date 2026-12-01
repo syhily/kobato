@@ -1,9 +1,10 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   InklingHostIntegrationProvider,
   type FileUploader,
 } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
-import { VideoNode, $createVideoNode } from '@kobato/inkling/nodes/VideoNode'
+import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/inkling/nodes/VideoNode'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
@@ -18,14 +19,14 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedF
 const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
 const extractVideoMetadata = vi
   .spyOn(ink_utils_extract_video_metadata, 'default')
-  .mockImplementation(vi.fn() as unknown as () => never as never)
+  .mockImplementation(unsafeCast<typeof ink_utils_extract_video_metadata.default>(vi.fn()))
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
 function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [VideoNode], onError: () => {} })
+  const editor = createEditor({ namespace: 'test', nodes: [VideoNode], onError: () => undefined })
   const rootElement = document.createElement('div')
   editor.setRootElement(rootElement)
   return editor
@@ -83,12 +84,12 @@ function addVideoNode(editor: LexicalEditor, loop: boolean) {
 }
 
 function readLoop(editor: LexicalEditor, nodeKey: NodeKey) {
-  return editor.getEditorState().read(() => ($getNodeByKey(nodeKey) as VideoNode | null)?.loop)
+  return editor.getEditorState().read(() => unsafeCast<VideoNodeInstance | null>($getNodeByKey(nodeKey))?.loop)
 }
 
 function readVideoFields(editor: LexicalEditor, nodeKey: NodeKey) {
   return editor.getEditorState().read(() => {
-    const node = $getNodeByKey(nodeKey) as VideoNode | null
+    const node = unsafeCast<VideoNodeInstance | null>($getNodeByKey(nodeKey))
     if (!node) {
       return null
     }
@@ -111,13 +112,13 @@ function readVideoFields(editor: LexicalEditor, nodeKey: NodeKey) {
 describe('VideoNodeComponent', () => {
   let editor: LexicalEditor
   let captionEditor: LexicalEditor
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
+  let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
+  let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
     vi.clearAllMocks()
     editor = createTestEditor()
-    captionEditor = createEditor({ namespace: 'caption', nodes: MINIMAL_NODES, onError: () => {} })
+    captionEditor = createEditor({ namespace: 'caption', nodes: MINIMAL_NODES, onError: () => undefined })
     extractVideoMetadata.mockResolvedValue({
       duration: 61,
       width: 640,
@@ -126,7 +127,7 @@ describe('VideoNodeComponent', () => {
       thumbnailBlob: new Blob(['thumb'], { type: 'image/jpeg' }),
     })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:video-thumb-preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -339,7 +340,7 @@ describe('VideoNodeComponent', () => {
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
-    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
     let nodeKey = ''
     await updateEditor(editor, () => {
       const videoNode = $createVideoNode({ triggerFileDialog: true })

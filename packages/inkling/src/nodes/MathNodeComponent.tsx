@@ -1,4 +1,4 @@
-import type { MathNode } from '@kobato/inkling/nodes/MathNode'
+import type { MathNodeInstance } from '@kobato/inkling/nodes/MathNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { MathCard } from '@kobato/inkling/components/ui/cards/MathCard'
@@ -40,6 +40,6 @@ export function MathNodeComponent({ nodeKey, tex, mathml, svg }: MathNodeCompone
   )
 }
 
-export function renderMathCard(node: MathNode) {
+export function renderMathCard(node: MathNodeInstance) {
   return <MathNodeComponent mathml={node.mathml} nodeKey={node.getKey()} svg={node.svg} tex={node.tex} />
 }

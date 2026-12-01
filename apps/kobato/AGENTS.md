@@ -51,11 +51,11 @@ build globals of both the backend bundle and the workspace build.
   client is typed by `ContractRouterClient<typeof apiContract>` from `@kobato/api` (reached through
   `@kobato/api/browser/client`); wire DTO shapes come from `@kobato/api/contracts`. Imports use `@/...` inside the tree
   and the sanctioned external specifiers (`@kobato/ui/...`, `@kobato/api/...`, `@kobato/base/...`) — never
-  `@kobato/base/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` across
-  packages. The intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in
-  `tests/arch/admin-feature-graph.test.ts`: `ui/shared` keeps only the inkling-label glue (`use-inkling-labels.ts`,
-  imported by `editor` alone — the cross-domain reuse modules live in `@kobato/ui`), every other cross-feature edge is
-  an audited allowlist row.
+  `@kobato/base/catalog/seo` (route title/meta resolution lives in the app layer), never `@kobato/inkling` outside
+  `ui/editor` (the editor composes inkling's source modules through `@kobato/inkling/<path>`; there is no barrel). The
+  intra-app feature graph is pinned by `ALLOWED_FEATURE_IMPORTS` in `tests/arch/admin-feature-graph.test.ts`:
+  `ui/shared` keeps only the inkling-label glue (`use-inkling-labels.ts`, imported by `editor` alone — the cross-domain
+  reuse modules live in `@kobato/ui`), every other cross-feature edge is an audited allowlist row.
 - The client tree is browser-safe: everything under `src/` but `src/server.ts` and `src/server/*` imports no
   `@kobato/server`, no `@kobato/db`, and no `@/server` module, value or type (pinned for the whole client tree by
   `tests/arch/web-direction.test.ts`). The test tree is the one place the app reaches the backend beyond the entry:

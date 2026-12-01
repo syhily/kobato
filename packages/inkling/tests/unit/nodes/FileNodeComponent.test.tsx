@@ -1,9 +1,10 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   InklingHostIntegrationProvider,
   type CardConfig,
   type FileUploader,
 } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
+import { type FileNodeInstance, FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
 import FileNodeComponent from '@kobato/inkling/nodes/FileNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
@@ -43,7 +44,7 @@ function addFileNode(editor: LexicalEditor, dataset: { src?: string; triggerFile
 
 function readTriggerFileDialog(editor: LexicalEditor, nodeKey: NodeKey) {
   return editor.getEditorState().read(() => {
-    const node = $getNodeByKey(nodeKey) as FileNode | null
+    const node = unsafeCast<FileNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }
@@ -101,7 +102,7 @@ describe('FileNodeComponent', () => {
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
-    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
     const nodeKey = await addFileNode(editor, { triggerFileDialog: true })
 
     renderComponent(nodeKey, { triggerFileDialog: true })

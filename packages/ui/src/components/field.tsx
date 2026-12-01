@@ -1,5 +1,5 @@
-import { Label } from '@kobato/ui/components/label'
-import { Separator } from '@kobato/ui/components/separator'
+import { Separator as BaseSeparator } from '@base-ui/react/separator'
+import { labelVariants } from '@kobato/ui/components/label'
 import { cn } from '@kobato/ui/lib/cn'
 import { cva, type VariantProps } from '@kobato/ui/lib/cva'
 import { type ComponentProps, type ReactNode, useMemo } from 'react'
@@ -51,9 +51,11 @@ const fieldVariants = cva('group/field flex w-full gap-3 data-[invalid=true]:tex
     orientation: {
       vertical: 'flex-col [&>*]:w-full [&>.sr-only]:w-auto',
       horizontal:
-        'flex-row items-center [&>[data-slot=field-label]]:flex-auto has-[>[data-slot=field-content]]:items-start has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
+        'flex-row items-center has-[>[data-slot=field-content]]:items-start [&>[data-slot=field-label]]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
       responsive:
-        'flex-col @md/field-group:flex-row @md/field-group:items-center [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto @md/field-group:[&>[data-slot=field-label]]:flex-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
+        'flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:has-[>[data-slot=field-content]]:items-start [&>*]:w-full @md/field-group:[&>*]:w-auto [&>.sr-only]:w-auto @md/field-group:[&>[data-slot=field-label]]:flex-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
+      'settings-row':
+        'flex-col gap-2 sm:grid sm:grid-cols-form-row sm:items-start sm:gap-4 [&>*]:w-full [&>.sr-only]:w-auto',
     },
   },
   defaultVariants: {
@@ -84,12 +86,18 @@ function FieldContent({ className, ...props }: ComponentProps<'div'>) {
   )
 }
 
-function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
+interface FieldLabelProps extends ComponentProps<'label'> {
+  weight?: 'normal' | 'medium'
+}
+
+function FieldLabel({ className, weight = 'normal', htmlFor, ...props }: FieldLabelProps) {
   return (
-    <Label
+    <label
+      htmlFor={htmlFor}
       data-slot="field-label"
       className={cn(
-        'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50',
+        labelVariants({ weight }),
+        'group/field-label peer/field-label w-fit leading-snug group-data-[disabled=true]/field:opacity-50',
         className,
       )}
       {...props}
@@ -137,7 +145,11 @@ function FieldSeparator({ children, className, ...props }: FieldSeparatorProps) 
       className={cn('relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2', className)}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
+      <BaseSeparator
+        data-slot="separator"
+        orientation="horizontal"
+        className="absolute inset-0 top-1/2 shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px"
+      />
       {children ? (
         <span
           className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"

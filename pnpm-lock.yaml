@@ -184,8 +184,8 @@ settings:
 catalogs:
   default:
     '@aws-sdk/client-s3':
-      specifier: ^3.1179.0
-      version: 3.1179.0
+      specifier: ^3.1181.0
+      version: 3.1181.0
     '@base-ui/react':
       specifier: ^1.9.0
       version: 1.9.0
@@ -325,17 +325,17 @@ catalogs:
       specifier: ^3.1.1
       version: 3.1.1
     '@orpc/client':
-      specifier: ^1.16.7
-      version: 1.16.7
+      specifier: ^1.17.0
+      version: 1.17.0
     '@orpc/contract':
-      specifier: ^1.16.7
-      version: 1.16.7
+      specifier: ^1.17.0
+      version: 1.17.0
     '@orpc/react-query':
-      specifier: ^1.16.7
-      version: 1.16.7
+      specifier: ^1.17.0
+      version: 1.17.0
     '@orpc/server':
-      specifier: ^1.16.7
-      version: 1.16.7
+      specifier: ^1.17.0
+      version: 1.17.0
     '@playwright/test':
       specifier: ^1.65.1
       version: 1.65.1
@@ -345,6 +345,9 @@ catalogs:
     '@react-router/node':
       specifier: ^8.5.3
       version: 8.5.3
+    '@shadcn/lint':
+      specifier: ^0.2.5
+      version: 0.2.5
     '@shikijs/transformers':
       specifier: ^4.6.0
       version: 4.6.0
@@ -508,8 +511,8 @@ catalogs:
       specifier: ^2.2.9
       version: 2.2.9
     nodemailer:
-      specifier: ^10.6.1
-      version: 10.6.1
+      specifier: ^10.6.2
+      version: 10.6.2
     opencc-js:
       specifier: ^1.4.2
       version: 1.4.2
@@ -522,6 +525,9 @@ catalogs:
     oxlint:
       specifier: ^1.95.0
       version: 1.95.0
+    oxlint-tailwindcss:
+      specifier: ^1.17.2
+      version: 1.17.2
     oxlint-tsgolint:
       specifier: ^7.0.2009
       version: 7.0.2009
@@ -627,9 +633,15 @@ importers:
       '@kobato/test':
         specifier: workspace:*
         version: link:tools/test
+      '@kobato/ui':
+        specifier: workspace:*
+        version: link:packages/ui
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
+      '@shadcn/lint':
+        specifier: 'catalog:'
+        version: 0.2.5
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -654,6 +666,9 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.95.0(oxlint-tsgolint@7.0.2009)
+      oxlint-tailwindcss:
+        specifier: 'catalog:'
+        version: 1.17.2
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009
@@ -804,6 +819,9 @@ importers:
       '@kobato/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@lexical/headless':
+        specifier: 'catalog:'
+        version: 0.53.0(typescript@7.0.2)
       '@lexical/react':
         specifier: 'catalog:'
         version: 0.53.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)(yjs@13.6.33)
@@ -812,10 +830,10 @@ importers:
         version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@orpc/client':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)
+        version: 1.17.0(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -968,7 +986,7 @@ importers:
         version: 0.4.3
       '@orpc/contract':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1058,16 +1076,16 @@ importers:
         version: 3.5.23
       '@orpc/client':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@orpc/contract':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@orpc/react-query':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
+        version: 1.17.0(@opentelemetry/api@1.10.0)(@orpc/client@1.17.0(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)
+        version: 1.17.0(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -1397,7 +1415,7 @@ importers:
         version: link:../../tools/test
       '@orpc/contract':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       hono:
         specifier: 'catalog:'
         version: 4.13.23
@@ -1409,7 +1427,7 @@ importers:
     devDependencies:
       '@aws-sdk/client-s3':
         specifier: 'catalog:'
-        version: 3.1179.0
+        version: 3.1181.0
       '@chenglou/pretext':
         specifier: 'catalog:'
         version: 1.0.0
@@ -1475,10 +1493,10 @@ importers:
         version: 3.1.1(@opentelemetry/api@1.10.0)
       '@orpc/contract':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)
+        version: 1.17.0(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@shikijs/transformers':
         specifier: 'catalog:'
         version: 4.6.0
@@ -1529,7 +1547,7 @@ importers:
         version: 2.2.9
       nodemailer:
         specifier: 'catalog:'
-        version: 10.6.1
+        version: 10.6.2
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -1598,7 +1616,7 @@ importers:
         version: link:../../tools/test
       '@orpc/client':
         specifier: 'catalog:'
-        version: 1.16.7(@opentelemetry/api@1.10.0)
+        version: 1.17.0(@opentelemetry/api@1.10.0)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -1773,8 +1791,8 @@ packages:
     resolution: {integrity: sha512-J2L1/AdkQOyAEt440r+U4vdh3UcyDk+ybwGd0hWLTNCbS+t2TykGcp3/tNK2H8zHjIzsrsF2B/5YiGCt5tl5yA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1179.0':
-    resolution: {integrity: sha512-xuau+xfDwAuMntQh26IZSf+L2hcgYeuSMRKACCENR3GNGSx+/dyy7AA/7N3lxNgu646XroAXt5hxyPGqTrjelw==}
+  '@aws-sdk/client-s3@3.1181.0':
+    resolution: {integrity: sha512-otQi/BLgF+hG9wZk9A+Q7pjAs1Di8SiqL+Epnbg5vZa17iVLe4SafM/iabRXwQZPVxLQcNNkuW7KzvMPbJtzOQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -2085,6 +2103,10 @@ packages:
 
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
+
+  '@eslint/core@0.17.0':
+    resolution: {integrity: sha512-yL/sLrpmtDaFEiUj1osRP4TI2MDz1AddJL+jZ7KSqvBuliN4xqYY54IfdN8qD8Toa6g1iloph1fxQNkjOxrrpQ==}
+    engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -2474,8 +2496,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@levischuck/tiny-cbor@0.2.11':
-    resolution: {integrity: sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow==}
+  '@levischuck/tiny-cbor@0.2.13':
+    resolution: {integrity: sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q==}
 
   '@lexical/a11y@0.53.0':
     resolution: {integrity: sha512-Xmi6TDF7mkhxYMO7GNN1G5mgdNRN5mMKcvMk7zIWnteXIuBJ4li5LgYXDvnCfYU/qrkocIBQhlJNqaiXzvtktA==}
@@ -2722,8 +2744,8 @@ packages:
     resolution: {integrity: sha512-I/qcIKVFHFSg1Meu/eqHrkSTjIez0gCsSaK56TNPutM3TkE61aSq6F1cZ4Kg4KiNs3cpViLtubDjfyRcQCdEJQ==}
     hasBin: true
 
-  '@maplibre/mlt@1.3.0':
-    resolution: {integrity: sha512-7M2O7ABM80Oi8XPkfkrjKB8mOBIxGoVgkA52Mu4RMWoBvvMdagQ522+WxVYujZsMpqIr3BpzrTbXrm4k8lCzCQ==}
+  '@maplibre/mlt@1.4.0':
+    resolution: {integrity: sha512-kDjapA8mGAkSAAZr+ZF875w38PdJg7xS79oEADD7S/QdXELmd4hNHgZR/o5WRkWLBgWjKHJdHj/yRyYmU9Inbg==}
 
   '@maplibre/vt-pbf@4.3.3':
     resolution: {integrity: sha512-dEe5XUd64RQbxNxy2OzIkJnwNDWjVmSXjCd0A7zLirm7QJ/WWbmtDFIkfsiM4yt1cplqzG6oSivRYeWx1SM1yg==}
@@ -3220,8 +3242,8 @@ packages:
     resolution: {integrity: sha512-XZRuT3xZ84D3gYErI1DZvhJ33dCWVV6uzBtWkaBB4TvA/L6eOeTZodxLFVB44bBEEo3vEx7y00UfX1tBLrtLRg==}
     engines: {node: '>= 20'}
 
-  '@octokit/request@10.0.16':
-    resolution: {integrity: sha512-A0zWGjHzISIb+9ccG8s0dq7LKO5zVpJLRICjgUb+sJxEWqn8RUHB1rD3AE51+PECvXHIxqZ1VVvs4fHTSD9nUQ==}
+  '@octokit/request@10.0.19':
+    resolution: {integrity: sha512-FgcDrtnG33ZF4STrBzO6DLfoy5RhqZAiWdfpZRojiEd8O8UU+FqCWQ/7ucUDEXYnKsBk/70R3D8hFkqR2x6lRg==}
     engines: {node: '>= 20'}
 
   '@octokit/rest@22.0.1':
@@ -3325,24 +3347,24 @@ packages:
     resolution: {integrity: sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw==}
     engines: {node: '>=14'}
 
-  '@orpc/client@1.16.7':
-    resolution: {integrity: sha512-RcfmhaoUW8sKV1mhjVjsLcu6xZlbUNTBqiKCQCEFVkcTxyGerqrjJNYONwC+vRDWW6BOD+3DikHvp+L6HwU5BQ==}
+  '@orpc/client@1.17.0':
+    resolution: {integrity: sha512-ilXvfrQkpE6Dw3GPGDkzCfu7ZSuyc7/YaJReJ4AJ+PDmlE1/09OS9F0mMlymbgDZwTgIIALbOjAoja+Qwp7F5Q==}
 
-  '@orpc/contract@1.16.7':
-    resolution: {integrity: sha512-oiMPTYQjgwLEaxVk2+NZCjnUm1aPRWQSqzss2Uxpb1eOInAu9OUd0LEp9IuLY9RJitz9IKQmak6QL+k6UNUJ7g==}
+  '@orpc/contract@1.17.0':
+    resolution: {integrity: sha512-ulfK2fIr7U7vxjpaQI2AFpyIPhSOPBXtIAcXhtU2a781fXOfrArzf7LbUg27XTI/n7qOdtPKhaUi5K8A1gnSIg==}
 
-  '@orpc/interop@1.16.7':
-    resolution: {integrity: sha512-3SONkXR+l0qXyyqwvyD1MSsGx7mlTcLLvaAHyjWw7gl4WK+AkthrCCI1NRSwXZgn7dCpjOd8GaBQgd9t5wqyaA==}
+  '@orpc/interop@1.17.0':
+    resolution: {integrity: sha512-4acTUGRxhqrAqbh0uxC2xdbA1zGNyI+l7KQf5IRPUkGsJuV1haC9ssL/+l9+tJS5MMF/VWmNM6R1hJ4oWO/btQ==}
 
-  '@orpc/react-query@1.16.7':
-    resolution: {integrity: sha512-f+rXbYzkXgC3l1rOiJE8i1Y0En04j1nKqkwa9yedtDdehlJi6yVrS3QhAv79GYIB2rmBRfaNGpzpSLlqrFVRpQ==}
+  '@orpc/react-query@1.17.0':
+    resolution: {integrity: sha512-CVB2hWEka1EGHMM4nSWvzxMUs9L5YTGJcEhovHsY+HxwP+d1GwZXhh+9katnSX7A5kN7tl8UA/FYl44MnT+MiA==}
     peerDependencies:
-      '@orpc/client': 1.16.7
+      '@orpc/client': 1.17.0
       '@tanstack/react-query': '>=5.80.2'
       react: '>=18.3.0'
 
-  '@orpc/server@1.16.7':
-    resolution: {integrity: sha512-TnyYIx4zU/DhWgyJ/2YGPW+YIhtXb0N4bdrEsuBFt6GRGiyzwgyg9VhUJs1whoym79HFbUjUCU+FqXwN3sTxwg==}
+  '@orpc/server@1.17.0':
+    resolution: {integrity: sha512-Qm3gyJtwm4aBeQukdlhuK1lkZHh9q1exO+DPBnyQpdk7FzbUpv0QKKggSblIeXevuJ2LMa9ioODNc+YveFCFwg==}
     peerDependencies:
       crossws: '>=0.3.4'
       ws: '>=8.18.1'
@@ -3352,42 +3374,167 @@ packages:
       ws:
         optional: true
 
-  '@orpc/shared@1.16.7':
-    resolution: {integrity: sha512-Z/veZ3GYvI72dDUlAxbwl8qJA2jRVwGyVfzZV2488QPtLF6ohf+Man/8GxDOShs5I5+IcAw7LukVM/nIiMZ4nA==}
+  '@orpc/shared@1.17.0':
+    resolution: {integrity: sha512-5f82hFHhvpOoc46ViYwA901DnTUUlMI/YvxPWY9W9n0MOcKFCCdZ1fv32wGiD9TouVZ0BuBqmLNy7u1HECsmvQ==}
     peerDependencies:
       '@opentelemetry/api': '>=1.9.0'
     peerDependenciesMeta:
       '@opentelemetry/api':
         optional: true
 
-  '@orpc/standard-server-aws-lambda@1.16.7':
-    resolution: {integrity: sha512-KZwJKEP/k72lZY7CMhYXh0W9Z+Z7h/NzvWA0aS2ZN+KTZd71I/di8+1gFN3PNLJp1lt9wu1mUXXQrB6K2jkMYg==}
+  '@orpc/standard-server-aws-lambda@1.17.0':
+    resolution: {integrity: sha512-8CiDRAiaW9ajPGaUtlsHlucUul76nFiOCIb1VrALzTIFbfIcA6R13hRy6adedNYn+Wn6ZIKk2/51qxqhTnb85Q==}
 
-  '@orpc/standard-server-fastify@1.16.7':
-    resolution: {integrity: sha512-IHglPNfRMxfEFu2n6+fA5tmiGQUYHBrrCh1sjDwGrt1gjjh6audEXYNiSEkS8VsSweblW/W+14ZEp3iSLFI5vg==}
+  '@orpc/standard-server-fastify@1.17.0':
+    resolution: {integrity: sha512-b56ewO7VsyCpeLcltCPKWrfcl8dcuqTaALs1kv+QYHoxu23Pum14LUKuiXYSnlBxDTcITYL4UOOMRw96mC0a5w==}
     peerDependencies:
       fastify: '>=5.6.1'
     peerDependenciesMeta:
       fastify:
         optional: true
 
-  '@orpc/standard-server-fetch@1.16.7':
-    resolution: {integrity: sha512-Vcz0W0j3dAV/6lJJWRpD+EjBx3sDWCG993QujG1P1xKvisRZfqjt5nqJNcca4I6W1Y4XPgs0oS8PpM3syPZlGw==}
+  '@orpc/standard-server-fetch@1.17.0':
+    resolution: {integrity: sha512-uGYyfKS6n/s/bLyc7hYVI+Egp9gbQcCP0N+2YlWOBDtVS9NzeqgsjfgSZZPWmlcxNc8Og6wUnMhwuqy7Y/A+xQ==}
 
-  '@orpc/standard-server-node@1.16.7':
-    resolution: {integrity: sha512-X1tjmOOsll4+LXokifAtdvLoOaL+sFzm3t6OdMVy+pvbVrlugCmLJt/Rexs5YMUsA6koZ/+LqhfIkAz+Geofaw==}
+  '@orpc/standard-server-node@1.17.0':
+    resolution: {integrity: sha512-+e3S56CvPRlpNHQdRd3+66GBzDSWO/LVX8lnSKFOP57CynIrgS0840Hrf5dvdzKn2SBCtiEhYo3oW++qzAJZXg==}
 
-  '@orpc/standard-server-peer@1.16.7':
-    resolution: {integrity: sha512-OXiJNjRMZodZhsIT8eH0IT43KEcioWNEXkNnSIyTihwk/8PNxDJXHEV4UV192IwD12ZtmSkdS3+0X+ytdp8SQg==}
+  '@orpc/standard-server-peer@1.17.0':
+    resolution: {integrity: sha512-IMpyNHVrB6aXsVUX9wjYRiauX/pXid/JdbdyD2x69mmB6rkMfTgJbMrxwcwHOqKtdU5vm2ZvBAo6cUhps1OawA==}
 
-  '@orpc/standard-server@1.16.7':
-    resolution: {integrity: sha512-JjVjSS0Tor6zX+RudvDqk/ncHSNCtYAcAaaf8yn1VB1+BV957cA8EMVPsmISGRf7PwncXHCWm5tIIFiwd/NPEA==}
+  '@orpc/standard-server@1.17.0':
+    resolution: {integrity: sha512-+3yUl8xnqE17wUULU99qHJ/ikcKxJRqvYVkEuYlhj1xodbBmTlcgPT66wX0eDcXZfkUvut1joFzqdCNCyB4UPw==}
 
-  '@orpc/tanstack-query@1.16.7':
-    resolution: {integrity: sha512-lt3In2zPLn7P7mlg3My/eOVdOUsq7q7zYkWhBLnWlD6rk03iGqvcObOz54QIdhkRu69Wbt5kReAu2ZRwN9jZvA==}
+  '@orpc/tanstack-query@1.17.0':
+    resolution: {integrity: sha512-RCkD8yVpECNTYvxUb0CTCwDJljcQx+7OxTNe90cYLGDGVDX9G2YrT+4M/lwuSJqIJoj0aVKAURby73gnDby1xQ==}
     peerDependencies:
-      '@orpc/client': 1.16.7
+      '@orpc/client': 1.17.0
       '@tanstack/query-core': '>=5.80.2'
+
+  '@oxc-parser/binding-android-arm-eabi@0.148.0':
+    resolution: {integrity: sha512-pHASv9g5pASxb7akHERZNSkrEqPhFaUix98o7d9hbTpolnnFWl7UiRrcMhCsV1+iVO4/cJwKsbKRJTFNs2tdBQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [android]
+
+  '@oxc-parser/binding-android-arm64@0.148.0':
+    resolution: {integrity: sha512-sg/6Ez0KdAygsu0POELux9wN1Po2CP93WY8eNl4DBKIGprsd4QSHBXOb471Pu9i2OCD5sLkISSb2agZEhVn2Zw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [android]
+
+  '@oxc-parser/binding-darwin-arm64@0.148.0':
+    resolution: {integrity: sha512-yiSJmzGUvCUaJT8X3j40gVcX+ckuHQMuiOtF8DvzTs5+JtB/7XuHFPp4M+vv5u+HlBtDUd4Ks5pyHpWz8mfnkg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@oxc-parser/binding-darwin-x64@0.148.0':
+    resolution: {integrity: sha512-6ZeklaamrMy4H2JmhvcJg6iip59tYILtuLaILxyAHT3l5FDxnI5ihVievAft5ZmAbqtlWHErOi1OpJK8gy1wcA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [darwin]
+
+  '@oxc-parser/binding-freebsd-x64@0.148.0':
+    resolution: {integrity: sha512-vFsPx+a/qFECPnz/H8nC6x6MDvnWscLTCo/5muojEF54ERUq1kdgbvnWo95YnkhjF9sTIcG/uDxQBh1gffaufQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@oxc-parser/binding-linux-arm-gnueabihf@0.148.0':
+    resolution: {integrity: sha512-eOr3M+6iGbbxNL4PSS0VtsyQ2eOUxSBh00BqO22SbolDimPSYsBuLr/LCrZBkiqW2BoabhR6V4R8jrRAay7hjg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [linux]
+
+  '@oxc-parser/binding-linux-arm-musleabihf@0.148.0':
+    resolution: {integrity: sha512-58ZKDw0mQRbCNfrd2IDyV4o8T7enzGERJn41BH2tjrZVGyiKiFzcfDicuB7Zcpb/1xIOrObovr8Dja6lZi8dLw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [linux]
+
+  '@oxc-parser/binding-linux-arm64-gnu@0.148.0':
+    resolution: {integrity: sha512-Fnu95O4eZ5i++GPvIzBEZ8y4ddTLR+D9paYa8JRaRk6ZK7nHQiWP5xtrhcPQsXqgat1d7sU/d5rbbI0p1FTHSQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-parser/binding-linux-arm64-musl@0.148.0':
+    resolution: {integrity: sha512-3CQy/BMdx7N7H3qrcPxUL+a2CwUZodUcf6oq8iJuNZ9C6Ol1aq3mcWzsgySJ7CHFLvpX21ZDPp1r1X0QLbu/AQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@oxc-parser/binding-linux-ppc64-gnu@0.148.0':
+    resolution: {integrity: sha512-9LkaYvfiF8hMOw900csAvkf1oxE8XlmMeGowu5BcastSSwV8mKvKRMNU7HsV+ycyj1dQD8pX5qgOw8ja6SJacg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-parser/binding-linux-riscv64-gnu@0.148.0':
+    resolution: {integrity: sha512-2GBiM9h26dR4WJfhoMvnFMnFLf7m/kYs4UMqjvrOfQG4BV1nuTJDH22Zc2MQr3INZF7nSKYQ6xlhD3hQ7A6gug==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-parser/binding-linux-riscv64-musl@0.148.0':
+    resolution: {integrity: sha512-uPqZexvKJmEgq4mAu36qe2xTfXZE7oyik1R7KtZ5tl8qKlq1U1fIqTFRUEBZqRGvforoTrGIpatRzcoPKO66RA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [musl]
+
+  '@oxc-parser/binding-linux-s390x-gnu@0.148.0':
+    resolution: {integrity: sha512-9oUHvnTbp7ZraFsTC8PN6XhdhPSSxZumYvixWl7Smi353gEULvK6yV0sXNVrdFMHQeaDKFCi8TgDhNK7/A+Y+Q==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-parser/binding-linux-x64-gnu@0.148.0':
+    resolution: {integrity: sha512-2qhDSJwKzbSZzF7lDqqk8sr/yXsmwr3PeUa4/nazIF+zFAYz1gVPEfC34GQtGxzJUUmklaYAL63368LEfrMeyw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@oxc-parser/binding-linux-x64-musl@0.148.0':
+    resolution: {integrity: sha512-qQoPDZUFV0bh9xA09XydmkjMBpgc1ukJuhMvzQ9QeVmFaHTS9W5TE5CoLmSl3QQyUP9OuHO3x/WPZTIIZPWR3Q==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@oxc-parser/binding-openharmony-arm64@0.148.0':
+    resolution: {integrity: sha512-1UGbaQWEXUCLqAmaR5kwRDjx/R4S5LQKZkM9CHmaHkuKhriOF32aRLfS0jCRNE2yGQJLMEA1z9UucbBVqjXnDw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [openharmony]
+
+  '@oxc-parser/binding-win32-arm64-msvc@0.148.0':
+    resolution: {integrity: sha512-pWKdzRDNG2+NK4h/V6U/CYERcfYD6u28h5IB/VJVsrZaD3muvE58tUj22lieL5vLZ+XFi1GPv9YXckZbJZ9BLA==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm64]
+    os: [win32]
+
+  '@oxc-parser/binding-win32-ia32-msvc@0.148.0':
+    resolution: {integrity: sha512-i3p4x+mvwtjcE1J5HM6V7ggsbXiznExN/4MkNyOy3dfXrVV3bnkSfmZxvo6/84qCVX4ShkpNE1SKt9biIF31GQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [ia32]
+    os: [win32]
+
+  '@oxc-parser/binding-win32-x64-msvc@0.148.0':
+    resolution: {integrity: sha512-Ye6vB7VQulghWYkYkECOBYFRVEizz4XyRTUAv+t8BuyurhKU7uD0P9eowL+mKG5Mf8MSYx+DI3Cm8SKZvYG7bQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [x64]
+    os: [win32]
+
+  '@oxc-project/types@0.148.0':
+    resolution: {integrity: sha512-Nm4s/jB+4FpFsPhWGEC4h7rzksesmtnMXomo6rCMcg/b8zLQuOziRgkCS1fxDCXOlJB/6Q8oABOZ/OP6RIPj9A==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -4014,6 +4161,18 @@ packages:
       rollup:
         optional: true
 
+  '@shadcn/lint@0.2.5':
+    resolution: {integrity: sha512-2ufiTztq5oz5vVLNg5lopa240S1iHdLnYL7hEu/7WhPhT8UEFZXK7+IlrGzhvdRXVnmMStYUCKdBPzmZwH1+8Q==}
+    engines: {node: '>=20.19'}
+    peerDependencies:
+      '@typescript-eslint/parser': '>=8.40.0'
+      eslint: '>=9.30.0'
+    peerDependenciesMeta:
+      '@typescript-eslint/parser':
+        optional: true
+      eslint:
+        optional: true
+
   '@shikijs/core@4.6.0':
     resolution: {integrity: sha512-bfd4OKgvoyXYiYmMRuleA656P4V7M/Du9lcTl38Ngm6KszMj7bq4J1IGZwSYR4c95Tv5UQALtYNWUwaI9UT3xw==}
     engines: {node: '>=20'}
@@ -4387,6 +4546,9 @@ packages:
   '@types/jsdom@30.0.0':
     resolution: {integrity: sha512-uAHGxujGE0cDaKGdK28zgDotFtNA7MKq5DXl8LrfdxdCI8VHcg15oJz+amHTChPNI5JpgEPQWc2xFdrw3em/nQ==}
 
+  '@types/json-schema@7.0.15':
+    resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
+
   '@types/leaflet@1.7.6':
     resolution: {integrity: sha512-Emkz3V08QnlelSbpT46OEAx+TBZYTOX2r1yM7W+hWg5+djHtQ1GbEXBDRLaqQDOYcDI51Ss0ayoqoKD4CtLUDA==}
 
@@ -4707,8 +4869,8 @@ packages:
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
 
-  baseline-browser-mapping@2.11.40:
-    resolution: {integrity: sha512-WJhaQ3kW5+5BpOduI64ewvykhCyK/IHHG5jCIzivmW2nkYPRowUjs0DbBXY4CAr1LLrN7QEzZGL9727aXH9sJA==}
+  baseline-browser-mapping@2.11.41:
+    resolution: {integrity: sha512-yjL/sZCpbpL0ocwmrUe1YFUelyMcifcByF4UYCBDyubFXQRs3lUjo9VoPKdjoFFhmzLAAGNJb1GBBCQJ6B4eyg==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -4800,6 +4962,11 @@ packages:
     resolution: {integrity: sha512-CXkMQxU6s9GklO/1f714dkKBMu1lopS1WFF0B8o4AxPykR1hpozxSiUZ5ZUeBjfPgCWqbcNOtZVFhB8Lkfp1+Q==}
     peerDependencies:
       typanion: '*'
+
+  cn@0.4.0:
+    resolution: {integrity: sha512-qOAeUhPwPzBxx6jaeQdo646XIKliKHc2j1ZF7Ngb1o0pJZKH5gq8FkA0aVdUdPFUDXNXyUCXpCtoJISo6dhizg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   cn@0.5.2:
     resolution: {integrity: sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ==}
@@ -5869,8 +6036,8 @@ packages:
     version: 26.13.1
     hasBin: true
 
-  nodemailer@10.6.1:
-    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
+  nodemailer@10.6.2:
+    resolution: {integrity: sha512-YZFYjE+wUnu1/lCmB/maoHrU2S1WEsHX+1+91CBX4YCEuvr+Gh/ZJ0GWlaaUJ0iMfzKwYEBXfOK4YO5QLEbRMw==}
     engines: {node: '>=20.0.0'}
 
   number-flow@0.6.2:
@@ -5907,6 +6074,10 @@ packages:
   opencc-js@1.4.2:
     resolution: {integrity: sha512-EdcspgdROiCCZDM+jZR6Pa670xW+EW2QhctPBQ8gRjg6lrx4IHEl+2s+kt5izk/TkxVRgdWuFgaGkaEdIUfdaw==}
 
+  oxc-parser@0.148.0:
+    resolution: {integrity: sha512-syxUKHeUll89RIABQADcI7sikYrwyssvA6gj4phSSIPezKVM8yMaLAiLLSc7fmzVvrwybfFGFbW5zme9sX87rg==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+
   oxc-transform-react@0.158.0:
     resolution: {integrity: sha512-sbGdo1PZoYfaqUITHDV6+cj4s1EWCGY0HaEPSF5i8wd9vZclfse/vHVjdU3fcx0WjntbMw23/hhFGNnUvF5VFw==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -5926,6 +6097,10 @@ packages:
         optional: true
       vite-plus:
         optional: true
+
+  oxlint-tailwindcss@1.17.2:
+    resolution: {integrity: sha512-L19t/iFDQgEvwoje2H4eC1ClSe/Pr4V824eejb0FmQB14kixJ+0+Ed6diY2G/1qILHX6vXPHovf0XFvr1shTQQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
 
   oxlint-tsgolint@7.0.2009:
     resolution: {integrity: sha512-KlIxq6cR8+O71Q9iUyFbkFat98FPfKwXMUIYXl91sdD2Cb4vBCDzviB9Yafk9OyUmYMGpqiDegn+aaGwHYCiog==}
@@ -5948,8 +6123,8 @@ packages:
     resolution: {integrity: sha512-6Lh3jQPLthYujSrlw6ccWXBGZTkoTCz27Hd92g79LH/kjAbgoEu0t442cCCNbegPSJsA0lwDX8z0bcKtkpA32g==}
     engines: {node: '>=18'}
 
-  package-manager-detector@1.9.0:
-    resolution: {integrity: sha512-zAMfbta9nPA8AKkA4WdmNAT8R8s6Dk0/xwPsqNnRidMFcLo1YkLuPDTgs2f64XdzS8vbLNnoJ+uUIkgbz7oRHA==}
+  package-manager-detector@1.10.0:
+    resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
 
   param-case@3.0.4:
     resolution: {integrity: sha512-RXlj7zCYokReqWpOPH9oYivUzLYZ5vAPIfEmCTNViosC78F8F0H9y7T7gG2M39ymgutxF5gcFEsyZQSph9Bp3A==}
@@ -6245,8 +6420,8 @@ packages:
       '@types/react':
         optional: true
 
-  source-map-js@1.2.4:
-    resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   source-map-support@0.5.21:
@@ -6354,11 +6529,11 @@ packages:
     resolution: {integrity: sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A==}
     engines: {node: '>=14.0.0'}
 
-  tldts-core@7.6.3:
-    resolution: {integrity: sha512-HjQiEhyxofqR2GM1cOp8CSwMYoKpmz/guhmZniTUayo7W/8d6uXebMelNanMFwRz0jKcMIprTzQDLuPdDyTBNA==}
+  tldts-core@7.6.4:
+    resolution: {integrity: sha512-QywQ9lgQyZMuc3NVlqmuxHOhlwirSdvgD/vDLvX8dZYcYgy1cdri5rY/TXDHcF4J3VBSdJLcJNIJI6zGJ7jE+w==}
 
-  tldts@7.6.3:
-    resolution: {integrity: sha512-x/ocO0PagQVYQHoAk19SsR9j/ylnRLU82sugMUl9eGdHGHgw46NLzopvcYDUCW/kgVFwJe/syU9dMjbrS2e5cQ==}
+  tldts@7.6.4:
+    resolution: {integrity: sha512-wp+ZdvQyov404xynNcjbXoJyeGM28W/aCwMmry/rJ+Y0SsObukJYkWwuxWGbNpIjeqMaEbNUtXPNtPPfI5cTFA==}
     hasBin: true
 
   topojson-client@3.1.0:
@@ -6672,7 +6847,7 @@ snapshots:
   '@antfu/ni@30.6.0':
     dependencies:
       fzf: 0.5.2
-      package-manager-detector: 1.9.0
+      package-manager-detector: 1.10.0
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
 
@@ -6684,7 +6859,7 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1179.0':
+  '@aws-sdk/client-s3@3.1181.0':
     dependencies:
       '@aws-sdk/checksums': 3.1002.7
       '@aws-sdk/core': 3.981.2
@@ -7162,6 +7337,10 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@eslint/core@0.17.0':
+    dependencies:
+      '@types/json-schema': 7.0.15
+
   '@exodus/bytes@1.16.0': {}
 
   '@floating-ui/core@1.8.0':
@@ -7471,7 +7650,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@levischuck/tiny-cbor@0.2.11': {}
+  '@levischuck/tiny-cbor@0.2.13': {}
 
   '@lexical/a11y@0.53.0(typescript@7.0.2)':
     dependencies:
@@ -7783,7 +7962,7 @@ snapshots:
       quickselect: 3.0.0
       tinyqueue: 3.0.0
 
-  '@maplibre/mlt@1.3.0':
+  '@maplibre/mlt@1.4.0':
     dependencies:
       '@mapbox/point-geometry': 1.1.0
 
@@ -8110,7 +8289,7 @@ snapshots:
     dependencies:
       '@octokit/auth-token': 6.0.0
       '@octokit/graphql': 9.0.6
-      '@octokit/request': 10.0.16
+      '@octokit/request': 10.0.19
       '@octokit/request-error': 7.1.2
       '@octokit/types': 18.0.0
       before-after-hook: 4.0.0
@@ -8123,7 +8302,7 @@ snapshots:
 
   '@octokit/graphql@9.0.6':
     dependencies:
-      '@octokit/request': 10.0.16
+      '@octokit/request': 10.0.19
       '@octokit/types': 18.0.0
       universal-user-agent: 7.0.3
 
@@ -8149,7 +8328,7 @@ snapshots:
     dependencies:
       '@octokit/types': 18.0.0
 
-  '@octokit/request@10.0.16':
+  '@octokit/request@10.0.19':
     dependencies:
       '@octokit/endpoint': 11.0.6
       '@octokit/request-error': 7.1.2
@@ -8265,49 +8444,49 @@ snapshots:
 
   '@opentelemetry/semantic-conventions@1.45.0': {}
 
-  '@orpc/client@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/client@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-fetch': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-peer': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-fetch': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-peer': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/contract@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/contract@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/client': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/client': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
       '@standard-schema/spec': 1.1.0
       openapi-types: 12.1.3
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/interop@1.16.7': {}
+  '@orpc/interop@1.17.0': {}
 
-  '@orpc/react-query@1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
+  '@orpc/react-query@1.17.0(@opentelemetry/api@1.10.0)(@orpc/client@1.17.0(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@orpc/client': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/tanstack-query': 1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)
+      '@orpc/client': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/tanstack-query': 1.17.0(@opentelemetry/api@1.10.0)(@orpc/client@1.17.0(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)
       '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@tanstack/query-core'
 
-  '@orpc/server@1.16.7(@opentelemetry/api@1.10.0)(ws@8.23.1)':
+  '@orpc/server@1.17.0(@opentelemetry/api@1.10.0)(ws@8.23.1)':
     dependencies:
-      '@orpc/client': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/contract': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/interop': 1.16.7
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-aws-lambda': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-fastify': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-fetch': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-node': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-peer': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/client': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/contract': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/interop': 1.17.0
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-aws-lambda': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-fastify': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-fetch': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-node': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-peer': 1.17.0(@opentelemetry/api@1.10.0)
       cookie: 1.1.1
     optionalDependencies:
       ws: 8.23.1
@@ -8315,65 +8494,125 @@ snapshots:
       - '@opentelemetry/api'
       - fastify
 
-  '@orpc/shared@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/shared@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
       radash: 12.1.1
       type-fest: 5.10.0
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
 
-  '@orpc/standard-server-aws-lambda@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server-aws-lambda@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-fetch': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-node': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-fetch': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-node': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/standard-server-fastify@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server-fastify@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-node': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-node': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/standard-server-fetch@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server-fetch@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/standard-server-node@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server-node@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server-fetch': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server-fetch': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/standard-server-peer@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server-peer@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/standard-server': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/standard-server': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/standard-server@1.16.7(@opentelemetry/api@1.10.0)':
+  '@orpc/standard-server@1.17.0(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/tanstack-query@1.16.7(@opentelemetry/api@1.10.0)(@orpc/client@1.16.7(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)':
+  '@orpc/tanstack-query@1.17.0(@opentelemetry/api@1.10.0)(@orpc/client@1.17.0(@opentelemetry/api@1.10.0))(@tanstack/query-core@5.108.4)':
     dependencies:
-      '@orpc/client': 1.16.7(@opentelemetry/api@1.10.0)
-      '@orpc/shared': 1.16.7(@opentelemetry/api@1.10.0)
+      '@orpc/client': 1.17.0(@opentelemetry/api@1.10.0)
+      '@orpc/shared': 1.17.0(@opentelemetry/api@1.10.0)
       '@tanstack/query-core': 5.108.4
     transitivePeerDependencies:
       - '@opentelemetry/api'
+
+  '@oxc-parser/binding-android-arm-eabi@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-android-arm64@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-darwin-arm64@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-darwin-x64@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-freebsd-x64@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-arm-gnueabihf@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-arm-musleabihf@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-arm64-gnu@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-arm64-musl@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-ppc64-gnu@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-riscv64-gnu@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-riscv64-musl@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-s390x-gnu@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-x64-gnu@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-linux-x64-musl@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-openharmony-arm64@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-win32-arm64-msvc@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-win32-ia32-msvc@0.148.0':
+    optional: true
+
+  '@oxc-parser/binding-win32-x64-msvc@0.148.0':
+    optional: true
+
+  '@oxc-project/types@0.148.0':
+    optional: true
 
   '@oxc-project/types@0.160.0': {}
 
@@ -8797,6 +9036,13 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
+  '@shadcn/lint@0.2.5':
+    dependencies:
+      '@eslint/core': 0.17.0
+      cn: 0.4.0
+    optionalDependencies:
+      oxc-parser: 0.148.0
+
   '@shikijs/core@4.6.0':
     dependencies:
       '@shikijs/primitive': 4.6.0
@@ -8847,7 +9093,7 @@ snapshots:
   '@simplewebauthn/server@14.1.0':
     dependencies:
       '@hexagon/base64': 1.1.28
-      '@levischuck/tiny-cbor': 0.2.11
+      '@levischuck/tiny-cbor': 0.2.13
       '@peculiar/asn1-android': 2.11.1
       '@peculiar/asn1-ecc': 2.11.1
       '@peculiar/asn1-rsa': 2.11.1
@@ -8969,7 +9215,7 @@ snapshots:
       jiti: 2.7.0
       lightningcss: 1.33.0
       magic-string: 1.4.5
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
       tailwindcss: 4.3.5
 
   '@tailwindcss/oxide-android-arm64@4.3.5':
@@ -9175,6 +9421,8 @@ snapshots:
       '@types/tough-cookie': 4.0.5
       parse5: 8.1.1
       undici-types: 8.14.0
+
+  '@types/json-schema@7.0.15': {}
 
   '@types/leaflet@1.7.6':
     dependencies:
@@ -9501,7 +9749,7 @@ snapshots:
 
   balanced-match@1.0.2: {}
 
-  baseline-browser-mapping@2.11.40: {}
+  baseline-browser-mapping@2.11.41: {}
 
   bcp-47-match@2.0.3: {}
 
@@ -9529,7 +9777,7 @@ snapshots:
 
   browserslist@4.29.6:
     dependencies:
-      baseline-browser-mapping: 2.11.40
+      baseline-browser-mapping: 2.11.41
       caniuse-lite: 1.0.30001829
       electron-to-chromium: 1.5.495
       node-releases: 2.0.66
@@ -9577,6 +9825,8 @@ snapshots:
   clipanion@4.0.0-rc.4(typanion@3.14.0):
     dependencies:
       typanion: 3.14.0
+
+  cn@0.4.0: {}
 
   cn@0.5.2: {}
 
@@ -10146,7 +10396,7 @@ snapshots:
     dependencies:
       '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   maplibre-gl@6.20.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)):
     dependencies:
@@ -10156,7 +10406,7 @@ snapshots:
       '@mapbox/vector-tile': 3.0.0
       '@maplibre/geojson-vt': 7.0.1
       '@maplibre/maplibre-gl-style-spec': 26.11.0
-      '@maplibre/mlt': 1.3.0
+      '@maplibre/mlt': 1.4.0
       '@maplibre/vt-pbf': 4.3.3
       '@types/geojson': 7946.0.16
       bidi-js: 1.1.0
@@ -10287,7 +10537,7 @@ snapshots:
 
   node@runtime:26.13.1: {}
 
-  nodemailer@10.6.1: {}
+  nodemailer@10.6.2: {}
 
   number-flow@0.6.2:
     dependencies:
@@ -10320,6 +10570,31 @@ snapshots:
   openapi-types@12.1.3: {}
 
   opencc-js@1.4.2: {}
+
+  oxc-parser@0.148.0:
+    dependencies:
+      '@oxc-project/types': 0.148.0
+    optionalDependencies:
+      '@oxc-parser/binding-android-arm-eabi': 0.148.0
+      '@oxc-parser/binding-android-arm64': 0.148.0
+      '@oxc-parser/binding-darwin-arm64': 0.148.0
+      '@oxc-parser/binding-darwin-x64': 0.148.0
+      '@oxc-parser/binding-freebsd-x64': 0.148.0
+      '@oxc-parser/binding-linux-arm-gnueabihf': 0.148.0
+      '@oxc-parser/binding-linux-arm-musleabihf': 0.148.0
+      '@oxc-parser/binding-linux-arm64-gnu': 0.148.0
+      '@oxc-parser/binding-linux-arm64-musl': 0.148.0
+      '@oxc-parser/binding-linux-ppc64-gnu': 0.148.0
+      '@oxc-parser/binding-linux-riscv64-gnu': 0.148.0
+      '@oxc-parser/binding-linux-riscv64-musl': 0.148.0
+      '@oxc-parser/binding-linux-s390x-gnu': 0.148.0
+      '@oxc-parser/binding-linux-x64-gnu': 0.148.0
+      '@oxc-parser/binding-linux-x64-musl': 0.148.0
+      '@oxc-parser/binding-openharmony-arm64': 0.148.0
+      '@oxc-parser/binding-win32-arm64-msvc': 0.148.0
+      '@oxc-parser/binding-win32-ia32-msvc': 0.148.0
+      '@oxc-parser/binding-win32-x64-msvc': 0.148.0
+    optional: true
 
   oxc-transform-react@0.158.0:
     optionalDependencies:
@@ -10367,6 +10642,11 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.80.0
       '@oxfmt/binding-win32-x64-msvc': 0.80.0
 
+  oxlint-tailwindcss@1.17.2:
+    dependencies:
+      '@tailwindcss/node': 4.3.5
+      tailwindcss: 4.3.5
+
   oxlint-tsgolint@7.0.2009:
     optionalDependencies:
       '@oxlint-tsgolint/darwin-arm64': 7.0.2009
@@ -10401,7 +10681,7 @@ snapshots:
 
   p-map@7.1.1: {}
 
-  package-manager-detector@1.9.0: {}
+  package-manager-detector@1.10.0: {}
 
   param-case@3.0.4:
     dependencies:
@@ -10486,7 +10766,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   potpack@2.1.0: {}
 
@@ -10708,7 +10988,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  source-map-js@1.2.4: {}
+  source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
     dependencies:
@@ -10761,7 +11041,7 @@ snapshots:
       cac: 7.1.1
       obug: 3.0.0
       ofetch: 1.5.1
-      package-manager-detector: 1.9.0
+      package-manager-detector: 1.10.0
       pathe: 2.0.3
       pnpm-workspace-yaml: 1.9.1
       restore-cursor: 5.1.0
@@ -10803,11 +11083,11 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  tldts-core@7.6.3: {}
+  tldts-core@7.6.4: {}
 
-  tldts@7.6.3:
+  tldts@7.6.4:
     dependencies:
-      tldts-core: 7.6.3
+      tldts-core: 7.6.4
 
   topojson-client@3.1.0:
     dependencies:
@@ -10815,7 +11095,7 @@ snapshots:
 
   tough-cookie@6.1.0:
     dependencies:
-      tldts: 7.6.3
+      tldts: 7.6.4
 
   tr46@7.0.0:
     dependencies:

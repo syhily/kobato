@@ -23,8 +23,8 @@ describe('WordCountHandleContext', () => {
 describe('publishWordCountCallback', () => {
   it('publishes on a top-level editor and unpublishes on teardown', () => {
     const handle = createWordCountHandle()
-    const editor = createEditor({ namespace: 'test', onError: () => {} })
-    const onChange = () => {}
+    const editor = createEditor({ namespace: 'test', onError: () => undefined })
+    const onChange = () => undefined
 
     const unpublish = publishWordCountCallback(handle, editor, { onChange, language: 'en' })
     expect(handle.getState()).toEqual({ onChange, onSelectionChange: null, language: 'en' })
@@ -35,8 +35,8 @@ describe('publishWordCountCallback', () => {
 
   it('publishes a selection-only callback without an onChange channel', () => {
     const handle = createWordCountHandle()
-    const editor = createEditor({ namespace: 'test', onError: () => {} })
-    const onSelectionChange = () => {}
+    const editor = createEditor({ namespace: 'test', onError: () => undefined })
+    const onSelectionChange = () => undefined
 
     const unpublish = publishWordCountCallback(handle, editor, { onSelectionChange, language: null })
     expect(handle.getState()).toEqual({ onChange: null, onSelectionChange, language: null })
@@ -47,10 +47,10 @@ describe('publishWordCountCallback', () => {
 
   it('never publishes from a nested editor', () => {
     const handle = createWordCountHandle()
-    const parent = createEditor({ namespace: 'parent', onError: () => {} })
-    const nested = createEditor({ namespace: 'nested', parentEditor: parent, onError: () => {} })
+    const parent = createEditor({ namespace: 'parent', onError: () => undefined })
+    const nested = createEditor({ namespace: 'nested', parentEditor: parent, onError: () => undefined })
 
-    const unpublish = publishWordCountCallback(handle, nested, { onChange: () => {}, language: 'en' })
+    const unpublish = publishWordCountCallback(handle, nested, { onChange: () => undefined, language: 'en' })
     expect(handle.getState()).toEqual({ onChange: null, onSelectionChange: null, language: null })
 
     unpublish()
@@ -59,13 +59,13 @@ describe('publishWordCountCallback', () => {
 })
 
 describe('publishWordCountCallback ownership', () => {
-  const makeEditor = () => createEditor({ namespace: 'test', onError: () => {} })
+  const makeEditor = () => createEditor({ namespace: 'test', onError: () => undefined })
 
   it('keeps onChange and onSelectionChange independent', () => {
     const handle = createWordCountHandle()
     const editor = makeEditor()
-    const onChange = () => {}
-    const onSelectionChange = () => {}
+    const onChange = () => undefined
+    const onSelectionChange = () => undefined
 
     const unpublishCount = publishWordCountCallback(handle, editor, { onChange, language: null })
     const unpublishSelection = publishWordCountCallback(handle, editor, { onSelectionChange, language: null })
@@ -81,9 +81,9 @@ describe('publishWordCountCallback ownership', () => {
   it('removes an older publisher from any stack position (A unmounts while B remains, then B unmounts)', () => {
     const handle = createWordCountHandle()
     const editor = makeEditor()
-    const a = () => {}
-    const b = () => {}
-    const c = () => {}
+    const a = () => undefined
+    const b = () => undefined
+    const c = () => undefined
 
     const unpublishA = publishWordCountCallback(handle, editor, { onChange: a, language: null })
     const unpublishB = publishWordCountCallback(handle, editor, { onChange: b, language: null })
@@ -103,8 +103,8 @@ describe('publishWordCountCallback ownership', () => {
   it('restores a still-mounted predecessor: A→B→B cleanup→A cleanup', () => {
     const handle = createWordCountHandle()
     const editor = makeEditor()
-    const a = () => {}
-    const b = () => {}
+    const a = () => undefined
+    const b = () => undefined
 
     const unpublishA = publishWordCountCallback(handle, editor, { onChange: a, language: null })
     const unpublishB = publishWordCountCallback(handle, editor, { onChange: b, language: null })
@@ -121,9 +121,9 @@ describe('publishWordCountCallback ownership', () => {
     const handle = createWordCountHandle()
     const editor = makeEditor()
 
-    const unpublishLanguage = publishWordCountCallback(handle, editor, { onChange: () => {}, language: 'zh-CN' })
+    const unpublishLanguage = publishWordCountCallback(handle, editor, { onChange: () => undefined, language: 'zh-CN' })
     const unpublishNoLanguage = publishWordCountCallback(handle, editor, {
-      onSelectionChange: () => {},
+      onSelectionChange: () => undefined,
       language: null,
     })
 
@@ -139,8 +139,8 @@ describe('publishWordCountCallback ownership', () => {
   it('publishes replacement callbacks to subscribers for nested continuity', () => {
     const handle = createWordCountHandle()
     const editor = makeEditor()
-    const a = () => {}
-    const b = () => {}
+    const a = () => undefined
+    const b = () => undefined
     const seen: Array<((count: number | null) => void) | null> = []
 
     handle.subscribe((state) => {

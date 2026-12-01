@@ -12,8 +12,8 @@ import type {
 } from '@kobato/api/floor/settings/types'
 import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/base/settings/projection'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
@@ -31,7 +31,7 @@ import { SeoForm } from '@/ui/settings/SeoForm'
 import { SidebarForm } from '@/ui/settings/sidebar/SidebarForm'
 import { SocialsEditor } from '@/ui/settings/SocialsEditor'
 
-mockTanstackQuery()
+typedQueryMocks()
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual<typeof import('react-router')>('react-router')

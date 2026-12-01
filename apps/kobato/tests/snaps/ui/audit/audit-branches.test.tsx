@@ -1,61 +1,84 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
 
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 
-const mocks = mockTanstackQuery()
+const mocks = typedQueryMocks()
 
-mocks.filters = [] as ActiveFilter<AuditLogFilterFieldKey>[]
+let filters: ActiveFilter<AuditLogFilterFieldKey>[] = []
 
-mocks.dispatch = vi.fn()
+let dispatch = vi.fn()
 
-mocks.actors = [] as AuditLogActorDto[]
+let actors: AuditLogActorDto[] = []
+
+mocks.filters = filters
+
+mocks.dispatch = dispatch
+
+mocks.actors = actors
 
 mocks.infinite = {
-  data: undefined as { pages: { items: AuditLogItemDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: undefined,
   isLoading: false,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 mocks.query = {
-  data: undefined as AuditLogActorDto[] | undefined,
+  data: undefined,
+  isLoading: false,
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  error: null,
+  refetch: vi.fn(),
 }
 
 mocks.mutation = {
   mutate: vi.fn(),
   mutateAsync: vi.fn(),
   isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 const { buildAuditFilterFields } = await import('@/ui/audit/filter-fields')
 const filterPillsMod = await import('@kobato/ui/lib/use-filter-pills')
-vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation((() => ({
-  filters: mocks.filters,
-  hasFilters: mocks.filters.length > 0,
-  dispatch: mocks.dispatch,
-  queryInput: () => ({}),
-  text: () => ({ op: 'contains', value: '' }),
-  dateSingle: () => null,
-  dateRange: () => null,
-  bar: {
-    fields: buildAuditFilterFields(mocks.actors, tZhCN),
-    filters: mocks.filters,
-    search: {},
-    onAddFilter: vi.fn(),
-    onRemoveFilter: vi.fn(),
-    onClearFilters: vi.fn(),
-  },
-})) as never)
+vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(() =>
+  unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
+    filters,
+    hasFilters: filters.length > 0,
+    dispatch,
+    queryInput: () => ({}),
+    text: () => ({ op: 'contains', value: '' }),
+    dateSingle: () => null,
+    dateRange: () => null,
+    bar: {
+      fields: buildAuditFilterFields(actors, tZhCN),
+      filters,
+      search: {},
+      onAddFilter: vi.fn(),
+      onRemoveFilter: vi.fn(),
+      onClearFilters: vi.fn(),
+    },
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -93,14 +116,24 @@ function setList(items: AuditLogItemDto[], hasMore = false, total = items.length
     isLoading: false,
     error: null,
     hasNextPage: hasMore,
+    isPending: false,
+    isFetching: false,
+    isError: false,
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
   }
 }
 
 describe('snapshot: AuditLogView branches', () => {
   beforeEach(() => {
-    mocks.filters = []
-    mocks.dispatch = vi.fn()
-    mocks.actors = ACTORS
+    filters = []
+    dispatch = vi.fn()
+    actors = ACTORS
+    mocks.filters = filters
+    mocks.dispatch = dispatch
+    mocks.actors = actors
     mocks.infinite = {
       data: undefined,
       isLoading: false,
@@ -108,9 +141,29 @@ describe('snapshot: AuditLogView branches', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    mocks.query = { data: ACTORS }
-    mocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }
+    mocks.query = {
+      data: ACTORS,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
+    mocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders populated log rows via the rows.map callback', () => {
@@ -140,7 +193,20 @@ describe('snapshot: AuditLogView branches', () => {
   })
 
   it('renders the loading skeleton while the first page is pending', () => {
-    mocks.infinite = { ...mocks.infinite, data: undefined, isLoading: true }
+    mocks.infinite = {
+      ...mocks.infinite,
+      data: undefined,
+      isLoading: true,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
 
     const html = stableHtml(renderInRouter(<AuditLogView retentionDays={90} />, '/admin/security/audit-log'))
 
@@ -150,11 +216,12 @@ describe('snapshot: AuditLogView branches', () => {
   })
 
   it('renders the active-filter pills (multi-type) and relocates the filter bar below the header', () => {
-    mocks.filters = [
+    filters = [
       { field: 'action', value: 'login', label: '登录' },
       { field: 'resourceType', value: 'post', label: '文章' },
       { field: 'ip', value: '203.0.113', label: 'IP' },
     ]
+    mocks.filters = filters
     setList([makeRow()])
 
     const html = stableHtml(renderInRouter(<AuditLogView retentionDays={90} />, '/admin/security/audit-log'))
@@ -170,7 +237,14 @@ describe('snapshot: AuditLogView branches', () => {
   })
 
   it('renders the export button and export-pending label branch', () => {
-    mocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: true }
+    mocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: true,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
     setList([])
 
     const html = stableHtml(renderInRouter(<AuditLogView retentionDays={90} />, '/admin/security/audit-log'))

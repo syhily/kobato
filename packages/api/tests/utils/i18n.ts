@@ -1,5 +1,9 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-type TestTranslator = (id: string, values?: any) => string
+import type { ReactNode } from 'react'
+type TestTranslator = (
+  id: string,
+  values?: Record<string, string | number | Date | null | undefined | ReactNode | ((chunks: ReactNode[]) => ReactNode)>,
+) => string
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
@@ -26,8 +30,11 @@ export function makeTranslator(locale: AppLocale = 'zh-CN'): TestTranslator {
   if (cached !== undefined) {
     return cached
   }
-  const intl = createIntl({ locale, messages: MESSAGES[locale], onError: () => {} }, intlCache)
-  const t: TestTranslator = (id, params) => intl.formatMessage({ id }, params) as unknown as string
+  const intl = createIntl({ locale, messages: MESSAGES[locale], onError: () => undefined }, intlCache)
+  const t: TestTranslator = (id, values) => {
+    const formatted = intl.formatMessage({ id }, values)
+    return typeof formatted === 'string' ? formatted : ''
+  }
   translators.set(locale, t)
   return t
 }

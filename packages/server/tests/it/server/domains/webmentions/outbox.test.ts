@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   findNextWebmentionOutboxDueAt,
@@ -13,6 +14,7 @@ import {
 } from '@kobato/server/domains/webmentions/outbox'
 import { webmentionBackoffMs } from '@kobato/server/domains/webmentions/retry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch } from '@kobato/test/fetch'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
@@ -33,7 +35,7 @@ const TARGET = 'https://a.dev/article'
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
 })
 
 async function seedRow(overrides: { endpoint?: string | null; nextRetryAt?: Date | null } = {}) {
@@ -238,7 +240,7 @@ describe('webmentions/outbox real send path', () => {
     const call = mockFetch.calls[0]!
     expect(call.url).toBe(ENDPOINT)
     expect(call.init?.method).toBe('POST')
-    const headers = call.init?.headers as Record<string, string>
+    const headers = assertRecord(call.init?.headers)
     expect(headers['User-Agent']).toBe('Kobato Webmention Sender (+https://example.com)')
     expect(headers['Content-Type']).toBe('application/x-www-form-urlencoded')
     expect(headers.Accept).toBe('*/*')

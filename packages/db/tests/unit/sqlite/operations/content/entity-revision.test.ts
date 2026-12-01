@@ -1,5 +1,6 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
   checkTokenConflict,
@@ -76,7 +77,6 @@ function makeFakeTx(options: FakeTxOptions): RevisionTx {
     where: () => lockChain,
     for: () => lockChain,
     all: () => options.lockRows,
-    then: (resolve: (rows: FakeTxOptions['lockRows']) => unknown) => Promise.resolve(options.lockRows).then(resolve),
   }
   const latestChain = {
     from: () => latestChain,
@@ -84,32 +84,31 @@ function makeFakeTx(options: FakeTxOptions): RevisionTx {
     orderBy: () => latestChain,
     limit: () => latestChain,
     all: () => options.latestRows,
-    then: (resolve: (rows: ContentRow[]) => unknown) => Promise.resolve(options.latestRows).then(resolve),
   }
   const tx = {
     select: (fields?: unknown) => (fields === undefined ? latestChain : lockChain),
   }
-  return tx as unknown as RevisionTx
+  return unsafeCast<RevisionTx>(tx)
 }
 
 describe('content/repos/mutate — lockMetaAndLoadLatest', () => {
   it('throws DomainError NOT_FOUND when the meta row is missing', async () => {
     const tx = makeFakeTx({ lockRows: [], latestRows: [] })
-    expect(() => lockMetaAndLoadLatest(tx, 'post', 42)).toThrowError(MissingContentOwnerError)
+    expect(() => lockMetaAndLoadLatest(tx, 'post', 42)).toThrow(MissingContentOwnerError)
   })
 
   it('returns the locked meta row and the latest revision', async () => {
     const firstPublishedAt = new Date('2026-01-01T00:00:00.000Z')
     const latest = contentRow({ revisionNo: 7 })
     const tx = makeFakeTx({ lockRows: [{ id: 42, firstPublishedAt }], latestRows: [latest] })
-    const result = await lockMetaAndLoadLatest(tx, 'post', 42)
+    const result = lockMetaAndLoadLatest(tx, 'post', 42)
     expect(result.meta).toEqual({ id: 42, firstPublishedAt })
     expect(result.latest).toBe(latest)
   })
 
   it('returns latest=undefined when the owner has no revisions yet', async () => {
     const tx = makeFakeTx({ lockRows: [{ id: 42, firstPublishedAt: null }], latestRows: [] })
-    const result = await lockMetaAndLoadLatest(tx, 'page', 42)
+    const result = lockMetaAndLoadLatest(tx, 'page', 42)
     expect(result.meta.id).toBe(42)
     expect(result.latest).toBeUndefined()
   })

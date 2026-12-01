@@ -1,11 +1,10 @@
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, SearchFieldState } from '@kobato/ui/components/filter-bar/types'
 
-import { buttonVariants } from '@kobato/ui/components/button'
+import { Button } from '@kobato/ui/components/button'
 import { DEFAULT_SINGLE_DATE_OPERATOR } from '@kobato/ui/components/filter-bar/date-filter'
 import { InlineSearchList, SearchableOptionList } from '@kobato/ui/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { ArrowLeftIcon, FunnelIcon, FunnelPlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -86,11 +85,15 @@ export function FilterAddButton<K extends string>({ fields, filters, search, onA
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <PopoverTrigger className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
-        {hasFilters ? <FunnelPlusIcon className="size-4" /> : <FunnelIcon className="size-4" />}
-        {hasFilters ? t('admin.shared.filter.add') : t('admin.shared.filter.trigger')}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-56 p-0">
+      <PopoverTrigger
+        render={
+          <Button type="button" variant="outline" size="sm">
+            {hasFilters ? <FunnelPlusIcon className="size-4" /> : <FunnelIcon className="size-4" />}
+            {hasFilters ? t('admin.shared.filter.add') : t('admin.shared.filter.trigger')}
+          </Button>
+        }
+      />
+      <PopoverContent align="start" width="lg" padding="none">
         {selectedFieldSpec ? (
           <PickerStep
             field={selectedFieldSpec}
@@ -127,7 +130,7 @@ export function FilterAddButton<K extends string>({ fields, filters, search, onA
 
 function PickerHeader({ label, onBack }: { label: string; onBack: () => void }) {
   return (
-    <div className="flex items-center gap-2 border-b px-2 py-2">
+    <div className="flex items-center gap-2 border-b p-2">
       <button
         type="button"
         className="flex size-6 items-center justify-center rounded-sm text-muted-foreground transition hover:bg-accent hover:text-foreground"

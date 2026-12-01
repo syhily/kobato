@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -74,8 +75,8 @@ describe('serializeSessionSort', () => {
   })
 
   it('serializes unknown field as plain field', () => {
-    expect(serializeSessionSort({ field: 'unknown' as 'lastActive', direction: 'desc' }, SESSION_SORT_OPTIONS)).toBe(
-      'unknown',
-    )
+    expect(
+      serializeSessionSort({ field: unsafeCast<'lastActive'>('unknown'), direction: 'desc' }, SESSION_SORT_OPTIONS),
+    ).toBe('unknown')
   })
 })

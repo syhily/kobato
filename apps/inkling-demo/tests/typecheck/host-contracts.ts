@@ -1,4 +1,8 @@
-import type { BookmarkEmbedOptions, BookmarkEmbedResponse, SnippetItem } from '@kobato/inkling'
+import type {
+  BookmarkEmbedOptions,
+  BookmarkEmbedResponse,
+  SnippetItem,
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 import { useSnippets } from '@/hooks/use-snippets'
 import { fetchEmbed } from '@/utils/fetchEmbed'

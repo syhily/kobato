@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   rgbaToDataURL,
   rgbaToThumbHash,
@@ -18,7 +19,17 @@ const SNAPSHOTS: Array<{
   aspectRatio: number
   thumbHashToDataURL: string
   rgbaToDataURL: string
-}> = JSON.parse(readFileSync(join(import.meta.dirname, '../fixtures/thumbhash/snapshots.json'), 'utf-8'))
+}> = unsafeCast<
+  Array<{
+    name: string
+    source: { w: number; h: number }
+    hashBase64: string
+    decoded: { w: number; h: number; rgbaBase64: string }
+    aspectRatio: number
+    thumbHashToDataURL: string
+    rgbaToDataURL: string
+  }>
+>(JSON.parse(readFileSync(join(import.meta.dirname, '../fixtures/thumbhash/snapshots.json'), 'utf-8')))
 
 const FIXTURE_DIR = join(import.meta.dirname, '../fixtures/thumbhash')
 

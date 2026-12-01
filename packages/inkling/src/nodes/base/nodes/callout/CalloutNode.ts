@@ -1,10 +1,6 @@
-import type {
-  DecoratorNodeProperty,
-  NestedEditorFieldMap,
-  NestedEditorSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
-import type { LexicalEditor } from 'lexical'
+import type { EditorState, LexicalEditor } from 'lexical'
 
 import {
   generateDecoratorNode,
@@ -33,9 +29,6 @@ export interface CalloutData {
 interface CalloutEditorDataset {
   calloutTextEditor?: LexicalEditor
 }
-
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseCalloutNode extends NestedEditorFieldMap<typeof calloutNestedEditors> {}
 
 const calloutProperties = [
   { name: 'calloutText', default: '', wordCount: true },
@@ -66,6 +59,9 @@ export class BaseCalloutNode extends generateDecoratorNode({
   defaultRenderFn: renderCalloutNode,
   importSpec: calloutImportSpec,
 }) {
+  declare __calloutTextEditor: LexicalEditor | null
+  declare __calloutTextEditorInitialState: EditorState | undefined
+
   constructor(
     { calloutText, calloutEmoji, backgroundColor, calloutTextEditor }: CalloutData & CalloutEditorDataset = {},
     key?: string,

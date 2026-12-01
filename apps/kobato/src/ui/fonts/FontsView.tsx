@@ -19,6 +19,7 @@ import { Button } from '@kobato/ui/components/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@kobato/ui/components/card'
 import { ConfirmDialog, type ConfirmState } from '@kobato/ui/components/ConfirmDialog'
 import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
+import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SortableDragHandle, sortableIndexOf, useSortableRow, useSortableSensors } from '@kobato/ui/lib/sortable'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
@@ -150,7 +151,7 @@ export function FontsView() {
       </AdminListPage.Header>
       <AdminListPage.Body>
         <DndContext sensors={sensors} collisionDetection={collisionDetection} onDragEnd={handleDragEnd}>
-          <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+          <div className="grid gap-6 lg:grid-cols-split-even">
             <LibrarySection fonts={fonts} onDelete={onDelete} loading={listQuery.isLoading} />
             <SlotAssignmentSection fonts={fonts} slots={slotsController.slots} onRemove={slotsController.remove} />
           </div>
@@ -201,16 +202,16 @@ function LibraryFontRow({ font, onDelete }: { font: AdminFontDto; onDelete: (fon
   })
   const { 'aria-describedby': _removed, ...dragAttributes } = attributes
   const style = {
-    transform: CSS.Transform.toString(transform),
-  }
+    '--sortable-transform': CSS.Transform.toString(transform),
+  } as { [key: `--${string}`]: string | undefined }
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={
-        'flex items-center justify-between gap-3 rounded-md border bg-card p-3 transition-colors' +
-        (isDragging ? ' opacity-50' : ' hover:bg-muted/50')
-      }
+      className={cn(
+        'flex transform-(--sortable-transform) items-center justify-between gap-3 rounded-md border bg-card p-3 transition-colors',
+        isDragging ? 'opacity-50' : 'hover:bg-muted/50',
+      )}
     >
       <button
         type="button"
@@ -296,10 +297,10 @@ function SlotColumn({
       <CardContent>
         <div
           ref={setNodeRef}
-          className={
-            'flex flex-col gap-1 rounded-md p-1.5 transition-colors' +
-            (isOver ? ' bg-primary/5 ring-1 ring-primary/20 ring-inset' : '')
-          }
+          className={cn(
+            'flex flex-col gap-1 rounded-md p-1.5 transition-colors',
+            isOver && 'bg-primary/5 ring-1 ring-primary/20 ring-inset',
+          )}
         >
           {assigned.length === 0 ? (
             <p className="flex min-h-16 items-center justify-center rounded px-2 py-3 text-center text-sm text-muted-foreground">
@@ -315,10 +316,10 @@ function SlotColumn({
                 </ol>
               </SortableContext>
               <div
-                className={
-                  'min-h-10 rounded px-2 py-1.5 text-center text-xs transition-colors' +
-                  (isOver ? ' border border-dashed border-primary/30 text-primary/70' : ' text-muted-foreground/0')
-                }
+                className={cn(
+                  'min-h-10 rounded px-2 py-1.5 text-center text-xs transition-colors',
+                  isOver ? 'border border-dashed border-primary/30 text-primary/70' : 'text-muted-foreground/0',
+                )}
               >
                 {isOver ? t('admin.fonts.slot.appendHint') : ''}
               </div>
@@ -345,18 +346,23 @@ function SlotFontRow({
   onRemove: (slot: FontSlot, fontId: string) => void
 }) {
   const { t } = useI18n()
-  const { setNodeRef, style, isDragging, dragHandleProps } = useSortableRow({
+  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({
     id: slotItemId(slot, font.id),
     data: { type: 'slotItem', slot, fontId: font.id } satisfies SlotItemDragData,
   })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
+  }
   return (
     <li
       ref={setNodeRef}
+      {...motionProps}
       style={style}
-      className={
-        'flex items-center gap-2 rounded-md border bg-card p-2 text-sm transition-colors' +
-        (isDragging ? ' opacity-50' : ' hover:bg-muted/50')
-      }
+      className={cn(
+        'flex items-center gap-2 rounded-md border bg-card p-2 text-sm transition-colors',
+        isDragging ? 'opacity-50' : 'hover:bg-muted/50',
+      )}
     >
       <SortableDragHandle {...dragHandleProps} />
       <span className="flex-1 truncate">{font.familyName}</span>

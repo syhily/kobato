@@ -3,6 +3,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -31,7 +32,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-otp-csrf-token'
 
-const OTP_TEST_BUNDLE = {
+const OTP_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   mail: {
     mail: {
@@ -48,7 +49,7 @@ const OTP_TEST_BUNDLE = {
     otpSend: { windowSeconds: 60, maxAttempts: 3 },
     otpVerify: { windowSeconds: 60, maxAttempts: 10 },
   },
-} as BlogSettingsBundle
+})
 
 const { clientAction } = await import('@/routes/auth/signin')
 
@@ -70,7 +71,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   mail.restore()
 })
 
@@ -130,13 +131,27 @@ function setContext(
   })
 }
 
+interface SigninWireData {
+  message?: string
+  method?: string
+  action?: string
+  magicToken?: string | null
+  tokenError?: string | null
+  error?: string
+  errorDescriptor?: { messageKey?: string }
+  messageDescriptor?: { messageKey?: string }
+  redirectTo?: string
+}
+
+type SigninCallResult = Response & { data?: SigninWireData }
+
 async function callAction(
   actionName: string | null,
   formData: FormData,
   redirectTo = '/admin',
   clientAddress = '127.0.0.1',
   locale: AppLocale = 'zh-CN',
-): Promise<Response & { data?: any }> {
+): Promise<SigninCallResult> {
   const params = new URLSearchParams()
   if (actionName) {
     params.set('action', actionName)
@@ -149,7 +164,7 @@ async function callAction(
     body: formData,
   })
   try {
-    return (await clientAction({ request } as never)) as Response
+    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -297,9 +312,9 @@ describe('integration: OTP login flow (real DB)', () => {
     expect(markSessionDirty).toHaveBeenCalled()
 
     const failures = await auditRowsFor('otp_failed')
-    const lockout = failures.find((row) => (row.details as Record<string, unknown> | null)?.lockedOut === true)
+    const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
     expect(lockout).toBeDefined()
-    expect((lockout!.details as Record<string, unknown>).failCount).toBe(3)
+    expect(unsafeCast<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
   })
 
   it('wrong password records a credential_login_failed audit event without the password', async () => {
@@ -318,7 +333,7 @@ describe('integration: OTP login flow (real DB)', () => {
     const row = fails[0]!
     expect(row.resourceType).toBe('user')
     expect(row.resourceId).toBeNull()
-    const details = row.details as Record<string, unknown>
+    const details = unsafeCast<Record<string, unknown>>(row.details)
     expect(details.reason).toBe('invalid_credentials')
 
     expect(JSON.stringify(details)).toContain('admin@example.com')
@@ -380,7 +395,8 @@ describe('integration: OTP login flow (real DB)', () => {
     }
 
     for (let i = 0; i < 3; i++) {
-      expect((await parseMail(mail)).to).toContain('admin@example.com')
+      const sent = await parseMail(mail)
+      expect(sent.to).toContain('admin@example.com')
     }
 
     markSessionDirty.mockClear()

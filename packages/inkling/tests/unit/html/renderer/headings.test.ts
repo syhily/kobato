@@ -1,4 +1,4 @@
-import { ExtendedHeadingNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedHeadingNode } from '@kobato/inkling/nodes/base/nodes/ExtendedHeadingNode'
 import shouldRender from '@kobato/inkling/tests/utils/should-render'
 import { describe, it } from 'vitest'
 

@@ -1,9 +1,10 @@
-import type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
+import type { ExportDOMDom } from '@kobato/inkling/nodes/base/export-dom'
+import type { DefaultTransformsOptions } from '@kobato/inkling/transforms/default-transforms'
 import type { CreateEditorArgs, SerializedEditorState } from 'lexical'
 
 import { createHeadlessHtmlEditor } from '@kobato/inkling/html/headless-editor'
 import { $insertHtmlDocument } from '@kobato/inkling/html/html-to-lexical/insert-html'
-import { registerDefaultTransforms, type DefaultTransformsOptions } from '@kobato/inkling/transforms/index'
+import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
 import { MINIMAL_DOCUMENT } from '@kobato/inkling/utils/initial-document'
 
 export interface htmlToLexicalOptions {

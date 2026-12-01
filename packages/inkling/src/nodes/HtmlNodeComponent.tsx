@@ -1,4 +1,4 @@
-import type { HtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+import type { HtmlNodeInstance } from '@kobato/inkling/nodes/HtmlNode'
 
 import IndicatorIcon from '@kobato/inkling/assets/icons/inkling-indicator-html.svg?react'
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
@@ -27,6 +27,6 @@ export function HtmlNodeComponent({ nodeKey, html }: { nodeKey: string; html?: s
 
 export { IndicatorIcon }
 
-export function renderHtmlCard(node: HtmlNode) {
+export function renderHtmlCard(node: HtmlNodeInstance) {
   return <HtmlNodeComponent html={node.html} nodeKey={node.getKey()} />
 }

@@ -32,7 +32,7 @@ export const PendingFriendRow = memo(function PendingFriendRow({
 
   return (
     <div className="group relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50">
-      <div className="relative aspect-3/1 w-40 flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-3/1 w-40 shrink-0 overflow-hidden rounded-xl bg-muted">
         {hasPoster ? (
           <img
             src={friend.poster}
@@ -82,9 +82,7 @@ export const PendingFriendRow = memo(function PendingFriendRow({
       </div>
 
       <div className="hidden w-admin-col-narrow shrink-0 justify-end md:flex">
-        <Badge variant="outline" className="gap-1 text-muted-foreground">
-          {t('admin.friends.row.pending')}
-        </Badge>
+        <Badge variant="quiet">{t('admin.friends.row.pending')}</Badge>
       </div>
 
       <button

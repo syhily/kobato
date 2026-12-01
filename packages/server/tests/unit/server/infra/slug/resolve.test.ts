@@ -1,6 +1,7 @@
 import { SLUG_MAX } from '@kobato/base/utils/slug'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { RESERVED_SLUGS, resolveSlug } from '@kobato/server/infra/slug/resolve'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 function expectSlugFailure(fn: () => unknown): DomainError {
@@ -8,7 +9,7 @@ function expectSlugFailure(fn: () => unknown): DomainError {
     fn()
   } catch (e) {
     expect(e).toBeInstanceOf(DomainError)
-    const err = e as DomainError
+    const err = assertInstance(e, DomainError)
     expect(err.code).toBe('BAD_REQUEST')
     expect(err.issues).toBeDefined()
     expect(err.issues!.length).toBeGreaterThan(0)

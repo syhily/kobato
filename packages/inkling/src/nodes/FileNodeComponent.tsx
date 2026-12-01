@@ -1,4 +1,4 @@
-import type { FileNode } from '@kobato/inkling/nodes/FileNode'
+import type { FileNodeInstance } from '@kobato/inkling/nodes/FileNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { FileCard } from '@kobato/inkling/components/ui/cards/FileCard'
@@ -6,7 +6,7 @@ import { useCardIsEditing } from '@kobato/inkling/context/CardSelectionStoreCont
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useMediaCardUpload } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { $isFileNode } from '@kobato/inkling/nodes/base/index'
+import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
 import { fileUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { type NodeKey } from 'lexical'
 import { type ChangeEvent, useState } from 'react'
@@ -117,7 +117,7 @@ function FileNodeComponent({
 
 export default FileNodeComponent
 
-export function renderFileCard(node: FileNode) {
+export function renderFileCard(node: FileNodeInstance) {
   return (
     <FileNodeComponent
       fileDesc={node.fileCaption}

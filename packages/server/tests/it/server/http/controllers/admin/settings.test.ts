@@ -1,5 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
@@ -55,7 +56,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('adminSettingsRouter.update', () => {
@@ -78,10 +79,10 @@ describe('adminSettingsRouter.update', () => {
         smtpPassMask: '1234',
       },
     })
-    expect((res.section as { mail: Record<string, unknown> }).mail).not.toHaveProperty('smtpPass')
+    expect(unsafeCast<{ mail: Record<string, unknown> }>(res.section).mail).not.toHaveProperty('smtpPass')
 
     const [row] = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.mail'))
-    expect((row.data as { mail: { smtpPass: string } }).mail.smtpPass).toMatch(/^enc2:/)
+    expect(unsafeCast<{ mail: { smtpPass: string } }>(row.data).mail.smtpPass).toMatch(/^enc2:/)
 
     await flushAuditLog()
     const auditRows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'settings_updated'))

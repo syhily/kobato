@@ -2,10 +2,10 @@ import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { FragmentInstance, Ref } from 'react'
 
 import { getImageUrl } from '@kobato/api/floor/assets/images'
-import { LazyMotionButton, LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
+import { EagerMotionButton, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { skeletonKeys } from '@kobato/ui/lib/skeleton-keys'
 import { useDevicePixelRatio } from '@kobato/ui/lib/use-device-pixel-ratio'
 import { useElementWidth } from '@kobato/ui/lib/use-element-width'
@@ -158,15 +158,17 @@ export function JustifiedImageGrid({
   const rows = useMemo(() => buildJustifiedRows(images, width, targetHeight, gap), [images, width, targetHeight, gap])
   const dpr = useDevicePixelRatio()
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const gridStyle: { [key: `--${string}`]: string } = { '--grid-gap': `${gap}px` }
 
   return (
-    <div ref={ref} className={cn('flex flex-col', className)} style={{ gap }}>
+    <div ref={ref} className={cn('flex flex-col gap-(--grid-gap)', className)} style={gridStyle}>
       {width <= 0 ? (
         <JustifiedImageGridSkeleton targetRowHeight={targetHeight} gap={gap} />
       ) : (
         rows.map((row, rowIndex) => {
+          const rowStyle: { [key: `--${string}`]: string } = { '--row-h': `${row.height}px` }
           const rowElement = (
-            <div className="flex" style={{ gap, height: row.height }}>
+            <div className="flex h-(--row-h) gap-(--grid-gap)" style={rowStyle}>
               {row.items.map((item, itemIndex) => {
                 const thumbUrl = getImageUrl({
                   src: item.image.publicUrl,
@@ -178,8 +180,13 @@ export function JustifiedImageGrid({
                   siteOrigin,
                 })
 
+                const itemStyle: { [key: `--${string}`]: string } = {
+                  '--item-w': `${item.width}px`,
+                  '--item-h': `${item.height}px`,
+                }
+
                 return (
-                  <LazyMotionButton
+                  <EagerMotionButton
                     key={item.image.id}
                     type="button"
                     onClick={() => onSelect(item.image)}
@@ -196,14 +203,14 @@ export function JustifiedImageGrid({
                     whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                     className={cn(
-                      'group relative block overflow-hidden rounded-xl border bg-muted',
+                      'group relative block h-(--item-h) w-(--item-w) overflow-hidden rounded-xl border bg-muted',
                       'focus-visible:shadow-focus focus-visible:outline-none',
                     )}
-                    style={{ width: item.width, height: item.height }}
+                    style={itemStyle}
                     aria-label={t('admin.images.grid.viewImage', { path: item.image.storagePath })}
                   >
                     <img src={thumbUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-                  </LazyMotionButton>
+                  </EagerMotionButton>
                 )
               })}
             </div>
@@ -243,19 +250,21 @@ function skeletonWidths(seed: number): number[] {
 
 export function JustifiedImageGridSkeleton({ targetRowHeight = 200, gap = 12, className }: SkeletonProps) {
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const gridStyle: { [key: `--${string}`]: string } = { '--grid-gap': `${gap}px` }
+  const rowStyle: { [key: `--${string}`]: string } = { '--skel-row-h': `${targetRowHeight}px` }
   return (
-    <div className={cn('flex flex-col', className)} style={{ gap }}>
+    <div className={cn('flex flex-col gap-(--grid-gap)', className)} style={gridStyle}>
       {skeletonKeys(4).map((rowKey, rowIndex) => (
-        <div key={rowKey} className="flex" style={{ gap, height: targetRowHeight }}>
+        <div key={rowKey} className="flex h-(--skel-row-h) gap-(--grid-gap)" style={rowStyle}>
           {skeletonWidths(rowIndex).map((span, itemIndex) => {
             const key = `${rowKey}-item-${itemIndex}`
-            const style = { flex: span }
+            const style: { [key: `--${string}`]: number } = { '--item-flex': span }
             return prefersReducedMotion ? (
-              <div key={key} className="rounded-xl bg-muted" style={style} />
+              <div key={key} className="flex-(--item-flex) rounded-xl bg-muted" style={style} />
             ) : (
-              <LazyMotionDiv
+              <EagerMotionDiv
                 key={key}
-                className="rounded-xl bg-muted"
+                className="flex-(--item-flex) rounded-xl bg-muted"
                 style={style}
                 animate={{ opacity: [0.5, 0.8, 0.5] }}
                 transition={{

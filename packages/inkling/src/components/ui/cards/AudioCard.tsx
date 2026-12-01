@@ -6,15 +6,8 @@ import FilePlaceholderIcon from '@kobato/inkling/assets/icons/inkling-file-place
 import DeleteIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
 import { IconButton } from '@kobato/inkling/components/ui/IconButton'
 import { MediaPlayer } from '@kobato/inkling/components/ui/MediaPlayer'
-import { ProgressBar } from '@kobato/inkling/components/ui/ProgressBar'
 import { ReadOnlyOverlay } from '@kobato/inkling/components/ui/ReadOnlyOverlay'
-import { TextInput } from '@kobato/inkling/components/ui/TextInput'
-import {
-  UploadFileInput,
-  UploadPlaceholder,
-  uploadProgressStyle,
-  useFileInputRefTunnel,
-} from '@kobato/inkling/components/ui/UploadChrome'
+import { UploadFileInput, UploadPlaceholder, useFileInputRefTunnel } from '@kobato/inkling/components/ui/UploadChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { formatVideoDuration } from '@kobato/inkling/nodes/base/nodes/video/format-video-duration'
 interface AudioThumbnailProps {
@@ -79,11 +72,14 @@ function AudioThumbnail({
 }: AudioThumbnailProps) {
   const { fileInputRef, onFileInputRef } = useFileInputRefTunnel(parentFileInputRef)
   const labels = useInklingLabels()
+  const progressStyle: { [key: `--${string}`]: string } = {
+    '--upload-progress': `${progress?.toFixed(0) ?? '0'}%`,
+  }
 
   if (isDraggedOver) {
     return (
       <div
-        className="group bg-purple relative flex aspect-square h-20 items-center justify-center rounded-md"
+        className="group relative flex aspect-square h-20 items-center justify-center rounded-md bg-purple"
         data-testid="audio-thumbnail-dragover"
       >
         <p className="font-sans text-sm font-semibold text-white">{labels['media.dragText.compact']}</p>
@@ -92,7 +88,7 @@ function AudioThumbnail({
   } else if (errors && errors.length > 0) {
     return (
       <span
-        className="group bg-grey-200 text-2xs text-red relative flex aspect-square h-20 items-center justify-center rounded-md px-1 text-center font-sans leading-snug font-semibold"
+        className="group relative flex aspect-square h-20 items-center justify-center rounded-md bg-grey-200 px-1 text-center font-sans text-2xs leading-snug font-semibold text-red"
         data-testid="thumbnail-errors"
       >
         {errors[0].message}
@@ -100,7 +96,7 @@ function AudioThumbnail({
     )
   } else if (src) {
     return (
-      <div className="group/image bg-purple relative flex aspect-square h-20 items-center justify-center rounded-md">
+      <div className="group/image relative flex aspect-square h-20 items-center justify-center rounded-md bg-purple">
         <img
           alt={labels['alt.audioThumbnail']}
           className="size-full rounded-md object-cover transition ease-in"
@@ -121,13 +117,15 @@ function AudioThumbnail({
     )
   } else if (isUploading) {
     return (
-      <div className="group bg-purple flex aspect-square h-20 items-center justify-center rounded-md">
-        <ProgressBar bgStyle="transparent" style={uploadProgressStyle(progress)} />
+      <div className="group flex aspect-square h-20 items-center justify-center rounded-md bg-purple">
+        <div className="h-1 w-full bg-transparent" role="progressbar">
+          <div className="h-full w-(--upload-progress) bg-green transition-all duration-300" style={progressStyle} />
+        </div>
       </div>
     )
   }
   return (
-    <div className="group bg-purple flex aspect-square h-20 items-center justify-center rounded-md">
+    <div className="group flex aspect-square h-20 items-center justify-center rounded-md bg-purple">
       <button
         className="flex size-20 cursor-pointer items-center justify-center"
         data-testid="upload-thumbnail"
@@ -174,7 +172,7 @@ function PopulatedAudioCard({
     <>
       <div
         ref={thumbnailDragHandler?.setRef}
-        className="border-grey/30 flex rounded-md border p-2"
+        className="flex rounded-md border border-grey/30 p-2"
         data-testid="audio-card-populated"
       >
         <AudioThumbnail
@@ -191,13 +189,14 @@ function PopulatedAudioCard({
         />
         <div className="flex h-20 w-full flex-col justify-between px-4">
           {(isEditing || title) && (
-            <TextInput
+            <input
               className="bg-transparent font-sans text-lg font-bold text-current"
               data-testid="audio-title"
               name="title"
               placeholder={placeholder}
               readOnly={!isEditing}
-              value={title}
+              type="text"
+              value={title ?? ''}
               onChange={handleChange}
             />
           )}

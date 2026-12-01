@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { $getVisuallyAdjacentCard } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -10,7 +11,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_GEOMETRY_TEST_NODES,
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -25,13 +26,13 @@ function mountNativeBlock() {
 }
 
 function fakeNativeSelection(overrides: Record<string, unknown>): Selection {
-  return {
+  return unsafeCast<Selection>({
     rangeCount: 1,
     anchorNode: null,
     anchorOffset: 0,
     focusOffset: 0,
     ...overrides,
-  } as unknown as Selection
+  })
 }
 
 describe('default CardAdjacencyGeometry', () => {

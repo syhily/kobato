@@ -89,7 +89,10 @@ describe('Card insert commands (CardInsertPlugin)', () => {
     editor = createTestEditor({ nodes: [ButtonNode] })
     await setupPluginTest(editor)
 
-    const dispatched = Reflect.apply(editor.dispatchCommand.bind(editor), editor, [INSERT_BUTTON_COMMAND, null])
+    const dispatched: unknown = Reflect.apply(editor.dispatchCommand.bind(editor), editor, [
+      INSERT_BUTTON_COMMAND,
+      null,
+    ])
     expect(dispatched).toBe(false)
   })
 

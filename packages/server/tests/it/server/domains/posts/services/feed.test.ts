@@ -94,9 +94,11 @@ describe('selectFeedPosts — feed-channel visibility policy', () => {
 
 describe('selectFeedPosts — category/tag scoping', () => {
   it('filters by the resolved category', async () => {
-    const tech = (
-      await sqliteOf(db).insert(categoryTable).values({ name: 'Tech', slug: 'tech', cover: '' }).returning()
-    )[0]!
+    const awaited1 = await sqliteOf(db)
+      .insert(categoryTable)
+      .values({ name: 'Tech', slug: 'tech', cover: '' })
+      .returning()
+    const tech = awaited1[0]!
     await seedPost({ slug: 'in-tech', categoryId: tech.id })
     await seedPost({ slug: 'elsewhere' })
 
@@ -114,7 +116,8 @@ describe('selectFeedPosts — category/tag scoping', () => {
   })
 
   it('filters by the resolved tag', async () => {
-    const react = (await sqliteOf(db).insert(tagTable).values({ name: 'React', slug: 'react' }).returning())[0]!
+    const awaited2 = await sqliteOf(db).insert(tagTable).values({ name: 'React', slug: 'react' }).returning()
+    const react = awaited2[0]!
     const tagged = await seedPost({ slug: 'tagged' })
     await sqliteOf(db).insert(postTag).values({ postId: tagged, tagId: react.id })
     await seedPost({ slug: 'untagged' })
@@ -133,9 +136,11 @@ describe('selectFeedPosts — category/tag scoping', () => {
   })
 
   it('lets the category scope win when both are given', async () => {
-    const tech = (
-      await sqliteOf(db).insert(categoryTable).values({ name: 'Tech', slug: 'tech', cover: '' }).returning()
-    )[0]!
+    const awaited3 = await sqliteOf(db)
+      .insert(categoryTable)
+      .values({ name: 'Tech', slug: 'tech', cover: '' })
+      .returning()
+    const tech = awaited3[0]!
     await sqliteOf(db).insert(tagTable).values({ name: 'React', slug: 'react' })
     await seedPost({ slug: 'in-tech', categoryId: tech.id })
     await seedPost({ slug: 'elsewhere' })

@@ -107,8 +107,11 @@ describe('public.sitemap.xml', () => {
       ...TEST_BLOG_SETTINGS_BUNDLE,
       rateLimit: { ...TEST_BLOG_SETTINGS_BUNDLE.rateLimit!, resource: { windowSeconds: 60, maxAttempts: 2 } },
     })
-    expect((await callSitemap({})).status).toBe(200)
-    expect((await callSitemap({})).status).toBe(200)
-    expect((await callSitemap({})).status).toBe(429)
+    const awaited1 = await callSitemap({})
+    expect(awaited1.status).toBe(200)
+    const awaited2 = await callSitemap({})
+    expect(awaited2.status).toBe(200)
+    const awaited3 = await callSitemap({})
+    expect(awaited3.status).toBe(429)
   })
 })

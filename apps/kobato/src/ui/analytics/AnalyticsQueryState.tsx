@@ -28,7 +28,7 @@ export function AnalyticsQueryState({
     return (
       <div className={cn('flex items-center gap-2 text-sm text-destructive', className)} role="alert">
         <span>{t('admin.analytics.loadFailed')}</span>
-        <Button type="button" variant="link" size="sm" className="text-destructive" onClick={onRetry}>
+        <Button type="button" variant="link-danger" size="sm" onClick={onRetry}>
           {t('common.action.retry')}
         </Button>
       </div>

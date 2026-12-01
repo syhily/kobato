@@ -7,6 +7,7 @@ import type {
   StreamWithMeta,
 } from '@kobato/server/infra/storage/backend'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
 import { Readable } from 'node:stream'
@@ -28,7 +29,7 @@ export interface MemoryBackend {
 async function drain(body: Readable): Promise<Buffer> {
   const chunks: Buffer[] = []
   for await (const chunk of body) {
-    chunks.push(chunk as Buffer)
+    chunks.push(unsafeCast<Buffer>(chunk))
   }
   return Buffer.concat(chunks)
 }

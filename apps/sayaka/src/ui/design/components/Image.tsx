@@ -1,4 +1,4 @@
-import type { ImgHTMLAttributes, Ref, CSSProperties } from 'react'
+import type { ImgHTMLAttributes, Ref } from 'react'
 
 import { getImageSrcset, getImageUrl } from '@kobato/api/floor/assets/images'
 
@@ -7,7 +7,10 @@ import { useImageLoaded } from '@/ui/design/lib/use-image-loaded'
 import { useThumbhashBackground } from '@/ui/design/lib/use-thumbhash-bg'
 import { useAssetsSettings, useSiteIdentity } from '@/ui/document/blog-settings-context'
 
-export interface RawImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'width' | 'height' | 'ref'> {
+export interface RawImageProps extends Omit<
+  ImgHTMLAttributes<HTMLImageElement>,
+  'src' | 'width' | 'height' | 'ref' | 'style'
+> {
   src: string
   alt: string
   width: number
@@ -19,10 +22,15 @@ export interface RawImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>,
   assetHost?: string
   urlTemplate?: string
   siteOrigin?: string
+  fit?: 'cover'
+  fill?: boolean
+  radius?: 'base' | 'sm' | 'md' | 'lg' | 'full' | 'none'
+  zoom?: boolean
+  shadow?: 'lg' | '2xl'
+  block?: boolean
 }
 
-export const DARK_IMAGE_DIM_CLASS =
-  'transition-[filter] duration-300 dark:[filter:brightness(0.72)_contrast(0.95)_saturate(0.9)]'
+export const DARK_IMAGE_DIM_CLASS = 'transition-filter duration-300 dark:image-dim'
 
 export function RawImage({
   src,
@@ -38,19 +46,25 @@ export function RawImage({
   loading = 'lazy',
   decoding = 'async',
   className,
-  style,
+  fit,
+  fill,
+  radius,
+  zoom,
+  shadow,
+  block,
   onLoad,
   ref: externalRef,
   ...rest
 }: RawImageProps) {
   const { ref, loaded, handleLoad } = useImageLoaded(externalRef, onLoad)
-  const thumbhashStyle = useThumbhashBackground(thumbhash, loaded)
+  const thumbhashUrl = useThumbhashBackground(thumbhash, loaded)
   const srcset =
     sizes !== undefined && sizes !== ''
       ? getImageSrcset({ src, width, height, quality, assetHost: assetHost ?? '', urlTemplate, siteOrigin })
       : undefined
-  const mergedStyle: CSSProperties | undefined =
-    thumbhashStyle === undefined ? style : style === undefined ? thumbhashStyle : { ...thumbhashStyle, ...style }
+  const thumbhashStyle: { [key: `--${string}`]: string | undefined } = {
+    '--thumbhash-bg': thumbhashUrl === undefined ? undefined : `url("${thumbhashUrl}")`,
+  }
 
   return (
     <img
@@ -64,8 +78,24 @@ export function RawImage({
       decoding={decoding}
       sizes={sizes}
       srcSet={srcset}
-      className={cn(DARK_IMAGE_DIM_CLASS, className)}
-      style={mergedStyle}
+      className={cn(
+        DARK_IMAGE_DIM_CLASS,
+        thumbhashUrl !== undefined && 'bg-(image:--thumbhash-bg) bg-cover bg-center bg-no-repeat',
+        fit === 'cover' && 'object-cover',
+        fill && 'size-full',
+        radius === 'base' && 'rounded',
+        radius === 'sm' && 'rounded-sm',
+        radius === 'md' && 'rounded-md',
+        radius === 'lg' && 'rounded-lg',
+        radius === 'full' && 'rounded-full',
+        radius === 'none' && 'rounded-none',
+        zoom && 'transition-transform duration-300 group-hover:scale-105',
+        shadow === 'lg' && 'shadow-lg',
+        shadow === '2xl' && 'shadow-2xl',
+        block && 'block',
+        className,
+      )}
+      style={thumbhashStyle}
       onLoad={handleLoad}
     />
   )

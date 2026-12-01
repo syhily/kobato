@@ -1,0 +1,8 @@
+{
+  "aliases": {
+    "ui": "@kobato/ui/components"
+  },
+  "tailwind": {
+    "css": "src/styles/admin.css"
+  }
+}

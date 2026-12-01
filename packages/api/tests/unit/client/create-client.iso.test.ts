@@ -1,7 +1,8 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const linkOptions = { current: null as Record<string, unknown> | null }
-const lastLink = { current: null as unknown }
+const linkOptions = { current: unsafeCast<Record<string, unknown> | null>(null) }
+const lastLink = { current: unsafeCast<unknown>(null) }
 
 function RPCLinkMock(this: any, options: Record<string, unknown>) {
   linkOptions.current = options
@@ -54,12 +55,12 @@ describe('api/client/create-client', () => {
   it('delegates to globalThis.fetch by default, resolved at call time', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
-    const fetchImpl = linkOptions.current!.fetch as (request: Request, init: unknown) => Promise<Response>
+    const fetchImpl = unsafeCast<(request: Request, init: unknown) => Promise<Response>>(linkOptions.current!.fetch)
 
-    const fetchMock = vi.fn(() => Promise.resolve({ ok: true } as Response))
+    const fetchMock = vi.fn(() => Promise.resolve(unsafeCast<Response>({ ok: true })))
     vi.stubGlobal('fetch', fetchMock)
     try {
-      const request = {} as Request
+      const request = unsafeCast<Request>({})
       const init = { redirect: 'error' as const }
       await fetchImpl(request, init)
       expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -71,7 +72,7 @@ describe('api/client/create-client', () => {
 
   it('uses a custom fetch as-is', async () => {
     const { createKobatoClient } = await loadFactory()
-    const customFetch = vi.fn(() => Promise.resolve({} as Response))
+    const customFetch = vi.fn(() => Promise.resolve(unsafeCast<Response>({})))
     createKobatoClient({ url: 'https://example.com/rpc', fetch: customFetch })
     expect(linkOptions.current!.fetch).toBe(customFetch)
   })
@@ -105,7 +106,7 @@ describe('api/client/create-client — transport rejection passthrough', () => {
   }
 
   async function rejectThroughLink(error: unknown): Promise<unknown> {
-    const chain = [...((linkOptions.current!.interceptors as LinkInterceptor[] | undefined) ?? [])]
+    const chain = [...(unsafeCast<LinkInterceptor[] | undefined>(linkOptions.current!.interceptors) ?? [])]
     const run = async (index: number): Promise<unknown> => {
       const interceptor = chain[index]
       if (interceptor === undefined) {

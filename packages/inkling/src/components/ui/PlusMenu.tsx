@@ -7,14 +7,14 @@ export function PlusButton({ onClick }: { onClick?: () => void }) {
   const labels = useInklingLabels()
 
   return (
-    <div className="xs:left-[-6.6rem] absolute top-[-0.2rem] left-[-3.2rem]" data-inkling-plus-button>
+    <div className="absolute -top-0.5 -left-8 xs:-left-16.5" data-inkling-plus-button>
       <button
         aria-label={labels['aria.addCard']}
-        className="group border-grey hover:border-grey-800 dark:border-grey-800 dark:hover:border-grey-400 relative flex size-7 cursor-pointer items-center justify-center rounded-full border transition-all ease-linear md:size-9"
+        className="group relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-grey transition-all ease-linear hover:border-grey-800 md:size-9 dark:border-grey-800 dark:hover:border-grey-400"
         type="button"
         onClick={onClick}
       >
-        <PlusIcon className="stroke-grey-800 dark:stroke-grey-300 size-4 stroke-2" />
+        <PlusIcon className="size-4 stroke-grey-800 stroke-2 dark:stroke-grey-300" />
       </button>
     </div>
   )
@@ -22,7 +22,7 @@ export function PlusButton({ onClick }: { onClick?: () => void }) {
 
 export function PlusMenu({ children }: { children?: ReactNode }) {
   return (
-    <div className="absolute left-[-1.6rem]" data-inkling-plus-menu>
+    <div className="absolute -left-4" data-inkling-plus-menu>
       {children}
     </div>
   )

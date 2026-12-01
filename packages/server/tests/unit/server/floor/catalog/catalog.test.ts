@@ -61,7 +61,7 @@ describe('contracts/catalog — toClientPost', () => {
     }
     const client = toClientPost(post)
     expect(client).toEqual(basePost)
-    expectTypeOf(client).toMatchTypeOf<ClientPost>()
+    expectTypeOf(client).toExtend<ClientPost>()
     expect('body' in client).toBe(false)
     expect('bodyHtml' in client).toBe(false)
     expect('bodyHtmlFeed' in client).toBe(false)

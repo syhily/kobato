@@ -128,9 +128,7 @@ export function SmtpConfigCard({ mail }: { mail: MailLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="mail-smtp-secure" className="font-normal">
-              {t('admin.settings.mail.smtp.secureLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="mail-smtp-secure">{t('admin.settings.mail.smtp.secureLabel')}</FieldLabel>
           </div>
         </SettingsRow>
         <SettingsRow
@@ -151,9 +149,7 @@ export function SmtpConfigCard({ mail }: { mail: MailLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="mail-smtp-require-tls" className="font-normal">
-              {t('admin.settings.mail.smtp.requireTlsLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="mail-smtp-require-tls">{t('admin.settings.mail.smtp.requireTlsLabel')}</FieldLabel>
           </div>
         </SettingsRow>
         <SettingsRow label={t('admin.settings.mail.smtp.verify')} hint={t('admin.settings.mail.smtp.verifyHint')}>
@@ -171,9 +167,7 @@ export function SmtpConfigCard({ mail }: { mail: MailLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="mail-smtp-reject-unauthorized" className="font-normal">
-              {t('admin.settings.mail.smtp.verifyLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="mail-smtp-reject-unauthorized">{t('admin.settings.mail.smtp.verifyLabel')}</FieldLabel>
           </div>
         </SettingsRow>
       </SettingGroupContent>

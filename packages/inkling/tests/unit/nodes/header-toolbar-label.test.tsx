@@ -76,14 +76,18 @@ describe('card toolbar labels as a derived view over the declarations', () => {
                 buttonText=""
                 buttonTextColor=""
                 buttonUrl=""
-                headerTextEditor={createEditor({ namespace: 'header-text', nodes: MINIMAL_NODES, onError: () => {} })}
+                headerTextEditor={createEditor({
+                  namespace: 'header-text',
+                  nodes: MINIMAL_NODES,
+                  onError: () => undefined,
+                })}
                 isSwapped={false}
                 layout="regular"
                 nodeKey={nodeKey}
                 subheaderTextEditor={createEditor({
                   namespace: 'subheader-text',
                   nodes: MINIMAL_NODES,
-                  onError: () => {},
+                  onError: () => undefined,
                 })}
                 textColor=""
               />

@@ -1,5 +1,5 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
-
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,14 +7,16 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 const logWarn = vi.hoisted(() => vi.fn())
 
 const loggerMod = await import('@kobato/ui/lib/logger')
-vi.spyOn(loggerMod, 'getLogger').mockImplementation((() => ({
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: logWarn,
-  error: vi.fn(),
-  child: vi.fn(),
-  withScope: vi.fn(),
-})) as never)
+vi.spyOn(loggerMod, 'getLogger').mockImplementation(
+  unsafeCast<typeof loggerMod.getLogger>(() => ({
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: logWarn,
+    error: vi.fn(),
+    child: vi.fn(),
+    withScope: vi.fn(),
+  })),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -38,7 +40,7 @@ function Harness({ task, focusAnchor }: { task: () => Promise<void>; focusAnchor
       <button
         type="button"
         onClick={() => {
-          void runTransaction(task, focusAnchor).catch(() => {})
+          void runTransaction(task, focusAnchor).catch(() => undefined)
         }}
       >
         run
@@ -243,7 +245,7 @@ describe('SettingsPanel + SettingsFlushProvider transactions', () => {
       frames.push(callback)
       return frames.length
     })
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal('cancelAnimationFrame', () => undefined)
 
     const { result } = renderHook(() => useSettingsFlushContext(), { wrapper: SettingsFlushProvider })
 
@@ -293,7 +295,7 @@ describe('SettingsPanel + SettingsFlushProvider transactions', () => {
       frames.push(callback)
       return frames.length
     })
-    vi.stubGlobal('cancelAnimationFrame', () => {})
+    vi.stubGlobal('cancelAnimationFrame', () => undefined)
 
     const { result } = renderHook(() => useSettingsFlushContext(), { wrapper: SettingsFlushProvider })
 

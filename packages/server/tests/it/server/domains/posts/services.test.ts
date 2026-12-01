@@ -381,29 +381,29 @@ describe('posts/services/single — findPostMetaById / BySlug / BySlugForUpdate 
   it('finds a row by id', async () => {
     const id = await seedPost({ slug: 'find-id' })
     const { findPostMetaById } = await import('@kobato/server/domains/posts/services/single')
-    const r = await findPostMetaById(db, id)
+    const r = findPostMetaById(db, id)
     expect(r?.slug).toBe('find-id')
   })
   it('finds a row by slug', async () => {
     await seedPost({ slug: 'find-slug' })
     const { findPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
-    const r = await findPostMetaBySlug(db, 'find-slug')
+    const r = findPostMetaBySlug(db, 'find-slug')
     expect(r).not.toBeNull()
   })
   it('finds a row by slug with FOR UPDATE', async () => {
     await seedPost({ slug: 'for-update' })
     const { findPostMetaBySlugForUpdate } = await import('@kobato/server/domains/posts/services/single')
-    const r = await findPostMetaBySlugForUpdate(db, 'for-update')
+    const r = findPostMetaBySlugForUpdate(db, 'for-update')
     expect(r).not.toBeNull()
   })
   it('skips soft-deleted rows in the public lookup', async () => {
     await seedPost({ slug: 'pub-deleted', deletedAt: new Date() })
     const { findPublicPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
-    expect(await findPublicPostMetaBySlug(db, 'pub-deleted')).toBeNull()
+    expect(findPublicPostMetaBySlug(db, 'pub-deleted')).toBeNull()
   })
   it('returns null when the slug does not exist', async () => {
     const { findPublicPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
-    expect(await findPublicPostMetaBySlug(db, 'nope')).toBeNull()
+    expect(findPublicPostMetaBySlug(db, 'nope')).toBeNull()
   })
 })
 

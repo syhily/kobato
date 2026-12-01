@@ -12,8 +12,8 @@ export function registerCardDecorate(impl: CardDecorateImpl): void {
 export function decorateCardNode(node: LexicalNode): ReactNode {
   if (!cardDecorateImpl) {
     throw new Error(
-      `[decorateCardNode] no decorate adapter registered — card nodes render only behind an entry that calls ` +
-        `registerCardDecorateAdapter() at module top level (the React barrel does); ` +
+      `[decorateCardNode] no decorate adapter registered — card nodes render only behind an entry that ` +
+        `imports '@kobato/inkling/register-card-decorate-adapter' for its side effect; ` +
         `node type "${node.getType()}" reached decorate() without that wiring`,
     )
   }

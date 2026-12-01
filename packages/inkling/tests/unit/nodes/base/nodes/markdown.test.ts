@@ -1,8 +1,15 @@
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
-import { MarkdownNode, $createMarkdownNode, $isMarkdownNode } from '@kobato/inkling/nodes/base/index'
+import {
+  MarkdownNode,
+  $createMarkdownNode,
+  $isMarkdownNode,
+} from '@kobato/inkling/nodes/base/nodes/markdown/MarkdownNode'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getRoot } from 'lexical'
@@ -163,7 +170,7 @@ describe('MarkdownNode', function () {
         async function () {
           const markdownNode = $createMarkdownNode(dataset)
           const result = markdownNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(result.type).toBe('inner')
           await expectHtml(
@@ -187,7 +194,7 @@ describe('MarkdownNode', function () {
         async function () {
           const markdownNode = $createMarkdownNode()
           const result = markdownNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.outerHTML).toBe('<div></div>')
         },
@@ -201,7 +208,7 @@ describe('MarkdownNode', function () {
         async function () {
           const markdownNode = $createMarkdownNode(dataset)
 
-          expect(() => markdownNode.exportDOM(editor, { createDocument: true as unknown as () => Document })).toThrow(
+          expect(() => markdownNode.exportDOM(editor, unsafeCast<ExportDOMOptions>({ createDocument: true }))).toThrow(
             /^renderMarkdownNode requires options\.createDocument to be a function$/,
           )
         },
@@ -215,7 +222,7 @@ describe('MarkdownNode', function () {
         function () {
           const markdownNode = $createMarkdownNode({ markdown: '<script>alert(1)</script>' })
           const result = markdownNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.innerHTML).not.toContain('<script>alert(1)</script>')
           expect(element.innerHTML).not.toContain('<script>')
@@ -267,7 +274,7 @@ describe('MarkdownNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [markdownNode] = $getRoot().getChildren() as MarkdownNode[]
+            const [markdownNode] = unsafeCast<MarkdownNode[]>($getRoot().getChildren())
 
             expect(markdownNode.markdown).toBe('#HEADING\r\n- list\r\n- items')
 

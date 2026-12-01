@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { music } from '@kobato/db/sqlite/schema/media'
@@ -16,10 +17,10 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 const searchMusic = vi
   .spyOn(await import('@kobato/server/domains/music/services/search'), 'searchMusic')
-  .mockImplementation(() => Promise.resolve({ results: [] }) as never)
+  .mockImplementation(() => unsafeCast<never>(Promise.resolve({ results: [] })))
 const addMusic = vi
   .spyOn(await import('@kobato/server/domains/music/services/write/add'), 'addMusic')
-  .mockImplementation(() => Promise.resolve(undefined) as never)
+  .mockImplementation(() => unsafeCast<never>(Promise.resolve(undefined)))
 
 const mem = makeMemoryBackend()
 
@@ -34,7 +35,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   __resetStorageBackendsForTests()
   mem.reset()
 })

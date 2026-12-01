@@ -10,7 +10,7 @@ import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { useSearchLinks, type ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
-import { type ChangeEvent, type KeyboardEvent, useContext, useEffect } from 'react'
+import { type ChangeEvent, type KeyboardEvent, useContext, useEffect, useRef } from 'react'
 export interface UrlInputProps {
   dataTestId?: string
   handleClose?: () => void
@@ -62,6 +62,11 @@ export function UrlInput({
   const labels = useInklingLabels()
   const searchEnabled = typeof searchLinks === 'function'
   const { isSearching, listOptions } = useSearchLinks(value || '', searchEnabled ? searchLinks : undefined)
+  const plainInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    plainInputRef.current?.focus()
+  }, [])
 
   useLinkDropdownOpenedTracking('bookmark', searchEnabled && !value)
   useLinkDropdownEscape(handleClose, { swallow: true })
@@ -110,11 +115,11 @@ export function UrlInput({
   if (isLoading) {
     return (
       <div
-        className="border-grey-300 text-grey-900 dark:border-grey-800 dark:bg-grey-900 dark:placeholder:text-grey-800 flex w-full items-center justify-center rounded-md border p-2 font-sans text-sm leading-snug font-normal focus-visible:outline-none"
+        className="flex w-full items-center justify-center rounded-md border border-grey-300 bg-white p-2 font-sans text-sm leading-snug font-normal text-grey-900 focus-visible:outline-none dark:border-grey-800 dark:bg-grey-900 dark:placeholder:text-grey-800"
         data-testid={`${dataTestId}-loading-container`}
       >
         <div
-          className="border-green/20 after:bg-green/70 mr-3 -ml-1 inline-block size-5 animate-spin rounded-full border-4 text-white after:mt-[1.1rem] after:block after:size-1 after:rounded-full after:content-['']"
+          className="mr-3 -ml-1 inline-block size-5 animate-spin rounded-full border-4 border-green/20 text-white after:mt-spinner-dot after:block after:size-1 after:rounded-full after:bg-green/70 after:content-empty"
           data-testid={`${dataTestId}-loading-spinner`}
         ></div>
       </div>
@@ -124,7 +129,7 @@ export function UrlInput({
   if (hasError) {
     return (
       <div
-        className="min-width-[500px] border-grey-300 text-grey-900 flex flex-row items-center justify-between rounded-md border px-3 py-2 text-sm leading-snug font-normal"
+        className="flex min-w-url-field flex-row items-center justify-between rounded-md border border-grey-300 px-3 py-2 text-sm leading-snug font-normal text-grey-900"
         data-testid={`${dataTestId}-error-container`}
       >
         <div>
@@ -155,7 +160,7 @@ export function UrlInput({
             type="button"
             onClick={handleClose}
           >
-            <CloseIcon className="text-grey-400 size-4 stroke-2" />
+            <CloseIcon className="size-4 stroke-2 text-grey-400" />
           </button>
         )}
       </div>
@@ -166,13 +171,10 @@ export function UrlInput({
     return (
       <div className="not-inkling-prose" onKeyDown={handleSearchKeyDown}>
         <InputList
-          autoFocus={true}
+          focusOnMount
+          variant="search"
           dataTestId={dataTestId}
-          dropdownClassName="z-[-1] w-full overflow-y-auto bg-white px-2 py-1 shadow-md dark:bg-grey-950"
-          dropdownPlacementBottomClass="mt-[.6rem] rounded-md"
-          dropdownPlacementTopClass="top-[-.6rem] -translate-y-full rounded-md"
           getItem={getItem}
-          inputClassName={`w-full rounded-md border border-grey-300 p-2 font-sans text-sm font-normal leading-snug text-grey-900 placeholder:text-sm placeholder:font-medium placeholder:leading-snug placeholder:text-grey-500 focus-visible:outline-none dark:border-grey-800 dark:bg-grey-950 dark:text-grey-100 dark:placeholder:text-grey-800`}
           isLoading={isSearching}
           listOptions={listOptions}
           placeholder={placeholder ?? ''}
@@ -185,10 +187,10 @@ export function UrlInput({
   }
 
   return (
-    <div className="border-grey-300 text-grey-900 focus-within:border-green dark:border-grey-800 dark:bg-grey-900 dark:placeholder:text-grey-800 flex w-full items-center rounded-md border px-3 py-2 text-sm leading-snug font-normal focus-within:bg-white focus-within:shadow-[0_0_0_0.2rem_rgba(48,207,67,.25)] focus-visible:outline-none">
+    <div className="flex w-full items-center rounded-md border border-grey-300 bg-white px-3 py-2 text-sm leading-snug font-normal text-grey-900 focus-within:border-green focus-within:bg-white focus-within:shadow-focus-ring focus-visible:outline-none dark:border-grey-800 dark:bg-grey-900 dark:placeholder:text-grey-800">
       <UrlInputPlugin onEnter={handleUrlSubmit ? () => handleUrlSubmit(value) : undefined} />
       <input
-        autoFocus
+        ref={plainInputRef}
         className="w-full bg-transparent text-sm outline-none"
         data-testid={dataTestId}
         placeholder={placeholder ?? labels['url.paste.placeholder']}

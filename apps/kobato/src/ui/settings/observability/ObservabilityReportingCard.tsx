@@ -80,7 +80,7 @@ function ToggleRow({
               save={save}
               disabled={disabled}
             />
-            <FieldLabel htmlFor={id} className="font-normal">
+            <FieldLabel htmlFor={id}>
               {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
             </FieldLabel>
           </div>
@@ -271,9 +271,11 @@ export function ObservabilityReportingCard({
                 disabled={gated || !frontendEnabled}
                 items={clientIdentityOptions}
               >
-                <SelectTrigger className="w-56">
-                  <SelectValue />
-                </SelectTrigger>
+                <div className="w-56">
+                  <SelectTrigger full>
+                    <SelectValue />
+                  </SelectTrigger>
+                </div>
                 <SelectContent>
                   {clientIdentityOptions.map((option) => (
                     <SelectItem key={option.value} value={option.value}>

@@ -6,7 +6,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const control = mockTanstackQuery()
 
@@ -21,35 +21,32 @@ const captured = vi.hoisted(() => ({
   onDirectSuccess: [] as (() => void)[],
 }))
 
-const orpcQueryMod = await import('@kobato/api/browser/orpc-query')
-vi.spyOn(orpcQueryMod, 'orpcQuery', 'get').mockImplementation((() => ({
-  public: { notifications: { key: () => ['public', 'notifications'] } },
-  admin: {
-    users: {
-      list: {
-        queryOptions: (options: { input: { q?: string; limit: number; offset: number } }) => {
-          captured.queryInputs.push(options.input)
-          return { queryKey: ['admin', 'users', 'list', options.input] }
+vi.mock('@kobato/api/browser/orpc-query', () => ({
+  orpcQuery: {
+    public: { notifications: { key: () => ['public', 'notifications'] } },
+    admin: {
+      users: {
+        list: {
+          queryOptions: (options: { input: { q?: string; limit: number; offset: number } }) => {
+            captured.queryInputs.push(options.input)
+            return { queryKey: ['admin', 'users', 'list', options.input] }
+          },
         },
       },
-    },
-    notifications: {
-      sendDirect: {
-        mutationOptions: (options: { onSuccess?: () => void }) => {
-          if (options.onSuccess !== undefined) {
-            captured.onDirectSuccess.push(options.onSuccess)
-          }
-          return {}
+      notifications: {
+        sendDirect: {
+          mutationOptions: (options: { onSuccess?: () => void }) => {
+            if (options.onSuccess !== undefined) {
+              captured.onDirectSuccess.push(options.onSuccess)
+            }
+            return {}
+          },
         },
+        sendBroadcast: { mutationOptions: () => ({}) },
       },
-      sendBroadcast: { mutationOptions: () => ({}) },
     },
   },
-})) as never)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+}))
 
 const { ComposeNotificationDialog } = await import('@kobato/ui/components/notifications/ComposeNotificationDialog')
 
@@ -96,7 +93,7 @@ function lastQueryInput() {
 
 describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   it('defaults to broadcast mode and reveals the recipient picker in direct mode', () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
 
     expect(screen.getByLabelText('允许回复')).toBeTruthy()
     expect(screen.queryByLabelText('收件人')).toBeNull()
@@ -107,7 +104,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('gates the submit button on title and body', () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     const submit = screen.getByRole('button', { name: '发布公告' }) as HTMLButtonElement
     expect(submit.disabled).toBe(true)
 
@@ -119,7 +116,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('keeps the direct submit disabled without a recipient', () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     fill('你好', '在吗')
 
@@ -131,7 +128,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
 
   it('sends a direct message to the picked recipient', () => {
     control.query.data = { users: [makeUser()], total: 1 }
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     fireEvent.click(screen.getByText('小明'))
     fill('合作邀请', '有兴趣吗')
@@ -142,7 +139,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('sends the debounced keyword to the recipient search', async () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
     fireEvent.change(screen.getByLabelText('收件人'), { target: { value: '小明' } })
@@ -153,7 +150,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('clears the keyword from the recipient search when the input is emptied', async () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
     const input = screen.getByLabelText('收件人')
@@ -169,7 +166,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('resets to broadcast mode after a successful direct send', () => {
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     expect(screen.getByLabelText('收件人')).toBeTruthy()
 
@@ -181,7 +178,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
 
   it('shows a retry message when the recipient search fails', () => {
     control.query.isError = true
-    render(<ComposeNotificationDialog open onOpenChange={() => {}} />)
+    render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
     expect(screen.getByText('搜索失败，请重试')).toBeTruthy()

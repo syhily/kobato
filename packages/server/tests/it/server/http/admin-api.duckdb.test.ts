@@ -129,7 +129,8 @@ describe('account.profile', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/account/profile', undefined, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('UNAUTHORIZED')
+    const awaited1 = await parseRpcJson<RpcError>(res)
+    expect(awaited1.code).toBe('UNAUTHORIZED')
   })
 })
 
@@ -302,7 +303,8 @@ describe('comments.resolveEntity', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/account/comments/resolveEntity', { entity: 'post:1' }, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('UNAUTHORIZED')
+    const awaited2 = await parseRpcJson<RpcError>(res)
+    expect(awaited2.code).toBe('UNAUTHORIZED')
   })
 })
 
@@ -358,7 +360,8 @@ describe('admin.posts.mySummary', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/admin/posts/mySummary', undefined, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('UNAUTHORIZED')
+    const awaited3 = await parseRpcJson<RpcError>(res)
+    expect(awaited3.code).toBe('UNAUTHORIZED')
   })
 })
 
@@ -395,7 +398,8 @@ describe('admin.posts.analytics', () => {
   it('answers NOT_FOUND for a missing post', async () => {
     const res = await callRpc('/admin/posts/analytics', { postId: 999, search: '' }, makeAuthedCtx({ db }))
     expect(res.status).toBe(404)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('NOT_FOUND')
+    const awaited4 = await parseRpcJson<RpcError>(res)
+    expect(awaited4.code).toBe('NOT_FOUND')
   })
 
   it('answers NOT_FOUND when an author asks for another author’s post', async () => {
@@ -407,7 +411,8 @@ describe('admin.posts.analytics', () => {
       makeAuthedCtx({ db, userId: '3', role: 'author' }),
     )
     expect(res.status).toBe(404)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('NOT_FOUND')
+    const awaited5 = await parseRpcJson<RpcError>(res)
+    expect(awaited5.code).toBe('NOT_FOUND')
   })
 
   it('lets an author read analytics for their own post', async () => {
@@ -450,7 +455,8 @@ describe('admin.posts.analytics', () => {
   it('answers UNAUTHORIZED for anonymous callers', async () => {
     const res = await callRpc('/admin/posts/analytics', { postId: 1, search: '' }, makePublicCtx({ db }))
     expect(res.status).toBe(401)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('UNAUTHORIZED')
+    const awaited6 = await parseRpcJson<RpcError>(res)
+    expect(awaited6.code).toBe('UNAUTHORIZED')
   })
 })
 
@@ -478,7 +484,8 @@ describe('admin.analytics.overview', () => {
   it('rejects authors with FORBIDDEN', async () => {
     const res = await callRpc('/admin/analytics/overview', { search: '' }, makeAuthedCtx({ db, role: 'author' }))
     expect(res.status).toBe(403)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('FORBIDDEN')
+    const awaited7 = await parseRpcJson<RpcError>(res)
+    expect(awaited7.code).toBe('FORBIDDEN')
   })
 })
 
@@ -503,7 +510,8 @@ describe('admin.analytics.mentions', () => {
   it('rejects authors with FORBIDDEN', async () => {
     const res = await callRpc('/admin/analytics/mentions', { search: '' }, makeAuthedCtx({ db, role: 'author' }))
     expect(res.status).toBe(403)
-    expect((await parseRpcJson<RpcError>(res)).code).toBe('FORBIDDEN')
+    const awaited8 = await parseRpcJson<RpcError>(res)
+    expect(awaited8.code).toBe('FORBIDDEN')
   })
 })
 

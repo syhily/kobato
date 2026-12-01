@@ -1,13 +1,14 @@
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { galleryUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
 import { createPreviewLeasePool } from '@kobato/inkling/utils/preview-lease'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type Mock, type MockedFunction } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
-  .mockImplementation(vi.fn() as never)
+  .mockImplementation(unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))
 const getImageDimensions = getImageDimensionsSpy
 
 afterAll(() => {
@@ -18,8 +19,8 @@ describe('galleryUploadIntent', () => {
   let setImages: Mock<(images: GalleryImage[]) => void>
   let setPreviewImages: Mock<(images: GalleryImage[]) => void>
   let setErrorMessage: Mock<(message: string) => void>
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
+  let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
+  let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
     getImageDimensions.mockResolvedValue({ width: 100, height: 50 })
@@ -28,8 +29,8 @@ describe('galleryUploadIntent', () => {
     setErrorMessage = vi.fn()
     createObjectURLSpy = vi
       .spyOn(globalThis.URL, 'createObjectURL')
-      .mockImplementation((blob) => `blob://preview-${(blob as File).name}`)
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+      .mockImplementation((blob) => `blob://preview-${unsafeCast<File>(blob).name}`)
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -66,12 +67,12 @@ describe('galleryUploadIntent', () => {
 
     await runIntent({ upload, files })
 
-    const previewBatch = setPreviewImages.mock.calls[0][0] as GalleryImage[]
+    const previewBatch = unsafeCast<GalleryImage[]>(setPreviewImages.mock.calls[0][0])
     expect(previewBatch).toHaveLength(2)
     expect(previewBatch.every((image) => typeof image.previewSrc === 'string')).toBe(true)
     expect(setImages).not.toHaveBeenCalledWith(previewBatch)
 
-    const merged = setImages.mock.calls.at(-1)?.[0] as GalleryImage[]
+    const merged = unsafeCast<GalleryImage[]>(setImages.mock.calls.at(-1)?.[0])
     expect(merged.map((image) => image.src)).toEqual(['https://example.com/a.jpg', 'https://example.com/b.jpg'])
     expect(merged.every((image) => image.previewSrc === undefined)).toBe(true)
   })
@@ -91,7 +92,7 @@ describe('galleryUploadIntent', () => {
 
     expect(setErrorMessage).toHaveBeenCalledExactlyOnceWith('Galleries are limited to 9 images')
 
-    const previewBatch = setPreviewImages.mock.calls[0][0] as GalleryImage[]
+    const previewBatch = unsafeCast<GalleryImage[]>(setPreviewImages.mock.calls[0][0])
     expect(previewBatch).toHaveLength(9)
   })
 
@@ -120,7 +121,7 @@ describe('galleryUploadIntent', () => {
       'Something went wrong while uploading images. Please refresh the page and try again',
     )
 
-    const cleaned = setImages.mock.calls.at(-1)?.[0] as GalleryImage[]
+    const cleaned = unsafeCast<GalleryImage[]>(setImages.mock.calls.at(-1)?.[0])
     expect(cleaned).toHaveLength(1)
     expect(cleaned[0].previewSrc).toBeUndefined()
     expect(cleaned[0].src).toBeUndefined()
@@ -132,7 +133,7 @@ describe('galleryUploadIntent', () => {
 
     await runIntent({ upload, files })
 
-    const merged = setImages.mock.calls.at(-1)?.[0] as GalleryImage[]
+    const merged = unsafeCast<GalleryImage[]>(setImages.mock.calls.at(-1)?.[0])
     expect(merged[0].src).toBe('https://example.com/a.jpg')
     expect(merged[1].src).toBeUndefined()
     expect(merged[1].previewSrc).toBe('blob://preview-b.jpg')
@@ -153,7 +154,7 @@ describe('galleryUploadIntent', () => {
 
     await runIntent({ upload, files })
 
-    const previewBatch = setPreviewImages.mock.calls[0][0] as GalleryImage[]
+    const previewBatch = unsafeCast<GalleryImage[]>(setPreviewImages.mock.calls[0][0])
     expect(previewBatch.map((image) => image.fileName)).toEqual(['a.jpg', 'b.jpg'])
   })
 
@@ -169,8 +170,8 @@ describe('galleryUploadIntent', () => {
 
     await expect(runIntent({ upload, files })).rejects.toThrow('cannot decode')
 
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob://preview-a.jpg')
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob://preview-b.jpg')
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob://preview-a.jpg')
+    expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob://preview-b.jpg')
     expect(setPreviewImages).not.toHaveBeenCalled()
     expect(setImages).not.toHaveBeenCalled()
     expect(upload).not.toHaveBeenCalled()

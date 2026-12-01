@@ -1,6 +1,7 @@
 import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/types'
 
 import { FieldLabel } from '@kobato/ui/components/field'
+import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Controller } from 'react-hook-form'
@@ -25,22 +26,20 @@ export function SortableWidgetRow({
   flushOnBlur: () => void
 }) {
   const { t } = useI18n()
-  const {
-    setNodeRef,
-    style: rowStyle,
-    isDragging,
-    dragHandleProps,
-  } = useSortableRow({
-    id: widget.type,
-  })
-  const style = {
-    ...rowStyle,
-    opacity: isDragging ? 0.5 : 1,
+  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({ id: widget.type })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
   }
   const hasCount = widget.type === 'recentPosts' || widget.type === 'recentComments' || widget.type === 'randomTags'
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
+    <div
+      ref={setNodeRef}
+      {...motionProps}
+      style={style}
+      className={cn('flex items-center gap-3 rounded-xl border bg-muted/30 p-3', isDragging && 'opacity-50')}
+    >
       <SortableDragHandle {...dragHandleProps} />
       <div className="flex-1">
         <SettingsRow label={t(WIDGET_LABEL_IDS[widget.type])} hint={t(WIDGET_HINT_IDS[widget.type])}>
@@ -58,9 +57,7 @@ export function SortableWidgetRow({
                 />
               )}
             />
-            <FieldLabel htmlFor={`sidebar-${widget.type}`} className="font-normal">
-              {t('admin.settings.sidebar.widget.enable')}
-            </FieldLabel>
+            <FieldLabel htmlFor={`sidebar-${widget.type}`}>{t('admin.settings.sidebar.widget.enable')}</FieldLabel>
           </div>
         </SettingsRow>
         {hasCount && (

@@ -1,23 +1,30 @@
 import type { MailLoaderShape } from '@kobato/base/settings/projection'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { MailForm } from '@/ui/settings/mail/MailForm'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
-queryMocks.mutation = { isPending: false, mutate: vi.fn() }
+queryMocks.mutation = {
+  isPending: false,
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        mail: { sendTest: vi.fn(async () => ({})) },
-      },
-    }) as never,
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      mail: { sendTest: vi.fn(async () => ({})) },
+    },
+  }),
 )
 
 afterAll(() => {

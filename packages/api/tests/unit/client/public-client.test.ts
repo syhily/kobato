@@ -39,11 +39,8 @@ describe('api/client/create-client — public headless client', () => {
     const client = createKobatoPublicClient({ url: 'https://headless.example.com/rpc', fetch: makeCapturingFetch([]) })
 
     expectTypeOf(client).toEqualTypeOf<ContractRouterClient<typeof publicContract>>()
-    // @ts-expect-error the public client exposes no account surface
-    const _accountProfile = client.account.profile
-    // @ts-expect-error the public client exposes no admin surface
-    const _adminUsersCount = client.admin.users.count
-    expect(true).toBe(true)
+    expectTypeOf(client).not.toHaveProperty('account')
+    expectTypeOf(client).not.toHaveProperty('admin')
   })
 
   it('reaches the promoted interaction procedures at the type level (ADR-0009 §2)', () => {
@@ -65,11 +62,8 @@ describe('api/client/create-client — public headless client', () => {
     expectTypeOf(client.comments.updateOwn).toBeFunction()
     expectTypeOf(client.comments.requestDeleteOwn).toBeFunction()
     expectTypeOf(client.comments.cancelDeleteOwn).toBeFunction()
-    // @ts-expect-error the public client exposes no account surface at all
-    const _account = client.account
-    // @ts-expect-error the public client exposes no admin surface at all
-    const _admin = client.admin
-    expect(true).toBe(true)
+    expectTypeOf(client).not.toHaveProperty('account')
+    expectTypeOf(client).not.toHaveProperty('admin')
   })
 
   it('keeps getHeaders on the shared transport — headers reach the outgoing request', async () => {

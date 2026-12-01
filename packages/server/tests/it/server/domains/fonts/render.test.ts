@@ -1,6 +1,7 @@
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { font } from '@kobato/db/sqlite/schema/font'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -42,7 +43,7 @@ function settings(global: string[], post: string[] = [], code: string[] = []) {
 function seedSettings(website: string | null = 'https://site.example.com') {
   setBlogSettingsBundleForTests({
     ...TEST_BLOG_SETTINGS_BUNDLE,
-    siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: website as string },
+    siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: assertString(website) },
     assets: {
       ...TEST_BLOG_SETTINGS_BUNDLE.assets!,
       asset: { scheme: 'https', host: 'cdn.example.com' },

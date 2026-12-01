@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   __resetTraceFacadeForTests,
   activeTraceIds,
@@ -79,7 +80,7 @@ function scriptedDelegate(runInSpan: (span: Span, fn: () => unknown) => unknown)
     state,
     delegate: {
       startSpan: () => span,
-      runInSpan: runInSpan as TraceDelegate['runInSpan'],
+      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(runInSpan),
       activeTraceIds: () => null,
     },
   }
@@ -87,8 +88,8 @@ function scriptedDelegate(runInSpan: (span: Span, fn: () => unknown) => unknown)
 
 beforeEach(() => {
   __resetTraceFacadeForTests()
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
 })
 
 afterEach(() => {
@@ -495,8 +496,8 @@ describe('trace facade — delegate lifecycle failures', () => {
 
 describe('trace facade — installation is runtime-owned, not build-gated', () => {
   it('installs and routes in a production build (the settings gate lives upstream)', () => {
-    vi.stubEnv('DEV', false as never)
-    vi.stubEnv('PROD', true as never)
+    vi.stubEnv('DEV', unsafeCast<never>(false))
+    vi.stubEnv('PROD', unsafeCast<never>(true))
     const { delegate, startSpan } = recordingDelegate()
 
     expect(installTraceDelegate(delegate)).toBe(true)
@@ -507,7 +508,7 @@ describe('trace facade — installation is runtime-owned, not build-gated', () =
   })
 
   it('stays inert until a delegate is installed', () => {
-    vi.stubEnv('PROD', true as never)
+    vi.stubEnv('PROD', unsafeCast<never>(true))
 
     expect(isTraceDelegateInstalled()).toBe(false)
     expect(isTraceActive()).toBe(false)
@@ -638,10 +639,10 @@ describe('trace facade — manual span lifecycle', () => {
 describe('trace facade — manual runInSpan async isolation', () => {
   it('returns the application result when the delegate rejects after the async callback settles', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: (async <T>(_span: Span, fn: () => T): Promise<T> => {
+      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
         await fn()
         throw new Error('telemetry cleanup failure')
-      }) as unknown as TraceDelegate['runInSpan'],
+      }),
     })
     installTraceDelegate(delegate)
     const span = startSpan('manual.async.success')
@@ -659,13 +660,13 @@ describe('trace facade — manual runInSpan async isolation', () => {
   it('preserves the application error when the delegate rejects with a different error', async () => {
     const applicationError = new Error('application failure')
     const { delegate, state } = recordingDelegate({
-      runInSpan: (async <T>(_span: Span, fn: () => T): Promise<T> => {
+      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, fn: () => T): Promise<T> => {
         try {
           return await fn()
         } catch {
           throw new Error('telemetry cleanup failure')
         }
-      }) as unknown as TraceDelegate['runInSpan'],
+      }),
     })
     installTraceDelegate(delegate)
     const span = startSpan('manual.async.failure')
@@ -680,9 +681,9 @@ describe('trace facade — manual runInSpan async isolation', () => {
 
   it('runs the callback exactly once when the delegate async rejects before invoking it', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: (async <T>(_span: Span, _fn: () => T): Promise<T> => {
+      runInSpan: unsafeCast<TraceDelegate['runInSpan']>(async <T>(_span: Span, _fn: () => T): Promise<T> => {
         throw new Error('context failure')
-      }) as unknown as TraceDelegate['runInSpan'],
+      }),
     })
     installTraceDelegate(delegate)
     const span = startSpan('manual.async.not-invoked')
@@ -695,7 +696,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
 
   it('runs the callback exactly once when the delegate returns a thenable without invoking it', async () => {
     const { delegate, state } = recordingDelegate({
-      runInSpan: <T>(_span: Span, _fn: () => T): T => Promise.resolve('delegate value') as unknown as T,
+      runInSpan: <T>(_span: Span, _fn: () => T): T => unsafeCast<T>(Promise.resolve('delegate value')),
     })
     installTraceDelegate(delegate)
     const span = startSpan('manual.async.skipped')
@@ -726,7 +727,7 @@ describe('trace facade — manual runInSpan async isolation', () => {
     const { delegate, state } = recordingDelegate({
       runInSpan: <T>(_span: Span, fn: () => T): T => {
         fn()
-        return undefined as unknown as T
+        return unsafeCast<T>(undefined)
       },
     })
     installTraceDelegate(delegate)

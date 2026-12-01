@@ -1,4 +1,5 @@
 import { notFound, pngResponse } from '@kobato/server/infra/http/status'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 describe('server/infra/http/status — notFound', () => {
@@ -8,7 +9,7 @@ describe('server/infra/http/status — notFound', () => {
       notFound('missing')
     } catch (e) {
       expect(e).toBeInstanceOf(Response)
-      expect((e as Response).status).toBe(404)
+      expect(assertInstance(e, Response).status).toBe(404)
     }
   })
 
@@ -16,7 +17,7 @@ describe('server/infra/http/status — notFound', () => {
     try {
       notFound()
     } catch (e) {
-      expect((e as Response).status).toBe(404)
+      expect(assertInstance(e, Response).status).toBe(404)
     }
   })
 

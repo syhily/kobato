@@ -1,13 +1,15 @@
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 import type { LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   BaseGalleryNode,
   $createBaseGalleryNode,
   $isGalleryNode,
-  BaseImageNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
+import { BaseImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -149,7 +151,7 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const galleryNode = $createBaseGalleryNode({} as Record<string, unknown>)
+          const galleryNode = $createBaseGalleryNode(unsafeCast<Record<string, unknown>>({}))
 
           expect(galleryNode.images).toEqual([])
           galleryNode.images = [{ src: 'image1.jpg' }]
@@ -259,7 +261,7 @@ describe('BaseGalleryNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [galleryNode] = $getRoot().getChildren() as BaseGalleryNode[]
+            const [galleryNode] = unsafeCast<BaseGalleryNode[]>($getRoot().getChildren())
 
             expect(galleryNode.images).toEqual(dataset.images)
             expect(galleryNode.caption).toBe(dataset.caption)
@@ -326,7 +328,7 @@ describe('BaseGalleryNode', function () {
                 <!--inkling-card-end: gallery-->
             `)
 
-          const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].images).toEqual([
@@ -399,7 +401,7 @@ describe('BaseGalleryNode', function () {
                 </div>
             `)
 
-          const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].images).toEqual([
@@ -472,7 +474,7 @@ describe('BaseGalleryNode', function () {
                 </div>
             `)
 
-          const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+          const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
 
           expect(nodes[0].caption).toBe('First Caption / End Caption')
@@ -540,7 +542,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             expect(nodes[0].getType()).toBe('gallery')
@@ -642,7 +644,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -746,7 +748,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -856,7 +858,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
 
             const images = nodes[0].images
@@ -950,7 +952,7 @@ describe('BaseGalleryNode', function () {
               </div>
             `)
 
-            const nodes = $generateNodesFromDOM(editor, document) as BaseGalleryNode[]
+            const nodes = unsafeCast<BaseGalleryNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.some((node) => node.getType() === 'gallery')).toBe(false)
           },
         ),
@@ -964,10 +966,10 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const galleryNode = $createBaseGalleryNode({ images: [], caption: null as unknown as string })
+          const galleryNode = $createBaseGalleryNode({ images: [], caption: unsafeCast<string>(null) })
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).outerHTML).toBe('<span></span>')
+          expect(htmlElement(element).outerHTML).toBe('<span></span>')
         },
       ),
     )
@@ -979,11 +981,11 @@ describe('BaseGalleryNode', function () {
         async function () {
           const galleryNode = $createBaseGalleryNode({
             images: [{ src: 'undefined' }],
-            caption: null as unknown as string,
+            caption: unsafeCast<string>(null),
           })
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).outerHTML).toBe('<span></span>')
+          expect(htmlElement(element).outerHTML).toBe('<span></span>')
         },
       ),
     )
@@ -1017,7 +1019,7 @@ describe('BaseGalleryNode', function () {
               })
               const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
 
-              expect((element as HTMLElement).querySelector('img')!.getAttribute('src')).toBe(src)
+              expect(htmlElement(element).querySelector('img')!.getAttribute('src')).toBe(src)
             },
           ),
         )
@@ -1033,7 +1035,7 @@ describe('BaseGalleryNode', function () {
               caption: '',
             })
             const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const output = el.outerHTML
 
             expect(output).not.toContain('unsupported-scheme:payload')
@@ -1057,7 +1059,7 @@ describe('BaseGalleryNode', function () {
               caption: '',
             })
             const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const rows = el.querySelectorAll('.inkling-gallery-row')
 
             expect(rows.length).toBe(1)
@@ -1078,7 +1080,7 @@ describe('BaseGalleryNode', function () {
             })
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            expect((element as HTMLElement).outerHTML).toBe('<span></span>')
+            expect(htmlElement(element).outerHTML).toBe('<span></span>')
           },
         ),
       )
@@ -1094,7 +1096,7 @@ describe('BaseGalleryNode', function () {
             caption: 'Gallery \u003cscript\u003ealert(1)\u003c/script\u003e \u003cimg src=x onerror=alert(1)\u003e',
           })
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
-          const html = (element as HTMLElement).outerHTML
+          const html = htmlElement(element).outerHTML
 
           expect(html).not.toContain('\u003cscript')
           expect(html).not.toContain('onerror')
@@ -1123,9 +1125,9 @@ describe('BaseGalleryNode', function () {
             ],
           })
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
-          const html = (element as HTMLElement).outerHTML
+          const html = htmlElement(element).outerHTML
 
-          expect((element as HTMLElement).querySelector('a') ?? null).toBeNull()
+          expect(htmlElement(element).querySelector('a') ?? null).toBeNull()
           expect(html).toContain('/content/images/2018/08/NatGeo01-9.jpg')
         },
       ),
@@ -1140,7 +1142,7 @@ describe('BaseGalleryNode', function () {
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-gallery-card inkling-width-wide inkling-card-hascaption">
                 <div class="inkling-gallery-container">
@@ -1254,7 +1256,7 @@ describe('BaseGalleryNode', function () {
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-gallery-card inkling-width-wide inkling-card-hascaption">
                 <div class="inkling-gallery-container">
@@ -1298,7 +1300,7 @@ describe('BaseGalleryNode', function () {
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-gallery-card inkling-width-wide inkling-card-hascaption">
                 <div class="inkling-gallery-container">
@@ -1328,7 +1330,7 @@ describe('BaseGalleryNode', function () {
         () => editor,
         async function () {
           const galleryNode = $createBaseGalleryNode({
-            images: [
+            images: unsafeCast<GalleryImage[]>([
               {
                 row: 0,
                 fileName: 'NatGeo01.jpg',
@@ -1341,50 +1343,50 @@ describe('BaseGalleryNode', function () {
                 fileName: 'NatGeo02.jpg',
                 src: '/content/images/2018/08/NatGeo02-10.jpg',
               },
-              null as unknown,
-              7 as unknown,
+              null,
+              7,
               {
                 row: 0,
                 fileName: 'NatGeoBad.jpg',
                 src: '/content/images/2018/08/NatGeoBad.jpg',
                 width: '3200',
                 height: 1600,
-              } as unknown,
+              },
               {
                 row: '0',
                 fileName: 'NatGeoRowBad.jpg',
                 src: '/content/images/2018/08/NatGeoRowBad.jpg',
                 width: 3200,
                 height: 1600,
-              } as unknown,
+              },
               {
                 row: -1,
                 fileName: 'NatGeoNegativeRow.jpg',
                 src: '/content/images/2018/08/NatGeoNegativeRow.jpg',
                 width: 3200,
                 height: 1600,
-              } as unknown,
+              },
               {
                 row: 0.5,
                 fileName: 'NatGeoFractionalRow.jpg',
                 src: '/content/images/2018/08/NatGeoFractionalRow.jpg',
                 width: 3200,
                 height: 1600,
-              } as unknown,
+              },
               {
                 row: 0,
                 fileName: 'NatGeoZeroWidth.jpg',
                 src: '/content/images/2018/08/NatGeoZeroWidth.jpg',
                 width: 0,
                 height: 1600,
-              } as unknown,
+              },
               {
                 row: 0,
                 fileName: 'NatGeoZeroHeight.jpg',
                 src: '/content/images/2018/08/NatGeoZeroHeight.jpg',
                 width: 3200,
                 height: 0,
-              } as unknown,
+              },
               {
                 row: 0,
                 fileName: 'NatGeo03.jpg',
@@ -1392,12 +1394,12 @@ describe('BaseGalleryNode', function () {
                 width: 3200,
                 height: 1600,
               },
-            ] as GalleryImage[],
+            ]),
             caption: 'Test caption',
           })
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, canTransformImage: () => false })
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-gallery-card inkling-width-wide inkling-card-hascaption">
                 <div class="inkling-gallery-container">
@@ -1456,7 +1458,7 @@ describe('BaseGalleryNode', function () {
 
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-          const output = (element as HTMLElement).outerHTML
+          const output = htmlElement(element).outerHTML
 
           expect(output).toMatch(/width="2000"/)
           expect(output).toMatch(/height="1000"/)
@@ -1543,11 +1545,11 @@ describe('BaseGalleryNode', function () {
             caption: '',
           })
 
-          delete (exportOptions.imageOptimization as Record<string, unknown>).contentImageSizes
+          delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
           await expectHtml(
-            (element as HTMLElement).outerHTML,
+            htmlElement(element).outerHTML,
             `
               <figure class="inkling-card inkling-gallery-card inkling-width-wide">
                 <div class="inkling-gallery-container">
@@ -1671,11 +1673,11 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete (exportOptions.imageOptimization as Record<string, unknown>).defaultMaxWidth
+            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             await expectHtml(
-              (element as HTMLElement).outerHTML,
+              htmlElement(element).outerHTML,
               `
                 <figure class="inkling-card inkling-gallery-card inkling-width-wide">
                   <div class="inkling-gallery-container">
@@ -1745,12 +1747,12 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete (exportOptions.imageOptimization as Record<string, unknown>).defaultMaxWidth
+            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).defaultMaxWidth
             exportOptions.siteUrl = 'https://localhost:2368'
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
             await expectHtml(
-              (element as HTMLElement).outerHTML,
+              htmlElement(element).outerHTML,
               `
                 <figure class="inkling-card inkling-gallery-card inkling-width-wide">
                   <div class="inkling-gallery-container">
@@ -1813,10 +1815,10 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            delete (exportOptions.imageOptimization as Record<string, unknown>).contentImageSizes
+            delete unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).contentImageSizes
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            expect((element as HTMLElement).outerHTML).not.toContain('srcset=')
+            expect(htmlElement(element).outerHTML).not.toContain('srcset=')
           },
         ),
       )
@@ -1838,10 +1840,10 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            ;(exportOptions.imageOptimization as Record<string, unknown>).srcsets = false
+            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            expect((element as HTMLElement).outerHTML).not.toContain('srcset=')
+            expect(htmlElement(element).outerHTML).not.toContain('srcset=')
           },
         ),
       )
@@ -1874,7 +1876,7 @@ describe('BaseGalleryNode', function () {
 
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
             const sizes = output.match(/sizes="(.*?)"/g)
 
             expect(sizes).toHaveLength(1)
@@ -1903,9 +1905,7 @@ describe('BaseGalleryNode', function () {
 
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            expect((element as HTMLElement).outerHTML).toMatch(
-              /standard\.jpg 2000w" sizes="\(min-width: 1200px\) 1200px"/,
-            )
+            expect(htmlElement(element).outerHTML).toMatch(/standard\.jpg 2000w" sizes="\(min-width: 1200px\) 1200px"/)
           },
         ),
       )
@@ -1929,9 +1929,7 @@ describe('BaseGalleryNode', function () {
 
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            expect((element as HTMLElement).outerHTML).toMatch(
-              /standard\.jpg 1000w" sizes="\(min-width: 720px\) 720px"/,
-            )
+            expect(htmlElement(element).outerHTML).toMatch(/standard\.jpg 1000w" sizes="\(min-width: 720px\) 720px"/)
           },
         ),
       )
@@ -1960,10 +1958,10 @@ describe('BaseGalleryNode', function () {
               ],
             })
 
-            ;(exportOptions.imageOptimization as Record<string, unknown>).srcsets = false
+            unsafeCast<Record<string, unknown>>(exportOptions.imageOptimization).srcsets = false
             const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-            const output = (element as HTMLElement).outerHTML
+            const output = htmlElement(element).outerHTML
             const sizes = output.match(/sizes="(.*?)"/g)
 
             expect(sizes ?? null).toBeNull()
@@ -1991,7 +1989,7 @@ describe('BaseGalleryNode', function () {
             caption: '',
           })
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, imageBaseUrl: cdnUrl })
-          const img = (element as HTMLElement).querySelector('img')!
+          const img = htmlElement(element).querySelector('img')!
 
           expect(img.getAttribute('width')).toBe('2000')
           expect(img.getAttribute('height')).toBe('1000')
@@ -2018,7 +2016,7 @@ describe('BaseGalleryNode', function () {
             caption: '',
           })
           const { element } = galleryNode.exportDOM(editor, { ...exportOptions, imageBaseUrl: cdnUrl })
-          const html = (element as HTMLElement).outerHTML
+          const html = htmlElement(element).outerHTML
 
           expect(html).toContain(`${cdnUrl}/content/images/size/w600/2018/08/NatGeo01-9.jpg`)
           expect(html).toContain('srcset')
@@ -2046,7 +2044,7 @@ describe('BaseGalleryNode', function () {
           })
           const { element } = galleryNode.exportDOM(editor, exportOptions)
 
-          expect((element as HTMLElement).outerHTML).not.toContain('srcset')
+          expect(htmlElement(element).outerHTML).not.toContain('srcset')
         },
       ),
     )
@@ -2058,7 +2056,7 @@ describe('BaseGalleryNode', function () {
       editorTest(
         () => editor,
         async function () {
-          const node = $createBaseGalleryNode({} as Record<string, unknown>)
+          const node = $createBaseGalleryNode(unsafeCast<Record<string, unknown>>({}))
           expect(node.getTextContent()).toBe('')
 
           node.caption = 'Test caption'

@@ -1,8 +1,10 @@
 import type { AdminMusicDto, MetingSearchHit } from '@kobato/api/contracts/admin/music'
+import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AddMusicView } from '@/ui/music/AddMusicView'
@@ -11,55 +13,72 @@ import { MusicDetailView } from '@/ui/music/MusicDetailView'
 import { MusicsView, SortIcon } from '@/ui/music/MusicsView'
 import { MusicPlayerProvider } from '@/ui/music/player/music-player-context'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.infinite = {
-  data: { pages: [] as { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] } as
-    | { pages: { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] }
-    | undefined,
+  data: unsafeCast<{ pages: { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] } | undefined>({
+    pages: [] as { musics: AdminMusicDto[]; total: number; hasMore: boolean }[],
+  }),
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
   isFetchingNextPage: false,
   hasNextPage: false,
-  error: null as unknown,
+  error: null,
   fetchNextPage: vi.fn(),
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
   setQueryData: vi.fn(),
   removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
-const searchHookMock = vi.hoisted(() => ({
-  state: {
-    results: [] as MetingSearchHit[],
+const searchHookMock = vi.hoisted(() => {
+  const state: {
+    results: MetingSearchHit[]
+    hasMore: boolean
+    isSearching: boolean
+    isLoadingMore: boolean
+    error: string | null
+    search: Mock
+    loadMore: Mock
+    reset: Mock
+  } = {
+    results: [],
     hasMore: false,
     isSearching: false,
     isLoadingMore: false,
-    error: null as string | null,
+    error: null,
     search: vi.fn(),
     loadMore: vi.fn(),
     reset: vi.fn(),
-  },
-}))
+  }
+  return { state }
+})
 
 const usemetingmusicsearch = await import('@/ui/music/use-meting-music-search')
 vi.spyOn(usemetingmusicsearch, 'useMetingMusicSearch').mockImplementation(() => searchHookMock.state)
@@ -117,6 +136,8 @@ describe('MusicsView render branches', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
   })
 
@@ -135,6 +156,12 @@ describe('MusicsView render branches', () => {
       isError: true,
       error: { message: 'upstream timeout' },
       data: undefined,
+      isFetching: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderMusics()
     expect(html).toContain('还没有音乐')
@@ -146,6 +173,14 @@ describe('MusicsView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ musics: [], total: 0, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderMusics()
     expect(html).toContain('还没有音乐')
@@ -161,6 +196,14 @@ describe('MusicsView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ musics: [a, b], total: 2, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderMusics()
     expect(html).toContain('蓝色风暴')
@@ -180,6 +223,12 @@ describe('MusicsView render branches', () => {
       isFetchingNextPage: true,
       hasNextPage: true,
       data: { pages: [{ musics: [a], total: 30, hasMore: true }] },
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderMusics()
     expect(html).toContain('蓝色风暴')
@@ -194,6 +243,14 @@ describe('MusicsView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ musics: [a], total: 1, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = renderMusics()
     expect(html).toContain('aria-label="排序"')
@@ -246,6 +303,8 @@ describe('MusicDetailView render branches', () => {
       isPending: false,
       isError: true,
       error: { message: '数据库连接失败' },
+      isFetching: false,
+      refetch: vi.fn(),
     }
     const html = renderDetail()
     expect(html).toContain('加载失败')
@@ -259,6 +318,10 @@ describe('MusicDetailView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { music: null },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = renderDetail()
     expect(html).toContain('未找到该歌曲')
@@ -278,6 +341,10 @@ describe('MusicDetailView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { music },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = renderDetail()
     expect(html).toContain('青花瓷')
@@ -305,6 +372,10 @@ describe('MusicDetailView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { music },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = renderDetail()
     expect(html).toContain('无封面曲')
@@ -319,6 +390,10 @@ describe('MusicDetailView render branches', () => {
       isLoading: false,
       isPending: false,
       data: { music },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = renderDetail()
     expect(html).toContain('纯音乐')

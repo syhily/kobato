@@ -14,7 +14,7 @@ import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 function selectText(editor: LexicalEditor, text: string): Promise<void> {
@@ -42,8 +42,8 @@ describe('FloatingFormatToolbar', () => {
         toolbarItemType="link"
         toolbarRef={createRef<HTMLDivElement>()}
         onClose={onClose}
-        onOpenLink={() => {}}
-        onOpenSnippet={() => {}}
+        onOpenLink={() => undefined}
+        onOpenSnippet={() => undefined}
       />,
     )
 

@@ -1,6 +1,7 @@
 import type { BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
 import type { FocusEvent } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { headerFieldWriter, type HeaderNodeWriter } from '@kobato/inkling/nodes/header/header-field-writer'
 import { describe, expect, it } from 'vitest'
 
@@ -8,14 +9,14 @@ function createWriteCapture() {
   const applied: Array<Partial<BaseHeaderNode>> = []
   const write: HeaderNodeWriter = (update) => {
     const node: Partial<BaseHeaderNode> = {}
-    update(node as BaseHeaderNode)
+    update(unsafeCast<BaseHeaderNode>(node))
     applied.push(node)
   }
   return { applied, write }
 }
 
 function blurEvent(value: string): FocusEvent<HTMLInputElement> {
-  return { target: { value } } as FocusEvent<HTMLInputElement>
+  return unsafeCast<FocusEvent<HTMLInputElement>>({ target: { value } })
 }
 
 describe('headerFieldWriter', () => {

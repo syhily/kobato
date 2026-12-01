@@ -4,6 +4,7 @@ import { Input } from '@kobato/inkling/components/ui/Input'
 import { KeyboardSelectionWithGroups } from '@kobato/inkling/components/ui/KeyboardSelectionWithGroups'
 import { Spinner } from '@kobato/inkling/components/ui/Spinner'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { cx } from '@kobato/inkling/utils/cx'
 import {
   type ReactNode,
   type MouseEvent,
@@ -24,6 +25,19 @@ export interface InputListGroupData<T extends InputListItemData = InputListItemD
   items: T[]
 }
 
+export const LIST_ITEM_CLASSES = {
+  search:
+    'my-0.5 flex cursor-pointer items-center justify-between gap-3 rounded-md px-4 py-2 text-left text-black dark:text-white',
+  settings: 'm-0 cursor-pointer px-3 py-chrome-icon text-left hover:bg-grey-100 dark:hover:bg-grey-925',
+} as const
+
+const LIST_ITEM_SELECTED_CLASSES = {
+  search: 'bg-grey-100 dark:bg-grey-900',
+  settings: 'bg-grey-100 dark:bg-grey-925',
+} as const
+
+export type InputListItemVariant = keyof typeof LIST_ITEM_CLASSES
+
 function isGroupList<T extends InputListItemData>(
   listOptions: T[] | InputListGroupData<T>[] | undefined,
 ): listOptions is InputListGroupData<T>[] {
@@ -36,7 +50,7 @@ export function InputListLoadingItem({ dataTestId }: { dataTestId: string }) {
   return (
     <Delayed>
       <li className={`mb-0 px-4 py-2 text-left`} data-testid={`${dataTestId}-loading`}>
-        <span className="text-grey-900 block text-sm leading-tight font-medium dark:text-white">
+        <span className="block text-sm leading-tight font-medium text-grey-900 dark:text-white">
           {labels['search.loading']}
         </span>
       </li>
@@ -51,8 +65,7 @@ export function InputListItem<T extends InputListItemData = InputListItemData>({
   onClick,
   onMouseOver,
   scrollIntoView,
-  className,
-  selectedClassName,
+  variant,
   children,
 }: {
   dataTestId: string
@@ -61,8 +74,7 @@ export function InputListItem<T extends InputListItemData = InputListItemData>({
   onClick: (item: T) => void
   onMouseOver: () => void
   scrollIntoView: boolean
-  className: string
-  selectedClassName?: string
+  variant: InputListItemVariant
   children: ReactNode
 }) {
   const itemRef = useRef<HTMLLIElement>(null)
@@ -81,16 +93,18 @@ export function InputListItem<T extends InputListItemData = InputListItemData>({
   const pointerClassName = !item.value ? 'pointer-events-none' : ''
 
   return (
-    <li
-      ref={itemRef}
-      aria-selected={selected}
-      className={`${selected ? selectedClassName : ''} ${pointerClassName} ${className}`}
-      data-testid={`${dataTestId}-listOption`}
-      role="option"
-      onMouseDownCapture={handleMouseDown}
-      onMouseOver={onMouseOver}
-    >
-      {children}
+    <li ref={itemRef} className={pointerClassName} data-testid={`${dataTestId}-listOption`}>
+      <button
+        aria-selected={selected}
+        className={cx(selected && LIST_ITEM_SELECTED_CLASSES[variant], LIST_ITEM_CLASSES[variant])}
+        role="option"
+        type="button"
+        onMouseDownCapture={handleMouseDown}
+        onMouseOver={onMouseOver}
+        onFocus={onMouseOver}
+      >
+        {children}
+      </button>
     </li>
   )
 }
@@ -106,7 +120,7 @@ export function InputListGroup({
 }) {
   return (
     <li
-      className="border-grey-200 text-grey-600 dark:border-grey-900 mt-2 mb-0 flex items-center justify-between border-t px-4 pt-3 pb-2 text-[1.1rem] font-semibold tracking-wide uppercase first-of-type:mt-0 first-of-type:border-t-0"
+      className="mt-2 mb-0 flex items-center justify-between border-t border-grey-200 px-4 pt-3 pb-2 text-ui-xs font-semibold tracking-wide text-grey-600 uppercase first-of-type:mt-0 first-of-type:border-t-0 dark:border-grey-900"
       data-testid={`${dataTestId}-listGroup`}
     >
       <div className="flex items-center gap-1.5">
@@ -124,12 +138,8 @@ export function InputListGroup({
 const renderEmptyGroup = () => <></>
 
 export function InputList<T extends InputListItemData = InputListItemData>({
-  autoFocus,
-  className,
-  inputClassName,
-  dropdownClassName,
-  dropdownPlacementBottomClass,
-  dropdownPlacementTopClass,
+  focusOnMount,
+  variant = 'default',
   dataTestId,
   listOptions,
   isLoading,
@@ -139,12 +149,8 @@ export function InputList<T extends InputListItemData = InputListItemData>({
   onSelect,
   getItem,
 }: {
-  autoFocus?: boolean
-  className?: string
-  inputClassName?: string
-  dropdownClassName?: string
-  dropdownPlacementBottomClass?: string
-  dropdownPlacementTopClass?: string
+  focusOnMount?: boolean
+  variant?: 'default' | 'search'
   dataTestId: string
   listOptions?: T[] | InputListGroupData<T>[]
   isLoading?: boolean
@@ -187,10 +193,10 @@ export function InputList<T extends InputListItemData = InputListItemData>({
 
   return (
     <>
-      <div className={`relative z-0 ${className || ''}`}>
+      <div className="relative z-0">
         <Input
-          autoFocus={autoFocus}
-          className={inputClassName}
+          focusOnMount={focusOnMount}
+          variant={variant === 'search' ? 'search' : undefined}
           dataTestId={dataTestId}
           placeholder={placeholder}
           value={value}
@@ -199,12 +205,7 @@ export function InputList<T extends InputListItemData = InputListItemData>({
           onFocus={onFocus}
         />
         {showSuggestions && (
-          <DropdownContainer
-            className={dropdownClassName}
-            dataTestId={dataTestId}
-            placementBottomClass={dropdownPlacementBottomClass}
-            placementTopClass={dropdownPlacementTopClass}
-          >
+          <DropdownContainer variant={variant} dataTestId={dataTestId}>
             {isLoading && !listOptions?.length && <InputListLoadingItem dataTestId={dataTestId} />}
             {isGroupList(listOptions) ? (
               <KeyboardSelectionWithGroups

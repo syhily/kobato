@@ -4,6 +4,7 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { XIcon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
+import { cva, type VariantProps } from '@/ui/design/lib/cva'
 import { useI18n } from '@/ui/document/I18nProvider'
 
 function Sheet({ ...props }: ComponentProps<typeof BaseDialog.Root>) {
@@ -27,7 +28,7 @@ function SheetBackdrop({ className, ...props }: ComponentProps<typeof BaseDialog
     <BaseDialog.Backdrop
       data-slot="sheet-backdrop"
       className={cn(
-        'fixed inset-0 z-(--z-modal) bg-scrim/80 backdrop-blur-sm transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0',
+        'fixed inset-0 z-(--z-modal) bg-scrim/80 backdrop-blur-sm transition-all duration-350 ease-out-expo data-ending-style:opacity-0 data-starting-style:opacity-0',
         className,
       )}
       {...props}
@@ -44,12 +45,50 @@ const sideClasses = {
     'inset-x-0 bottom-0 h-auto border-t data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full',
 } as const
 
+const sheetContentVariants = cva('', {
+  variants: {
+    variant: {
+      default: '',
+      sidebar: 'w-sidebar-drawer max-w-96 border-r-0 bg-sidebar p-0 text-sidebar-foreground',
+    },
+    size: {
+      default: '',
+      md: 'sm:max-w-md',
+      lg: 'sm:max-w-140',
+      xl: 'sm:max-w-160',
+    },
+    bare: {
+      true: 'gap-0 p-0',
+    },
+    full: {
+      true: 'w-full',
+    },
+    scrollable: {
+      true: 'min-h-0',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+    size: 'default',
+  },
+})
+
+export interface SheetContentProps
+  extends ComponentProps<typeof BaseDialog.Popup>, VariantProps<typeof sheetContentVariants> {
+  side?: keyof typeof sideClasses
+}
+
 function SheetContent({
   className,
   children,
   side = 'right',
+  variant,
+  size,
+  bare,
+  full,
+  scrollable,
   ...props
-}: ComponentProps<typeof BaseDialog.Popup> & { side?: keyof typeof sideClasses }) {
+}: SheetContentProps) {
   const { t } = useI18n()
   return (
     <SheetPortal>
@@ -58,8 +97,9 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          'fixed z-(--z-modal) flex flex-col gap-4 bg-background shadow-modal transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)]',
+          'fixed z-(--z-modal) flex flex-col gap-4 bg-background shadow-modal transition-all duration-350 ease-out-expo',
           sideClasses[side],
+          sheetContentVariants({ variant, size, bare, full, scrollable }),
           className,
         )}
         {...props}
@@ -77,18 +117,57 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="sheet-header" className={cn('flex flex-col gap-1.5 p-4', className)} {...props} />
+const sheetHeaderVariants = cva('flex flex-col gap-1.5 p-4', {
+  variants: {
+    variant: {
+      default: '',
+      bar: 'flex-row items-center gap-2 border-b pr-12',
+    },
+    separated: {
+      true: 'border-b',
+    },
+    pinned: {
+      true: 'shrink-0',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
+
+export interface SheetHeaderProps extends ComponentProps<'div'>, VariantProps<typeof sheetHeaderVariants> {}
+
+function SheetHeader({ className, variant, separated, pinned, ...props }: SheetHeaderProps) {
+  return (
+    <div
+      data-slot="sheet-header"
+      className={cn(sheetHeaderVariants({ variant, separated, pinned }), className)}
+      {...props}
+    />
+  )
 }
 
 function SheetFooter({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="sheet-footer" className={cn('mt-auto flex flex-col gap-2 p-4', className)} {...props} />
 }
 
-function SheetTitle({ className, ...props }: ComponentProps<typeof BaseDialog.Title>) {
-  return (
-    <BaseDialog.Title data-slot="sheet-title" className={cn('font-semibold text-foreground', className)} {...props} />
-  )
+const sheetTitleVariants = cva('font-semibold text-foreground', {
+  variants: {
+    size: {
+      default: '',
+      base: 'text-base',
+    },
+  },
+  defaultVariants: {
+    size: 'default',
+  },
+})
+
+export interface SheetTitleProps
+  extends ComponentProps<typeof BaseDialog.Title>, VariantProps<typeof sheetTitleVariants> {}
+
+function SheetTitle({ className, size, ...props }: SheetTitleProps) {
+  return <BaseDialog.Title data-slot="sheet-title" className={cn(sheetTitleVariants({ size }), className)} {...props} />
 }
 
 function SheetDescription({ className, ...props }: ComponentProps<typeof BaseDialog.Description>) {

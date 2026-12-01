@@ -1,7 +1,9 @@
 import type { ServerType } from '@hono/node-server'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { root } from '@kobato/server/infra/logger'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 interface ProvisionOptions {
   site: unknown
@@ -15,10 +17,10 @@ const h = vi.hoisted(() => {
   const bindServer = { id: 'bind' }
   const hostServer = { id: 'host' }
   const provisionOptions: ProvisionOptions[] = []
-  const getInstallState = vi.fn()
-  const getSetupToken = vi.fn()
-  const getProcessPool = vi.fn()
-  const updateBlogSettingsSection = vi.fn()
+  const getInstallState = vi.fn<(...args: unknown[]) => unknown>()
+  const getSetupToken = vi.fn<(...args: unknown[]) => unknown>()
+  const getProcessPool = vi.fn<(...args: unknown[]) => unknown>()
+  const updateBlogSettingsSection = vi.fn<(...args: unknown[]) => unknown>()
   return {
     calls,
     db,
@@ -179,7 +181,8 @@ const COLD_BOOT = [
 ]
 
 function serverId(server: unknown): string {
-  return (server as { id?: string } | null)?.id ?? 'null'
+  const id = typeof server === 'object' && server !== null ? assertRecord(server).id : undefined
+  return typeof id === 'string' ? id : 'null'
 }
 
 function recordingOnListening() {
@@ -189,8 +192,8 @@ function recordingOnListening() {
 }
 
 describe('bootstrap/start-kobato', () => {
-  let warnSpy: ReturnType<typeof vi.spyOn>
-  let infoSpy: ReturnType<typeof vi.spyOn>
+  let warnSpy: MockInstance<typeof root.warn>
+  let infoSpy: MockInstance<typeof root.info>
 
   beforeEach(() => {
     h.calls.length = 0
@@ -239,7 +242,7 @@ describe('bootstrap/start-kobato', () => {
   it('registers the host HTTP server instead of binding in host mode', async () => {
     await startKobato({
       assetsRoot: ASSETS_ROOT,
-      listener: { mode: 'host', server: h.hostServer as unknown as ServerType },
+      listener: { mode: 'host', server: unsafeCast<ServerType>(h.hostServer) },
       onListening: recordingOnListening(),
     })
 

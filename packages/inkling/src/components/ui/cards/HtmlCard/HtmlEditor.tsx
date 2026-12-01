@@ -1,3 +1,5 @@
+import type { EditorView } from '@codemirror/view'
+
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { html as langHtml } from '@codemirror/lang-html'
 import { keymap } from '@codemirror/view'
@@ -27,6 +29,10 @@ export default function HtmlEditor({
     [updateHtml],
   )
 
+  const onCreateEditor = useCallback((view: EditorView) => {
+    view.focus()
+  }, [])
+
   const extensions = darkMode ? darkExtensions : lightExtensions
 
   const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
@@ -36,8 +42,14 @@ export default function HtmlEditor({
   }, [])
 
   return (
-    <div className="not-inkling-prose min-h-[17rem]" onKeyDown={handleKeyDown}>
-      <CodeMirror autoFocus={true} basicSetup={false} extensions={extensions} value={initialHtml} onChange={onChange} />
+    <div className="not-inkling-prose min-h-42.5" onKeyDown={handleKeyDown}>
+      <CodeMirror
+        basicSetup={false}
+        extensions={extensions}
+        value={initialHtml}
+        onChange={onChange}
+        onCreateEditor={onCreateEditor}
+      />
     </div>
   )
 }

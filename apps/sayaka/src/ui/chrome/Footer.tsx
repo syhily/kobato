@@ -14,14 +14,14 @@ export function Footer() {
 
   return (
     <footer className="mt-4 flex flex-1 flex-col items-center justify-center gap-1 border-t border-line py-6 text-center text-xs md:mt-4 md:py-8 lg:mt-5 lg:py-10">
-      <div className="flex flex-row flex-wrap justify-center gap-[0.5em]">
+      <div className="flex flex-row flex-wrap justify-center gap-footer-gap">
         <span>{t('public.chrome.copyright', { start: initialYear, end: thisYear })} </span>
         <a href={website} title={title} rel="home" className="text-ink-1 hover:text-brand">
           {title}
         </a>
       </div>
       {hasIcp && (
-        <div className="flex flex-row flex-wrap justify-center gap-[0.5em]">
+        <div className="flex flex-row flex-wrap justify-center gap-footer-gap">
           {icpNo && (
             <a
               href="https://beian.miit.gov.cn"

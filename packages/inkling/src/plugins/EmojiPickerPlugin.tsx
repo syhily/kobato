@@ -33,16 +33,16 @@ interface EmojiMenuItemProps {
 const EmojiMenuItem = function ({ index, isSelected, onClick, onMouseEnter, option }: EmojiMenuItemProps) {
   const { emoji, names } = option.emoji
   const attachRef = useCallback(
-    (element: HTMLLIElement | null) => {
+    (element: HTMLDivElement | null) => {
       option.setRefElement(element)
     },
     [option],
   )
   return (
-    <li
+    <div
       ref={attachRef}
       aria-selected={isSelected}
-      className={`text-grey-800 dark:text-grey-200 mb-0 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 font-sans text-sm leading-[1.65] tracking-wide whitespace-nowrap ${isSelected ? 'bg-grey-100 text-grey-900 dark:bg-grey-900 dark:text-white' : ''}`}
+      className={`mb-0 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 font-sans text-sm leading-picker tracking-wide whitespace-nowrap text-grey-800 dark:text-grey-200 ${isSelected ? 'bg-grey-100 text-grey-900 dark:bg-grey-900 dark:text-white' : ''}`}
       data-testid={'emoji-option-' + index}
       id={'emoji-option-' + index}
       role="option"
@@ -52,21 +52,19 @@ const EmojiMenuItem = function ({ index, isSelected, onClick, onMouseEnter, opti
     >
       <span className="font-serif text-lg">{emoji}</span>
       <span className="truncate">{names[names.length - 1]}</span>
-    </li>
+    </div>
   )
 }
 
-function getPositionStyles() {
+function getEmojiMenuOffset(): string {
   const selection = window.getSelection()
   if (!selection || selection.rangeCount === 0) {
-    return {}
+    return '0px'
   }
   const selectedRange = selection.getRangeAt(0)
   const rangeRect = selectedRange.getBoundingClientRect()
 
-  return {
-    marginTop: `${rangeRect.height}px`,
-  }
+  return `${rangeRect.height}px`
 }
 
 function renderEmojiMenu(
@@ -79,12 +77,14 @@ function renderEmojiMenu(
   if (anchorElementRef.current === null || !searchResults || searchResults.length === 0) {
     return null
   }
+  const emojiMenuStyle: { [key: `--${string}`]: string } = { '--emoji-menu-offset': getEmojiMenuOffset() }
   return (
-    <Portal className="w-[24rem]" to={anchorElementRef.current}>
-      <ul
-        className="dark:bg-grey-950 relative z-10 max-h-[21.4rem] scroll-p-2 list-none overflow-y-auto rounded-md bg-white p-1  shadow-md select-none"
+    <Portal to={anchorElementRef.current}>
+      <div
+        className="relative z-10 max-h-53.5 w-60 scroll-p-2 list-none overflow-y-auto rounded-md bg-white p-1 shadow-md select-none dark:bg-grey-950"
         data-testid="emoji-menu"
-        style={getPositionStyles()}
+        role="listbox"
+        style={emojiMenuStyle}
       >
         {searchResults.map((option, index) => (
           <EmojiMenuItem
@@ -103,7 +103,7 @@ function renderEmojiMenu(
             }}
           />
         ))}
-      </ul>
+      </div>
     </Portal>
   )
 }

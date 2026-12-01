@@ -1,14 +1,15 @@
-import { ImageNode, $createImageNode, type ImageNode as ImageNodeType } from '@kobato/inkling/nodes/ImageNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { ImageNode, $createImageNode, type ImageNodeInstance as ImageNodeType } from '@kobato/inkling/nodes/ImageNode'
 import { imageUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
 const getImageDimensionsSpy = vi
   .spyOn(ink_utils_get_image_dimensions, 'getImageDimensions')
-  .mockImplementation(vi.fn() as never)
+  .mockImplementation(unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()))
 const getImageDimensions = getImageDimensionsSpy
 
 afterAll(() => {
@@ -17,14 +18,14 @@ afterAll(() => {
 
 describe('imageUploadIntent', () => {
   let editor: LexicalEditor
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
+  let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
+  let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: [ImageNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [ImageNode], onError: () => undefined })
     getImageDimensions.mockResolvedValue({ width: 100, height: 200 })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob://image-preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -54,7 +55,7 @@ describe('imageUploadIntent', () => {
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob://image-preview')
 
     editor.getEditorState().read(() => {
-      const imageNode = $getNodeByKey(nodeKey) as ImageNodeType | null
+      const imageNode = unsafeCast<ImageNodeType | null>($getNodeByKey(nodeKey))
       expect(imageNode).not.toBeNull()
       expect(imageNode!.src).toBe('https://example.com/image.png')
       expect(imageNode!.previewSrc).toBeNull()

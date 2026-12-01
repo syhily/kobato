@@ -1,5 +1,6 @@
 import type { GifData } from '@kobato/inkling/services/gif'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import GifSelector from '@kobato/inkling/components/ui/GifSelector'
 import {
   createGifBrowser,
@@ -115,7 +116,7 @@ describe('GifSelector: snapshot rendering', () => {
   })
 
   it('renders the loading state while the first page is in flight', async () => {
-    await renderSelector({ fetchImpl: () => new Promise<GifFetchOutcome>(() => {}) })
+    await renderSelector({ fetchImpl: () => new Promise<GifFetchOutcome>(() => undefined) })
 
     expect(document.querySelector('.animate-spin')).toBeInTheDocument()
     expect(screen.queryByTestId('gif-item')).not.toBeInTheDocument()
@@ -126,7 +127,7 @@ describe('GifSelector: snapshot rendering', () => {
       next: 'cursor-2',
       fetchImpl: (url) =>
         url.includes('pos=')
-          ? new Promise<GifFetchOutcome>(() => {})
+          ? new Promise<GifFetchOutcome>(() => undefined)
           : Promise.resolve({ ok: true, results: [createGif(0)], next: 'cursor-2' }),
     })
 
@@ -392,7 +393,7 @@ describe('GifSelector: scroll pagination, click-outside, and resize', () => {
   it('loads the next page when scrolled near the bottom', async () => {
     const { fetchPage } = await renderSelector({ next: 'cursor-2' })
 
-    const scrollContainer = document.querySelector('[data-testid="gif-selector"] .overflow-auto') as HTMLDivElement
+    const scrollContainer = document.querySelector<HTMLDivElement>('[data-testid="gif-selector"] .overflow-auto')!
     setScrollProps(scrollContainer, 1000, 500, 1500)
     await act(async () => {
       fireEvent.scroll(scrollContainer)
@@ -406,7 +407,7 @@ describe('GifSelector: scroll pagination, click-outside, and resize', () => {
   it('does not load the next page when not scrolled near the bottom', async () => {
     const { fetchPage } = await renderSelector({ next: 'cursor-2' })
 
-    const scrollContainer = document.querySelector('[data-testid="gif-selector"] .overflow-auto') as HTMLDivElement
+    const scrollContainer = document.querySelector<HTMLDivElement>('[data-testid="gif-selector"] .overflow-auto')!
     setScrollProps(scrollContainer, 100, 500, 2000)
     fireEvent.scroll(scrollContainer)
 
@@ -424,36 +425,38 @@ describe('GifSelector: scroll pagination, click-outside, and resize', () => {
   })
 
   it('rebalances columns when the container width changes', async () => {
-    let callback: ResizeObserverCallback = () => {}
+    let callback: ResizeObserverCallback = () => undefined
     const OriginalResizeObserver = globalThis.ResizeObserver
-    globalThis.ResizeObserver = class MockResizeObserver {
-      constructor(cb: ResizeObserverCallback) {
-        callback = cb
-      }
-      observe = vi.fn()
-      unobserve = vi.fn()
-      disconnect = vi.fn()
-    } as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver = unsafeCast<typeof ResizeObserver>(
+      class MockResizeObserver {
+        constructor(cb: ResizeObserverCallback) {
+          callback = cb
+        }
+        observe = vi.fn()
+        unobserve = vi.fn()
+        disconnect = vi.fn()
+      },
+    )
 
     try {
       const { browser } = await renderSelector({ gifs: [createGif(0), createGif(1), createGif(2)] })
       expect(browser.getSnapshot().columns).toHaveLength(4)
 
       const entry = (inlineSize: number) =>
-        ({ contentBoxSize: [{ inlineSize }], target: document.createElement('div') }) as unknown as ResizeObserverEntry
+        unsafeCast<ResizeObserverEntry>({ contentBoxSize: [{ inlineSize }], target: document.createElement('div') })
 
       act(() => {
-        callback([entry(400)], {} as ResizeObserver)
+        callback([entry(400)], unsafeCast<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(2)
 
       act(() => {
-        callback([entry(700)], {} as ResizeObserver)
+        callback([entry(700)], unsafeCast<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(3)
 
       act(() => {
-        callback([entry(1000)], {} as ResizeObserver)
+        callback([entry(1000)], unsafeCast<ResizeObserver>({}))
       })
       expect(browser.getSnapshot().columns).toHaveLength(4)
     } finally {

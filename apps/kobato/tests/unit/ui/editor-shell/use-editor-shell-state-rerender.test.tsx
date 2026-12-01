@@ -1,3 +1,4 @@
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
 // @vitest-environment happy-dom
@@ -53,7 +54,7 @@ vi.mock('@/ui/editor-shell/use-editor-keyboard-shortcuts', () => ({
 
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/inkling/tests/utils/lexical'
 
-import type { EditorShellDetail, EntityLike } from '@/ui/editor-shell/editor-shell-types'
+import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
 
@@ -68,7 +69,7 @@ interface Meta {
 
 const emptyMeta: Meta = { title: '', slug: '', published: false, publishedAt: '' }
 
-function makeCreateArgs() {
+function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   return {
     mode: 'create' as const,
     emptyMeta,
@@ -79,8 +80,21 @@ function makeCreateArgs() {
       publishedAt: '',
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
-    localDraftConfig: {} as never,
-    createDraftConfig: {} as never,
+    localDraftConfig: {
+      keyPrefix: 'test-post',
+      broadcastName: 'test-post-broadcast',
+      editType: 'post-edit',
+      bodySchema: lexicalEditorStateSchema,
+    },
+    createDraftConfig: {
+      keyPrefix: 'test-post-new',
+      sessionKey: 'test-post-new-session',
+      broadcastName: 'test-post-new-broadcast',
+      createType: 'post-create',
+      editType: 'post-edit',
+      editKeyPrefix: 'test-post',
+      bodySchema: lexicalEditorStateSchema,
+    },
     upsertMetaFn: vi.fn(),
     saveDraftFn: vi.fn(),
     publishFn: vi.fn(),
@@ -92,7 +106,7 @@ function makeCreateArgs() {
   }
 }
 
-function makeEditArgs() {
+function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   const detail: EditorShellDetail<EntityLike> = {
     entity: {
       id: 'post-1',

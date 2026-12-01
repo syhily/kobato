@@ -1,5 +1,6 @@
 import type { StorageObjectInput } from '@kobato/api/contracts/public/storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -77,7 +78,7 @@ describe('storageRouter.object (local driver)', () => {
   })
 
   it('pipes the stored bytes through the stream answer', async () => {
-    const answer = (await callObject({ path: '/storage/images/a.jpg' })) as ReadableStream<Uint8Array>
+    const answer = unsafeCast<ReadableStream<Uint8Array>>(await callObject({ path: '/storage/images/a.jpg' }))
     const chunks: string[] = []
     for await (const chunk of answer) {
       chunks.push(new TextDecoder().decode(chunk))
@@ -204,6 +205,6 @@ describe('storageRouter.object (s3 primary)', () => {
 })
 
 function unsafeCtxHeader(ctx: unknown, name: string): string | null {
-  const headers = (ctx as { responseHeaders: Headers }).responseHeaders
+  const headers = unsafeCast<{ responseHeaders: Headers }>(ctx).responseHeaders
   return headers.get(name)
 }

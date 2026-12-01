@@ -1,4 +1,4 @@
-import type { VideoNode } from '@kobato/inkling/nodes/VideoNode'
+import type { VideoNodeInstance } from '@kobato/inkling/nodes/VideoNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { VideoCard } from '@kobato/inkling/components/ui/cards/VideoCard'
@@ -7,7 +7,7 @@ import { useInklingHostEssentials } from '@kobato/inkling/context/InklingHostInt
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useMediaCardUpload, useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
 import { usePreviewLease } from '@kobato/inkling/hooks/usePreviewLease'
-import { $isVideoNode } from '@kobato/inkling/nodes/base/index'
+import { $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
 import { isCardWidth, normalizeCardWidth } from '@kobato/inkling/nodes/base/utils/card-widths'
 import { customThumbnailUploadIntent, videoFlowUploadIntent, type UploadFn } from '@kobato/inkling/nodes/upload-intent'
 import extractVideoMetadata, { type VideoMetadata } from '@kobato/inkling/utils/extract-video-metadata'
@@ -173,7 +173,7 @@ export function VideoNodeComponent({
   )
 }
 
-export function renderVideoCard(node: VideoNode) {
+export function renderVideoCard(node: VideoNodeInstance) {
   const cardWidth = normalizeCardWidth(node.cardWidth) ?? 'regular'
   return (
     <VideoNodeComponent

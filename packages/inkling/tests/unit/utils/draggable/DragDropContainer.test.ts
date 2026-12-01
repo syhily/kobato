@@ -88,7 +88,7 @@ describe('DragDropContainer', () => {
     const handlers = createHandlers()
     const container = new DragDropContainer(containerElement, handlers)
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     expect(draggable.dataset.inklingDndDraggable).toBe('true')
 
     container.refresh()
@@ -103,7 +103,7 @@ describe('DragDropContainer', () => {
     handlers.draggable.createDragPreviewElement = vi.fn().mockReturnValue({ element: customDragPreviewElement })
 
     const container = new DragDropContainer(containerElement, handlers)
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const info = cardDrag({ element: draggable, nodeKey: 'fixture-key' })
 
     const dragPreview = container.createDragPreviewElement(info)
@@ -114,7 +114,7 @@ describe('DragDropContainer', () => {
     const handlers = createHandlers()
     const container = new DragDropContainer(containerElement, handlers)
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.src = 'https://example.com/image.png'
     img.width = 400
@@ -133,7 +133,7 @@ describe('DragDropContainer', () => {
     const handlers = createHandlers()
     const container = new DragDropContainer(containerElement, handlers)
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.src = 'https://example.com/image.png'
     img.width = 200
@@ -150,7 +150,7 @@ describe('DragDropContainer', () => {
     const handlers = createHandlers()
     const container = new DragDropContainer(containerElement, handlers)
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const info = cardDrag({ cardName: 'file', nodeKey: 'fixture-key', element: draggable })
 
     const dragPreviewElement = container.createDragPreviewElement(info)

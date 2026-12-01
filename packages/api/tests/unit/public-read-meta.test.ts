@@ -2,6 +2,7 @@ import type { NoMeta, RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 
 import { accountContract } from '@kobato/api/account-contract'
 import { adminContract } from '@kobato/api/admin-contract'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicContract } from '@kobato/api/public-contract'
 import { isContractProcedure } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
@@ -42,7 +43,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
     if (isContractProcedure(value)) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
-      for (const [nestedPath, nestedLeaf] of leavesOf(value as Record<string, unknown>, path)) {
+      for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
         leaves.set(nestedPath, nestedLeaf)
       }
     }
@@ -51,7 +52,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function publicReadMetaOf(leaf: unknown): unknown {
-  return (leaf as { '~orpc': { meta: { publicRead?: unknown } } })['~orpc'].meta.publicRead
+  return unsafeCast<{ '~orpc': { meta: { publicRead?: unknown } } }>(leaf)['~orpc'].meta.publicRead
 }
 
 describe('publicRead metadata on the contract tree', () => {
@@ -87,7 +88,7 @@ describe('publicRead metadata on the contract tree', () => {
   })
 
   it('pins the literal meta type on a marked and an unmarked procedure', () => {
-    expectTypeOf(publicContract.content.home['~orpc'].meta).toMatchTypeOf<RpcProcedureMeta>()
+    expectTypeOf(publicContract.content.home['~orpc'].meta).toExtend<RpcProcedureMeta>()
     expectTypeOf(publicContract.content.home['~orpc'].meta.publicRead).toEqualTypeOf<true>()
     expectTypeOf(publicContract.comments.getRaw['~orpc'].meta).toEqualTypeOf<NoMeta>()
     // @ts-expect-error — eligibility is the literal true, not a widened boolean

@@ -14,7 +14,7 @@ function createTestEditor(
 ): LexicalEditor {
   return createEditor({
     namespace: 'test',
-    onError: () => {},
+    onError: () => undefined,
     parentEditor: overrides.parentEditor,
     theme: overrides.theme,
   })

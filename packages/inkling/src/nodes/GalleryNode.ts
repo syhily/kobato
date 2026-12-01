@@ -14,7 +14,7 @@ export { INSERT_GALLERY_COMMAND } from '@kobato/inkling/nodes/cards/card-command
 export type { GalleryNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const GalleryNode = assembleCardNodeOnce(galleryDeclaration)
-export type GalleryNode = InstanceType<typeof GalleryNode>
-export const $createGalleryNode = (dataset: GalleryNodeDataset): GalleryNode => {
+export type GalleryNodeInstance = InstanceType<typeof GalleryNode>
+export const $createGalleryNode = (dataset: GalleryNodeDataset): GalleryNodeInstance => {
   return new GalleryNode(dataset)
 }

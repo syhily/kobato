@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
@@ -6,15 +7,15 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 const serviceMocks = {
   checkForUpdate: vi
     .spyOn(await import('@kobato/server/domains/update/service'), 'checkForUpdate')
-    .mockResolvedValue({ updateAvailable: false } as never),
+    .mockResolvedValue(unsafeCast<never>({ updateAvailable: false })),
   applyUpdate: vi
     .spyOn(await import('@kobato/server/domains/update/service'), 'applyUpdate')
-    .mockResolvedValue({ fromVersion: '6.4.0', toVersion: '6.5.0' } as never),
+    .mockResolvedValue(unsafeCast<never>({ fromVersion: '6.4.0', toVersion: '6.5.0' })),
 }
 const jobMocks = {
   getUpdateJobStatus: vi
     .spyOn(await import('@kobato/server/domains/update/job'), 'getUpdateJobStatus')
-    .mockReturnValue({ state: 'idle', targetVersion: null } as never),
+    .mockReturnValue(unsafeCast<never>({ state: 'idle', targetVersion: null })),
 }
 
 const { RPCHandler } = await import('@orpc/server/fetch')
@@ -99,9 +100,12 @@ describe('admin update controller', () => {
 
   it('rejects non-admin roles on every procedure', async () => {
     const authorCtx = makeAuthedCtx({ role: 'author' })
-    expect((await call('/check', {}, authorCtx)).status).toBe(403)
-    expect((await call('/apply', {}, authorCtx)).status).toBe(403)
-    expect((await call('/status', {}, authorCtx)).status).toBe(403)
+    const awaited1 = await call('/check', {}, authorCtx)
+    expect(awaited1.status).toBe(403)
+    const awaited2 = await call('/apply', {}, authorCtx)
+    expect(awaited2.status).toBe(403)
+    const awaited3 = await call('/status', {}, authorCtx)
+    expect(awaited3.status).toBe(403)
     expect(serviceMocks.checkForUpdate).not.toHaveBeenCalled()
     expect(serviceMocks.applyUpdate).not.toHaveBeenCalled()
   })

@@ -61,7 +61,7 @@ describe('ui/public/comments/comment-item/presentation', () => {
       const depth1 = commentAvatarClass(1)
       const depth2 = commentAvatarClass(2)
       expect(depth1).toContain('size-10')
-      expect(depth2).toContain('size-[30px]')
+      expect(depth2).toContain('size-7.5')
     })
 
     it('commentContentClass adjusts spacing by depth', () => {

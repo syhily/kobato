@@ -123,7 +123,9 @@ export default function AdminInstallRoute({ actionData, loaderData }: Route.Comp
   return (
     <div className="flex flex-col gap-8">
       <header className="text-center">
-        <BrandLogo className="mx-auto mb-10 h-20 w-auto" alt="" />
+        <div className="mx-auto mb-10 h-20 w-fit">
+          <BrandLogo alt="" fit="height" />
+        </div>
         {!loaderData.setupTokenVerified ? (
           <p className="text-base text-muted-foreground md:text-lg">{t('auth.setup.tokenHint')}</p>
         ) : (

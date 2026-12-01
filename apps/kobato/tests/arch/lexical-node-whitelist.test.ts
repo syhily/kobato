@@ -1,5 +1,6 @@
 import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { commentEditorStateSchema } from '@kobato/base/lexical/comment-schema'
 import { COMMENT_EDITOR_NODES } from '@kobato/inkling/headless'
 import { describe, expect, it } from 'vitest'
@@ -126,7 +127,7 @@ describe('contract: lexical node whitelist', () => {
         shadowed.add(entry.replace.getType())
         continue
       }
-      const klass = entry as { getType?: () => string }
+      const klass = unsafeCast<{ getType?: () => string }>(entry)
       if (typeof klass.getType === 'function') {
         classTypes.add(klass.getType())
       }
@@ -147,7 +148,7 @@ describe('contract: lexical node whitelist', () => {
         shadowed.add(entry.replace.getType())
         continue
       }
-      const klass = entry as { getType?: () => string }
+      const klass = unsafeCast<{ getType?: () => string }>(entry)
       if (typeof klass.getType === 'function') {
         classTypes.add(klass.getType())
       }

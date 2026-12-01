@@ -31,14 +31,14 @@ export function CommentAvatar({ comment, depth }: { comment: CommentItemType; de
     setLoadState(image.naturalWidth > 0 ? 'loaded' : 'error')
   }, [])
 
+  const avatarStyle: { [key: `--${string}`]: string | undefined } = {
+    '--avatar': `url('${defaultAvatar}')`,
+  }
+
   return (
     <div
-      className={commentAvatarClass(depth)}
-      style={{
-        backgroundImage: `url('${defaultAvatar}')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
+      className={cn(commentAvatarClass(depth), 'bg-(image:--avatar) bg-cover bg-center bg-no-repeat')}
+      style={avatarStyle}
     >
       <img
         ref={imageRef}
@@ -59,6 +59,10 @@ export function CommentAvatar({ comment, depth }: { comment: CommentItemType; de
 
 export function CommentAuthorLine({ comment }: { comment: CommentItemType }) {
   const authorHref = safeHref(comment.link)
+  const badgeStyle: { [key: `--${string}`]: string | undefined } = {
+    '--badge-bg': comment.badgeColor || 'var(--brand)',
+    '--badge-fg': comment.badgeTextColor || 'var(--canvas)',
+  }
   return (
     <div className={commentAuthorClass}>
       {authorHref === undefined ? (
@@ -74,11 +78,9 @@ export function CommentAuthorLine({ comment }: { comment: CommentItemType }) {
             'inline-flex shrink-0 items-center',
             'px-1.5 py-0.5 leading-badge whitespace-nowrap',
             'rounded-full text-badge font-bold',
+            'bg-(--badge-bg) text-(--badge-fg)',
           )}
-          style={{
-            backgroundColor: comment.badgeColor || 'var(--brand)',
-            color: comment.badgeTextColor || 'var(--canvas)',
-          }}
+          style={badgeStyle}
         >
           {comment.badgeName}
         </span>

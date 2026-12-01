@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import extractVideoMetadata from '@kobato/inkling/utils/extract-video-metadata'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -55,10 +56,10 @@ describe('extractVideoMetadata', () => {
 
     vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
       if (tagName === 'video') {
-        return new MockVideo() as unknown as HTMLElement
+        return unsafeCast<HTMLElement>(new MockVideo())
       }
       if (tagName === 'canvas') {
-        return new MockCanvas() as unknown as HTMLElement
+        return unsafeCast<HTMLElement>(new MockCanvas())
       }
       return originalCreateElement.call(document, tagName)
     })
@@ -88,7 +89,7 @@ describe('extractVideoMetadata', () => {
       if (tagName === 'video') {
         const video = new MockVideo()
         video.load = () => video.dispatchEvent(new Event('error'))
-        return video as unknown as HTMLElement
+        return unsafeCast<HTMLElement>(video)
       }
       return originalCreateElement.call(document, tagName)
     })
@@ -105,8 +106,8 @@ describe('extractVideoMetadata', () => {
       vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
         if (tagName === 'video') {
           const video = new MockVideo()
-          video.load = () => {}
-          return video as unknown as HTMLElement
+          video.load = () => undefined
+          return unsafeCast<HTMLElement>(video)
         }
         return originalCreateElement.call(document, tagName)
       })

@@ -7,6 +7,7 @@ import { mailSchema } from '@kobato/api/floor/settings/sections/mail'
 import { seoSchema } from '@kobato/api/floor/settings/sections/seo'
 import { sidebarSchema } from '@kobato/api/floor/settings/sections/sidebar'
 import { socialsSchema } from '@kobato/api/floor/settings/sections/socials'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 describe('settings/sections/mail', () => {
@@ -164,7 +165,7 @@ describe('settings/sections/content', () => {
       contentSchema.safeParse({
         pagination: { posts: 10, category: 20, tags: 30, search: 40 },
         feed: { full: true, size: 50 },
-        post: { sort: 'sideways' as never },
+        post: { sort: unsafeCast<never>('sideways') },
       }).success,
     ).toBe(false)
   })
@@ -358,7 +359,7 @@ describe('settings/sections/sidebar', () => {
   it('rejects an unknown widget type', () => {
     expect(
       sidebarSchema.safeParse({
-        sidebar: { widgets: [{ type: 'unknown' as never, enabled: true }] },
+        sidebar: { widgets: [{ type: unsafeCast<never>('unknown'), enabled: true }] },
       }).success,
     ).toBe(false)
   })
@@ -382,7 +383,7 @@ describe('settings/sections/sidebar', () => {
   it('rejects an unknown dailyQuote source', () => {
     expect(
       sidebarSchema.safeParse({
-        sidebar: { widgets: [], dailyQuote: { source: 'nope' as never, customQuotes: [] } },
+        sidebar: { widgets: [], dailyQuote: { source: unsafeCast<never>('nope'), customQuotes: [] } },
       }).success,
     ).toBe(false)
   })

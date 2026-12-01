@@ -98,6 +98,7 @@ import {
   webmentionReceiveInputSchema,
   webmentionReceiveOutputSchema,
 } from '@kobato/api/contracts/public/webmentions'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicAnalyticsContract } from '@kobato/api/rpc/public/analytics'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
 import { brandingContract } from '@kobato/api/rpc/public/branding'
@@ -144,7 +145,7 @@ interface ContractSpec {
 
 const CONTRACT_SPECS: Record<string, ContractSpec> = {
   analytics: {
-    contract: publicAnalyticsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(publicAnalyticsContract),
     routes: {
       recordDeviceEnv: {
         method: 'POST',
@@ -155,7 +156,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   observability: {
-    contract: publicObservabilityContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(publicObservabilityContract),
     routes: {
       rumStatus: {
         method: 'GET',
@@ -172,14 +173,14 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   avatar: {
-    contract: avatarContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(avatarContract),
     routes: {
       find: { method: 'GET', path: '/avatar/find', input: avatarFindInputSchema, output: avatarFindOutputSchema },
       image: { method: 'GET', path: '/images/avatar', input: avatarImageInputSchema, output: avatarImageOutputSchema },
     },
   },
   'comments/public': {
-    contract: commentsPublicContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(commentsPublicContract),
     routes: {
       replyComment: {
         method: 'POST',
@@ -214,7 +215,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'comments/own': {
-    contract: commentsOwnContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(commentsOwnContract),
     routes: {
       updateOwn: {
         method: 'POST',
@@ -237,7 +238,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'comments/token': {
-    contract: commentsTokenContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(commentsTokenContract),
     routes: {
       revokeToken: {
         method: 'POST',
@@ -254,7 +255,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   likes: {
-    contract: likesContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(likesContract),
     routes: {
       increase: { method: 'POST', path: '/likes/increase', input: likeIncreaseInput, output: likeIncreaseOutput },
       decrease: { method: 'POST', path: '/likes/decrease', input: likeDecreaseInput, output: likeDecreaseOutput },
@@ -262,13 +263,13 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   friends: {
-    contract: friendsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(friendsContract),
     routes: {
       apply: { method: 'POST', path: '/friends/apply', input: applyFriendSchema, output: friendsApplyOutputSchema },
     },
   },
   notifications: {
-    contract: notificationsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(notificationsContract),
     routes: {
       list: {
         method: 'GET',
@@ -304,7 +305,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   newsletter: {
-    contract: newsletterContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(newsletterContract),
     routes: {
       subscribe: {
         method: 'POST',
@@ -327,7 +328,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'content/bootstrap': {
-    contract: contentBootstrapContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(contentBootstrapContract),
     routes: {
       bootstrap: {
         method: 'GET',
@@ -338,7 +339,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'content/listings': {
-    contract: contentListingsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(contentListingsContract),
     routes: {
       home: { method: 'GET', path: '/content/home', input: contentHomeInputSchema, output: contentHomeOutputSchema },
       postsList: {
@@ -368,7 +369,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'content/detail': {
-    contract: contentDetailContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(contentDetailContract),
     routes: {
       postBySlug: {
         method: 'GET',
@@ -385,7 +386,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'content/comments': {
-    contract: contentCommentsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(contentCommentsContract),
     routes: {
       byKey: {
         method: 'GET',
@@ -396,14 +397,14 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   github: {
-    contract: githubContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(githubContract),
     routes: {
       avatar: { method: 'GET', path: '/github/avatar', output: githubAvatarOutputSchema },
       release: { method: 'GET', path: '/github/release', output: githubReleaseOutputSchema },
     },
   },
   images: {
-    contract: imagesContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(imagesContract),
     routes: {
       resolveThumbhash: {
         method: 'GET',
@@ -421,7 +422,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   branding: {
-    contract: brandingContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(brandingContract),
     routes: {
       asset: {
         method: 'GET',
@@ -432,7 +433,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   fonts: {
-    contract: fontsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(fontsContract),
     routes: {
       embedded: {
         method: 'GET',
@@ -443,7 +444,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   storage: {
-    contract: storageContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(storageContract),
     routes: {
       object: {
         method: 'GET',
@@ -454,26 +455,26 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   music: {
-    contract: musicContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(musicContract),
     routes: {
       get: { method: 'GET', path: '/music/get', input: musicGetInputSchema, output: musicGetOutputSchema },
     },
   },
   feeds: {
-    contract: feedsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(feedsContract),
     routes: {
       rss: { method: 'GET', path: '/feeds/rss', input: feedScopeInputSchema, output: feedOutputSchema },
       atom: { method: 'GET', path: '/feeds/atom', input: feedScopeInputSchema, output: feedOutputSchema },
     },
   },
   sitemap: {
-    contract: sitemapContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(sitemapContract),
     routes: {
       xml: { method: 'GET', path: '/sitemap/xml', input: sitemapInputSchema, output: sitemapOutputSchema },
     },
   },
   webmentions: {
-    contract: webmentionsContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(webmentionsContract),
     routes: {
       list: {
         method: 'GET',
@@ -492,7 +493,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
 }
 
 function procedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return router as Record<string, AnyContractProcedure>
+  return unsafeCast<Record<string, AnyContractProcedure>>(router)
 }
 
 describe('public contract shapes', () => {

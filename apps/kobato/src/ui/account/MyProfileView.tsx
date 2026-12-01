@@ -77,6 +77,7 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
   const canSetBadge = user.role === 'admin' || user.role === 'author'
   const initial = (user.name || user.email || '?').slice(0, 1).toUpperCase()
   const roleLabelText = user.role ? t(ROLE_LABEL_KEYS[user.role]) : t('common.role.anonymous')
+  const badgeStyle: { [key: `--${string}`]: string } = { '--badge-bg': user.badgeColor || 'var(--brand)' }
 
   return (
     <AdminListPage>
@@ -85,10 +86,12 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-1">
           <Card>
-            <CardContent className="flex flex-col items-center gap-4 text-center">
-              <Avatar className="size-20">
+            <CardContent layout="stack" align="center">
+              <Avatar size="xl">
                 <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-                <AvatarFallback className="bg-muted text-lg font-semibold">{initial}</AvatarFallback>
+                <AvatarFallback size="lg" weight="semibold">
+                  {initial}
+                </AvatarFallback>
               </Avatar>
               <div>
                 <div className="text-lg font-semibold">{user.name || t('admin.my.profile.unnamed')}</div>
@@ -100,13 +103,7 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
                 {user.role === 'visitor' && <Badge variant="secondary">{t(ROLE_LABEL_KEYS.visitor)}</Badge>}
                 {user.role === null && <Badge variant="outline">{t('common.role.anonymous')}</Badge>}
                 {user.badgeName && (
-                  <Badge
-                    className="border-transparent"
-                    style={{
-                      backgroundColor: user.badgeColor || 'var(--brand)',
-                      color: '#fff',
-                    }}
-                  >
+                  <Badge variant="custom" style={badgeStyle}>
                     {user.badgeName}
                   </Badge>
                 )}
@@ -119,7 +116,7 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
               <CardTitle>{t('admin.my.profile.stats')}</CardTitle>
               <CardDescription>{t('admin.my.profile.statsDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-2 text-sm">
+            <CardContent layout="stack-sm" text="sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.my.profile.commentCount')}</span>
                 <span className="font-medium">{counts.total}</span>
@@ -134,7 +131,9 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
                   {counts.deleteRequested}
                 </span>
               </div>
-              <Separator className="my-2" />
+              <div className="my-2">
+                <Separator />
+              </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t('admin.my.profile.registered')}</span>
                 <span>{user.createdAt ? formatLocalDate(new Date(user.createdAt), DATE_FORMAT, config) : '—'}</span>
@@ -220,9 +219,9 @@ export function MyProfileView({ user, counts, passkeyEnabled, mailReady }: MyPro
                       <Input
                         id="profile-badge-color"
                         type="color"
+                        variant="swatch"
                         value={badgeColor}
                         onChange={(e) => setBadgeColor(e.target.value)}
-                        className="h-9 p-1"
                       />
                     </div>
                   </>

@@ -30,7 +30,7 @@ const storageStub = {
   clear() {
     store.clear()
   },
-} as unknown as Storage
+}
 
 function Probe() {
   const { profile } = useCommentGuest()

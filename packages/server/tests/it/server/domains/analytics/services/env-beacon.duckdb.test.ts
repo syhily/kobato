@@ -157,8 +157,8 @@ describe('DeviceEnvBeaconBatcher', () => {
     ])
   })
 
-  it('throws when pushing before initialization', () => {
-    resetAllBatchers()
+  it('throws when pushing before initialization', async () => {
+    await resetAllBatchers()
     expect(() => pushDeviceEnvBeacon(makeBeacon())).toThrow('not initialized')
   })
 

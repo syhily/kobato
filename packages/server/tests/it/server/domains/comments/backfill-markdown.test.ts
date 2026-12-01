@@ -92,7 +92,8 @@ describe('backfillCommentMarkdown', () => {
 
     await backfillCommentMarkdown(db, makeLogger())
 
-    expect((await readBody(id)).body).toBe(LEGACY_BODY)
+    const awaited1 = await readBody(id)
+    expect(awaited1.body).toBe(LEGACY_BODY)
   })
 
   it('converts legacy rows to markdown and never touches content or markdown rows', async () => {
@@ -118,7 +119,8 @@ describe('backfillCommentMarkdown', () => {
     await backfillCommentMarkdown(db, log)
     await backfillCommentMarkdown(db, log)
 
-    expect((await readBody(id)).body).toBe('**legacy**')
+    const awaited2 = await readBody(id)
+    expect(awaited2.body).toBe('**legacy**')
     expect(log.info).toHaveBeenLastCalledWith('Comment body markdown backfill finished', { converted: 0 })
   })
 

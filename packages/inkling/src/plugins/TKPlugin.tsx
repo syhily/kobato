@@ -1,7 +1,8 @@
 import CardContext from '@kobato/inkling/context/CardContext'
 import { useTKHandle, useTKHandleState } from '@kobato/inkling/context/TKHandleContext'
 import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
-import { $createTKNode, ExtendedTextNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { resolveTkIndicatorPosition } from '@kobato/inkling/plugins/behaviour/tk-indicator'
 import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import {
@@ -84,16 +85,16 @@ function TKIndicator({
     toggleHighlightClasses(false)
   }
 
-  const style = {
-    top: `${position.top}px`,
-    right: `${position.right}px`,
+  const indicatorStyle: { [key: `--${string}`]: string } = {
+    '--tk-top': `${position.top}px`,
+    '--tk-right': `${position.right}px`,
   }
 
   return (
     <div
-      className="text-2xs text-grey-600 absolute cursor-pointer p-1 font-medium"
+      className="absolute top-(--tk-top) right-(--tk-right) cursor-pointer p-1 text-2xs font-medium text-grey-600"
       data-testid="tk-indicator"
-      style={style}
+      style={indicatorStyle}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

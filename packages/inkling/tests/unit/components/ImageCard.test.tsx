@@ -1,14 +1,17 @@
 import type { ComponentProps } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ImageCard } from '@kobato/inkling/components/ui/cards/ImageCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
-vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation((() => (
-  <div data-testid="card-caption-editor" />
-)) as never)
+vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation(
+  unsafeCast<typeof ink_components_ui_CardCaptionEditor.CardCaptionEditor>(() => (
+    <div data-testid="card-caption-editor" />
+  )),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -20,8 +23,8 @@ describe('ImageCard', function () {
   const baseProps = {
     captionEditor: null,
     imageUploader: createUploader(),
-    setAltText: () => {},
-    onFileChange: () => {},
+    setAltText: () => undefined,
+    onFileChange: () => undefined,
   }
 
   it('renders the empty upload placeholder when no src is provided', function () {
@@ -90,7 +93,7 @@ describe('ImageCard', function () {
     const onFileChange = vi.fn()
     const { container } = render(<ImageCard {...baseProps} onFileChange={onFileChange} />)
 
-    const input = container.querySelector('input[name="image-input"]') as HTMLInputElement
+    const input = container.querySelector<HTMLInputElement>('input[name="image-input"]')!
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(onFileChange).toHaveBeenCalledTimes(1)

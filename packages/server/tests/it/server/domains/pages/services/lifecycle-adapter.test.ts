@@ -1,10 +1,11 @@
 import type { PageMetaRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { pageLifecycleAdapter } from '@kobato/server/domains/pages/services/lifecycle-adapter'
 import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
 
-const meta = { authorId: null } as PageMetaRow
+const meta = unsafeCast<PageMetaRow>({ authorId: null })
 
 describe('pageLifecycleAdapter.canPreviewDraft', () => {
   it.each([

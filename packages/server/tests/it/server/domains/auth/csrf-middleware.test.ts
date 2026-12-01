@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
@@ -33,9 +34,12 @@ describe('csrfGuard middleware', () => {
     const { csrfGuard } = await import('@kobato/server/http/middlewares/csrf')
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
-      c.set('requestContext', {
-        session: makeSession({ csrfToken: 'valid-token' }),
-      } as unknown as Env['Variables']['requestContext'])
+      c.set(
+        'requestContext',
+        unsafeCast<Env['Variables']['requestContext']>({
+          session: makeSession({ csrfToken: 'valid-token' }),
+        }),
+      )
       await next()
     })
     app.use('/rpc/*', csrfGuard)

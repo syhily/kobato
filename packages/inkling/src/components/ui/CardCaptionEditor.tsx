@@ -30,18 +30,18 @@ interface AltTextInputProps {
   onChange?: (value: string) => void
   readOnly?: boolean
   dataTestId?: string
-  autoFocus?: boolean
+  focusOnMount?: boolean
 }
 
-function AltTextInput({ value, placeholder, onChange, readOnly, dataTestId, autoFocus = true }: AltTextInputProps) {
+function AltTextInput({ value, placeholder, onChange, readOnly, dataTestId, focusOnMount = true }: AltTextInputProps) {
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     onChange?.(e.target.value)
   }
 
   return (
     <TextInput
-      autoFocus={autoFocus}
-      className="not-inkling-prose text-grey-800 placeholder:text-grey-500 dark:text-grey-500 dark:placeholder:text-grey-800 w-full bg-transparent px-9 text-center font-sans text-sm leading-[1.625] font-normal tracking-wide"
+      variant="caption"
+      focusOnMount={focusOnMount}
       data-testid={dataTestId}
       placeholder={placeholder}
       readOnly={readOnly}
@@ -61,7 +61,7 @@ function AltToggleButton({ isEditingAlt, onClick }: AltToggleButtonProps) {
   const labels = useInklingLabels()
   return (
     <button
-      className={`absolute right-0 bottom-0 m-2 cursor-pointer rounded-md border px-1 font-sans text-[1.3rem] leading-7 font-normal tracking-wide transition-all duration-100 ${isEditingAlt ? 'border-green bg-green text-white' : 'border-grey text-grey'} `}
+      className={`absolute right-0 bottom-0 m-2 cursor-pointer rounded-md border px-1 font-sans text-ui-sm leading-7 font-normal tracking-wide transition-all duration-100 ${isEditingAlt ? 'border-green bg-green text-white' : 'border-grey text-grey'} `}
       data-testid="alt-toggle-button"
       name="alt-toggle-button"
       type="button"
@@ -119,7 +119,7 @@ export function CardCaptionEditor({
 
   return (
     (isSelected || !isCaptionEmpty) && (
-      <figcaption className="flex min-h-[4rem] w-full p-2">
+      <figcaption className="flex min-h-10 w-full p-2">
         {isEditingAlt ? (
           <AltTextInput
             dataTestId={dataTestId}

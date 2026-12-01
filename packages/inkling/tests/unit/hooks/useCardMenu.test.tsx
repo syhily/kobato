@@ -24,7 +24,7 @@ function createTestEditor(): LexicalEditor {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_NODES,
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -80,7 +80,7 @@ describe('useCardMenu', () => {
           typeof entry !== 'function' ||
           !['table', 'tablerow', 'tablecell'].includes((entry as { getType: () => string }).getType()),
       ),
-      onError: () => {},
+      onError: () => undefined,
       theme: {},
     })
     const { result } = renderHook(() => useCardMenu(editor, 'table'), { wrapper: createHostIntegrationWrapper() })

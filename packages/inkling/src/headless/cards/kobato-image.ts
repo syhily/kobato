@@ -43,8 +43,7 @@ export const KOBATO_IMAGE_FIGURE_CLASSES = {
   right: 'mr-0 ml-auto w-fit',
 } as const
 
-export const KOBATO_IMAGE_IMG_CLASS =
-  'transition-[filter] duration-300 dark:[filter:brightness(0.72)_contrast(0.95)_saturate(0.9)]'
+export const KOBATO_IMAGE_IMG_CLASS = 'transition-filter duration-300 dark:image-dim'
 
 export const KOBATO_IMAGE_SRCSET_BREAKPOINTS = [256, 512, 768, 1024] as const
 

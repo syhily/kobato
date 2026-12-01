@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   BACKUP_ENCRYPTION_MAGIC,
   BackupDecryptionError,
@@ -39,7 +40,7 @@ async function decryptError(source: Buffer | Readable, password: string): Promis
     (caught: unknown) => caught,
   )
   expect(error).toBeInstanceOf(BackupDecryptionError)
-  return error as BackupDecryptionError
+  return unsafeCast<BackupDecryptionError>(error)
 }
 
 describe('backup crypto', () => {
@@ -54,7 +55,8 @@ describe('backup crypto', () => {
   it('round-trips a payload spanning multiple chunks', async () => {
     const plaintext = randomBytes(9 * 1024 * 1024)
     const ciphertext = await encrypt(plaintext, 'chunked-password')
-    expect((await decrypt(ciphertext, 'chunked-password')).equals(plaintext)).toBe(true)
+    const awaited1 = await decrypt(ciphertext, 'chunked-password')
+    expect(awaited1.equals(plaintext)).toBe(true)
   }, 30_000)
 
   it('rejects a wrong password (auth failure — retryable)', async () => {

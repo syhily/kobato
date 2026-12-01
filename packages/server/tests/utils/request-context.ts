@@ -4,6 +4,7 @@ import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/sessi
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { RequestContext } from '@kobato/server/http/request-context'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { extractRequestFacts, normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
 import { regularSession } from '@kobato/server/tests/utils/session'
@@ -32,9 +33,9 @@ export function makeRequestContext({
   cspNonce = 'test-csp-nonce',
   localization,
   settings,
-  markSessionDirty = () => {},
+  markSessionDirty = () => undefined,
 }: MakeRequestContextOptions = {}): RequestContext {
-  const resolvedUser = user === undefined ? ((session?.data?.user as SessionUser | undefined) ?? null) : user
+  const resolvedUser = user === undefined ? (unsafeCast<SessionUser | undefined>(session?.data?.user) ?? null) : user
   const lazySnapshot = createLazyAppSnapshot()
   return {
     session,
@@ -42,7 +43,7 @@ export function makeRequestContext({
     clientAddress,
     url: normalizeDocumentUrl(new URL(request.url)),
     requestFacts: extractRequestFacts(request),
-    db: (db ?? {}) as Database,
+    db: unsafeCast<Database>(db ?? {}),
     cspNonce,
     get settings() {
       return settings === undefined ? lazySnapshot().settings : settings

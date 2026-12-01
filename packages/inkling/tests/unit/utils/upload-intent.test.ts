@@ -1,12 +1,12 @@
+import type { BaseAudioNode as AudioNodeType } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import type { BaseFileNode as FileNodeType } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import type { BaseImageNode as ImageNodeType } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
-import {
-  $isAudioNode,
-  $isFileNode,
-  $isImageNode,
-  type BaseAudioNode as AudioNodeType,
-  type BaseFileNode as FileNodeType,
-  type BaseImageNode as ImageNodeType,
-} from '@kobato/inkling/nodes/base/index'
+import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
 import { FileNode, $createFileNode } from '@kobato/inkling/nodes/FileNode'
 import { ImageNode, $createImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
@@ -17,17 +17,17 @@ import {
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor, type LexicalNode } from 'lexical'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
 describe('runUploadIntent', () => {
   let editor: LexicalEditor
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
+  let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
+  let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: [ImageNode, AudioNode, FileNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [ImageNode, AudioNode, FileNode], onError: () => undefined })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -127,7 +127,7 @@ describe('runUploadIntent', () => {
 
     function readImage(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = $getNodeByKey(nodeKey) as ImageNodeType | null
+        const node = unsafeCast<ImageNodeType | null>($getNodeByKey(nodeKey))
         return node ? { src: node.src, previewSrc: node.previewSrc, width: node.width, height: node.height } : null
       })
     }
@@ -232,7 +232,7 @@ describe('runUploadIntent', () => {
 
     function readAudio(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = $getNodeByKey(nodeKey) as AudioNodeType | null
+        const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
         return node ? { src: node.src, duration: node.duration } : null
       })
     }
@@ -296,7 +296,7 @@ describe('runUploadIntent', () => {
 
     function readFileSrc(nodeKey: string) {
       return editor.getEditorState().read(() => {
-        const node = $getNodeByKey(nodeKey) as FileNodeType | null
+        const node = unsafeCast<FileNodeType | null>($getNodeByKey(nodeKey))
         return node?.src
       })
     }
@@ -352,7 +352,7 @@ describe('runUploadIntent', () => {
 
       expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' } })
       const thumbnailSrc = editor.getEditorState().read(() => {
-        const node = $getNodeByKey(nodeKey) as AudioNodeType | null
+        const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
         return node?.thumbnailSrc
       })
       expect(thumbnailSrc).toBe('https://example.com/thumb.jpg')

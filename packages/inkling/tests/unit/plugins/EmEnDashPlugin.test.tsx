@@ -19,7 +19,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [],
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }

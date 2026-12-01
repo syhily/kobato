@@ -1,4 +1,4 @@
-import type { ImageLibrarySettings, LibraryImageItem } from '@kobato/inkling'
+import type { ImageLibrarySettings, LibraryImageItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 const FIXTURE_ITEMS: LibraryImageItem[] = [
   {

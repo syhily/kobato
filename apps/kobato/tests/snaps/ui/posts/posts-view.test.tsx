@@ -1,5 +1,5 @@
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml, renderInRouter } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ImageField } from '@/ui/editor-meta/ImageField'
@@ -7,23 +7,30 @@ import { PublishStatusRow } from '@/ui/editor-meta/PublishStatusRow'
 import { PostsSkeleton } from '@/ui/posts/PostsSkeleton'
 import { PostsView } from '@/ui/posts/PostsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: undefined as unknown,
+  data: undefined,
   isLoading: true,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isPending: false,
   isFetching: false,
   error: null,
   refetch: vi.fn(),
+  isLoading: false,
+  isError: false,
 }
 
 describe('snapshot: PostsView', () => {

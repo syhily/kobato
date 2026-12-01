@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -8,6 +9,7 @@ import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
+import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import {
   __resetObservabilityRuntimeForTests,
@@ -26,10 +28,10 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const runtimeMock = {
   startTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => ({ shutdown: async () => {} }) as never),
+    .mockImplementation(async () => unsafeCast<never>({ shutdown: async () => undefined })),
   stopTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
-    .mockImplementation(async () => {}),
+    .mockImplementation(async () => undefined),
 }
 
 vi.mock('node:dns/promises', () => ({
@@ -123,7 +125,7 @@ async function storedObservability(): Promise<{
   provisionedFingerprint?: string
 }> {
   const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.observability'))
-  const data = rows[0]?.data as { observability?: Record<string, unknown> } | undefined
+  const data = rows[0] === undefined ? undefined : unsafeCast<{ observability?: Record<string, unknown> }>(rows[0].data)
   const observability = data?.observability
   return {
     ...(typeof observability?.rumClientToken === 'string' ? { rumClientToken: observability.rumClientToken } : {}),
@@ -159,7 +161,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   vi.unstubAllGlobals()
   resetBlogSettingsForTests()
   __resetObservabilityRuntimeForTests()
@@ -175,7 +177,8 @@ describe('admin.observability.testConnection', () => {
       makeAuthedCtx({ db, userId: '1', role: 'admin' }),
     )
     expect(res.status).toBe(200)
-    await expect(parseRpcJson(res)).resolves.toEqual({
+    const payload = await parseRpcJson<{ provision: { provisionedFingerprint: unknown } }>(res)
+    expect(payload).toEqual({
       ok: true,
       version: 'v1.1.2',
       organization: 'exists',
@@ -185,7 +188,7 @@ describe('admin.observability.testConnection', () => {
         rumToken: 'created',
         pipeline: 'installed',
         dashboards: 4,
-        provisionedFingerprint: expect.any(String),
+        provisionedFingerprint: getObservabilityAssets().fingerprint,
       },
     })
 

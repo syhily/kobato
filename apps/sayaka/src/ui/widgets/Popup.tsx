@@ -4,9 +4,9 @@ import { XIcon } from 'lucide-react'
 import { use, useEffect, useRef, useState } from 'react'
 import { browser, createPortal } from 'react-dom'
 
-import { EagerAnimatePresence, EagerMotionButton, EagerMotionDiv } from '@/ui/design/components/LazyMotion'
 import { cn } from '@/ui/design/lib/cn'
 import { transitions } from '@/ui/design/lib/motion'
+import { EagerAnimatePresence, EagerMotionButton, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
 import { useI18n } from '@/ui/document/I18nProvider'
 
 export type PopupSize = 'sm' | 'md' | 'lg'
@@ -214,7 +214,7 @@ export function Popup({
               className={cn(
                 'fixed bottom-0 left-1/2 z-99 flex items-center justify-center',
                 '-translate-x-1/2 translate-y-1/2',
-                'h-8 w-8 appearance-none rounded-full border-0 p-0',
+                'size-8 appearance-none rounded-full border-0 p-0',
                 'bg-canvas shadow-popup-close',
                 'transition-colors duration-150 ease-out',
                 'hover:bg-popup-close-hover focus-visible:bg-popup-close-hover',

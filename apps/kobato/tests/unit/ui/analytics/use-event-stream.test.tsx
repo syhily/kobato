@@ -2,6 +2,7 @@
 
 import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,8 +10,8 @@ import { useEventStream } from '@/ui/analytics/use-event-stream'
 
 const api = vi.hoisted(() => ({ events: vi.fn() }))
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () => ({ admin: { analytics: { events: api.events } } }) as never,
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({ admin: { analytics: { events: api.events } } }),
 )
 
 afterAll(() => {
@@ -27,7 +28,7 @@ function iteratorOf(batches: RealtimeEvent[][]) {
     closed: false,
     async next(): Promise<IteratorResult<RealtimeEvent[]>> {
       if (index >= batches.length) {
-        return new Promise(() => {})
+        return new Promise(() => undefined)
       }
       return { done: false, value: batches[index++]! }
     },

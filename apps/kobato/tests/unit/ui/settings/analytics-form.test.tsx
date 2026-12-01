@@ -11,28 +11,36 @@ function renderUi(ui: ReactElement) {
 }
 import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
 import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
+import type { Mock } from 'vitest'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-mockTanstackQuery()
+typedQueryMocks()
 
-const hookMock = vi.hoisted(() => ({
-  options: undefined as UseFileUploadOptions | undefined,
-  upload: vi.fn(),
-  pending: false,
-}))
+const hookMock = vi.hoisted(() => {
+  const state: { options: UseFileUploadOptions | undefined; upload: Mock; pending: boolean } = {
+    options: undefined,
+    upload: vi.fn(),
+    pending: false,
+  }
+  return state
+})
 
 const useFileUploadMod = await import('@kobato/ui/lib/use-file-upload')
-vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(((options: UseFileUploadOptions) => {
-  hookMock.options = options
-  return { upload: hookMock.upload, pending: hookMock.pending }
-}) as never)
+vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
+  unsafeCast<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
+    hookMock.options = options
+    return { upload: hookMock.upload, pending: hookMock.pending }
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
 

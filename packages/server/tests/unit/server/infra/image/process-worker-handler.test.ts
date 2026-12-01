@@ -61,7 +61,7 @@ vi.mock('@kobato/base/utils/thumbhash', () => ({
 }))
 
 const port = new EventEmitter()
-const postMessage = vi.fn()
+const postMessage = vi.fn<(message: { type: string; id: number; ok?: boolean; error?: { code: string } }) => void>()
 
 vi.mock('node:worker_threads', () => ({
   parentPort: Object.assign(port, { postMessage }),
@@ -104,7 +104,7 @@ describe('infra/image/process-worker — worker message handler', () => {
     expect(postMessage).toHaveBeenCalledTimes(1)
     const response = postMessage.mock.calls[0]![0]
     expect(response.ok).toBe(false)
-    expect(response.error.code).toBe('BAD_REQUEST')
+    expect(response.error?.code).toBe('BAD_REQUEST')
   })
 
   it('ignores messages without type: process', async () => {

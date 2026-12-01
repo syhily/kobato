@@ -55,7 +55,11 @@ export async function run(): Promise<void> {
   process.stdout.write(`SEA worker smoke passed: ${process.platform}-${process.arch}\n`)
 }
 
-if (parentPort !== null && workerData?.kobatoSmokeWorker === true) {
+function isSmokeWorkerData(value: unknown): value is { kobatoSmokeWorker?: boolean } {
+  return typeof value === 'object' && value !== null && 'kobatoSmokeWorker' in value
+}
+
+if (parentPort !== null && isSmokeWorkerData(workerData) && workerData.kobatoSmokeWorker === true) {
   void run().catch((error: unknown) => {
     process.stderr.write(`${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`)
     process.exitCode = 1

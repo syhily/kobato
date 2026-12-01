@@ -1,6 +1,7 @@
 import type { SearchLinksFn } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactElement } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BookmarkCard, BookmarkIcon } from '@kobato/inkling/components/ui/cards/BookmarkCard'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -22,16 +23,18 @@ function renderWithSearchLinks(searchLinks: SearchLinksFn, ui: ReactElement) {
 }
 
 const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
-vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation((() => (
-  <div data-testid="card-caption-editor" />
-)) as never)
+vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation(
+  unsafeCast<typeof ink_components_ui_CardCaptionEditor.CardCaptionEditor>(() => (
+    <div data-testid="card-caption-editor" />
+  )),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
 function createCaptionEditor() {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 describe('BookmarkCard', () => {

@@ -5,7 +5,7 @@ function highlightTextArray(text: string, regex: RegExp, words: string[]): React
   return parts.reduce<ReactNode[]>((result, part) => {
     if (words.includes(part.toLowerCase())) {
       result.push(
-        <mark key={`mark-${result.length}`} className="rounded-sm bg-yellow-500/40">
+        <mark key={`mark-${result.length}`} className="rounded-sm bg-status-warn-border/40">
           {part}
         </mark>,
       )

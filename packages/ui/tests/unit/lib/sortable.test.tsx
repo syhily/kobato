@@ -49,9 +49,13 @@ describe('sortableIndexOf', () => {
 })
 
 function ProbeRow({ id, disabled }: { id: string; disabled?: boolean }) {
-  const { setNodeRef, style, dragHandleProps } = useSortableRow({ id, disabled })
+  const { setNodeRef, motion, motionProps, dragHandleProps } = useSortableRow({ id, disabled })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
+  }
   return (
-    <div ref={setNodeRef} style={style}>
+    <div ref={setNodeRef} {...motionProps} style={style}>
       <SortableDragHandle {...dragHandleProps} />
     </div>
   )

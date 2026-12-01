@@ -41,7 +41,7 @@ export function Friends({ friends }: FriendsProps) {
           >
             <div className="relative m-0 mb-7 flex min-w-0 flex-1 flex-col bg-canvas wrap-break-word shadow-card">
               <div className="relative block aspect-3/1 shrink-0 overflow-hidden">
-                <div className="absolute inset-0 rounded-[inherit] border-0 bg-black/10 bg-cover bg-center bg-no-repeat">
+                <div className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat">
                   <Image
                     src={friend.poster}
                     alt={friend.website}
@@ -49,13 +49,17 @@ export function Friends({ friends }: FriendsProps) {
                     height={425}
                     thumbhash={friend.posterThumbhash}
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="block size-full object-cover"
+                    fill
+                    fit="cover"
+                    block
                   />
                 </div>
               </div>
               <div className="flex flex-1 flex-col justify-center px-4 pt-3 pb-4">
                 <div className="flex-1">
-                  <div className="m-0 line-clamp-1 block leading-body font-semibold text-inherit">{friend.website}</div>
+                  <div className="m-0 block overflow-hidden leading-body font-semibold text-inherit">
+                    {friend.website}
+                  </div>
                   <div className="mt-1 line-clamp-2 text-sm text-ink-3">
                     {friend.description ? friend.description : ' '}
                   </div>

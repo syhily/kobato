@@ -97,7 +97,7 @@ export function TagsField({ values, onChange, disabled }: TagsFieldProps) {
       <Label>{t('admin.posts.meta.tags')}</Label>
       <div className="flex flex-wrap gap-1.5">
         {values.map((tag) => (
-          <Badge key={tag} variant="secondary" className="gap-1 pr-1">
+          <Badge key={tag} variant="secondary" removable>
             {tag}
             <button
               type="button"
@@ -157,7 +157,6 @@ export function TagsField({ values, onChange, disabled }: TagsFieldProps) {
             }}
             disabled={disabled}
             placeholder={t('admin.posts.meta.tagsPlaceholder')}
-            className="w-full"
             autoComplete="off"
           />
           {open && filtered.length > 0 && (

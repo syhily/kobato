@@ -1,8 +1,9 @@
 import type { CacheBucketStats } from '@kobato/api/contracts/admin/cache'
 import type { BackupLoaderShape } from '@kobato/base/settings/projection'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BackupFileList } from '@/ui/settings/backup/BackupFileList'
@@ -11,18 +12,25 @@ import { BackupView } from '@/ui/settings/backup/BackupView'
 import { BucketCard } from '@/ui/settings/cache/BucketCard'
 import { idleClearStatus } from '@/ui/settings/cache/cache-status'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: undefined as { primaryDriver: 's3' | 'local'; pgToolsAvailable: boolean } | undefined,
+  data: unsafeCast<{ primaryDriver: 's3' | 'local'; pgToolsAvailable: boolean } | undefined>(undefined),
   isPending: true,
-  error: null as unknown,
+  error: null,
+  isLoading: false,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   mutateAsync: vi.fn(),
   isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 const scheduledBackup: BackupLoaderShape = {
@@ -41,8 +49,23 @@ const dailyBackup: BackupLoaderShape = {
 
 describe('snapshot: BackupView', () => {
   beforeEach(() => {
-    queryMocks.query = { data: undefined, isPending: true, error: null }
-    queryMocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }
+    queryMocks.query = {
+      data: undefined,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the loading state with schedule and file sections under a router', () => {
@@ -56,7 +79,15 @@ describe('snapshot: BackupView', () => {
   })
 
   it('renders the schedule form populated with the supplied backup config plus the file and manual-restore sections', () => {
-    queryMocks.query = { data: undefined, isPending: true, error: null }
+    queryMocks.query = {
+      data: undefined,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderInRouter(<BackupView backup={scheduledBackup} timeZone="Asia/Shanghai" />, '/admin/settings'),
     )
@@ -73,7 +104,15 @@ describe('snapshot: BackupView', () => {
   })
 
   it('renders the disabled-schedule branch when the backup config has scheduling off', () => {
-    queryMocks.query = { data: undefined, isPending: true, error: null }
+    queryMocks.query = {
+      data: undefined,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderInRouter(<BackupView backup={dailyBackup} timeZone="Asia/Shanghai" />, '/admin/settings'),
     )
@@ -131,12 +170,12 @@ describe('snapshot: BackupFileList', () => {
           timeZone="Asia/Shanghai"
           isCreating={false}
           encryptionEnabled={false}
-          onCreate={() => {}}
+          onCreate={() => undefined}
           restorePending={false}
-          onRestore={() => {}}
-          onDelete={() => {}}
+          onRestore={() => undefined}
+          onDelete={() => undefined}
           deletePending={false}
-          onLoadMore={() => {}}
+          onLoadMore={() => undefined}
           isLoadingMore={false}
           hasMore={false}
         />,
@@ -165,12 +204,12 @@ describe('snapshot: BackupFileList', () => {
           timeZone="Asia/Shanghai"
           isCreating={false}
           encryptionEnabled={false}
-          onCreate={() => {}}
+          onCreate={() => undefined}
           restorePending={false}
-          onRestore={() => {}}
-          onDelete={() => {}}
+          onRestore={() => undefined}
+          onDelete={() => undefined}
           deletePending={false}
-          onLoadMore={() => {}}
+          onLoadMore={() => undefined}
           isLoadingMore={false}
           hasMore={false}
         />,
@@ -188,12 +227,12 @@ describe('snapshot: BackupFileList', () => {
           timeZone="Asia/Shanghai"
           isCreating={false}
           encryptionEnabled={false}
-          onCreate={() => {}}
+          onCreate={() => undefined}
           restorePending={false}
-          onRestore={() => {}}
-          onDelete={() => {}}
+          onRestore={() => undefined}
+          onDelete={() => undefined}
           deletePending={false}
-          onLoadMore={() => {}}
+          onLoadMore={() => undefined}
           isLoadingMore={false}
           hasMore={true}
         />,
@@ -232,7 +271,7 @@ describe('snapshot: BucketCard', () => {
           allBuckets={allBuckets}
           isClearPending={false}
           clearStatus={idleClearStatus}
-          onClear={() => {}}
+          onClear={() => undefined}
         />,
       ),
     )

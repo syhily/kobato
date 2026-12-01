@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Modal } from '@kobato/inkling/components/ui/Modal'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -6,13 +7,13 @@ import { describe, expect, it, vi } from 'vitest'
 
 describe('Modal', () => {
   it('renders nothing when closed', () => {
-    const { container } = render(<Modal onClose={() => {}}>content</Modal>)
+    const { container } = render(<Modal onClose={() => undefined}>content</Modal>)
     expect(container.firstChild).toBeNull()
   })
 
   it('renders content when open', () => {
     render(
-      <Modal isOpen onClose={() => {}}>
+      <Modal isOpen onClose={() => undefined}>
         Modal content
       </Modal>,
     )
@@ -28,7 +29,7 @@ describe('Modal', () => {
       </Modal>,
     )
 
-    fireEvent.click(screen.getByRole('dialog').firstChild as Element)
+    fireEvent.click(unsafeCast<Element>(screen.getByRole('dialog').firstChild))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
@@ -62,7 +63,7 @@ describe('Modal', () => {
     document.addEventListener('keydown', onKeyDown)
 
     render(
-      <Modal isOpen onClose={() => {}}>
+      <Modal isOpen onClose={() => undefined}>
         <input aria-label="note" />
       </Modal>,
     )

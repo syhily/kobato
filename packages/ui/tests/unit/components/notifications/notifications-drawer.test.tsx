@@ -78,7 +78,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
   it('renders the tab bar and the unread badge from the count prop', () => {
     control.infinite.data = { pages: [{ items: [], nextCursor: null }] }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={7} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={7} />)
 
     expect(screen.getByText('消息通知')).toBeTruthy()
     expect(screen.getByText('7')).toBeTruthy()
@@ -91,7 +91,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
   it('renders the en-US tab bar, header and row actions', () => {
     control.infinite.data = { pages: [{ items: [makeItem({ read: true })], nextCursor: null }] }
 
-    rtlRender(<NotificationsDrawer open onOpenChange={() => {}} isAdmin unreadCount={3} />, {
+    rtlRender(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin unreadCount={3} />, {
       wrapper: ({ children }: { children: ReactNode }) => (
         <BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>
           {wrapWithI18n(children, { locale: 'en-US' })}
@@ -109,13 +109,15 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
   })
 
   it('disables mark-all-read only on a known zero count', () => {
-    const { rerender } = render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={null} />)
+    const { rerender } = render(
+      <NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={null} />,
+    )
     expect(screen.getByLabelText('全部标为已读').hasAttribute('disabled')).toBe(false)
 
-    rerender(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    rerender(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     expect(screen.getByLabelText('全部标为已读').hasAttribute('disabled')).toBe(true)
 
-    rerender(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={4} />)
+    rerender(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={4} />)
     expect(screen.getByLabelText('全部标为已读').hasAttribute('disabled')).toBe(false)
   })
 
@@ -123,7 +125,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     const item = makeItem()
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     expect(screen.getByText('系统升级公告')).toBeTruthy()
     expect(screen.getByText('今晚 24 点例行维护')).toBeTruthy()
@@ -131,7 +133,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
   })
 
   it('shows the per-tab empty copy when a tab has no rows', () => {
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     expect(screen.getByText('暂时没有消息')).toBeTruthy()
 
@@ -159,7 +161,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     control.infinite.isFetchNextPageError = true
     control.infinite.hasNextPage = true
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     expect(screen.getByText('系统升级公告')).toBeTruthy()
     expect(screen.getByText('第二条消息')).toBeTruthy()
@@ -174,7 +176,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     control.infinite.data = undefined
     control.infinite.isError = true
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={null} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={null} />)
 
     expect(screen.getByText('消息加载失败')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
@@ -191,7 +193,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
       canReply: true,
     }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
 
     expect(screen.getByText('你好，在吗')).toBeTruthy()
@@ -207,7 +209,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
       canReply: false,
     }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
 
     expect(screen.getByText('今晚 24 点例行维护')).toBeTruthy()
@@ -218,7 +220,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     const item = makeItem({ read: true })
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     const action = screen.getByLabelText('标为未读')
     fireEvent.click(action)
 
@@ -227,7 +229,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
   })
 
   it('exposes the compose entry to admins', () => {
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin unreadCount={0} />)
     expect(screen.getByLabelText('写消息')).toBeTruthy()
   })
 
@@ -239,7 +241,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
       canReply: false,
     }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
     fireEvent.click(screen.getByRole('button', { name: '撤回' }))
 
@@ -260,7 +262,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
       canReply: false,
     }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
     fireEvent.click(screen.getByRole('button', { name: '撤回' }))
 
@@ -275,7 +277,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     control.infinite.data = { pages: [{ items: [makeItem()], nextCursor: null }] }
     control.query.data = { messages: [], canReply: false }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
 
     expect(screen.queryByRole('button', { name: '撤回' })).toBeNull()
@@ -289,7 +291,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
       canReply: true,
     }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
 
     expect(screen.queryByRole('button', { name: '撤回' })).toBeNull()
@@ -315,13 +317,14 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     const item = makeItem({ read: true })
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
-    const row = screen.getByText('系统升级公告').closest('li') as HTMLElement
-    const action = within(row).getByLabelText('标为未读')
+    const row = screen.getByText('系统升级公告').closest('li')
+    expect(row).not.toBeNull()
+    const action = within(row!).getByLabelText('标为未读')
     expect(action.closest('button')).toBe(action)
-    expect(row.querySelectorAll('button button')).toHaveLength(0)
-    const main = row.querySelector('button[data-notification-row="1"]')
+    expect(row!.querySelectorAll('button button')).toHaveLength(0)
+    const main = row!.querySelector('button[data-notification-row="1"]')
     expect(main).toBeTruthy()
     expect(main?.contains(action)).toBe(false)
   })
@@ -330,12 +333,13 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     const item = makeItem({ read: false })
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     const rowButton = screen.getByRole('button', { name: /未读/ })
     expect(within(rowButton).getByText('未读：')).toBeTruthy()
-    const row = rowButton.closest('li') as HTMLElement
-    expect(row.querySelector('span.size-2')?.getAttribute('aria-hidden')).toBe('true')
+    const row = rowButton.closest('li')
+    expect(row).not.toBeNull()
+    expect(row!.querySelector('span.size-2')?.getAttribute('aria-hidden')).toBe('true')
     expect(screen.queryByLabelText('未读')).toBeNull()
   })
 
@@ -344,13 +348,13 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
     control.query.data = { messages: [], canReply: true }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     fireEvent.click(screen.getByText('系统升级公告'))
 
     const input = screen.getByRole('textbox', { name: '回复内容' })
     const describedBy = input.getAttribute('aria-describedby')
     expect(describedBy).toBeTruthy()
-    expect(document.getElementById(describedBy as string)?.textContent).toContain('⌘/Ctrl + Enter 发送')
+    expect(document.getElementById(describedBy!)?.textContent).toContain('⌘/Ctrl + Enter 发送')
   })
 
   it('focuses 返回列表 on open and the originating row on back', () => {
@@ -358,7 +362,7 @@ describe('ui/shared/notifications/NotificationsDrawer', () => {
     control.infinite.data = { pages: [{ items: [item], nextCursor: null }] }
     control.query.data = { messages: [], canReply: false }
 
-    render(<NotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    render(<NotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     fireEvent.click(screen.getByRole('button', { name: /系统升级公告/ }))
 

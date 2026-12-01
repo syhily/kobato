@@ -1,5 +1,6 @@
 import type { RouteManifest } from '@kobato/base/distribution/route-warmup'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { collectManifestChunks, isWarmupManifest, parseClientManifest } from '@kobato/base/distribution/warmup-manifest'
 import { describe, expect, it } from 'vitest'
 
@@ -55,7 +56,7 @@ describe('distribution/warmup-manifest — parseClientManifest', () => {
 
   it('returns null when a route is missing its id', () => {
     const manifest = makeManifest()
-    const routes: Record<string, Record<string, unknown>> = JSON.parse(JSON.stringify(manifest.routes))
+    const routes = unsafeCast<Record<string, Record<string, unknown>>>(JSON.parse(JSON.stringify(manifest.routes)))
     delete routes.root!.id
     expect(parseClientManifest(serializeManifest({ ...manifest, routes }))).toBeNull()
   })

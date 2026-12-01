@@ -1,6 +1,7 @@
 import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 
-import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
 import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
@@ -8,14 +9,16 @@ import { $createParagraphNode, $getRoot, createEditor, type LexicalEditor } from
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function createFakeHandle() {
-  return {
+  return unsafeCast<
+    TKHandle & {
+      addEditorTkNode: ReturnType<typeof vi.fn>
+      removeEditorTkNode: ReturnType<typeof vi.fn>
+    }
+  >({
     addEditorTkNode: vi.fn(),
     removeEditorTkNode: vi.fn(),
     removeEditor: vi.fn(),
-  } as unknown as TKHandle & {
-    addEditorTkNode: ReturnType<typeof vi.fn>
-    removeEditorTkNode: ReturnType<typeof vi.fn>
-  }
+  })
 }
 
 describe('registerTkNodeTracking', () => {

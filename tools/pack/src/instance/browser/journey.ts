@@ -153,7 +153,10 @@ export async function markWindow(page: Page, value: string): Promise<void> {
 }
 
 export function readWindowMarker(page: Page): Promise<unknown> {
-  return page.evaluate((key) => Reflect.get(window, key), JOURNEY_MARKER_KEY)
+  return page.evaluate((key: string) => {
+    const marker: unknown = Reflect.get(window, key)
+    return marker
+  }, JOURNEY_MARKER_KEY)
 }
 
 export async function fetchHtmlLang(page: Page): Promise<string | null> {

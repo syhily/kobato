@@ -1,5 +1,6 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook, waitFor } from '@testing-library/react'
 // @vitest-environment jsdom
 import { StrictMode } from 'react'
@@ -10,7 +11,7 @@ import type { RumConsent } from '@/rum/rum-consent'
 import { __isRumModuleRequestedForTests, __resetRumHookForTests, isRumDenied, useRum } from '@/rum/use-rum'
 
 const rum = vi.hoisted(() => ({
-  startRum: vi.fn(async () => {}),
+  startRum: vi.fn(async () => undefined),
   stopRum: vi.fn(),
   suspendRum: vi.fn(),
 }))
@@ -65,10 +66,10 @@ afterEach(() => {
 
 describe('isRumDenied', () => {
   it('honors DNT=1 and GPC=true, and allows an absent policy', () => {
-    expect(isRumDenied({ doNotTrack: '1' } as Navigator)).toBe(true)
-    expect(isRumDenied({ doNotTrack: '0' } as Navigator)).toBe(false)
-    expect(isRumDenied({ doNotTrack: null, globalPrivacyControl: true } as unknown as Navigator)).toBe(true)
-    expect(isRumDenied({ doNotTrack: null, globalPrivacyControl: false } as unknown as Navigator)).toBe(false)
+    expect(isRumDenied(unsafeCast<Navigator>({ doNotTrack: '1' }))).toBe(true)
+    expect(isRumDenied(unsafeCast<Navigator>({ doNotTrack: '0' }))).toBe(false)
+    expect(isRumDenied(unsafeCast<Navigator>({ doNotTrack: null, globalPrivacyControl: true }))).toBe(true)
+    expect(isRumDenied(unsafeCast<Navigator>({ doNotTrack: null, globalPrivacyControl: false }))).toBe(false)
     expect(isRumDenied(undefined)).toBe(false)
   })
 })

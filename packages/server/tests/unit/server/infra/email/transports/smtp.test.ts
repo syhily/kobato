@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { sendMailMock, createTransportMock } = vi.hoisted(() => {
-  const sendMail = vi.fn()
+  const sendMail = vi.fn<(mail: Record<string, unknown>) => Promise<{ messageId: string }>>()
   return {
     sendMailMock: sendMail,
     createTransportMock: vi.fn<(options: unknown) => { sendMail: typeof sendMail }>(() => ({ sendMail })),
@@ -14,6 +14,7 @@ vi.mock('nodemailer', () => ({
 
 import type { SmtpConfig } from '@kobato/server/infra/email/transports/smtp'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SmtpTransport } from '@kobato/server/infra/email/transports/smtp'
 
 const baseConfig: SmtpConfig = {
@@ -144,10 +145,10 @@ describe('SmtpTransport', () => {
     it('defaults requireTLS and tls.rejectUnauthorized to true', () => {
       new SmtpTransport(baseConfig)
       expect(createTransportMock).toHaveBeenCalledTimes(1)
-      const options = createTransportMock.mock.calls[0][0] as unknown as {
+      const options = unsafeCast<{
         requireTLS?: unknown
         tls?: { rejectUnauthorized?: unknown }
-      }
+      }>(createTransportMock.mock.calls[0][0])
       expect(options.requireTLS).toBe(true)
       expect(options.tls).toEqual({ rejectUnauthorized: true })
     })
@@ -155,10 +156,10 @@ describe('SmtpTransport', () => {
     it('respects explicit requireTls=false and rejectUnauthorized=false', () => {
       new SmtpTransport({ ...baseConfig, requireTls: false, rejectUnauthorized: false })
       expect(createTransportMock).toHaveBeenCalledTimes(1)
-      const options = createTransportMock.mock.calls[0][0] as unknown as {
+      const options = unsafeCast<{
         requireTLS?: unknown
         tls?: { rejectUnauthorized?: unknown }
-      }
+      }>(createTransportMock.mock.calls[0][0])
       expect(options.requireTLS).toBe(false)
       expect(options.tls).toEqual({ rejectUnauthorized: false })
     })

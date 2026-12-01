@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 function createTestEditor(): LexicalEditor {
   return createEditor({
     namespace: 'test',
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 

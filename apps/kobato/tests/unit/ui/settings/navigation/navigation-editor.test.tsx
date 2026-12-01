@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
@@ -53,9 +54,13 @@ describe('NavigationEditor', () => {
     expect(commit).toHaveBeenCalledWith(
       'navigation',
       expect.objectContaining({
-        navigation: expect.objectContaining({
-          sideNav: [{ text: '文章', link: '/', target: '_blank' }],
-        }),
+        navigation: unsafeCast<unknown>(
+          expect.objectContaining({
+            sideNav: [
+              unsafeCast<{ text: string; link: string; target: string }>({ text: '文章', link: '/', target: '_blank' }),
+            ],
+          }),
+        ),
       }),
     )
   })
@@ -69,9 +74,11 @@ describe('NavigationEditor', () => {
     expect(commit).toHaveBeenCalledWith(
       'navigation',
       expect.objectContaining({
-        navigation: expect.objectContaining({
-          sideNav: [{ text: '首页', link: '/' }],
-        }),
+        navigation: unsafeCast<unknown>(
+          expect.objectContaining({
+            sideNav: [unsafeCast<{ text: string; link: string }>({ text: '首页', link: '/' })],
+          }),
+        ),
       }),
     )
   })

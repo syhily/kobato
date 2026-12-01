@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { cn } from '@kobato/ui/lib/cn'
+import { cva, type VariantProps } from '@kobato/ui/lib/cva'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 function Select<Value>(props: ComponentProps<typeof BaseSelect.Root<Value>>) {
@@ -16,20 +17,38 @@ function SelectValue({ ...props }: ComponentProps<typeof BaseSelect.Value>) {
   return <BaseSelect.Value data-slot="select-value" {...props} />
 }
 
-function SelectTrigger({
-  className,
-  size = 'default',
-  children,
-  ...props
-}: ComponentProps<typeof BaseSelect.Trigger> & { size?: 'sm' | 'default' }) {
+const selectTriggerVariants = cva(
+  "flex w-fit items-center justify-between gap-2 rounded-md border border-line-muted bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-interactive outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring data-popup-open:shadow-focus data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:overflow-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: '',
+        'button-outline': 'gap-1.5 bg-background px-3.5 hover:bg-ga-100 hover:text-accent-foreground',
+        embedded: 'h-full border-0 px-3 shadow-none data-popup-open:ring-0',
+        auth: 'h-auth-input rounded-xl border-0 bg-muted/50 px-4 text-xl focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/25 md:text-xl',
+        dim: 'bg-surface-dim',
+      },
+      full: {
+        true: 'w-full',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+    },
+  },
+)
+
+export interface SelectTriggerProps
+  extends ComponentProps<typeof BaseSelect.Trigger>, VariantProps<typeof selectTriggerVariants> {
+  size?: 'sm' | 'default'
+}
+
+function SelectTrigger({ className, size = 'default', variant, full, children, ...props }: SelectTriggerProps) {
   return (
     <BaseSelect.Trigger
       data-slot="select-trigger"
       data-size={size}
-      className={cn(
-        "flex w-fit items-center justify-between gap-2 rounded-md border border-line-muted bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 data-[popup-open]:border-ring data-[popup-open]:shadow-focus data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4",
-        className,
-      )}
+      className={cn(selectTriggerVariants({ variant, full }), className)}
       {...props}
     >
       {children ?? <SelectValue />}
@@ -65,7 +84,7 @@ function SelectContent({
         <BaseSelect.Popup
           data-slot="select-content"
           className={cn(
-            'relative z-(--z-modal) max-h-[var(--available-height)] min-w-[max(8rem,var(--anchor-width))] origin-[var(--transform-origin)] overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-[250ms] ease-[cubic-bezier(0.16,1,0.3,1)] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+            'relative z-(--z-modal) max-h-(--available-height) min-w-select-popup origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-popover transition-all duration-250 ease-out-expo data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0',
             className,
           )}
           {...props}
@@ -95,7 +114,7 @@ function SelectItem({ className, children, ...props }: ComponentProps<typeof Bas
     <BaseSelect.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*=size-])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       {...props}

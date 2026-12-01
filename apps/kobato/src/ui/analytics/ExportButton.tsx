@@ -1,6 +1,5 @@
 import { orpc } from '@kobato/api/browser/client'
 import { Button } from '@kobato/ui/components/button'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { DownloadIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -45,7 +44,7 @@ export function ExportButton({ state, className, scope }: ExportButtonProps) {
       size="sm"
       disabled={pending}
       onClick={() => void download()}
-      className={cn('gap-1.5', className)}
+      className={className}
     >
       <DownloadIcon data-icon aria-hidden />
       {pending ? t('admin.analytics.export.exporting') : t('admin.analytics.export.csv')}

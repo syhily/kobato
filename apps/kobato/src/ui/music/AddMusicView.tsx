@@ -1,11 +1,10 @@
 import type { MetingSearchHit, MetingSource } from '@kobato/api/contracts/admin/music'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Label } from '@kobato/ui/components/label'
-import { LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@kobato/ui/components/select'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
+import { EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { toastApiError } from '@kobato/ui/lib/toast-api-error'
 import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -119,7 +118,7 @@ export function AddMusicView() {
   })
 
   return (
-    <LazyMotionDiv
+    <EagerMotionDiv
       className="relative min-h-full"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
@@ -140,7 +139,7 @@ export function AddMusicView() {
       </button>
 
       <MusicLibraryHero musics={libraryMusics} total={libraryTotal} title={t('admin.musics.add')}>
-        <LazyMotionDiv
+        <EagerMotionDiv
           className="mx-auto flex max-w-sm items-center gap-2"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -161,7 +160,7 @@ export function AddMusicView() {
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={t('admin.musics.search.placeholder')}
                 aria-label={t('admin.musics.search.aria')}
-                className="h-10 w-full rounded-full bg-surface-dim py-2 pr-10 pl-10 text-sm text-ink-1 transition-colors outline-none placeholder:text-ink-4 focus:bg-surface sm:w-full"
+                className="h-10 w-full rounded-full bg-surface-dim px-10 py-2 text-sm text-ink-1 transition-colors outline-none placeholder:text-ink-4 focus:bg-surface"
               />
               {isSearching ? (
                 <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-ink-4" />
@@ -180,15 +179,20 @@ export function AddMusicView() {
             </div>
           </form>
           <div className="flex shrink-0 items-center gap-2">
-            <Label htmlFor="add-music-source-full" className="text-xs whitespace-nowrap text-white/80">
+            <label
+              htmlFor="add-music-source-full"
+              className="flex items-center gap-2 text-xs leading-none font-medium whitespace-nowrap text-white/80 select-none"
+            >
               {t('admin.musics.addDialog.source')}
-            </Label>
+            </label>
             <Select
               items={SOURCE_OPTIONS.map((item) => ({ value: item.value, label: t(item.labelId) }))}
               value={source}
               onValueChange={(value) => setSource((value ?? 'netease') as MetingSource)}
             >
-              <SelectTrigger id="add-music-source-full" size="sm" className="w-28 bg-surface-dim" />
+              <div className="w-28">
+                <SelectTrigger id="add-music-source-full" size="sm" variant="dim" full />
+              </div>
               <SelectContent>
                 {SOURCE_OPTIONS.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
@@ -198,10 +202,10 @@ export function AddMusicView() {
               </SelectContent>
             </Select>
           </div>
-        </LazyMotionDiv>
+        </EagerMotionDiv>
       </MusicLibraryHero>
 
-      <LazyMotionDiv
+      <EagerMotionDiv
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...transitions.detailFade, delay: 0.2 }}
@@ -250,8 +254,8 @@ export function AddMusicView() {
             ) : null}
           </>
         )}
-      </LazyMotionDiv>
-    </LazyMotionDiv>
+      </EagerMotionDiv>
+    </EagerMotionDiv>
   )
 }
 

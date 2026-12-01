@@ -50,7 +50,9 @@ async function openCustomPicker() {
 describe('DateRangePicker custom range', () => {
   it('commits only after the second click completes the range', async () => {
     const onSelectRange = vi.fn()
-    renderPicker(<DateRangePicker preset="last-7d" range={RANGE} onSelect={() => {}} onSelectRange={onSelectRange} />)
+    renderPicker(
+      <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={onSelectRange} />,
+    )
     await openCustomPicker()
 
     const { startDay, endDay } = pickDays()
@@ -67,7 +69,9 @@ describe('DateRangePicker custom range', () => {
 
   it('restarting from an active custom range also needs two clicks', async () => {
     const onSelectRange = vi.fn()
-    renderPicker(<DateRangePicker preset={null} range={RANGE} onSelect={() => {}} onSelectRange={onSelectRange} />)
+    renderPicker(
+      <DateRangePicker preset={null} range={RANGE} onSelect={() => undefined} onSelectRange={onSelectRange} />,
+    )
     await openCustomPicker()
 
     const { startDay, endDay } = pickDays()
@@ -80,7 +84,9 @@ describe('DateRangePicker custom range', () => {
 
   it('a discarded partial range does not leak into the next open', async () => {
     const onSelectRange = vi.fn()
-    renderPicker(<DateRangePicker preset="last-7d" range={RANGE} onSelect={() => {}} onSelectRange={onSelectRange} />)
+    renderPicker(
+      <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={onSelectRange} />,
+    )
     await openCustomPicker()
 
     const { startDay, endDay } = pickDays()
@@ -102,7 +108,9 @@ describe('DateRangePicker custom range', () => {
 
 describe('DateRangePicker preset copy', () => {
   it('renders the zh-CN preset chips and the range aria label', () => {
-    renderPicker(<DateRangePicker preset="last-7d" range={RANGE} onSelect={() => {}} onSelectRange={() => {}} />)
+    renderPicker(
+      <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={() => undefined} />,
+    )
     expect(screen.getByLabelText('时间范围')).toBeTruthy()
     for (const label of ['最近 1 小时', '今天', '昨天', '最近 7 天', '最近 30 天', '最近 90 天', '最近 365 天']) {
       expect(screen.getByRole('button', { name: label })).toBeTruthy()
@@ -111,9 +119,12 @@ describe('DateRangePicker preset copy', () => {
 
   it('renders the en-US preset chips and the range aria label', () => {
     render(
-      wrapWithI18n(<DateRangePicker preset="last-7d" range={RANGE} onSelect={() => {}} onSelectRange={() => {}} />, {
-        locale: 'en-US',
-      }),
+      wrapWithI18n(
+        <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={() => undefined} />,
+        {
+          locale: 'en-US',
+        },
+      ),
     )
     expect(screen.getByLabelText('Date range')).toBeTruthy()
     for (const label of [

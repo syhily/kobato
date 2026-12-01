@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
@@ -48,7 +49,7 @@ describe('editor routes — Component SSR renders', () => {
         <PostAnalyticsRoute
           loaderData={{
             post: { id: '7', title: 'Editor Post', slug: 'editor-post' },
-            counters: {} as Record<string, unknown>,
+            counters: unsafeCast<Record<string, unknown>>({}),
             initialMetrics: {},
           }}
         />,

@@ -21,13 +21,15 @@ describe('useAutosave — disabled / no-op paths', () => {
   })
 
   it('forceFlush resolves without invoking flush when disabled', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: false,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )
@@ -36,13 +38,15 @@ describe('useAutosave — disabled / no-op paths', () => {
   })
 
   it('forceFlush does not call flush when the body has not changed since the last persist', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )
@@ -59,14 +63,16 @@ describe('useAutosave — saving lifecycle', () => {
   })
 
   it('emits saving then saved on a successful flush', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const statuses: string[] = []
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
           onStatusChange: (s) => statuses.push(s.kind),
         }),
       { wrapper: i18nWrapper },
@@ -77,13 +83,15 @@ describe('useAutosave — saving lifecycle', () => {
   })
 
   it('does not invoke onStatusChange when no callback is supplied (defensive branch)', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )
@@ -98,14 +106,16 @@ describe('useAutosave — conflict outcome', () => {
   })
 
   it('emits no saved tick and does not advance the baseline on a conflict flush', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<'saved' | 'conflict'>>().mockResolvedValue('conflict')
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue('conflict')
     const statuses: string[] = []
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
           onStatusChange: (s) => statuses.push(s.kind),
         }),
       { wrapper: i18nWrapper },
@@ -127,33 +137,37 @@ describe('useAutosave — setBaseline', () => {
   })
 
   it('advances the baseline so the next tick short-circuits instead of re-flushing the same body', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )
-    result.setBaseline(sampleBody as never)
+    result.setBaseline(sampleBody)
     await result.forceFlush()
     expect(flush).not.toHaveBeenCalled()
   })
 
   it('still flushes a body that changed after setBaseline', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )
-    result.setBaseline([{ _type: 'block', _key: 'old' }] as never)
+    result.setBaseline([{ _type: 'block', _key: 'old' }])
     await result.forceFlush()
     expect(flush).toHaveBeenCalledTimes(1)
     expect(flush).toHaveBeenCalledWith(sampleBody)
@@ -166,14 +180,16 @@ describe('useAutosave — initialBaseline seed', () => {
   })
 
   it('starts with the seed as the persisted baseline so the first tick is a no-op', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
-          initialBaseline: sampleBody as never,
+          flush: flush,
+          initialBaseline: sampleBody,
         }),
       { wrapper: i18nWrapper },
     )
@@ -182,17 +198,19 @@ describe('useAutosave — initialBaseline seed', () => {
   })
 
   it('ignores a changed initialBaseline after mount — setBaseline is the only later advance', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockResolvedValue(undefined)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockResolvedValue(undefined)
     const otherBody = [
       { _type: 'block', _key: 'b2', style: 'normal', children: [{ _type: 'span', _key: 's2', text: 'other' }] },
     ]
     const { result, rerender } = renderDomHook(
-      (props: { seed: unknown }) =>
-        useAutosave({
-          body: sampleBody as never,
+      (props: { seed: Array<Record<string, unknown>> | undefined }) =>
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
-          initialBaseline: props.seed as never,
+          flush: flush,
+          initialBaseline: props.seed,
         }),
       { initialProps: { seed: sampleBody }, wrapper: i18nWrapper },
     )
@@ -214,14 +232,16 @@ describe('useAutosave — retry kick-off', () => {
 
   it('emits a retrying status on the first failure with the cause message', async () => {
     const cause = new Error('network down')
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockRejectedValue(cause)
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockRejectedValue(cause)
     const statuses: Array<{ kind: string; attempt?: number; message?: string }> = []
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
           retryDelaysMs: [10, 20, 30],
           onStatusChange: (s) => statuses.push(s),
         }),
@@ -236,14 +256,16 @@ describe('useAutosave — retry kick-off', () => {
   })
 
   it('wraps a non-Error cause with the generic 保存失败 message', async () => {
-    const flush = vi.fn<(body: unknown) => Promise<void>>().mockRejectedValue('boom-string')
+    const flush = vi
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockRejectedValue('boom-string')
     const statuses: Array<{ kind: string; message?: string }> = []
     const result = renderHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
           retryDelaysMs: [5],
           onStatusChange: (s) => statuses.push(s),
         }),
@@ -257,16 +279,16 @@ describe('useAutosave — retry kick-off', () => {
 
   it('re-fires the flush after the scheduled delay and lands on saved', async () => {
     const flush = vi
-      .fn<(body: unknown) => Promise<void>>()
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(undefined)
     const statuses: Array<{ kind: string; attempt?: number; message?: string }> = []
     const { result } = renderDomHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
           retryDelaysMs: [10, 20, 30],
           onStatusChange: (s) => statuses.push(s),
         }),
@@ -295,16 +317,16 @@ describe('useAutosave — overlapping in-flight triggers (V3-02)', () => {
   })
 
   it('does not re-flush the same body when a second trigger fires while the first flush is in flight', async () => {
-    let resolveFlush!: () => void
+    let resolveFlush!: (value?: 'saved' | 'conflict') => void
     const flush = vi
-      .fn<(body: unknown) => Promise<void>>()
-      .mockImplementation(() => new Promise<void>((resolve) => (resolveFlush = resolve)))
+      .fn<(body: Array<Record<string, unknown>>) => Promise<'saved' | 'conflict' | undefined>>()
+      .mockImplementation(() => new Promise<'saved' | 'conflict' | undefined>((resolve) => (resolveFlush = resolve)))
     const { result } = renderDomHook(
       () =>
-        useAutosave({
-          body: sampleBody as never,
+        useAutosave<Array<Record<string, unknown>>>({
+          body: sampleBody,
           enabled: true,
-          flush: flush as never,
+          flush: flush,
         }),
       { wrapper: i18nWrapper },
     )

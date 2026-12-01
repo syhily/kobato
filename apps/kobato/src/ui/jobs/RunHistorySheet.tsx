@@ -79,7 +79,7 @@ export function RunHistorySheet({ taskKey, taskLabel }: { taskKey: JobHistoryInp
           </Button>
         }
       />
-      <SheetContent side="right" className="w-full sm:max-w-140">
+      <SheetContent side="right" full size="lg">
         <SheetHeader>
           <SheetTitle>{t('admin.tasks.history.sheetTitle', { task: taskLabel })}</SheetTitle>
           <SheetDescription>{t('admin.tasks.history.description')}</SheetDescription>

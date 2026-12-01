@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
@@ -17,10 +18,10 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const runtimeMock = {
   startTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => ({ shutdown: async () => {} }) as never),
+    .mockImplementation(async () => unsafeCast<never>({ shutdown: async () => undefined })),
   stopTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
-    .mockImplementation(async () => {}),
+    .mockImplementation(async () => undefined),
 }
 
 const db: Database = getTestDb()

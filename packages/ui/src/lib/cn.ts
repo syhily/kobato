@@ -5,6 +5,7 @@ const TEXT_TOKENS = [
   'admin-base',
   'badge',
   'btn-lg',
+  'calendar',
   'empty-state-hero',
   'h-display',
   'h-lg',
@@ -139,11 +140,19 @@ const SHADOW_TOKENS = [
   'tooltip',
 ] as const
 
-const RADIUS_TOKENS = ['xs', 'sm', 'md', 'lg', 'xl', 'input'] as const
+const RADIUS_TOKENS = ['xs', 'sm', 'md', 'lg', 'xl', 'input', 'pill', 'addon'] as const
 
 const FONT_TOKENS = ['code'] as const
 
 const ANIMATE_TOKENS = ['comments-shimmer'] as const
+
+const EASE_TOKENS = ['out-expo'] as const
+
+const DROP_SHADOW_TOKENS = ['crop-handle', 'status-warn'] as const
+
+const TRACKING_TOKENS = ['h-display', 'h-lg', 'h-md', 'h-sm', 'h-xl', 'otp'] as const
+
+const ASPECT_TOKENS = ['og'] as const
 
 const Z_INDEX_TOKENS = ['modal', 'aside-drawer'] as const
 
@@ -177,12 +186,30 @@ const SPACING_TOKENS = [
   'toc-drawer-edge',
   'toc-toggle-edge-open',
   'admin-content-min',
+  'tags-name-col',
   'dialog-max-h',
   'dialog-max-h-sm',
+  'dialog-screen',
+  'dialog-tall',
+  'dialog-viewer',
+  'dialog-top',
+  'card-panel',
   'editor-pad-bottom',
+  'lyrics-panel',
   'content-main',
   'content-side',
   'dialog-popup-md',
+  'logo-max',
+  'tab-fill',
+  'sidebar-drawer',
+  'sidebar-icon-collapsed',
+  'sidebar-icon-collapsed-bordered',
+  'sidebar-inset-clearance',
+  'addon-button-nudge',
+  'addon-kbd-nudge',
+  'message-max',
+  'select-popup',
+  'combobox-list',
 ] as const
 
 export const cn = createCn({
@@ -194,10 +221,24 @@ export const cn = createCn({
       radius: [...RADIUS_TOKENS],
       font: [...FONT_TOKENS],
       animate: [...ANIMATE_TOKENS],
+      ease: [...EASE_TOKENS],
+      'drop-shadow': [...DROP_SHADOW_TOKENS],
+      tracking: [...TRACKING_TOKENS],
+      aspect: [...ASPECT_TOKENS],
       spacing: [...SPACING_TOKENS],
     },
     classGroups: {
+      'transition-helper': [
+        'transition-interactive',
+        'transition-interactive-bg',
+        'transition-filter',
+        'transition-field',
+      ],
       z: ['z-tooltip', 'z-modal', 'z-aside-drawer'],
+    },
+    conflictingClassGroups: {
+      'transition-helper': ['transition'],
+      transition: ['transition-helper'],
     },
   },
 })
@@ -210,6 +251,10 @@ export const __TOKENS_FOR_TESTS = {
     radius: RADIUS_TOKENS,
     font: FONT_TOKENS,
     animate: ANIMATE_TOKENS,
+    ease: EASE_TOKENS,
+    'drop-shadow': DROP_SHADOW_TOKENS,
+    tracking: TRACKING_TOKENS,
+    aspect: ASPECT_TOKENS,
     spacing: SPACING_TOKENS,
     'z-index': Z_INDEX_TOKENS,
   } satisfies Record<string, ReadonlyArray<string>>,

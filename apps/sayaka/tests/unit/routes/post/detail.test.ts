@@ -1,3 +1,4 @@
+import { routeArgsOf } from '@tests/utils/route-meta'
 import { describe, expect, it } from 'vitest'
 
 import { meta } from '@/routes/post/detail'
@@ -5,7 +6,7 @@ import { meta } from '@/routes/post/detail'
 describe('route: public/post/detail', () => {
   describe('meta', () => {
     it('falls back to base meta when loaderData is missing', () => {
-      const result = meta({ loaderData: undefined, matches: [] } as never)
+      const result = meta(routeArgsOf(meta, { loaderData: undefined, matches: [] }))
       expect(Array.isArray(result)).toBe(true)
       expect(result).toContainEqual({ title: '且听书吟 - 诗与梦想的远方' })
     })
@@ -20,7 +21,7 @@ describe('route: public/post/detail', () => {
         category: 'general',
         tags: ['test'],
       }
-      const result = meta({ loaderData: { post }, matches: [] } as never)
+      const result = meta(routeArgsOf(meta, { loaderData: { post }, matches: [] }))
       expect(Array.isArray(result)).toBe(true)
       expect(result).toContainEqual({ title: 'Hello Post - 且听书吟' })
     })

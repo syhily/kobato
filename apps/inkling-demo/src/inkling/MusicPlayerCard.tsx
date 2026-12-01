@@ -1,4 +1,8 @@
-import { defineCard, type DecoratorNodeProperty, generateDecoratorNode } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import type { DecoratorNodeProperty } from '@kobato/inkling/nodes/base/card-specs'
+
+import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/inkling/nodes/cards/host-cards'
 
 const musicPlayerProperties = [{ name: 'src', default: '' }] as const satisfies readonly DecoratorNodeProperty[]
 
@@ -16,7 +20,7 @@ const BaseMusicPlayerNode = generateDecoratorNode({
 
 function MusicPlayerCard() {
   return (
-    <div className="border-grey-200 bg-grey-50 text-grey-600 dark:border-grey-800 dark:bg-grey-900 dark:text-grey-300 flex h-24 items-center justify-center rounded-md border font-sans text-sm">
+    <div className="flex h-24 items-center justify-center rounded-md border border-grey-200 bg-grey-50 font-sans text-sm text-grey-600 dark:border-grey-800 dark:bg-grey-900 dark:text-grey-300">
       Music player
     </div>
   )

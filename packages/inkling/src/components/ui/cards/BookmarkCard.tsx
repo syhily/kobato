@@ -59,7 +59,7 @@ export function BookmarkCard({
     return (
       <div>
         <div
-          className="not-inkling-prose border-grey/40 dark:border-grey/20 relative flex min-h-[12rem] w-full rounded-md border bg-transparent font-sans"
+          className="not-inkling-prose relative flex min-h-30 w-full rounded-md border border-grey/40 bg-transparent font-sans dark:border-grey/20"
           data-testid="bookmark-container"
         >
           <div
@@ -67,28 +67,28 @@ export function BookmarkCard({
             data-testid="bookmark-text-container"
           >
             <div
-              className="text-grey-900 dark:text-grey-100 text-[1.5rem] leading-normal font-semibold tracking-normal"
+              className="text-md leading-normal font-semibold tracking-normal text-grey-900 dark:text-grey-100"
               data-testid="bookmark-title"
             >
               {title}
             </div>
             <div
-              className="text-grey-800 dark:text-grey-600 mt-1 line-clamp-2 max-h-[4.4rem] overflow-y-hidden text-sm leading-normal font-normal"
+              className="mt-1 line-clamp-2 max-h-11 overflow-y-hidden text-sm leading-normal font-normal text-grey-800 dark:text-grey-600"
               data-testid="bookmark-description"
             >
               {description}
             </div>
-            <div className="text-grey-900 mt-[2rem] flex items-center text-sm leading-9 font-medium">
+            <div className="mt-5 flex items-center text-sm leading-9 font-medium text-grey-900">
               {icon && <BookmarkIcon src={icon} />}
               <span
-                className=" db text-grey-900 dark:text-grey-100 max-w-[24rem] truncate leading-6"
+                className="max-w-60 truncate leading-6 text-grey-900 dark:text-grey-100"
                 data-testid="bookmark-publisher"
               >
                 {publisher}
               </span>
               {author && (
                 <span
-                  className="text-grey-800 before:text-grey-900 dark:text-grey-600 dark:before:text-grey-100 font-normal before:mx-1.5 before:content-['•']"
+                  className="font-normal text-grey-800 before:mx-1.5 before:text-grey-900 before:content-bullet dark:text-grey-600 dark:before:text-grey-100"
                   data-testid="bookmark-author"
                 >
                   {author}
@@ -97,10 +97,10 @@ export function BookmarkCard({
             </div>
           </div>
           {thumbnail && thumbnailVisible && (
-            <div className={'relative m-0 min-w-[33%] grow-1'} data-testid="bookmark-thumbnail-container">
+            <div className={'relative m-0 min-w-thumb-min grow-1'} data-testid="bookmark-thumbnail-container">
               <img
                 alt=""
-                className="absolute inset-0 size-full rounded-r-[.5rem] object-cover"
+                className="absolute inset-0 size-full rounded-r-thumb object-cover"
                 data-testid="bookmark-thumbnail"
                 src={thumbnail}
                 onError={handleThumbnailError}

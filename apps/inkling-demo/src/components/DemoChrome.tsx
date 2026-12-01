@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 
-import FloatingButton from '@/components/FloatingButton'
-import Sidebar from '@/components/Sidebar'
-import Watermark from '@/components/Watermark'
+import FloatingButton from '@/inkling/FloatingButton'
+import Sidebar from '@/inkling/Sidebar'
+import Watermark from '@/inkling/Watermark'
 export function useDemoSidebar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const [sidebarView, setSidebarView] = useState<'json' | 'tree'>('json')

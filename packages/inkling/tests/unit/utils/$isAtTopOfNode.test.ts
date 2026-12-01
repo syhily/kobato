@@ -1,16 +1,17 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isAtTopOfNode } from '@kobato/inkling/utils/$isAtTopOfNode'
 import { describe, expect, it } from 'vitest'
 
 describe('$isAtTopOfNode', () => {
   it('returns undefined when there are no client rects', () => {
-    const selection = {
+    const selection = unsafeCast<Selection>({
       anchorNode: document.createTextNode('x'),
       getRangeAt: () => ({
         cloneRange: () => ({
           getClientRects: () => [],
         }),
       }),
-    } as unknown as Selection
+    })
 
     expect($isAtTopOfNode(selection)).toBeUndefined()
   })
@@ -25,14 +26,14 @@ describe('$isAtTopOfNode', () => {
 
     paragraph.getBoundingClientRect = () => new DOMRect(0, 100, 100, 20)
 
-    const selection = {
+    const selection = unsafeCast<Selection>({
       anchorNode: text,
       getRangeAt: () => ({
         cloneRange: () => ({
           getClientRects: () => [new DOMRect(0, 100, 10, 10)],
         }),
       }),
-    } as unknown as Selection
+    })
 
     expect($isAtTopOfNode(selection)).toBe(true)
   })
@@ -47,14 +48,14 @@ describe('$isAtTopOfNode', () => {
 
     paragraph.getBoundingClientRect = () => new DOMRect(0, 100, 100, 20)
 
-    const selection = {
+    const selection = unsafeCast<Selection>({
       anchorNode: text,
       getRangeAt: () => ({
         cloneRange: () => ({
           getClientRects: () => [new DOMRect(0, 150, 10, 10)],
         }),
       }),
-    } as unknown as Selection
+    })
 
     expect($isAtTopOfNode(selection)).toBe(false)
   })

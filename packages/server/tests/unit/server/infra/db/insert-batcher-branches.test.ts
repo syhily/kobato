@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   DEFAULT_MAX_BUFFER_SIZE,
   InsertBatcher,
@@ -30,7 +31,7 @@ afterAll(() => {
 })
 
 function fakeDb(): Database {
-  return {} as Database
+  return unsafeCast<Database>({})
 }
 
 const log = getLogger('insert-batcher-test')

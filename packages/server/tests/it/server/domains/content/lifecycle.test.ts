@@ -191,7 +191,7 @@ describe('content/lifecycle — saveBody force overwrite', () => {
     )
 
     expect(recordForceOverwrite).toHaveBeenCalledTimes(1)
-    const entry = recordForceOverwrite.mock.calls[0]![0] as ForceOverwriteEntry<FakeMeta>
+    const entry = unsafeCast<ForceOverwriteEntry<FakeMeta>>(recordForceOverwrite.mock.calls[0]![0])
     expect(entry.mode).toBe('draft')
     expect(entry.authorId).toBe(42)
     expect(entry.meta.id).toBe(meta.id)
@@ -430,7 +430,7 @@ describe('content/lifecycle — body projections', () => {
     const canonical = await canonicalizeLexicalEditorState(VALID_BODY)
     await seedRevision(meta.id, {
       status: 'published',
-      body: canonical as ContentRow['body'],
+      body: unsafeCast<ContentRow['body']>(canonical),
       bodyHtml: '<p>Hello world</p>',
       bodyText: 'Hello world',
       bodyHtmlFeed: '<p>Hello world</p>',
@@ -598,10 +598,10 @@ describe('content/lifecycle — compact storage dialect', () => {
     const stored = unsafeCast<{ root: Record<string, unknown> }>(rows[0]!.body)
     expect(stored.root).not.toHaveProperty('version')
     expect(stored.root).not.toHaveProperty('format')
-    const paragraph = (stored.root.children as Record<string, unknown>[])[0]!
+    const paragraph = unsafeCast<Record<string, unknown>[]>(stored.root.children)[0]!
     expect(paragraph).not.toHaveProperty('version')
     expect(paragraph).not.toHaveProperty('indent')
-    expect((paragraph.children as Record<string, unknown>[])[0]).not.toHaveProperty('detail')
+    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[0]).not.toHaveProperty('detail')
 
     expect(lexicalEditorStateSchema.parse(rows[0]!.body)).toEqual(lexicalEditorStateSchema.parse(VALID_BODY))
   })

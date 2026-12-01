@@ -176,7 +176,8 @@ describe('fonts/storage media resource routes — error translation', () => {
       request: new Request('http://localhost/images/avatar/abc.png'),
       params: { filename: 'abc.png' },
     })
-    const loader = (await import('@/routes/images-avatar')).loader
+    const imagesAvatar = await import('@/routes/images-avatar')
+    const loader = imagesAvatar.loader
     const response = await loader(unsafeCast<never>(args)).then(
       (value) => value,
       (error: unknown) => unsafeCast<Response>(error),

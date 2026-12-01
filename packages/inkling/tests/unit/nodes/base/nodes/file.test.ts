@@ -1,5 +1,7 @@
-import { BaseFileNode, $createBaseFileNode, $isFileNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseFileNode, $createBaseFileNode, $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
 import { dom, createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -99,7 +101,7 @@ describe('BaseFileNode', function () {
         function () {
           const fileNode = $createBaseFileNode(dataset)
           const { element } = fileNode.exportDOM(editor, exportOptions)
-          expect((element as HTMLElement).outerHTML).toBe(
+          expect(htmlElement(element).outerHTML).toBe(
             `<div class="inkling-card inkling-file-card"><a class="inkling-file-card-container" href="/content/files/2023/03/IMG_0196.jpeg" title="Download" download=""><div class="inkling-file-card-contents"><div class="inkling-file-card-title">Cool image to download</div><div class="inkling-file-card-caption">This is a description</div><div class="inkling-file-card-metadata"><div class="inkling-file-card-filename">IMG_0196.jpeg</div><div class="inkling-file-card-filesize">121 KB</div></div></div><div class="inkling-file-card-icon"><svg viewBox="0 0 24 24"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" y1="6.75" x2="12" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg></div></a></div>`,
           )
         },
@@ -113,7 +115,7 @@ describe('BaseFileNode', function () {
         function () {
           const fileNode = $createBaseFileNode({ ...dataset, src: 'javascript:alert(1)' })
           const { element } = fileNode.exportDOM(editor, exportOptions)
-          const html = (element as HTMLElement).outerHTML
+          const html = htmlElement(element).outerHTML
 
           expect(html).not.toContain('href="javascript:')
           expect(html).toContain('inkling-file-card-container')
@@ -218,7 +220,7 @@ describe('BaseFileNode', function () {
                     </a>
                 </div>
             `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseFileNode[]
+          const nodes = unsafeCast<BaseFileNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/content/files/2023/03/IMG_0196.jpeg')
           expect(nodes[0].fileTitle).toBe('Cool image to download')
@@ -254,7 +256,7 @@ describe('BaseFileNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [fileNode] = $getRoot().getChildren() as BaseFileNode[]
+            const [fileNode] = unsafeCast<BaseFileNode[]>($getRoot().getChildren())
             expect(fileNode.src).toBe('/content/files/2023/03/IMG_0196.jpeg')
             expect(fileNode.fileTitle).toBe('Cool image to download')
             expect(fileNode.fileCaption).toBe('This is a description')

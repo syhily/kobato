@@ -14,7 +14,7 @@ interface EditorLinkProps {
 function EditorLink({ editorType }: EditorLinkProps) {
   return (
     <Link rel="nofollow ugc noopener noreferrer" to={editorType.url}>
-      <span className="ml-[.7rem] hidden font-normal group-hover:inline hover:font-bold">/ {editorType.name}</span>
+      <span className="ml-chrome-icon hidden font-normal group-hover:inline hover:font-bold">/ {editorType.name}</span>
     </Link>
   )
 }

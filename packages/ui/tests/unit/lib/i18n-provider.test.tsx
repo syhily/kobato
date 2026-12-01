@@ -1,36 +1,37 @@
 // @vitest-environment happy-dom
 
 import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { Logger } from '@kobato/ui/lib/logger'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { render } from '@testing-library/react'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const logWarn = vi.hoisted(() => vi.fn())
 
-const loggerMod = await import('@kobato/ui/lib/logger')
-vi.spyOn(loggerMod, 'getLogger').mockImplementation((() => ({
-  debug: vi.fn(),
-  info: vi.fn(),
-  warn: logWarn,
-  error: vi.fn(),
-  child: vi.fn(),
-  withScope: vi.fn(),
-})) as never)
-
-afterAll(() => {
-  vi.restoreAllMocks()
+vi.mock('@kobato/ui/lib/logger', async () => {
+  const actual = await vi.importActual<typeof import('@kobato/ui/lib/logger')>('@kobato/ui/lib/logger')
+  const mockLogger: Logger = {
+    debug: vi.fn(),
+    info: vi.fn(),
+    warn: logWarn,
+    error: vi.fn(),
+    child: vi.fn(),
+    withScope: vi.fn(),
+  }
+  return { ...actual, getLogger: () => mockLogger }
 })
 
 const { useI18n } = await import('@kobato/ui/lib/I18nProvider')
 const { wrapWithI18n } = await import('@kobato/ui/tests/utils/i18n-render')
 
-const MESSAGES = {
+const MESSAGES = unsafeCast<UiMessages>({
   ...uiMessagesZhCN,
   'test.flag': '状态：{enabled}',
   'test.two': '「{label}」限制为 {max} 字节',
   'test.plural': '{count, plural, one {# 项} other {# 项}}',
-} as unknown as UiMessages
+})
 
 const FALLBACK = uiMessagesZhCN['error.api.badRequest']
 
@@ -111,9 +112,13 @@ describe('localizeMessage — missing params and format errors', () => {
   })
 
   it('uses an English fallback when even the generic catalog entry is absent', () => {
-    const text = localize('test.two', { max: 120 }, {
-      'test.two': '「{label}」限制为 {max} 字节',
-    } as unknown as UiMessages)
+    const text = localize(
+      'test.two',
+      { max: 120 },
+      unsafeCast<UiMessages>({
+        'test.two': '「{label}」限制为 {max} 字节',
+      }),
+    )
     expectNoTemplate(text, 'test.two')
     expect(text).toBe('Invalid input')
   })

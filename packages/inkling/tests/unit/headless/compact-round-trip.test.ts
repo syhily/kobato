@@ -1,9 +1,11 @@
+import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 // @vitest-environment jsdom
 
-import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-
+import '@kobato/inkling/register-card-decorate-adapter'
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
-import { DEFAULT_NODES, createHeadlessEditor } from '@kobato/inkling'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { createHeadlessEditor } from '@lexical/headless'
 import { withDOM } from '@lexical/headless/dom'
 import { describe, expect, it } from 'vitest'
 
@@ -221,7 +223,7 @@ describe('compact storage dialect', () => {
     })
     const full = withDOM(() => jsonRoundTrip(editor.parseEditorState(JSON.stringify(CORPUS)).toJSON()))
 
-    const compact = compactLexicalEditorState(full as LexicalEditorState)
+    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(full))
     const reparsed = withDOM(() => jsonRoundTrip(editor.parseEditorState(JSON.stringify(compact)).toJSON()))
 
     expect(reparsed).toEqual(full)
@@ -235,7 +237,7 @@ describe('compact storage dialect', () => {
       },
     })
     const full = jsonRoundTrip(editor.parseEditorState(JSON.stringify(CORPUS)).toJSON())
-    const compact = compactLexicalEditorState(full as LexicalEditorState)
+    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(full))
 
     const fullBytes = JSON.stringify(full).length
     const compactBytes = JSON.stringify(compact).length

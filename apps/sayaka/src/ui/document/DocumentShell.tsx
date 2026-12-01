@@ -27,8 +27,14 @@ export function DocumentShell({ facts, postFonts = false, head, bodyEnd, childre
     prefetchDNS(origin)
   }
 
+  const fontStyle: { [key: `--${string}`]: string | undefined } = {
+    '--font-body': plan.fontVars.fontBody,
+    '--font-serif': plan.fontVars.fontSerif,
+    '--font-code': plan.fontVars.fontCode,
+  }
+
   return (
-    <html lang={plan.lang} className={plan.themeClass} style={plan.htmlStyle}>
+    <html lang={plan.lang} className={plan.themeClass} style={fontStyle}>
       <DocumentFactsProvider value={facts}>
         <head>
           <meta charSet="utf-8" />

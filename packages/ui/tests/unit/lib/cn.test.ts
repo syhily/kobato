@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest'
 describe('cn() — Tailwind utility merging', () => {
   it('drops falsy entries without leaving stray spaces', () => {
     const liked: boolean = false
-    expect(cn('media', liked && 'media-36x17')).toBe('media')
-    expect(cn('a', null, undefined, '', 'b')).toBe('a b')
+    expect(cn('image-dim', liked && 'grid-cols-form-row')).toBe('image-dim')
+    expect(cn('flex', null, undefined, '', 'italic')).toBe('flex italic')
   })
 
   it('preserves order when there is no conflict', () => {
-    expect(cn('post-like', 'btn', 'btn-secondary')).toBe('post-like btn btn-secondary')
+    expect(cn('underline', 'italic', 'truncate')).toBe('underline italic truncate')
   })
 
   it('flattens arrays / objects via clsx semantics', () => {
-    expect(cn(['a', ['b', { c: true, d: false }]])).toBe('a b c')
+    expect(cn(['flex', ['italic', { truncate: true, underline: false }]])).toBe('flex italic truncate')
   })
 
   it('dedupes conflicting Tailwind spacing utilities (last wins)', () => {
@@ -28,7 +28,7 @@ describe('cn() — Tailwind utility merging', () => {
 
   it('dedupes conflicting Tailwind text utilities', () => {
     expect(cn('text-sm', 'text-base')).toBe('text-base')
-    expect(cn('text-(--color-foreground)', 'text-(--color-primary)')).toBe('text-(--color-primary)')
+    expect(cn('text-foreground', 'text-primary')).toBe('text-primary')
   })
 
   describe('cn() — custom theme tokens distinguished by namespace', () => {
@@ -56,8 +56,8 @@ describe('cn() — Tailwind utility merging', () => {
     })
 
     it('dedupes a stock text color against a custom text color', () => {
-      expect(cn('text-red-500', 'text-ink-3')).toBe('text-ink-3')
-      expect(cn('text-ink-3', 'text-red-500')).toBe('text-red-500')
+      expect(cn('text-transparent', 'text-ink-3')).toBe('text-ink-3')
+      expect(cn('text-ink-3', 'text-transparent')).toBe('text-transparent')
     })
 
     it('handles other namespaces correctly: custom shadow tokens collapse against the stock scale', () => {
@@ -95,21 +95,27 @@ describe('cn() — Tailwind utility merging', () => {
     expect(cn('gap-2', 'md:gap-4', 'gap-3')).toBe('md:gap-4 gap-3')
   })
 
-  it('treats non-Tailwind (legacy WordPress-compat) utilities as opaque — no merging', () => {
-    expect(cn('btn', 'btn')).toBe('btn btn')
-    expect(cn('media', 'media-36x17')).toBe('media media-36x17')
+  it('treats non-utility hook classes as opaque — no merging', () => {
+    expect(cn('image-dim', 'image-dim')).toBe('image-dim image-dim')
+    expect(cn('comment-content', 'kobato-comment-editor')).toBe('comment-content kobato-comment-editor')
   })
 
-  it('mixes legacy and Tailwind utilities cleanly', () => {
-    expect(cn('btn btn-secondary', 'gap-2', 'gap-4')).toBe('btn btn-secondary gap-4')
+  it('mixes opaque and Tailwind utilities cleanly', () => {
+    expect(cn('comment-content kobato-comment-editor', 'gap-2', 'gap-4')).toBe(
+      'comment-content kobato-comment-editor gap-4',
+    )
   })
 
   it('handles conditional shorthand (null/undefined/false short-circuits)', () => {
     const isPending: boolean = false
     const liked: boolean = true
-    expect(cn('post-like btn btn-secondary btn-lg btn-rounded', liked && 'current', isPending && 'lock')).toBe(
-      'post-like btn btn-secondary btn-lg btn-rounded current',
-    )
+    expect(
+      cn(
+        'inline-flex shrink-0 items-center rounded-full text-badge font-bold whitespace-nowrap',
+        liked && 'leading-badge',
+        isPending && 'transition-filter',
+      ),
+    ).toBe('inline-flex shrink-0 items-center rounded-full text-badge font-bold whitespace-nowrap leading-badge')
   })
 
   it('returns an empty string for empty input', () => {

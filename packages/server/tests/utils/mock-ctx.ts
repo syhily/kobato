@@ -3,6 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 
@@ -25,7 +26,7 @@ type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
   Partial<Pick<AppLocalization, 'timeFormat' | 'revision' | 'revisions'>>
 
 function makeSessionStub(user: { id: string; role: string } | undefined, sessionId: string, csrfToken?: string) {
-  return {
+  return unsafeCast<HandlerContext['session']>({
     id: sessionId,
     get: (key: string) => {
       if (key === 'user') {
@@ -39,7 +40,7 @@ function makeSessionStub(user: { id: string; role: string } | undefined, session
     set: () => undefined,
     unset: () => undefined,
     flash: () => undefined,
-  } as unknown as HandlerContext['session']
+  })
 }
 
 export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
@@ -56,8 +57,8 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
     viewer: { id: userId, name: 'Test User', email: 'test@example.com', website: null, role },
     clientAddress: opts.clientAddress ?? '127.0.0.1',
     responseHeaders: new Headers(),
-    markSessionDirty: opts.markSessionDirty ?? (() => {}),
-    db: opts.db ?? ({} as Database),
+    markSessionDirty: opts.markSessionDirty ?? (() => undefined),
+    db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
       return opts.settings === undefined ? lazySnapshot().settings : opts.settings
     },
@@ -89,8 +90,8 @@ export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
     viewer: null,
     clientAddress: opts.clientAddress ?? '127.0.0.1',
     responseHeaders: new Headers(),
-    markSessionDirty: opts.markSessionDirty ?? (() => {}),
-    db: opts.db ?? ({} as Database),
+    markSessionDirty: opts.markSessionDirty ?? (() => undefined),
+    db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
       return opts.settings === undefined ? lazySnapshot().settings : opts.settings
     },

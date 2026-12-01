@@ -190,7 +190,8 @@ describe('write mechanics', () => {
     await setItem('sitemap', key, { urls: [] })
 
     const file = expectedEntryPath('sitemap', key)
-    expect((await stat(file)).isFile()).toBe(true)
+    const awaited1 = await stat(file)
+    expect(awaited1.isFile()).toBe(true)
     await expect(readdir(path.join(bucketPath('sitemap'), '_tmp'))).resolves.toEqual([])
 
     const segments = path.relative(bucketPath('sitemap'), file).split(path.sep)
@@ -257,10 +258,13 @@ describe('statBucket', () => {
     await writeFile(path.join(bucketDir, '_tmp', 'orphan.tmp'), 'x')
 
     const entryPaths = [liveKey, expiredKey, badKey].map((key) => expectedEntryPath('githubRelease', key))
-    const expectedBytes = (await Promise.all(entryPaths.map(async (file) => (await stat(file)).size))).reduce(
-      (sum, size) => sum + size,
-      0,
+    const entryStats = await Promise.all(
+      entryPaths.map(async (file) => {
+        const stats = await stat(file)
+        return stats.size
+      }),
     )
+    const expectedBytes = entryStats.reduce((sum, size) => sum + size, 0)
 
     const usage = await statBucket('githubRelease')
     expect(usage.keyCount).toBe(1)
@@ -301,7 +305,8 @@ describe('wipeCache', () => {
 
     await wipeCache()
 
-    expect((await stat(resolveCacheRoot())).isDirectory()).toBe(true)
+    const awaited3 = await stat(resolveCacheRoot())
+    expect(awaited3.isDirectory()).toBe(true)
     await expect(countEntryFiles('feed')).resolves.toBe(0)
     await expect(countEntryFiles('og')).resolves.toBe(0)
     await expect(readGeneration('feed')).resolves.toBe(0)

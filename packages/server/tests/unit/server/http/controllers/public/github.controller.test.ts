@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { githubRouter } from '@kobato/server/http/controllers/public/github.controller'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
@@ -33,7 +34,7 @@ describe('github controller', () => {
   beforeEach(() => {
     mockFetch.reset()
     __resetRateLimitsForTests()
-    globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   })
 
   it('avatar returns the data URL produced by the domain service', async () => {

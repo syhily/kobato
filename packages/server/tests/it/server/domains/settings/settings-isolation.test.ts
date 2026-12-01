@@ -3,6 +3,7 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
+import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -46,7 +47,7 @@ describe('services/settings — write isolation', () => {
     expect(scopes).toEqual(new Set(['blog.mail', 'blog.cache']))
 
     for (const row of rows) {
-      const data = row.data as Record<string, unknown>
+      const data = assertRecord(row.data)
       if (row.scope === 'blog.mail') {
         expect(data.mail).toBeDefined()
         expect(data.cache).toBeUndefined()
@@ -100,9 +101,9 @@ describe('services/settings — write isolation', () => {
 
     const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.mail'))
     expect(rows).toHaveLength(1)
-    const mail = (rows[0].data as Record<string, unknown>).mail as Record<string, unknown>
+    const mail = assertRecord(assertRecord(rows[0].data).mail)
     expect(typeof mail.smtpPass).toBe('string')
-    expect((mail.smtpPass as string).length).toBeGreaterThan(0)
+    expect(assertString(mail.smtpPass).length).toBeGreaterThan(0)
     expect(mail.smtpHost).toBe('smtp.example.com')
     expect(mail.sender).toBe('noreply@example.com')
   })

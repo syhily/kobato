@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { describe, expect, it } from 'vitest'
 
@@ -34,7 +35,7 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  return dbProxy as unknown as Database
+  return unsafeCast<Database>(dbProxy)
 }
 
 describe('infra/db/operations/uploader — withUploader', () => {

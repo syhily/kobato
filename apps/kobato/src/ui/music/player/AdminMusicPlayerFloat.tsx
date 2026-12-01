@@ -1,7 +1,7 @@
 import { Image } from '@kobato/ui/components/Image'
-import { LazyAnimatePresence, LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
+import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X, ChevronUp, ChevronDown } from 'lucide-react'
 import {
@@ -9,7 +9,6 @@ import {
   type TouchEvent as ReactTouchEvent,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -140,7 +139,12 @@ export function AdminMusicPlayerFloat() {
   }, [currentIndex, playlist.length, playIndex])
 
   const accent = extractedColor ?? 'var(--brand)'
-  const accentStyle = useMemo(() => ({ backgroundColor: accent }), [accent])
+  const accentStyle: { [key: `--${string}`]: string } = { '--player-accent': accent }
+  const positionStyle: { [key: `--${string}`]: string | undefined } = {
+    '--player-x': position.x ? `${position.x}px` : undefined,
+    '--player-y': position.y ? `${position.y}px` : undefined,
+    '--player-dock': 'calc(var(--mobile-navbar-height) + 0.5rem)',
+  }
 
   if (!visible) {
     return null
@@ -153,22 +157,17 @@ export function AdminMusicPlayerFloat() {
       onTouchStart={handleDragStart}
       className={cn(
         'fixed z-50 select-none',
-        'md:top-auto md:right-4 md:bottom-4 md:left-auto',
-        'top-auto right-2 bottom-[calc(var(--mobile-navbar-height)+0.5rem)] left-auto',
+        position.x ? 'right-auto left-(--player-x)' : 'right-2 left-auto md:right-4',
+        position.y ? 'top-(--player-y) bottom-auto' : 'top-auto bottom-(--player-dock) md:bottom-4',
         expanded ? 'w-80' : 'w-auto',
         dragging && 'cursor-grabbing',
         !dragging && 'cursor-grab',
       )}
-      style={{
-        left: position.x || undefined,
-        top: position.y || undefined,
-        right: position.x ? 'auto' : undefined,
-        bottom: position.y ? 'auto' : undefined,
-      }}
+      style={positionStyle}
     >
-      <LazyAnimatePresence mode="wait">
+      <EagerAnimatePresence mode="wait">
         {!expanded ? (
-          <LazyMotionDiv
+          <EagerMotionDiv
             key="collapsed"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -182,7 +181,7 @@ export function AdminMusicPlayerFloat() {
           >
             <div className="relative shrink-0">
               {currentTrack.coverUrl ? (
-                <LazyMotionDiv
+                <EagerMotionDiv
                   className="size-10 overflow-hidden rounded-full"
                   animate={isPlaying && !prefersReducedMotion ? { rotate: 360 } : { rotate: 0 }}
                   transition={
@@ -191,14 +190,8 @@ export function AdminMusicPlayerFloat() {
                       : { duration: 0.3 }
                   }
                 >
-                  <Image
-                    src={currentTrack.coverUrl}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="size-10 rounded-full object-cover"
-                  />
-                </LazyMotionDiv>
+                  <Image src={currentTrack.coverUrl} alt="" width={40} height={40} fill radius="full" fit="cover" />
+                </EagerMotionDiv>
               ) : (
                 <div className="size-10 rounded-full bg-surface-dim" />
               )}
@@ -230,9 +223,9 @@ export function AdminMusicPlayerFloat() {
             >
               <ChevronUp className="size-4" />
             </button>
-          </LazyMotionDiv>
+          </EagerMotionDiv>
         ) : (
-          <LazyMotionDiv
+          <EagerMotionDiv
             key="expanded"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -271,13 +264,18 @@ export function AdminMusicPlayerFloat() {
 
             <div className="flex items-center gap-3">
               {currentTrack.coverUrl ? (
-                <Image
-                  src={currentTrack.coverUrl}
-                  alt=""
-                  width={80}
-                  height={80}
-                  className="size-20 rounded-lg object-cover shadow-lg"
-                />
+                <div className="size-20">
+                  <Image
+                    src={currentTrack.coverUrl}
+                    alt=""
+                    width={80}
+                    height={80}
+                    fill
+                    radius="lg"
+                    fit="cover"
+                    shadow="lg"
+                  />
+                </div>
               ) : (
                 <div className="size-20 rounded-lg bg-surface-dim" />
               )}
@@ -305,7 +303,7 @@ export function AdminMusicPlayerFloat() {
                 onClick={toggle}
                 onMouseDown={stopPropagation}
                 onTouchStart={stopPropagation}
-                className="flex size-12 items-center justify-center rounded-full text-primary-foreground transition-transform hover:scale-105"
+                className="flex size-12 items-center justify-center rounded-full bg-(--player-accent) text-primary-foreground transition-transform hover:scale-105"
                 style={accentStyle}
                 aria-label={isPlaying ? t('music.pause') : t('music.play')}
               >
@@ -357,9 +355,9 @@ export function AdminMusicPlayerFloat() {
                 ariaLabel={t('music.volumeAria')}
               />
             </div>
-          </LazyMotionDiv>
+          </EagerMotionDiv>
         )}
-      </LazyAnimatePresence>
+      </EagerAnimatePresence>
     </div>
   )
 }

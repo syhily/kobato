@@ -1,4 +1,5 @@
-import { ImageNode, INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
 import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
@@ -41,12 +42,10 @@ describe('Image insert commands (CardInsertPlugin)', () => {
       editor.dispatchCommand(INSERT_IMAGE_COMMAND, { src: 'https://example.com/image.png' })
     })
 
-    expect(dispatchCommandSpy).toHaveBeenCalledWith(
-      INSERT_CARD_COMMAND,
-      expect.objectContaining({
-        cardNode: expect.any(Object),
-      }),
-    )
+    const insertPayload: unknown = dispatchCommandSpy.mock.calls.find(
+      ([command]) => command === INSERT_CARD_COMMAND,
+    )?.[1]
+    expect(unsafeCast<{ cardNode: ImageNodeInstance }>(insertPayload).cardNode).toBeInstanceOf(ImageNode)
   })
 
   it('registers INSERT_MEDIA_COMMAND for image type', async () => {
@@ -61,7 +60,10 @@ describe('Image insert commands (CardInsertPlugin)', () => {
       })
     })
 
-    expect(dispatchCommandSpy).toHaveBeenCalledWith(INSERT_IMAGE_COMMAND, { initialFile: expect.any(File) })
+    const mediaPayload: unknown = dispatchCommandSpy.mock.calls.find(
+      ([command]) => command === INSERT_IMAGE_COMMAND,
+    )?.[1]
+    expect(unsafeCast<{ initialFile: File }>(mediaPayload).initialFile).toBeInstanceOf(File)
   })
 
   it('does nothing for non-image INSERT_MEDIA_COMMAND', async () => {

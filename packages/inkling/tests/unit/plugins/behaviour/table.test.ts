@@ -1,5 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FootnoteRefNode, $createFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
 import { MathInlineNode, $createMathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
 import {
@@ -80,7 +81,12 @@ function readCellChildren(editor: LexicalEditor, rowIndex: number, cellIndex: nu
     $cell(rowIndex, cellIndex)
       .getChildren()
       .map((node) => ({
-        childTypes: 'getChildren' in node ? (node as TableCellNode).getChildren().map((child) => child.getType()) : [],
+        childTypes:
+          'getChildren' in node
+            ? unsafeCast<TableCellNode>(node)
+                .getChildren()
+                .map((child) => child.getType())
+            : [],
         text: node.getTextContent(),
         type: node.getType(),
       })),
@@ -91,9 +97,9 @@ function readTableSummary(editor: LexicalEditor) {
   return editor.getEditorState().read(() => {
     const table = $firstTable()
     return {
-      columnCount: (table.getChildren()[0] as TableRowNode).getChildren().length,
-      headerStyles: (table.getChildren() as TableRowNode[]).map((row) =>
-        row.getChildren().map((cell) => (cell as TableCellNode).getHeaderStyles()),
+      columnCount: unsafeCast<TableRowNode>(table.getChildren()[0]).getChildren().length,
+      headerStyles: unsafeCast<TableRowNode[]>(table.getChildren()).map((row) =>
+        row.getChildren().map((cell) => unsafeCast<TableCellNode>(cell).getHeaderStyles()),
       ),
       rootTypes: $getRoot()
         .getChildren()
@@ -290,9 +296,9 @@ describe('table editor-state serialization', () => {
     const summary = reparsed.read(() => {
       const table = $firstTable()
       return {
-        headerStyles: (table.getChildren()[0] as TableRowNode)
+        headerStyles: unsafeCast<TableRowNode>(table.getChildren()[0])
           .getChildren()
-          .map((cell) => (cell as TableCellNode).getHeaderStyles()),
+          .map((cell) => unsafeCast<TableCellNode>(cell).getHeaderStyles()),
         rowCount: table.getChildren().length,
       }
     })

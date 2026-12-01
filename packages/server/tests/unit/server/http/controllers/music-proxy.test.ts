@@ -1,6 +1,7 @@
 import type { MusicProvider } from '@kobato/server/domains/music/providers/types'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __setProviderForTests } from '@kobato/server/domains/music/providers/registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -55,7 +56,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
 
   it('resolves the URL for a single track on request', async () => {
     const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce(`https://up.example.com/${route}` as never)
+    resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -73,7 +74,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
 
   it('rejects an upstream URL pointing at an internal address without fetching it', async () => {
     const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce('http://169.254.169.254/latest/meta-data' as never)
+    resolveUrl.mockResolvedValueOnce(unsafeCast<never>('http://169.254.169.254/latest/meta-data'))
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     await expect(proxy(route)).rejects.toMatchObject({ status: 502 })
@@ -82,7 +83,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
 
   it('serves an unexpected upstream content type as an opaque download', async () => {
     const resolveUrl = route === 'proxyCover' ? resolveCoverUrl : resolveAudioUrl
-    resolveUrl.mockResolvedValueOnce(`https://up.example.com/${route}` as never)
+    resolveUrl.mockResolvedValueOnce(unsafeCast<never>(`https://up.example.com/${route}`))
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => ({
@@ -100,7 +101,11 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
   it('rejects an unknown source parameter with 400', async () => {
     const { adminMusicRouter } = await import('@kobato/server/http/controllers/admin/music.controller')
     await expect(
-      call(adminMusicRouter[route], { source: 'spotify' as never, sourceId: '123' }, { context: makeAuthedCtx() }),
+      call(
+        adminMusicRouter[route],
+        { source: unsafeCast<never>('spotify'), sourceId: '123' },
+        { context: makeAuthedCtx() },
+      ),
     ).rejects.toMatchObject({ status: 400 })
     expect(getTrack).not.toHaveBeenCalled()
   })

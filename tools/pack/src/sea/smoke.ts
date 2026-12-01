@@ -1,7 +1,7 @@
 import type { SmokeServer } from '@kobato/pack/instance/sea-instance'
 
 import { scanAccessEvents } from '@kobato/pack/instance/analytics'
-import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep } from '@kobato/pack/instance/process'
+import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep, writeLine } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
   bootServer,
@@ -40,12 +40,12 @@ async function check(name: string, fn: () => string | undefined | Promise<string
   try {
     const detail = (await fn()) ?? ''
     results.push({ name, ok: true, detail })
-    console.log(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
+    writeLine(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
     return true
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     results.push({ name, ok: false, detail })
-    console.log(`  FAIL  ${name} — ${detail}`)
+    writeLine(`  FAIL  ${name} — ${detail}`)
     return false
   }
 }
@@ -410,10 +410,10 @@ async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
   serverLogPath = join(dirs.root, 'kobato.log')
   const sayakaLogPath = join(dirs.root, 'sayaka.log')
 
-  console.log(`    kobato:   ${kobatoBinaryPath}`)
-  console.log(`    sayaka:   ${sayakaBinaryPath}`)
-  console.log(`    database: ${databases.database}`)
-  console.log(`    temp dir: ${dirs.root}`)
+  writeLine(`    kobato:   ${kobatoBinaryPath}`)
+  writeLine(`    sayaka:   ${sayakaBinaryPath}`)
+  writeLine(`    database: ${databases.database}`)
+  writeLine(`    temp dir: ${dirs.root}`)
 
   const env = seaInstanceEnv(dirs, databases)
   const kobatoPort = await pickFreePort()
@@ -431,7 +431,7 @@ async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
         kobato = await bootServer(kobatoBinaryPath, dirs, env, serverLogPath ?? fail('serverLogPath unset'), {
           port: kobatoPort,
         })
-        console.log(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
+        writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
         const started = Date.now()
         kobato.healthResponse = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
         return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
@@ -456,7 +456,7 @@ async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
               cwd: dirs.cwd,
             },
           )
-          console.log(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
+          writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
           const started = Date.now()
           sayaka.healthResponse = await waitForHttp(`${publicBaseUrl}/`, sayaka.exitState)
           return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${sayakaPort}`
@@ -532,7 +532,7 @@ async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
           kobato = await bootServer(kobatoBinaryPath, dirs, fileOnlyEnv, serverLogPath ?? fail('serverLogPath unset'), {
             port: kobatoPort,
           })
-          console.log(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
+          writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
           const started = Date.now()
           kobato.healthResponse = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
           return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
@@ -547,7 +547,7 @@ async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
               sayakaLogPath,
               { cwd: dirs.cwd },
             )
-            console.log(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
+            writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
             const started = Date.now()
             sayaka.healthResponse = await waitForHttp(`${publicBaseUrl}/`, sayaka.exitState)
             return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s`
@@ -622,9 +622,9 @@ async function runBinaryOnly(kobatoBinaryPath: string, sayakaBinaryPath: string)
   const dirs = await makeTempDirs()
   const databases = smokeDatabases(dirs)
 
-  console.log(`    kobato:   ${kobatoBinaryPath}`)
-  console.log(`    sayaka:   ${sayakaBinaryPath}`)
-  console.log(`    temp dir: ${dirs.root}`)
+  writeLine(`    kobato:   ${kobatoBinaryPath}`)
+  writeLine(`    sayaka:   ${sayakaBinaryPath}`)
+  writeLine(`    temp dir: ${dirs.root}`)
 
   await runServiceFreeChecks({ kobatoBinaryPath, sayakaBinaryPath, dirs, databases })
 
@@ -652,13 +652,13 @@ async function main() {
       fail('Usage: node tools/pack/src/sea/smoke.ts --external <sayakaBaseUrl>')
     }
     const publicBaseUrl = normalizeBaseUrl(args[1])
-    console.log(`==> SEA smoke (external: ${publicBaseUrl})`)
+    writeLine(`==> SEA smoke (external: ${publicBaseUrl})`)
     await runHttpChecks(publicBaseUrl, null, null)
     await checkCalendar(publicBaseUrl, { optional: true })
   } else if (args[0] === '--binary-only') {
     const kobatoBinary = args[1] ? resolvePath(repoRoot, args[1]) : seaBinaryPath('kobato')
     const sayakaBinary = args[1] ? pairedSayakaBinary(kobatoBinary) : seaBinaryPath('sayaka')
-    console.log('==> SEA smoke (binary-only)')
+    writeLine('==> SEA smoke (binary-only)')
     cleanup = await runBinaryOnly(kobatoBinary, sayakaBinary)
   } else {
     if (args[0]?.startsWith('--')) {
@@ -668,17 +668,17 @@ async function main() {
     }
     const kobatoBinary = args[0] ? resolvePath(repoRoot, args[0]) : seaBinaryPath('kobato')
     const sayakaBinary = args[0] ? pairedSayakaBinary(kobatoBinary) : seaBinaryPath('sayaka')
-    console.log('==> SEA smoke (managed pair)')
+    writeLine('==> SEA smoke (managed pair)')
     cleanup = await runManaged(kobatoBinary, sayakaBinary)
   }
 
   const failed = results.filter((result) => !result.ok)
   if (failed.length === 0) {
-    console.log(`==> SEA smoke: all ${results.length} checks passed`)
+    writeLine(`==> SEA smoke: all ${results.length} checks passed`)
   } else {
-    console.log(`==> SEA smoke: ${failed.length} of ${results.length} checks failed`)
+    writeLine(`==> SEA smoke: ${failed.length} of ${results.length} checks failed`)
     for (const result of failed) {
-      console.log(`  failed: ${result.name}`)
+      writeLine(`  failed: ${result.name}`)
     }
     if (serverLogPath !== null) {
       try {

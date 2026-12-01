@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
 
 const useLogoutSpy = vi.spyOn(await import('@/ui/chrome/use-logout'), 'useLogout')
-useLogoutSpy.mockImplementation((() => vi.fn()) as never)
+useLogoutSpy.mockImplementation(() => vi.fn())
 
 afterAll(() => {
   useLogoutSpy.mockRestore()
@@ -22,7 +22,7 @@ const currentUser: HeaderCurrentUser = {
   role: 'admin',
 }
 
-function renderMenu(unreadCount = 0, onOpenNotifications: () => void = () => {}, defaultOpen = false) {
+function renderMenu(unreadCount = 0, onOpenNotifications: () => void = () => undefined, defaultOpen = false) {
   return render(
     wrapWithI18n(
       <MemoryRouter initialEntries={['/']}>
@@ -46,7 +46,12 @@ describe('ui/public/chrome/UserMenu', () => {
     rerender(
       wrapWithI18n(
         <MemoryRouter initialEntries={['/']}>
-          <UserMenu currentUser={currentUser} logoutRedirectTo="/" unreadCount={0} onOpenNotifications={() => {}} />
+          <UserMenu
+            currentUser={currentUser}
+            logoutRedirectTo="/"
+            unreadCount={0}
+            onOpenNotifications={() => undefined}
+          />
         </MemoryRouter>,
       ),
     )
@@ -67,7 +72,7 @@ describe('ui/public/chrome/UserMenu', () => {
   })
 
   it('mounts with the menu already open when defaultOpen is set (LazyUserMenu activation)', async () => {
-    renderMenu(3, () => {}, true)
+    renderMenu(3, () => undefined, true)
 
     expect(await screen.findByText('消息通知')).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()

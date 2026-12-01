@@ -22,12 +22,32 @@ function Harness({ getSelection }: { getSelection: () => CardMenuSessionSelectio
   return (
     <div>
       <output data-testid="is-open">{String(session.isOpen)}</output>
-      <button type="button" data-testid="open" onClick={() => session.openMenu()} />
-      <button type="button" data-testid="open-anchor" onClick={() => session.openMenu({ anchor: anchorRange })} />
-      <button type="button" data-testid="close" onClick={() => session.closeMenu()} />
-      <button type="button" data-testid="close-reset" onClick={() => session.closeMenu({ resetCursor: true })} />
-      <button type="button" data-testid="save" onClick={() => session.saveCursor(document.createRange())} />
-      <button type="button" data-testid="insert" onClick={() => session.insert(() => {})} />
+      <button type="button" data-testid="open" aria-label="Open menu" onClick={() => session.openMenu()} />
+      <button
+        type="button"
+        data-testid="open-anchor"
+        aria-label="Open menu at anchor"
+        onClick={() => session.openMenu({ anchor: anchorRange })}
+      />
+      <button type="button" data-testid="close" aria-label="Close menu" onClick={() => session.closeMenu()} />
+      <button
+        type="button"
+        data-testid="close-reset"
+        aria-label="Close menu and reset cursor"
+        onClick={() => session.closeMenu({ resetCursor: true })}
+      />
+      <button
+        type="button"
+        data-testid="save"
+        aria-label="Save cursor"
+        onClick={() => session.saveCursor(document.createRange())}
+      />
+      <button
+        type="button"
+        data-testid="insert"
+        aria-label="Insert content"
+        onClick={() => session.insert(() => undefined)}
+      />
       <div ref={session.containerRef} data-testid="menu" />
     </div>
   )

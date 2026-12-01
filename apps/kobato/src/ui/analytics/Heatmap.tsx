@@ -132,11 +132,8 @@ export function Heatmap({ metric, className, scope }: HeatmapProps) {
           className,
         )}
       >
-        <div className="flex h-full min-w-[600px] flex-col">
-          <div
-            className="mb-2 ml-12 grid flex-none grid-cols-[repeat(24,minmax(0,1fr))] gap-2 text-[10px] text-muted-foreground"
-            aria-hidden
-          >
+        <div className="flex h-full min-w-150 flex-col">
+          <div className="mb-2 ml-12 grid flex-none grid-cols-24 gap-2 text-nano text-muted-foreground" aria-hidden>
             {HOURS.map((hour) => (
               <div key={hour} className="text-center">
                 {hour}
@@ -154,13 +151,14 @@ export function Heatmap({ metric, className, scope }: HeatmapProps) {
           >
             {weekdayLabels.map((weekdayLabel, rowIndex) => (
               <div key={weekdayLabel} className="flex flex-1 items-center gap-3" role="row">
-                <div className="w-9 shrink-0 text-right text-[10px] text-muted-foreground" role="rowheader">
+                <div className="w-9 shrink-0 text-right text-nano text-muted-foreground" role="rowheader">
                   {weekdayLabel}
                 </div>
-                <div className="grid h-full flex-1 grid-cols-[repeat(24,minmax(0,1fr))] gap-2">
+                <div className="grid h-full flex-1 grid-cols-24 gap-2">
                   {HOURS.map((hour) => {
                     const index = rowIndex * 24 + hour
                     const value = values[index]!
+                    const cellStyle: { [key: `--${string}`]: string } = { '--cell-bg': cellColor(index) }
                     return (
                       <div key={hour} className="size-full" role="gridcell">
                         <button
@@ -168,8 +166,8 @@ export function Heatmap({ metric, className, scope }: HeatmapProps) {
                             cellRefs.current[index] = element
                           }}
                           type="button"
-                          className="relative block size-full rounded-sm border-0 p-0 transition-[background-color,box-shadow] duration-300 hover:ring-1 hover:ring-foreground/10 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
-                          style={{ backgroundColor: cellColor(index) }}
+                          className="relative block size-full rounded-sm border-0 bg-(--cell-bg) p-0 transition-interactive-bg duration-300 hover:ring-1 hover:ring-foreground/10 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none"
+                          style={cellStyle}
                           tabIndex={activeIndex === index ? 0 : -1}
                           aria-label={t('admin.analytics.heatmap.cellAria', {
                             weekday: weekdayLabel,
@@ -204,17 +202,23 @@ function HeatmapSkeleton({ className }: { className?: string }) {
   return (
     <div className={cn('aspect-4/1 w-full overflow-x-auto rounded-sm', className)} role="status" aria-busy="true">
       <span className="sr-only">{t('common.state.loading')}</span>
-      <div aria-hidden className="flex h-full min-w-[600px] flex-col">
-        <div className="mb-2 ml-12 grid flex-none grid-cols-[repeat(12,minmax(0,1fr))] gap-2">
+      <div aria-hidden className="flex h-full min-w-150 flex-col">
+        <div className="mb-2 ml-12 grid flex-none grid-cols-12 gap-2">
           {HOURS.slice(0, 12).map((hour) => (
-            <Skeleton key={hour} className="h-1.5 w-full rounded-sm" />
+            <div key={hour} className="h-1.5">
+              <Skeleton fill radius="sm" />
+            </div>
           ))}
         </div>
         <div className="flex flex-1 flex-col gap-3">
           {WEEKDAY_LABEL_IDS.map((weekday) => (
             <div key={weekday} className="flex flex-1 items-center gap-3">
-              <Skeleton className="h-2 w-9 shrink-0 rounded-sm" />
-              <Skeleton className="h-full flex-1 rounded-sm" />
+              <div className="h-2 w-9 shrink-0">
+                <Skeleton fill radius="sm" />
+              </div>
+              <div className="h-full flex-1">
+                <Skeleton fill radius="sm" />
+              </div>
             </div>
           ))}
         </div>

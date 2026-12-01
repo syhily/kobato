@@ -42,32 +42,21 @@ export function ThemeToggle({ mode, variant = 'rail' }: ThemeToggleProps) {
       )
     }
     return (
-      <Button
-        variant="dark"
-        size="iconSm"
-        shape="circle"
-        className="mr-2 max-lg:hidden"
-        onClick={toggle}
-        title={staticTitle}
-      >
-        <IconButtonContent>
-          <Sun size="1em" aria-hidden className={sunClass} />
-          <Moon size="1em" aria-hidden className={moonClass} />
-        </IconButtonContent>
-        {a11y}
-      </Button>
+      <span className="mr-2 max-lg:hidden">
+        <Button variant="dark" size="iconSm" shape="circle" onClick={toggle} title={staticTitle}>
+          <IconButtonContent>
+            <Sun size="1em" aria-hidden className={sunClass} />
+            <Moon size="1em" aria-hidden className={moonClass} />
+          </IconButtonContent>
+          {a11y}
+        </Button>
+      </span>
     )
   }
 
   const adminLabel = resolvedTheme === 'dark' ? t('public.chrome.themeToLight') : t('public.chrome.themeToDark')
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={toggle}
-      className="relative text-foreground hover:text-primary focus-visible:text-primary"
-      title={adminLabel}
-    >
+    <Button variant="neutral-brand" size="icon" onClick={toggle} title={adminLabel}>
       <Sun data-icon className="transition-all dark:scale-0 dark:opacity-0" />
       <Moon data-icon className="absolute scale-0 opacity-0 transition-all dark:scale-100 dark:opacity-100" />
       <span className="sr-only">{adminLabel}</span>

@@ -10,9 +10,9 @@ describe('AudioCard', function () {
   const emptyProps = {
     audioUploader: createUploader(),
     thumbnailUploader: createUploader(),
-    updateTitle: () => {},
-    onAudioFileChange: () => {},
-    onThumbnailFileChange: () => {},
+    updateTitle: () => undefined,
+    onAudioFileChange: () => undefined,
+    onThumbnailFileChange: () => undefined,
   }
 
   it('renders the empty upload placeholder when no src is provided', function () {
@@ -42,7 +42,7 @@ describe('AudioCard', function () {
     const onAudioFileChange = vi.fn()
     const { container } = render(<AudioCard {...emptyProps} onAudioFileChange={onAudioFileChange} />)
 
-    const input = container.querySelector('input[name="audio-input"]') as HTMLInputElement
+    const input = container.querySelector<HTMLInputElement>('input[name="audio-input"]')!
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(onAudioFileChange).toHaveBeenCalledTimes(1)
@@ -57,13 +57,28 @@ describe('AudioCard', function () {
     expect(screen.getByTestId('audio-thumbnail')).toHaveAttribute('src', 'https://example.com/cover.png')
   })
 
+  it('drives the upload progress bar width through the --upload-progress custom property', function () {
+    const { container } = render(
+      <AudioCard
+        {...emptyProps}
+        src="https://example.com/track.mp3"
+        thumbnailUploader={createUploader({ isLoading: true, progress: 42 })}
+      />,
+    )
+
+    const bar = container.querySelector<HTMLDivElement>('[role="progressbar"] > div')
+    expect(bar).not.toBeNull()
+    expect(bar!.className).toContain('w-(--upload-progress)')
+    expect(bar!.style.getPropertyValue('--upload-progress')).toBe('42%')
+  })
+
   it('calls onThumbnailFileChange when a thumbnail file is selected', function () {
     const onThumbnailFileChange = vi.fn()
     const { container } = render(
       <AudioCard {...emptyProps} src="https://example.com/track.mp3" onThumbnailFileChange={onThumbnailFileChange} />,
     )
 
-    const input = container.querySelector('input[name="image-input"]') as HTMLInputElement
+    const input = container.querySelector<HTMLInputElement>('input[name="image-input"]')!
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(onThumbnailFileChange).toHaveBeenCalledTimes(1)

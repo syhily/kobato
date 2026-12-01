@@ -100,12 +100,20 @@ function TrendSkeleton() {
       <span className="sr-only">{t('common.state.loading')}</span>
       <div aria-hidden="true">
         <div className="flex items-center gap-2">
-          <Skeleton className="size-4 rounded-sm" />
-          <Skeleton className="h-4 w-20 rounded-sm" />
+          <div className="size-4">
+            <Skeleton fill radius="sm" />
+          </div>
+          <div className="h-4 w-20">
+            <Skeleton fill radius="sm" />
+          </div>
         </div>
         <div className="mt-3 flex items-end gap-4">
-          <Skeleton className="h-16 w-full max-w-xs rounded-sm" />
-          <Skeleton className="mb-1 h-8 w-14 rounded-sm" />
+          <div className="h-16 w-full max-w-xs">
+            <Skeleton fill radius="sm" />
+          </div>
+          <div className="mb-1 h-8 w-14">
+            <Skeleton fill radius="sm" />
+          </div>
         </div>
       </div>
     </div>

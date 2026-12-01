@@ -5,7 +5,7 @@ export { $isHorizontalRuleNode } from '@kobato/inkling/nodes/base/nodes/horizont
 export { INSERT_HORIZONTAL_RULE_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const HorizontalRuleNode = assembleCardNodeOnce(horizontalRuleDeclaration)
-export type HorizontalRuleNode = InstanceType<typeof HorizontalRuleNode>
+export type HorizontalRuleNodeInstance = InstanceType<typeof HorizontalRuleNode>
 export function $createHorizontalRuleNode() {
   return new HorizontalRuleNode()
 }

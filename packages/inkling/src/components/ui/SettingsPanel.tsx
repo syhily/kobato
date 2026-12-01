@@ -21,6 +21,7 @@ import {
   type MouseEvent,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useState,
 } from 'react'
@@ -52,11 +53,11 @@ export function SettingsPanel({ children, darkMode, cardWidth, tabs, defaultTab,
   }, [tabs, tabContent])
 
   return (
-    <div className={`!mt-0 touch-none ${darkMode ? 'dark' : ''} ${className ?? ''}`}>
+    <div className={`mt-0! touch-none ${darkMode ? 'dark' : ''} ${className ?? ''}`}>
       <div
         ref={ref}
         className={cx(
-          'not-inkling-prose dark:bg-grey-950 fixed top-0 left-0 z-[9999999] m-0 flex w-[32rem] flex-col rounded-lg bg-white bg-clip-padding font-sans shadow-lg will-change-transform dark:shadow-xl',
+          'not-inkling-prose fixed top-0 left-0 z-9999999 m-0 flex w-80 flex-col rounded-lg bg-white bg-clip-padding font-sans shadow-lg will-change-transform dark:bg-grey-950 dark:shadow-xl',
           !tabs && 'gap-3 p-6',
         )}
         data-testid="settings-panel"
@@ -90,9 +91,13 @@ function SettingRow({
     >
       <div>
         <SettingLabel>{label}</SettingLabel>
-        {description && <SettingDescription className="mt-1 w-11/12">{description}</SettingDescription>}
+        {description && (
+          <div className="mt-1 w-11/12">
+            <SettingDescription>{description}</SettingDescription>
+          </div>
+        )}
       </div>
-      <div className={cx('shrink-0', stacked ? '-mx-1 pt-[.6rem]' : 'pl-2')}>{children}</div>
+      <div className={cx('shrink-0', stacked ? '-mx-1 pt-1.5' : 'pl-2')}>{children}</div>
     </div>
   )
 }
@@ -106,10 +111,11 @@ interface ToggleSettingProps {
 }
 
 export function ToggleSetting({ label, description, isChecked, onChange, dataTestId }: ToggleSettingProps) {
+  const inputId = useId()
   return (
-    <label className="cursor-pointer">
+    <label className="cursor-pointer" htmlFor={inputId}>
       <SettingRow description={description} label={label}>
-        <Toggle dataTestId={dataTestId} isChecked={isChecked} onChange={onChange} />
+        <Toggle dataTestId={dataTestId} id={inputId} isChecked={isChecked} label={label} onChange={onChange} />
       </SettingRow>
     </label>
   )
@@ -138,7 +144,13 @@ export function InputSetting({
 }: InputSettingProps) {
   return (
     <div className="flex w-full flex-col justify-between">
-      {hideLabel ? <div className="sr-only">{label}</div> : <SettingLabel className="mb-1.5">{label}</SettingLabel>}
+      {hideLabel ? (
+        <div className="sr-only">{label}</div>
+      ) : (
+        <div className="mb-1.5">
+          <SettingLabel>{label}</SettingLabel>
+        </div>
+      )}
       <Input dataTestId={dataTestId} placeholder={placeholder} value={value} onBlur={onBlur} onChange={onChange} />
       {description && <SettingDescription>{description}</SettingDescription>}
     </div>
@@ -231,14 +243,11 @@ export function InputListSetting({
     return (
       <InputListItem
         key={item.value}
-        className={cx(
-          selected && 'bg-grey-100 dark:bg-grey-925',
-          'm-0 cursor-pointer px-3 py-[0.7rem] text-left hover:bg-grey-100 dark:hover:bg-grey-925',
-        )}
+        variant="settings"
+        selected={selected}
         dataTestId={dataTestId ?? ''}
         item={item}
         scrollIntoView={scrollIntoView}
-        selected={selected}
         onClick={onClick}
         onMouseOver={onMouseOver}
       >
@@ -249,7 +258,7 @@ export function InputListSetting({
           {item.label}
         </span>
         <span
-          className="text-grey-700 dark:text-grey-600 block truncate text-xs leading-tight"
+          className="block truncate text-xs leading-tight text-grey-700 dark:text-grey-600"
           data-testid={`${dataTestId}-listOption-${item.value}`}
         >
           {item.value}
@@ -284,7 +293,7 @@ interface ButtonGroupSettingProps {
 
 export function ButtonGroupSetting({ label, onClick, selectedName, buttons, hasTooltip }: ButtonGroupSettingProps) {
   return (
-    <SettingRow className="text-[1.3rem]" label={label}>
+    <SettingRow className="text-ui-sm" label={label}>
       <ButtonGroup buttons={buttons} hasTooltip={hasTooltip} selectedName={selectedName} onClick={onClick} />
     </SettingRow>
   )
@@ -308,7 +317,7 @@ export function ColorOptionSetting({
   dataTestId,
 }: ColorOptionSettingProps) {
   return (
-    <SettingRow className="text-[1.3rem]" dataTestId={dataTestId} label={label} stacked={layout === 'stacked'}>
+    <SettingRow className="text-ui-sm" dataTestId={dataTestId} label={label} stacked={layout === 'stacked'}>
       <ColorOptionButtons buttons={buttons} selectedName={selectedName} onClick={onClick} />
     </SettingRow>
   )
@@ -349,7 +358,7 @@ export function ColorPickerSetting({
 
   return (
     <div className="flex-col" data-testid={dataTestId} onClick={markClickedInside}>
-      <SettingRow className="text-[1.3rem]" label={label}>
+      <SettingRow className="text-ui-sm" label={label}>
         <ColorIndicator
           eyedropper={eyedropper}
           hasTransparentOption={hasTransparentOption}
@@ -394,14 +403,12 @@ export function MediaUploadSetting({
       {hideLabel ? (
         <div className="sr-only">{label}</div>
       ) : (
-        <SettingLabel className="mb-2 shrink-0">{label}</SettingLabel>
+        <div className="mb-2 shrink-0">
+          <SettingLabel>{label}</SettingLabel>
+        </div>
       )}
       <MediaUploader
-        className={cx(
-          stacked && 'h-32',
-          !stacked && src && 'h-[5.2rem]',
-          !stacked && type !== 'button' && !src && 'h-[5.2rem] w-[7.2rem]',
-        )}
+        frame={stacked ? 'panel' : src ? 'strip' : type !== 'button' ? 'thumb' : undefined}
         dragHandler={placeholderRef ? { isDraggedOver: !!isDraggedOver, setRef: placeholderRef } : undefined}
         errors={errors}
         src={src}

@@ -8,17 +8,27 @@ function makeContext(consumer: 'client' | 'server' | undefined) {
     error: vi.fn(() => {
       throw new Error('fatal diagnostic raised')
     }),
-  } as never
+  }
 }
 
-async function runTransform(code: string, id: string, consumer: 'client' | 'server' | undefined = 'client') {
+function codeOf(result: unknown): string {
+  if (typeof result === 'object' && result !== null && 'code' in result && typeof result.code === 'string') {
+    return result.code
+  }
+  throw new TypeError('the transform did not return a code string')
+}
+
+async function runTransform(
+  code: string,
+  id: string,
+  consumer: 'client' | 'server' | undefined = 'client',
+): Promise<unknown> {
   const plugin = reactCompilerPlugin()
   const hooks = typeof plugin.transform === 'object' ? plugin.transform.handler : plugin.transform
-  return (hooks as (this: never, code: string, id: string) => Promise<unknown>).call(
-    makeContext(consumer) as never,
-    code,
-    id,
-  )
+  if (typeof hooks !== 'function') {
+    throw new TypeError('reactCompilerPlugin exposes no transform handler')
+  }
+  return Reflect.apply(hooks, makeContext(consumer), [code, id])
 }
 
 describe('reactCompilerPlugin', () => {
@@ -33,12 +43,13 @@ describe('reactCompilerPlugin', () => {
       '}',
     ].join('\n')
 
-    const result = (await runTransform(source, '/src/ui/counter.tsx')) as { code: string } | null
+    const result = await runTransform(source, '/src/ui/counter.tsx')
 
     expect(result).not.toBeNull()
-    expect(result?.code).toContain('react/compiler-runtime')
-    expect(result?.code).toContain('_c(')
-    expect(result?.code).toContain('<button')
+    const code = codeOf(result)
+    expect(code).toContain('react/compiler-runtime')
+    expect(code).toContain('_c(')
+    expect(code).toContain('<button')
   }, 30_000)
 
   it('skips server environments', async () => {

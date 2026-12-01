@@ -9,9 +9,10 @@ import {
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhHK } from '@kobato/api/floor/i18n/inkling-labels/zh-HK'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
-const EN_KEYS = Object.keys(kobatoInklingLabelsEnUS).sort() as KobatoInklingLabelKey[]
+const EN_KEYS = unsafeCast<KobatoInklingLabelKey[]>(Object.keys(kobatoInklingLabelsEnUS).sort())
 
 const TABLES = {
   'en-US': kobatoInklingLabelsEnUS,
@@ -74,7 +75,7 @@ describe('i18n/inkling-labels — interpolation tokens', () => {
     } as const satisfies Partial<Record<KobatoInklingLabelKey, readonly string[]>>
     for (const [key, tokens] of Object.entries(expectations)) {
       for (const [locale, table] of Object.entries(TABLES)) {
-        expect(tokensIn(table[key as KobatoInklingLabelKey]), `${locale} ${key}`).toEqual(tokens)
+        expect(tokensIn(table[unsafeCast<KobatoInklingLabelKey>(key)]), `${locale} ${key}`).toEqual(tokens)
       }
     }
   })

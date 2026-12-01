@@ -66,14 +66,20 @@ describe('snapshot: Counters', () => {
 
 describe('snapshot: FiltersBar', () => {
   it('renders nothing when no filters are active', () => {
-    const html = stableHtml(renderToHtml(<FiltersBar filters={{}} onClear={() => {}} onClearAll={() => {}} />))
+    const html = stableHtml(
+      renderToHtml(<FiltersBar filters={{}} onClear={() => undefined} onClearAll={() => undefined} />),
+    )
     expect(html).toBe('')
   })
 
   it('renders active filter badges plus the clear-all button', () => {
     const html = stableHtml(
       renderToHtml(
-        <FiltersBar filters={{ country: 'CN', browser: 'Chrome' }} onClear={() => {}} onClearAll={() => {}} />,
+        <FiltersBar
+          filters={{ country: 'CN', browser: 'Chrome' }}
+          onClear={() => undefined}
+          onClearAll={() => undefined}
+        />,
       ),
     )
     expect(html).toContain('国家')
@@ -90,7 +96,9 @@ describe('snapshot: DateRangePicker', () => {
 
   it('renders the seven preset chips plus the custom-range chip', () => {
     const html = stableHtml(
-      renderToHtml(<DateRangePicker preset="last-7d" range={RANGE} onSelect={() => {}} onSelectRange={() => {}} />),
+      renderToHtml(
+        <DateRangePicker preset="last-7d" range={RANGE} onSelect={() => undefined} onSelectRange={() => undefined} />,
+      ),
     )
     expect(html).toContain('aria-pressed="true"')
     expect(html).toContain('最近 7 天')
@@ -101,7 +109,9 @@ describe('snapshot: DateRangePicker', () => {
 
   it('shows the formatted range on the active custom chip when preset is null', () => {
     const html = stableHtml(
-      renderToHtml(<DateRangePicker preset={null} range={RANGE} onSelect={() => {}} onSelectRange={() => {}} />),
+      renderToHtml(
+        <DateRangePicker preset={null} range={RANGE} onSelect={() => undefined} onSelectRange={() => undefined} />,
+      ),
     )
     expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(1)
     expect(html).not.toContain('>自定义<')

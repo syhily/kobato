@@ -1,5 +1,5 @@
-import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '@kobato/ui/components/field'
-import { cn } from '@kobato/ui/lib/cn'
+import { Field, FieldContent, FieldDescription, FieldError } from '@kobato/ui/components/field'
+import { Label } from '@kobato/ui/components/label'
 import { type ReactNode, useId } from 'react'
 
 import { SettingsHintTooltip } from '@/ui/settings/SettingsHintTooltip'
@@ -32,20 +32,9 @@ export function SettingsRow({ label, htmlFor, labelTooltip, hint, error, childre
   const renderedChildren = typeof children === 'function' ? children(controlProps) : children
 
   return (
-    <Field
-      data-invalid={error ? true : undefined}
-      className="gap-2 sm:grid sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-start sm:gap-4"
-    >
+    <Field data-invalid={error ? true : undefined} orientation="settings-row">
       <div className="flex items-center gap-1.5 sm:pt-2">
-        <FieldLabel
-          htmlFor={htmlFor}
-          className={cn(
-            'text-sm leading-none font-medium text-foreground',
-            'group-data-[invalid=true]/field:text-destructive',
-          )}
-        >
-          {label}
-        </FieldLabel>
+        <Label htmlFor={htmlFor}>{label}</Label>
         {labelTooltip ? <SettingsHintTooltip content={labelTooltip} /> : null}
       </div>
       <FieldContent>

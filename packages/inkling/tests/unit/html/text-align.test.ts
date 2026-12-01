@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { htmlToLexicalState } from '@kobato/inkling/html/headless-html'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { $setBlocksAlignment, type BlockAlignment } from '@kobato/inkling/plugins/behaviour/format-toolbar'
@@ -5,7 +6,7 @@ import { htmlToLexical } from '@kobato/inkling/tests/utils/html-to-lexical-with-
 import { renderHeadless, renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import defaultTheme from '@kobato/inkling/themes/default'
-import { registerDefaultTransforms } from '@kobato/inkling/transforms/index'
+import { registerDefaultTransforms } from '@kobato/inkling/transforms/default-transforms'
 import { $createParagraphNode, $createTextNode, $getRoot, createEditor } from 'lexical'
 import { describe, expect, it } from 'vitest'
 
@@ -39,7 +40,7 @@ async function editAlignedParagraph(
     $setBlocksAlignment(editor, format)
     await tick()
   }
-  return editor.getEditorState().toJSON() as unknown as { root: { children: BlockJSON[] } }
+  return unsafeCast<{ root: { children: BlockJSON[] } }>(editor.getEditorState().toJSON())
 }
 
 const alignedState = (type: string, format: string, children: unknown[], extra: Record<string, unknown> = {}) =>
@@ -124,14 +125,16 @@ describe('text-align: serialization → HTML export → HTML import round trip',
       expect(renderLive(state)).toBe(html)
       await expect(renderHeadless(state)).resolves.toBe(html)
 
-      const imported = htmlToLexical(html, {
-        alignment: 'keep',
-        editorConfig: {
-          onError(error) {
-            throw error
+      const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+        htmlToLexical(html, {
+          alignment: 'keep',
+          editorConfig: {
+            onError(error) {
+              throw error
+            },
           },
-        },
-      }) as unknown as { root: { children: BlockJSON[] } }
+        }),
+      )
       expect(imported.root.children[0].format).toBe(format)
 
       expect(renderLive(JSON.stringify(imported))).toBe(html)
@@ -139,20 +142,24 @@ describe('text-align: serialization → HTML export → HTML import round trip',
   }
 
   it('the default strip-import drops alignment (surfaces without alignment UI)', () => {
-    const imported = htmlToLexical('<p style="text-align: center">hello</p>', {
-      editorConfig: {
-        onError(error) {
-          throw error
+    const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+      htmlToLexical('<p style="text-align: center">hello</p>', {
+        editorConfig: {
+          onError(error) {
+            throw error
+          },
         },
-      },
-    }) as unknown as { root: { children: BlockJSON[] } }
+      }),
+    )
     expect(imported.root.children[0].format).toBe('')
   })
 
   it('the headless public surface forwards the keep option (quote import reads text-align)', async () => {
-    const imported = (await htmlToLexicalState('<blockquote style="text-align: left">quoted</blockquote>', {
-      alignment: 'keep',
-    })) as unknown as { root: { children: BlockJSON[] } }
+    const imported = unsafeCast<{ root: { children: BlockJSON[] } }>(
+      await htmlToLexicalState('<blockquote style="text-align: left">quoted</blockquote>', {
+        alignment: 'keep',
+      }),
+    )
     expect(imported.root.children[0].format).toBe('left')
   })
 })

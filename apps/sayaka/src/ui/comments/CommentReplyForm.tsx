@@ -229,10 +229,10 @@ interface ReplyOverlayProps {
 }
 
 const replyingToOverlayClass = cn(
-  'pointer-events-none absolute top-[0.4rem] right-3 left-3 z-2',
+  'pointer-events-none absolute inset-x-3 top-reply-top z-2',
   'flex items-center gap-1',
-  'rounded-sm bg-brand/5 px-2 py-[0.15rem]',
-  'text-[0.9rem] text-ink-2/95 opacity-60',
+  'rounded-sm bg-brand/5 px-2 py-0.5',
+  'text-sm text-ink-2/95 opacity-60',
   'truncate',
 )
 
@@ -248,7 +248,7 @@ function ReplyOverlay({ authorName, originalContent }: ReplyOverlayProps) {
 
 function CommentFormHoneypot() {
   return (
-    <div className="absolute left-[-10000px] size-px overflow-hidden" aria-hidden="true">
+    <div className="absolute left-offscreen size-px overflow-hidden" aria-hidden="true">
       <label htmlFor="comment-subtitle">Subtitle</label>
       <input
         id="comment-subtitle"
@@ -297,7 +297,7 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
           </label>
           <Input
             id="comment-name"
-            className="border-line bg-canvas"
+            variant="canvas-line"
             placeholder={t('public.comments.name')}
             name="name"
             type="text"
@@ -322,7 +322,7 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
           </label>
           <Input
             id="comment-email"
-            className="border-line bg-canvas"
+            variant="canvas-line"
             name="email"
             placeholder={t('public.comments.email')}
             type="email"
@@ -357,7 +357,7 @@ function CommentFormFields({ user, guestProfile, commentKey, replyToId, onEmailB
           </label>
           <Input
             id="comment-url"
-            className="border-line bg-canvas"
+            variant="canvas-line"
             placeholder={t('public.comments.website')}
             name="link"
             type="url"

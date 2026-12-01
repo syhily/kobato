@@ -50,7 +50,7 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('inserts a new draft when none exists', async () => {
     const meta = await seedPostMeta()
-    const result = await saveDraftRevision(db, 'post', {
+    const result = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: ['/img.png'],
@@ -66,8 +66,8 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('updates the existing draft in place on a second save', async () => {
     const meta = await seedPostMeta('p2', 'P2')
-    await saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
-    const second = await saveDraftRevision(db, 'post', {
+    saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
+    const second = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: ['/new.png'],
@@ -84,7 +84,7 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('returns conflict when expectedClientRevisionToken does not match', async () => {
     const meta = await seedPostMeta('p3', 'P3')
-    const first = await saveDraftRevision(db, 'post', {
+    const first = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -94,7 +94,7 @@ describe('content/repos/mutate — saveDraftRevision', () => {
     if (first.status !== 'saved') {
       throw new Error('expected saved')
     }
-    const second = await saveDraftRevision(db, 'post', {
+    const second = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -107,8 +107,8 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('force overrides the conflict check', async () => {
     const meta = await seedPostMeta('p4', 'P4')
-    await saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
-    const result = await saveDraftRevision(db, 'post', {
+    saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
+    const result = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -122,8 +122,8 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('no-ops when the new draft is equivalent to the just-published body', async () => {
     const meta = await seedPostMeta('p5', 'P5')
-    await publishLatestRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
-    const result = await saveDraftRevision(db, 'post', {
+    publishLatestRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
+    const result = saveDraftRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -138,7 +138,7 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 
   it('works with page meta as well', async () => {
     const meta = await seedPageMeta()
-    const result = await saveDraftRevision(db, 'page', {
+    const result = saveDraftRevision(db, 'page', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -152,7 +152,7 @@ describe('content/repos/mutate — saveDraftRevision', () => {
 describe('content/repos/mutate — publishLatestRevision', () => {
   it('publishes a fresh revision when no prior exists', async () => {
     const meta = await seedPostMeta('pub1', 'Pub1')
-    const result = await publishLatestRevision(db, 'post', {
+    const result = publishLatestRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -170,8 +170,8 @@ describe('content/repos/mutate — publishLatestRevision', () => {
 
   it('promotes an existing draft to published in place', async () => {
     const meta = await seedPostMeta('pub2', 'Pub2')
-    await saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
-    const result = await publishLatestRevision(db, 'post', {
+    saveDraftRevision(db, 'post', { ownerId: meta.id, body, imageSources: [], headings: [], authorId: null })
+    const result = publishLatestRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -187,7 +187,7 @@ describe('content/repos/mutate — publishLatestRevision', () => {
 
   it('returns conflict on stale token', async () => {
     const meta = await seedPostMeta('pub3', 'Pub3')
-    const first = await publishLatestRevision(db, 'post', {
+    const first = publishLatestRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -197,7 +197,7 @@ describe('content/repos/mutate — publishLatestRevision', () => {
     if (first.status !== 'published') {
       throw new Error('expected published')
     }
-    const second = await publishLatestRevision(db, 'post', {
+    const second = publishLatestRevision(db, 'post', {
       ownerId: meta.id,
       body,
       imageSources: [],
@@ -211,7 +211,7 @@ describe('content/repos/mutate — publishLatestRevision', () => {
 
 describe('content/repos/query — basic lookups', () => {
   it('findContentById returns null for an unknown id', async () => {
-    expect(await findContentById(db, 9999)).toBeNull()
+    expect(findContentById(db, 9999)).toBeNull()
   })
 
   it('findContentsByIds returns an empty list for empty input', async () => {

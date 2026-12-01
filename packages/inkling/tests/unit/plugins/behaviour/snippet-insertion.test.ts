@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $insertSnippet, isSnippetDataset } from '@kobato/inkling/plugins/behaviour/snippet-insertion'
@@ -17,7 +18,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const SNIPPET_TEST_NODES = [ImageNode]
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: SNIPPET_TEST_NODES, onError: () => {} })
+  return createEditor({ namespace: 'test', nodes: SNIPPET_TEST_NODES, onError: () => undefined })
 }
 
 function seedParagraph(editor: LexicalEditor, text = ''): Promise<void> {
@@ -145,7 +146,7 @@ describe('$insertSnippet', () => {
 
     expect(inserted).toBe(true)
     expect(onInsertCard).toHaveBeenCalledTimes(1)
-    const payload = onInsertCard.mock.calls[0][0]
+    const payload = unsafeCast<{ cardNode: unknown }>(onInsertCard.mock.calls[0][0])
     expect(payload.cardNode).toBeInstanceOf(ImageNode)
 
     editor.getEditorState().read(() => {

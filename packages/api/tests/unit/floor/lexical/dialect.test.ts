@@ -62,12 +62,15 @@ function fullDocument() {
 
 describe('compactLexicalEditorState', () => {
   it('strips serializer-default keys from every node family', () => {
-    const json = JSON.parse(
-      JSON.stringify(compactLexicalEditorState(fullDocument() as LexicalEditorState)),
-    ) as ReturnType<typeof fullDocument>
+    const json = unsafeCast<ReturnType<typeof fullDocument>>(
+      JSON.parse(JSON.stringify(compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument())))),
+    )
 
-    expect(json.root).toEqual({ type: 'root', children: expect.any(Array) })
-    const [paragraph, heading, quote, bullet, numbered, check, links, table, hr, br] = json.root.children as never[]
+    expect(json.root.type).toBe('root')
+    expect(Array.isArray(json.root.children)).toBe(true)
+    const [paragraph, heading, quote, bullet, numbered, check, links, table, hr, br] = unsafeCast<
+      Record<string, unknown>[]
+    >(json.root.children)
 
     expect(paragraph).toEqual({
       type: 'paragraph',
@@ -143,22 +146,22 @@ describe('compactLexicalEditorState', () => {
       element('link', [text('l')], { url: 'https://example.com', target: '_blank', rel: 'noopener', title: 't' }),
       element('table', [], { frozenColumnCount: 1, rowStriping: true }),
     ])
-    const compact = JSON.parse(JSON.stringify(compactLexicalEditorState(doc as LexicalEditorState))) as ReturnType<
-      typeof state
-    >
-    const [paragraph, list, link, table] = compact.root.children as Record<string, unknown>[]
+    const compact = unsafeCast<ReturnType<typeof state>>(
+      JSON.parse(JSON.stringify(compactLexicalEditorState(unsafeCast<LexicalEditorState>(doc)))),
+    )
+    const [paragraph, list, link, table] = unsafeCast<Record<string, unknown>[]>(compact.root.children)
 
     expect(paragraph).toMatchObject({ format: 'center', indent: 2, textFormat: 1 })
-    expect((paragraph.children as Record<string, unknown>[])[0]).toMatchObject({ format: 1 })
-    expect((paragraph.children as Record<string, unknown>[])[1]).toMatchObject({ style: 'color: red;' })
+    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[0]).toMatchObject({ format: 1 })
+    expect(unsafeCast<Record<string, unknown>[]>(paragraph.children)[1]).toMatchObject({ style: 'color: red;' })
     expect(list).toMatchObject({ listType: 'check', start: 2 })
-    expect((list.children as Record<string, unknown>[])[0]).toMatchObject({ value: 4, checked: false })
+    expect(unsafeCast<Record<string, unknown>[]>(list.children)[0]).toMatchObject({ value: 4, checked: false })
     expect(link).toMatchObject({ target: '_blank', rel: 'noopener', title: 't' })
     expect(table).toMatchObject({ frozenColumnCount: 1, rowStriping: true })
   })
 
   it('never mutates its input', () => {
-    const doc = fullDocument() as LexicalEditorState
+    const doc = unsafeCast<LexicalEditorState>(fullDocument())
     const before = JSON.stringify(doc)
     compactLexicalEditorState(doc)
     expect(JSON.stringify(doc)).toBe(before)
@@ -168,12 +171,14 @@ describe('compactLexicalEditorState', () => {
 describe('normalizeLexicalDialect (schema preprocess)', () => {
   it('parses a compact payload to the same output as the full dialect', () => {
     const full = fullDocument()
-    const compact = compactLexicalEditorState(fullDocument() as LexicalEditorState)
+    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument()))
     expect(lexicalEditorStateSchema.parse(compact)).toEqual(lexicalEditorStateSchema.parse(full))
   })
 
   it('re-derives the list tag from listType, including the number-list default', () => {
-    const compact = compactLexicalEditorState(fullDocument() as LexicalEditorState) as Record<string, unknown>
+    const compact = unsafeCast<Record<string, unknown>>(
+      compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument())),
+    )
     const parsed = lexicalEditorStateSchema.parse(compact)
     const lists = unsafeCast<Array<{ type: string; listType: string; tag: string }>>(parsed.root.children).filter(
       (node) => node.type === 'list',
@@ -197,7 +202,7 @@ describe('normalizeLexicalDialect (schema preprocess)', () => {
   })
 
   it('does not mutate the candidate', () => {
-    const compact = compactLexicalEditorState(fullDocument() as LexicalEditorState)
+    const compact = compactLexicalEditorState(unsafeCast<LexicalEditorState>(fullDocument()))
     const before = JSON.stringify(compact)
     lexicalEditorStateSchema.parse(compact)
     expect(JSON.stringify(compact)).toBe(before)

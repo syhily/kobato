@@ -2,22 +2,24 @@ import type { HandlerContext } from '@kobato/server/http/orpc-base'
 import type { SafeFetchOptions, SafeFetchResult } from '@kobato/server/infra/safe-fetch'
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
 import { __resetRateLimitsForTests as resetRumLimits } from '@kobato/server/infra/rate-limit'
 import { __resetFrontendGateForTests, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { RPCHandler } from '@orpc/server/fetch'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const upstream = {
-  calls: [] as Array<{ url: string; options: SafeFetchOptions }>,
-  result: {
+  calls: unsafeCast<Array<{ url: string; options: SafeFetchOptions }>>([]),
+  result: unsafeCast<SafeFetchResult>({
     ok: true,
     url: '',
     response: new Response(null, { status: 200 }),
     body: new ArrayBuffer(0),
-  } as SafeFetchResult,
+  }),
 }
 
 const safeFetch = vi
@@ -245,7 +247,7 @@ describe('public.observability.rumIntake', () => {
 
     const res = await callRumIntake(batchInput(), context('203.0.113.7'))
     expect(res.status).toBe(200)
-    const headers = upstream.calls[0]!.options.headers as Record<string, string>
+    const headers = assertRecord(upstream.calls[0]!.options.headers)
     expect(headers['x-forwarded-for']).toBe('203.0.113.7')
     expect(headers).not.toHaveProperty('user-agent')
   })
@@ -256,7 +258,7 @@ describe('public.observability.rumIntake', () => {
       context('203.0.113.7', { 'user-agent': 'Mozilla/5.0 (Kobato Test Browser)' }),
     )
     expect(res.status).toBe(200)
-    const headers = upstream.calls[0]!.options.headers as Record<string, string>
+    const headers = assertRecord(upstream.calls[0]!.options.headers)
     expect(headers).not.toHaveProperty('x-forwarded-for')
     expect(headers).not.toHaveProperty('user-agent')
   })

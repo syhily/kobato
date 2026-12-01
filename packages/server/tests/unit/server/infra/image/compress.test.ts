@@ -32,7 +32,8 @@ describe('infra/image/compress — decoded-pixel cap', () => {
 
     expect(await imageWidth(png)).toBe(64)
     const compressed = await compressImage(png)
-    expect((await sharp(compressed).metadata()).format).toBe('png')
+    const awaited1 = await sharp(compressed).metadata()
+    expect(awaited1.format).toBe('png')
   })
 
   it('returns undefined for a buffer that is not an image at all', async () => {

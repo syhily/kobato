@@ -1,5 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
@@ -56,7 +57,7 @@ describe('redactSecretsFromBundle', () => {
     const redacted = redactSecretsFromBundle(bundleWithSecrets())
 
     for (const { bundleKey, path, field } of SECRET_FIELDS) {
-      const section = redacted[bundleKey] as unknown as Record<string, Record<string, unknown>> | null
+      const section = unsafeCast<Record<string, Record<string, unknown>> | null>(redacted[bundleKey])
       expect(section?.[path][field]).toBe('')
     }
   })

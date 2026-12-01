@@ -113,10 +113,10 @@ describe('cards/music-player/music-player', () => {
       matches: query === '(hover: none)',
       media: query,
       onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      addListener: () => {},
-      removeListener: () => {},
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
       dispatchEvent: () => false,
     }))
     try {
@@ -134,7 +134,9 @@ describe('cards/music-player/music-player', () => {
     Object.defineProperty(window.HTMLMediaElement.prototype, 'volume', {
       configurable: true,
       get: () => 1,
-      set: () => {},
+      set: (value: number) => {
+        void Promise.resolve(value)
+      },
     })
     __resetProgrammaticVolumeSupportForTests()
     try {

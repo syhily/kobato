@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import InklingCollaborationContext, {
@@ -6,8 +7,9 @@ import InklingCollaborationContext, {
 } from '@kobato/inkling/context/InklingCollaborationContext'
 import { type FileUploader, useInklingHostEssentials } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
+import { useMediaUploader } from '@kobato/inkling/hooks/useMediaCardUpload'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { normalizeInitialEditorState } from '@kobato/inkling/utils/initial-document'
+import { normalizeInitialEditorState, type InklingInitialEditorState } from '@kobato/inkling/utils/initial-document'
 import { CollaborationPlugin } from '@lexical/react/LexicalCollaborationPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
@@ -104,20 +106,27 @@ describe('InklingComposer', function () {
   })
 
   it('logs a warning and installs a no-op uploader when fileUploader.useFileUpload is missing', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     let upload: ((files: FileList | File[]) => Promise<unknown>) | undefined
 
-    function FileUploadConsumer() {
-      const { fileUploader } = useInklingHostEssentials()
-      const uploader = fileUploader.useFileUpload('image')
-      upload = uploader.upload
+    function FileUploadConsumer({
+      onUpload,
+    }: {
+      onUpload: (upload: (files: FileList | File[]) => Promise<unknown>) => void
+    }) {
+      const uploader = useMediaUploader('image')
+      onUpload(uploader.upload)
       return null
     }
 
     render(
       <InklingComposer>
-        <FileUploadConsumer />
+        <FileUploadConsumer
+          onUpload={(uploader) => {
+            upload = uploader
+          }}
+        />
       </InklingComposer>,
     )
 
@@ -129,7 +138,7 @@ describe('InklingComposer', function () {
   })
 
   it('does not mutate the fileUploader prop object', () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const fileUploader = Object.freeze({ fileTypes: { image: { mimeTypes: ['image/png'] } } })
 
@@ -159,7 +168,9 @@ describe('InklingComposer', function () {
     await waitFor(() => expect(CollaborationPlugin).toHaveBeenCalled())
     const pluginProps = vi.mocked(CollaborationPlugin).mock.calls[0][0]
     expect(typeof pluginProps.initialEditorState).toBe('string')
-    const bootstrapState = JSON.parse(pluginProps.initialEditorState as string)
+    const bootstrapState = unsafeCast<{ root: { children: Array<{ type: string }> } }>(
+      JSON.parse(unsafeCast<string>(pluginProps.initialEditorState)),
+    )
     expect(bootstrapState.root.children).toHaveLength(1)
     expect(bootstrapState.root.children[0].type).toBe('paragraph')
   })
@@ -167,9 +178,9 @@ describe('InklingComposer', function () {
   it('exposes a websocket provider factory returning the methods Lexical requires', async () => {
     let factory: LexicalProviderFactory | undefined
 
-    function FactoryConsumer() {
+    function FactoryConsumer({ onFactory }: { onFactory: (factory: LexicalProviderFactory) => void }) {
       const { createWebsocketProvider } = useContext(InklingCollaborationContext)
-      factory = createWebsocketProvider
+      onFactory(createWebsocketProvider)
       return null
     }
 
@@ -180,7 +191,11 @@ describe('InklingComposer', function () {
         multiplayerDocId="doc"
         multiplayerEndpoint="ws://localhost:1234"
       >
-        <FactoryConsumer />
+        <FactoryConsumer
+          onFactory={(created) => {
+            factory = created
+          }}
+        />
       </InklingComposer>,
     )
 
@@ -217,14 +232,18 @@ describe('InklingComposer', function () {
   it('serves the inert provider factory while multiplayer is disabled', () => {
     let factory: LexicalProviderFactory | undefined
 
-    function FactoryConsumer() {
-      factory = useContext(InklingCollaborationContext).createWebsocketProvider
+    function FactoryConsumer({ onFactory }: { onFactory: (factory: LexicalProviderFactory) => void }) {
+      onFactory(useContext(InklingCollaborationContext).createWebsocketProvider)
       return null
     }
 
     render(
       <InklingComposer>
-        <FactoryConsumer />
+        <FactoryConsumer
+          onFactory={(created) => {
+            factory = created
+          }}
+        />
       </InklingComposer>,
     )
 
@@ -240,8 +259,8 @@ describe('InklingComposer', function () {
   it('drops fileTypes entries whose shape consumers cannot read', () => {
     let captured: FileUploader | undefined
 
-    function FileUploaderConsumer() {
-      captured = useInklingHostEssentials().fileUploader
+    function FileUploaderConsumer({ onUploader }: { onUploader: (uploader: FileUploader) => void }) {
+      onUploader(useInklingHostEssentials().fileUploader)
       return null
     }
 
@@ -256,7 +275,11 @@ describe('InklingComposer', function () {
           },
         }}
       >
-        <FileUploaderConsumer />
+        <FileUploaderConsumer
+          onUploader={(uploader) => {
+            captured = uploader
+          }}
+        />
       </InklingComposer>,
     )
 
@@ -275,29 +298,33 @@ describe('normalizeInitialEditorState', () => {
   })
 
   it('repairs an empty-root JSON string with a fallback paragraph', () => {
-    const result = normalizeInitialEditorState(emptyRootState) as string
+    const result = unsafeCast<string>(normalizeInitialEditorState(emptyRootState))
 
     expect(result).not.toBe(emptyRootState)
-    const parsed = JSON.parse(result)
+    const parsed = unsafeCast<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result))
     expect(parsed.root.children).toHaveLength(1)
     expect(parsed.root.children[0].type).toBe('paragraph')
   })
 
   it('converts a serialized object to a JSON string without mutating it', () => {
-    const serialized = JSON.parse(stateWithText)
+    const fixture: unknown = JSON.parse(stateWithText)
+    const serialized = unsafeCast<InklingInitialEditorState>(fixture)
     const result = normalizeInitialEditorState(serialized)
 
     expect(typeof result).toBe('string')
-    expect(JSON.parse(result as string)).toEqual(serialized)
-    expect(serialized).toEqual(JSON.parse(stateWithText))
+    expect(JSON.parse(unsafeCast<string>(result))).toEqual(fixture)
+    expect(fixture).toEqual(JSON.parse(stateWithText))
   })
 
   it('repairs an empty-root serialized object without mutating it', () => {
-    const serialized = JSON.parse(emptyRootState)
-    const result = normalizeInitialEditorState(serialized) as string
+    const fixture: unknown = JSON.parse(emptyRootState)
+    const serialized = unsafeCast<{ root: { children: unknown[] } }>(fixture)
+    const result = unsafeCast<string>(normalizeInitialEditorState(unsafeCast<InklingInitialEditorState>(fixture)))
 
     expect(serialized.root.children).toHaveLength(0)
-    expect(JSON.parse(result).root.children[0].type).toBe('paragraph')
+    expect(unsafeCast<{ root: { children: Array<{ type: string }> } }>(JSON.parse(result)).root.children[0].type).toBe(
+      'paragraph',
+    )
   })
 
   it('throws on malformed JSON', () => {

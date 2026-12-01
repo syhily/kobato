@@ -1,6 +1,7 @@
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
@@ -10,6 +11,7 @@ import {
   startSqliteQueryTrace,
   stopSqliteQueryTrace,
 } from '@kobato/server/infra/trace/sqlite'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace'
 import { DatabaseSync } from 'node:sqlite'
@@ -54,8 +56,8 @@ let reader: TestMetricReader
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   stopSqliteQueryTrace()
   harness = createExporterHarness()
@@ -167,7 +169,7 @@ describe('trace sqlite — subscriber', () => {
     expect(statements.length).toBeGreaterThanOrEqual(3)
     for (const statement of statements) {
       expect(typeof statement).toBe('string')
-      expect((statement as string).length).toBeLessThanOrEqual(512)
+      expect(assertString(statement).length).toBeLessThanOrEqual(512)
       expect(statement).not.toContain('secret-value')
       expect(statement).not.toContain("'")
     }

@@ -54,7 +54,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   __resetStorageBackendsForTests()
   mem.reset()
 })

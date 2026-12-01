@@ -1,5 +1,6 @@
 import type { ServerType } from '@hono/node-server'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   getServerPhase,
   restartServer,
@@ -12,12 +13,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@hono/node-server', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@hono/node-server')>()
+  const { unsafeCast } = await import('@kobato/api/floor/utils/unsafe-cast')
   return {
     ...mod,
-    serve: vi.fn().mockReturnValue({
-      close: vi.fn(),
-      closeIdleConnections: vi.fn(),
-    } as unknown as ServerType),
+    serve: vi.fn().mockReturnValue(
+      unsafeCast<ServerType>({
+        close: vi.fn(),
+        closeIdleConnections: vi.fn(),
+      }),
+    ),
   }
 })
 
@@ -34,7 +38,7 @@ describe('server/http/restart — restartServer', () => {
   })
 
   it('sets phase to running even when httpServer is null (dev mode)', async () => {
-    const fakeApp = { fetch: vi.fn() } as unknown as Parameters<typeof setRestartApp>[0]
+    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
     setRestartApp(fakeApp)
     setServerPhase('restarting')
     await restartServer()
@@ -49,9 +53,9 @@ describe('server/http/restart — restartServer', () => {
       closeIdleConnections: vi.fn(),
     })
 
-    const fakeApp = { fetch: vi.fn() } as unknown as Parameters<typeof setRestartApp>[0]
+    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
 
-    setHttpServer(fakeServer as unknown as ServerType)
+    setHttpServer(unsafeCast<ServerType>(fakeServer))
     setRestartApp(fakeApp)
     setServerPhase('restarting')
 
@@ -75,8 +79,8 @@ describe('server/http/restart — restartServer', () => {
       throw new Error('port in use')
     })
 
-    const fakeApp = { fetch: vi.fn() } as unknown as Parameters<typeof setRestartApp>[0]
-    setHttpServer(fakeServer as unknown as ServerType)
+    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
+    setHttpServer(unsafeCast<ServerType>(fakeServer))
     setRestartApp(fakeApp)
     setServerPhase('restarting')
 

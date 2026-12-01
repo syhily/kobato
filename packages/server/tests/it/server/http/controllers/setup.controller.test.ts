@@ -35,7 +35,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 let ipCounter = 0
@@ -53,7 +53,7 @@ function ctxWithSession(
   return {
     ...base,
     session,
-    markSessionDirty: opts.markSessionDirty ?? base.markSessionDirty,
+    markSessionDirty: opts.markSessionDirty ?? (() => base.markSessionDirty()),
   }
 }
 

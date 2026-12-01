@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   SEA_NATIVE_META_LIBVIPS_PACKAGE_KEY,
   SEA_NATIVE_META_LIBVIPS_VERSIONS_KEY,
@@ -21,11 +22,11 @@ vi.mock('@kobato/server/infra/sea/sea', () => ({
 }))
 
 function isMuslLinux(): boolean {
-  const getReport = process.report?.getReport
+  const getReport = process.report?.getReport.bind(process.report)
   if (typeof getReport !== 'function') {
     return false
   }
-  const report = getReport.call(process.report) as { header?: { glibcVersionRuntime?: string } }
+  const report = unsafeCast<{ header?: { glibcVersionRuntime?: string } }>(getReport.call(process.report))
   return report.header?.glibcVersionRuntime === undefined
 }
 const SHARP_PLATFORM =
@@ -147,7 +148,7 @@ describe('infra/sea/native-require — under SEA (KOBATO_NATIVES_DIR set)', () =
       try {
         call()
       } catch (error) {
-        codes.push((error as NodeJS.ErrnoException).code)
+        codes.push(unsafeCast<NodeJS.ErrnoException>(error).code)
       }
     }
     expect(codes).toEqual(['ERR_NATIVE_METADATA_MISSING', 'ERR_NATIVE_SPECIFIER_UNRESOLVABLE'])

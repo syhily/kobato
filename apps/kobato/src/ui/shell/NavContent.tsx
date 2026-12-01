@@ -118,11 +118,7 @@ export function NavContent({ role, pendingCommentCount = 0, pendingWebmentionCou
                 <MessageSquareIcon />
                 <NavMenuItem.Label>{t('meta.title.admin.comments')}</NavMenuItem.Label>
               </NavMenuItem.Link>
-              {pendingCommentCount > 0 && (
-                <SidebarMenuBadge className="bg-status-error-bg text-status-error-fg">
-                  {pendingCommentCount}
-                </SidebarMenuBadge>
-              )}
+              {pendingCommentCount > 0 && <SidebarMenuBadge variant="error">{pendingCommentCount}</SidebarMenuBadge>}
             </NavMenuItem>
           )}
 
@@ -133,9 +129,7 @@ export function NavContent({ role, pendingCommentCount = 0, pendingWebmentionCou
                 <NavMenuItem.Label>{t('admin.shell.nav.interactions')}</NavMenuItem.Label>
               </NavMenuItem.Link>
               {pendingWebmentionCount > 0 && (
-                <SidebarMenuBadge className="bg-status-error-bg text-status-error-fg">
-                  {pendingWebmentionCount}
-                </SidebarMenuBadge>
+                <SidebarMenuBadge variant="error">{pendingWebmentionCount}</SidebarMenuBadge>
               )}
             </NavMenuItem>
           )}

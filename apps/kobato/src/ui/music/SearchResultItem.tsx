@@ -20,14 +20,9 @@ export function SearchResultItem({ hit, previewActive, adding, added, onPreview,
   return (
     <div className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2">
       {hit.coverUrl !== '' ? (
-        <Image
-          src={hit.coverUrl}
-          alt=""
-          width={48}
-          height={48}
-          className="size-12 shrink-0 rounded object-cover"
-          loading="lazy"
-        />
+        <div className="size-12 shrink-0">
+          <Image src={hit.coverUrl} alt="" width={48} height={48} fill radius="base" fit="cover" loading="lazy" />
+        </div>
       ) : (
         <div className="size-12 shrink-0 rounded bg-muted" />
       )}

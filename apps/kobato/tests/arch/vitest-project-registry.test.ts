@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
 import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
 import {
@@ -103,7 +104,7 @@ const MOCK_REGISTERING_HELPERS = ['mock-react-query', 'settings-mutation-mock'] 
 const MOCK_CALL = /^\s*vi\.(?:do)?mock\(/m
 
 function inlineProjects(): InlineProject[] {
-  return allTestProjects.filter((entry) => typeof entry !== 'string') as InlineProject[]
+  return unsafeCast<InlineProject[]>(allTestProjects.filter((entry) => typeof entry !== 'string'))
 }
 
 function configPathEntries(): string[] {
@@ -313,13 +314,13 @@ describe('vitest project registry', () => {
   it('isolate stays false everywhere except the pinned isolated projects', () => {
     for (const project of inlineProjects()) {
       const name = project.test?.name ?? '(unnamed)'
-      if ((ISOLATED_PROJECTS as readonly string[]).includes(name)) {
+      if (unsafeCast<readonly string[]>(ISOLATED_PROJECTS).includes(name)) {
         expect(project.test?.pool ?? 'threads', `${name} pool`).toBe('threads')
         expect(project.test?.isolate, `${name} isolate`).toBe(true)
         continue
       }
       expect(project.test?.isolate, `${name}: ${ISOLATE_CONSTRAINT}`).toBe(false)
-      if ((VM_THREAD_PROJECTS as readonly string[]).includes(name)) {
+      if (unsafeCast<readonly string[]>(VM_THREAD_PROJECTS).includes(name)) {
         expect(project.test?.pool, `${name} pool`).toBe('vmThreads')
       } else if (name === 'app-tz-unit') {
         expect(project.test?.pool, `${name} pool`).toBe('forks')

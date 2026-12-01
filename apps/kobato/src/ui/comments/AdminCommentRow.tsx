@@ -39,15 +39,22 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
 
   const parent = resolveParent(comment, parentLookup)
 
+  const badgeStyle: { [key: `--${string}`]: string } = {
+    '--badge-bg': comment.badgeColor || 'var(--brand)',
+    '--badge-fg': comment.badgeTextColor || 'var(--primary-foreground)',
+  }
+
   return (
     <div
       data-slot="admin-comment-row"
-      className="group grid grid-cols-1 gap-4 px-4 py-3 transition-colors hover:bg-muted/50 md:grid-cols-[minmax(0,1fr)_var(--size-admin-thumb)]"
+      className="group flex flex-col gap-4 px-4 py-3 transition-colors hover:bg-muted/50 md:flex-row"
     >
-      <div className="flex min-w-0 items-start gap-3">
-        <Avatar className="size-10 shrink-0">
+      <div className="flex min-w-0 items-start gap-3 md:flex-1">
+        <Avatar size="lg">
           <AvatarImage src={avatarImageUrl(comment.userId)} alt={comment.name} />
-          <AvatarFallback className="bg-muted text-sm font-semibold text-muted-foreground">{initial}</AvatarFallback>
+          <AvatarFallback variant="muted" size="sm" weight="semibold">
+            {initial}
+          </AvatarFallback>
         </Avatar>
 
         <div className="min-w-0 flex-1">
@@ -72,20 +79,12 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
               </a>
             )}
             {comment.badgeName && (
-              <Badge
-                style={{
-                  backgroundColor: comment.badgeColor || '#007a82',
-                  color: comment.badgeTextColor || '#ffffff',
-                }}
-                className="border-transparent"
-              >
+              <Badge variant="custom" style={badgeStyle}>
                 {comment.badgeName}
               </Badge>
             )}
             {comment.deleteRequestedAt ? (
-              <Badge variant="outline" className="border-destructive/50 text-destructive">
-                {t('admin.comments.row.deleteRequested')}
-              </Badge>
+              <Badge variant="destructive-outline">{t('admin.comments.row.deleteRequested')}</Badge>
             ) : comment.isPending ? (
               <Badge variant="secondary">{t('admin.comments.row.pending')}</Badge>
             ) : (
@@ -112,7 +111,7 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
 
           {parent && (
             <p className="mt-1 truncate text-sm text-muted-foreground">
-              <ReplyIcon className="mr-1 inline size-3 align-[-2px]" />
+              <ReplyIcon className="mr-1 inline size-3 align-icon-nudge" />
               {tRich('admin.comments.row.repliedTo', {
                 name: parent.name,
                 author: renderReplyAuthor,
@@ -121,10 +120,9 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             </p>
           )}
 
-          <CommentContentHtml
-            content={comment.content}
-            className="comment-content typeset typeset-comment mt-2 leading-copy wrap-break-word whitespace-normal"
-          />
+          <div className="mt-2">
+            <CommentContentHtml content={comment.content} />
+          </div>
 
           <div className="mt-4 flex flex-row flex-wrap items-center gap-2">
             {comment.isPending && (
@@ -142,33 +140,30 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             )}
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet"
               onClick={() => actions.reply(comment)}
               aria-label={t('admin.comments.row.reply')}
-              className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <ReplyIcon data-icon="sm" />
               <span className="hidden sm:inline">{t('admin.comments.row.reply')}</span>
             </Button>
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet"
               onClick={() => actions.edit(comment)}
               aria-label={t('admin.comments.row.edit')}
-              className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <SquarePenIcon data-icon="sm" />
               <span className="hidden sm:inline">{t('admin.comments.row.edit')}</span>
             </Button>
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet"
               onClick={() => actions.editUser(comment)}
               aria-label={t('admin.comments.row.editUser')}
-              className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
             >
               <UserIcon data-icon="sm" />
               <span className="hidden sm:inline">{t('admin.comments.row.editUser')}</span>
@@ -176,8 +171,8 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             {comment.pagePermalink && (
               <Button
                 type="button"
-                size="sm"
-                variant="ghost"
+                size="xs"
+                variant="quiet"
                 render={
                   <a
                     href={comment.pagePermalink}
@@ -186,7 +181,6 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
                     aria-label={t('admin.comments.row.viewPage')}
                   />
                 }
-                className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground"
               >
                 <LinkIcon data-icon="sm" />
                 <span className="hidden sm:inline">{t('admin.comments.row.viewPage')}</span>
@@ -194,12 +188,11 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
             )}
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
+              size="xs"
+              variant="quiet-danger"
               disabled={actions.isRemoving(comment)}
               onClick={() => actions.remove(comment)}
               aria-label={t('admin.comments.row.delete')}
-              className="h-7 px-2.5 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             >
               <Trash2Icon data-icon="sm" />
               <span className="hidden sm:inline">{t('admin.comments.row.delete')}</span>
@@ -208,24 +201,22 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
               <>
                 <Button
                   type="button"
-                  size="sm"
+                  size="xs"
                   variant="outline"
                   disabled={actions.isResolvingDeletion(comment)}
                   onClick={() => actions.rejectDeletion(comment)}
                   aria-label={t('admin.comments.row.rejectDeletionAria')}
-                  className="h-7 px-2.5 text-xs"
                 >
                   <XIcon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.comments.row.rejectDeletion')}</span>
                 </Button>
                 <Button
                   type="button"
-                  size="sm"
+                  size="xs"
                   variant="destructive"
                   disabled={actions.isResolvingDeletion(comment)}
                   onClick={() => actions.approveDeletion(comment)}
                   aria-label={t('admin.comments.row.approveDeletionAria')}
-                  className="h-7 px-2.5 text-xs"
                 >
                   <CheckIcon data-icon="sm" />
                   <span className="hidden sm:inline">{t('admin.comments.row.approveDeletion')}</span>
@@ -237,18 +228,11 @@ export function AdminCommentRow({ comment, parentLookup, actions }: AdminComment
       </div>
 
       {comment.pageCover ? (
-        <div className="hidden aspect-[16/10] w-admin-thumb shrink-0 self-start overflow-hidden rounded-xl bg-muted md:block">
-          <Image
-            src={comment.pageCover}
-            alt=""
-            width={200}
-            height={125}
-            className="size-full object-cover"
-            loading="lazy"
-          />
+        <div className="hidden aspect-16/10 w-admin-thumb shrink-0 self-start overflow-hidden rounded-xl bg-muted md:block">
+          <Image src={comment.pageCover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
         </div>
       ) : comment.pageTitle ? (
-        <div className="hidden aspect-[16/10] w-admin-thumb shrink-0 items-center justify-center self-start rounded-xl bg-muted text-muted-foreground md:flex">
+        <div className="hidden aspect-16/10 w-admin-thumb shrink-0 items-center justify-center self-start rounded-xl bg-muted text-muted-foreground md:flex">
           <ImageIcon className="size-5" />
         </div>
       ) : null}

@@ -100,7 +100,9 @@ function PageDetailBodyContent({
           thumbhash={page.coverThumbhash}
           loading="eager"
           sizes="(max-width: 1280px) 100vw, 33vw"
-          className="block size-full object-cover"
+          fill
+          fit="cover"
+          block
         />
       </div>
     </div>

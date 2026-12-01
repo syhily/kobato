@@ -78,14 +78,15 @@ export function MailTestCard({
           hint={t('admin.settings.mail.test.toHint')}
         >
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Input
-              id="mail-test-to"
-              type="email"
-              value={testTo}
-              onChange={(e) => setTestTo(e.target.value)}
-              placeholder={t('admin.settings.mail.test.placeholder')}
-              className="flex-1"
-            />
+            <div className="flex-1">
+              <Input
+                id="mail-test-to"
+                type="email"
+                value={testTo}
+                onChange={(e) => setTestTo(e.target.value)}
+                placeholder={t('admin.settings.mail.test.placeholder')}
+              />
+            </div>
             <Button
               type="button"
               variant="secondary"

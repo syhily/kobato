@@ -1,23 +1,31 @@
 import type { BackupLoaderShape } from '@kobato/base/settings/projection'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BackupView } from '@/ui/settings/backup/BackupView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: undefined as { primaryDriver: 's3' | 'local' } | undefined,
+  data: unsafeCast<{ primaryDriver: 's3' | 'local' } | undefined>(undefined),
   isPending: true,
-  error: null as unknown,
+  error: null,
+  isLoading: false,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   mutateAsync: vi.fn(),
   isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 const scheduledBackup: BackupLoaderShape = {
@@ -36,8 +44,23 @@ const disabledBackup: BackupLoaderShape = {
 
 describe('snapshot: BackupView branches', () => {
   beforeEach(() => {
-    queryMocks.query = { data: undefined, isPending: true, error: null }
-    queryMocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }
+    queryMocks.query = {
+      data: undefined,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('falls back to FALLBACK_BACKUP when the backup prop is null', () => {
@@ -57,6 +80,10 @@ describe('snapshot: BackupView branches', () => {
       data: { primaryDriver: 's3' },
       isPending: false,
       error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
     }
 
     const html = stableHtml(
@@ -74,7 +101,15 @@ describe('snapshot: BackupView branches', () => {
   })
 
   it('renders the manual-restore section in its default (no-file-selected) state', () => {
-    queryMocks.query = { data: undefined, isPending: true, error: null }
+    queryMocks.query = {
+      data: undefined,
+      isPending: true,
+      error: null,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
 
     const html = stableHtml(
       renderInRouter(<BackupView backup={disabledBackup} timeZone="Asia/Shanghai" />, '/admin/settings'),

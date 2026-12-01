@@ -8,7 +8,97 @@ export interface RumFixtureOverrides {
   [key: string]: unknown
 }
 
-function common(): Record<string, unknown> {
+export interface RumEventViewPerformance {
+  cls?: Record<string, unknown>
+  fcp?: Record<string, unknown>
+  inp?: Record<string, unknown>
+  lcp?: { resource_url?: unknown; [key: string]: unknown }
+  [key: string]: unknown
+}
+
+export interface RumEventView {
+  id: string
+  name?: unknown
+  url?: unknown
+  referrer?: unknown
+  performance?: RumEventViewPerformance
+  [key: string]: unknown
+}
+
+export interface RumEventResource {
+  type: string
+  url: string
+  method?: string
+  status_code?: number
+  request?: { headers?: Record<string, unknown>; [key: string]: unknown }
+  response?: { headers?: Record<string, unknown>; [key: string]: unknown }
+  graphql?: { variables?: unknown; [key: string]: unknown }
+  [key: string]: unknown
+}
+
+export interface RumEventError {
+  message?: unknown
+  type?: unknown
+  handling?: unknown
+  stack?: unknown
+  handling_stack?: unknown
+  fingerprint?: unknown
+  code?: unknown
+  resource?: { url?: unknown; method?: unknown; status_code?: unknown; [key: string]: unknown }
+  [key: string]: unknown
+}
+
+export interface RumEventLongTask {
+  duration?: number
+  blocking_duration?: number
+  entry_type?: string
+  is_frozen_frame?: boolean
+  scripts?: Array<{ source_url?: unknown; invoker?: unknown; [key: string]: unknown }>
+  [key: string]: unknown
+}
+
+export interface RumEventRecord {
+  date: number
+  type: string
+  application: { id: string; [key: string]: unknown }
+  session: { id: string; type?: string; [key: string]: unknown }
+  view: RumEventView
+  service: string
+  version: string
+  source: string
+  o2tags: string
+  _o2: Record<string, unknown>
+  resource?: RumEventResource
+  error?: RumEventError
+  long_task?: RumEventLongTask
+  device?: Record<string, unknown>
+  connectivity?: Record<string, unknown>
+  usr?: Record<string, unknown>
+  account?: Record<string, unknown>
+  context?: Record<string, unknown>
+  display?: Record<string, unknown>
+  privacy?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+interface RumEventCommon {
+  date: number
+  application: { id: string }
+  service: string
+  version: string
+  session: { id: string; type: string }
+  view: RumEventView
+  source: string
+  o2tags: string
+  _o2: Record<string, unknown>
+  device: Record<string, unknown>
+  connectivity: Record<string, unknown>
+  usr: Record<string, unknown>
+  account: Record<string, unknown>
+  context: Record<string, unknown>
+}
+
+function common(): RumEventCommon {
   return {
     date: 1760000000000,
     application: { id: RUM_TEST_APP_ID },
@@ -43,7 +133,7 @@ function common(): Record<string, unknown> {
   }
 }
 
-export function makeViewEvent(overrides: RumFixtureOverrides = {}): Record<string, unknown> {
+export function makeViewEvent(overrides: RumFixtureOverrides = {}): RumEventRecord {
   return {
     ...common(),
     type: 'view',
@@ -106,7 +196,7 @@ export function makeViewEvent(overrides: RumFixtureOverrides = {}): Record<strin
 export function makeResourceEvent(
   resource: Record<string, unknown> = {},
   overrides: RumFixtureOverrides = {},
-): Record<string, unknown> {
+): RumEventRecord {
   return {
     ...common(),
     type: 'resource',
@@ -135,7 +225,7 @@ export function makeResourceEvent(
       ...resource,
     },
     _o2: {
-      ...(common()._o2 as Record<string, unknown>),
+      ...common()._o2,
       trace_id: RUM_TEST_TRACE_ID,
       span_id: RUM_TEST_SPAN_ID,
       rule_psr: 100,
@@ -148,7 +238,7 @@ export function makeResourceEvent(
 export function makeErrorEvent(
   error: Record<string, unknown> = {},
   overrides: RumFixtureOverrides = {},
-): Record<string, unknown> {
+): RumEventRecord {
   return {
     ...common(),
     type: 'error',
@@ -173,7 +263,7 @@ export function makeErrorEvent(
       ...error,
     },
     _o2: {
-      ...(common()._o2 as Record<string, unknown>),
+      ...common()._o2,
       trace_id: RUM_TEST_TRACE_ID,
       span_id: RUM_TEST_SPAN_ID,
     },
@@ -181,7 +271,7 @@ export function makeErrorEvent(
   }
 }
 
-export function makeLongTaskEvent(overrides: RumFixtureOverrides = {}): Record<string, unknown> {
+export function makeLongTaskEvent(overrides: RumFixtureOverrides = {}): RumEventRecord {
   return {
     ...common(),
     type: 'long_task',

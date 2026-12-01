@@ -1,47 +1,63 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MusicDetailView } from '@/ui/music/MusicDetailView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as { music: AdminMusicDto } | null,
+  data: unsafeCast<{ music: AdminMusicDto } | null>(null),
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
   setQueryData: vi.fn(),
   removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
-const playerState = vi.hoisted(() => ({
-  currentTrack: null as AdminMusicDto | null,
-  isPlaying: false,
-  currentTime: 0,
-}))
+const playerState = vi.hoisted(() => {
+  const state: { currentTrack: AdminMusicDto | null; isPlaying: boolean; currentTime: number } = {
+    currentTrack: null,
+    isPlaying: false,
+    currentTime: 0,
+  }
+  return state
+})
 
 const musicPlayerContext = await import('@/ui/music/player/music-player-context')
-vi.spyOn(musicPlayerContext, 'useMusicPlayerActions').mockImplementation((() => ({
-  load: vi.fn(),
-  toggle: vi.fn(),
-})) as never)
-vi.spyOn(musicPlayerContext, 'useMusicPlayerState').mockImplementation((() => ({
-  currentTrack: playerState.currentTrack,
-  isPlaying: playerState.isPlaying,
-})) as never)
+vi.spyOn(musicPlayerContext, 'useMusicPlayerActions').mockImplementation(
+  unsafeCast<typeof musicPlayerContext.useMusicPlayerActions>(() => ({
+    load: vi.fn(),
+    toggle: vi.fn(),
+  })),
+)
+vi.spyOn(musicPlayerContext, 'useMusicPlayerState').mockImplementation(
+  unsafeCast<typeof musicPlayerContext.useMusicPlayerState>(() => ({
+    currentTrack: playerState.currentTrack,
+    isPlaying: playerState.isPlaying,
+  })),
+)
 vi.spyOn(musicPlayerContext, 'useMusicPlayerTime').mockImplementation(() => playerState.currentTime)
 
 afterAll(() => {
@@ -76,7 +92,14 @@ describe('snapshot: MusicDetailView player-context branches', () => {
       error: null,
       refetch: vi.fn(),
     }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the play button when the track is not the current track', () => {

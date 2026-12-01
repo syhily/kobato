@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -40,7 +41,7 @@ async function loader(_args: Record<string, unknown> & { request: Request }): Pr
 }
 
 async function action(args: Record<string, unknown> & { request: Request }): Promise<unknown> {
-  return route.clientAction({ request: args.request } as never)
+  return route.clientAction(unsafeCast<Parameters<typeof route.clientAction>[0]>({ request: args.request }))
 }
 
 beforeEach(async () => {
@@ -99,7 +100,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data: Record<string, unknown> }>(result).data
       expect(payload).toBeDefined()
       expect(payload.setupTokenVerified).toBe(false)
       expect(payload).not.toHaveProperty('setupToken')
@@ -117,7 +118,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data: Record<string, unknown> }>(result).data
       expect(payload).toBeDefined()
       expect(payload.setupTokenVerified).toBe(true)
     })
@@ -134,7 +135,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data: Record<string, unknown> }>(result).data
       expect(payload.setupTokenVerified).toBe(false)
     })
 
@@ -201,7 +202,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data?: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(payload?.setupTokenVerified).toBe(true)
     })
 
@@ -247,7 +248,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data?: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(payload?.error).toBe('Setup Token 错误，请查看服务器控制台输出。')
     })
 
@@ -271,8 +272,8 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const payload = (result as { data?: Record<string, unknown>; init?: { status?: number } }).data
-      const status = (result as { init?: { status?: number } }).init?.status
+      const payload = unsafeCast<{ data?: Record<string, unknown>; init?: { status?: number } }>(result).data
+      const status = unsafeCast<{ init?: { status?: number } }>(result).init?.status
       expect(payload?.error).toBe('请求过于频繁，请稍后再试。')
       expect(status).toBe(429)
     })
@@ -298,7 +299,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请先验证 Setup Token。')
     })
 
@@ -320,7 +321,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请先验证 Setup Token。')
     })
 
@@ -353,9 +354,11 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('Setup Token 已过期或失效，请重新验证。')
-      expect((data?.errorDescriptor as { messageKey?: string })?.messageKey).toBe('auth.setup.error.tokenExpired')
+      expect(unsafeCast<{ messageKey?: string }>(data?.errorDescriptor)?.messageKey).toBe(
+        'auth.setup.error.tokenExpired',
+      )
       const rows = await sqliteOf(db).select().from(oneTimeToken)
       expect(rows[0]?.payload).toBe('expired-token')
     })
@@ -389,7 +392,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('Setup Token 已过期或失效，请重新验证。')
     })
 
@@ -412,7 +415,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请填写站点名称')
     })
 
@@ -440,9 +443,11 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('密码必须包含至少一个大写字母、一个小写字母和一个数字')
-      expect((data?.errorDescriptor as { messageKey?: string })?.messageKey).toBe('auth.validation.passwordComplexity')
+      expect(unsafeCast<{ messageKey?: string }>(data?.errorDescriptor)?.messageKey).toBe(
+        'auth.validation.passwordComplexity',
+      )
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
 
@@ -470,7 +475,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('密码过长（最多 72 字节）')
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
@@ -498,7 +503,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请填写站点名称')
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
@@ -526,7 +531,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请输入有效的邮箱地址')
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
@@ -554,7 +559,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('密码长度至少为 10 个字符')
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
@@ -583,7 +588,7 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请填写完整的管理员账号信息。')
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
@@ -622,8 +627,8 @@ describe('routes/setup', () => {
         email: 'a@b.com',
         password: 'Password1234',
         locale: 'zh-HK',
-        session: expect.anything(),
-        request: expect.anything(),
+        session: unsafeCast<unknown>(expect.anything()),
+        request: unsafeCast<unknown>(expect.anything()),
         clientAddress: '127.0.0.1',
       })
     })
@@ -652,9 +657,11 @@ describe('routes/setup', () => {
         pattern: 'admin/setup',
       })
 
-      const data = (result as { data?: Record<string, unknown> }).data
+      const data = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(data?.error).toBe('请填写完整的管理员账号信息。')
-      expect((data?.errorDescriptor as { messageKey?: string })?.messageKey).toBe('auth.setup.error.formIncomplete')
+      expect(unsafeCast<{ messageKey?: string }>(data?.errorDescriptor)?.messageKey).toBe(
+        'auth.setup.error.formIncomplete',
+      )
       expect(flows.signUpInitialAdminWithSession).not.toHaveBeenCalled()
     })
 
@@ -706,9 +713,11 @@ describe('routes/setup', () => {
 
       const result = await callAction(withCsrf(formData))
 
-      const payload = (result as { data?: Record<string, unknown> }).data
+      const payload = unsafeCast<{ data?: Record<string, unknown> }>(result).data
       expect(payload?.error).toBe('未知操作。')
-      expect((payload?.errorDescriptor as { messageKey?: string })?.messageKey).toBe('auth.setup.error.unknownAction')
+      expect(unsafeCast<{ messageKey?: string }>(payload?.errorDescriptor)?.messageKey).toBe(
+        'auth.setup.error.unknownAction',
+      )
     })
   })
 })

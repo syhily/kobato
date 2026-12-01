@@ -2,6 +2,7 @@ import type { MailgunConfig } from '@kobato/server/infra/email/transports/mailgu
 import type { MockInstance } from 'vitest'
 
 import { MailgunTransport } from '@kobato/server/infra/email/transports/mailgun'
+import { assertFormData, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const baseConfig: MailgunConfig = {
@@ -11,13 +12,13 @@ const baseConfig: MailgunConfig = {
   sender: 'noreply@mg.example.com',
 }
 
-const fetchMock = vi.fn()
+const fetchMock = vi.fn<typeof globalThis.fetch>()
 
 function formDataEntries(body: unknown): Record<string, string[]> {
   expect(body).toBeInstanceOf(FormData)
   const entries: Record<string, string[]> = {}
-  for (const [key, value] of (body as FormData).entries()) {
-    entries[key] = [...(entries[key] ?? []), String(value)]
+  for (const [key, value] of assertFormData(body).entries()) {
+    entries[key] = [...(entries[key] ?? []), assertString(value)]
   }
   return entries
 }
@@ -27,7 +28,7 @@ describe('MailgunTransport', () => {
   beforeEach(() => {
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
-    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -98,12 +99,12 @@ describe('MailgunTransport', () => {
 
       expect(result.ok).toBe(true)
       expect(fetchMock).toHaveBeenCalledOnce()
-      const [url, init] = fetchMock.mock.calls[0]
+      const [url, init] = fetchMock.mock.calls[0]!
       expect(url).toBe('https://api.mailgun.net/v3/mg.example.com/messages')
-      expect(init.method).toBe('POST')
-      expect(init.headers.Authorization).toBe(`Basic ${Buffer.from('api:SECRET').toString('base64')}`)
+      expect(init?.method).toBe('POST')
+      expect(assertRecord(init?.headers).Authorization).toBe(`Basic ${Buffer.from('api:SECRET').toString('base64')}`)
 
-      const payload = formDataEntries(init.body)
+      const payload = formDataEntries(init?.body)
       expect(payload.from).toEqual(['noreply@mg.example.com'])
       expect(payload.to).toEqual(['to@example.com'])
       expect(payload.bcc).toEqual(['audit@example.com'])
@@ -117,8 +118,8 @@ describe('MailgunTransport', () => {
 
       await transport.send({ to: 'to@example.com', subject: 'hi', html: '<p/>' })
 
-      const [, init] = fetchMock.mock.calls[0]
-      expect(formDataEntries(init.body).bcc).toBeUndefined()
+      const [, init] = fetchMock.mock.calls[0]!
+      expect(formDataEntries(init?.body).bcc).toBeUndefined()
     })
 
     it('omits bcc from the payload when the option is an empty array', async () => {
@@ -127,8 +128,8 @@ describe('MailgunTransport', () => {
 
       await transport.send({ to: 'to@example.com', subject: 'hi', html: '<p/>' }, { bcc: [] })
 
-      const [, init] = fetchMock.mock.calls[0]
-      expect(formDataEntries(init.body).bcc).toBeUndefined()
+      const [, init] = fetchMock.mock.calls[0]!
+      expect(formDataEntries(init?.body).bcc).toBeUndefined()
     })
   })
 

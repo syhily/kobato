@@ -117,7 +117,7 @@ function KindFilterPill({
             }
           }}
         >
-          <SelectTrigger className="h-full border-0 px-3 shadow-none data-[popup-open]:ring-0">
+          <SelectTrigger variant="embedded">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -189,15 +189,17 @@ export function ImagesFilterBar({ filters, onAddFilter, onRemoveFilter, onClearF
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          className={cn(
-            'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-line-muted px-3 text-sm transition hover:bg-accent',
-            'focus-visible:shadow-focus focus-visible:outline-none',
-          )}
-        >
-          {hasFilters ? <FunnelPlusIcon className="size-4" /> : <FunnelIcon className="size-4" />}
-          {hasFilters ? t('admin.shared.filter.add') : t('admin.shared.filter.trigger')}
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-56 p-0">
+          render={
+            <button
+              type="button"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
+            >
+              {hasFilters ? <FunnelPlusIcon className="size-4" /> : <FunnelIcon className="size-4" />}
+              {hasFilters ? t('admin.shared.filter.add') : t('admin.shared.filter.trigger')}
+            </button>
+          }
+        />
+        <PopoverContent align="start" width="lg" padding="none">
           <div className="max-h-60 overflow-y-auto p-1">
             {!hasSearch && (
               <button

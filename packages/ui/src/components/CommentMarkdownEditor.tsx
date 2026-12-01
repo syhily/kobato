@@ -131,7 +131,7 @@ export function CommentMarkdownEditor({
         className,
       )}
     >
-      <Tabs value={tab} onValueChange={handleTabChange} className="gap-0">
+      <Tabs value={tab} onValueChange={handleTabChange} gap="none">
         <div className="flex items-center justify-between gap-2 px-2 pt-1.5">
           <div className="flex items-center gap-0.5" data-slot="comment-markdown-toolbar">
             {MARKDOWN_ACTIONS.map((action) => {
@@ -151,11 +151,11 @@ export function CommentMarkdownEditor({
               )
             })}
           </div>
-          <TabsList className="h-7 shrink-0 text-xs">
-            <TabsTrigger value="write" className="px-2 py-0.5 text-xs">
+          <TabsList size="xs">
+            <TabsTrigger value="write" size="xs">
               {t('public.comments.editorTabWrite')}
             </TabsTrigger>
-            <TabsTrigger value="preview" className="px-2 py-0.5 text-xs">
+            <TabsTrigger value="preview" size="xs">
               {t('public.comments.editorTabPreview')}
             </TabsTrigger>
           </TabsList>
@@ -170,20 +170,21 @@ export function CommentMarkdownEditor({
             onChange={(event) => onChange(event.currentTarget.value)}
             disabled={disabled}
             rows={rows ?? 4}
-            className="min-h-24 rounded-none border-0 focus-visible:border-transparent focus-visible:shadow-none"
+            variant="editor"
           />
         </TabsContent>
         <TabsContent value="preview">
           {preview.isPending ? (
             <div className="flex flex-col gap-2 px-3 py-2">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
+              <div className="h-4 w-3/4">
+                <Skeleton fill />
+              </div>
+              <div className="h-4 w-1/2">
+                <Skeleton fill />
+              </div>
             </div>
           ) : (
-            <CommentContentHtml
-              content={preview.content}
-              className="comment-content typeset typeset-comment min-h-24 px-3 py-2"
-            />
+            <CommentContentHtml content={preview.content} variant="editor" />
           )}
         </TabsContent>
       </Tabs>

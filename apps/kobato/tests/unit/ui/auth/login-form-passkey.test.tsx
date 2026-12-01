@@ -11,15 +11,14 @@ const mocks = vi.hoisted(() => ({
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      account: {
-        passkey: {
-          authBegin: mocks.authBegin,
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    account: {
+      passkey: {
+        authBegin: mocks.authBegin,
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {
@@ -33,6 +32,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   WebAuthnAbortService: { cancelCeremony: mocks.cancelCeremony },
 }))
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 
 function renderLoginForm(actionData?: { method: 'passkey' | 'password' }) {
@@ -47,7 +47,7 @@ function renderLoginForm(actionData?: { method: 'passkey' | 'password' }) {
 }
 
 function SigninRoute() {
-  const actionData = useActionData() as { method: 'passkey' } | undefined
+  const actionData = unsafeCast<{ method: 'passkey' } | undefined>(useActionData())
   return <LoginForm isSubmitting={false} csrfToken="csrf" actionData={actionData ?? null} />
 }
 
@@ -68,7 +68,12 @@ const verifyButton = () => screen.getByRole('button', { name: /Passkey 登陆/ }
 describe('LoginForm passkey chain', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubGlobal('PublicKeyCredential', class {})
+    vi.stubGlobal(
+      'PublicKeyCredential',
+      class PublicKeyCredential {
+        available = true
+      },
+    )
     mocks.authBegin.mockResolvedValue({
       options: { challenge: 'Y2hhbGxlbmdl', rpId: 'yufan.me', userVerification: 'required' },
     })
@@ -91,7 +96,7 @@ describe('LoginForm passkey chain', () => {
   })
 
   it('submits the hidden form after a click-driven ceremony', async () => {
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
 
     renderLoginForm({ method: 'passkey' })
     fireEvent.click(verifyButton())
@@ -100,18 +105,18 @@ describe('LoginForm passkey chain', () => {
     await waitFor(() => expect(mocks.startAuthentication).toHaveBeenCalled())
     await waitFor(() => expect(submitSpy).toHaveBeenCalled())
 
-    const form = submitSpy.mock.instances[0] as HTMLFormElement | undefined
+    const form = unsafeCast<HTMLFormElement | undefined>(submitSpy.mock.instances[0])
     expect(form).toBeDefined()
     expect(form!.querySelector('input[name="passkey_response"]')).not.toBeNull()
     const challengeInput = form!.querySelector('input[name="passkey_challenge"]')
     expect(challengeInput).not.toBeNull()
-    expect((challengeInput as HTMLInputElement).value).toBe('Y2hhbGxlbmdl')
+    expect(unsafeCast<HTMLInputElement>(challengeInput).value).toBe('Y2hhbGxlbmdl')
 
     submitSpy.mockRestore()
   })
 
   it('walks the production path: email → identify action → passkey step → click → hidden submit', async () => {
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
 
     renderLoginRoute()
 
@@ -131,7 +136,7 @@ describe('LoginForm passkey chain', () => {
   })
 
   it('surfaces a ceremony rejection as a visible error and offers retry', async () => {
-    vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
+    vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
     mocks.startAuthentication.mockRejectedValue(new DOMException('cancelled', 'NotAllowedError'))
 
     renderLoginForm({ method: 'passkey' })
@@ -146,8 +151,8 @@ describe('LoginForm passkey chain', () => {
 
   it('times out a hung ceremony: error shown, prompt cancelled, no submit', async () => {
     vi.useFakeTimers()
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
-    mocks.startAuthentication.mockReturnValue(new Promise(() => {}))
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
+    mocks.startAuthentication.mockReturnValue(new Promise(() => undefined))
 
     renderLoginForm({ method: 'passkey' })
     fireEvent.click(verifyButton())
@@ -170,8 +175,8 @@ describe('LoginForm passkey chain', () => {
 
   it('ignores a ceremony that completes after the timeout retired it', async () => {
     vi.useFakeTimers()
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
-    let resolveCeremony: (value: unknown) => void = () => {}
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
+    let resolveCeremony: (value: unknown) => void = () => undefined
     mocks.startAuthentication.mockReturnValue(
       new Promise((resolve) => {
         resolveCeremony = resolve
@@ -198,8 +203,8 @@ describe('LoginForm passkey chain', () => {
 
   it('recovers via retry after a timeout', async () => {
     vi.useFakeTimers()
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
-    mocks.startAuthentication.mockReturnValueOnce(new Promise(() => {}))
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
+    mocks.startAuthentication.mockReturnValueOnce(new Promise(() => undefined))
 
     renderLoginForm({ method: 'passkey' })
     fireEvent.click(verifyButton())
@@ -220,8 +225,8 @@ describe('LoginForm passkey chain', () => {
   })
 
   it('cancels the ceremony when the user leaves the passkey step', async () => {
-    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => {})
-    mocks.startAuthentication.mockReturnValue(new Promise(() => {}))
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, 'requestSubmit').mockImplementation(() => undefined)
+    mocks.startAuthentication.mockReturnValue(new Promise(() => undefined))
 
     renderLoginForm({ method: 'passkey' })
     fireEvent.click(verifyButton())

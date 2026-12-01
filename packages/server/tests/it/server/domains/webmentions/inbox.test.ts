@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import {
@@ -15,7 +16,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sendNewWebmention = vi
   .spyOn(await import('@kobato/server/domains/webmentions/email'), 'sendNewWebmention')
-  .mockImplementation(async () => ({ ok: true }) as never)
+  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -41,7 +42,7 @@ async function enqueue(source = SOURCE, target = TARGET): Promise<void> {
 beforeEach(async () => {
   await clearAllTables(db)
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   vi.mocked(sendNewWebmention).mockClear()
 })
@@ -175,7 +176,8 @@ describe('integration / webmention inbox worker', () => {
       throw new Error('simulated timeout')
     })
     await processWebmentionInboxRow(db, row!)
-    row = (await listWebmentionInbox(db))[0]
+    const awaited1 = await listWebmentionInbox(db)
+    row = awaited1[0]
     expect(row!.attempts).toBe(2)
 
     mockFetch.enqueue(SOURCE, () => {
@@ -195,7 +197,8 @@ describe('integration / webmention inbox worker', () => {
     mockFetch.enqueue(SOURCE, new Response('server error', { status: 500 }))
 
     await runWebmentionInboxBatch(db)
-    expect((await listWebmentionInbox(db))[0]!.attempts).toBe(1)
+    const awaited2 = await listWebmentionInbox(db)
+    expect(awaited2[0]!.attempts).toBe(1)
 
     await enqueue()
     const [queued] = await listWebmentionInbox(db)

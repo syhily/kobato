@@ -7,9 +7,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/p
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CalendarIcon } from 'lucide-react'
 
-const TRIGGER_CLASSES =
-  'h-9 w-full justify-start gap-2 border-line-muted bg-transparent px-3 py-2 font-normal shadow-xs transition-[color,box-shadow] data-[popup-open]:border-ring data-[popup-open]:shadow-focus'
-
 export function parseRange(from: string, to: string): DateRange | undefined {
   const start = from ? new Date(`${from}T00:00:00`) : undefined
   const end = to ? new Date(`${to}T00:00:00`) : undefined
@@ -51,7 +48,7 @@ export function DateRangeCalendarPicker({ from, to, onChange }: DateRangeCalenda
     <Popover>
       <PopoverTrigger
         render={
-          <Button type="button" variant="outline" className={TRIGGER_CLASSES}>
+          <Button type="button" variant="field">
             <CalendarIcon data-icon="inline-start" />
             <span className="truncate">
               {from || to ? formatRangeLabel(from, to, t) : t('admin.shared.range.select')}
@@ -59,7 +56,7 @@ export function DateRangeCalendarPicker({ from, to, onChange }: DateRangeCalenda
           </Button>
         }
       />
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" width="auto" padding="none">
         <Calendar
           mode="range"
           resetOnSelect

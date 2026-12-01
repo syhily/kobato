@@ -11,6 +11,7 @@ import type { SerializedToggleNode } from '@kobato/inkling/nodes/ToggleNode'
 import type { SerializedVideoNode } from '@kobato/inkling/nodes/VideoNode'
 import type { LexicalNode, SerializedEditorState } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { getHostCardNodes } from '@kobato/inkling/nodes/cards/host-card-nodes'
@@ -31,7 +32,7 @@ describe('Markdown round-trip for decorator cards', function () {
     const root = state.root
     expect(root.children).toHaveLength(1)
 
-    const imageNode = root.children[0] as SerializedImageNode
+    const imageNode = unsafeCast<SerializedImageNode>(root.children[0])
     expect(imageNode.type).toBe('image')
     expect(imageNode.src).toBe('https://example.com/mountain.jpg')
     expect(imageNode.alt).toBe('A mountain')
@@ -44,7 +45,7 @@ describe('Markdown round-trip for decorator cards', function () {
     const markdown = inklingCard('html', { html: '<iframe src="https://example.com"></iframe>' })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedHtmlNode
+    const node = unsafeCast<SerializedHtmlNode>(state.root.children[0])
     expect(node.type).toBe('html')
     expect(node.html).toBe('<iframe src="https://example.com"></iframe>')
 
@@ -60,7 +61,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedFileNode
+    const node = unsafeCast<SerializedFileNode>(state.root.children[0])
     expect(node.type).toBe('file')
     expect(node.src).toBe('https://example.com/report.pdf')
     expect(node.fileName).toBe('report.pdf')
@@ -77,7 +78,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedButtonNode
+    const node = unsafeCast<SerializedButtonNode>(state.root.children[0])
     expect(node.type).toBe('button')
     expect(node.buttonUrl).toBe('https://example.com')
     expect(node.buttonText).toBe('Click me')
@@ -93,7 +94,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedAudioNode
+    const node = unsafeCast<SerializedAudioNode>(state.root.children[0])
     expect(node.type).toBe('audio')
     expect(node.src).toBe('https://example.com/audio.mp3')
     expect(node.title).toBe('Podcast episode')
@@ -110,7 +111,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedVideoNode
+    const node = unsafeCast<SerializedVideoNode>(state.root.children[0])
     expect(node.type).toBe('video')
     expect(node.src).toBe('https://example.com/video.mp4')
     expect(node.caption).toContain('Demo video')
@@ -127,7 +128,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedGalleryNode
+    const node = unsafeCast<SerializedGalleryNode>(state.root.children[0])
     expect(node.type).toBe('gallery')
     expect(node.images).toHaveLength(2)
     expect(node.images[0].src).toBe('https://example.com/a.jpg')
@@ -146,7 +147,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedBookmarkNode
+    const node = unsafeCast<SerializedBookmarkNode>(state.root.children[0])
     expect(node.type).toBe('bookmark')
     expect(node.url).toBe('https://example.com')
     expect(node.metadata.title).toBe('Example')
@@ -163,7 +164,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedToggleNode
+    const node = unsafeCast<SerializedToggleNode>(state.root.children[0])
     expect(node.type).toBe('toggle')
     expect(node.heading).toContain('Summary')
     expect(node.content).toContain('Hidden details')
@@ -179,7 +180,7 @@ describe('Markdown round-trip for decorator cards', function () {
     })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedCalloutNode
+    const node = unsafeCast<SerializedCalloutNode>(state.root.children[0])
     expect(node.type).toBe('callout')
     expect(node.calloutText).toContain('Important note')
     expect(node.backgroundColor).toBe('green')
@@ -192,7 +193,7 @@ describe('Markdown round-trip for decorator cards', function () {
     const markdown = '```inkling:markdown\n# Inner heading\n\nSome **bold** text\n```'
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedMarkdownNode
+    const node = unsafeCast<SerializedMarkdownNode>(state.root.children[0])
     expect(node.type).toBe('markdown')
     expect(node.markdown).toBe('# Inner heading\n\nSome **bold** text')
 
@@ -204,7 +205,7 @@ describe('Markdown round-trip for decorator cards', function () {
     const markdown = '```inkling:markdown\n\n```'
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as SerializedMarkdownNode
+    const node = unsafeCast<SerializedMarkdownNode>(state.root.children[0])
     expect(node.type).toBe('markdown')
     expect(node.markdown).toBe('')
 
@@ -223,7 +224,7 @@ describe('Markdown round-trip for host cards', function () {
     toolbarLabel: 'music-player',
     render: () => null,
     markdownFence: {
-      getData: (node) => ({ src: (node as unknown as { src: string }).src }),
+      getData: (node) => ({ src: unsafeCast<{ src: string }>(node).src }),
       createNode: (data): LexicalNode => new musicPlayer.node({ src: data.src }),
     },
   })
@@ -239,7 +240,7 @@ describe('Markdown round-trip for host cards', function () {
     const markdown = inklingCard('musicPlayer', { src: 'https://example.com/song.mp3' })
     const state = markdownToLexicalState(markdown)
 
-    const node = state.root.children[0] as unknown as { type: string; src: string }
+    const node = unsafeCast<{ type: string; src: string }>(state.root.children[0])
     expect(node.type).toBe('musicPlayer')
     expect(node.src).toBe('https://example.com/song.mp3')
 
@@ -251,7 +252,7 @@ describe('Markdown round-trip for host cards', function () {
     const markdown = inklingCard('musicPlayer', { src: 'https://example.com/song.mp3' })
     const state = markdownToLexicalState(markdown, { cards: [musicPlayer] })
 
-    const node = state.root.children[0] as unknown as { type: string; src: string }
+    const node = unsafeCast<{ type: string; src: string }>(state.root.children[0])
     expect(node.type).toBe('musicPlayer')
     expect(node.src).toBe('https://example.com/song.mp3')
 
@@ -262,7 +263,7 @@ describe('Markdown round-trip for host cards', function () {
   it('parses a state containing a fence-less registered host card, but speaks no fence for it', function () {
     const fencelessClass = getHostCardNodes().find((node) => node.getType() === 'fencelessWidget')
     expect(fencelessClass).toBeDefined()
-    const source = createHeadlessEditor({ nodes: getHostCardNodes(), onError: () => {} })
+    const source = createHeadlessEditor({ nodes: getHostCardNodes(), onError: () => undefined })
     let state: SerializedEditorState | undefined
     source.update(
       () => {
@@ -274,7 +275,7 @@ describe('Markdown round-trip for host cards', function () {
     expect(() => lexicalStateToMarkdown(state)).not.toThrow()
 
     const imported = markdownToLexicalState(inklingCard('fencelessWidget', {}))
-    const node = imported.root.children[0] as unknown as { type: string }
+    const node = unsafeCast<{ type: string }>(imported.root.children[0])
     expect(node.type).not.toBe('fencelessWidget')
   })
 })
@@ -304,7 +305,7 @@ describe('Malformed card fence payloads', function () {
 
   it('still imports a valid JSON object fence body', function () {
     const state = markdownToLexicalState(inklingCard('html', { html: '<b>hi</b>' }))
-    const node = state.root.children[0] as SerializedHtmlNode
+    const node = unsafeCast<SerializedHtmlNode>(state.root.children[0])
     expect(node.type).toBe('html')
     expect(node.html).toBe('<b>hi</b>')
   })

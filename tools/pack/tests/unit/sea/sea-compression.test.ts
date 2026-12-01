@@ -55,7 +55,7 @@ function makeSource(assets: Map<string, Buffer>) {
       if (bytes === undefined) {
         throw new Error(`no such embedded asset: ${key}`)
       }
-      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+      return new Uint8Array(bytes).buffer
     },
   }
   return { source, reads }
@@ -126,7 +126,12 @@ describe('sea-compression — manifest schema and determinism', () => {
 
   it('emits codec and size per file in the writer shape', () => {
     const rawByKey = { 'client/a.js': sampleBytes(2048) }
-    const manifest = JSON.parse(manifestAsset([{ key: 'client/a.js', codec: 'zstd', size: 2048 }], rawByKey).toString())
+    const manifest: unknown = JSON.parse(
+      manifestAsset([{ key: 'client/a.js', codec: 'zstd', size: 2048 }], rawByKey).toString(),
+    )
+    if (typeof manifest !== 'object' || manifest === null || !('files' in manifest)) {
+      throw new Error('the manifest asset did not serialize into the writer shape')
+    }
     expect(manifest.files).toEqual([
       { key: 'client/a.js', path: 'client/a.js', sha256: sha256(rawByKey['client/a.js']), codec: 'zstd', size: 2048 },
     ])

@@ -14,7 +14,6 @@ export interface QRDialogProps extends VariantProps<typeof buttonVariants> {
   name: string
   title: string
   trigger: ReactNode
-  className?: string
 }
 
 const QR_CODE_SIZE = 194
@@ -24,7 +23,7 @@ const QRCodeSVG = lazy<typeof QRCodeSVGComponent>(async () => {
   return { default: mod.QRCodeSVG }
 })
 
-export function QRDialog({ url, name, title, trigger, variant, size, shape, className }: QRDialogProps) {
+export function QRDialog({ url, name, title, trigger, variant, size, shape }: QRDialogProps) {
   const [open, setOpen] = useState(false)
 
   const handleOpen = useCallback(() => setOpen(true), [])
@@ -36,7 +35,6 @@ export function QRDialog({ url, name, title, trigger, variant, size, shape, clas
         variant={variant ?? 'dark'}
         size={size ?? 'iconSm'}
         shape={shape ?? 'circle'}
-        className={className ?? 'mr-2'}
         title={name}
         aria-label={title}
         onClick={handleOpen}
@@ -48,7 +46,7 @@ export function QRDialog({ url, name, title, trigger, variant, size, shape, clas
           <div className="text-center">
             <div className="text-xl leading-tight font-semibold">{title}</div>
             <p className="mt-1 mb-2 text-base">{name}</p>
-            <div className="mx-auto flex h-qr-dialog w-qr-dialog items-center justify-center rounded-md bg-canvas p-2 text-brand-dark dark:bg-ink-on-dark">
+            <div className="mx-auto flex size-qr-dialog items-center justify-center rounded-md bg-canvas p-2 text-brand-dark dark:bg-ink-on-dark">
               <Suspense fallback={null}>
                 <QRCodeSVG
                   value={url}

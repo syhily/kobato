@@ -1,6 +1,7 @@
 import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 
 import { apiContract } from '@kobato/api/contract'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isContractProcedure } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
@@ -20,7 +21,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
     if (isContractProcedure(value)) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
-      for (const [nestedPath, nestedLeaf] of leavesOf(value as Record<string, unknown>, path)) {
+      for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
         leaves.set(nestedPath, nestedLeaf)
       }
     }
@@ -29,12 +30,12 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function csrfExemptMetaOf(leaf: unknown): unknown {
-  return (leaf as { '~orpc': { meta: { csrfExempt?: unknown } } })['~orpc'].meta.csrfExempt
+  return unsafeCast<{ '~orpc': { meta: { csrfExempt?: unknown } } }>(leaf)['~orpc'].meta.csrfExempt
 }
 
 describe('csrfExempt metadata', () => {
   it('marks exactly the legacy no-CSRF procedures', () => {
-    const marked = [...leavesOf(apiContract as unknown as Record<string, unknown>).entries()]
+    const marked = [...leavesOf(unsafeCast<Record<string, unknown>>(apiContract)).entries()]
       .filter(([, leaf]) => csrfExemptMetaOf(leaf) === true)
       .map(([key]) => key)
       .sort()
@@ -42,7 +43,7 @@ describe('csrfExempt metadata', () => {
   })
 
   it('pins the literal type and keeps it independent from publicRead', () => {
-    expectTypeOf(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toMatchTypeOf<RpcProcedureMeta>()
+    expectTypeOf(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toExtend<RpcProcedureMeta>()
     expectTypeOf(apiContract.admin.backup.download['~orpc'].meta.csrfExempt).toEqualTypeOf<true>()
     expect(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toMatchObject({ csrfExempt: true })
     expect('publicRead' in apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toBe(false)

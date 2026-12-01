@@ -3,8 +3,8 @@ import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { type KeyboardEvent, useCallback, useContext, useEffect, useLayoutEffect, useRef } from 'react'
 export function codeBlockPreClass(darkMode?: boolean): string {
   return darkMode
-    ? `rounded-md border border-grey-950 bg-grey-950 px-2 py-[0.6rem] font-mono text-[1.6rem] leading-9 text-grey-400 whitespace-pre-wrap`
-    : `rounded-md border border-grey-200 bg-grey-100 px-2 py-[0.6rem] font-mono text-[1.6rem] leading-9 text-grey-900 whitespace-pre-wrap`
+    ? `rounded-md border border-grey-950 bg-grey-950 px-2 py-1.5 font-mono text-ui-lg leading-9 text-grey-400 whitespace-pre-wrap`
+    : `rounded-md border border-grey-200 bg-grey-100 px-2 py-1.5 font-mono text-ui-lg leading-9 text-grey-900 whitespace-pre-wrap`
 }
 
 interface CodeBlockPlainEditorProps {
@@ -57,7 +57,7 @@ export function CodeBlockPlainEditor({ code, language, updateCode, onEscape }: C
         onKeyDown={handleKeyDown}
       />
       <div className="absolute top-2 right-2 flex items-center justify-center px-1">
-        <span className="text-grey block font-sans text-sm leading-normal font-medium">{language}</span>
+        <span className="block font-sans text-sm leading-normal font-medium text-grey">{language}</span>
       </div>
     </div>
   )

@@ -63,13 +63,15 @@ export function ProviderSelectCard({
                   }
                 }}
               >
-                <SelectTrigger id="mail-transport" className="w-full sm:w-56">
-                  <SelectValue placeholder={t('admin.settings.mail.provider.placeholder')}>
-                    {(value: MailLoaderShape['mail']['transport'] | null) =>
-                      TRANSPORT_OPTIONS.find((option) => option.value === value)?.label ?? value ?? ''
-                    }
-                  </SelectValue>
-                </SelectTrigger>
+                <div className="w-full sm:w-56">
+                  <SelectTrigger id="mail-transport" full>
+                    <SelectValue placeholder={t('admin.settings.mail.provider.placeholder')}>
+                      {(value: MailLoaderShape['mail']['transport'] | null) =>
+                        TRANSPORT_OPTIONS.find((option) => option.value === value)?.label ?? value ?? ''
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                </div>
                 <SelectContent>
                   {TRANSPORT_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>

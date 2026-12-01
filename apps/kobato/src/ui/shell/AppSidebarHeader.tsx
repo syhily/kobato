@@ -10,11 +10,10 @@ import { useLocation } from 'react-router'
 import { AdminSearchDialog } from '@/ui/shell/AdminSearchDialog'
 
 interface AppSidebarHeaderProps {
-  className?: string
   siteTitle?: string
 }
 
-export function AppSidebarHeader({ className, siteTitle }: AppSidebarHeaderProps) {
+export function AppSidebarHeader({ siteTitle }: AppSidebarHeaderProps) {
   const { t } = useI18n()
   const [searchOpen, setSearchOpen] = useState(false)
   const location = useLocation()
@@ -45,20 +44,20 @@ export function AppSidebarHeader({ className, siteTitle }: AppSidebarHeaderProps
   }, [isSettingsPage])
 
   return (
-    <SidebarHeader className={className}>
-      <div className="flex flex-col items-stretch gap-6">
+    <SidebarHeader padding="none">
+      <div className="flex flex-col items-stretch gap-6 px-8 pt-10">
         <div className="flex items-center justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <div className="size-8 shrink-0 rounded-xl">
               <img
                 src={`/logo.svg${light}`}
                 alt={t('admin.shell.brand.iconAlt')}
-                className="h-full w-full rounded-xl object-cover dark:hidden"
+                className="size-full rounded-xl object-cover dark:hidden"
               />
               <img
                 src={`/logo-dark.svg${dark}`}
                 alt={t('admin.shell.brand.iconAlt')}
-                className="hidden h-full w-full rounded-xl object-cover dark:block"
+                className="hidden size-full rounded-xl object-cover dark:block"
               />
             </div>
             <div className="min-w-0 flex-1 overflow-hidden text-md font-semibold text-ellipsis whitespace-nowrap text-foreground">

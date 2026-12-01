@@ -1,9 +1,5 @@
-import type {
-  DecoratorNodeProperty,
-  NestedEditorFieldMap,
-  NestedEditorSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
-import type { LexicalNode } from 'lexical'
+import type { DecoratorNodeProperty, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { EditorState, LexicalEditor, LexicalNode } from 'lexical'
 
 import { generateDecoratorNode, type DecoratorNodeData } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { parseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/parsers/header-parser'
@@ -59,13 +55,16 @@ export const headerCardWidth = (node: LexicalNode): CardWidth | undefined => {
   return normalizeCardWidth(layout === 'split' ? 'full' : layout)
 }
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseHeaderNode extends NestedEditorFieldMap<typeof headerNestedEditors> {}
 export class BaseHeaderNode extends generateDecoratorNode({
   nodeType: 'header',
   properties: headerProperties,
   defaultRenderFn: renderHeaderNodeV2,
 }) {
+  declare __headerTextEditor: LexicalEditor
+  declare __headerTextEditorInitialState: EditorState | undefined
+  declare __subheaderTextEditor: LexicalEditor
+  declare __subheaderTextEditorInitialState: EditorState | undefined
+
   static importDOM() {
     return parseHeaderNode(this)
   }

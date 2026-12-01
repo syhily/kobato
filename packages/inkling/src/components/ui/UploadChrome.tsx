@@ -79,9 +79,9 @@ export function useFileInputRefTunnel(target?: FileInputRef | ((ref: FileInputRe
 export function UploadingPanel({ progress }: { progress?: number }) {
   return (
     <div className="h-full border border-transparent">
-      <div className="border-grey/20 bg-grey-50 dark:bg-grey-900 relative flex h-full items-center justify-center border before:pb-[12.5%]">
+      <div className="relative flex h-full items-center justify-center border border-grey/20 bg-grey-50 before:pb-media-strip dark:bg-grey-900">
         <div className="flex w-full items-center justify-center overflow-hidden">
-          <ProgressBar style={uploadProgressStyle(progress)} />
+          <ProgressBar progress={progress} />
         </div>
       </div>
     </div>
@@ -94,19 +94,28 @@ export interface UploadingOverlayProps {
 
   bgStyle?: 'transparent' | 'default'
 
-  className?: string
+  tone?: 'default' | 'fill'
+
+  rounded?: boolean
 }
 
-export function UploadingOverlay({ progress, dataTestId, bgStyle = 'default', className }: UploadingOverlayProps) {
+export function UploadingOverlay({
+  progress,
+  dataTestId,
+  bgStyle = 'default',
+  tone = 'default',
+  rounded,
+}: UploadingOverlayProps) {
   return (
     <div
       className={cx(
         'absolute inset-0 flex min-w-full items-center justify-center overflow-hidden',
-        className ?? 'bg-white/50',
+        tone === 'fill' ? 'bg-grey-100' : 'bg-white/50',
+        rounded && 'rounded-lg',
       )}
       data-testid={dataTestId}
     >
-      <ProgressBar bgStyle={bgStyle} style={uploadProgressStyle(progress)} />
+      <ProgressBar bgStyle={bgStyle} progress={progress} />
     </div>
   )
 }

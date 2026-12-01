@@ -15,7 +15,7 @@ const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  await bumpCounter('searchResult')
+  bumpCounter('searchResult')
 })
 
 describe('likeEscape — direct SQL against database', () => {

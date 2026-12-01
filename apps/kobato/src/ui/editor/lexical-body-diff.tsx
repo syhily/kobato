@@ -175,7 +175,7 @@ export function DiffPanel({ diff, side }: DiffPanelProps) {
             <li
               // oxlint-disable-next-line react/no-array-index-key
               key={`${idx}-${entry.status}`}
-              className="rounded border border-dashed border-muted bg-muted/30 px-2 py-2 text-xs text-muted-foreground"
+              className="rounded border border-dashed border-muted bg-muted/30 p-2 text-xs text-muted-foreground"
             >
               {t('admin.editor.diff.none')}
             </li>
@@ -186,7 +186,7 @@ export function DiffPanel({ diff, side }: DiffPanelProps) {
             // oxlint-disable-next-line react/no-array-index-key
             key={`${idx}-${entry.status}`}
             className={cn(
-              'rounded border px-2 py-2 text-sm',
+              'rounded border p-2 text-sm',
               entry.status === 'unchanged' && 'border-muted bg-muted/30',
               entry.status === 'changed' && 'border-diff-change-border bg-diff-change-bg',
               entry.status === 'leftOnly' && side === 'left' && 'border-diff-delete-border bg-diff-delete-bg',

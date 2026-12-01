@@ -8,7 +8,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@kobato/ui/components/alert-dialog'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
@@ -38,7 +37,7 @@ export function ConfirmDialog({ state, onClose }: ConfirmDialogProps) {
     renderState?.actionIcon ?? (renderState?.destructive ? <Trash2Icon data-icon /> : <CheckIcon data-icon />)
   return (
     <AlertDialog open={state !== null} onOpenChange={(next) => !next && onClose()}>
-      <AlertDialogContent className="sm:max-w-sm">
+      <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>{renderState?.title}</AlertDialogTitle>
           <AlertDialogDescription>{renderState?.description}</AlertDialogDescription>
@@ -48,7 +47,7 @@ export function ConfirmDialog({ state, onClose }: ConfirmDialogProps) {
             <XIcon data-icon /> {t('common.action.cancel')}
           </AlertDialogCancel>
           <AlertDialogAction
-            className={cn(renderState?.destructive && 'bg-destructive hover:bg-destructive/90')}
+            variant={renderState?.destructive ? 'destructive-strong' : undefined}
             onClick={() => {
               renderState?.onConfirm()
               onClose()

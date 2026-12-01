@@ -1,4 +1,4 @@
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
 import { repoRoot, seaBinaryPath, sayakaBinarySiblingPath } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'
@@ -43,7 +43,7 @@ function runExternal(publicBaseUrl: string) {
         'Point KOBATO_BROWSER_BASE_URL at the sayaka origin — the journeys sign in and stage one post through the forwarded admin surface.',
     )
   }
-  console.log(`==> browser journeys (external instance ${publicBaseUrl})`)
+  writeLine(`==> browser journeys (external instance ${publicBaseUrl})`)
   console.warn(
     '    the global setup stages one post and resets the general settings baseline on THIS instance — never point this at production',
   )
@@ -51,10 +51,10 @@ function runExternal(publicBaseUrl: string) {
 }
 
 async function runManaged(kobatoBinaryPath: string, sayakaBinaryPath: string) {
-  console.log('==> SEA browser journeys (managed pair boot + Playwright)')
+  writeLine('==> SEA browser journeys (managed pair boot + Playwright)')
   const instance = await bootSuiteInstance(kobatoBinaryPath, sayakaBinaryPath, {
     adminEmail: 'browser-admin@kobato.local',
-    log: console.log,
+    log: writeLine,
   })
   try {
     return runPlaywright({
@@ -89,5 +89,5 @@ const status = await main().catch((error: unknown) => {
   process.exit(1)
 })
 
-console.log(status === 0 ? '==> SEA browser: passed' : `==> SEA browser: failed (Playwright exit ${status})`)
+writeLine(status === 0 ? '==> SEA browser: passed' : `==> SEA browser: failed (Playwright exit ${status})`)
 process.exit(status)

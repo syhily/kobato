@@ -2,6 +2,7 @@
 
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
+import type { Mock } from 'vitest'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
@@ -10,11 +11,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const api = vi.hoisted(() => ({
-  status: undefined as ObservabilityStatusOutput | undefined,
-  testConnection: vi.fn(),
-  provision: vi.fn(),
-}))
+const api = vi.hoisted(() => {
+  const state: {
+    status: ObservabilityStatusOutput | undefined
+    testConnection: Mock<(input?: unknown) => unknown>
+    provision: Mock<(input?: unknown) => unknown>
+  } = {
+    status: undefined,
+    testConnection: vi.fn(),
+    provision: vi.fn(),
+  }
+  return state
+})
 
 const commit = vi.hoisted(() => vi.fn())
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }))
@@ -47,6 +55,8 @@ vi.mock('@kobato/api/browser/orpc-query', () => {
 vi.mock('@/ui/settings/use-settings-mutation', () => ({
   useSettingsMutation: () => ({ commit, isPending: false, status: 'idle' }),
 }))
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import { ObservabilityForm } from '@/ui/settings/observability/ObservabilityForm'
 
@@ -86,11 +96,11 @@ function renderForm() {
 function endpointInput(): HTMLInputElement {
   const input = document.getElementById('observability-endpoint')
   expect(input).not.toBeNull()
-  return input as HTMLInputElement
+  return unsafeCast<HTMLInputElement>(input)
 }
 
 function testButton(): HTMLButtonElement {
-  return screen.getByRole('button', { name: '测试连接' }) as HTMLButtonElement
+  return unsafeCast<HTMLButtonElement>(screen.getByRole('button', { name: '测试连接' }))
 }
 
 const successfulTestConnection = {
@@ -180,7 +190,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
     renderForm()
     await screen.findByText('连接已验证')
 
-    const input = document.getElementById('observability-retention-days') as HTMLInputElement
+    const input = unsafeCast<HTMLInputElement>(document.getElementById('observability-retention-days'))
     expect(input).not.toBeNull()
     expect(input.disabled).toBe(false)
     fireEvent.change(input, { target: { value: '7' } })

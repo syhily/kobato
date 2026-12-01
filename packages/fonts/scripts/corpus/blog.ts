@@ -287,6 +287,6 @@ export function blogPages(database: string, output: string, date = new Date()): 
     mkdirSync(dirname(output), { recursive: true })
   }
   writeFileSync(output, content)
-  console.log(`${output}: ${rows.length} pages`)
+  process.stdout.write(`${output}: ${rows.length} pages\n`)
   return rows.length
 }

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { logger, root } from '@kobato/server/infra/logger'
 import {
   __resetLogSinkForTests,
@@ -39,8 +40,10 @@ function stdoutText(): string {
 
 describe('log sink slot', () => {
   it('installs once into the empty process-wide slot', () => {
-    const first: LogSink = { push: vi.fn() }
-    const second: LogSink = { push: vi.fn() }
+    const firstPush = vi.fn()
+    const secondPush = vi.fn()
+    const first: LogSink = { push: firstPush }
+    const second: LogSink = { push: secondPush }
 
     expect(setLogSink(first)).toBe(true)
     expect(setLogSink(second)).toBe(false)
@@ -51,15 +54,16 @@ describe('log sink slot', () => {
   })
 
   it('installs and forwards in a production build — there is no build gate', () => {
-    vi.stubEnv('DEV', false as never)
-    vi.stubEnv('PROD', true as never)
-    const sink: LogSink = { push: vi.fn() }
+    vi.stubEnv('DEV', unsafeCast<never>(false))
+    vi.stubEnv('PROD', unsafeCast<never>(true))
+    const sinkPush58 = vi.fn()
+    const sink: LogSink = { push: sinkPush58 }
 
     expect(setLogSink(sink)).toBe(true)
     pushLogLine('{"level":"info","msg":"production"}\n')
 
-    expect(sink.push).toHaveBeenCalledOnce()
-    expect(sink.push).toHaveBeenCalledWith('{"level":"info","msg":"production"}\n')
+    expect(sinkPush58).toHaveBeenCalledOnce()
+    expect(sinkPush58).toHaveBeenCalledWith('{"level":"info","msg":"production"}\n')
   })
 
   it('does nothing when no sink is installed', () => {
@@ -91,30 +95,30 @@ describe('logger writable forwarding', () => {
     expect(before).not.toBe('')
 
     stdoutLines = []
-    const sink: LogSink = { push: vi.fn() }
+    const sinkPush96 = vi.fn()
+    const sink: LogSink = { push: sinkPush96 }
     expect(setLogSink(sink)).toBe(true)
 
     logger.info('sink parity', { requestId: 'req-1' })
     const after = stdoutText()
 
     expect(after).toBe(before)
-    expect(sink.push).toHaveBeenCalledTimes(1)
-    expect(sink.push).toHaveBeenCalledWith(after)
+    expect(sinkPush96).toHaveBeenCalledTimes(1)
+    expect(sinkPush96).toHaveBeenCalledWith(after)
   })
 
   it('isolates a throwing sink from stdout and the logger caller', () => {
-    const sink: LogSink = {
-      push: vi.fn(() => {
-        throw new Error('sink exploded')
-      }),
-    }
+    const explodingPush = vi.fn(() => {
+      throw new Error('sink exploded')
+    })
+    const sink: LogSink = { push: explodingPush }
     expect(setLogSink(sink)).toBe(true)
 
     expect(() => logger.warn('still logged', { scope: 'sink-test' })).not.toThrow()
     expect(stdoutText()).toContain('"msg":"still logged"')
 
     expect(() => logger.warn('logged again')).not.toThrow()
-    expect(sink.push).toHaveBeenCalledTimes(2)
+    expect(explodingPush).toHaveBeenCalledTimes(2)
     expect(stdoutText()).toContain('"msg":"logged again"')
   })
 

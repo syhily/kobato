@@ -5,7 +5,8 @@ export function EditorPlaceholder({ className, text }: { className?: string; tex
 
   return (
     <div
-      className={`text-grey-500 dark:text-grey-800 pointer-events-none absolute top-0 left-0 min-w-full cursor-text font-serif text-xl ${className ?? ''}`}
+      className={`pointer-events-none absolute top-0 left-0 min-w-full cursor-text font-serif text-xl text-grey-500 dark:text-grey-800 ${className ?? ''}`}
+      data-slot="editor-placeholder"
     >
       {text ?? labels['placeholder.editor']}
     </div>

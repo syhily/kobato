@@ -39,7 +39,7 @@ describe('content/repos/query — findContentById', () => {
   it('returns the row when id exists', async () => {
     const seeded = await seedContent({ type: 'post', ownerId: 1, revisionNo: 1 })
 
-    const result = await query.findContentById(db, seeded.id)
+    const result = query.findContentById(db, seeded.id)
 
     expect(result).not.toBeNull()
     expect(result!.id).toBe(seeded.id)
@@ -49,7 +49,7 @@ describe('content/repos/query — findContentById', () => {
   })
 
   it('returns null when id does not exist', async () => {
-    const result = await query.findContentById(db, 999999)
+    const result = query.findContentById(db, 999999)
     expect(result).toBeNull()
   })
 })

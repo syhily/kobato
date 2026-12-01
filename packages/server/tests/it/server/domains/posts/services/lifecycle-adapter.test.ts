@@ -1,5 +1,6 @@
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { postLifecycleAdapter } from '@kobato/server/domains/posts/services/lifecycle-adapter'
 import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
@@ -7,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 const AUTHOR_ID = Number(authorUser().id)
 
 function meta(authorId: number | null): PostMetaRow {
-  return { authorId } as PostMetaRow
+  return unsafeCast<PostMetaRow>({ authorId })
 }
 
 describe('postLifecycleAdapter.canPreviewDraft', () => {

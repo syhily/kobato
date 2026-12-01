@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { act, renderHook as renderDomHook } from '@testing-library/react'
 import { renderHook } from '@tests/utils/hook'
 import { createRef, type RefObject } from 'react'
@@ -57,7 +58,7 @@ describe('useMediumZoom', () => {
       await Promise.resolve()
     })
     expect(mocks.attach).toHaveBeenCalledTimes(1)
-    const targets = mocks.attach.mock.calls[0]?.[0] as HTMLImageElement[]
+    const targets = unsafeCast<HTMLImageElement[]>(mocks.attach.mock.calls[0]?.[0])
     expect(targets).toHaveLength(1)
     expect(targets[0]).toBe(container.querySelector('img'))
   })

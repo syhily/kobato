@@ -230,6 +230,7 @@ import {
 } from '@kobato/api/contracts/admin/webmentions'
 import { successDto, voidOutput } from '@kobato/api/contracts/primitives'
 import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
 import { adminAuditContract } from '@kobato/api/rpc/admin/audit'
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
@@ -669,12 +670,12 @@ const ADMIN_CONTRACTS = {
 } as const
 
 function procedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return router as Record<string, AnyContractProcedure>
+  return unsafeCast<Record<string, AnyContractProcedure>>(router)
 }
 
 describe('admin contracts shape', () => {
   it.each(Object.entries(ADMIN_CONTRACTS))('%s exposes exactly its deployed procedures', (domain, contract) => {
-    expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[domain as keyof typeof ADMIN_ROUTES]))
+    expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[unsafeCast<keyof typeof ADMIN_ROUTES>(domain)]))
     for (const procedure of Object.values(contract)) {
       expect(isContractProcedure(procedure)).toBe(true)
     }
@@ -685,7 +686,9 @@ describe('admin contracts shape', () => {
       Object.entries(routes).map(([key, route]) => [`${domain}.${key}`, domain, key, route] as const),
     ),
   )('%s pins the deployed method and path', (_label, domain, key, route) => {
-    const contract = ADMIN_CONTRACTS[domain as keyof typeof ADMIN_CONTRACTS] as Record<string, AnyContractProcedure>
+    const contract = unsafeCast<Record<string, AnyContractProcedure>>(
+      ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
+    )
     expect(contract[key]['~orpc'].route).toEqual(route)
   })
 
@@ -694,10 +697,13 @@ describe('admin contracts shape', () => {
       Object.entries(schemas).map(([key, pinned]) => [`${domain}.${key}`, domain, key, pinned] as const),
     ),
   )('%s composes the @kobato/api/contracts schemas by reference', (_label, domain, key, pinned) => {
-    const contract = ADMIN_CONTRACTS[domain as keyof typeof ADMIN_CONTRACTS] as Record<string, AnyContractProcedure>
-    const proc = contract[key]['~orpc']
-    expect(proc.inputSchema).toBe(pinned.input)
-    expect(proc.outputSchema).toBe(pinned.output)
+    const contract = unsafeCast<Record<string, AnyContractProcedure>>(
+      ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
+    )
+    const proc = unsafeCast<{ inputSchema: unknown; outputSchema: unknown }>(contract[key]['~orpc'])
+    const schemas = unsafeCast<{ input: unknown; output: unknown }>(pinned)
+    expect(proc.inputSchema).toBe(schemas.input)
+    expect(proc.outputSchema).toBe(schemas.output)
   })
 })
 
@@ -716,8 +722,10 @@ describe('admin realtime event iterator contract', () => {
       deviceType: null,
       isBot: false,
     })
-    expect((await details!.yields['~standard'].validate([event])).issues).toBeUndefined()
-    expect((await details!.yields['~standard'].validate([{ ...event, isBot: 'no' }])).issues).toBeDefined()
+    const valid = await details!.yields['~standard'].validate([event])
+    expect(valid.issues).toBeUndefined()
+    const invalid = await details!.yields['~standard'].validate([{ ...event, isBot: 'no' }])
+    expect(invalid.issues).toBeDefined()
   })
 })
 
@@ -803,7 +811,7 @@ describe('adminUsersContract composition', () => {
   })
 
   it('composes the very same procedure objects as the sub-contracts', () => {
-    const merged = procedures(adminUsersContract as Record<string, unknown>)
+    const merged = procedures(unsafeCast<Record<string, unknown>>(adminUsersContract))
     for (const [key, proc] of Object.entries(adminUsersCrudContract)) {
       expect(merged[key]).toBe(proc)
     }

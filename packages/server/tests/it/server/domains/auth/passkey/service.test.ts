@@ -1,5 +1,7 @@
 import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
+import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
@@ -13,17 +15,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const db = getTestDb()
 
 const swaMocks = vi.hoisted(() => ({
-  generateRegistrationOptions: vi.fn(),
-  verifyRegistrationResponse: vi.fn(),
-  generateAuthenticationOptions: vi.fn(),
-  verifyAuthenticationResponse: vi.fn(),
+  generateRegistrationOptions: vi.fn<(typeof import('@simplewebauthn/server'))['generateRegistrationOptions']>(),
+  verifyRegistrationResponse: vi.fn<(typeof import('@simplewebauthn/server'))['verifyRegistrationResponse']>(),
+  generateAuthenticationOptions: vi.fn<(typeof import('@simplewebauthn/server'))['generateAuthenticationOptions']>(),
+  verifyAuthenticationResponse: vi.fn<(typeof import('@simplewebauthn/server'))['verifyAuthenticationResponse']>(),
 }))
 
 vi.mock('@simplewebauthn/server', () => ({
-  generateRegistrationOptions: vi.fn((...args: unknown[]) => swaMocks.generateRegistrationOptions(...args)),
-  verifyRegistrationResponse: vi.fn((...args: unknown[]) => swaMocks.verifyRegistrationResponse(...args)),
-  generateAuthenticationOptions: vi.fn((...args: unknown[]) => swaMocks.generateAuthenticationOptions(...args)),
-  verifyAuthenticationResponse: vi.fn((...args: unknown[]) => swaMocks.verifyAuthenticationResponse(...args)),
+  generateRegistrationOptions: vi.fn((...args: Parameters<typeof swaMocks.generateRegistrationOptions>) =>
+    swaMocks.generateRegistrationOptions(...args),
+  ),
+  verifyRegistrationResponse: vi.fn((...args: Parameters<typeof swaMocks.verifyRegistrationResponse>) =>
+    swaMocks.verifyRegistrationResponse(...args),
+  ),
+  generateAuthenticationOptions: vi.fn((...args: Parameters<typeof swaMocks.generateAuthenticationOptions>) =>
+    swaMocks.generateAuthenticationOptions(...args),
+  ),
+  verifyAuthenticationResponse: vi.fn((...args: Parameters<typeof swaMocks.verifyAuthenticationResponse>) =>
+    swaMocks.verifyAuthenticationResponse(...args),
+  ),
 }))
 
 function bundleWithWebsite(website: string) {
@@ -70,10 +80,12 @@ describe('passkey — registration round-trip', () => {
       .limit(1)
       .then((r) => r[0])
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'reg-challenge-1',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'reg-challenge-1',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
 
     const result = await passkeyService.generateRegistrationOptions(db, dbUser)
 
@@ -107,10 +119,12 @@ describe('passkey — registration round-trip', () => {
         transports: ['internal'],
       })
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'reg-challenge-exclude',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'reg-challenge-exclude',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
 
     await passkeyService.generateRegistrationOptions(db, dbUser)
 
@@ -128,25 +142,29 @@ describe('passkey — registration round-trip', () => {
       .limit(1)
       .then((r) => r[0])
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'reg-challenge-2',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'reg-challenge-2',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
 
     await passkeyService.generateRegistrationOptions(db, dbUser, 'My Phone')
 
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({
-      verified: true,
-      registrationInfo: {
-        credential: {
-          id: 'cred-abc',
-          publicKey: new Uint8Array([1, 2, 3]),
-          counter: 0,
-          transports: ['internal'],
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        verified: true,
+        registrationInfo: {
+          credential: {
+            id: 'cred-abc',
+            publicKey: new Uint8Array([1, 2, 3]),
+            counter: 0,
+            transports: ['internal'],
+          },
+          credentialBackedUp: false,
         },
-        credentialBackedUp: false,
-      },
-    })
+      }),
+    )
 
     const result = await passkeyService.verifyRegistrationResponse(db, dbUser, {
       response: {
@@ -183,10 +201,12 @@ describe('passkey — registration failure branches', () => {
   }
 
   async function beginRegistration(dbUser: SafeUser, challenge: string) {
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge,
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge,
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
     await passkeyService.generateRegistrationOptions(db, dbUser)
   }
 
@@ -253,18 +273,20 @@ describe('passkey — registration failure branches', () => {
       .limit(1)
       .then((r) => r[0])
 
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({
-      verified: true,
-      registrationInfo: {
-        credential: {
-          id: 'cred-dup',
-          publicKey: new Uint8Array([1, 2, 3]),
-          counter: 0,
-          transports: ['internal'],
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        verified: true,
+        registrationInfo: {
+          credential: {
+            id: 'cred-dup',
+            publicKey: new Uint8Array([1, 2, 3]),
+            counter: 0,
+            transports: ['internal'],
+          },
+          credentialBackedUp: false,
         },
-        credentialBackedUp: false,
-      },
-    })
+      }),
+    )
 
     await beginRegistration(dbUser, 'reg-dup-1')
     await passkeyService.verifyRegistrationResponse(db, dbUser, {
@@ -296,7 +318,9 @@ describe('passkey — registration failure branches', () => {
       .limit(1)
       .then((r) => r[0])
     await beginRegistration(dbUser, 'reg-unverified')
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({ verified: false })
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({ verified: false }),
+    )
 
     await expect(
       passkeyService.verifyRegistrationResponse(db, dbUser, {
@@ -315,10 +339,12 @@ describe('passkey — registration failure branches', () => {
 
 describe('passkey — authentication round-trip', () => {
   it('begins authentication and returns options', async () => {
-    swaMocks.generateAuthenticationOptions.mockResolvedValue({
-      challenge: 'auth-challenge-1',
-      rpId: 'example.com',
-    })
+    swaMocks.generateAuthenticationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+        challenge: 'auth-challenge-1',
+        rpId: 'example.com',
+      }),
+    )
 
     const result = await passkeyService.generateAuthenticationOptions(db)
 
@@ -346,10 +372,12 @@ describe('passkey — authentication round-trip', () => {
         transports: ['internal'],
       })
 
-    swaMocks.generateAuthenticationOptions.mockResolvedValue({
-      challenge: 'auth-challenge-known',
-      rpId: 'example.com',
-    })
+    swaMocks.generateAuthenticationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+        challenge: 'auth-challenge-known',
+        rpId: 'example.com',
+      }),
+    )
 
     const result = await passkeyService.generateAuthenticationOptions(db, 'known@example.com')
 
@@ -366,10 +394,12 @@ describe('passkey — authentication round-trip', () => {
   it('authenticates with a registered credential', async () => {
     const userId = await seedUser({ email: 'auth@example.com' })
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'reg-challenge-auth',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'reg-challenge-auth',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
     const dbUser = await sqliteOf(db)
       .select()
       .from(user)
@@ -378,18 +408,20 @@ describe('passkey — authentication round-trip', () => {
       .then((r) => r[0])
     await passkeyService.generateRegistrationOptions(db, dbUser)
 
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({
-      verified: true,
-      registrationInfo: {
-        credential: {
-          id: 'cred-auth',
-          publicKey: new Uint8Array([4, 5, 6]),
-          counter: 0,
-          transports: ['internal'],
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        verified: true,
+        registrationInfo: {
+          credential: {
+            id: 'cred-auth',
+            publicKey: new Uint8Array([4, 5, 6]),
+            counter: 0,
+            transports: ['internal'],
+          },
+          credentialBackedUp: false,
         },
-        credentialBackedUp: false,
-      },
-    })
+      }),
+    )
     await passkeyService.verifyRegistrationResponse(db, dbUser, {
       response: {
         id: 'cred-auth',
@@ -401,24 +433,28 @@ describe('passkey — authentication round-trip', () => {
       challenge: 'reg-challenge-auth',
     })
 
-    swaMocks.generateAuthenticationOptions.mockResolvedValue({
-      challenge: 'auth-challenge-2',
-      rpId: 'example.com',
-    })
+    swaMocks.generateAuthenticationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+        challenge: 'auth-challenge-2',
+        rpId: 'example.com',
+      }),
+    )
     await passkeyService.generateAuthenticationOptions(db, 'auth@example.com')
 
-    swaMocks.verifyAuthenticationResponse.mockResolvedValue({
-      verified: true,
-      authenticationInfo: {
-        credentialID: 'cred-auth',
-        newCounter: 1,
-        userVerified: true,
-        credentialDeviceType: 'singleDevice',
-        credentialBackedUp: false,
-        origin: 'https://example.com',
-        rpID: 'example.com',
-      },
-    })
+    swaMocks.verifyAuthenticationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+        verified: true,
+        authenticationInfo: {
+          credentialID: 'cred-auth',
+          newCounter: 1,
+          userVerified: true,
+          credentialDeviceType: 'singleDevice',
+          credentialBackedUp: false,
+          origin: 'https://example.com',
+          rpID: 'example.com',
+        },
+      }),
+    )
 
     const result = await passkeyService.verifyAuthenticationResponse(
       db,
@@ -460,7 +496,12 @@ describe('passkey — authentication failure branches', () => {
   }
 
   async function beginAuthentication(challenge: string, email?: string) {
-    swaMocks.generateAuthenticationOptions.mockResolvedValue({ challenge, rpId: 'example.com' })
+    swaMocks.generateAuthenticationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+        challenge,
+        rpId: 'example.com',
+      }),
+    )
     await passkeyService.generateAuthenticationOptions(db, email)
   }
 
@@ -487,7 +528,9 @@ describe('passkey — authentication failure branches', () => {
         transports: ['internal'],
       })
     await beginAuthentication('auth-unverified')
-    swaMocks.verifyAuthenticationResponse.mockResolvedValue({ verified: false })
+    swaMocks.verifyAuthenticationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
+    )
 
     await expect(
       passkeyService.verifyAuthenticationResponse(db, authenticationResponse('cred-unverified'), 'auth-unverified'),
@@ -629,10 +672,12 @@ describe('passkey — rpConfig validation', () => {
   it('allows a valid public HTTPS domain', async () => {
     setBlogSettingsBundleForTests(bundleWithWebsite('https://blog.example.com'))
     const dbUser = await freshUser()
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'rp-ok',
-      rp: { name: 'Test', id: 'blog.example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'rp-ok',
+        rp: { name: 'Test', id: 'blog.example.com' },
+      }),
+    )
 
     const result = await passkeyService.generateRegistrationOptions(db, dbUser)
 
@@ -653,7 +698,13 @@ describe('passkey — passkey login method blocks password login', () => {
     const result = await handleCredentialLogin(
       {
         db,
-        session: { id: 'sess-1', data: {}, get: () => undefined, set: () => undefined, unset: () => undefined } as any,
+        session: unsafeCast<BlogSession>({
+          id: 'sess-1',
+          data: {},
+          get: () => undefined,
+          set: () => undefined,
+          unset: () => undefined,
+        }),
         clientAddress: '127.0.0.1',
         markSessionDirty,
       },
@@ -710,10 +761,12 @@ describe('passkey — deleting last credential reverts to password login', () =>
   it('reverts loginMethod to password when the user deletes their only credential', async () => {
     const userId = await seedUser({ loginMethod: 'passkey' })
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'reg-c-force',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'reg-c-force',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
     const dbUser = await sqliteOf(db)
       .select()
       .from(user)
@@ -722,18 +775,20 @@ describe('passkey — deleting last credential reverts to password login', () =>
       .then((r) => r[0])
     await passkeyService.generateRegistrationOptions(db, dbUser)
 
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({
-      verified: true,
-      registrationInfo: {
-        credential: {
-          id: 'cred-force',
-          publicKey: new Uint8Array([1, 2, 3]),
-          counter: 0,
-          transports: ['internal'],
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        verified: true,
+        registrationInfo: {
+          credential: {
+            id: 'cred-force',
+            publicKey: new Uint8Array([1, 2, 3]),
+            counter: 0,
+            transports: ['internal'],
+          },
+          credentialBackedUp: false,
         },
-        credentialBackedUp: false,
-      },
-    })
+      }),
+    )
     await passkeyService.verifyRegistrationResponse(db, dbUser, {
       response: {
         id: 'cred-force',
@@ -773,10 +828,12 @@ describe('passkey — replay attack prevention', () => {
   it('rejects reuse of a consumed authentication challenge', async () => {
     const userId = await seedUser({ email: 'replay@example.com' })
 
-    swaMocks.generateRegistrationOptions.mockResolvedValue({
-      challenge: 'replay-reg-c',
-      rp: { name: 'Test', id: 'example.com' },
-    })
+    swaMocks.generateRegistrationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateRegistrationOptions>>>({
+        challenge: 'replay-reg-c',
+        rp: { name: 'Test', id: 'example.com' },
+      }),
+    )
     const dbUser = await sqliteOf(db)
       .select()
       .from(user)
@@ -785,18 +842,20 @@ describe('passkey — replay attack prevention', () => {
       .then((r) => r[0])
     await passkeyService.generateRegistrationOptions(db, dbUser)
 
-    swaMocks.verifyRegistrationResponse.mockResolvedValue({
-      verified: true,
-      registrationInfo: {
-        credential: {
-          id: 'cred-replay',
-          publicKey: new Uint8Array([7, 8, 9]),
-          counter: 0,
-          transports: ['internal'],
+    swaMocks.verifyRegistrationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyRegistrationResponse>>>({
+        verified: true,
+        registrationInfo: {
+          credential: {
+            id: 'cred-replay',
+            publicKey: new Uint8Array([7, 8, 9]),
+            counter: 0,
+            transports: ['internal'],
+          },
+          credentialBackedUp: false,
         },
-        credentialBackedUp: false,
-      },
-    })
+      }),
+    )
     await passkeyService.verifyRegistrationResponse(db, dbUser, {
       response: {
         id: 'cred-replay',
@@ -808,24 +867,28 @@ describe('passkey — replay attack prevention', () => {
       challenge: 'replay-reg-c',
     })
 
-    swaMocks.generateAuthenticationOptions.mockResolvedValue({
-      challenge: 'replay-auth-c',
-      rpId: 'example.com',
-    })
+    swaMocks.generateAuthenticationOptions.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({
+        challenge: 'replay-auth-c',
+        rpId: 'example.com',
+      }),
+    )
     await passkeyService.generateAuthenticationOptions(db, 'replay@example.com')
 
-    swaMocks.verifyAuthenticationResponse.mockResolvedValue({
-      verified: true,
-      authenticationInfo: {
-        credentialID: 'cred-replay',
-        newCounter: 1,
-        userVerified: true,
-        credentialDeviceType: 'singleDevice',
-        credentialBackedUp: false,
-        origin: 'https://example.com',
-        rpID: 'example.com',
-      },
-    })
+    swaMocks.verifyAuthenticationResponse.mockResolvedValue(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+        verified: true,
+        authenticationInfo: {
+          credentialID: 'cred-replay',
+          newCounter: 1,
+          userVerified: true,
+          credentialDeviceType: 'singleDevice',
+          credentialBackedUp: false,
+          origin: 'https://example.com',
+          rpID: 'example.com',
+        },
+      }),
+    )
 
     const firstResult = await passkeyService.verifyAuthenticationResponse(
       db,

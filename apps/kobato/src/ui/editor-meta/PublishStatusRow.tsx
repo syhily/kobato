@@ -43,24 +43,18 @@ export function PublishStatusRow({
   return (
     <div className="grid gap-3 rounded-xl border bg-muted/30 p-3">
       <div className="grid gap-1">
-        <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {t('admin.editor.publishStatus.publishLabel')}
-        </Label>
+        <Label variant="overline">{t('admin.editor.publishStatus.publishLabel')}</Label>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <PublishBadge status={status} />
           <RevisionSummaryInline summary={revisionSummary} />
         </div>
       </div>
       <div className="grid gap-1 border-t border-border/60 pt-3">
-        <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {t('admin.editor.publishStatus.saveLabel')}
-        </Label>
+        <Label variant="overline">{t('admin.editor.publishStatus.saveLabel')}</Label>
         <SaveStatusLine status={saveStatus} />
       </div>
       <div className="grid gap-2">
-        <Label className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-          {t('admin.editor.publishStatus.publishedAt')}
-        </Label>
+        <Label variant="overline">{t('admin.editor.publishStatus.publishedAt')}</Label>
         <RadioGroup
           value={isScheduled ? 'scheduled' : 'now'}
           onValueChange={(next) => {
@@ -77,7 +71,8 @@ export function PublishStatusRow({
             onChangePublishedAt(dateToLocalInputValue(d))
           }}
           disabled={disabled}
-          className="grid-cols-2 gap-2"
+          columns={2}
+          gap="sm"
         >
           <LabelledRadioCard
             id={`${fieldId}-now`}
@@ -122,31 +117,31 @@ function PublishBadge({ status }: { status: SidebarPublishStatus }) {
   switch (status) {
     case 'never-saved':
       return (
-        <Badge variant="outline" className="border-status-info-border bg-status-info-bg text-status-info-fg">
+        <Badge variant="info">
           <CircleDashedIcon /> {t('admin.editor.publishStatus.neverSaved')}
         </Badge>
       )
     case 'offline':
       return (
-        <Badge variant="outline" className="border-status-error-border bg-status-error-bg text-status-error-fg">
+        <Badge variant="error">
           <EyeOffIcon /> {t('admin.editor.publishStatus.unpublished')}
         </Badge>
       )
     case 'scheduled':
       return (
-        <Badge variant="outline" className="border-status-info-border bg-status-info-bg text-status-info-fg">
+        <Badge variant="info">
           <CalendarClockIcon /> {t('admin.editor.publishStatus.scheduled')}
         </Badge>
       )
     case 'live':
       return (
-        <Badge variant="outline" className="border-status-success-border bg-status-success-bg text-status-success-fg">
+        <Badge variant="success">
           <CheckCircle2Icon /> {t('admin.editor.publishStatus.published')}
         </Badge>
       )
     case 'live-with-draft-ahead':
       return (
-        <Badge variant="outline" className="border-status-warn-border bg-status-warn-bg text-status-warn-fg">
+        <Badge variant="warn">
           <CheckCircle2Icon /> {t('admin.editor.publishStatus.publishedWithDraft')}
         </Badge>
       )

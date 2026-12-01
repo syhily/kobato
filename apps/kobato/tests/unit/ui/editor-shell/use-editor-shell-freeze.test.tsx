@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 interface MutationSlot {
-  onSuccess?: (data: never) => void
+  onSuccess?: (data: unknown) => void
   onError?: (error: Error) => void
 }
 
@@ -59,7 +60,7 @@ import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/adm
 
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 
-import type { EditorShellDetail, EntityLike } from '@/ui/editor-shell/editor-shell-types'
+import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useAutosave } from '@/ui/editor-shell/drafts/use-autosave'
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
@@ -93,7 +94,7 @@ function makeRevision(overrides: Partial<AdminRevisionDto> = {}): AdminRevisionD
   }
 }
 
-function makeEditArgs() {
+function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   const detail: EditorShellDetail<EntityLike> = {
     entity: {
       id: 'post-1',
@@ -115,8 +116,21 @@ function makeEditArgs() {
       publishedAt: '',
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
-    localDraftConfig: {} as never,
-    createDraftConfig: {} as never,
+    localDraftConfig: {
+      keyPrefix: 'test-post',
+      broadcastName: 'test-post-broadcast',
+      editType: 'post-edit',
+      bodySchema: lexicalEditorStateSchema,
+    },
+    createDraftConfig: {
+      keyPrefix: 'test-post-new',
+      sessionKey: 'test-post-new-session',
+      broadcastName: 'test-post-new-broadcast',
+      createType: 'post-create',
+      editType: 'post-edit',
+      editKeyPrefix: 'test-post',
+      bodySchema: lexicalEditorStateSchema,
+    },
     upsertMetaFn: vi.fn(),
     saveDraftFn: vi.fn(),
     publishFn: vi.fn(),
@@ -144,14 +158,14 @@ describe('ui/admin/editor-shell/useEditorShellState — merged autosave freeze',
       latest: makeRevision(),
       expectedToken: 'tok-server',
     }
-    act(() => slots[1]?.onSuccess?.(conflicted as never))
+    act(() => slots[1]?.onSuccess?.(conflicted))
     expect(lastAutosaveOptions().enabled).toBe(false)
 
     const clean: SaveBodyOutput = {
       status: 'saved',
       revision: makeRevision({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }),
     }
-    act(() => slots[1]?.onSuccess?.(clean as never))
+    act(() => slots[1]?.onSuccess?.(clean))
     expect(lastAutosaveOptions().enabled).toBe(true)
   })
 
@@ -163,8 +177,8 @@ describe('ui/admin/editor-shell/useEditorShellState — merged autosave freeze',
       latest: makeRevision(),
       expectedToken: 'tok-server',
     }
-    act(() => slots[1]?.onSuccess?.(conflicted as never))
-    act(() => slots[1]?.onSuccess?.(conflicted as never))
+    act(() => slots[1]?.onSuccess?.(conflicted))
+    act(() => slots[1]?.onSuccess?.(conflicted))
     expect(lastAutosaveOptions().enabled).toBe(false)
   })
 })

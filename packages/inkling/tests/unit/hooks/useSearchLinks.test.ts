@@ -7,7 +7,7 @@ function resultsFor(label: string): SearchResult[] {
 }
 
 async function flushPromises() {
-  await act(async () => {})
+  await act(async () => undefined)
 }
 
 async function advanceDebounce() {

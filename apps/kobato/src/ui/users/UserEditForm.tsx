@@ -44,6 +44,11 @@ export function UserEditForm({ user }: UserEditFormProps) {
 
   const queryClient = useQueryClient()
 
+  const badgePreviewStyle: { [key: `--${string}`]: string } = {
+    '--badge-bg': badgeColor || 'var(--brand)',
+    '--badge-fg': badgeTextColor,
+  }
+
   const updateMutation = useMutation({
     mutationFn: (input: AdminUserUpdateInput) => orpc.admin.users.update(input),
     onSuccess: () => {
@@ -105,7 +110,7 @@ export function UserEditForm({ user }: UserEditFormProps) {
               type="color"
               value={badgeColor}
               onChange={(e) => setBadgeColor(e.target.value)}
-              className="h-9 p-1"
+              variant="swatch"
             />
           </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
@@ -115,26 +120,27 @@ export function UserEditForm({ user }: UserEditFormProps) {
                 checked={useTextOverride}
                 onCheckedChange={(next) => setUseTextOverride(next === true)}
               />
-              <Label htmlFor="user-badge-text-color-toggle" className="cursor-pointer font-normal">
-                {t('admin.users.edit.customTextColor')}
-              </Label>
+              <span className="cursor-pointer">
+                <Label htmlFor="user-badge-text-color-toggle" weight="normal">
+                  {t('admin.users.edit.customTextColor')}
+                </Label>
+              </span>
               <span className="text-xs text-muted-foreground">{t('admin.users.edit.textColorHint')}</span>
             </div>
             {useTextOverride && (
               <div className="flex items-center gap-3">
-                <Input
-                  id="user-badge-text-color"
-                  type="color"
-                  value={badgeTextColor}
-                  onChange={(e) => setBadgeTextColor(e.target.value)}
-                  className="h-9 w-20 p-1"
-                />
+                <div className="w-20">
+                  <Input
+                    id="user-badge-text-color"
+                    type="color"
+                    value={badgeTextColor}
+                    onChange={(e) => setBadgeTextColor(e.target.value)}
+                    variant="swatch"
+                  />
+                </div>
                 <span
-                  className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                  style={{
-                    backgroundColor: badgeColor || '#007a82',
-                    color: badgeTextColor,
-                  }}
+                  className="inline-flex items-center rounded-full bg-(--badge-bg) px-2.5 py-0.5 text-xs font-medium text-(--badge-fg)"
+                  style={badgePreviewStyle}
                 >
                   {badgeName || t('admin.users.edit.preview')}
                 </span>

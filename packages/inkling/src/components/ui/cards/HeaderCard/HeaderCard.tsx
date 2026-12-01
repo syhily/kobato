@@ -227,27 +227,23 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
   const subheaderPlaceholder =
     layout === 'split' ? labels['header.subheading.placeholder.split'] : labels['header.subheading.placeholder']
 
-  const wrapperStyle = () => {
-    if (backgroundImageSrc && layout !== 'split' && textColor) {
-      return {
-        backgroundImage: `url(${backgroundImageSrc})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center center',
-        backgroundColor: 'white',
-        color: headerHexColor(textColor || '', editorRoot),
-      }
-    } else if (backgroundColor && textColor) {
-      return {
-        backgroundColor: headerHexColor(backgroundColor, editorRoot),
-        color: headerHexColor(textColor || '', editorRoot),
-      }
-    }
+  const imageWrapperStyle: { [key: `--${string}`]: string } = {
+    '--header-bg-color': 'var(--color-white)',
+    '--header-bg-image': `url(${backgroundImageSrc})`,
+    '--header-bg-position': 'center center',
+    '--header-bg-size': 'cover',
+    '--header-fg-color': headerHexColor(textColor || '', editorRoot),
+  }
 
-    return {
-      backgroundImage: `url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ERectangle%3C/title%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath fill='%23F2F6F8' d='M0 0h24v24H0z'/%3E%3Cpath fill='%23E5ECF0' d='M0 0h12v12H0zM12 12h12v12H12z'/%3E%3C/g%3E%3C/svg%3E")`,
-      backgroundColor: 'transparent',
-      color: headerHexColor(textColor || '', editorRoot),
-    }
+  const colorWrapperStyle: { [key: `--${string}`]: string } = {
+    '--header-bg-color': headerHexColor(backgroundColor || '', editorRoot),
+    '--header-fg-color': headerHexColor(textColor || '', editorRoot),
+  }
+
+  const fallbackWrapperStyle: { [key: `--${string}`]: string } = {
+    '--header-bg-color': 'var(--color-transparent)',
+    '--header-bg-image': `url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ctitle%3ERectangle%3C/title%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath fill='%23F2F6F8' d='M0 0h24v24H0z'/%3E%3Cpath fill='%23E5ECF0' d='M0 0h12v12H0zM12 12h12v12H12z'/%3E%3C/g%3E%3C/svg%3E")`,
+    '--header-fg-color': headerHexColor(textColor || '', editorRoot),
   }
 
   const toggleBackgroundSize = (event: MouseEvent) => {
@@ -277,19 +273,43 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
 
   const getButtonSize = (layoutString: string) => (layoutString === 'full' ? 'large' : 'medium')
 
+  const buttonStyle: { [key: `--${string}`]: string } = {
+    '--header-button-bg': headerHexColor(buttonColor || 'var(--color-header-button-ink)', editorRoot),
+    '--header-button-fg': headerHexColor(buttonTextColor || 'var(--color-white)', editorRoot),
+  }
+
   return (
     <>
       <div
-        className="flex w-full font-sans text-black transition-colors ease-in-out"
+        className="flex w-full bg-(--header-bg-color) bg-(image:--header-bg-image) bg-size-(--header-bg-size) bg-position-(--header-bg-position) font-sans text-(--header-fg-color) transition-colors ease-in-out"
         data-testid={'header-card-container'}
-        style={wrapperStyle()}
+        style={
+          backgroundImageSrc && layout !== 'split' && textColor
+            ? imageWrapperStyle
+            : backgroundColor && textColor
+              ? colorWrapperStyle
+              : fallbackWrapperStyle
+        }
       >
         <div
           className={cx(
             'flex w-full flex-col transition-colors ease-in-out sm:flex-row',
             layout === 'split' && isSwapped && 'flex-col-reverse sm:flex-row-reverse',
             (layout === 'full' || (layout === 'split' && correctedBackgroundSize === 'contain')) &&
-              'mx-auto w-[calc(74rem+4rem)] xs:w-[calc(74rem+8rem)] md:w-[calc(74rem+12rem)] lg:w-[calc(74rem+22rem)] xl:w-[calc(74rem+40rem)]',
+              'mx-auto w-195 xs:w-205 md:w-215 lg:w-240 xl:w-285',
+            layout === 'split' && '[&>*:first-child]:sm:w-1/2',
+            layout === 'split' &&
+              correctedBackgroundSize === 'contain' &&
+              '[&>*:first-child]:sm:my-10 [&>*:first-child]:md:my-14',
+            layout === 'split' &&
+              !isSwapped &&
+              correctedBackgroundSize === 'contain' &&
+              '[&>*:first-child]:mt-10 [&>*:first-child]:px-3 [&>*:first-child]:xs:px-13 [&>*:first-child]:sm:pr-0 [&>*:first-child]:sm:pl-8 [&>*:first-child]:md:pl-8 [&>*:first-child]:lg:pl-0',
+            layout === 'split' &&
+              isSwapped &&
+              correctedBackgroundSize === 'contain' &&
+              '[&>*:first-child]:mb-10 [&>*:first-child]:px-3 [&>*:first-child]:xs:px-13 [&>*:first-child]:sm:pr-8 [&>*:first-child]:sm:pl-0 [&>*:first-child]:md:pr-8 [&>*:first-child]:lg:pr-0',
+            layout === 'split' && correctedBackgroundSize === 'cover' && '[&>div>img]:aspect-3/2',
             backgroundImageSrc && layout === 'split' && correctedBackgroundSize === 'contain' && 'items-center',
           )}
           data-testid={'header-card-content'}
@@ -312,21 +332,10 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
               }
               alt={labels['alt.backgroundImage']}
               backgroundSize={backgroundSize}
-              className={cx(
-                'sm:w-1/2',
-                correctedBackgroundSize === 'contain' && 'sm:my-10 md:my-14',
-                !isSwapped &&
-                  correctedBackgroundSize === 'contain' &&
-                  'mt-10 px-[calc(3.2rem-(4rem/2))] xs:px-[calc(9.2rem-(8rem/2))] sm:pr-0 sm:pl-[calc(9.2rem-(12rem/2))] md:pl-[calc(9.2rem-(12rem/2))] lg:pl-0',
-                isSwapped &&
-                  correctedBackgroundSize === 'contain' &&
-                  'mb-10 px-[calc(3.2rem-(4rem/2))] xs:px-[calc(9.2rem-(8rem/2))] sm:pr-[calc(9.2rem-(12rem/2))] sm:pl-0 md:pr-[calc(9.2rem-(12rem/2))] lg:pr-0',
-              )}
               desc={labels['upload.header.desc']}
               dragHandler={imageDragHandler}
               errors={fileUploader?.errors}
               icon="image"
-              imgClassName={`${correctedBackgroundSize === 'cover' && 'aspect-[3/2]'}`}
               isEditing={isEditing}
               isLoading={isLoading}
               isPinturaEnabled={isPinturaEnabled}
@@ -344,33 +353,32 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
             className={cx(
               'mx-auto flex w-full flex-1 flex-col justify-center',
               alignment === 'center' && 'items-center',
-              layout === 'regular' && 'p-[4rem] sm:py-[6rem] md:px-[6rem] md:py-[10rem] lg:px-[8rem]',
-              layout === 'wide' && 'max-w-[74rem] p-[4rem] sm:py-[6rem] md:px-[8rem] md:py-[14rem] lg:px-0',
-              layout === 'full' &&
-                'px-[calc(3.2rem-(4rem/2))] py-[4rem] xs:px-[calc(9.2rem-(8rem/2))] sm:py-[6rem] md:px-[calc(9.2rem-(12rem/2))] md:py-[12rem] lg:px-0 lg:py-[14rem] xl:py-[18rem]',
-              layout === 'split' && 'p-[4rem] sm:py-[6rem] md:px-[6rem] md:py-[12rem] lg:px-[8rem] lg:py-[16rem]',
+              layout === 'regular' && 'p-10 sm:py-15 md:px-15 md:py-25 lg:px-20',
+              layout === 'wide' && 'max-w-185 p-10 sm:py-15 md:px-20 md:py-35 lg:px-0',
+              layout === 'full' && 'px-3 py-10 xs:px-13 sm:py-15 md:px-8 md:py-30 lg:px-0 lg:py-35 xl:py-45',
+              layout === 'split' && 'p-10 sm:py-15 md:px-15 md:py-30 lg:px-20 lg:py-40',
               !isSwapped &&
                 layout === 'split' &&
                 correctedBackgroundSize === 'contain' &&
-                'px-[calc(3.2rem-(4rem/2))] xs:px-[calc(9.2rem-(8rem/2))] sm:px-[calc(9.2rem-(12rem/2))] md:pr-[calc(9.2rem-(12rem/2))] lg:pr-0',
+                'px-3 xs:px-13 sm:px-8 md:pr-8 lg:pr-0',
               isSwapped &&
                 layout === 'split' &&
                 correctedBackgroundSize === 'contain' &&
-                'px-[calc(3.2rem-(4rem/2))] xs:px-[calc(9.2rem-(8rem/2))] sm:px-[calc(9.2rem-(12rem/2))] md:pl-[calc(9.2rem-(12rem/2))] lg:pl-0',
+                'px-3 xs:px-13 sm:px-8 md:pl-8 lg:pl-0',
             )}
           >
             {
               <InklingNestedEditor
-                autoFocus={true}
                 dataTestId="header-heading-editor"
                 focusNext={subheaderTextEditor}
+                focusOnMount={true}
                 hasSettingsPanel={true}
                 hiddenFormats={['bold']}
                 initialEditor={headerTextEditor}
                 initialEditorState={headerTextEditorInitialState}
                 nodes="minimal"
                 placeholderClassName={cx(
-                  '!leading-[1.1] !font-bold !tracking-tight opacity-50',
+                  'leading-heading! font-bold! tracking-tight! opacity-50',
                   alignment === 'center' && 'text-center',
                   layout === 'regular' && 'text-3xl sm:text-4xl',
                   (layout === 'wide' || layout === 'split') && 'text-3xl sm:text-4xl md:text-5xl',
@@ -398,11 +406,11 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
                 initialEditorState={subheaderTextEditorInitialState}
                 nodes="minimal"
                 placeholderClassName={cx(
-                  '!leading-snug !font-medium !tracking-tight opacity-60',
+                  'leading-snug! font-medium! tracking-tight! opacity-60',
                   alignment === 'center' && 'text-center',
                   layout === 'regular' && 'text-lg sm:text-xl',
-                  (layout === 'wide' || layout === 'split') && 'text-lg leading-snug sm:text-xl md:text-[2.2rem]',
-                  layout === 'full' && 'text-lg sm:text-xl md:text-[2.2rem] lg:text-[2.6rem] xl:max-w-[88rem]',
+                  (layout === 'wide' || layout === 'split') && 'text-lg leading-snug sm:text-xl md:text-subhead-md',
+                  layout === 'full' && 'text-lg sm:text-xl md:text-subhead-md lg:text-subhead-lg xl:max-w-220',
                 )}
                 placeholderText={subheaderPlaceholder}
                 singleParagraph={true}
@@ -410,30 +418,23 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
                   'inkling-lexical-subheading relative w-full whitespace-normal caret-current',
                   !isEditing && isEditorEmpty(subheaderTextEditor) ? 'hidden' : 'peer',
                   alignment === 'center' && 'text-center [&:has(.placeholder)]:w-fit [&:has(.placeholder)]:text-left',
-                  layout === 'regular' && 'subheading-small !mt-2',
-                  (layout === 'wide' || layout === 'split') && 'subheading-medium !mt-3',
-                  layout === 'full' && 'subheading-large !mt-3 xl:max-w-[88rem]',
+                  layout === 'regular' && 'subheading-small mt-2!',
+                  (layout === 'wide' || layout === 'split') && 'subheading-medium mt-3!',
+                  layout === 'full' && 'subheading-large mt-3! xl:max-w-220',
                 )}
               />
             }
 
             {buttonEnabled && (
               <div
-                className={`${buttonAlignmentClass} w-full ${layout === 'regular' ? 'peer-[.inkling-lexical]:mt-8' : layout === 'wide' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3' : layout === 'full' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3 peer-[.inkling-lexical]:md:mt-8 xl:w-1/2' : 'max-w-[50rem] peer-[.inkling-lexical]:mt-8 peer-[.inkling-lexical]:md:mt-8'}`}
+                className={`${buttonAlignmentClass} w-full [&>button]:bg-(--header-button-bg) [&>button]:text-(--header-button-fg) ${layout === 'regular' ? 'peer-[.inkling-lexical]:mt-8' : layout === 'wide' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3' : layout === 'full' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3 peer-[.inkling-lexical]:md:mt-8 xl:w-1/2' : 'max-w-125 peer-[.inkling-lexical]:mt-8 peer-[.inkling-lexical]:md:mt-8'}`}
+                style={buttonStyle}
               >
                 <Button
                   dataTestId="header-card-button"
                   disabled={true}
                   placeholder={labels['button.text.placeholder']}
                   size={getButtonSize(layout || 'regular')}
-                  style={
-                    buttonColor
-                      ? {
-                          backgroundColor: headerHexColor(buttonColor, editorRoot),
-                          color: headerHexColor(buttonTextColor || '', editorRoot),
-                        }
-                      : { backgroundColor: `#000000`, color: `#ffffff` }
-                  }
                   value={buttonText || ''}
                 />
               </div>
@@ -445,7 +446,7 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
       </div>
 
       {isEditing && (
-        <SettingsPanel cardWidth={layout} className="mt-0">
+        <SettingsPanel cardWidth={layout}>
           <ButtonGroupSetting
             buttons={layoutChildren}
             label={labels['settings.layout']}
@@ -483,8 +484,8 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
                       customContent: (
                         <button
                           className={cx(
-                            `group border-grey-300 bg-grey-100 relative flex size-6 shrink-0 items-center justify-center rounded-full border text-black`,
-                            showBackgroundImage && 'outline outline-2 outline-green',
+                            `group relative flex size-6 shrink-0 items-center justify-center rounded-full border border-grey-300 bg-grey-100 text-black`,
+                            showBackgroundImage && 'outline-2 outline-green',
                           )}
                           data-testid="header-background-image-toggle"
                           title={labels['color.image']}
@@ -494,7 +495,7 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
                             setExpandedPicker(null)
                           }}
                         >
-                          <ImgBgIcon className="size-[1.4rem]" />
+                          <ImgBgIcon className="size-3.5" />
                           <Tooltip label={labels['color.image']} />
                         </button>
                       ),
@@ -525,32 +526,32 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
               setExpandedPicker(isExpanded ? 'background' : null)
             }}
           >
-            <MediaUploadSetting
-              alt={labels['alt.backgroundImage']}
-              borderStyle="rounded"
-              className={cx('min-w-[29.6rem]', (!showBackgroundImage || layout === 'split') && 'hidden')}
-              errors={fileUploader?.errors}
-              hideLabel={layout !== 'split'}
-              icon="file"
-              imgClassName="w-full"
-              isDraggedOver={imageDragHandler?.isDraggedOver}
-              isLoading={isLoading}
-              isPinturaEnabled={isPinturaEnabled}
-              label={labels['settings.backgroundImage']}
-              mimeTypes={['image/*']}
-              openImageEditor={openImageEditor}
-              placeholderRef={imageDragHandler?.setRef ?? undefined}
-              progress={progress}
-              setFileInputRef={setFileInputRef}
-              size="xsmall"
-              src={backgroundImageSrc}
-              stacked={true}
-              onFileChange={onFileChange}
-              onRemoveMedia={() => {
-                handleClearBackgroundImage()
-                handleTextColor(matchingHeaderTextColor(backgroundColor || '', editorRoot))
-              }}
-            />
+            <div className={cx('min-w-74 [&_img]:w-full', (!showBackgroundImage || layout === 'split') && 'hidden')}>
+              <MediaUploadSetting
+                alt={labels['alt.backgroundImage']}
+                borderStyle="rounded"
+                errors={fileUploader?.errors}
+                hideLabel={layout !== 'split'}
+                icon="file"
+                isDraggedOver={imageDragHandler?.isDraggedOver}
+                isLoading={isLoading}
+                isPinturaEnabled={isPinturaEnabled}
+                label={labels['settings.backgroundImage']}
+                mimeTypes={['image/*']}
+                openImageEditor={openImageEditor}
+                placeholderRef={imageDragHandler?.setRef ?? undefined}
+                progress={progress}
+                setFileInputRef={setFileInputRef}
+                size="xsmall"
+                src={backgroundImageSrc}
+                stacked={true}
+                onFileChange={onFileChange}
+                onRemoveMedia={() => {
+                  handleClearBackgroundImage()
+                  handleTextColor(matchingHeaderTextColor(backgroundColor || '', editorRoot))
+                }}
+              />
+            </div>
           </ColorPickerSetting>
 
           <ToggleSetting

@@ -1,8 +1,7 @@
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/document/I18nProvider'
 
-const SHIMMER_LINE_CLASS =
-  'h-4 rounded-input bg-[linear-gradient(90deg,var(--skeleton-start)_0%,var(--skeleton-end)_50%,var(--skeleton-start)_100%)] bg-[length:200%_100%] animate-comments-shimmer motion-reduce:animate-none'
+const SHIMMER_LINE_CLASS = 'h-4 rounded-input skeleton-shimmer animate-comments-shimmer motion-reduce:animate-none'
 
 export function CommentsSkeleton() {
   const { t } = useI18n()
@@ -14,7 +13,7 @@ export function CommentsSkeleton() {
       </div>
       <div className="flex flex-col gap-3">
         <div className={SHIMMER_LINE_CLASS} />
-        <div className={cn(SHIMMER_LINE_CLASS, 'w-[60%]')} />
+        <div className={cn(SHIMMER_LINE_CLASS, 'w-3/5')} />
         <div className={SHIMMER_LINE_CLASS} />
       </div>
     </div>

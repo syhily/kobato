@@ -1,5 +1,6 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { registerKeyDownPassthrough } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/key-down'
 import { COMMAND_PRIORITY_LOW, createEditor, KEY_DOWN_COMMAND, type LexicalEditor } from 'lexical'
@@ -12,12 +13,12 @@ const deps: KeyboardNavigationDeps = {
 function createTestEditor() {
   return createEditor({
     namespace: 'test',
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
 function fakeKeyEvent(target: EventTarget | null, key = 'x', metaKey = false): KeyboardEvent {
-  return { key, metaKey, target } as unknown as KeyboardEvent
+  return unsafeCast<KeyboardEvent>({ key, metaKey, target })
 }
 
 describe('registerKeyDownPassthrough', () => {

@@ -249,14 +249,16 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'kobato-blog-theme=dark' }),
     )
-    expect((await parseRpcJson<{ theme: string | null }>(dark)).theme).toBe('dark')
+    const awaited1 = await parseRpcJson<{ theme: string | null }>(dark)
+    expect(awaited1.theme).toBe('dark')
 
     const light = await callRpc(
       '/public/content/bootstrap',
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'other=1; kobato-blog-theme=light' }),
     )
-    expect((await parseRpcJson<{ theme: string | null }>(light)).theme).toBe('light')
+    const awaited2 = await parseRpcJson<{ theme: string | null }>(light)
+    expect(awaited2.theme).toBe('light')
   })
 
   it('ships exactly the public namespace allowlist and the settings revision for a public document', async () => {
@@ -397,14 +399,16 @@ describe('content.bootstrap', () => {
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token' }),
     )
-    expect((await parseRpcJson<{ theme: string | null }>(absent)).theme).toBeNull()
+    const awaited3 = await parseRpcJson<{ theme: string | null }>(absent)
+    expect(awaited3.theme).toBeNull()
 
     const invalid = await callRpc(
       '/public/content/bootstrap',
       undefined,
       makePublicCtx({ db, csrfToken: 'test-csrf-token', cookie: 'kobato-blog-theme=neon' }),
     )
-    expect((await parseRpcJson<{ theme: string | null }>(invalid)).theme).toBeNull()
+    const awaited4 = await parseRpcJson<{ theme: string | null }>(invalid)
+    expect(awaited4.theme).toBeNull()
   })
 })
 
@@ -664,7 +668,8 @@ describe('content.posts.bySlug', () => {
       makeAuthedCtx({ role: 'author', userId: '2', db }),
     )
     expect(other.status).toBe(404)
-    expect((await parseRpcJson<RpcError>(other)).code).toBe('NOT_FOUND')
+    const awaited5 = await parseRpcJson<RpcError>(other)
+    expect(awaited5.code).toBe('NOT_FOUND')
   })
 
   it('lets an admin preview any author’s draft', async () => {
@@ -765,7 +770,8 @@ describe('content.pages.bySlug', () => {
       draftBody: publishedBody,
     })
     const first = await callRpc('/public/content/pages/bySlug', { slug: 'about' }, makePublicCtx({ db }))
-    const publishedEtag = (await parseRpcJson<{ etag: string }>(first)).etag
+    const awaited6 = await parseRpcJson<{ etag: string }>(first)
+    const publishedEtag = awaited6.etag
 
     const res = await callRpc(
       '/public/content/pages/bySlug',
@@ -857,7 +863,8 @@ describe('content.search', () => {
     __resetRateLimitsForTests()
     seedSingleAttemptResourceBucket()
 
-    expect((await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))).status).toBe(200)
+    const awaited7 = await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))
+    expect(awaited7.status).toBe(200)
     const throttled = await callRpc('/public/content/search', { keyword: 'react' }, makePublicCtx({ db }))
     expect(throttled.status).toBe(429)
     await expect(throttled.text()).resolves.toContain('TOO_MANY_REQUESTS')
@@ -912,7 +919,8 @@ describe('content.archives', () => {
     __resetRateLimitsForTests()
     seedSingleAttemptResourceBucket()
 
-    expect((await callRpc('/public/content/archives', {}, makePublicCtx({ db }))).status).toBe(200)
+    const awaited8 = await callRpc('/public/content/archives', {}, makePublicCtx({ db }))
+    expect(awaited8.status).toBe(200)
     const throttled = await callRpc('/public/content/archives', {}, makePublicCtx({ db }))
     expect(throttled.status).toBe(429)
     await expect(throttled.text()).resolves.toContain('TOO_MANY_REQUESTS')

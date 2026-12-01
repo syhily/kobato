@@ -1,8 +1,10 @@
 import type { ListOptionItem, ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
 import type { ReactNode, ReactElement } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { InklingHostIntegrationProvider, type CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { AtLinkNode, AtLinkSearchNode, ZWNJNode } from '@kobato/inkling/nodes/base/index'
+import { AtLinkNode, AtLinkSearchNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
 import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling/plugins/AtLinkPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -37,7 +39,7 @@ function createTestEditor() {
     namespace: 'test',
     nodes: [AtLinkNode, AtLinkSearchNode, ZWNJNode, LinkNode],
     theme: { atLink: 'at-link', atLinkIcon: 'at-link-icon', atLinkSearch: 'at-link-search' },
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -69,9 +71,9 @@ interface PopupProps {
 }
 
 function popupProps(result: { current: unknown }): PopupProps | null {
-  const portal = result.current as ReactElement | null
-  const popup = (portal?.props as { children?: ReactElement } | undefined)?.children
-  return (popup?.props as PopupProps | undefined) ?? null
+  const portal = unsafeCast<ReactElement | null>(result.current)
+  const popup = unsafeCast<{ children?: ReactElement } | undefined>(portal?.props)?.children
+  return unsafeCast<PopupProps | undefined>(popup?.props) ?? null
 }
 
 describe('AtLinkPlugin', () => {
@@ -149,7 +151,7 @@ describe('AtLinkPlugin', () => {
   })
 
   it('renders null when the at-link nodes are not registered', () => {
-    const bareEditor = createEditor({ namespace: 'test', nodes: [], onError: () => {} })
+    const bareEditor = createEditor({ namespace: 'test', nodes: [], onError: () => undefined })
     mockComposerContext(bareEditor)
 
     const { result } = renderHook(() => AtLinkPlugin(), {

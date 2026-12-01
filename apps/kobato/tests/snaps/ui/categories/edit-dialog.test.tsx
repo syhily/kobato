@@ -1,16 +1,23 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
 import { makeAdminCategory } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { EditCategoryDialog } from '@/ui/categories/EditCategoryDialog'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
-queryMocks.mutation = { isPending: false, mutate: vi.fn() }
+queryMocks.mutation = {
+  isPending: false,
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
 
@@ -19,7 +26,7 @@ function OpenDialog({ category }: { category: AdminCategoryDto | null }) {
   if (target === undefined) {
     setTarget(category)
   }
-  return <EditCategoryDialog category={target} onClose={() => {}} onSaved={() => {}} />
+  return <EditCategoryDialog category={target} onClose={() => undefined} onSaved={() => undefined} />
 }
 
 describe('snapshot: EditCategoryDialog (extra branches)', () => {

@@ -28,7 +28,7 @@ export default function MentionsPage({ loaderData }: Route.ComponentProps) {
         <p className="text-sm text-muted-foreground">{t('admin.analytics.mentions.description')}</p>
       </div>
 
-      <Card className="px-4 py-3 shadow-none">
+      <Card padding="compact">
         <DateRangePicker
           preset={state.preset}
           range={state.range}
@@ -37,14 +37,14 @@ export default function MentionsPage({ loaderData }: Route.ComponentProps) {
         />
       </Card>
 
-      <Card className="gap-2 shadow-none">
-        <CardContent className="px-4 pb-4">
+      <Card gap="sm">
+        <CardContent padding="compact">
           {referers.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">{t('admin.analytics.empty')}</div>
           ) : (
             <ul className="flex flex-col gap-1">
               {referers.map((row) => (
-                <li key={row.name} className="flex items-center gap-3 rounded-md px-2 py-2 text-sm hover:bg-accent/60">
+                <li key={row.name} className="flex items-center gap-3 rounded-md p-2 text-sm hover:bg-accent/60">
                   <span className="flex-1 truncate font-medium">
                     {row.name === '' || row.name === 'direct' ? (
                       <span className="text-muted-foreground">{t('admin.analytics.direct')}</span>

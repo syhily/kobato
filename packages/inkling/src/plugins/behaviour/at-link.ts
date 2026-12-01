@@ -3,12 +3,11 @@ import type { LexicalEditor, PointType, TextNode } from 'lexical'
 import {
   $createAtLinkNode,
   $createAtLinkSearchNode,
-  $createZWNJNode,
   $isAtLinkNode,
   $isAtLinkSearchNode,
-  $isZWNJNode,
   AtLinkNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { $createZWNJNode, $isZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
 import { $createBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
 import { editorOwnsFocus } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { $createLinkNode } from '@lexical/link'

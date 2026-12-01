@@ -47,7 +47,10 @@ describe('snapshot: MyCommentsView', () => {
 describe('snapshot: MyEditCommentDialog', () => {
   it('renders closed', () => {
     const html = stableHtml(
-      renderInRouter(<MyEditCommentDialog target={null} onClose={() => {}} onSaved={() => {}} />, '/admin/me/comments'),
+      renderInRouter(
+        <MyEditCommentDialog target={null} onClose={() => undefined} onSaved={() => undefined} />,
+        '/admin/me/comments',
+      ),
     )
     expect(html).toBe('')
   })

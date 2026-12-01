@@ -1,4 +1,4 @@
-import type { CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+import type { CodeBlockNodeInstance } from '@kobato/inkling/nodes/CodeBlockNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { CodeBlockCard } from '@kobato/inkling/components/ui/cards/CodeBlockCard'
@@ -53,7 +53,7 @@ export function CodeBlockNodeComponent({
   )
 }
 
-export function renderCodeBlockCard(node: CodeBlockNode) {
+export function renderCodeBlockCard(node: CodeBlockNodeInstance) {
   return (
     <CodeBlockNodeComponent
       captionEditor={node.__captionEditor}

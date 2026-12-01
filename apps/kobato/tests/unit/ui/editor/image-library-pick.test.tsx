@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
+import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { createHeadlessEditor } from '@kobato/inkling'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
+import { createHeadlessEditor } from '@lexical/headless'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
@@ -25,7 +26,7 @@ vi.mock('@/ui/editor/pickers/ImageLibraryPicker', () => ({
   },
 }))
 
-const sharedEditor: LexicalEditor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => {} })
+const sharedEditor: LexicalEditor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => undefined })
 vi.mocked(useLexicalComposerContext).mockReturnValue([sharedEditor, { getTheme: () => null }])
 
 function makeImage(overrides: Partial<AdminImageDto> = {}): AdminImageDto {

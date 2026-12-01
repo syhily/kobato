@@ -1,4 +1,4 @@
-import type { ExportDOMDom } from '@kobato/inkling/nodes/base/index'
+import type { ExportDOMDom } from '@kobato/inkling/nodes/base/export-dom'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 

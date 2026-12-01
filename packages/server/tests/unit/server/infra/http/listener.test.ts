@@ -1,5 +1,6 @@
 import type { ServerType } from '@hono/node-server'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
 import { serverConfig } from '@kobato/server/infra/config'
 import { Hono } from 'hono'
@@ -17,7 +18,7 @@ const serveMock = vi.mocked(serve)
 describe('infra/http/listener', () => {
   beforeEach(() => {
     serveMock.mockReset()
-    serveMock.mockReturnValue({ id: 'server' } as unknown as ServerType)
+    serveMock.mockReturnValue(unsafeCast<ServerType>({ id: 'server' }))
   })
 
   afterEach(() => {
@@ -33,13 +34,15 @@ describe('infra/http/listener', () => {
     expect(server).toEqual({ id: 'server' })
     expect(serveMock).toHaveBeenCalledTimes(1)
     const [options, listeningListener] = serveMock.mock.calls[0]!
+    expect(typeof options.fetch).toBe('function')
     expect(options).toEqual({
-      fetch: expect.any(Function),
+      fetch: options.fetch,
       port: serverConfig.server.port,
       hostname: serverConfig.server.host,
       overrideGlobalObjects: false,
       serverOptions: HTTP_SERVER_OPTIONS,
     })
+    expect('fetch' in options).toBe(true)
     expect(options.serverOptions).toBe(HTTP_SERVER_OPTIONS)
     expect(listeningListener).toBe(onListening)
   })

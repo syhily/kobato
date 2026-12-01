@@ -1,8 +1,10 @@
 import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -46,7 +48,7 @@ function seedAssetsRow(branding?: Record<string, unknown>): void {
 function readBranding(): Record<string, unknown> {
   const row = findSettingByScope(db, ASSETS_SCOPE)
   expect(row).not.toBeNull()
-  return ((row!.data as Record<string, unknown>).branding ?? {}) as Record<string, unknown>
+  return assertRecord(assertRecord(row!.data).branding ?? {})
 }
 
 beforeEach(async () => {
@@ -101,7 +103,7 @@ describe('uploadBrandingAsset', () => {
     const branding = readBranding()
     for (const slot of ['faviconSvg', 'faviconIco', 'appleTouchIcon', 'icon192', 'icon512']) {
       expect(branding[slot]).toBeDefined()
-      expect((branding[slot] as BrandingObjectRef).driver).toBe('s3')
+      expect(unsafeCast<BrandingObjectRef>(branding[slot]).driver).toBe('s3')
     }
   })
 

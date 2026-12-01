@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { buildDeviceEnvBeacon, collectDynamicEnv, collectStaticEnv } from '@/document/device-env'
@@ -8,10 +9,10 @@ type MediaMap = Record<string, boolean>
 
 function matchMediaStub(map: MediaMap) {
   return (query: string) =>
-    ({
+    unsafeCast<MediaQueryList>({
       matches: map[query] === true,
       media: query,
-    }) as MediaQueryList
+    })
 }
 
 interface StubOptions {
@@ -48,7 +49,8 @@ describe('collectStaticEnv', () => {
       nav: { maxTouchPoints: 5, language: 'zh-CN', hardwareConcurrency: 10, deviceMemory: 16 },
     })
 
-    expect(collectStaticEnv()).toMatchObject({
+    const fields = collectStaticEnv()
+    expect(fields).toMatchObject({
       screenW: 2560,
       screenH: 1440,
       availW: 2560,
@@ -60,8 +62,8 @@ describe('collectStaticEnv', () => {
       locale: 'zh-CN',
       hardwareConcurrency: 10,
       deviceMemory: 16,
-      timezone: expect.any(String),
     })
+    expect(typeof fields.timezone).toBe('string')
   })
 
   it('omits every missing / non-finite API instead of emitting null', () => {

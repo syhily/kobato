@@ -1,5 +1,6 @@
 import type { RangeSelection } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isAtNodeEnd } from '@lexical/selection'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -15,11 +16,11 @@ describe('getSelectedNode', () => {
 
   it('returns the anchor node when anchor and focus are the same', () => {
     const node = { key: 'node' }
-    const selection = {
+    const selection = unsafeCast<RangeSelection>({
       anchor: { getNode: () => node },
       focus: { getNode: () => node },
       isBackward: () => false,
-    } as unknown as RangeSelection
+    })
 
     expect(getSelectedNode(selection)).toBe(node)
   })
@@ -27,13 +28,13 @@ describe('getSelectedNode', () => {
   it('returns the anchor node when moving backward and focus is at the end', () => {
     const anchorNode = { key: 'anchor' }
     const focusNode = { key: 'focus' }
-    const selection = {
+    const selection = unsafeCast<RangeSelection>({
       anchor: { getNode: () => anchorNode },
       focus: { getNode: () => focusNode },
       isBackward: () => true,
-    } as unknown as RangeSelection
+    })
 
-    ;($isAtNodeEnd as ReturnType<typeof vi.fn>).mockReturnValue(true)
+    vi.mocked($isAtNodeEnd).mockReturnValue(true)
 
     expect(getSelectedNode(selection)).toBe(anchorNode)
   })
@@ -41,13 +42,13 @@ describe('getSelectedNode', () => {
   it('returns the focus node when moving backward and focus is not at the end', () => {
     const anchorNode = { key: 'anchor' }
     const focusNode = { key: 'focus' }
-    const selection = {
+    const selection = unsafeCast<RangeSelection>({
       anchor: { getNode: () => anchorNode },
       focus: { getNode: () => focusNode },
       isBackward: () => true,
-    } as unknown as RangeSelection
+    })
 
-    ;($isAtNodeEnd as ReturnType<typeof vi.fn>).mockReturnValue(false)
+    vi.mocked($isAtNodeEnd).mockReturnValue(false)
 
     expect(getSelectedNode(selection)).toBe(focusNode)
   })
@@ -55,13 +56,13 @@ describe('getSelectedNode', () => {
   it('returns the focus node when moving forward and anchor is at the end', () => {
     const anchorNode = { key: 'anchor' }
     const focusNode = { key: 'focus' }
-    const selection = {
+    const selection = unsafeCast<RangeSelection>({
       anchor: { getNode: () => anchorNode },
       focus: { getNode: () => focusNode },
       isBackward: () => false,
-    } as unknown as RangeSelection
+    })
 
-    ;($isAtNodeEnd as ReturnType<typeof vi.fn>).mockReturnValue(true)
+    vi.mocked($isAtNodeEnd).mockReturnValue(true)
 
     expect(getSelectedNode(selection)).toBe(focusNode)
   })
@@ -69,13 +70,13 @@ describe('getSelectedNode', () => {
   it('returns the anchor node when moving forward and anchor is not at the end', () => {
     const anchorNode = { key: 'anchor' }
     const focusNode = { key: 'focus' }
-    const selection = {
+    const selection = unsafeCast<RangeSelection>({
       anchor: { getNode: () => anchorNode },
       focus: { getNode: () => focusNode },
       isBackward: () => false,
-    } as unknown as RangeSelection
+    })
 
-    ;($isAtNodeEnd as ReturnType<typeof vi.fn>).mockReturnValue(false)
+    vi.mocked($isAtNodeEnd).mockReturnValue(false)
 
     expect(getSelectedNode(selection)).toBe(anchorNode)
   })

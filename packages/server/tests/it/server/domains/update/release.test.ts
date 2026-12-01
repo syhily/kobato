@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { get } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
@@ -30,7 +31,7 @@ describe('update/release — fetchLatestRelease cache', () => {
 
   beforeEach(async () => {
     mockFetch.reset()
-    globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
     await clearAllTables(db)
   })
 
@@ -61,11 +62,13 @@ describe('update/release — fetchLatestRelease cache', () => {
     await waitForCached()
 
     vi.setSystemTime(new Date(start.getTime() + 14 * 60 * 1000))
-    expect((await fetchLatestRelease()).tagName).toBe('v6.5.0')
+    const awaited1 = await fetchLatestRelease()
+    expect(awaited1.tagName).toBe('v6.5.0')
     expect(mockFetch.calls).toHaveLength(1)
 
     vi.setSystemTime(new Date(start.getTime() + 16 * 60 * 1000))
-    expect((await fetchLatestRelease()).tagName).toBe('v6.6.0')
+    const awaited2 = await fetchLatestRelease()
+    expect(awaited2.tagName).toBe('v6.6.0')
     expect(mockFetch.calls).toHaveLength(2)
   })
 

@@ -1,6 +1,7 @@
-// @vitest-environment node
 import type { KobatoHonoOptions, HonoLayerLogger } from '@kobato/sdk/options'
 
+// @vitest-environment node
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   buildForwardedRequestHeaders,
   createForwardKobatoFamilies,
@@ -10,7 +11,7 @@ import {
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const silentLogger: HonoLayerLogger = { error: () => {} }
+const silentLogger: HonoLayerLogger = { error: () => undefined }
 
 const FORWARD_OPTIONS: Pick<KobatoHonoOptions, 'kobatoOrigin' | 'requestTimeoutMs' | 'trustedProxies' | 'getLogger'> = {
   kobatoOrigin: 'http://127.0.0.1:4321',
@@ -179,7 +180,7 @@ describe('createForwardKobatoFamilies', () => {
     expect(response.statusText).toBe('Created')
     expect(await response.text()).toBe('upstream')
 
-    const [target, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit & { duplex?: string }]
+    const [target, init] = unsafeCast<[string, RequestInit & { duplex?: string }]>(fetchMock.mock.calls[0])
     expect(target).toBe('http://127.0.0.1:4321/rpc/public/content/bootstrap?x=1')
     expect(init.method).toBe('POST')
     expect(init.body).toBeInstanceOf(ReadableStream)

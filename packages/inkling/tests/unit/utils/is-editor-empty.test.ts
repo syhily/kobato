@@ -8,7 +8,7 @@ describe('isEditorEmpty', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ onError: () => {} })
+    editor = createHeadlessEditor({ onError: () => undefined })
   })
 
   it('returns true for an empty editor', () => {

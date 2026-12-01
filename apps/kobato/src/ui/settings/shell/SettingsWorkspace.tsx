@@ -320,9 +320,9 @@ function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorksp
       <SettingsCloseButton />
       <SettingsMobileBar />
 
-      <aside className="hidden flex-1 basis-[320px] flex-col bg-muted/30 lg:flex">
+      <aside className="hidden flex-1 basis-80 flex-col bg-muted/30 lg:flex">
         <div id="settings-nav-scroller" className="relative flex-1 overflow-y-auto p-8 lg:py-0">
-          <div className="ml-auto flex w-full flex-col lg:max-w-[240px]">
+          <div className="ml-auto flex w-full flex-col lg:max-w-60">
             <SettingsSearchInput />
             <div className="pb-6">
               <SettingsNav items={navItems} />
@@ -333,9 +333,9 @@ function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorksp
 
       <main
         id="settings-content-scroller"
-        className="relative h-full flex-1 overflow-y-auto bg-background pt-12 lg:basis-[800px]"
+        className="relative h-full flex-1 overflow-y-auto bg-background pt-12 lg:basis-200"
       >
-        <div className="px-8 pt-16 pb-editor-pad-bottom lg:max-w-[760px] lg:px-14 lg:pt-0">
+        <div className="px-8 pt-16 pb-editor-pad-bottom lg:max-w-190 lg:px-14 lg:pt-0">
           <div className="flex flex-col gap-16">
             {(['site', 'content', 'service', 'system'] as const).map((group) => (
               <SettingsGroup key={group} title={t(NAV_GROUP_LABEL_KEYS[group])}>

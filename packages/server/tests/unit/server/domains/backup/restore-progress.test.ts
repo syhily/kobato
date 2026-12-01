@@ -1,5 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   resetRestoreMachine,
   startRestoreJob,
@@ -17,10 +18,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function wireIdleMachine() {
   wireRestoreMachine({
-    drain: vi.fn(async () => {}),
-    prepareForSwap: vi.fn(async () => {}),
-    reopenAfterSwap: vi.fn(async () => ({}) as unknown as Database),
-    complete: vi.fn(async () => {}),
+    drain: vi.fn(async () => undefined),
+    prepareForSwap: vi.fn(async () => undefined),
+    reopenAfterSwap: vi.fn(async () => unsafeCast<Database>({})),
+    complete: vi.fn(async () => undefined),
   })
 }
 
@@ -54,11 +55,11 @@ describe('restore progress projection', () => {
   })
 
   it("passes the machine's terminal error through", async () => {
-    const complete = vi.fn(async () => {})
+    const complete = vi.fn(async () => undefined)
     wireRestoreMachine({
-      drain: vi.fn(async () => {}),
-      prepareForSwap: vi.fn(async () => {}),
-      reopenAfterSwap: vi.fn(async () => ({}) as unknown as Database),
+      drain: vi.fn(async () => undefined),
+      prepareForSwap: vi.fn(async () => undefined),
+      reopenAfterSwap: vi.fn(async () => unsafeCast<Database>({})),
       complete,
     })
     expect(tryBeginRestore()).toBe(true)

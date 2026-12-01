@@ -2,6 +2,8 @@ import type { PublicMusicMeta } from '@kobato/api/contracts/public/music'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { MusicEmbedResolver } from '@kobato/server/domains/content/services/lexical/embeds'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+
 function element(type: string, children: unknown[] = [], extra: Record<string, unknown> = {}) {
   return { type, version: 1, children, direction: 'ltr', format: '', indent: 0, ...extra }
 }
@@ -11,7 +13,7 @@ function text(value: string, extra: Record<string, unknown> = {}) {
 }
 
 export function emptyLexicalBody(): LexicalEditorState {
-  return { root: element('root', []) } as LexicalEditorState
+  return unsafeCast<LexicalEditorState>({ root: element('root', []) })
 }
 
 export function serializedEmptyCommentBody(): string {
@@ -19,7 +21,7 @@ export function serializedEmptyCommentBody(): string {
 }
 
 export function lexicalBodyWith(children: unknown[]): LexicalEditorState {
-  return { root: element('root', children) } as LexicalEditorState
+  return unsafeCast<LexicalEditorState>({ root: element('root', children) })
 }
 
 export function lexicalParagraph(value: string) {

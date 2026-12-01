@@ -63,7 +63,7 @@ export function BackupEncryptionCard({ backup }: BackupEncryptionCardProps) {
                   onCheckedChange={field.onChange}
                   save={save}
                 />
-                <FieldLabel htmlFor="backup-encryption-enabled" className="font-normal">
+                <FieldLabel htmlFor="backup-encryption-enabled">
                   {t('admin.settings.backup.encryption.enableLabel')}
                 </FieldLabel>
               </div>

@@ -21,7 +21,7 @@ export const FriendRow = memo(function FriendRow({ friend, disabled, onEdit, onD
 
   return (
     <div className="group relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50">
-      <div className="relative aspect-3/1 w-40 flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-3/1 w-40 shrink-0 overflow-hidden rounded-xl bg-muted">
         <img
           src={friend.poster}
           alt={friend.website}
@@ -66,11 +66,11 @@ export const FriendRow = memo(function FriendRow({ friend, disabled, onEdit, onD
 
       <div className="hidden w-admin-col-narrow shrink-0 justify-end md:flex">
         {friend.visible ? (
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="secondary">
             <EyeIcon className="size-3" /> {t('admin.friends.row.visible')}
           </Badge>
         ) : (
-          <Badge variant="outline" className="gap-1 text-muted-foreground">
+          <Badge variant="quiet">
             <EyeOffIcon className="size-3" /> {t('admin.friends.row.hidden')}
           </Badge>
         )}
@@ -107,11 +107,7 @@ interface FriendDescriptionProps {
 function FriendDescription({ description }: FriendDescriptionProps) {
   return (
     <Tooltip placement="top">
-      <Tooltip.Trigger
-        as="button"
-        type="button"
-        className="cursor-help truncate text-left text-admin-sm text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
+      <Tooltip.Trigger as="button" type="button" variant="hint">
         {description}
       </Tooltip.Trigger>
       <Tooltip.Content>{description}</Tooltip.Content>
@@ -124,14 +120,26 @@ export function FriendsSkeleton() {
     <div className="divide-y">
       {Array.from({ length: 4 }, (_, i) => (
         <div key={`skeleton-${i}`} className="flex items-center gap-4 px-4 py-3">
-          <Skeleton className="aspect-3/1 w-40 shrink-0 rounded-xl" />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-1/3" />
-            <Skeleton className="h-3 w-1/4" />
+          <div className="aspect-3/1 w-40 shrink-0">
+            <Skeleton radius="xl" fill />
           </div>
-          <Skeleton className="hidden h-sidebar-item w-admin-col-narrow md:block" />
-          <Skeleton className="h-sidebar-item w-admin-col-narrow rounded-xl" />
-          <Skeleton className="h-sidebar-item w-admin-col-narrow rounded-xl" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="h-4 w-1/3">
+              <Skeleton fill />
+            </div>
+            <div className="h-3 w-1/4">
+              <Skeleton fill />
+            </div>
+          </div>
+          <div className="hidden h-sidebar-item w-admin-col-narrow md:block">
+            <Skeleton fill />
+          </div>
+          <div className="h-sidebar-item w-admin-col-narrow">
+            <Skeleton radius="xl" fill />
+          </div>
+          <div className="h-sidebar-item w-admin-col-narrow">
+            <Skeleton radius="xl" fill />
+          </div>
         </div>
       ))}
     </div>

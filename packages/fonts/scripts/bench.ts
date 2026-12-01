@@ -3,7 +3,7 @@ import { runFontSplitBenchmark } from '@kobato/fonts/scripts/bench/suite/run'
 
 const argv = process.argv.slice(2)
 if (argv.includes('--help') || argv.includes('-h')) {
-  console.log(USAGE)
+  process.stdout.write(`${USAGE}\n`)
   process.exit(0)
 }
 

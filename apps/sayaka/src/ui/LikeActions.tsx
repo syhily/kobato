@@ -15,7 +15,6 @@ import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import QQIcon from '@/ui/design/icons/brand/qq.svg?react'
 import WechatIcon from '@/ui/design/icons/brand/wechat.svg?react'
 import WeiboIcon from '@/ui/design/icons/brand/weibo.svg?react'
-import { cn } from '@/ui/design/lib/cn'
 import { useHydrated } from '@/ui/design/lib/use-hydrated'
 import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
@@ -194,15 +193,9 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
   return (
     <div className="mt-12 text-center">
       <Button
-        variant="dark"
-        size="lg"
+        variant="like"
+        size="lg-wide"
         shape="pill"
-        className={cn(
-          'px-10',
-          'border-like-bg bg-like-bg hover:border-like-bg-hover hover:bg-like-bg-hover',
-          'transition-[transform,box-shadow,background-color,border-color] duration-200 ease-[cubic-bezier(0.175,0.885,0.32,1.1)] hover:scale-[1.04] hover:shadow-[0_12px_32px_-6px_rgb(0_0_0/0.25)]',
-          'data-[liked=true]:border-like-active data-[liked=true]:bg-like-active data-[liked=true]:text-white data-[liked=true]:shadow-like-active',
-        )}
         title={t('public.like.title')}
         aria-pressed={state.liked}
         aria-label={state.liked ? t('public.like.unlike') : t('public.like.like')}
@@ -211,7 +204,7 @@ export function LikeButton({ permalink, commentKey, likes: initialLikes }: LikeB
         disabled={isPending}
       >
         <HeartIcon
-          className="me-1 mt-[-2px] size-[1.1em] align-middle"
+          className="me-1 -mt-0.5 size-heart align-middle"
           fill="currentColor"
           size="1em"
           strokeWidth={0}
@@ -258,44 +251,47 @@ export function LikeShare({ post }: LikeShareProps) {
 
   return (
     <div className="mt-6 text-center">
-      <Button
-        variant="light"
-        size="iconMd"
-        shape="circle"
-        className="mx-1"
-        render={
-          <a href={`https://connect.qq.com/widget/shareqq/index.html?${qq}`} aria-label={t('public.like.shareQq')} />
-        }
-        title={t('public.like.shareQq')}
-      >
-        <IconButtonContent>
-          <QQIcon className="size-5" />
-        </IconButtonContent>
-      </Button>
-      <QRDialog
-        url={postURL}
-        name={t('public.like.wechatQrHint')}
-        title={t('public.like.shareWechat')}
-        trigger={<WechatIcon className="size-5" />}
-        variant="light"
-        size="iconMd"
-        shape="circle"
-        className="mx-1"
-      />
-      <Button
-        variant="light"
-        size="iconMd"
-        shape="circle"
-        className="mx-1"
-        render={
-          <a href={`https://service.weibo.com/share/share.php?${weibo}`} aria-label={t('public.like.shareWeibo')} />
-        }
-        title={t('public.like.shareWeibo')}
-      >
-        <IconButtonContent>
-          <WeiboIcon className="size-5" />
-        </IconButtonContent>
-      </Button>
+      <span className="mx-1">
+        <Button
+          variant="light"
+          size="iconMd"
+          shape="circle"
+          render={
+            <a href={`https://connect.qq.com/widget/shareqq/index.html?${qq}`} aria-label={t('public.like.shareQq')} />
+          }
+          title={t('public.like.shareQq')}
+        >
+          <IconButtonContent>
+            <QQIcon className="size-5" />
+          </IconButtonContent>
+        </Button>
+      </span>
+      <span className="mx-1">
+        <QRDialog
+          url={postURL}
+          name={t('public.like.wechatQrHint')}
+          title={t('public.like.shareWechat')}
+          trigger={<WechatIcon className="size-5" />}
+          variant="light"
+          size="iconMd"
+          shape="circle"
+        />
+      </span>
+      <span className="mx-1">
+        <Button
+          variant="light"
+          size="iconMd"
+          shape="circle"
+          render={
+            <a href={`https://service.weibo.com/share/share.php?${weibo}`} aria-label={t('public.like.shareWeibo')} />
+          }
+          title={t('public.like.shareWeibo')}
+        >
+          <IconButtonContent>
+            <WeiboIcon className="size-5" />
+          </IconButtonContent>
+        </Button>
+      </span>
     </div>
   )
 }

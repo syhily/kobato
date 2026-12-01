@@ -18,7 +18,7 @@ export function MetricRows({ rows, total, type, onSelect, className }: MetricRow
   const { locale, t } = useI18n()
   return (
     <div className={cn('w-full text-sm', className)}>
-      <div className="flex justify-between border-b leading-[40px]">
+      <div className="flex justify-between border-b leading-10">
         <div className="px-4 text-left align-middle font-medium text-muted-foreground">
           {t('admin.analytics.metrics.name')}
         </div>
@@ -30,6 +30,7 @@ export function MetricRows({ rows, total, type, onSelect, className }: MetricRow
         {rows.map((row) => {
           const percent = total > 0 ? Math.floor((row.visits / total) * 100) || (row.visits ? 1 : 0) : 0
           const clickable = row.name.length > 0 && onSelect !== undefined
+          const shareStyle: { [key: `--${string}`]: string } = { '--share': `${percent}%` }
           return (
             <li key={row.name || '(empty)'} className="border-b last:border-b-0">
               <button
@@ -60,7 +61,7 @@ export function MetricRows({ rows, total, type, onSelect, className }: MetricRow
                   aria-valuemin={0}
                   aria-valuemax={100}
                 >
-                  <span className="block h-full rounded-full bg-chart-1" style={{ width: `${percent}%` }} aria-hidden />
+                  <span className="block h-full w-(--share) rounded-full bg-chart-1" style={shareStyle} aria-hidden />
                 </span>
               </button>
             </li>

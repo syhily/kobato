@@ -1,8 +1,9 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ScrollHandler } from '@kobato/inkling/utils/draggable/ScrollHandler'
 import { afterEach, describe, expect, it } from 'vitest'
 
 function getScrollingElement(): HTMLElement {
-  return (document.scrollingElement || document.documentElement) as HTMLElement
+  return unsafeCast<HTMLElement>(document.scrollingElement || document.documentElement)
 }
 
 describe('ScrollHandler', function () {

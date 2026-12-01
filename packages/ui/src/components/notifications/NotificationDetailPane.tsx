@@ -12,7 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@kobato/ui/components/alert-dialog'
-import { Button, buttonVariants } from '@kobato/ui/components/button'
+import { Button } from '@kobato/ui/components/button'
 import { formatNotificationTime, notificationMeta } from '@kobato/ui/components/notifications/notification-meta'
 import { Textarea } from '@kobato/ui/components/textarea'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
@@ -92,16 +92,21 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
         </Button>
         <span className="text-xs text-muted-foreground">{t(meta.kindLabelId)}</span>
         {isAdmin && item.kind !== 'direct' ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="ml-auto h-7 px-2 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => setRecallConfirmOpen(true)}
-            disabled={recall.isPending}
-          >
-            {recall.isPending ? <Loader2Icon className="size-3.5 animate-spin" /> : <Undo2Icon className="size-3.5" />}
-            {t('notifications.detail.recall')}
-          </Button>
+          <span className="ml-auto">
+            <Button
+              variant="destructive-ghost"
+              size="xs-tight"
+              onClick={() => setRecallConfirmOpen(true)}
+              disabled={recall.isPending}
+            >
+              {recall.isPending ? (
+                <Loader2Icon className="size-3.5 animate-spin" />
+              ) : (
+                <Undo2Icon className="size-3.5" />
+              )}
+              {t('notifications.detail.recall')}
+            </Button>
+          </span>
         ) : null}
       </div>
       <AlertDialog open={recallConfirmOpen} onOpenChange={setRecallConfirmOpen}>
@@ -115,7 +120,7 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
           <AlertDialogFooter>
             <AlertDialogCancel>{t('common.action.cancel')}</AlertDialogCancel>
             <AlertDialogAction
-              className={buttonVariants({ variant: 'destructive' })}
+              variant="destructive"
               disabled={recall.isPending}
               onClick={() => recall.mutate({ id: item.id })}
             >
@@ -124,7 +129,7 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      <div className="flex-1 overflow-y-auto p-4">
         <div className="flex flex-col gap-1">
           <h3 className="text-base font-semibold">{item.title}</h3>
           <p className="text-xs text-muted-foreground">
@@ -133,15 +138,11 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
           </p>
         </div>
         {item.actionUrl !== null ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3 w-fit"
-            onClick={onClose}
-            render={<Link to={item.actionUrl} />}
-          >
-            <ExternalLinkIcon className="size-3.5" /> {t('notifications.detail.openAction')}
-          </Button>
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={onClose} render={<Link to={item.actionUrl} />}>
+              <ExternalLinkIcon className="size-3.5" /> {t('notifications.detail.openAction')}
+            </Button>
+          </div>
         ) : null}
         {threadQuery.isPending ? (
           <div className="flex justify-center py-10">
@@ -155,13 +156,13 @@ export function NotificationDetailPane({ item, isAdmin, onBack, onClose }: Notif
               <div key={message.id} className={cn('flex flex-col gap-1', message.mine ? 'items-end' : 'items-start')}>
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap',
+                    'max-w-message-max rounded-2xl px-3.5 py-2 text-sm wrap-break-word whitespace-pre-wrap',
                     message.mine ? 'rounded-br-sm bg-primary text-primary-foreground' : 'rounded-bl-sm bg-muted',
                   )}
                 >
                   {message.body}
                 </div>
-                <span className="px-1 text-[11px] text-muted-foreground/80">
+                <span className="px-1 text-micro text-muted-foreground/80">
                   {message.mine
                     ? t('notifications.detail.me')
                     : (message.sender?.name ?? t('notifications.detail.system'))}{' '}
@@ -207,22 +208,24 @@ function ReplyComposer({ threadId }: { threadId: string }) {
   return (
     <div className="border-t p-3">
       <div className="flex items-end gap-2">
-        <Textarea
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder={t('notifications.detail.replyPlaceholder')}
-          aria-label={t('notifications.detail.replyAria')}
-          aria-describedby={REPLY_HINT_ID}
-          rows={2}
-          maxLength={5000}
-          className="min-h-10 flex-1 resize-none"
-          onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-              event.preventDefault()
-              submit()
-            }
-          }}
-        />
+        <div className="flex-1">
+          <Textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={t('notifications.detail.replyPlaceholder')}
+            aria-label={t('notifications.detail.replyAria')}
+            aria-describedby={REPLY_HINT_ID}
+            rows={2}
+            maxLength={5000}
+            size="compact"
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault()
+                submit()
+              }
+            }}
+          />
+        </div>
         <Button
           size="icon"
           onClick={submit}
@@ -232,7 +235,7 @@ function ReplyComposer({ threadId }: { threadId: string }) {
           {reply.isPending ? <Loader2Icon className="size-4 animate-spin" /> : <SendIcon className="size-4" />}
         </Button>
       </div>
-      <p id={REPLY_HINT_ID} className="mt-1 px-1 text-[11px] text-muted-foreground/70">
+      <p id={REPLY_HINT_ID} className="mt-1 px-1 text-micro text-muted-foreground/70">
         {t('notifications.detail.replyHint')}
       </p>
     </div>

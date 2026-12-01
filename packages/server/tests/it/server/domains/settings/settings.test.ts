@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -11,6 +12,7 @@ import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hy
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
 import { decryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -190,12 +192,12 @@ async function seedSections(
   bundle: BlogSettingsBundle = fixtureBundle,
   opts: { except?: string[]; override?: Record<string, Record<string, unknown>> } = {},
 ): Promise<void> {
-  for (const key of Object.keys(BUNDLE_SCOPES) as (keyof BlogSettingsBundle)[]) {
+  for (const key of unsafeCast<(keyof BlogSettingsBundle)[]>(Object.keys(BUNDLE_SCOPES))) {
     const scope = BUNDLE_SCOPES[key]
     if (opts.except?.includes(scope)) {
       continue
     }
-    const data = opts.override?.[scope] ?? (bundle[key] as unknown as Record<string, unknown> | null)
+    const data = opts.override?.[scope] ?? unsafeCast<Record<string, unknown> | null>(bundle[key])
     if (data === null) {
       continue
     }
@@ -210,7 +212,7 @@ function readRow(scope: string) {
 }
 
 function readBucket(scope: string, bucket: string): Record<string, unknown> {
-  return (readRow(scope).data as Record<string, unknown>)[bucket] as Record<string, unknown>
+  return assertRecord(assertRecord(readRow(scope).data)[bucket])
 }
 
 beforeEach(async () => {
@@ -241,7 +243,7 @@ describe('services/settings — hydrateBlogSettings', () => {
       .insert(setting)
       .values({
         scope: 'blog.general',
-        data: fixtureBundle.siteIdentity as unknown as Record<string, unknown>,
+        data: assertRecord(fixtureBundle.siteIdentity),
       })
 
     const bundle = await hydrateBlogSettings(db)
@@ -254,7 +256,7 @@ describe('services/settings — hydrateBlogSettings', () => {
     await seedSections(fixtureBundle, {
       override: {
         'blog.mail': {
-          mail: { ...(fixtureBundle.mail!.mail as Record<string, unknown>), smtpPass: undecryptable },
+          mail: { ...assertRecord(fixtureBundle.mail!.mail), smtpPass: undecryptable },
         },
       },
     })
@@ -291,7 +293,7 @@ describe('services/settings — updateBlogSettingsSection', () => {
 
     const row = readRow('blog.general')
     expect(row.updatedBy).toBe(42)
-    const data = row.data as Record<string, unknown>
+    const data = assertRecord(row.data)
     expect(data.title).toBe('雨帆')
     expect(data.settings).toBeUndefined()
     expect(next.bundle?.siteIdentity?.title).toBe('雨帆')
@@ -301,9 +303,9 @@ describe('services/settings — updateBlogSettingsSection', () => {
     await seedSections(fixtureBundle, {
       override: {
         'blog.assets': {
-          ...(fixtureBundle.assets as unknown as Record<string, unknown>),
+          ...assertRecord(fixtureBundle.assets),
           storage: {
-            ...(fixtureBundle.assets!.storage as unknown as Record<string, unknown>),
+            ...assertRecord(fixtureBundle.assets!.storage),
             secretAccessKey: 'STORED',
           },
         },
@@ -330,11 +332,11 @@ describe('services/settings — updateBlogSettingsSection', () => {
     )
 
     const row = readRow('blog.assets')
-    const payload = row.data as Record<string, unknown>
+    const payload = assertRecord(row.data)
     expect(payload.asset).toEqual({ host: 'cdn.test.example', scheme: 'https' })
-    const storage = payload.storage as Record<string, unknown>
+    const storage = assertRecord(payload.storage)
     expect(storage.secretAccessKey).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(storage.secretAccessKey as string)).toBe('STORED')
+    expect(decryptIfNeeded(assertString(storage.secretAccessKey))).toBe('STORED')
   })
 
   it('writes only its own section row when patching a single section (write isolation)', async () => {
@@ -349,7 +351,7 @@ describe('services/settings — updateBlogSettingsSection', () => {
     )
 
     const row = readRow('blog.navigation')
-    expect((row.data as Record<string, unknown>).navigation).toEqual({
+    expect(assertRecord(row.data).navigation).toEqual({
       sideNav: [{ text: 'Home', link: '/' }],
       footerNav: [],
     })
@@ -378,9 +380,9 @@ describe('services/settings — mail section', () => {
     const mail = readBucket('blog.mail', 'mail')
     expect(mail.enabled).toBe(true)
     expect(mail.smtpPass).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(mail.smtpPass as string)).toBe('NEWSMTPPASS')
+    expect(decryptIfNeeded(assertString(mail.smtpPass))).toBe('NEWSMTPPASS')
     expect(mail.mailgunApiKey).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(mail.mailgunApiKey as string)).toBe('NEWMAILGUNKEY')
+    expect(decryptIfNeeded(assertString(mail.mailgunApiKey))).toBe('NEWMAILGUNKEY')
     expect(mail.sender).toBe('noreply@example.com')
   })
 
@@ -435,7 +437,7 @@ describe('services/settings — mail section', () => {
 
     const mail = readBucket('blog.mail', 'mail')
     expect(mail.smtpPass).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(mail.smtpPass as string)).toBe('STOREDSMTPPASS')
+    expect(decryptIfNeeded(assertString(mail.smtpPass))).toBe('STOREDSMTPPASS')
     expect(mail.smtpHost).toBe('smtp.example.com')
     expect(mail.smtpUser).toBe('user')
     expect(mail.smtpSecure).toBe(true)
@@ -483,7 +485,7 @@ describe('services/settings — mail section', () => {
     expect(mail.mailgunDomain).toBe('mg.example.com')
     expect(mail.sender).toBe('noreply@mg.example.com')
     expect(mail.mailgunApiKey).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(mail.mailgunApiKey as string)).toBe('STOREDMAILGUNKEY')
+    expect(decryptIfNeeded(assertString(mail.mailgunApiKey))).toBe('STOREDMAILGUNKEY')
   })
 })
 
@@ -504,10 +506,10 @@ describe('services/settings — comments section', () => {
     )
 
     const comments = readBucket('blog.comments', 'comments')
-    const avatar = comments.avatar as Record<string, unknown>
+    const avatar = assertRecord(comments.avatar)
     expect(avatar.sources).toEqual(['github', 'gravatar', 'qq'])
     expect(comments.githubToken).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(comments.githubToken as string)).toBe('NEWGITHUBTOKEN')
+    expect(decryptIfNeeded(assertString(comments.githubToken))).toBe('NEWGITHUBTOKEN')
   })
 
   it('preserves the stored githubToken when the patch omits it', async () => {
@@ -530,8 +532,8 @@ describe('services/settings — comments section', () => {
 
     const comments = readBucket('blog.comments', 'comments')
     expect(comments.githubToken).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(comments.githubToken as string)).toBe('STOREDGITHUBTOKEN')
-    const avatar = comments.avatar as Record<string, unknown>
+    expect(decryptIfNeeded(assertString(comments.githubToken))).toBe('STOREDGITHUBTOKEN')
+    const avatar = assertRecord(comments.avatar)
     expect(avatar.sources).toEqual(['gravatar'])
     expect(avatar.mirror).toBe('https://gravatar.com/avatar/')
   })
@@ -637,7 +639,7 @@ describe('services/settings — rateLimit section', () => {
       null,
     )
 
-    const row = readRow('blog.rateLimit').data as Record<string, unknown>
+    const row = assertRecord(readRow('blog.rateLimit').data)
     expect(row.signIn).toEqual({ windowSeconds: 600, maxAttempts: 3 })
     expect(row.comment).toEqual(fixtureBundle.rateLimit!.comment)
     expect(row.like).toEqual(fixtureBundle.rateLimit!.like)
@@ -664,9 +666,9 @@ describe('services/settings — cache section', () => {
     )
 
     const cache = readBucket('blog.cache', 'cache')
-    expect((cache.og as Record<string, unknown>).prefix).toBe('opengraph:')
-    expect((cache.calendar as Record<string, unknown>).prefix).toBe('cal:')
-    expect((cache.avatar as Record<string, unknown>).prefix).toBe('gravatar:')
+    expect(assertRecord(cache.og).prefix).toBe('opengraph:')
+    expect(assertRecord(cache.calendar).prefix).toBe('cal:')
+    expect(assertRecord(cache.avatar).prefix).toBe('gravatar:')
     expect(next.bundle?.cache?.cache.og.prefix).toBe('opengraph:')
   })
 
@@ -813,7 +815,7 @@ describe('services/settings — security section', () => {
       null,
     )
 
-    const data = readRow('blog.security').data as Record<string, unknown>
+    const data = assertRecord(readRow('blog.security').data)
     expect(data.cors).toEqual({
       enabled: true,
       origins: ['https://example.com', 'https://app.example.com'],
@@ -892,7 +894,7 @@ describe('services/settings — section patch merge', () => {
     expect(mail.smtpRejectUnauthorized).toBe(false)
     expect(mail.transport).toBe('smtp')
     expect(mail.smtpPass).toMatch(/^enc2:/)
-    expect(decryptIfNeeded(mail.smtpPass as string)).toBe('STORED-SMTP-PASS')
+    expect(decryptIfNeeded(assertString(mail.smtpPass))).toBe('STORED-SMTP-PASS')
   })
 
   it('rejects an unknown key inside a nested bucket with the issue list', async () => {
@@ -901,8 +903,8 @@ describe('services/settings — section patch merge', () => {
     )
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as InstanceType<typeof DomainError>).code).toBe('BAD_REQUEST')
-    expect((error as InstanceType<typeof DomainError>).issues).toEqual([
+    expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
+    expect(assertInstance(error, DomainError).issues).toEqual([
       {
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
@@ -918,8 +920,8 @@ describe('services/settings — section patch merge', () => {
     const error = await updateBlogSettingsSection(db, 'mail', { bogus: {} }, null).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as InstanceType<typeof DomainError>).code).toBe('BAD_REQUEST')
-    expect((error as InstanceType<typeof DomainError>).issues).toEqual([
+    expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
+    expect(assertInstance(error, DomainError).issues).toEqual([
       {
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
@@ -975,7 +977,7 @@ describe('services/settings — section patch merge', () => {
 
     await updateBlogSettingsSection(db, 'security', { cors: { enabled: true } }, null)
 
-    const row = readRow('blog.security').data as Record<string, unknown>
+    const row = assertRecord(readRow('blog.security').data)
     expect(row.cors).toEqual({ enabled: true, origins: ['https://a.example.com', 'https://b.example.com'] })
     expect(row.csrf).toEqual({ enabled: true, exemptPaths: ['/webhook/github'] })
     expect(row.passkey).toEqual({ enabled: false })

@@ -4,7 +4,7 @@ import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { resolveMathArtifact } from '@kobato/inkling/nodes/base/nodes/math/math-artifacts'
 import { MATH_HTML_CONFIG } from '@kobato/inkling/nodes/base/render-context'
 import DOMPurify from 'dompurify'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 interface MathPreviewState {
   html: string | null
   error: string | null
@@ -52,7 +52,7 @@ function MathLivePreview({ tex, renderMath }: MathLivePreviewProps) {
 
   if (renderMath && preview.error) {
     return (
-      <div className="text-red px-2 py-[0.6rem] font-sans text-sm" data-inkling-math-preview="error">
+      <div className="px-2 py-1.5 font-sans text-sm text-red" data-inkling-math-preview="error">
         {preview.error}
       </div>
     )
@@ -61,7 +61,7 @@ function MathLivePreview({ tex, renderMath }: MathLivePreviewProps) {
   if (renderMath && preview.html) {
     return (
       <div
-        className="px-2 py-[0.6rem]"
+        className="px-2 py-1.5"
         data-inkling-math-preview="artifact"
         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(preview.html, MATH_HTML_CONFIG) }}
       />
@@ -70,7 +70,7 @@ function MathLivePreview({ tex, renderMath }: MathLivePreviewProps) {
 
   return (
     <pre
-      className="border-grey-200 bg-grey-100 text-grey-900 dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400 rounded-md border px-2 py-[0.6rem] font-mono text-[1.6rem] leading-9 whitespace-pre-wrap"
+      className="rounded-md border border-grey-200 bg-grey-100 px-2 py-1.5 font-mono text-ui-lg leading-9 whitespace-pre-wrap text-grey-900 dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400"
       data-inkling-math-preview="tex"
     >
       <code>{tex}</code>
@@ -90,7 +90,7 @@ function MathDisplay({ tex, mathml, svg }: MathDisplayProps) {
   if (artifact) {
     return (
       <div
-        className="px-2 py-[0.6rem]"
+        className="px-2 py-1.5"
         data-inkling-math-display="artifact"
         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(artifact.html, MATH_HTML_CONFIG) }}
       />
@@ -98,7 +98,7 @@ function MathDisplay({ tex, mathml, svg }: MathDisplayProps) {
   }
 
   return (
-    <pre className="border-grey-200 bg-grey-100 text-grey-900 dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400 rounded-md border px-2 py-[0.6rem] font-mono text-[1.6rem] leading-9 whitespace-pre-wrap">
+    <pre className="rounded-md border border-grey-200 bg-grey-100 px-2 py-1.5 font-mono text-ui-lg leading-9 whitespace-pre-wrap text-grey-900 dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400">
       <code>{tex}</code>
     </pre>
   )
@@ -116,6 +116,11 @@ interface MathCardProps {
 
 export function MathCard({ tex, mathml, svg, isEditing, renderMath, updateTex, onEscape }: MathCardProps) {
   const labels = useInklingLabels()
+  const texInputRef = useRef<HTMLTextAreaElement | null>(null)
+
+  useEffect(() => {
+    texInputRef.current?.focus()
+  }, [])
 
   if (!isEditing) {
     return <MathDisplay mathml={mathml} svg={svg} tex={tex} />
@@ -125,8 +130,8 @@ export function MathCard({ tex, mathml, svg, isEditing, renderMath, updateTex, o
     <div className="not-inkling-prose flex flex-col gap-2">
       <textarea
         aria-label={labels['aria.mathTexSource']}
-        autoFocus={true}
-        className="border-grey-200 bg-grey-100 text-grey-900 dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400 min-h-20 w-full rounded-md border px-2 py-[0.6rem] font-mono text-[1.6rem] leading-9 focus-visible:outline-none"
+        ref={texInputRef}
+        className="min-h-20 w-full rounded-md border border-grey-200 bg-grey-100 px-2 py-1.5 font-mono text-ui-lg leading-9 text-grey-900 focus-visible:outline-none dark:border-grey-900 dark:bg-grey-950 dark:text-grey-400"
         data-testid="math-card-tex"
         placeholder={labels['math.tex.placeholder']}
         rows={3}

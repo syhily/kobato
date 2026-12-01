@@ -1,5 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { CardConfig } from '@kobato/inkling'
+import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 import { orpc } from '@kobato/api/browser/client'
 

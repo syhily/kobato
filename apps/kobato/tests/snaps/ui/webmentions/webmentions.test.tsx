@@ -1,13 +1,13 @@
 import type { AdminWebmentionWire } from '@kobato/api/contracts/admin/webmentions'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { WebmentionInboxView } from '@/ui/webmentions/WebmentionInboxView'
 import { WebmentionsView } from '@/ui/webmentions/WebmentionsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 function makeMention(overrides: Partial<AdminWebmentionWire> = {}): AdminWebmentionWire {
   return {
@@ -47,14 +47,43 @@ beforeEach(() => {
     hasNextPage: false,
     error: null,
     fetchNextPage: vi.fn(),
+    isPending: false,
+    isError: false,
+    isFetchNextPageError: false,
+    refetch: vi.fn(),
   }
-  queryMocks.mutation = { mutate: vi.fn(), isPending: false }
-  queryMocks.queryClient = { invalidateQueries: vi.fn(), setQueryData: vi.fn(), removeQueries: vi.fn() }
+  queryMocks.mutation = {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    error: null,
+  }
+  queryMocks.queryClient = {
+    invalidateQueries: vi.fn(),
+    setQueryData: vi.fn(),
+    removeQueries: vi.fn(),
+    cancelQueries: vi.fn(),
+  }
 })
 
 describe('snapshot: WebmentionInboxView', () => {
   it('renders the empty state', () => {
-    queryMocks.infinite = { ...queryMocks.infinite, data: { pages: [inboxPage([])] } }
+    queryMocks.infinite = {
+      ...queryMocks.infinite,
+      data: { pages: [inboxPage([])] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<WebmentionInboxView />, '/admin/webmentions'))
     expect(html).toContain('暂无收到的 Webmention')
   })
@@ -78,6 +107,16 @@ describe('snapshot: WebmentionInboxView', () => {
           ]),
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<WebmentionInboxView />, '/admin/webmentions'))
     expect(html).toContain('待审核')
@@ -112,6 +151,16 @@ describe('snapshot: WebmentionInboxView', () => {
           ]),
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<WebmentionInboxView />, '/admin/webmentions'))
     expect(html).toContain('已隐藏')
@@ -122,7 +171,20 @@ describe('snapshot: WebmentionInboxView', () => {
   })
 
   it('renders the status filter tabs', () => {
-    queryMocks.infinite = { ...queryMocks.infinite, data: { pages: [inboxPage([])] } }
+    queryMocks.infinite = {
+      ...queryMocks.infinite,
+      data: { pages: [inboxPage([])] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<WebmentionInboxView />, '/admin/webmentions'))
     for (const label of ['全部', '待审核', '已批准', '已拒绝', '已隐藏']) {
       expect(html).toContain(label)
@@ -132,7 +194,20 @@ describe('snapshot: WebmentionInboxView', () => {
 
 describe('snapshot: WebmentionsView', () => {
   it('renders the page header with both direction tabs, inbox active by default', () => {
-    queryMocks.infinite = { ...queryMocks.infinite, data: { pages: [inboxPage([])] } }
+    queryMocks.infinite = {
+      ...queryMocks.infinite,
+      data: { pages: [inboxPage([])] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<WebmentionsView tab="inbox" onTabChange={vi.fn()} />, '/admin/webmentions'))
     expect(html).toContain('Webmention 管理')
     expect(html).toContain('接收审核')
@@ -141,7 +216,20 @@ describe('snapshot: WebmentionsView', () => {
   })
 
   it('honours tab="outbox" (the ?tab= deep link) and shows the task-center link', () => {
-    queryMocks.infinite = { ...queryMocks.infinite, data: { pages: [{ rows: [], total: 0, hasMore: false }] } }
+    queryMocks.infinite = {
+      ...queryMocks.infinite,
+      data: { pages: [{ rows: [], total: 0, hasMore: false }] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderInRouter(<WebmentionsView tab="outbox" onTabChange={vi.fn()} />, '/admin/webmentions?tab=outbox'),
     )

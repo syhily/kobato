@@ -84,7 +84,7 @@ describe('components/document-shell/DocumentProviders', () => {
           </DocumentProviders>
         </DocumentFactsProvider>,
       ),
-    ).toThrowError(/I18nProvider/)
+    ).toThrow(/I18nProvider/)
   })
 
   it('mounts locale sync on the document locale and revision (a publish carries the revision)', () => {

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   createSequentialReadv,
   createSequentialWritev,
@@ -88,7 +89,7 @@ describe('infra/sea/sea-vfs-fs-patch — createSequentialWritev', () => {
     })
     expect(result?.written).toBe(3)
     expect(result?.error).toBeInstanceOf(Error)
-    expect((result?.error as NodeJS.ErrnoException | undefined)?.code).toBe('ENOSPC')
+    expect(unsafeCast<NodeJS.ErrnoException | undefined>(result?.error)?.code).toBe('ENOSPC')
     expect(calls).toHaveLength(2)
   })
 

@@ -18,7 +18,7 @@ import {
   SEA_SMOKE_WORKER_BUNDLE_KEY,
   type SeaAssetCodec,
 } from '@kobato/base/distribution/sea-assets'
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { run } from '@kobato/pack/sea/exec'
 import {
   workspaceClientBuildDir,
@@ -103,8 +103,20 @@ export function isDrizzleSnapshotArtifact(posixRelativePath: string): boolean {
   )
 }
 
+function isPackageJsonShape(value: unknown): value is PackageJsonShape {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parsePackageJson(source: string, origin: string): PackageJsonShape {
+  const parsed: unknown = JSON.parse(source)
+  if (!isPackageJsonShape(parsed)) {
+    throw new Error(`${origin}: package.json is not a JSON object`)
+  }
+  return parsed
+}
+
 async function readJson(path: string): Promise<PackageJsonShape> {
-  return JSON.parse(await readFile(path, 'utf-8'))
+  return parsePackageJson(await readFile(path, 'utf-8'), path)
 }
 
 async function listFiles(root: string) {
@@ -163,7 +175,7 @@ function findPlatformPackage(
     const reason = error instanceof Error ? error.message : String(error)
     fail(`Native package ${entryName} is not installed. Run pnpm install first.\n${reason}`)
   }
-  const pkg: PackageJsonShape = JSON.parse(readFileSync(join(entryRoot, 'package.json'), 'utf-8'))
+  const pkg = parsePackageJson(readFileSync(join(entryRoot, 'package.json'), 'utf-8'), entryRoot)
   const storeDir = entryName.startsWith('@') ? dirname(dirname(entryRoot)) : dirname(entryRoot)
 
   const matches: InstalledPackage[] = []
@@ -385,7 +397,7 @@ export async function collectSeaAssets(app: SeaApp = 'kobato') {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { assets, manifest, stats } = await collectSeaAssets()
   const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1)
-  console.log(
+  writeLine(
     `Collected ${assets.size} assets for ${manifest.target} (${manifest.files.length} manifest files, ` +
       `${mb(stats.rawBytes)} MB raw -> ${mb(stats.packedBytes)} MB packed)`,
   )

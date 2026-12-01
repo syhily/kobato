@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
@@ -18,7 +19,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -134,7 +135,7 @@ describe('registerMouseEvents', () => {
     const cleanup = registerMouseEvents(editor, { containerElem })
 
     const removeTargetOnCapture = (event: Event) => {
-      ;(event.target as HTMLElement).remove()
+      unsafeCast<HTMLElement>(event.target).remove()
     }
     document.addEventListener('mousedown', removeTargetOnCapture, true)
     outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))

@@ -33,11 +33,13 @@ export function DraftConflictDialog({
 
   return (
     <Dialog open={open}>
-      <DialogContent className="max-h-dialog-max-h max-w-5xl">
+      <DialogContent height="viewport" width="5xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <ArrowRightLeftIcon className="size-4" />
-            {t('admin.editor.conflict.title')}
+          <DialogTitle>
+            <span className="flex items-center gap-2">
+              <ArrowRightLeftIcon className="size-4" />
+              {t('admin.editor.conflict.title')}
+            </span>
           </DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">{t('admin.editor.conflict.description')}</p>

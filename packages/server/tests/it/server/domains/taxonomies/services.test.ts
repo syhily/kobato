@@ -1,7 +1,9 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -102,7 +104,7 @@ describe('taxonomies/shared — blocked-delete descriptor', () => {
 describe('taxonomies/shared — ensureUniqueOnCreateTaxonomy', () => {
   it('throws CONFLICT when name already exists', async () => {
     const { ensureUniqueOnCreateTaxonomy } = await import('@kobato/server/domains/taxonomies/shared')
-    const dupName = async () => ({ id: 1, name: 'X' }) as never
+    const dupName = async () => unsafeCast<never>({ id: 1, name: 'X' })
     const noSlug = async () => null
     await expect(ensureUniqueOnCreateTaxonomy(dupName, noSlug, 'X', 'x', 'tag')).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -111,7 +113,7 @@ describe('taxonomies/shared — ensureUniqueOnCreateTaxonomy', () => {
   it('throws CONFLICT when slug already exists', async () => {
     const { ensureUniqueOnCreateTaxonomy } = await import('@kobato/server/domains/taxonomies/shared')
     const noName = async () => null
-    const dupSlug = async () => ({ id: 1, name: 'X' }) as never
+    const dupSlug = async () => unsafeCast<never>({ id: 1, name: 'X' })
     await expect(ensureUniqueOnCreateTaxonomy(noName, dupSlug, 'X', 'x', 'tag')).rejects.toMatchObject({
       code: 'CONFLICT',
     })
@@ -126,7 +128,7 @@ describe('taxonomies/shared — ensureUniqueOnCreateTaxonomy', () => {
 describe('taxonomies/shared — ensureUniqueOnUpdateTaxonomy', () => {
   it('throws CONFLICT when the new name is taken by another row', async () => {
     const { ensureUniqueOnUpdateTaxonomy } = await import('@kobato/server/domains/taxonomies/shared')
-    const dupName = async () => ({ id: 2, name: 'X' }) as never
+    const dupName = async () => unsafeCast<never>({ id: 2, name: 'X' })
     const none = async () => null
     await expect(ensureUniqueOnUpdateTaxonomy(dupName, none, 1, 'X', 'Old', 'x', 'x', 'tag')).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -134,7 +136,7 @@ describe('taxonomies/shared — ensureUniqueOnUpdateTaxonomy', () => {
   })
   it('skips the check when name and slug are unchanged', async () => {
     const { ensureUniqueOnUpdateTaxonomy } = await import('@kobato/server/domains/taxonomies/shared')
-    const dup = async () => ({ id: 2 }) as never
+    const dup = async () => unsafeCast<never>({ id: 2 })
     await expect(
       ensureUniqueOnUpdateTaxonomy(dup, dup, 1, 'Same', 'Same', 'same', 'same', 'tag'),
     ).resolves.toBeUndefined()
@@ -266,8 +268,8 @@ describe('taxonomies/tags/service — deleteAdminTag', () => {
     const { deleteAdminTag } = await import('@kobato/server/domains/taxonomies/tags/service')
     const error = await deleteAdminTag(db, id).catch((e: unknown) => e)
     expect(error).toMatchObject({ code: 'CONFLICT' })
-    expect((error as Error).message).toContain('Hidden Post')
-    expect((error as Error).message).toContain('Scheduled Post')
+    expect(assertInstance(error, Error).message).toContain('Hidden Post')
+    expect(assertInstance(error, Error).message).toContain('Scheduled Post')
   })
 })
 
@@ -401,8 +403,8 @@ describe('taxonomies/categories/services/mutate — deleteAdminCategory', () => 
     const { deleteAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/services/mutate')
     const error = await deleteAdminCategory(db, id).catch((e: unknown) => e)
     expect(error).toMatchObject({ code: 'CONFLICT' })
-    expect((error as Error).message).toContain('Hidden Post')
-    expect((error as Error).message).toContain('Scheduled Post')
+    expect(assertInstance(error, Error).message).toContain('Hidden Post')
+    expect(assertInstance(error, Error).message).toContain('Scheduled Post')
   })
   it('returns false when the category does not exist', async () => {
     const { deleteAdminCategory } = await import('@kobato/server/domains/taxonomies/categories/services/mutate')

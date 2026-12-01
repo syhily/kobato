@@ -31,7 +31,7 @@ interface ToolbarProps {
 function AdminListPageToolbar({ children }: ToolbarProps) {
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4">{children}</CardContent>
+      <CardContent layout="stack">{children}</CardContent>
     </Card>
   )
 }

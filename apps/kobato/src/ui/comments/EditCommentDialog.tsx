@@ -66,7 +66,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('admin.comments.edit.title')}</DialogTitle>
           <DialogDescription>{t('admin.comments.edit.description')}</DialogDescription>

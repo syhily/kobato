@@ -1,8 +1,10 @@
+import '@kobato/inkling/register-card-decorate-adapter'
 import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
 import type { InklingHostWrapOptions } from '@kobato/inkling/tests/utils/host'
 import type { ComponentProps } from 'react'
 
-import { InklingHostComposer } from '@kobato/inkling'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
 import { wrapWithInklingHost } from '@kobato/inkling/tests/utils/host'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 import { render, screen } from '@testing-library/react'
@@ -67,8 +69,8 @@ describe('InklingHostComposer — host constants', () => {
   it('forwards the node set, seed, ui-prefs flags, host integration, and the surface child untouched', () => {
     const nodes = [] as NonNullable<ComposerProps['nodes']>
     const seed = emptyLexicalBody()
-    const fileUploader = vi.fn() as never
-    const cardConfig = { image: { captionEnabled: true } } as never
+    const fileUploader = unsafeCast<NonNullable<InklingComposerProps['fileUploader']>>(vi.fn())
+    const cardConfig = unsafeCast<NonNullable<InklingComposerProps['cardConfig']>>({ image: { captionEnabled: true } })
     renderComposer({
       nodes,
       initialEditorState: seed,

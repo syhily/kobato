@@ -1,5 +1,6 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { cn } from '@kobato/ui/lib/cn'
+import { cva, type VariantProps } from '@kobato/ui/lib/cva'
 import {
   type ComponentProps,
   type ReactNode,
@@ -12,7 +13,7 @@ import {
 export type TooltipPlacement = 'top' | 'left'
 
 const PUBLIC_BASE_CLASS =
-  'pointer-events-none relative w-max max-w-[min(24rem,calc(100vw-1rem))] rounded-xs bg-canvas px-2.5 py-1.5 text-admin-sm leading-[1.6] text-ink-1 shadow-tooltip'
+  'pointer-events-none relative w-max max-w-tooltip rounded-xs bg-canvas px-2.5 py-1.5 text-admin-sm leading-tooltip text-ink-1 shadow-tooltip'
 
 const ARROW_CLASS =
   'before:absolute before:size-0 before:border-solid' +
@@ -50,19 +51,41 @@ function TooltipRoot({ children, placement = 'top' }: TooltipRootProps) {
   )
 }
 
+const tooltipTriggerVariants = cva('', {
+  variants: {
+    variant: {
+      hint: 'cursor-help truncate text-left text-admin-sm text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      icon: 'inline-flex cursor-help text-muted-foreground transition-colors hover:text-foreground',
+    },
+  },
+})
+
 export interface TooltipTriggerProps extends ButtonHTMLAttributes<HTMLElement> {
   as?: keyof JSX.IntrinsicElements
   children: ReactNode
   closeOnClick?: boolean
+  variant?: VariantProps<typeof tooltipTriggerVariants>['variant']
 }
 
-function TooltipTrigger({ as = 'button', type = 'button', children, closeOnClick, ...rest }: TooltipTriggerProps) {
+function TooltipTrigger({
+  as = 'button',
+  type = 'button',
+  children,
+  closeOnClick,
+  variant,
+  className,
+  ...rest
+}: TooltipTriggerProps) {
   const Comp = as as ElementType
   return (
     <BaseTooltip.Trigger
       closeOnClick={closeOnClick}
       render={
-        <Comp type={as === 'button' ? type : undefined} {...rest}>
+        <Comp
+          type={as === 'button' ? type : undefined}
+          className={cn(tooltipTriggerVariants({ variant }), className)}
+          {...rest}
+        >
           {children}
         </Comp>
       }

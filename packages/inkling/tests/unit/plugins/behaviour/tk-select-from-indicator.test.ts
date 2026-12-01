@@ -1,4 +1,4 @@
-import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { $createTKNode, TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
 import { SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $selectTkFromIndicator } from '@kobato/inkling/plugins/behaviour/tk-tracking'

@@ -25,6 +25,8 @@ export function ProgressSlider({
 
   const pct = max > 0 ? (value / max) * 100 : 0
   const isVertical = orientation === 'vertical'
+  const fillStyle: { [key: `--${string}`]: string } = { '--slider-pct': `${pct}%`, '--slider-accent': accent }
+  const thumbStyle: { [key: `--${string}`]: string } = { '--slider-thumb-pos': `calc(${pct}% - 6px)` }
 
   const computeValueFromEvent = useCallback(
     (clientX: number, clientY: number): number => {
@@ -108,36 +110,22 @@ export function ProgressSlider({
       }}
     >
       <div
-        className="absolute rounded-full"
-        style={
-          isVertical
-            ? { bottom: '0', left: '0', width: '100%', height: `${pct}%`, backgroundColor: accent }
-            : { top: '0', left: '0', height: '100%', width: `${pct}%`, backgroundColor: accent }
-        }
+        className={cn(
+          'absolute left-0 rounded-full bg-(--slider-accent)',
+          isVertical ? 'bottom-0 h-(--slider-pct) w-full' : 'top-0 h-full w-(--slider-pct)',
+        )}
+        style={fillStyle}
       />
 
       <div
         className={cn(
-          'absolute rounded-full bg-ink-1 opacity-0 transition-opacity',
+          'absolute size-3 rounded-full bg-ink-1 opacity-0 transition-opacity',
+          isVertical
+            ? 'bottom-(--slider-thumb-pos) left-1/2 -translate-x-1/2'
+            : 'top-1/2 left-(--slider-thumb-pos) -translate-y-1/2',
           (hovering || dragging) && 'opacity-100',
         )}
-        style={
-          isVertical
-            ? {
-                left: '50%',
-                bottom: `calc(${pct}% - 6px)`,
-                width: '12px',
-                height: '12px',
-                transform: 'translateX(-50%)',
-              }
-            : {
-                top: '50%',
-                left: `calc(${pct}% - 6px)`,
-                width: '12px',
-                height: '12px',
-                transform: 'translateY(-50%)',
-              }
-        }
+        style={thumbStyle}
       />
     </div>
   )

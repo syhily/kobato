@@ -1,10 +1,10 @@
 import { Image } from '@kobato/ui/components/Image'
-import { LazyAnimatePresence, LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
+import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { formatTime } from '@/ui/music/player/format-time'
@@ -45,19 +45,19 @@ export function AdminMusicPlayerBar() {
   }, [currentIndex, playlist.length, playIndex])
 
   const accent = extractedColor ?? 'var(--brand)'
-  const playButtonStyle = useMemo(() => ({ backgroundColor: accent }), [accent])
+  const playButtonStyle: { [key: `--${string}`]: string } = { '--player-accent': accent }
 
   if (!visible) {
     return null
   }
 
   return (
-    <div className={cn('relative z-[1100] h-20 shrink-0 border-t border-line', 'bg-canvas/95 backdrop-blur-xl')}>
+    <div className={cn('relative z-1100 h-20 shrink-0 border-t border-line', 'bg-canvas/95 backdrop-blur-xl')}>
       <div className="flex h-full items-center px-4">
-        <LazyAnimatePresence mode="wait" initial={false} custom={direction}>
-          <LazyMotionDiv
+        <EagerAnimatePresence mode="wait" initial={false} custom={direction}>
+          <EagerMotionDiv
             key={currentTrack.id}
-            className="flex w-auto min-w-0 items-center gap-3 md:w-[30%]"
+            className="flex w-auto min-w-0 items-center gap-3 md:w-3/10"
             custom={direction}
             variants={trackInfoVariants}
             initial="enter"
@@ -66,13 +66,9 @@ export function AdminMusicPlayerBar() {
             transition={transitions.trackSwap}
           >
             {currentTrack.coverUrl ? (
-              <Image
-                src={currentTrack.coverUrl}
-                alt=""
-                width={56}
-                height={56}
-                className="size-14 shrink-0 rounded-sm object-cover"
-              />
+              <div className="size-14 shrink-0">
+                <Image src={currentTrack.coverUrl} alt="" width={56} height={56} fill radius="sm" fit="cover" />
+              </div>
             ) : (
               <div className="size-14 shrink-0 rounded-sm bg-surface-dim" />
             )}
@@ -80,8 +76,8 @@ export function AdminMusicPlayerBar() {
               <p className="truncate text-sm font-semibold text-ink-1">{currentTrack.name}</p>
               <p className="truncate text-xs text-ink-3">{currentTrack.artist.join(' / ')}</p>
             </div>
-          </LazyMotionDiv>
-        </LazyAnimatePresence>
+          </EagerMotionDiv>
+        </EagerAnimatePresence>
 
         <div className="flex flex-1 flex-col items-center gap-1">
           <div className="flex items-center gap-4">
@@ -97,7 +93,7 @@ export function AdminMusicPlayerBar() {
             <button
               type="button"
               onClick={toggle}
-              className="flex size-10 items-center justify-center rounded-full text-primary-foreground transition-transform hover:scale-105"
+              className="flex size-10 items-center justify-center rounded-full bg-(--player-accent) text-primary-foreground transition-transform hover:scale-105"
               style={playButtonStyle}
               aria-label={isPlaying ? t('music.pause') : t('music.play')}
             >
@@ -128,7 +124,7 @@ export function AdminMusicPlayerBar() {
           </div>
         </div>
 
-        <div className="flex w-auto min-w-0 items-center justify-end gap-3 md:w-[30%]">
+        <div className="flex w-auto min-w-0 items-center justify-end gap-3 md:w-3/10">
           <div className="group/volume relative flex items-center">
             <button
               type="button"

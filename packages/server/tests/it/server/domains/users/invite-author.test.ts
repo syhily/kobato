@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
@@ -42,7 +43,7 @@ beforeAll(async () => {
     const probe = createServer()
     probe.once('error', reject)
     probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address() as { port: number }
+      const { port } = unsafeCast<{ port: number }>(probe.address())
       probe.close(() => resolve(port))
     })
   })
@@ -144,11 +145,11 @@ describe('integration / inviteAuthorWithRollback', () => {
   })
 
   it('preserves atomicity when the token store fails mid-transaction', async () => {
-    const ddlRows = await sqliteOf(db).all<{ type: string; name: string; sql: string }>(
+    const ddlRows = sqliteOf(db).all<{ type: string; name: string; sql: string }>(
       sql`SELECT type, name, sql FROM sqlite_master WHERE tbl_name = 'verification' AND sql IS NOT NULL ORDER BY type = 'index', name`,
     )
     expect(ddlRows.length).toBeGreaterThan(1)
-    await sqliteOf(db).run(sql`DROP TABLE verification`)
+    sqliteOf(db).run(sql`DROP TABLE verification`)
 
     try {
       await expect(
@@ -159,7 +160,7 @@ describe('integration / inviteAuthorWithRollback', () => {
       expect(row).toBeNull()
     } finally {
       for (const row of ddlRows) {
-        await sqliteOf(db).run(sql.raw(row.sql))
+        sqliteOf(db).run(sql.raw(row.sql))
       }
     }
   })

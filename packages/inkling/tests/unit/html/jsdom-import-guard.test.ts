@@ -33,14 +33,12 @@ describe('jsdom import guard', () => {
     expect(importers).toEqual(ALLOWED_JSDOM_IMPORTERS)
   })
 
-  it('the React barrel never re-exports the headless conversion modules', () => {
+  it('shared-exports never imports the headless conversion modules', () => {
     const HEADLESS_MODULES = /headless-(html|dom|editor)/
-    for (const barrel of ['packages/inkling/src/index.ts', 'packages/inkling/src/shared-exports.ts']) {
-      const specifiers = importSpecifiers(readFileSync(barrel, 'utf8'))
-      expect(
-        specifiers.filter((specifier) => HEADLESS_MODULES.test(specifier)),
-        `${barrel} must not re-export the headless conversion surface`,
-      ).toEqual([])
-    }
+    const specifiers = importSpecifiers(readFileSync(join('packages', 'inkling', 'src', 'shared-exports.ts'), 'utf8'))
+    expect(
+      specifiers.filter((specifier) => HEADLESS_MODULES.test(specifier)),
+      'shared-exports must not re-export the headless conversion surface',
+    ).toEqual([])
   })
 })

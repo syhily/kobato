@@ -1,6 +1,7 @@
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { contentBootstrap } from '@kobato/server/http/controllers/public/content-bootstrap.controller'
 import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -36,9 +37,9 @@ async function bootstrap(
     throw new Error('no route matched for /rpc/public/content/bootstrap')
   }
   expect(result.response.status).toBe(200)
-  const payload = (await result.response.json()) as {
+  const payload = unsafeCast<{
     json: { i18n: { messages: Record<string, string>; locale: string } }
-  }
+  }>(await result.response.json())
   return payload.json.i18n
 }
 

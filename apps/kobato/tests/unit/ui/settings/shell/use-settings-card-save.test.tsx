@@ -217,7 +217,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
             type="button"
             onClick={() => {
               form.setValue('enabled', true)
-              save('enabled')
+              void save('enabled')
             }}
           >
             toggle
@@ -254,7 +254,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
             type="button"
             onClick={() => {
               form.setValue('enabled', true)
-              save('enabled')
+              void save('enabled')
             }}
           >
             toggle

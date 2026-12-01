@@ -1,10 +1,10 @@
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { ReactNode } from 'react'
 
-import { LazyAnimatePresence, LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
+import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -179,14 +179,16 @@ function CollageBackground({ allCoverUrls }: { allCoverUrls: string[] }) {
     }
   }, [grid.count])
 
+  const gridStyle: { [key: `--${string}`]: string } = { '--hero-cols': `repeat(${grid.cols}, 1fr)` }
+
   return (
     <div ref={containerRef} className="absolute inset-0 overflow-hidden">
       {cells.length > 0 && grid.count > 0 && (
-        <div className="grid w-full" style={{ gridTemplateColumns: `repeat(${grid.cols}, 1fr)` }}>
+        <div className="grid w-full grid-cols-(--hero-cols)" style={gridStyle}>
           {cells.map((cell) => (
             <div key={cell.id} className="relative aspect-square overflow-hidden">
-              <LazyAnimatePresence>
-                <LazyMotionDiv
+              <EagerAnimatePresence>
+                <EagerMotionDiv
                   key={`${cell.id}-${cell.url}`}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -194,9 +196,9 @@ function CollageBackground({ allCoverUrls }: { allCoverUrls: string[] }) {
                   transition={transitions.fade}
                   className="absolute inset-0"
                 >
-                  <img src={cell.url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                </LazyMotionDiv>
-              </LazyAnimatePresence>
+                  <img src={cell.url} alt="" className="size-full object-cover" loading="lazy" />
+                </EagerMotionDiv>
+              </EagerAnimatePresence>
             </div>
           ))}
         </div>
@@ -209,24 +211,26 @@ function CollageBackground({ allCoverUrls }: { allCoverUrls: string[] }) {
 
 function PlayingBackground({ coverUrl, extractedColor }: { coverUrl: string; extractedColor: string | null }) {
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const blurStyle: { [key: `--${string}`]: string } = { '--hero-blur': '48px' }
+  const glowStyle: { [key: `--${string}`]: string } = {
+    '--hero-glow': `radial-gradient(ellipse at 50% 30%, ${extractedColor}40 0%, transparent 60%)`,
+  }
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <LazyMotionDiv
+      <EagerMotionDiv
         className="absolute inset-0"
         animate={prefersReducedMotion ? { scale: 1.1 } : { scale: [1.05, 1.2] }}
         transition={prefersReducedMotion ? { duration: 0 } : transitions.slowLoop}
       >
-        <img src={coverUrl} alt="" className="h-full w-full scale-125 object-cover" style={{ filter: 'blur(48px)' }} />
-      </LazyMotionDiv>
+        <img src={coverUrl} alt="" className="size-full scale-125 object-cover blur-(--hero-blur)" style={blurStyle} />
+      </EagerMotionDiv>
 
       <div className="absolute inset-0 bg-black/50" />
 
       {extractedColor && (
-        <LazyMotionDiv
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(ellipse at 50% 30%, ${extractedColor}40 0%, transparent 60%)`,
-          }}
+        <EagerMotionDiv
+          className="absolute inset-0 bg-(--hero-glow)"
+          style={glowStyle}
           animate={prefersReducedMotion ? { opacity: 0.55, scale: 1.05 } : { opacity: [0.4, 0.7], scale: [1, 1.1] }}
           transition={prefersReducedMotion ? { duration: 0 } : transitions.pulseLoop}
         />
@@ -236,14 +240,7 @@ function PlayingBackground({ coverUrl, extractedColor }: { coverUrl: string; ext
 }
 
 function EmptyBackground() {
-  return (
-    <div
-      className="absolute inset-0"
-      style={{
-        background: `linear-gradient(135deg, var(--surface-secondary) 0%, var(--surface-body) 100%)`,
-      }}
-    />
-  )
+  return <div className="absolute inset-0 bg-linear-to-br from-surface-secondary to-surface-body" />
 }
 
 export function MusicLibraryHero({ musics, total, title, children }: MusicLibraryHeroProps) {
@@ -268,21 +265,13 @@ export function MusicLibraryHero({ musics, total, title, children }: MusicLibrar
         <EmptyBackground />
       )}
 
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, transparent 100%)`,
-        }}
-      />
+      <div className="absolute inset-0 bg-linear-to-b from-black/55 via-black/25 via-40% to-transparent" />
 
       <div className="relative z-10 px-8 pt-12 pb-8 md:px-10 lg:px-12 lg:pt-16 lg:pb-12">
-        <h1
-          className="text-5xl font-black tracking-tight text-white"
-          style={{ textShadow: '0 2px 20px rgba(0,0,0,0.4)' }}
-        >
+        <h1 className="text-5xl font-black tracking-tight text-white text-shadow-hero">
           {title ?? t('admin.musics.libraryTitle')}
         </h1>
-        <p className="mt-2 text-sm text-white/80" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.35)' }}>
+        <p className="mt-2 text-sm text-white/80 text-shadow-hero-sub">
           {total > 0 && <>{t('admin.musics.total', { count: total })}</>}
           {hasPlayingTrack && (
             <span className="ml-2 inline-flex items-center gap-1.5 text-white">

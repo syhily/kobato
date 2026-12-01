@@ -1,5 +1,6 @@
 import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -31,7 +32,7 @@ function makeEvent(
 describe('audit batcher', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
-    resetAllBatchers()
+    await resetAllBatchers()
     handle = getDatabaseHandle()
     await clearAllTables(databaseOf(handle))
     sqliteOf(databaseOf(handle))
@@ -41,8 +42,8 @@ describe('audit batcher', () => {
     initAllBatchers(handle)
   })
 
-  afterAll(() => {
-    resetAllBatchers()
+  afterAll(async () => {
+    await resetAllBatchers()
   })
 
   it('flushes an empty batch immediately', async () => {
@@ -71,7 +72,7 @@ describe('audit batcher', () => {
 
   it('falls back to per-row inserts when the batch fails (bad row dead-letters, good row commits)', async () => {
     pushAuditEvent(makeEvent({ action: 'good.action' }))
-    pushAuditEvent(makeEvent({ action: null as never }))
+    pushAuditEvent(makeEvent({ action: unsafeCast<never>(null) }))
 
     const result = await flushAuditLog()
 
@@ -82,8 +83,8 @@ describe('audit batcher', () => {
     expect(rows[0]!.action).toBe('good.action')
   })
 
-  it('throws when pushing before initialization', () => {
-    resetAllBatchers()
+  it('throws when pushing before initialization', async () => {
+    await resetAllBatchers()
     expect(() => pushAuditEvent(makeEvent())).toThrow('not initialized')
   })
 

@@ -1,3 +1,4 @@
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -33,7 +34,7 @@ vi.mock('@/ui/editor-shell/drafts/use-create-draft', () => ({
 
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 
-import type { EntityLike } from '@/ui/editor-shell/editor-shell-types'
+import type { EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
 
@@ -46,7 +47,7 @@ interface Meta {
 
 const emptyMeta: Meta = { title: '', slug: '', published: false, publishedAt: '' }
 
-function makeCreateArgs() {
+function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   return {
     mode: 'create' as const,
     emptyMeta,
@@ -57,8 +58,21 @@ function makeCreateArgs() {
       publishedAt: '',
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
-    localDraftConfig: {} as never,
-    createDraftConfig: {} as never,
+    localDraftConfig: {
+      keyPrefix: 'test-post',
+      broadcastName: 'test-post-broadcast',
+      editType: 'post-edit',
+      bodySchema: lexicalEditorStateSchema,
+    },
+    createDraftConfig: {
+      keyPrefix: 'test-post-new',
+      sessionKey: 'test-post-new-session',
+      broadcastName: 'test-post-new-broadcast',
+      createType: 'post-create',
+      editType: 'post-edit',
+      editKeyPrefix: 'test-post',
+      bodySchema: lexicalEditorStateSchema,
+    },
     upsertMetaFn: vi.fn(),
     saveDraftFn: vi.fn(),
     publishFn: vi.fn(),

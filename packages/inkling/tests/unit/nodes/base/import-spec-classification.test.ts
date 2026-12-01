@@ -1,5 +1,6 @@
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/inkling/nodes/cards/index'
 import { describe, expect, it } from 'vitest'
 
@@ -27,7 +28,7 @@ describe('import spec classification', () => {
   it('every read in every spec names a property of the base node', () => {
     CARD_DECLARATIONS.filter((declaration) => baseNodeImportSpec(declaration) !== undefined).forEach((declaration) => {
       const defaults = declaration.baseNode.getPropertyDefaults()
-      const spec = baseNodeImportSpec(declaration) as CardImportSpec
+      const spec = unsafeCast<CardImportSpec>(baseNodeImportSpec(declaration))
 
       spec.conversions.forEach((conversion) => {
         conversion.reads.forEach((read) => {

@@ -1,5 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { NewImage } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 type ResultRow = Record<string, unknown>
@@ -33,7 +35,7 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  return dbProxy as unknown as Database
+  return unsafeCast<Database>(dbProxy)
 }
 
 describe('infra/db/operations/image — listAdminImageRows', () => {
@@ -156,7 +158,9 @@ describe('infra/db/operations/image — findImagesByIds / findImagesByStoragePat
 describe('infra/db/operations/image — insertImage / upsertImageByStoragePath', () => {
   it('inserts and returns the row', async () => {
     const { insertImage } = await import('@kobato/db/sqlite/operations/content/image')
-    expect(await insertImage(createMockDb([{ id: 1 }]), { storagePath: 'a', mimeType: 'image/png' } as never)).toEqual({
+    expect(
+      await insertImage(createMockDb([{ id: 1 }]), unsafeCast<NewImage>({ storagePath: 'a', mimeType: 'image/png' })),
+    ).toEqual({
       id: 1,
     })
   })
@@ -164,7 +168,10 @@ describe('infra/db/operations/image — insertImage / upsertImageByStoragePath',
   it('upsertImageByStoragePath returns the upserted row', async () => {
     const { upsertImageByStoragePath } = await import('@kobato/db/sqlite/operations/content/image')
     expect(
-      await upsertImageByStoragePath(createMockDb([{ id: 1 }]), { storagePath: 'a', mimeType: 'image/png' } as never),
+      await upsertImageByStoragePath(
+        createMockDb([{ id: 1 }]),
+        unsafeCast<NewImage>({ storagePath: 'a', mimeType: 'image/png' }),
+      ),
     ).toEqual({ id: 1 })
   })
 })

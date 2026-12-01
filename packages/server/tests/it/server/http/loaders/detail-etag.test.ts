@@ -2,6 +2,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { updateCommentBodyAndContent } from '@kobato/db/sqlite/operations/engagement/comment-mutate'
@@ -383,7 +384,7 @@ describe('detail representation ETags', () => {
     const result = await readPost('etag-post-fingerprint-shape')
 
     expect(result.kind).toBe('ok')
-    const critical = (result.payload as { critical?: { commentsFingerprint?: string } } | undefined)?.critical
+    const critical = unsafeCast<{ critical?: { commentsFingerprint?: string } } | undefined>(result.payload)?.critical
     expect(critical?.commentsFingerprint).toBeTruthy()
     expect(critical?.commentsFingerprint).not.toMatch(/[0-9a-f]{64}/)
   })

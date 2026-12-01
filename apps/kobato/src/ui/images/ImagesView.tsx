@@ -187,8 +187,8 @@ export function ImagesView() {
           {isLoading ? (
             <JustifiedImageGridSkeleton />
           ) : allImages.length === 0 ? (
-            <Card className="p-0">
-              <Empty className="border-0">
+            <Card padding="none">
+              <Empty>
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <ImageOffIcon />

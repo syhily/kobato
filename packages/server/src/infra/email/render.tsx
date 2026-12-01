@@ -1,12 +1,207 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
+import { EMAIL_STYLESHEET } from '@kobato/server/infra/email/templates/styles/email.css'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-type StyledProps = { style?: CSSProperties; className?: string; children?: ReactNode }
+type StyledProps = {
+  style?: CSSProperties
+  emailRule?: EmailRuleName
+  dark?: EmailDarkName | readonly EmailDarkName[]
+  className?: string
+  children?: ReactNode
+}
+
+const EMAIL_RULES = [
+  'body',
+  'container',
+  'section',
+  'text',
+  'hr',
+  'frame',
+  'preview',
+  'header',
+  'site-link',
+  'greeting',
+  'footer',
+  'notice',
+  'copyright',
+  'footer-link',
+  'title',
+  'copy',
+  'muted-note',
+  'card-copy',
+  'context-link',
+  'label',
+  'card',
+  'card-alt',
+  'content',
+  'cta-pad',
+  'cta',
+  'history-note',
+  'ignore-note',
+  'reset-link',
+  'link-note',
+  'expire-note',
+  'otp',
+  'admin-row-first',
+  'admin-row-first-last',
+  'admin-row',
+  'admin-row-last',
+  'admin-footer-note',
+] as const
+export type EmailRuleName = (typeof EMAIL_RULES)[number]
+
+const EMAIL_DARK_NAMES = [
+  'bg',
+  'text-primary',
+  'text-secondary',
+  'text-muted',
+  'card',
+  'card-alt',
+  'border',
+  'cta',
+  'cta-text',
+] as const
+export type EmailDarkName = (typeof EMAIL_DARK_NAMES)[number]
+
+function ruleDeclarations(stylesheet: string, rule: EmailRuleName): string {
+  const selector = `[data-email-rule='${rule}']`
+  const selectorAt = stylesheet.indexOf(selector)
+  const openAt = selectorAt === -1 ? -1 : stylesheet.indexOf('{', selectorAt + selector.length)
+  const closeAt = openAt === -1 ? -1 : stylesheet.indexOf('}', openAt + 1)
+  if (selectorAt === -1 || openAt === -1 || closeAt === -1) {
+    throw new Error(`email stylesheet is missing a brace-closed ${selector} rule`)
+  }
+  return stylesheet.slice(openAt + 1, closeAt).trim()
+}
+
+function assertDarkRules(stylesheet: string): void {
+  for (const name of EMAIL_DARK_NAMES) {
+    if (!stylesheet.includes(`[data-email-dark~='${name}']`)) {
+      throw new Error(`email stylesheet is missing the dark-mode rule for "${name}"`)
+    }
+  }
+}
+
+function darkModeBlock(stylesheet: string): string {
+  const selector = '@media (prefers-color-scheme: dark)'
+  const start = stylesheet.indexOf(selector)
+  if (start === -1) {
+    throw new Error('email stylesheet is missing the dark-mode media block')
+  }
+  let depth = 0
+  for (let index = start; index < stylesheet.length; index++) {
+    if (stylesheet[index] === '{') {
+      depth++
+    } else if (stylesheet[index] === '}') {
+      depth--
+      if (depth === 0) {
+        return stylesheet.slice(start, index + 1)
+      }
+    }
+  }
+  throw new Error('email stylesheet dark-mode media block is not brace-closed')
+}
+
+const EMAIL_RULE_DECLARATIONS: Record<string, string> = Object.fromEntries(
+  EMAIL_RULES.map((name) => [name, ruleDeclarations(EMAIL_STYLESHEET, name)]),
+)
+
+assertDarkRules(EMAIL_STYLESHEET)
+
+const DARK_MODE_CSS = darkModeBlock(EMAIL_STYLESHEET)
+
+const MARKER_ATTRIBUTE = 'data-email-rule'
+const RULE_OPENING_TAG = new RegExp(
+  `<([a-z]+)((?:[^>"]|"[^"]*")*?) ${MARKER_ATTRIBUTE}="([a-z0-9 -]+)"((?:[^>"]|"[^"]*")*?)>`,
+  'g',
+)
+const STYLE_ATTRIBUTE = / style="([^"]*)"/
+
+function splitDeclarations(css: string): [string, string][] {
+  const parts: string[] = []
+  for (const piece of css.split(';')) {
+    const last = parts.at(-1)
+    if (last !== undefined && /&(#x?[0-9a-fA-F]*|#[0-9]+|[a-zA-Z][a-zA-Z0-9]*)?$/.test(last)) {
+      parts[parts.length - 1] = `${last};${piece}`
+    } else {
+      parts.push(piece)
+    }
+  }
+  const entries: [string, string][] = []
+  for (const declaration of parts) {
+    const colon = declaration.indexOf(':')
+    if (colon === -1) {
+      continue
+    }
+    entries.push([declaration.slice(0, colon), declaration.slice(colon + 1)])
+  }
+  return entries
+}
+
+function unescapeStyleValue(value: string): string {
+  return value.replace(/&(?:amp|quot|#x27|lt|gt);/g, (entity) =>
+    entity === '&amp;' ? '&' : entity === '&quot;' ? '"' : entity === '&#x27;' ? "'" : entity === '&lt;' ? '<' : '>',
+  )
+}
+
+function escapeStyleValue(css: string): string {
+  return css.replace(/[&<>"']/g, (char) =>
+    char === '&' ? '&amp;' : char === '<' ? '&lt;' : char === '>' ? '&gt;' : char === '"' ? '&quot;' : '&#x27;',
+  )
+}
+
+function mergeDeclarations(layers: string[]): string {
+  const merged = new Map<string, string>()
+  for (const layer of layers) {
+    for (const [name, value] of splitDeclarations(layer)) {
+      merged.set(name, value)
+    }
+  }
+  return [...merged].map(([name, value]) => `${name}:${value}`).join(';')
+}
+
+function inlineRuleStyles(markup: string): string {
+  const inlined = markup.replace(
+    RULE_OPENING_TAG,
+    (tag, element: string, before: string, rules: string, after: string) => {
+      const names = rules.split(' ').filter((name) => name !== '')
+      for (const name of names) {
+        if (!EMAIL_RULES.some((candidate) => candidate === name)) {
+          throw new Error(`rendered email carries an unknown ${MARKER_ATTRIBUTE} marker: ${name}`)
+        }
+      }
+      const attrs = `${before}${after}`
+      const current = STYLE_ATTRIBUTE.exec(attrs)
+      const layers = names.map((name) => EMAIL_RULE_DECLARATIONS[name])
+      if (current !== null) {
+        layers.push(unescapeStyleValue(current[1] ?? ''))
+      }
+      const declarations = escapeStyleValue(mergeDeclarations(layers))
+      const next =
+        current === null
+          ? ` style="${declarations}"${attrs}`
+          : attrs.replace(STYLE_ATTRIBUTE, ` style="${declarations}"`)
+      return `<${element}${next}>`
+    },
+  )
+  if (inlined.includes(MARKER_ATTRIBUTE)) {
+    throw new Error(`a ${MARKER_ATTRIBUTE} marker survived email rule inlining`)
+  }
+  return inlined
+}
 
 export function render(element: ReactElement): string {
-  return `<!DOCTYPE html>${renderToStaticMarkup(element)}`
+  return `<!DOCTYPE html>${inlineRuleStyles(renderToStaticMarkup(element))}`
+}
+
+function darkAttribute(dark: EmailDarkName | readonly EmailDarkName[] | undefined): string | undefined {
+  if (dark === undefined) {
+    return undefined
+  }
+  return typeof dark === 'string' ? dark : dark.join(' ')
 }
 
 export function Html({ lang, children }: { lang: AppLocale; children?: ReactNode }) {
@@ -17,54 +212,43 @@ export function Html({ lang, children }: { lang: AppLocale; children?: ReactNode
         <meta name="viewport" content="width=device-width" />
         <meta name="x-apple-disable-message-reformatting" />
         <meta name="color-scheme" content="light dark" />
-        <style>{darkModeStyles}</style>
+        {createElement('style', { dangerouslySetInnerHTML: { __html: DARK_MODE_CSS } })}
       </head>
       {children}
     </html>
   )
 }
 
-const darkModeStyles = `
-@media (prefers-color-scheme: dark) {
-  .dark-bg { background-color: #0f172a !important; }
-  .dark-text-primary { color: #e2e8f0 !important; }
-  .dark-text-secondary { color: #94a3b8 !important; }
-  .dark-text-muted { color: #64748b !important; }
-  .dark-card { background-color: #1e293b !important; }
-  .dark-card-alt { background-color: #334155 !important; }
-  .dark-border { border-color: #334155 !important; }
-  .dark-cta { background-color: #2dd4bf !important; color: #0f172a !important; }
-  .dark-cta-text { color: #2dd4bf !important; }
-}
-`.trim()
-
-export function Body({ style, className, children }: StyledProps) {
+export function Body({ dark, className, children }: Pick<StyledProps, 'dark' | 'className' | 'children'>) {
   return (
-    <body style={style} className={className}>
+    <body data-email-rule="body" data-email-dark={darkAttribute(dark)} className={className}>
       {children}
     </body>
   )
 }
 
-export function Container({ style, className, children }: StyledProps) {
+export function Container({ emailRule, dark, className, children }: Omit<StyledProps, 'style'>) {
+  const rules = emailRule === undefined ? 'container' : `container ${emailRule}`
   return (
-    <div style={{ maxWidth: 540, margin: '0 auto', ...style }} className={className}>
+    <div data-email-rule={rules} data-email-dark={darkAttribute(dark)} className={className}>
       {children}
     </div>
   )
 }
 
-export function Section({ style, className, children }: StyledProps) {
+export function Section({ emailRule, dark, className, children }: Omit<StyledProps, 'style'>) {
+  const rules = emailRule === undefined ? 'section' : `section ${emailRule}`
   return (
-    <div style={{ width: '100%', ...style }} className={className}>
+    <div data-email-rule={rules} data-email-dark={darkAttribute(dark)} className={className}>
       {children}
     </div>
   )
 }
 
-export function Text({ style, className, children }: StyledProps) {
+export function Text({ emailRule, dark, style, className, children }: StyledProps) {
+  const rules = emailRule === undefined ? 'text' : `text ${emailRule}`
   return (
-    <p style={{ fontSize: 16, lineHeight: 1.5, margin: '16px 0', ...style }} className={className}>
+    <p data-email-rule={rules} data-email-dark={darkAttribute(dark)} style={style} className={className}>
       {children}
     </p>
   )
@@ -74,32 +258,28 @@ type LinkProps = {
   href: string
   target?: string
   rel?: string
+  emailRule?: EmailRuleName
+  dark?: EmailDarkName | readonly EmailDarkName[]
   style?: CSSProperties
   className?: string
   children?: ReactNode
 }
-export function Link({ href, target, rel, style, className, children }: LinkProps) {
+export function Link({ href, target, rel, emailRule, dark, style, className, children }: LinkProps) {
   return (
-    <a href={href} target={target} rel={rel} style={style} className={className}>
+    <a
+      href={href}
+      target={target}
+      rel={rel}
+      data-email-rule={emailRule}
+      data-email-dark={darkAttribute(dark)}
+      style={style}
+      className={className}
+    >
       {children}
     </a>
   )
 }
 
-export function Hr({ style, className }: { style?: CSSProperties; className?: string }) {
-  return (
-    <hr
-      style={{
-        borderWidth: 0,
-        height: 0,
-        marginTop: 34,
-        marginBottom: 34,
-        borderBottomWidth: 1,
-        borderBottomStyle: 'solid',
-        borderBottomColor: '#EEF5F8',
-        ...style,
-      }}
-      className={className}
-    />
-  )
+export function Hr({ dark, className }: Omit<StyledProps, 'emailRule' | 'style' | 'children'>) {
+  return <hr data-email-rule="hr" data-email-dark={darkAttribute(dark)} className={className} />
 }

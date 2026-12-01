@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
 import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { ORPCError } from '@orpc/contract'
@@ -25,7 +26,7 @@ function relayApp(): Hono {
     kobatoRpcUrl: 'http://kobato.test/rpc',
     requestTimeoutMs: 30_000,
     trustedProxies: [],
-    getLogger: () => ({ error: () => {} }),
+    getLogger: () => ({ error: () => undefined }),
   })
   const app = new Hono()
   app.use('*', honoLayer.webmentionReceive)
@@ -42,7 +43,7 @@ function postWebmention(form: Record<string, string>, init: RequestInit = {}) {
       body: new URLSearchParams(form).toString(),
       ...init,
     },
-    { incoming: { socket: { remoteAddress: '203.0.113.9' } } as never },
+    unsafeCast<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
   )
 }
 
@@ -198,7 +199,7 @@ describe('Webmention receive Hono layer handler', () => {
         // @ts-expect-error — Node's undici Request requires `duplex` for stream bodies
         duplex: 'half',
       },
-      { incoming: { socket: { remoteAddress: '203.0.113.9' } } as never },
+      unsafeCast<never>({ incoming: { socket: { remoteAddress: '203.0.113.9' } } }),
     )
     expect(res.status).toBe(413)
     expect(await res.text()).toBe('{"error":{"message":"Payload too large"}}')
@@ -232,9 +233,13 @@ describe('Webmention receive Hono layer handler', () => {
     ['POST', '/webmention/extra'],
   ])('leaves %s %s to the rest of the Hono layer', async (method, path) => {
     const stubbed = stubReceive(() => ({ kind: 'accepted' }))
-    const res = await relayApp().request(path, { method }, {
-      incoming: { socket: { remoteAddress: '203.0.113.9' } },
-    } as never)
+    const res = await relayApp().request(
+      path,
+      { method },
+      unsafeCast<never>({
+        incoming: { socket: { remoteAddress: '203.0.113.9' } },
+      }),
+    )
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ fell: 'through' })
     expect(stubbed.calls).toHaveLength(0)

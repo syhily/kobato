@@ -134,7 +134,7 @@ export function PasskeyManagementCard({ userId, passkeyEnabled }: PasskeyManagem
         <CardTitle>{t('admin.my.passkey.title')}</CardTitle>
         <CardDescription>{t('admin.my.passkey.description')}</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent layout="stack">
         {passkey.isLoading ? (
           <p className="text-sm text-muted-foreground">{t('common.state.loading')}</p>
         ) : passkey.isError ? (

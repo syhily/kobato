@@ -1,5 +1,6 @@
 import type { SerializedEditorState, SerializedElementNode } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { htmlToLexical as importWithDom } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
 import assert from 'node:assert/strict'
 import { describe, it } from 'vitest'
@@ -20,7 +21,7 @@ type NodeJSON = SerializedElementNode & {
 type EditorStateJSON = Omit<SerializedEditorState, 'root'> & { root: NodeJSON }
 
 function htmlToLexical(html: string, opts?: Parameters<typeof importWithDom>[1]): EditorStateJSON {
-  return importWithDom(html, opts) as EditorStateJSON
+  return unsafeCast<EditorStateJSON>(importWithDom(html, opts))
 }
 
 describe('HTMLtoLexical', function () {
@@ -52,7 +53,7 @@ describe('HTMLtoLexical', function () {
     })
 
     it('can convert null document', function () {
-      const lexical = htmlToLexical(null as unknown as string, options)
+      const lexical = htmlToLexical(unsafeCast<string>(null), options)
 
       assert.deepEqual(lexical, {
         root: {

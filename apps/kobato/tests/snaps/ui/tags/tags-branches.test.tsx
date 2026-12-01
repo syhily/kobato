@@ -1,29 +1,42 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TagsView } from '@/ui/tags/TagsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.infinite = {
-  data: undefined as { pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: unsafeCast<{ pages: { tags: AdminTagDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 vi.mock('@kobato/ui/lib/use-debounced-search', () => ({
@@ -56,6 +69,14 @@ function setList(tags: AdminTagDto[], total = tags.length): void {
     data: { pages: [{ tags, total, hasMore: false }] },
     isLoading: false,
     error: null,
+    isPending: false,
+    isFetching: false,
+    isError: false,
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+    hasNextPage: false,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
   }
 }
 
@@ -68,8 +89,20 @@ describe('snapshot: TagsView branches', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
     debouncedSearch.value = ''
     debouncedSearch.setInput = vi.fn()
   })
@@ -100,6 +133,14 @@ describe('snapshot: TagsView branches', () => {
       isLoading: false,
       error: new Error('network down'),
       data: undefined,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<TagsView />, '/admin/taxonomy/tags'))
     expect(html).toContain('标签管理')

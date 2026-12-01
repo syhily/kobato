@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   buildSessionWithSid,
   commitSession,
@@ -33,7 +34,7 @@ vi.mock('@kobato/db/sqlite/operations/identity/session', () => ({
 }))
 
 beforeAll(() => {
-  wireSessionStorageDb({ getDb: () => ({}) as Database })
+  wireSessionStorageDb({ getDb: () => unsafeCast<Database>({}) })
 })
 
 beforeEach(() => {
@@ -72,7 +73,7 @@ function createOracleStorage() {
       return id
     },
     async readData(id) {
-      return (rows.get(id)?.data ?? null) as BlogSessionData | null
+      return unsafeCast<BlogSessionData | null>(rows.get(id)?.data ?? null)
     },
     async updateData(id, data, expires) {
       rows.set(id, { data, expires })

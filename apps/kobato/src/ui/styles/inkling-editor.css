@@ -95,7 +95,7 @@
   letter-spacing: normal;
 }
 
-.kobato-page-editor .kobato-page-placeholder {
+.kobato-page-editor [data-slot='editor-placeholder'] {
   top: 4rem;
   left: 1.5rem;
   font-family: var(--font-serif);

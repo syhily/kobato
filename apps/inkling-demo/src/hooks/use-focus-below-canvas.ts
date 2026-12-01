@@ -1,4 +1,4 @@
-import type { ExternalControlAPI } from '@kobato/inkling'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
 import { $getRoot, $isDecoratorNode } from 'lexical'
 import { type MouseEvent as ReactMouseEvent, type RefObject, useCallback, useRef } from 'react'

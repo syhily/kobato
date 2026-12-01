@@ -7,16 +7,16 @@
   `@kobato/api/floor/lexical`) and the kobato host cards (`src/host-cards/`); the comment surface lives in `@kobato/ui`
   (`packages/ui`, ADR-0012 §1). It imports only `@kobato/api` (the contract floor: `floor/{assets,i18n,lexical,utils}`)
   and `@kobato/base` (`distribution`, `lexical`) — never contracts, server, db, or web.
-- Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling` (React barrel `src/index.ts`),
-  `@kobato/inkling/headless` + per-file imports (`src/headless/`, React-free — the only editor surface `server`/`db` may
-  use; the contract and `catalog` validate against the contract floor's `@kobato/api/floor/lexical` schemas instead,
-  ADR-0012 §1), `@kobato/inkling/host-cards` (side-effect registration + image node + music base class),
-  `@kobato/inkling/cards/*` (the rendered card family hosts mount — the music-player card and the `.aplayer[data-*]`
-  hydration), `@kobato/inkling/styles/*` (the package's stylesheets by file — `index.css`, `cards.css` — imported by
-  hosts for their URL, never re-exported through the barrel), and the `./*` source wildcard; the exact rows of the
-  exports map are the structural entries only, and a new one is a deliberate public-surface decision. The barrel's
-  top-level `registerCardDecorateAdapter()` call MUST stay explicit. The barrel never re-exports host-cards (the
-  composer and its editor island ride a lazy chunk).
+- Public entry surfaces (`apps/kobato/tests/arch/package-dag.test.ts`): `@kobato/inkling/headless` + per-file imports
+  (`src/headless/`, React-free — the only editor surface `server`/`db` may use; the contract and `catalog` validate
+  against the contract floor's `@kobato/api/floor/lexical` schemas instead, ADR-0012 §1), `@kobato/inkling/host-cards`
+  (side-effect registration + image node + music base class), `@kobato/inkling/cards/*` (the rendered card family hosts
+  mount — the music-player card and the `.aplayer[data-*]` hydration), `@kobato/inkling/styles/*` (the package's
+  stylesheets by file — `index.css`, `cards.css` — imported by hosts for their URL),
+  `@kobato/inkling/register-card-decorate-adapter` (the side-effect module every host that renders cards imports — it
+  registers the React decorate adapter exactly once), and the `./*` source wildcard every other consumer composes
+  through; the exact rows of the exports map are the structural entries only, and a new one is a deliberate
+  public-surface decision. There is no React barrel: hosts import each name from its defining module.
 - Composer: the Lexical EXTENSION API, not `LexicalComposer`. `InklingComposerBase` mounts `LexicalExtensionComposer`
   with the root extension from `src/components/inkling-root-extension.ts`; `contentEditable={null}` (RichTextPlugin owns
   the editable); decorators render through `ReactExtension`, so the root extension wires the `ErrorBoundary`.
@@ -38,10 +38,11 @@ pnpm demo
 
 ## Code style
 
-`oxfmt`/`oxlint` are configured only at the kobato root; the root oxlint config scopes inkling exceptions in a
-`packages/inkling/**` override that also covers `apps/inkling-demo/**`. Single quotes, no semicolons, print width 120;
-Tailwind scoped under `.inkling-lexical`. `verbatimModuleSyntax` makes `import type` mandatory. A tsconfig edit that
-floods tests with `TS2339` means the lint type checker's cached program is stale — re-run `pnpm run lint` once.
+`oxfmt`/`oxlint` are configured only at the kobato root — the workspace's one rule set, no inkling override. The
+package's `components.json` (and the one beside each card zone) is `@shadcn/lint`'s view of the package: `ui` →
+`@kobato/inkling/components/ui`, theme `src/styles/index.css`. Single quotes, no semicolons, print width 120; Tailwind
+scoped under `.inkling-lexical`. `verbatimModuleSyntax` makes `import type` mandatory. A tsconfig edit that floods tests
+with `TS2339` means the lint type checker's cached program is stale — re-run `pnpm run lint` once.
 
 ## Directory and naming
 
@@ -49,17 +50,15 @@ floods tests with `TS2339` means the lint type checker's cached program is stale
   `nodes/base/nodes/<card>/` mirrors upstream Lexical (the doubled `nodes/` is intentional). `$`-prefixed helpers are
   Lexical idioms; `.declaration.ts` is the card-declaration suffix; non-component modules are `kebab-case.ts`,
   components `PascalCase.tsx`.
-- Nine internal `index.ts` alias seams (`nodes/base`, `nodes/base/nodes/at-link`, `nodes/cards`, `transforms`,
-  `markdown`, `html/html-to-lexical`, `html/clean-basic-html`, `html/renderer/transformers`, `utils`) are load-bearing
-  module entries — keep them and import through them.
+- Six internal `index.ts` alias seams (`nodes/base/nodes/at-link`, `nodes/cards`, `markdown`, `html/clean-basic-html`,
+  `html/renderer/transformers`, `utils`) are load-bearing module entries — keep them and import through them.
 - `transforms/` is flat; `utils/` holds pure helpers plus `utils/draggable/` only; `services/` is the React-free
   request-machine layer.
-- `src/index.ts` exports the editor's full API, not today's consumer subset — "unused in kobato" is not dead surface.
-  Extend it only with deliberately-public API, single-sourced in `src/shared-exports.ts`: today that also covers the
-  editor platform a host consumes — `InklingHostComposer`, `useEditorSurface` (+ `useEditorBodyReset`),
-  `excludeBaseNodes`, `blockQuoteAsideCycle`, and `loadInklingLabels` — and the host-context surface
-  (`InklingHostProvider`, `useInklingHost`, `useInklingI18n`, `useInklingTheme` with their types) a host provides and
-  the cards read.
+- The host-facing API is single-sourced in `src/shared-exports.ts` — today that covers the editor platform a host
+  consumes (`InklingHostComposer`, `useEditorSurface` (+ `useEditorBodyReset`), `excludeBaseNodes`,
+  `blockQuoteAsideCycle`, `loadInklingLabels`) and the host-context surface (`InklingHostProvider`, `useInklingHost`,
+  `useInklingI18n`, `useInklingTheme` with their types) a host provides and the cards read; import those names from
+  their defining modules.
 
 ## Architecture
 
@@ -96,8 +95,9 @@ one hard floor: React-free at the runtime-closure level (`tests/unit/headless/he
 
 - Cards collapse to declarations (`src/nodes/cards/*.declaration.ts`); `assembleCardNodeOnce` assembles the class once
   per card; `CARD_WRAPPER_NODES` derives from `CARD_DECLARATIONS`.
-- `src/nodes/*Node.ts` are type-only shims (assembled class, `$is*`, dataset type). Behaviour sits on the declaration
-  (menu/insert/markdown) or the base class; nested-editor/transient specs adopt via class statics.
+- `src/nodes/*Node.ts` are type-only shims (assembled class, its `<X>NodeInstance` instance type, `$is*`, dataset type).
+  Behaviour sits on the declaration (menu/insert/markdown) or the base class; nested-editor/transient specs adopt via
+  class statics.
 - Derived views go through `resolveCardFacts` (`src/nodes/cards/card-facts.ts`, built-in first, host fallback):
   `card-commands.ts` (exhaustive by node type), menu/drag-icon registries, decorate targets, and the fence payload
   table. Spec arrays live in the base node module (`as const satisfies`); `CardSpecFieldMap` derives the shim's `__*`
@@ -110,8 +110,8 @@ one hard floor: React-free at the runtime-closure level (`tests/unit/headless/he
 
 `decorate()` goes through the injection slot: `src/nodes/card-decorate-slot.ts` (react-free) owns `registerCardDecorate`
 / `decorateCardNode`; `assemble-card-node.ts` delegates to it; the adapter is `src/nodes/decorate-card.tsx`, keeping
-headless React-free. `registerCardDecorateAdapter()` overwrites the slot and stays the barrel's explicit top-level call
-— the barrel is authoritative.
+headless React-free. `registerCardDecorateAdapter()` overwrites the slot; `src/register-card-decorate-adapter.ts` calls
+it at module scope, and every host that renders cards imports that module for its side effect.
 
 ### Editor surfaces
 
@@ -179,8 +179,8 @@ trimmed comment node set and the comment dialect transformers the server's canon
 - The music card ships WITHOUT a picker — the dialog is host data flow; the admin editor registers it via
   `registerCardPicker(MUSIC_PLAYER_NODE_TYPE, ...)` in `apps/kobato/src/ui/editor/music-card-picker.tsx`.
 - `defineCard` (`src/nodes/cards/host-cards.ts`) validates, assembles, registers, and stores the raw spec
-  (`host-card-registry.ts`). Type preservation: `CardSpecFieldMap`/`CardSpecAccessorMap`; base classes interface-merge
-  (no hand-written `declare __*`).
+  (`host-card-registry.ts`). Type preservation: `CardSpecFieldMap`/`CardSpecAccessorMap`; base classes carry the spec
+  fields as `declare` class fields (no interface merging).
 - `getHostCardNodes()` returns every registered class in registration order — hosts spread it into
   `<InklingComposer nodes>`. Labels: host entries use `labelKey` `host.<name>`, resolved as `menu.host.<name>.label`/
   `.desc` through `<InklingComposer labels>`; spec text is the fallback.
@@ -239,11 +239,17 @@ stays structurally identical to the headless `musicPlayerFallbackHtml` — pinne
   compile; the comment surface needs no equivalent partial — its editor chrome is covered by `@kobato/ui`'s own `ui.css`
   scan of the package's sources. The page canvas sheet is the workspace's
   `apps/kobato/src/ui/styles/inkling-editor.css`.
-- Chrome arbitrary values are authored in rem, never px (canvas runs `zoom: 2/3` on a 15px root); web's host adapters
-  bridge tokens (`--inkling-accent-color` ← `--brand`).
-- `@kobato/inkling/headless` is the server bundle's ONLY editor import; the barrel's shared contract is single-sourced
-  in `src/shared-exports.ts` — add shared names there, never in the barrel. Headless bypasses `shared-exports`; the
-  barrel never re-exports headless conversion modules (jsdom stays out of the client graph). `version` reads
+- `src/styles/components/inkling-lexical.css` anchors the editor's host-hook classes (`.placeholder`,
+  `.inkling-footnote-definition*`) as declaration-free selectors so `tailwindcss/no-unknown-classes` sees them; chrome
+  styling stays on utilities.
+- Chrome is authored on the package's own token layer (`src/styles/index.css`: the `grey-*`, `green-*`, `blue-*` …
+  scales, `spacing-hairline`, the shadow tokens) and Tailwind's scale — never an arbitrary value in JSX; web's host
+  adapters bridge tokens (`--inkling-accent-color` ← `--brand`). The class-string maps in `src/themes/default.ts` and
+  `src/headless/cards/*` sit outside `no-arbitrary-values`'s JSX inspection, and headless card classes are persisted in
+  `body_html`, so their values stay as written.
+- `@kobato/inkling/headless` is the server bundle's ONLY editor import; the host-facing shared contract is
+  single-sourced in `src/shared-exports.ts` — add shared names there. Headless bypasses `shared-exports`, and no client
+  graph module re-exports the headless conversion modules (jsdom stays out of the client graph). `version` reads
   `__APP_VERSION__`.
 - Lazy runtimes keep the island chunk free of them: emoji-picker-react (`EmojiPickerPlugin` mounts lazily in
   `InklingCaptionEditor`/`InklingNestedEditor`; datasets ride lazy chunks via

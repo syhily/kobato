@@ -5,9 +5,14 @@ import { generateToC } from '@kobato/base/lexical/toc'
 import { ChevronLeftIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { LazyAnimatePresence, LazyMotionButton, LazyMotionDiv, LazyMotionSpan } from '@/ui/design/components/LazyMotion'
 import { cn } from '@/ui/design/lib/cn'
 import { transitions } from '@/ui/design/lib/motion'
+import {
+  EagerAnimatePresence,
+  EagerMotionButton,
+  EagerMotionDiv,
+  EagerMotionSpan,
+} from '@/ui/design/lib/motion-elements'
 import { useSeoSettingsOptional } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { TocItems } from '@/ui/post/TocItems'
@@ -62,17 +67,15 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
 
   return (
     <>
-      <LazyMotionButton
+      <EagerMotionButton
         type="button"
         className={cn(
-          'fixed top-0 right-0 bottom-0 my-auto flex cursor-pointer items-center justify-center',
+          'fixed inset-y-0 right-0 z-(--z-toc-toggle-open) my-auto flex cursor-pointer items-center justify-center',
           'rounded-full border border-line text-toc-toggle leading-none text-ink-3 shadow-toc-toggle',
           'transition-colors duration-500',
           'bg-canvas/90 hover:bg-surface',
           visible ? 'bg-surface' : 'bg-canvas/90',
         )}
-        style={{ zIndex: 'var(--z-toc-toggle-open)' }}
-        fallbackStyle={{ width: 100, height: 100, marginRight: -80 }}
         animate={{
           width: visible ? 50 : 100,
           height: visible ? 50 : 100,
@@ -90,9 +93,8 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
         aria-expanded={visible}
         onClick={onToggle}
       >
-        <LazyMotionSpan
+        <EagerMotionSpan
           className="inline-flex"
-          fallbackStyle={{ transform: 'translateX(-2.0875rem)' }}
           animate={{
             x: visible ? 0 : '-2.0875rem',
             rotate: visible ? 180 : 0,
@@ -101,13 +103,11 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
           aria-hidden
         >
           <ChevronLeftIcon className="text-md" size="1em" />
-        </LazyMotionSpan>
-      </LazyMotionButton>
+        </EagerMotionSpan>
+      </EagerMotionButton>
 
-      <LazyMotionDiv
-        className="fixed top-0 bottom-0 z-(--z-toc-drawer-open) h-full w-toc-drawer border-l border-line bg-surface font-normal"
-        style={{ right: 0 }}
-        fallbackStyle={{ transform: 'translateX(100%)' }}
+      <EagerMotionDiv
+        className="fixed inset-y-0 right-0 z-(--z-toc-drawer-open) h-full w-toc-drawer border-l border-line bg-surface font-normal"
         initial={false}
         animate={{ x: visible ? 0 : '100%' }}
         transition={transitions.drawer}
@@ -115,9 +115,9 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
         aria-hidden={!visible}
         tabIndex={visible ? undefined : -1}
       >
-        <div className="absolute top-0 -right-12 bottom-0 left-0 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <div className="absolute inset-y-0 -right-12 left-0 overflow-x-hidden overflow-y-auto overscroll-contain">
           <div className="mr-12 pt-11.5">
-            <h2 className="w-full px-10 text-left text-toc-title leading-[3.6rem] font-bold text-ink-1">
+            <h2 className="w-full px-10 text-left text-toc-title leading-toc-title font-bold text-ink-1">
               {t('public.posts.tocLabel')}
             </h2>
             <div className="pt-8">
@@ -125,11 +125,11 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
             </div>
           </div>
         </div>
-      </LazyMotionDiv>
+      </EagerMotionDiv>
 
-      <LazyAnimatePresence>
+      <EagerAnimatePresence>
         {visible && (
-          <LazyMotionDiv
+          <EagerMotionDiv
             key="toc-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -139,7 +139,7 @@ export function TableOfContents({ headings, toc = 'disabled' }: TableOfContentsP
             onClick={() => setVisible(false)}
           />
         )}
-      </LazyAnimatePresence>
+      </EagerAnimatePresence>
     </>
   )
 }

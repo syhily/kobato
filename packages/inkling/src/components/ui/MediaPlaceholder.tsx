@@ -38,7 +38,7 @@ const ButtonContents = ({ desc, hasErrors }: { desc?: string; hasErrors?: boolea
   if (hasErrors) {
     return null
   }
-  return <p className="text-grey-900 !font-sans !text-[1.3rem] !font-medium">{desc}</p>
+  return <p className="font-sans! text-ui-sm! font-medium! text-grey-900">{desc}</p>
 }
 
 const StandardContents = ({
@@ -68,9 +68,9 @@ const StandardContents = ({
   )
 
   const descriptionClasses = cx(
-    'flex min-w-[auto] !font-sans !text-sm !font-normal text-grey-700 opacity-80 transition-all group-hover:opacity-100',
-    size === 'xsmall' && '!mt-0',
-    size !== 'xsmall' && '!mt-4',
+    'flex min-w-auto font-sans! text-sm! font-normal! text-grey-700 opacity-80 transition-all group-hover:opacity-100',
+    size === 'xsmall' && 'mt-0!',
+    size !== 'xsmall' && 'mt-4!',
   )
 
   return (
@@ -118,8 +118,8 @@ export function MediaPlaceholder({
   const containerClasses = cx(
     'relative flex h-full items-center justify-center',
     type === 'button' ? 'rounded-lg bg-grey-100' : 'border bg-grey-50',
-    size === 'xsmall' && type !== 'button' && 'before:pb-[12.5%] dark:bg-grey-900',
-    size !== 'xsmall' && type !== 'button' && 'before:pb-[62.5%] dark:bg-grey-950',
+    size === 'xsmall' && type !== 'button' && 'before:pb-media-strip dark:bg-grey-900',
+    size !== 'xsmall' && type !== 'button' && 'before:pb-media-ratio dark:bg-grey-950',
     (borderStyle === 'rounded' || borderStyle === 'heavy') &&
       type !== 'button' &&
       'rounded-lg border-grey/20 dark:border-transparent',
@@ -134,7 +134,7 @@ export function MediaPlaceholder({
     type !== 'button' && (size === 'xsmall' ? 'p-4' : 'flex-col p-20'),
   )
 
-  const errorClasses = cx('font-sans text-sm font-semibold text-red', size !== 'xsmall' && 'mt-3 max-w-[65%]')
+  const errorClasses = cx('font-sans text-sm font-semibold text-red', size !== 'xsmall' && 'mt-3 max-w-error-cap')
 
   const errorMessages = errors.map((error) => (
     <span key={error.message} className={errorClasses} data-testid={errorDataTestId}>

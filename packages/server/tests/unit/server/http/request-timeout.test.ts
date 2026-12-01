@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
@@ -12,7 +13,7 @@ describe('requestTimeout', () => {
 
     const res = await app.request('/fast')
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { ok: boolean }
+    const body = unsafeCast<{ ok: boolean }>(await res.json())
     expect(body.ok).toBe(true)
   })
 

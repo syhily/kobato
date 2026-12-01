@@ -1,12 +1,12 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   $createAtLinkNode,
   $createAtLinkSearchNode,
-  $createZWNJNode,
   $isAtLinkSearchNode,
   AtLinkNode,
   AtLinkSearchNode,
-  ZWNJNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { $createZWNJNode, ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
 import {
   $applyLinkToSelection,
   $getLinkHrefAtSelection,
@@ -41,7 +41,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [LinkNode], onError: () => {} })
+  const editor = createEditor({ namespace: 'test', nodes: [LinkNode], onError: () => undefined })
   editor.registerCommand(
     TOGGLE_LINK_COMMAND,
     (payload) => {
@@ -272,7 +272,7 @@ describe('$removeLink', () => {
 
 describe('createToolbarSession hovered link', () => {
   function createHoveredLink(href = 'https://example.com'): HoveredLink {
-    return { linkNode: {} as LinkNode, href, targetElem: document.createElement('a') }
+    return { linkNode: unsafeCast<LinkNode>({}), href, targetElem: document.createElement('a') }
   }
 
   it('feeds the hovered link while hidden and clears it when the text toolbar opens', () => {
@@ -624,7 +624,7 @@ function createClassifierEditor(): { editor: LexicalEditor; rootElement: HTMLDiv
   const editor = createEditor({
     namespace: 'test',
     nodes: [LinkNode, AtLinkNode, AtLinkSearchNode, ZWNJNode],
-    onError: () => {},
+    onError: () => undefined,
   })
   const rootElement = document.createElement('div')
   document.body.appendChild(rootElement)

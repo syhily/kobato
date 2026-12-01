@@ -46,7 +46,7 @@ export function AliasField({ values, onChange, disabled }: AliasFieldProps) {
       <Label>{t('admin.posts.meta.alias')}</Label>
       <div className="flex flex-wrap gap-1.5">
         {values.map((alias) => (
-          <Badge key={alias} variant="outline" className="gap-1 pr-1">
+          <Badge key={alias} variant="outline" removable>
             {alias}
             <button
               type="button"
@@ -61,19 +61,20 @@ export function AliasField({ values, onChange, disabled }: AliasFieldProps) {
         ))}
       </div>
       <div className="flex gap-2">
-        <Input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              addAlias(input)
-            }
-          }}
-          disabled={disabled}
-          placeholder={t('admin.posts.meta.aliasPlaceholder')}
-          className="flex-1"
-        />
+        <div className="flex-1">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                addAlias(input)
+              }
+            }}
+            disabled={disabled}
+            placeholder={t('admin.posts.meta.aliasPlaceholder')}
+          />
+        </div>
         <Button
           type="button"
           variant="outline"

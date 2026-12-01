@@ -25,8 +25,8 @@ beforeEach(async () => {
   initAllBatchers(getDatabaseHandle())
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 async function seedVisitor(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {

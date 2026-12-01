@@ -43,7 +43,7 @@ export function LinkActionToolbarWithSearch({ anchorElem, href, onClose }: LinkA
 
   return (
     <Portal>
-      <div ref={linkToolbarRef} className="not-inkling-prose fixed z-[10000]">
+      <div ref={linkToolbarRef} className="not-inkling-prose fixed z-10000">
         <LinkInput cancel={onClose} href={href} update={onLinkUpdate} />
       </div>
     </Portal>

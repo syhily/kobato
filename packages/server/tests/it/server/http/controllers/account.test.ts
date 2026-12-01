@@ -23,8 +23,8 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 function withBucket(
@@ -107,7 +107,8 @@ describe('accountRouter.updateProfile', () => {
     )
 
     expect(res.user.name).toBe('Alice the Updated')
-    expect((await userRow(id)).name).toBe('Alice the Updated')
+    const awaited1 = await userRow(id)
+    expect(awaited1.name).toBe('Alice the Updated')
   })
 
   it('refuses to set badge fields for a non-admin visitor', async () => {
@@ -159,7 +160,8 @@ describe('accountRouter.updatePassword', () => {
     )
 
     expect(res.success).toBe(true)
-    expect(await bcrypt.compare('New-password-1', (await userRow(id)).password)).toBe(true)
+    const awaited2 = await userRow(id)
+    expect(await bcrypt.compare('New-password-1', awaited2.password)).toBe(true)
     expect(await sessionRow('other-session')).toBeUndefined()
     expect(await sessionRow('keep-me')).toBeDefined()
   })
@@ -175,7 +177,8 @@ describe('accountRouter.updatePassword', () => {
       ),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
-    expect(await bcrypt.compare('OldPass1234', (await userRow(id)).password)).toBe(true)
+    const awaited3 = await userRow(id)
+    expect(await bcrypt.compare('OldPass1234', awaited3.password)).toBe(true)
   })
 
   it('throws TOO_MANY_REQUESTS when the rate limit is exceeded', async () => {
@@ -196,7 +199,8 @@ describe('accountRouter.updatePassword', () => {
       ),
     ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
 
-    expect(await bcrypt.compare('New-password-1', (await userRow(id)).password)).toBe(true)
+    const awaited4 = await userRow(id)
+    expect(await bcrypt.compare('New-password-1', awaited4.password)).toBe(true)
   })
 })
 

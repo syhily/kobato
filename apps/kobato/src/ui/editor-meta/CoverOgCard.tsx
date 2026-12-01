@@ -39,9 +39,9 @@ export function CoverOgCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t('admin.editor.coverOg.title')}</CardTitle>
+        <CardTitle size="base">{t('admin.editor.coverOg.title')}</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4">
+      <CardContent layout="grid">
         <p className="text-xs text-muted-foreground">{t('admin.editor.coverOg.description')}</p>
         <ImageField
           id={coverId}
@@ -59,7 +59,7 @@ export function CoverOgCard({
           value={og}
           onChange={onOgChange}
           disabled={disabled}
-          aspect="aspect-[1200/630]"
+          aspect="aspect-og"
           urlPlaceholder={t('admin.editor.coverOg.ogUrlPlaceholder')}
           emptyContent={
             previewSlug !== '' ? (

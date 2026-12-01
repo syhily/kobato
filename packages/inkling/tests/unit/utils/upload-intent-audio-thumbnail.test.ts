@@ -1,4 +1,5 @@
-import { AudioNode, $createAudioNode, type AudioNode as AudioNodeType } from '@kobato/inkling/nodes/AudioNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/inkling/nodes/AudioNode'
 import { audioThumbnailUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -9,7 +10,7 @@ describe('audioThumbnailUploadIntent', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: [AudioNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [AudioNode], onError: () => undefined })
   })
 
   async function createAudioNodeInEditor(): Promise<string> {
@@ -24,7 +25,7 @@ describe('audioThumbnailUploadIntent', () => {
 
   function readThumbnailSrc(nodeKey: string): string {
     return editor.getEditorState().read(() => {
-      const node = $getNodeByKey(nodeKey) as AudioNodeType | null
+      const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
       return node?.thumbnailSrc ?? ''
     })
   }

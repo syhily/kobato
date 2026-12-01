@@ -8,7 +8,7 @@ export { INSERT_AUDIO_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 export type { AudioNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const AudioNode = assembleCardNodeOnce(audioDeclaration)
-export type AudioNode = InstanceType<typeof AudioNode>
-export const $createAudioNode = (dataset: AudioNodeDataset): AudioNode => {
+export type AudioNodeInstance = InstanceType<typeof AudioNode>
+export const $createAudioNode = (dataset: AudioNodeDataset): AudioNodeInstance => {
   return new AudioNode(dataset)
 }

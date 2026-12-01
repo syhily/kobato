@@ -209,7 +209,7 @@ export function AnalyticsForm({ analytics }: AnalyticsFormProps) {
                     onCheckedChange={field.onChange}
                     save={save}
                   />
-                  <FieldLabel htmlFor="analytics-track-admin" className="font-normal">
+                  <FieldLabel htmlFor="analytics-track-admin">
                     {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                   </FieldLabel>
                 </div>
@@ -229,7 +229,7 @@ export function AnalyticsForm({ analytics }: AnalyticsFormProps) {
                     onCheckedChange={field.onChange}
                     save={save}
                   />
-                  <FieldLabel htmlFor="analytics-keep-bot-rows" className="font-normal">
+                  <FieldLabel htmlFor="analytics-keep-bot-rows">
                     {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                   </FieldLabel>
                 </div>
@@ -269,7 +269,7 @@ export function AnalyticsForm({ analytics }: AnalyticsFormProps) {
                     onCheckedChange={field.onChange}
                     save={save}
                   />
-                  <FieldLabel htmlFor="analytics-geoip-auto-update" className="font-normal">
+                  <FieldLabel htmlFor="analytics-geoip-auto-update">
                     {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                   </FieldLabel>
                 </div>

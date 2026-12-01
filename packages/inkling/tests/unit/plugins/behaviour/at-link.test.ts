@@ -1,11 +1,11 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   $createAtLinkNode,
   $createAtLinkSearchNode,
-  $createZWNJNode,
   AtLinkNode,
   AtLinkSearchNode,
-  ZWNJNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/at-link/index'
+import { $createZWNJNode, ZWNJNode } from '@kobato/inkling/nodes/base/nodes/zwnj/ZWNJNode'
 import { BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
 import {
   $commitAtLinkSelection,
@@ -45,12 +45,12 @@ if (!Selection.prototype.modify) {
     const textNodes: Text[] = []
     let current = walker.nextNode()
     while (current) {
-      if (current.textContent !== '') {
-        textNodes.push(current as Text)
+      if (current instanceof Text && current.textContent !== '') {
+        textNodes.push(current)
       }
       current = walker.nextNode()
     }
-    const index = textNodes.indexOf(node as Text)
+    const index = textNodes.indexOf(unsafeCast<Text>(node))
     if (index === -1) {
       return null
     }
@@ -96,7 +96,7 @@ function createTestEditor() {
     namespace: 'test',
     nodes: [AtLinkNode, AtLinkSearchNode, ZWNJNode, LinkNode, BookmarkNode],
     theme: { atLink: 'at-link', atLinkIcon: 'at-link-icon', atLinkSearch: 'at-link-search' },
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 

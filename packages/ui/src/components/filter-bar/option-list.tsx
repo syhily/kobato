@@ -44,7 +44,8 @@ export function SearchableOptionList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder ?? t('common.combobox.placeholder')}
-            className="h-8 pl-8 text-sm"
+            size="compact"
+            iconStart="sm"
           />
         </div>
       </div>

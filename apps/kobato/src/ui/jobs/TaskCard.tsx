@@ -173,16 +173,18 @@ export function TaskCard({ task, migration }: { task: JobSummaryDto; migration?:
   const queue = task.queue
 
   return (
-    <Card className="gap-4 py-5">
+    <Card gap="md" padding="lg">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          {t(task.label)}
-          <Badge variant={meta.variant}>{t(meta.labelId)}</Badge>
+        <CardTitle size="base">
+          <span className="flex items-center gap-2">
+            {t(task.label)}
+            <Badge variant={meta.variant}>{t(meta.labelId)}</Badge>
+          </span>
         </CardTitle>
         <p className="text-sm text-muted-foreground">{t(task.description)}</p>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+      <CardContent layout="stack-xs" text="sm" tone="muted">
         <p>{t('admin.tasks.schedule', { hint: t(task.scheduleHint) })}</p>
 
         {task.kind === 'scheduled' && task.liveState !== null && (
@@ -210,7 +212,7 @@ export function TaskCard({ task, migration }: { task: JobSummaryDto; migration?:
         {lastRun?.error != null && <p className="text-status-error-fg">{lastRun.error}</p>}
       </CardContent>
 
-      <CardFooter className="flex flex-wrap gap-2">
+      <CardFooter wrap>
         {capabilities.action === 'backup' && <BackupAction />}
         {capabilities.action === 'migration' && migration !== undefined && <MigrationActions migration={migration} />}
         {capabilities.link !== undefined && (

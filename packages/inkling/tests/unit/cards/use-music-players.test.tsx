@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { safeMediaSrc, useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
 import { renderHookWithInklingHost } from '@kobato/inkling/tests/utils/host'
 import { act } from '@testing-library/react'
@@ -5,21 +6,15 @@ import { createRef, type RefObject } from 'react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 const musicPlayerMod = await import('@kobato/inkling/cards/music-player/music-player')
-vi.spyOn(musicPlayerMod, 'MusicPlayerCard').mockImplementation((({
-  url,
-  name,
-  cover,
-  lrc,
-}: {
-  url: string
-  name?: string
-  cover?: string
-  lrc?: string
-}) => (
-  <div data-stub-player="" data-url={url} data-cover={cover ?? ''} data-lrc={lrc ?? ''}>
-    {name}
-  </div>
-)) as never)
+vi.spyOn(musicPlayerMod, 'MusicPlayerCard').mockImplementation(
+  unsafeCast<typeof musicPlayerMod.MusicPlayerCard>(
+    ({ url, name, cover, lrc }: { url: string; name?: string; cover?: string; lrc?: string }) => (
+      <div data-stub-player="" data-url={url} data-cover={cover ?? ''} data-lrc={lrc ?? ''}>
+        {name}
+      </div>
+    ),
+  ),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()

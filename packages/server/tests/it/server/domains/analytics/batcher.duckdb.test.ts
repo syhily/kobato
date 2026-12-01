@@ -62,14 +62,14 @@ beforeEach(() => {
   __adoptAnalyticsHandleForTests(
     unsafeCast<AnalyticsHandle>({
       ...analyticsHandle,
-      writer: {
+      writer: unsafeCast<DuckDbEngine['writer']>({
         createAppender: async (table: string) => {
           if (ingestShouldFail) {
             throw new Error('ingest down')
           }
           return realWriter.createAppender(table)
         },
-      } as DuckDbEngine['writer'],
+      }),
     }),
   )
 })
@@ -82,7 +82,7 @@ function stageDeadLetter(lines: string[]): string {
 
 describe('replayDeadLetter', () => {
   const dbStub = {}
-  initAllBatchers({ db: dbStub, client: {}, path: ':memory:', inMemory: true, closed: false } as never)
+  initAllBatchers(unsafeCast<never>({ db: dbStub, client: {}, path: ':memory:', inMemory: true, closed: false }))
 
   it('returns replayed=0 failed=0 when file does not exist', async () => {
     const result = await replayDeadLetterAccessLog(join(deadLetterDir, 'nonexistent.jsonl'))

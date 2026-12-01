@@ -29,7 +29,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [],
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -96,8 +96,8 @@ function colonKeydown(): KeyboardEvent {
 
 describe('ensureEmojiSearchReady', () => {
   it('leaves the index usable, called once or twice', async () => {
-    ensureEmojiSearchReady()
-    ensureEmojiSearchReady()
+    void ensureEmojiSearchReady()
+    void ensureEmojiSearchReady()
     const results = await searchEmojis('taco')
     expect(results[0]?.unified).toBe('1f32e')
   })
@@ -105,7 +105,7 @@ describe('ensureEmojiSearchReady', () => {
 
 describe('searchEmojis query policy', () => {
   beforeAll(() => {
-    ensureEmojiSearchReady()
+    void ensureEmojiSearchReady()
   })
 
   it('maps emoticon aliases to their emoji search terms', async () => {
@@ -130,7 +130,7 @@ describe('searchEmojis query policy', () => {
 
 describe('registerEmojiExactMatchCompletion', () => {
   beforeAll(() => {
-    ensureEmojiSearchReady()
+    void ensureEmojiSearchReady()
   })
 
   async function dispatchColon(editor: LexicalEditor) {

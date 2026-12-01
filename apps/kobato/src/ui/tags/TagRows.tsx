@@ -19,13 +19,13 @@ export const TagRow = memo(function TagRow({ tag, disabled, onEdit, onDelete }: 
   const { t } = useI18n()
   return (
     <TableRow>
-      <TableCell className="py-5">
+      <TableCell padding="tall">
         <span>{tag.name}</span>
       </TableCell>
-      <TableCell className="py-5">
+      <TableCell padding="tall">
         <span className="text-sm text-muted-foreground">{tag.slug}</span>
       </TableCell>
-      <TableCell className="py-5">
+      <TableCell padding="tall">
         <Link
           to={`/admin/posts?tag=${encodeURIComponent(tag.name)}`}
           className="text-sm text-muted-foreground hover:text-foreground"
@@ -33,7 +33,7 @@ export const TagRow = memo(function TagRow({ tag, disabled, onEdit, onDelete }: 
           {t('admin.categories.postCount', { count: tag.postCount })}
         </Link>
       </TableCell>
-      <TableCell className="py-5 pr-4 text-right">
+      <TableCell padding="tallEnd" align="right">
         <div className="flex justify-end gap-1">
           <button
             type="button"
@@ -66,8 +66,10 @@ export function TagsSkeleton() {
     <>
       {skeletonKeys(6).map((key) => (
         <TableRow key={key}>
-          <TableCell className="py-5" colSpan={3}>
-            <Skeleton className="h-4 w-1/3" />
+          <TableCell padding="tall" colSpan={3}>
+            <div className="h-4 w-1/3">
+              <Skeleton fill />
+            </div>
           </TableCell>
         </TableRow>
       ))}

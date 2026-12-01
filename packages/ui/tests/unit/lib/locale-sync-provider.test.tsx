@@ -1,3 +1,6 @@
+import type { LocaleSyncFlushHost } from '@kobato/ui/lib/LocaleSyncProvider'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { publishLocaleChange, subscribeLocaleChange } from '@kobato/ui/lib/locale-sync'
@@ -31,7 +34,7 @@ function makeHost(overrides: Partial<LocaleSyncHostSpy> = {}): LocaleSyncHostSpy
 
 function RegisterHost({ host }: { host: LocaleSyncHostSpy }) {
   const register = useLocaleSyncHostRegistration()
-  useEffect(() => register(host as never), [register, host])
+  useEffect(() => register(unsafeCast<LocaleSyncFlushHost>(host)), [register, host])
   return null
 }
 

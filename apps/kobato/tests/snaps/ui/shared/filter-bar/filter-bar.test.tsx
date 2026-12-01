@@ -1,5 +1,6 @@
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import {
   DateSingleFilterEditor,
@@ -25,9 +26,9 @@ const AUDIT_ACTORS = [
 ]
 
 const NOOP_HANDLERS = {
-  onAddFilter: () => {},
-  onRemoveFilter: () => {},
-  onClearFilters: () => {},
+  onAddFilter: () => undefined,
+  onRemoveFilter: () => undefined,
+  onClearFilters: () => undefined,
 }
 
 describe('snapshot: FilterPillBar', () => {
@@ -95,10 +96,10 @@ describe('snapshot: FilterPillBar', () => {
       renderToHtml(
         <FilterPill
           field={undefined}
-          filter={{ field: 'bogus' as never, value: 'x', label: 'x' }}
+          filter={unsafeCast<ActiveFilter<AuditLogFilterFieldKey>>({ field: 'bogus', value: 'x', label: 'x' })}
           search={{}}
-          onRemove={() => {}}
-          onValueChange={() => {}}
+          onRemove={() => undefined}
+          onValueChange={() => undefined}
         />,
       ),
     )
@@ -117,7 +118,7 @@ describe('snapshot: SearchableOptionList', () => {
         <SearchableOptionList
           options={actorField.options}
           selectedValue="user-1"
-          onSelect={() => {}}
+          onSelect={() => undefined}
           placeholder={actorField.searchPlaceholder}
           emptyMessage={actorField.searchEmptyMessage}
           renderOption={actorField.renderOption}
@@ -136,7 +137,7 @@ describe('snapshot: SearchableOptionList', () => {
       throw new Error('action field must be an options field')
     }
     const html = stableHtml(
-      renderToHtml(<SearchableOptionList options={[]} onSelect={() => {}} emptyMessage="无匹配操作人" />),
+      renderToHtml(<SearchableOptionList options={[]} onSelect={() => undefined} emptyMessage="无匹配操作人" />),
     )
     expect(html).toContain('无匹配操作人')
   })
@@ -170,7 +171,9 @@ describe('DateSingleFilterEditor helpers', () => {
 describe('snapshot: DateSingleFilterEditor', () => {
   it('renders the date input with placeholder and current operator', () => {
     const html = stableHtml(
-      renderInRouter(<DateSingleFilterEditor value={{ date: '2024-03-12', op: 'is-or-less' }} onChange={() => {}} />),
+      renderInRouter(
+        <DateSingleFilterEditor value={{ date: '2024-03-12', op: 'is-or-less' }} onChange={() => undefined} />,
+      ),
     )
     expect(html).toContain('placeholder="YYYY-MM-DD"')
     expect(html).toContain('aria-label="日期"')
@@ -179,7 +182,7 @@ describe('snapshot: DateSingleFilterEditor', () => {
   })
 
   it('renders with no initial value', () => {
-    const html = stableHtml(renderInRouter(<DateSingleFilterEditor value={null} onChange={() => {}} />))
+    const html = stableHtml(renderInRouter(<DateSingleFilterEditor value={null} onChange={() => undefined} />))
     expect(html).toContain('placeholder="YYYY-MM-DD"')
   })
 })
@@ -194,7 +197,11 @@ describe('snapshot: TextFilterEditor', () => {
     }
     const html = stableHtml(
       renderInRouter(
-        <TextFilterEditor field={commentsTextField} value={{ op: 'contains', value: 'hello' }} onChange={() => {}} />,
+        <TextFilterEditor
+          field={commentsTextField}
+          value={{ op: 'contains', value: 'hello' }}
+          onChange={() => undefined}
+        />,
       ),
     )
     expect(html).toContain('aria-label="搜索评论内容"')
@@ -209,7 +216,7 @@ describe('snapshot: TextFilterEditor', () => {
     }
     const html = stableHtml(
       renderInRouter(
-        <TextFilterEditor field={myTextField} value={{ op: 'contains', value: '' }} onChange={() => {}} />,
+        <TextFilterEditor field={myTextField} value={{ op: 'contains', value: '' }} onChange={() => undefined} />,
       ),
     )
     expect(html).toContain('aria-label="搜索评论内容"')

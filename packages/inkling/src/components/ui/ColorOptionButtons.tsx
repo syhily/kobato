@@ -27,20 +27,20 @@ export function ColorOptionButtons({ buttons = [], selectedName, onClick }: Colo
   return (
     <div ref={componentRef} className="relative">
       <button
-        className={`relative size-6 cursor-pointer rounded-full ${selectedName ? 'p-[0.2rem]' : 'border-grey-200 dark:border-grey-800 border'}`}
+        className={`relative size-6 cursor-pointer rounded-full ${selectedName ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
         data-testid="color-options-button"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
       >
         {selectedName && <ConicRing />}
         <span
-          className={`${selectedButton?.color || ''} dark:border-grey-950 block size-full rounded-full border-2 border-white`}
+          className={`${selectedButton?.color || ''} block size-full rounded-full border-2 border-white dark:border-grey-950`}
         ></span>
       </button>
 
       {isOpen && (
         <div
-          className="dark:bg-grey-900 absolute -right-3 bottom-full z-10 mb-2 rounded-lg bg-white px-3 py-2 shadow"
+          className="absolute -right-3 bottom-full z-10 mb-2 rounded-lg bg-white px-3 py-2 shadow dark:bg-grey-900"
           data-testid="color-options-popover"
         >
           <div className="flex">
@@ -61,15 +61,17 @@ export function ColorOptionButtons({ buttons = [], selectedName, onClick }: Colo
                     }}
                   />
                 ) : (
-                  <li
-                    key="background-image"
-                    className={`mb-0 flex size-[3rem] cursor-pointer items-center justify-center rounded-full border-2 ${selectedName === name ? 'border-green' : 'border-transparent'}`}
-                    data-testid="background-image-color-button"
-                    onClick={() => onClick(name)}
-                  >
-                    <span className="flex size-6 items-center justify-center rounded-full border border-1 border-black/5">
-                      <PlusIcon className="stroke-grey-700 dark:stroke-grey-500 dark:group-hover:stroke-grey-100 size-3 stroke-2" />
-                    </span>
+                  <li className="mb-0" key="background-image">
+                    <button
+                      className={`flex size-7.5 cursor-pointer items-center justify-center rounded-full border-2 ${selectedName === name ? 'border-green' : 'border-transparent'}`}
+                      data-testid="background-image-color-button"
+                      type="button"
+                      onClick={() => onClick(name)}
+                    >
+                      <span className="flex size-6 items-center justify-center rounded-full border border-black/5">
+                        <PlusIcon className="size-3 stroke-grey-700 stroke-2 dark:stroke-grey-500 dark:group-hover:stroke-grey-100" />
+                      </span>
+                    </button>
                   </li>
                 )
               })}
@@ -103,7 +105,7 @@ export function ColorButton({ onClick, label, name, color, selectedName }: Color
         onClick={handleClick}
         onMouseDown={handleMousedown}
       >
-        <span className={`${color ?? ''} size-[1.8rem] rounded-full border`}></span>
+        <span className={`${color ?? ''} size-4.5 rounded-full border`}></span>
         <Tooltip label={label} />
       </button>
     </li>

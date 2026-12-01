@@ -7,12 +7,18 @@ function packageNameOf(entry: string): string {
   return entry.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]!
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function declared(appDir: string): Set<string> {
-  const pkg = JSON.parse(readFileSync(`${appDir}/package.json`, 'utf8')) as {
-    dependencies?: Record<string, string>
-    devDependencies?: Record<string, string>
+  const pkg: unknown = JSON.parse(readFileSync(`${appDir}/package.json`, 'utf8'))
+  if (!isRecord(pkg)) {
+    throw new Error(`${appDir}/package.json did not parse into a JSON record`)
   }
-  return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})])
+  const dependencies = isRecord(pkg.dependencies) ? Object.keys(pkg.dependencies) : []
+  const devDependencies = isRecord(pkg.devDependencies) ? Object.keys(pkg.devDependencies) : []
+  return new Set([...dependencies, ...devDependencies])
 }
 
 describe('appOptimizeDeps', () => {

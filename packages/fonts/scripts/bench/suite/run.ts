@@ -170,7 +170,9 @@ export async function runFontSplitBenchmark(
   if (options.reportOnly && previous === null) {
     throw new Error(`${deps.resultsFile} is missing — run the suite once without --report-only`)
   }
-  const log = (message: string): void => console.log(`==> ${message}`)
+  const log = (message: string): void => {
+    process.stdout.write(`==> ${message}\n`)
+  }
   const fonts = options.reportOnly ? recordedFonts(previous) : resolveFonts(options)
   const ctx: SuiteContext = { options, fonts, primary: fonts[0]!, sweepDirs: new Map(), log }
   const carried = new Set<Stage>(options.reportOnly ? STAGES : options.skip)

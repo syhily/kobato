@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { createKobatoApp } from '@kobato/server/http/kobato-app'
@@ -33,7 +34,7 @@ function nonceFromCsp(csp: string | null): string | undefined {
 
 describe('createKobatoApp', () => {
   beforeEach(async () => {
-    vi.stubEnv('DEV', false as never)
+    vi.stubEnv('DEV', unsafeCast<never>(false))
     await clearAllTables(db)
     await sqliteOf(db).insert(user).values({
       name: 'Admin',

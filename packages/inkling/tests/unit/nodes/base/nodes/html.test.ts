@@ -1,5 +1,9 @@
-import { BaseHtmlNode, $createBaseHtmlNode, $isHtmlNode, type ExportDOMOptions } from '@kobato/inkling/nodes/base/index'
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseHtmlNode, $createBaseHtmlNode, $isHtmlNode } from '@kobato/inkling/nodes/base/nodes/html/HtmlNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -193,7 +197,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode(dataset)
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = result.element as HTMLTextAreaElement
+          const element = unsafeCast<HTMLTextAreaElement>(result.element)
           await expectHtml(
             element.value,
             `
@@ -218,7 +222,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode()
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('inner')
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           expect(element.outerHTML).toBe('<span></span>')
         },
@@ -233,7 +237,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode({ html: '<div style="color:red">' })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = result.element as HTMLTextAreaElement
+          const element = unsafeCast<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<div style="color:red">\n<!--inkling-card-end: html-->\n',
@@ -250,7 +254,7 @@ describe('BaseHtmlNode', function () {
           const htmlNode = $createBaseHtmlNode({ html: '<p>&lt;pre&gt;Test&lt;/pre&gt;</p>' })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = result.element as HTMLTextAreaElement
+          const element = unsafeCast<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<p>&lt;pre&gt;Test&lt;/pre&gt;</p>\n<!--inkling-card-end: html-->\n',
@@ -269,7 +273,7 @@ describe('BaseHtmlNode', function () {
           })
           const result = htmlNode.exportDOM(editor, exportOptions)
           expect(result.type).toBe('value')
-          const element = result.element as HTMLTextAreaElement
+          const element = unsafeCast<HTMLTextAreaElement>(result.element)
 
           expect(element.value).toBe(
             '\n<!--inkling-card-begin: html-->\n<div data-graph-name=\'The "all-in" cost of a grant\'>Test</div>\n<!--inkling-card-end: html-->\n',
@@ -336,7 +340,7 @@ describe('BaseHtmlNode', function () {
             >
           `)
 
-          const nodes = $generateNodesFromDOM(editor, document) as BaseHtmlNode[]
+          const nodes = unsafeCast<BaseHtmlNode[]>($generateNodesFromDOM(editor, document))
           const htmlNodes = nodes.filter((node) => node instanceof BaseHtmlNode)
 
           expect(htmlNodes.length).toBe(1)
@@ -458,7 +462,7 @@ describe('BaseHtmlNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [htmlNode] = $getRoot().getChildren() as BaseHtmlNode[]
+            const [htmlNode] = unsafeCast<BaseHtmlNode[]>($getRoot().getChildren())
 
             expect(htmlNode.html).toBe('<p>Paragraph with:</p><ul><li>list</li><li>items</li></ul>')
 

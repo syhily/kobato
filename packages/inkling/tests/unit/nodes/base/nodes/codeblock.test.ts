@@ -1,5 +1,11 @@
-import { BaseCodeBlockNode, $createBaseCodeBlockNode, $isCodeBlockNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  BaseCodeBlockNode,
+  $createBaseCodeBlockNode,
+  $isCodeBlockNode,
+} from '@kobato/inkling/nodes/base/nodes/codeblock/CodeBlockNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -9,11 +15,15 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const editorNodes = [BaseCodeBlockNode]
 
 function unwrapCodeBlock(nodes: unknown[]): BaseCodeBlockNode {
-  const firstNode = nodes[0] as BaseCodeBlockNode | ElementNode
-  if ((firstNode as ElementNode).getType?.() === 'paragraph') {
-    return (firstNode as ElementNode).getChildren()[0] as BaseCodeBlockNode
+  const firstNode = unsafeCast<BaseCodeBlockNode | ElementNode>(nodes[0])
+  if ($isCodeBlockNode(firstNode)) {
+    return firstNode
   }
-  return firstNode as BaseCodeBlockNode
+  const elementNode = unsafeCast<ElementNode>(firstNode)
+  if (elementNode.getType?.() === 'paragraph') {
+    return unsafeCast<BaseCodeBlockNode>(elementNode.getChildren()[0])
+  }
+  return unsafeCast<BaseCodeBlockNode>(firstNode)
 }
 
 describe('BaseCodeBlockNode', function () {
@@ -80,7 +90,7 @@ describe('BaseCodeBlockNode', function () {
 
         editorState.read(() => {
           try {
-            const codeBlockNode = $getRoot().getChildren()[0] as BaseCodeBlockNode
+            const codeBlockNode = unsafeCast<BaseCodeBlockNode>($getRoot().getChildren()[0])
             expect(codeBlockNode.code).toBe(`<?php echo 'Hello World'; ?>`)
             expect(codeBlockNode.language).toBe('php')
             expect(codeBlockNode.caption).toBe('Your first PHP enabled page')
@@ -107,7 +117,9 @@ describe('BaseCodeBlockNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = JSON.parse(JSON.stringify(editor.getEditorState()))
+        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+          JSON.parse(JSON.stringify(editor.getEditorState())),
+        )
 
         expect(parsedExport.root.children).toEqual([
           {
@@ -273,14 +285,16 @@ describe('BaseCodeBlockNode', function () {
           { discrete: true },
         )
 
-        const parsedExport = JSON.parse(JSON.stringify(editor.getEditorState()))
+        const parsedExport = unsafeCast<{ root: { children: Record<string, unknown>[] } }>(
+          JSON.parse(JSON.stringify(editor.getEditorState())),
+        )
         expect(parsedExport.root.children[0].highlightedHtml).toBe(artifact)
 
         const roundTrippedEditor = createHeadlessEditor({ nodes: editorNodes })
         const roundTrippedState = roundTrippedEditor.parseEditorState(JSON.stringify(parsedExport))
         roundTrippedState.read(() => {
           try {
-            const codeBlockNode = $getRoot().getChildren()[0] as BaseCodeBlockNode
+            const codeBlockNode = unsafeCast<BaseCodeBlockNode>($getRoot().getChildren()[0])
             expect(codeBlockNode.code).toBe('const a = 1')
             expect(codeBlockNode.language).toBe('javascript')
             expect(codeBlockNode.highlightedHtml).toBe(artifact)
@@ -373,7 +387,7 @@ describe('BaseCodeBlockNode', function () {
         async function () {
           const codeBlockNode = $createBaseCodeBlockNode({ code })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(el.outerHTML, ` <pre><code>&lt;script&gt;&lt;/script&gt;</code></pre> `)
         },
@@ -387,7 +401,7 @@ describe('BaseCodeBlockNode', function () {
         async function () {
           const codeBlockNode = $createBaseCodeBlockNode({ language, code })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -404,7 +418,7 @@ describe('BaseCodeBlockNode', function () {
         async function () {
           const codeBlockNode = $createBaseCodeBlockNode({ code: '' })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           expect(el.outerHTML).toBe('<span></span>')
         },
@@ -418,7 +432,7 @@ describe('BaseCodeBlockNode', function () {
         async function () {
           const codeBlockNode = $createBaseCodeBlockNode({ language, code, caption })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -445,7 +459,7 @@ describe('BaseCodeBlockNode', function () {
               '<span style="--shiki-light:#657b83">const</span> <span style="--shiki-light:#859900">a</span>',
           })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -469,7 +483,7 @@ describe('BaseCodeBlockNode', function () {
             highlightedHtml: '<span style="--shiki-light:#657b83">const</span>',
           })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           await expectHtml(
             el.outerHTML,
@@ -496,7 +510,7 @@ describe('BaseCodeBlockNode', function () {
               '<span style="--shiki-light:#657b83">alert(1)</span><script>alert(2)</script><span style="color:#859900" onclick="alert(3)">x</span>',
           })
           const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-          const el = element as HTMLElement
+          const el = htmlElement(element)
 
           expect(el.outerHTML).not.toContain('<script')
           expect(el.outerHTML).not.toContain('onclick')
@@ -518,7 +532,7 @@ describe('BaseCodeBlockNode', function () {
           caption: 'Caption \u003cscript\u003ealert(1)\u003c/script\u003e \u003cimg src=x onerror=alert(1)\u003e',
         })
         const { element } = codeBlockNode.exportDOM(editor, exportOptions)
-        const html = (element as HTMLElement).outerHTML
+        const html = htmlElement(element).outerHTML
 
         expect(html).not.toContain('\u003cscript')
         expect(html).not.toContain('onerror')
@@ -560,7 +574,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseCodeBlockNode[]
+          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -581,7 +595,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseCodeBlockNode[]
+          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -602,7 +616,7 @@ describe('BaseCodeBlockNode', function () {
               <figcaption>Test caption</figcaption>
             </figure>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseCodeBlockNode[]
+          const nodes = unsafeCast<BaseCodeBlockNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].code).toBe('Test code')
@@ -626,8 +640,8 @@ describe('BaseCodeBlockNode', function () {
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].getType()).toBe('paragraph')
-          expect((nodes[0] as ElementNode).getChildren().length).toBe(1)
-          expect((nodes[0] as ElementNode).getChildren()[0].getType()).toBe('linebreak')
+          expect(unsafeCast<ElementNode>(nodes[0]).getChildren().length).toBe(1)
+          expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('linebreak')
         },
       ),
     )

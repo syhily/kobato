@@ -1,12 +1,13 @@
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   InklingHostIntegrationProvider,
   type CardConfig,
   type FileUploader,
 } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { $isGalleryNode } from '@kobato/inkling/nodes/base/index'
-import { GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { $isGalleryNode } from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
+import { type GalleryNodeInstance, GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
 import { GalleryNodeComponent } from '@kobato/inkling/nodes/GalleryNodeComponent'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
@@ -75,7 +76,7 @@ describe('GalleryNodeComponent', () => {
       previewCount += 1
       return `blob:gallery-preview-${previewCount}`
     })
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -100,13 +101,13 @@ describe('GalleryNodeComponent', () => {
 
   function readNodeImages(nodeKey: NodeKey): GalleryImage[] {
     return editor.getEditorState().read(() => {
-      const node = $getNodeByKey(nodeKey) as GalleryNode | null
+      const node = unsafeCast<GalleryNodeInstance | null>($getNodeByKey(nodeKey))
       return node ? (node.images as GalleryImage[]) : []
     })
   }
 
   function changeFileInput(files: File[]) {
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
     fireEvent.change(input, { target: { files } })
   }
 
@@ -224,7 +225,7 @@ describe('GalleryNodeComponent', () => {
     expect(screen.getAllByTestId('gallery-image')).toHaveLength(1)
 
     fireEvent.click(screen.getByTestId('delete-image'))
-    await act(async () => {})
+    await act(async () => undefined)
 
     expect(readNodeImages(nodeKey)).toHaveLength(0)
   })
@@ -232,7 +233,7 @@ describe('GalleryNodeComponent', () => {
   it('revokes all tracked previews on unmount', async () => {
     const nodeKey = await addGalleryNode(editor)
 
-    const upload = vi.fn(() => new Promise<undefined>(() => {}))
+    const upload = vi.fn(() => new Promise<undefined>(() => undefined))
     const { unmount } = renderComponent(nodeKey, upload)
 
     changeFileInput([new File(['x'], 'a.png', { type: 'image/png' }), new File(['x'], 'b.png', { type: 'image/png' })])
@@ -337,7 +338,7 @@ describe('GalleryNodeComponent', () => {
       const nodeKey = await addGalleryNode(editor)
       renderWithToolbar(nodeKey)
 
-      const input = document.querySelector('input[type="file"]') as HTMLInputElement
+      const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
       const clickSpy = vi.spyOn(input, 'click')
       fireEvent.click(screen.getByTestId('add-gallery-image'))
 

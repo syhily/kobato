@@ -1,10 +1,11 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = {}
 
 const purgeExpired = vi
   .spyOn(await import('@kobato/server/domains/auth/verification-tokens'), 'purgeExpired')
-  .mockResolvedValue(0 as never)
+  .mockResolvedValue(unsafeCast<never>(0))
 
 const PINNED_NOW = new Date('2026-01-15T12:00:00.000Z')
 
@@ -13,7 +14,7 @@ const { nextDailyMaintenanceDelayMs, stopAllScheduledJobs } = await import('@kob
 await import('@kobato/server/domains/auth/token-purge-scheduler')
 
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => ({ db: currentDb }) as never })
+setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
 
 const advanceToNextRun = () => vi.advanceTimersByTimeAsync(nextDailyMaintenanceDelayMs() + 1)
 

@@ -10,7 +10,7 @@ const db = getTestDb()
 
 async function freshBatcher() {
   const mod = await import('@kobato/server/domains/analytics/services/pv-batcher')
-  resetAllBatchers()
+  await resetAllBatchers()
   return mod
 }
 
@@ -38,9 +38,9 @@ describe('analytics/pv-batcher', () => {
     await clearAllTables(db)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     healMetricUpdates()
-    resetAllBatchers()
+    await resetAllBatchers()
   })
 
   it('throws when bumpPageView is called before init', async () => {

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
@@ -13,7 +14,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
 }))
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 function selectText(editor: LexicalEditor, text: string): Promise<void> {
@@ -61,10 +62,10 @@ describe('SnippetActionToolbar', () => {
     fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Enter' })
 
     expect(createSnippet).toHaveBeenCalledTimes(1)
-    const { name, value } = createSnippet.mock.calls[0]![0] as { name: string; value: string }
+    const { name, value } = unsafeCast<{ name: string; value: string }>(createSnippet.mock.calls[0]![0])
     expect(name).toBe('My snippet')
 
-    const parsed = JSON.parse(value) as { nodes: Array<{ type?: string; text?: string }> }
+    const parsed = unsafeCast<{ nodes: Array<{ type?: string; text?: string }> }>(JSON.parse(value))
     expect(parsed.nodes.length).toBeGreaterThan(0)
     expect(parsed.nodes.some((node) => node.text === 'hello snippet')).toBe(true)
 

@@ -14,9 +14,6 @@ import { EyeIcon, EyeOffIcon, Loader2Icon } from 'lucide-react'
 import { type ChangeEvent, type SyntheticEvent, useEffect, useRef, useState } from 'react'
 import { Form, useNavigation } from 'react-router'
 
-const inputClasses =
-  'h-auth-input rounded-xl border-0 bg-muted/50 px-4 text-xl md:text-xl placeholder:text-muted-foreground/50 focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary'
-
 type InstallMode = 'install' | 'restore'
 
 export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { locale?: AppLocale }) {
@@ -105,11 +102,13 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
   return (
     <div className="flex w-full flex-col gap-6">
       <Dialog open={waitingForRestart}>
-        <DialogContent showCloseButton={false} className="sm:max-w-sm">
+        <DialogContent showCloseButton={false} size="sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Loader2Icon className="animate-spin" size={18} />
-              {waitStatus === 'polling' ? t('auth.install.restoringDb') : t('auth.install.connectTimeout')}
+            <DialogTitle>
+              <span className="flex items-center gap-2">
+                <Loader2Icon className="animate-spin" size={18} />
+                {waitStatus === 'polling' ? t('auth.install.restoringDb') : t('auth.install.connectTimeout')}
+              </span>
             </DialogTitle>
             <DialogDescription>
               {waitStatus === 'polling' ? t('auth.install.restartReceived') : t('auth.install.restartTimeout')}
@@ -164,7 +163,7 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
           <input type="hidden" name="locale" value={selectedLocale} />
           {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="install-title" className="text-admin-base font-semibold">
+            <Label htmlFor="install-title" variant="section">
               {t('auth.install.siteName')}
             </Label>
             <Input
@@ -175,12 +174,12 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
               placeholder={t('auth.install.siteNamePlaceholder')}
               required
               disabled={isSubmitting}
-              className={inputClasses}
+              variant="auth"
             />
           </div>
 
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="install-name" className="text-admin-base font-semibold">
+            <Label htmlFor="install-name" variant="section">
               {t('auth.install.nickname')}
             </Label>
             <Input
@@ -191,12 +190,12 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
               placeholder={t('auth.install.nicknamePlaceholder')}
               required
               disabled={isSubmitting}
-              className={inputClasses}
+              variant="auth"
             />
           </div>
 
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="install-email" className="text-admin-base font-semibold">
+            <Label htmlFor="install-email" variant="section">
               {t('auth.install.email')}
             </Label>
             <Input
@@ -207,12 +206,12 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
               placeholder={t('auth.shared.emailPlaceholder')}
               required
               disabled={isSubmitting}
-              className={inputClasses}
+              variant="auth"
             />
           </div>
 
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="install-password" className="text-admin-base font-semibold">
+            <Label htmlFor="install-password" variant="section">
               {t('auth.install.password')}
             </Label>
             <div className="relative w-full">
@@ -225,7 +224,8 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
                 required
                 minLength={10}
                 disabled={isSubmitting}
-                className={cn(inputClasses, 'pr-12')}
+                variant="auth"
+                iconEnd="lg"
               />
               <div className="absolute inset-y-0 right-0 flex items-center pr-3">
                 <button
@@ -240,19 +240,17 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
             </div>
           </div>
 
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-          >
-            {isSubmitting ? (
-              t('auth.install.creating')
-            ) : (
-              <>
-                {t('auth.install.create')} <span aria-hidden>&rarr;</span>
-              </>
-            )}
-          </Button>
+          <div className="mt-7">
+            <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                t('auth.install.creating')
+              ) : (
+                <>
+                  {t('auth.install.create')} <span aria-hidden>&rarr;</span>
+                </>
+              )}
+            </Button>
+          </div>
         </Form>
       ) : (
         <form
@@ -264,7 +262,7 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
         >
           {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
           <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="restore-file" className="text-admin-base font-semibold">
+            <Label htmlFor="restore-file" variant="section">
               {t('auth.install.backupFile')}
             </Label>
             <input
@@ -314,13 +312,11 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
             </div>
           ) : null}
 
-          <Button
-            type="submit"
-            disabled={isRestoring || restoreError !== null}
-            className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-          >
-            {isRestoring ? t('auth.install.restoring') : t('auth.install.uploadRestore')}
-          </Button>
+          <div className="mt-7">
+            <Button type="submit" variant="brand" width="full" disabled={isRestoring || restoreError !== null}>
+              {isRestoring ? t('auth.install.restoring') : t('auth.install.uploadRestore')}
+            </Button>
+          </div>
         </form>
       )}
     </div>

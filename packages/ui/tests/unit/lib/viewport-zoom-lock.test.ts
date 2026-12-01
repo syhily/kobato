@@ -1,5 +1,3 @@
-import type * as LockModule from '@kobato/ui/lib/viewport-zoom-lock'
-
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'
@@ -25,7 +23,7 @@ beforeEach(() => {
   document.querySelector('meta[name="viewport"]')?.remove()
 })
 
-async function freshLock(): Promise<typeof LockModule> {
+async function freshLock() {
   return import('@kobato/ui/lib/viewport-zoom-lock')
 }
 

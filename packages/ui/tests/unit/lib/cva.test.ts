@@ -2,6 +2,7 @@ import type { VariantProps } from '@kobato/ui/lib/cva'
 /* eslint-disable no-constant-binary-expression */
 import type { ClassValue } from 'cn'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { cva, cx } from '@kobato/ui/lib/cva'
 import { describe, expect, test } from 'vitest'
 
@@ -9,17 +10,27 @@ describe('cx', () => {
   describe.each<[ClassValue, string]>([
     [null, ''],
     [undefined, ''],
-    [false && 'foo', ''],
-    [true && 'foo', 'foo'],
-    [['foo', null, 'bar', undefined, 'baz'], 'foo bar baz'],
+    [false && 'flex', ''],
+    [true && 'flex', 'flex'],
+    [['flex', null, 'italic', undefined, 'truncate'], 'flex italic truncate'],
     [
       [
-        'foo',
-        [null, ['bar'], [undefined, ['baz', 'qux', 'quux', 'quuz', [[[[[[[[['corge', 'grault']]]]], 'garply']]]]]]],
+        'flex',
+        [
+          null,
+          ['italic'],
+          [
+            undefined,
+            ['truncate', 'underline', 'line-through', 'isolate', [[[[[[[[['static', 'sticky']]]]], 'fixed']]]]],
+          ],
+        ],
       ],
-      'foo bar baz qux quux quuz corge grault garply',
+      'flex italic truncate underline line-through isolate static sticky fixed',
     ],
-    [['foo', [1 && 'bar', { baz: false, bat: null }, ['hello', ['world']]], 'cya'], 'foo bar hello world cya'],
+    [
+      ['flex', [1 && 'italic', { truncate: false, underline: null }, ['font-medium', ['font-semibold']]], 'uppercase'],
+      'flex italic font-medium font-semibold uppercase',
+    ],
   ])('cx(%o)', (options, expected) => {
     test(`returns ${expected}`, () => {
       expect(cx(options)).toBe(expected)
@@ -39,15 +50,15 @@ describe('cva', () => {
             aCheekyInvalidProp: 'lol',
           }),
         ).toBe('')
-        expect(example({ class: 'adhoc-class' })).toBe('adhoc-class')
-        expect(example({ className: 'adhoc-className' })).toBe('adhoc-className')
+        expect(example({ class: 'truncate' })).toBe('truncate')
+        expect(example({ className: 'underline' })).toBe('underline')
         expect(
           example({
-            class: 'adhoc-class',
+            class: 'truncate',
             // @ts-expect-error: testing invalid prop
-            className: 'adhoc-className',
+            className: 'underline',
           }),
-        ).toBe('adhoc-class adhoc-className')
+        ).toBe('truncate underline')
       })
 
       test('undefined', () => {
@@ -59,15 +70,15 @@ describe('cva', () => {
             aCheekyInvalidProp: 'lol',
           }),
         ).toBe('')
-        expect(example({ class: 'adhoc-class' })).toBe('adhoc-class')
-        expect(example({ className: 'adhoc-className' })).toBe('adhoc-className')
+        expect(example({ class: 'truncate' })).toBe('truncate')
+        expect(example({ className: 'underline' })).toBe('underline')
         expect(
           example({
-            class: 'adhoc-class',
+            class: 'truncate',
             // @ts-expect-error: testing invalid prop
-            className: 'adhoc-className',
+            className: 'underline',
           }),
-        ).toBe('adhoc-class adhoc-className')
+        ).toBe('truncate underline')
       })
 
       test('null', () => {
@@ -79,15 +90,15 @@ describe('cva', () => {
             aCheekyInvalidProp: 'lol',
           }),
         ).toBe('')
-        expect(example({ class: 'adhoc-class' })).toBe('adhoc-class')
-        expect(example({ className: 'adhoc-className' })).toBe('adhoc-className')
+        expect(example({ class: 'truncate' })).toBe('truncate')
+        expect(example({ className: 'underline' })).toBe('underline')
         expect(
           example({
-            class: 'adhoc-class',
+            class: 'truncate',
             // @ts-expect-error: testing invalid prop
-            className: 'adhoc-className',
+            className: 'underline',
           }),
-        ).toBe('adhoc-class adhoc-className')
+        ).toBe('truncate underline')
       })
     })
 
@@ -95,23 +106,23 @@ describe('cva', () => {
       const buttonWithoutBaseWithoutDefaultsString = cva(null, {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
           m: {
             0: 'm-0',
@@ -122,40 +133,40 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            class: 'button--primary-medium uppercase',
+            class: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            class: 'button--warning-enabled text-gray-800',
+            class: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
         ],
       })
       const buttonWithoutBaseWithoutDefaultsWithClassNameString = cva(null, {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
           m: {
             0: 'm-0',
@@ -166,17 +177,17 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            className: 'button--primary-medium uppercase',
+            className: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            className: 'button--warning-enabled text-gray-800',
+            className: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
         ],
       })
@@ -184,23 +195,23 @@ describe('cva', () => {
       const buttonWithoutBaseWithoutDefaultsArray = cva(null, {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
           m: {
             0: 'm-0',
@@ -211,40 +222,40 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            class: ['button--primary-medium', 'uppercase'],
+            class: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            class: ['button--warning-enabled', 'text-gray-800'],
+            class: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
         ],
       })
       const buttonWithoutBaseWithoutDefaultsWithClassNameArray = cva(null, {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
           m: {
             0: 'm-0',
@@ -255,17 +266,17 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            className: ['button--primary-medium', 'uppercase'],
+            className: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            className: ['button--warning-enabled', 'text-gray-800'],
+            className: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
         ],
       })
@@ -276,68 +287,58 @@ describe('cva', () => {
         | VariantProps<typeof buttonWithoutBaseWithoutDefaultsArray>
         | VariantProps<typeof buttonWithoutBaseWithoutDefaultsWithClassNameArray>
 
-      describe.each<[ButtonWithoutDefaultsWithoutBaseProps, string]>([
-        [
-          // @ts-expect-error: testing invalid prop
-          undefined,
-          '',
-        ],
+      describe.each<[ButtonWithoutDefaultsWithoutBaseProps | undefined, string]>([
+        [undefined, ''],
         [{}, ''],
         [
-          {
+          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
             aCheekyInvalidProp: 'lol',
-          } as ButtonWithoutDefaultsWithoutBaseProps,
+          }),
           '',
         ],
-        [{ intent: 'secondary' }, 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100'],
-        [{ size: 'small' }, 'button--small text-sm py-1 px-2'],
-        [{ disabled: true }, 'button--disabled opacity-050 cursor-not-allowed'],
+        [{ intent: 'secondary' }, 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100'],
+        [{ size: 'small' }, 'px-2 py-1 text-sm'],
+        [{ disabled: true }, 'cursor-not-allowed opacity-50'],
         [
           {
             intent: 'secondary',
             size: null,
           },
-          'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
+          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
+          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'button--danger bg-red-500 text-white border-transparent hover:bg-red-600 button--medium text-base py-2 px-4',
+          'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 text-base',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--large text-lg py-2.5 px-4',
+          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--disabled opacity-050 cursor-not-allowed button--large text-lg py-2.5 px-4 button--warning-disabled text-black',
+          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50',
         ],
+        [{ intent: 'primary', m: 0 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-0'],
+        [{ intent: 'primary', m: 1 }, 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1'],
         [
-          { intent: 'primary', m: 0 },
-          'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 m-0',
-        ],
-        [
-          { intent: 'primary', m: 1 },
-          'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 m-1',
-        ],
-        [
-          {
+          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
             intent: 'primary',
             m: 1,
-            class: 'adhoc-class',
-          } as ButtonWithoutDefaultsWithoutBaseProps,
-          'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 m-1 adhoc-class',
+            class: 'truncate',
+          }),
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1 truncate',
         ],
         [
-          {
+          unsafeCast<ButtonWithoutDefaultsWithoutBaseProps>({
             intent: 'primary',
             m: 1,
-            className: 'adhoc-classname',
-          } as ButtonWithoutDefaultsWithoutBaseProps,
-          'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 m-1 adhoc-classname',
+            className: 'underline',
+          }),
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 m-1 underline',
         ],
       ])('button(%o)', (options, expected) => {
         test(`returns ${expected}`, () => {
@@ -350,26 +351,26 @@ describe('cva', () => {
     })
 
     describe('with defaults', () => {
-      const buttonWithoutBaseWithDefaultsString = cva('button font-semibold border rounded', {
+      const buttonWithoutBaseWithDefaultsString = cva(null, {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
           m: {
             0: 'm-0',
@@ -380,26 +381,26 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            class: 'button--primary-medium uppercase',
+            class: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            class: 'button--warning-enabled text-gray-800',
+            class: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: 'button--warning-danger !border-red-500',
+            class: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: 'button--warning-danger-medium',
+            class: 'shadow-md',
           },
         ],
         defaultVariants: {
@@ -409,26 +410,26 @@ describe('cva', () => {
           size: 'medium',
         },
       })
-      const buttonWithoutBaseWithDefaultsWithClassNameString = cva('button font-semibold border rounded', {
+      const buttonWithoutBaseWithDefaultsWithClassNameString = cva(null, {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
           m: {
             0: 'm-0',
@@ -439,26 +440,26 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            className: 'button--primary-medium uppercase',
+            className: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            className: 'button--warning-enabled text-gray-800',
+            className: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: 'button--warning-danger !border-red-500',
+            className: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: 'button--warning-danger-medium',
+            className: 'shadow-md',
           },
         ],
         defaultVariants: {
@@ -469,26 +470,26 @@ describe('cva', () => {
         },
       })
 
-      const buttonWithoutBaseWithDefaultsArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithoutBaseWithDefaultsArray = cva(null, {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
           m: {
             0: 'm-0',
@@ -499,26 +500,26 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            class: ['button--primary-medium', 'uppercase'],
+            class: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            class: ['button--warning-enabled', 'text-gray-800'],
+            class: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: ['button--warning-danger', '!border-red-500'],
+            class: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: ['button--warning-danger-medium'],
+            class: ['shadow-md'],
           },
         ],
         defaultVariants: {
@@ -528,26 +529,26 @@ describe('cva', () => {
           size: 'medium',
         },
       })
-      const buttonWithoutBaseWithDefaultsWithClassNameArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithoutBaseWithDefaultsWithClassNameArray = cva(null, {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
           m: {
             0: 'm-0',
@@ -558,26 +559,26 @@ describe('cva', () => {
           {
             intent: 'primary',
             size: 'medium',
-            className: ['button--primary-medium', 'uppercase'],
+            className: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            className: ['button--warning-enabled', 'text-gray-800'],
+            className: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: 'button--warning-danger !border-red-500',
+            className: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: 'button--warning-danger-medium',
+            className: ['shadow-md'],
           },
         ],
         defaultVariants: {
@@ -594,81 +595,80 @@ describe('cva', () => {
         | VariantProps<typeof buttonWithoutBaseWithDefaultsArray>
         | VariantProps<typeof buttonWithoutBaseWithDefaultsWithClassNameArray>
 
-      describe.each<[ButtonWithoutBaseWithDefaultsProps, string]>([
+      describe.each<[ButtonWithoutBaseWithDefaultsProps | undefined, string]>([
         [
-          // @ts-expect-error: testing invalid prop
           undefined,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
         ],
         [
           {},
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
         ],
         [
-          {
+          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
             aCheekyInvalidProp: 'lol',
-          } as ButtonWithoutBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase',
+          }),
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
         ],
         [
           { intent: 'secondary' },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0',
+          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base m-0',
         ],
 
         [
           { size: 'small' },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--small text-sm py-1 px-2 m-0',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-2 py-1 text-sm m-0',
         ],
         [
           { disabled: true },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--disabled opacity-050 cursor-not-allowed button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-not-allowed opacity-50 px-4 py-2 text-base m-0 uppercase',
         ],
         [
           {
             intent: 'secondary',
             size: null,
           },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer m-0',
+          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer m-0',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0',
+          'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base m-0',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'button font-semibold border rounded button--danger bg-red-500 text-white border-transparent hover:bg-red-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--warning-danger !border-red-500 button--warning-danger-medium',
+          'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base m-0 border-brand! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--enabled cursor-pointer button--large text-lg py-2.5 px-4 m-0 button--warning-enabled text-gray-800 button--warning-danger !border-red-500',
+          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg m-0 ring-2 border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--disabled opacity-050 cursor-not-allowed button--large text-lg py-2.5 px-4 m-0 button--warning-disabled text-black button--warning-danger !border-red-500',
+          'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg m-0 line-through opacity-50 border-brand!',
         ],
         [
           { intent: 'primary', m: 0 },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase',
         ],
         [
           { intent: 'primary', m: 1 },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-1 button--primary-medium uppercase',
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-1 uppercase',
         ],
         [
-          {
+          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
             intent: 'primary',
             m: 0,
-            class: 'adhoc-class',
-          } as ButtonWithoutBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-0 button--primary-medium uppercase adhoc-class',
+            class: 'truncate',
+          }),
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-0 uppercase truncate',
         ],
         [
-          {
+          unsafeCast<ButtonWithoutBaseWithDefaultsProps>({
             intent: 'primary',
             m: 1,
-            className: 'adhoc-classname',
-          } as ButtonWithoutBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 m-1 button--primary-medium uppercase adhoc-classname',
+            className: 'underline',
+          }),
+          'border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base m-1 uppercase underline',
         ],
       ])('button(%o)', (options, expected) => {
         test(`returns ${expected}`, () => {
@@ -683,200 +683,200 @@ describe('cva', () => {
 
   describe('with base', () => {
     describe('without defaults', () => {
-      const buttonWithBaseWithoutDefaultsString = cva('button font-semibold border rounded', {
+      const buttonWithBaseWithoutDefaultsString = cva('rounded-md border font-semibold', {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            class: 'button--primary-medium uppercase',
+            class: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            class: 'button--warning-enabled text-gray-800',
+            class: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: 'button--warning-danger !border-red-500',
+            class: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: 'button--warning-danger-medium',
+            class: 'shadow-md',
           },
         ],
       })
-      const buttonWithBaseWithoutDefaultsWithClassNameString = cva('button font-semibold border rounded', {
+      const buttonWithBaseWithoutDefaultsWithClassNameString = cva('rounded-md border font-semibold', {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            className: 'button--primary-medium uppercase',
+            className: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            className: 'button--warning-enabled text-gray-800',
+            className: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: 'button--warning-danger !border-red-500',
+            className: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: 'button--warning-danger-medium',
+            className: 'shadow-md',
           },
         ],
       })
 
-      const buttonWithBaseWithoutDefaultsArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithBaseWithoutDefaultsArray = cva(['rounded-md', 'border', 'font-semibold'], {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            class: ['button--primary-medium', 'uppercase'],
+            class: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            class: ['button--warning-enabled', 'text-gray-800'],
+            class: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: ['button--warning-danger', '!border-red-500'],
+            class: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: ['button--warning-danger-medium'],
+            class: ['shadow-md'],
           },
         ],
       })
-      const buttonWithBaseWithoutDefaultsWithClassNameArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithBaseWithoutDefaultsWithClassNameArray = cva(['rounded-md', 'border', 'font-semibold'], {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            className: ['button--primary-medium', 'uppercase'],
+            className: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            className: ['button--warning-enabled', 'text-gray-800'],
+            className: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: ['button--warning-danger', '!border-red-500'],
+            className: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: ['button--warning-danger-medium'],
+            className: ['shadow-md'],
           },
         ],
       })
@@ -887,65 +887,65 @@ describe('cva', () => {
         | VariantProps<typeof buttonWithBaseWithoutDefaultsArray>
         | VariantProps<typeof buttonWithBaseWithoutDefaultsWithClassNameArray>
 
-      describe.each<[ButtonWithBaseWithoutDefaultsProps, string]>([
-        [undefined as unknown as ButtonWithBaseWithoutDefaultsProps, 'button font-semibold border rounded'],
-        [{}, 'button font-semibold border rounded'],
+      describe.each<[ButtonWithBaseWithoutDefaultsProps | undefined, string]>([
+        [undefined, 'rounded-md border font-semibold'],
+        [{}, 'rounded-md border font-semibold'],
         [
           {
             // @ts-expect-error: testing invalid prop
             aCheekyInvalidProp: 'lol',
           },
-          'button font-semibold border rounded',
+          'rounded-md border font-semibold',
         ],
         [
           { intent: 'secondary' },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
         ],
 
-        [{ size: 'small' }, 'button font-semibold border rounded button--small text-sm py-1 px-2'],
-        [{ disabled: false }, 'button font-semibold border rounded button--enabled cursor-pointer'],
-        [{ disabled: true }, 'button font-semibold border rounded button--disabled opacity-050 cursor-not-allowed'],
+        [{ size: 'small' }, 'rounded-md border font-semibold px-2 py-1 text-sm'],
+        [{ disabled: false }, 'rounded-md border font-semibold cursor-pointer'],
+        [{ disabled: true }, 'rounded-md border font-semibold cursor-not-allowed opacity-50'],
         [
           { intent: 'secondary', size: null },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'button font-semibold border rounded button--danger bg-red-500 text-white border-transparent hover:bg-red-600 button--medium text-base py-2 px-4 button--warning-danger !border-red-500 button--warning-danger-medium',
+          'rounded-md border font-semibold border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 px-4 py-2 text-base border-brand! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--large text-lg py-2.5 px-4 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: null },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--large text-lg py-2.5 px-4 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--disabled opacity-050 cursor-not-allowed button--large text-lg py-2.5 px-4 button--warning-disabled text-black button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: false },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--enabled cursor-pointer button--large text-lg py-2.5 px-4 button--warning-enabled text-gray-800 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
         ],
         [
-          {
+          unsafeCast<ButtonWithBaseWithoutDefaultsProps>({
             intent: 'primary',
-            class: 'adhoc-class',
-          } as ButtonWithBaseWithoutDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 adhoc-class',
+            class: 'truncate',
+          }),
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 truncate',
         ],
         [
-          {
+          unsafeCast<ButtonWithBaseWithoutDefaultsProps>({
             intent: 'primary',
-            className: 'adhoc-className',
-          } as ButtonWithBaseWithoutDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 adhoc-className',
+            className: 'underline',
+          }),
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 underline',
         ],
       ])('button(%o)', (options, expected) => {
         test(`returns ${expected}`, () => {
@@ -958,52 +958,52 @@ describe('cva', () => {
     })
 
     describe('with defaults', () => {
-      const buttonWithBaseWithDefaultsString = cva('button font-semibold border rounded', {
+      const buttonWithBaseWithDefaultsString = cva('rounded-md border font-semibold', {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            class: 'button--primary-medium uppercase',
+            class: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            class: 'button--warning-enabled text-gray-800',
+            class: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: 'button--warning-danger !border-red-500',
+            class: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: 'button--warning-danger-medium',
+            class: 'shadow-md',
           },
         ],
         defaultVariants: {
@@ -1012,52 +1012,52 @@ describe('cva', () => {
           size: 'medium',
         },
       })
-      const buttonWithBaseWithDefaultsWithClassNameString = cva('button font-semibold border rounded', {
+      const buttonWithBaseWithDefaultsWithClassNameString = cva('rounded-md border font-semibold', {
         variants: {
           intent: {
-            primary: 'button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600',
-            secondary: 'button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100',
-            warning: 'button--warning bg-yellow-500 border-transparent hover:bg-yellow-600',
+            primary: 'border-transparent bg-primary text-primary-foreground hover:bg-primary/90',
+            secondary: 'border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100',
+            warning: 'border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200',
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: 'button--disabled opacity-050 cursor-not-allowed',
-            false: 'button--enabled cursor-pointer',
+            true: 'cursor-not-allowed opacity-50',
+            false: 'cursor-pointer',
           },
           size: {
-            small: 'button--small text-sm py-1 px-2',
-            medium: 'button--medium text-base py-2 px-4',
-            large: 'button--large text-lg py-2.5 px-4',
+            small: 'px-2 py-1 text-sm',
+            medium: 'px-4 py-2 text-base',
+            large: 'px-4 py-2.5 text-lg',
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            className: 'button--primary-medium uppercase',
+            className: 'uppercase',
           },
           {
             intent: 'warning',
             disabled: false,
-            className: 'button--warning-enabled text-gray-800',
+            className: 'ring-2',
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: 'button--warning-danger !border-red-500',
+            className: 'border-brand!',
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: 'button--warning-danger-medium',
+            className: 'shadow-md',
           },
         ],
         defaultVariants: {
@@ -1067,52 +1067,52 @@ describe('cva', () => {
         },
       })
 
-      const buttonWithBaseWithDefaultsArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithBaseWithDefaultsArray = cva(['rounded-md', 'border', 'font-semibold'], {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            class: ['button--primary-medium', 'uppercase'],
+            class: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            class: ['button--warning-enabled', 'text-gray-800'],
+            class: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            class: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            class: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            class: ['button--warning-danger', '!border-red-500'],
+            class: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            class: ['button--warning-danger-medium'],
+            class: ['shadow-md'],
           },
         ],
         defaultVariants: {
@@ -1121,52 +1121,52 @@ describe('cva', () => {
           size: 'medium',
         },
       })
-      const buttonWithBaseWithDefaultsWithClassNameArray = cva(['button', 'font-semibold', 'border', 'rounded'], {
+      const buttonWithBaseWithDefaultsWithClassNameArray = cva(['rounded-md', 'border', 'font-semibold'], {
         variants: {
           intent: {
-            primary: ['button--primary', 'bg-blue-500', 'text-white', 'border-transparent', 'hover:bg-blue-600'],
-            secondary: ['button--secondary', 'bg-white', 'text-gray-800', 'border-gray-400', 'hover:bg-gray-100'],
-            warning: ['button--warning', 'bg-yellow-500', 'border-transparent', 'hover:bg-yellow-600'],
+            primary: ['border-transparent', 'bg-primary', 'text-primary-foreground', 'hover:bg-primary/90'],
+            secondary: ['border-line-muted', 'bg-secondary', 'text-secondary-foreground', 'hover:bg-ga-100'],
+            warning: ['border-status-warn-border', 'bg-ga-100', 'text-status-warn-fg', 'hover:bg-ga-200'],
             danger: [
-              'button--danger',
-              [1 && 'bg-red-500', { baz: false, bat: null }, ['text-white', ['border-transparent']]],
-              'hover:bg-red-600',
+              'border-destructive',
+              [1 && 'bg-destructive', { baz: false, bat: null }, ['text-destructive-foreground']],
+              'hover:bg-destructive/90',
             ],
           },
           disabled: {
-            true: ['button--disabled', 'opacity-050', 'cursor-not-allowed'],
-            false: ['button--enabled', 'cursor-pointer'],
+            true: ['cursor-not-allowed', 'opacity-50'],
+            false: ['cursor-pointer'],
           },
           size: {
-            small: ['button--small', 'text-sm', 'py-1', 'px-2'],
-            medium: ['button--medium', 'text-base', 'py-2', 'px-4'],
-            large: ['button--large', 'text-lg', 'py-2.5', 'px-4'],
+            small: ['px-2', 'py-1', 'text-sm'],
+            medium: ['px-4', 'py-2', 'text-base'],
+            large: ['px-4', 'py-2.5', 'text-lg'],
           },
         },
         compoundVariants: [
           {
             intent: 'primary',
             size: 'medium',
-            className: ['button--primary-medium', 'uppercase'],
+            className: ['uppercase'],
           },
           {
             intent: 'warning',
             disabled: false,
-            className: ['button--warning-enabled', 'text-gray-800'],
+            className: ['ring-2'],
           },
           {
             intent: 'warning',
             disabled: true,
-            className: ['button--warning-disabled', [1 && 'text-black', { baz: false, bat: null }]],
+            className: ['line-through', [1 && 'opacity-50', { baz: false, bat: null }]],
           },
           {
             intent: ['warning', 'danger'],
-            className: ['button--warning-danger', '!border-red-500'],
+            className: ['border-brand!'],
           },
           {
             intent: ['warning', 'danger'],
             size: 'medium',
-            className: ['button--warning-danger-medium'],
+            className: ['shadow-md'],
           },
         ],
         defaultVariants: {
@@ -1182,58 +1182,57 @@ describe('cva', () => {
         | VariantProps<typeof buttonWithBaseWithDefaultsArray>
         | VariantProps<typeof buttonWithBaseWithDefaultsWithClassNameArray>
 
-      describe.each<[ButtonWithBaseWithDefaultsProps, string]>([
+      describe.each<[ButtonWithBaseWithDefaultsProps | undefined, string]>([
         [
-          // @ts-expect-error: testing invalid prop
           undefined,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
         ],
         [
           {},
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
         ],
         [
-          {
+          unsafeCast<ButtonWithBaseWithDefaultsProps>({
             aCheekyInvalidProp: 'lol',
-          } as ButtonWithBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          }),
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
         ],
         [
           { intent: 'secondary' },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer button--medium text-base py-2 px-4',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base',
         ],
 
         [
           { size: 'small' },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--small text-sm py-1 px-2',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-2 py-1 text-sm',
         ],
         [
           { disabled: null },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 text-base uppercase',
         ],
         [
           { disabled: false },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase',
         ],
         [
           { disabled: true },
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--disabled opacity-050 cursor-not-allowed button--medium text-base py-2 px-4 button--primary-medium uppercase',
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-not-allowed opacity-50 px-4 py-2 text-base uppercase',
         ],
         [
           { intent: 'secondary', size: null },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer',
         ],
         [
           { intent: 'secondary', size: undefined },
-          'button font-semibold border rounded button--secondary bg-white text-gray-800 border-gray-400 hover:bg-gray-100 button--enabled cursor-pointer button--medium text-base py-2 px-4',
+          'rounded-md border font-semibold border-line-muted bg-secondary text-secondary-foreground hover:bg-ga-100 cursor-pointer px-4 py-2 text-base',
         ],
         [
           { intent: 'danger', size: 'medium' },
-          'button font-semibold border rounded button--danger bg-red-500 text-white border-transparent hover:bg-red-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--warning-danger !border-red-500 button--warning-danger-medium',
+          'rounded-md border font-semibold border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer px-4 py-2 text-base border-brand! shadow-md',
         ],
         [
           { intent: 'warning', size: 'large' },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--enabled cursor-pointer button--large text-lg py-2.5 px-4 button--warning-enabled text-gray-800 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
         ],
         [
           {
@@ -1241,29 +1240,29 @@ describe('cva', () => {
             size: 'large',
             disabled: null,
           },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--large text-lg py-2.5 px-4 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 px-4 py-2.5 text-lg border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: true },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--disabled opacity-050 cursor-not-allowed button--large text-lg py-2.5 px-4 button--warning-disabled text-black button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-not-allowed opacity-50 px-4 py-2.5 text-lg line-through opacity-50 border-brand!',
         ],
         [
           { intent: 'warning', size: 'large', disabled: false },
-          'button font-semibold border rounded button--warning bg-yellow-500 border-transparent hover:bg-yellow-600 button--enabled cursor-pointer button--large text-lg py-2.5 px-4 button--warning-enabled text-gray-800 button--warning-danger !border-red-500',
+          'rounded-md border font-semibold border-status-warn-border bg-ga-100 text-status-warn-fg hover:bg-ga-200 cursor-pointer px-4 py-2.5 text-lg ring-2 border-brand!',
         ],
         [
-          {
+          unsafeCast<ButtonWithBaseWithDefaultsProps>({
             intent: 'primary',
-            class: 'adhoc-class',
-          } as ButtonWithBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase adhoc-class',
+            class: 'truncate',
+          }),
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase truncate',
         ],
         [
-          {
+          unsafeCast<ButtonWithBaseWithDefaultsProps>({
             intent: 'primary',
-            className: 'adhoc-classname',
-          } as ButtonWithBaseWithDefaultsProps,
-          'button font-semibold border rounded button--primary bg-blue-500 text-white border-transparent hover:bg-blue-600 button--enabled cursor-pointer button--medium text-base py-2 px-4 button--primary-medium uppercase adhoc-classname',
+            className: 'underline',
+          }),
+          'rounded-md border font-semibold border-transparent bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer px-4 py-2 text-base uppercase underline',
         ],
       ])('button(%o)', (options, expected) => {
         test(`returns ${expected}`, () => {
@@ -1278,7 +1277,7 @@ describe('cva', () => {
 
   describe('composing classes', () => {
     type BoxProps = VariantProps<typeof box>
-    const box = cva(['box', 'box-border'], {
+    const box = cva(['isolate', 'truncate'], {
       variants: {
         margin: { 0: 'm-0', 2: 'm-2', 4: 'm-4', 8: 'm-8' },
         padding: { 0: 'p-0', 2: 'p-2', 4: 'p-4', 8: 'p-8' },
@@ -1290,12 +1289,12 @@ describe('cva', () => {
     })
 
     type CardBaseProps = VariantProps<typeof cardBase>
-    const cardBase = cva(['card', 'border-solid', 'border-slate-300', 'rounded'], {
+    const cardBase = cva(['rounded-md', 'border', 'shadow-xs'], {
       variants: {
         shadow: {
-          md: 'drop-shadow-md',
-          lg: 'drop-shadow-lg',
-          xl: 'drop-shadow-xl',
+          md: 'shadow-md',
+          lg: 'shadow-lg',
+          xl: 'shadow-xl',
         },
       },
     })
@@ -1303,17 +1302,13 @@ describe('cva', () => {
     interface CardProps extends BoxProps, CardBaseProps {}
     const card = ({ margin, padding, shadow }: CardProps = {}) => cx(box({ margin, padding }), cardBase({ shadow }))
 
-    describe.each<[CardProps, string]>([
-      [
-        // @ts-expect-error: testing invalid prop
-        undefined,
-        'box box-border m-0 p-0 card border-solid border-slate-300 rounded',
-      ],
-      [{}, 'box box-border m-0 p-0 card border-solid border-slate-300 rounded'],
-      [{ margin: 4 }, 'box box-border m-4 p-0 card border-solid border-slate-300 rounded'],
-      [{ padding: 4 }, 'box box-border m-0 p-4 card border-solid border-slate-300 rounded'],
-      [{ margin: 2, padding: 4 }, 'box box-border m-2 p-4 card border-solid border-slate-300 rounded'],
-      [{ shadow: 'md' }, 'box box-border m-0 p-0 card border-solid border-slate-300 rounded drop-shadow-md'],
+    describe.each<[CardProps | undefined, string]>([
+      [undefined, 'isolate truncate m-0 p-0 rounded-md border shadow-xs'],
+      [{}, 'isolate truncate m-0 p-0 rounded-md border shadow-xs'],
+      [{ margin: 4 }, 'isolate truncate m-4 p-0 rounded-md border shadow-xs'],
+      [{ padding: 4 }, 'isolate truncate m-0 p-4 rounded-md border shadow-xs'],
+      [{ margin: 2, padding: 4 }, 'isolate truncate m-2 p-4 rounded-md border shadow-xs'],
+      [{ shadow: 'md' }, 'isolate truncate m-0 p-0 rounded-md border shadow-xs shadow-md'],
     ])('card(%o)', (options, expected) => {
       test(`returns ${expected}`, () => {
         expect(card(options)).toBe(expected)

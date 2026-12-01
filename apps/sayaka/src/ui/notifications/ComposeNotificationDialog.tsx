@@ -94,19 +94,15 @@ export function ComposeNotificationDialog({ open, onOpenChange }: ComposeNotific
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('notifications.compose.title')}</DialogTitle>
           <DialogDescription>{t('notifications.compose.description')}</DialogDescription>
         </DialogHeader>
         <Tabs value={mode} onValueChange={(value) => isComposeMode(value) && setMode(value)}>
-          <TabsList className="w-full">
-            <TabsTrigger value="broadcast" className="flex-1">
-              {t('notifications.compose.tab.broadcast')}
-            </TabsTrigger>
-            <TabsTrigger value="direct" className="flex-1">
-              {t('notifications.compose.tab.direct')}
-            </TabsTrigger>
+          <TabsList full>
+            <TabsTrigger value="broadcast">{t('notifications.compose.tab.broadcast')}</TabsTrigger>
+            <TabsTrigger value="direct">{t('notifications.compose.tab.direct')}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex flex-col gap-4">
@@ -178,7 +174,7 @@ function RecipientPicker({ value, onChange }: { value: AdminUserDto | null; onCh
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           placeholder={t('notifications.compose.searchPlaceholder')}
-          className="pl-8"
+          iconStart="sm"
         />
       </div>
       {value !== null ? (

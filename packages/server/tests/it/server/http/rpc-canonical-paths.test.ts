@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { makeSession } from '@kobato/server/tests/utils/session'
@@ -16,7 +17,7 @@ function makeApiApp() {
   const rc = makeRequestContext({ db, session: makeSession({ csrfToken: CSRF }) })
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', rc as unknown as Env['Variables']['requestContext'])
+    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>(rc))
     await next()
   })
   app.route('/', createApiApp())
@@ -120,10 +121,10 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
 
     it('serves RUM status without CSRF and keeps setup restore protected', async () => {
       const app = makeApiApp()
-      expect((await rpcNoCsrf(app, '/rpc/public/observability/rumStatus', JSON.stringify({ json: {} }))).status).toBe(
-        200,
-      )
-      expect((await rpcNoCsrf(app, '/rpc/account/setup/restore', JSON.stringify({ json: {} }))).status).toBe(403)
+      const awaited1 = await rpcNoCsrf(app, '/rpc/public/observability/rumStatus', JSON.stringify({ json: {} }))
+      expect(awaited1.status).toBe(200)
+      const awaited2 = await rpcNoCsrf(app, '/rpc/account/setup/restore', JSON.stringify({ json: {} }))
+      expect(awaited2.status).toBe(403)
     })
 
     it('lets the explicit no-CSRF media/download procedures reach their auth guards', async () => {

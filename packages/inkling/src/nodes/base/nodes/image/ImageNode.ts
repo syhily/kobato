@@ -1,11 +1,6 @@
-import type {
-  CardSpecFieldMapFor,
-  DecoratorNodeProperty,
-  NestedEditorSpec,
-  TransientPropSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
-import type { NodeKey } from 'lexical'
+import type { EditorState, LexicalEditor, NodeKey } from 'lexical'
 import type { ComponentType } from 'react'
 
 import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
@@ -106,8 +101,6 @@ export type ImageData = DecoratorNodeData<typeof imageProperties>
 
 export type SerializedImageNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof imageProperties>>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseImageNode extends CardSpecFieldMapFor<typeof imageTransientProps, typeof imageNestedEditors> {}
 export class BaseImageNode extends generateDecoratorNode({
   nodeType: 'image',
   properties: imageProperties,
@@ -115,6 +108,16 @@ export class BaseImageNode extends generateDecoratorNode({
   importSpec: imageImportSpec,
   hasEditMode: false,
 }) {
+  declare __previewSrc: string | null
+  declare previewSrc: string | null
+  declare __triggerFileDialog: boolean
+  declare triggerFileDialog: boolean
+  declare __initialFile: File | undefined
+  declare __selector: ComponentType<{ nodeKey: NodeKey }> | undefined
+  declare __isImageHidden: boolean | undefined
+  declare __captionEditor: LexicalEditor
+  declare __captionEditorInitialState: EditorState | undefined
+
   exportJSON() {
     const { src, width, height, title, alt, caption, cardWidth, href } = this
 

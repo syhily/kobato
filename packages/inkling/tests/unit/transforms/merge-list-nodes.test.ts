@@ -1,7 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 
 import { assertTransform, createEditor } from '@kobato/inkling/tests/unit/transforms/test-helpers'
-import { registerMergeListNodesTransform } from '@kobato/inkling/transforms/index'
+import { registerMergeListNodesTransform } from '@kobato/inkling/transforms/merge-list-nodes'
 import { ParagraphNode, TextNode } from 'lexical'
 import { describe, it } from 'vitest'
 

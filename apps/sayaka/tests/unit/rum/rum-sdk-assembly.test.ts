@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 
 import type { RumBeforeSend } from '@openobserve/browser-rum-slim'
+import type { RumEventRecord } from '@tests/utils/rum-events'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeErrorEvent, makeLongTaskEvent, makeResourceEvent, makeViewEvent } from '@tests/utils/rum-events'
 import { createRequire } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
@@ -11,13 +13,13 @@ import { createRumEventPolicy } from '@/rum/rum-sanitizer'
 const require = createRequire(import.meta.url)
 const slimRequire = createRequire(require.resolve('@openobserve/browser-rum-slim'))
 
-const { LifeCycle } = slimRequire('@openobserve/browser-rum-core') as {
+const { LifeCycle } = unsafeCast<{
   LifeCycle: new () => {
-    subscribe: (eventType: number, callback: (event: Record<string, unknown>) => void) => void
+    subscribe: (eventType: number, callback: (event: RumEventRecord) => void) => void
     notify: (eventType: number, data: Record<string, unknown>) => void
   }
-}
-const { startRumAssembly } = slimRequire('@openobserve/browser-rum-core/cjs/domain/assembly.js') as {
+}>(slimRequire('@openobserve/browser-rum-core'))
+const { startRumAssembly } = unsafeCast<{
   startRumAssembly: (
     configuration: Record<string, unknown>,
     lifeCycle: unknown,
@@ -25,26 +27,24 @@ const { startRumAssembly } = slimRequire('@openobserve/browser-rum-core/cjs/doma
     reportError: (error: unknown) => void,
     eventRateLimit: number,
   ) => void
-}
+}>(slimRequire('@openobserve/browser-rum-core/cjs/domain/assembly.js'))
 
 const RAW_RUM_EVENT_COLLECTED = 12
 const RUM_EVENT_COLLECTED = 13
 
-function runAssembly(rawRumEvent: Record<string, unknown>, beforeSend: RumBeforeSend): Record<string, any> | undefined {
+function runAssembly(rawRumEvent: RumEventRecord, beforeSend: RumBeforeSend): RumEventRecord | undefined {
   const lifeCycle = new LifeCycle()
-  const collected: Array<Record<string, any>> = []
+  const collected: Array<RumEventRecord> = []
   lifeCycle.subscribe(RUM_EVENT_COLLECTED, (event) => collected.push(event))
 
-  const session = rawRumEvent.session as Record<string, unknown>
-  const view = rawRumEvent.view as Record<string, unknown>
   const assembleHook = {
     trigger: ({ eventType }: Record<string, unknown>) => ({
       type: eventType,
       _o2: { format_version: 2 },
       application: { id: 'kobato-dev' },
       date: 1,
-      session: { id: session.id },
-      view: { id: view.id },
+      session: { id: rawRumEvent.session.id },
+      view: { id: rawRumEvent.view.id },
     }),
   }
 
@@ -72,7 +72,7 @@ function runAssembly(rawRumEvent: Record<string, unknown>, beforeSend: RumBefore
   return collected[0]
 }
 
-function realisticViewEvent(): Record<string, any> {
+function realisticViewEvent(): RumEventRecord {
   const event = makeViewEvent()
   delete event.usr
   delete event.account
@@ -103,7 +103,7 @@ describe('real SDK assembly: view events cannot be dropped', () => {
     expect(sent!.view.name).toBe('unknown')
     expect(sent!.view.url).toBe('/unknown')
     expect(sent!.view.referrer).toBe('')
-    expect(sent!.view.performance.lcp.resource_url).toBe('')
+    expect(sent!.view.performance!.lcp!.resource_url).toBe('')
 
     const serialized = JSON.stringify(sent)
     expect(serialized).not.toContain('secret-slug')
@@ -144,7 +144,7 @@ describe('real SDK assembly: view events cannot be dropped', () => {
       performance: {
         ...raw.view.performance,
         lcp: {
-          ...raw.view.performance.lcp,
+          ...raw.view.performance!.lcp,
           resource_url: 'https://evil.example/lcp?secret=1',
         },
       },
@@ -155,7 +155,7 @@ describe('real SDK assembly: view events cannot be dropped', () => {
     expect(sent!.view.name).toBe('routes/public/post/detail')
     expect(sent!.view.url).toBe('http://localhost:4321/posts/:slug')
     expect(sent!.view.referrer).toBe('')
-    expect(sent!.view.performance.lcp.resource_url).toBe('')
+    expect(sent!.view.performance!.lcp!.resource_url).toBe('')
     expect(JSON.stringify(sent)).not.toContain('evil.example')
     expect(JSON.stringify(sent)).not.toContain('secret-slug')
   })
@@ -194,20 +194,20 @@ describe('real SDK assembly: non-view events still drop', () => {
     })
 
     const error = runAssembly(makeErrorEvent(), policy.beforeSend)
-    expect(error!.error.message).toBe('network_error')
-    expect(error!.error.stack).not.toContain('secret-slug')
-    expect(error!.error.handling_stack).toBe('')
-    expect(error!.error.fingerprint).toBe('')
-    expect(error!.error.resource.url).toBe('/posts/:slug')
+    expect(error!.error!.message).toBe('network_error')
+    expect(error!.error!.stack).not.toContain('secret-slug')
+    expect(error!.error!.handling_stack).toBe('')
+    expect(error!.error!.fingerprint).toBe('')
+    expect(error!.error!.resource!.url).toBe('/posts/:slug')
 
     const resource = runAssembly(makeResourceEvent(), policy.beforeSend)
-    expect(resource!.resource.url).toBe('/rpc/content.home')
-    expect(resource!.resource.request.headers).toEqual({})
-    expect(resource!.resource.response.headers).toEqual({})
-    expect(resource!.resource.graphql.variables).toBe('')
+    expect(resource!.resource!.url).toBe('/rpc/content.home')
+    expect(resource!.resource!.request!.headers).toEqual({})
+    expect(resource!.resource!.response!.headers).toEqual({})
+    expect(resource!.resource!.graphql!.variables).toBe('')
 
     const longTask = runAssembly(makeLongTaskEvent(), policy.beforeSend)
-    expect(longTask!.long_task.scripts[0].source_url).toBe('')
-    expect(longTask!.long_task.scripts[0].invoker).toBe('')
+    expect(longTask!.long_task!.scripts![0].source_url).toBe('')
+    expect(longTask!.long_task!.scripts![0].invoker).toBe('')
   })
 })

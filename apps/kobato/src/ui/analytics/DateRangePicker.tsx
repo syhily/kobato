@@ -69,11 +69,10 @@ export function DateRangePicker({ preset, range, onSelect, onSelectRange, classN
           <Button
             key={p}
             type="button"
-            size="sm"
-            variant={active ? 'default' : 'outline'}
+            size="compact"
+            variant={active ? 'default' : 'outline-clear'}
             aria-pressed={active}
             onClick={() => onSelect(p)}
-            className={cn('h-8 px-3 text-xs font-medium', !active && 'bg-transparent')}
           >
             {t(PRESET_LABEL_IDS[p])}
           </Button>
@@ -84,10 +83,9 @@ export function DateRangePicker({ preset, range, onSelect, onSelectRange, classN
           render={
             <Button
               type="button"
-              size="sm"
-              variant={customActive ? 'default' : 'outline'}
+              size="compact"
+              variant={customActive ? 'default' : 'outline-clear'}
               aria-pressed={customActive}
-              className={cn('h-8 px-3 text-xs font-medium', !customActive && 'bg-transparent')}
             >
               {customActive
                 ? `${shortDate(range.startAt, { locale, timeZone })} – ${shortDate(range.endAt, { locale, timeZone })}`
@@ -95,7 +93,7 @@ export function DateRangePicker({ preset, range, onSelect, onSelectRange, classN
             </Button>
           }
         />
-        <PopoverContent align="start" className="w-auto p-0">
+        <PopoverContent align="start" width="auto" padding="none">
           <Calendar
             mode="range"
             resetOnSelect

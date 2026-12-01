@@ -52,11 +52,11 @@ describe('lib/blog-settings-context — useFontsSettings', () => {
   })
 
   it('throws a named error when the section has not been seeded', () => {
-    expect(() =>
-      renderWithBundle(() => useFontsSettings(), { ...TEST_BLOG_SETTINGS_BUNDLE, fonts: null }),
-    ).toThrowError(/useFontsSettings/)
-    expect(() => renderWithBundle(() => useFontsSettings(), undefined)).toThrowError(/useFontsSettings/)
-    expect(() => renderThroughDocumentProviders(() => useFontsSettings(), undefined)).toThrowError(/useFontsSettings/)
+    expect(() => renderWithBundle(() => useFontsSettings(), { ...TEST_BLOG_SETTINGS_BUNDLE, fonts: null })).toThrow(
+      /useFontsSettings/,
+    )
+    expect(() => renderWithBundle(() => useFontsSettings(), undefined)).toThrow(/useFontsSettings/)
+    expect(() => renderThroughDocumentProviders(() => useFontsSettings(), undefined)).toThrow(/useFontsSettings/)
   })
 })
 

@@ -7,6 +7,7 @@ import {
 } from '@kobato/api/floor/i18n/content-language'
 import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 describe('packages/api/src/floor/i18n/content-language — canonicalization', () => {
@@ -59,7 +60,7 @@ describe('content meta-fields — resolveContentLanguage', () => {
       expect.unreachable('resolveContentLanguage should throw')
     } catch (error) {
       expect(error).toBeInstanceOf(DomainError)
-      const domainError = error as DomainError
+      const domainError = assertInstance(error, DomainError)
       expect(domainError.code).toBe('BAD_REQUEST')
       expect(domainError.descriptor?.messageKey).toBe('admin.editor.contentLanguage.error')
       expect(domainError.issues).toEqual([

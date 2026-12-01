@@ -1,6 +1,7 @@
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 import type { LexicalNodeConfig } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -24,11 +25,11 @@ function generateWithSpec(
 }
 
 function firstElement(document: Document, selector: string) {
-  const element = document.querySelector(selector)
+  const element = document.querySelector<HTMLElement>(selector)
   if (!element) {
     throw new Error(`no element matching ${selector}`)
   }
-  return element as HTMLElement
+  return element
 }
 
 function withEditor(nodes: LexicalNodeConfig[], testFn: () => void) {
@@ -124,7 +125,7 @@ describe('import spec derivation', function () {
         const element = firstElement(document, 'div')
 
         const result = map.div!(element)!.conversion(element)
-        const node = result?.node as InstanceType<typeof NodeClass>
+        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.text).toBe('')
         expect(node.url).toBe('default-url')
@@ -169,7 +170,7 @@ describe('import spec derivation', function () {
         const element = firstElement(document, 'div')
 
         const result = map.div!(element)!.conversion(element)
-        const node = result?.node as InstanceType<typeof NodeClass>
+        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.text).toBe('default-text')
         expect(node.count).toBe(0)
@@ -234,7 +235,7 @@ describe('import spec derivation', function () {
         const element = firstElement(document, 'div')
 
         const result = map.div!(element)!.conversion(element)
-        const node = result?.node as InstanceType<typeof NodeClass>
+        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
 
         expect(node.count).toBe(62)
       })
@@ -269,9 +270,9 @@ describe('import spec derivation', function () {
         const [graf, inkling, bare] = document.querySelectorAll('figure')
 
         const readWidth = (element: HTMLElement) =>
-          (map.figure!(element)!.conversion(element)!.node as InstanceType<typeof NodeClass>).text
+          unsafeCast<InstanceType<typeof NodeClass>>(map.figure!(element)!.conversion(element)!.node).text
         const readMode = (element: HTMLElement) =>
-          (map.figure!(element)!.conversion(element)!.node as InstanceType<typeof NodeClass>).url
+          unsafeCast<InstanceType<typeof NodeClass>>(map.figure!(element)!.conversion(element)!.node).url
 
         expect(readWidth(graf)).toBe('wide')
         expect(readWidth(inkling)).toBe('wide')
@@ -307,10 +308,10 @@ describe('import spec derivation', function () {
         const missing = firstElement(withoutImg, 'figure')
 
         const result = map.figure!(present)!.conversion(present)
-        const node = result?.node as InstanceType<typeof NodeClass>
+        const node = unsafeCast<InstanceType<typeof NodeClass>>(result?.node)
         expect(node.url).toBe('/x.png')
         expect(node.count).toBe(42)
-        expect('ignored' in (node as unknown as Record<string, unknown>)).toBe(false)
+        expect('ignored' in unsafeCast<Record<string, unknown>>(node)).toBe(false)
 
         expect(map.figure!(missing)!.conversion(missing)).toBe(null)
       })

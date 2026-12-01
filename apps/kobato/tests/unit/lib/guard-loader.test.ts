@@ -1,5 +1,6 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@kobato/api/browser/client', () => ({
@@ -17,7 +18,7 @@ const { orpc: stub } = await import('@kobato/api/browser/client')
 const { guardLoader } = await import('@/lib/guard-loader')
 
 function bootWith(role: ContentBootstrapOutput['currentUser']): ContentBootstrapOutput {
-  return {
+  return unsafeCast<ContentBootstrapOutput>({
     admin: role?.role === 'admin',
     currentUser: role,
     blogSettings: null,
@@ -27,7 +28,7 @@ function bootWith(role: ContentBootstrapOutput['currentUser']): ContentBootstrap
     rum: null,
     installState: 'installed',
     i18n: { locale: 'en-US', revision: 'guard-test', messages: {} },
-  } as ContentBootstrapOutput
+  })
 }
 
 function memoResolved(boot: ContentBootstrapOutput): void {
@@ -50,8 +51,8 @@ describe('guardLoader', () => {
 
     const thrown = await catchThrown(guard({ request: new Request('http://localhost/admin/comments') }))
 
-    expect((thrown as Response).status).toBe(302)
-    expect((thrown as Response).headers.get('Location')).toBe(
+    expect(unsafeCast<Response>(thrown).status).toBe(302)
+    expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe(
       `/admin/signin?redirect_to=${encodeURIComponent('/admin/comments')}`,
     )
   })
@@ -62,7 +63,7 @@ describe('guardLoader', () => {
 
     const thrown = await catchThrown(guard({ request: new Request('http://localhost/admin/comments') }))
 
-    expect((thrown as { init?: { status?: number } }).init?.status).toBe(403)
+    expect(unsafeCast<{ init?: { status?: number } }>(thrown).init?.status).toBe(403)
   })
 
   it('resolves null when the role is sufficient', async () => {

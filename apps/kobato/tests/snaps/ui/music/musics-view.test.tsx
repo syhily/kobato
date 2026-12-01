@@ -1,8 +1,10 @@
 import type { AdminMusicDto, MetingSearchHit } from '@kobato/api/contracts/admin/music'
+import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AddMusicView } from '@/ui/music/AddMusicView'
@@ -16,54 +18,72 @@ import { AdminMusicPlayerFloat } from '@/ui/music/player/AdminMusicPlayerFloat'
 import { MusicPlayerProvider } from '@/ui/music/player/music-player-context'
 import { ProgressSlider } from '@/ui/music/player/ProgressSlider'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.infinite = {
-  data: { pages: [] as { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] } as {
+  data: unsafeCast<{
     pages: { musics: AdminMusicDto[]; total: number; hasMore: boolean }[]
-  },
+  }>({ pages: [] as { musics: AdminMusicDto[]; total: number; hasMore: boolean }[] }),
   isLoading: false,
   isPending: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
-  error: null as unknown,
+  error: null,
   fetchNextPage: vi.fn(),
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
   setQueryData: vi.fn(),
   removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
-const searchHookMock = vi.hoisted(() => ({
-  state: {
-    results: [] as MetingSearchHit[],
+const searchHookMock = vi.hoisted(() => {
+  const state: {
+    results: MetingSearchHit[]
+    hasMore: boolean
+    isSearching: boolean
+    isLoadingMore: boolean
+    error: string | null
+    search: Mock
+    loadMore: Mock
+    reset: Mock
+  } = {
+    results: [],
     hasMore: false,
     isSearching: false,
     isLoadingMore: false,
-    error: null as string | null,
+    error: null,
     search: vi.fn(),
     loadMore: vi.fn(),
     reset: vi.fn(),
-  },
-}))
+  }
+  return { state }
+})
 
 const usemetingmusicsearch = await import('@/ui/music/use-meting-music-search')
 vi.spyOn(usemetingmusicsearch, 'useMetingMusicSearch').mockImplementation(() => searchHookMock.state)
@@ -98,6 +118,9 @@ describe('snapshot: MusicsView', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
   })
 
@@ -128,6 +151,14 @@ describe('snapshot: MusicsView', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ musics: [], total: 0, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -149,6 +180,14 @@ describe('snapshot: MusicsView', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ musics: [music], total: 1, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -197,6 +236,10 @@ describe('snapshot: MusicDetailView', () => {
       isLoading: false,
       isPending: false,
       data: { music: null },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -217,6 +260,10 @@ describe('snapshot: MusicDetailView', () => {
       isLoading: false,
       isPending: false,
       data: { music },
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -377,7 +424,7 @@ describe('snapshot: ProgressSlider', () => {
     expect(html).toContain('aria-valuemin="0"')
     expect(html).toContain('aria-valuemax="120"')
     expect(html).toContain('aria-valuenow="30"')
-    expect(html).toContain('width:25%')
+    expect(html).toContain('--slider-pct:25%')
   })
 
   it('renders a vertical slider with the accent color', () => {
@@ -395,7 +442,7 @@ describe('snapshot: ProgressSlider', () => {
     )
     expect(html).toContain('aria-orientation="vertical"')
     expect(html).toContain('#ebd0c2')
-    expect(html).toContain('height:50%')
+    expect(html).toContain('--slider-pct:50%')
   })
 })
 

@@ -45,7 +45,7 @@ function renderNestedComposer(wordCountHandle: WordCountHandle) {
   return render(
     <InklingCollaborationContext.Provider value={collaborationValue}>
       <WordCountHandleContext.Provider value={wordCountHandle}>
-        <InklingNestedComposer initialEditor={createEditor({ namespace: 'test', onError: () => {} })}>
+        <InklingNestedComposer initialEditor={createEditor({ namespace: 'test', onError: () => undefined })}>
           <div />
         </InklingNestedComposer>
       </WordCountHandleContext.Provider>
@@ -103,7 +103,7 @@ describe('InklingNestedComposer word-count channel', () => {
 
   it('follows callback replacement and unpublishing for nested continuity', () => {
     const wordCountHandle = createWordCountHandle()
-    const topLevelEditor = createEditor({ namespace: 'top', onError: () => {} })
+    const topLevelEditor = createEditor({ namespace: 'top', onError: () => undefined })
     const first = vi.fn()
     const second = vi.fn()
 
@@ -114,7 +114,7 @@ describe('InklingNestedComposer word-count channel', () => {
     renderNestedComposer(wordCountHandle)
     expect(vi.mocked(WordCountPlugin).mock.calls[0][0]).toEqual({ onSelectionChange: first })
 
-    let unpublishSecond = () => {}
+    let unpublishSecond: () => void = () => undefined
     act(() => {
       unpublishSecond = publishWordCountCallback(wordCountHandle, topLevelEditor, {
         onSelectionChange: second,

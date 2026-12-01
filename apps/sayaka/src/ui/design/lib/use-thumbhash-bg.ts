@@ -1,12 +1,12 @@
 import { thumbHashToDataURL } from '@kobato/base/utils/thumbhash'
-import { useSyncExternalStore, type CSSProperties } from 'react'
+import { useSyncExternalStore } from 'react'
 
-const thumbhashStyleCache = new Map<string, CSSProperties>()
+const thumbhashUrlCache = new Map<string, string>()
 
-export function useThumbhashBackground(thumbhash: string | undefined, loaded = false): CSSProperties | undefined {
+export function useThumbhashBackground(thumbhash: string | undefined, loaded = false): string | undefined {
   return useSyncExternalStore(
     emptySubscribe,
-    () => buildThumbhashStyle(thumbhash, loaded),
+    () => buildThumbhashUrl(thumbhash, loaded),
     () => undefined,
   )
 }
@@ -15,32 +15,22 @@ function emptySubscribe(): () => void {
   return () => undefined
 }
 
-function buildThumbhashStyle(thumbhash: string | undefined, loaded: boolean): CSSProperties | undefined {
+function buildThumbhashUrl(thumbhash: string | undefined, loaded: boolean): string | undefined {
   if (loaded || thumbhash === undefined) {
     return undefined
   }
 
-  const cached = thumbhashStyleCache.get(thumbhash)
+  const cached = thumbhashUrlCache.get(thumbhash)
   if (cached !== undefined) {
     return cached
   }
 
   try {
     const dataUrl = thumbHashToDataURL(base64ToBytes(thumbhash))
-    const style = buildStyle(dataUrl)
-    thumbhashStyleCache.set(thumbhash, style)
-    return style
+    thumbhashUrlCache.set(thumbhash, dataUrl)
+    return dataUrl
   } catch {
     return undefined
-  }
-}
-
-function buildStyle(dataUrl: string): CSSProperties {
-  return {
-    backgroundImage: `url("${dataUrl}")`,
-    backgroundPosition: 'center',
-    backgroundSize: 'cover',
-    backgroundRepeat: 'no-repeat',
   }
 }
 

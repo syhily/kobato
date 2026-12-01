@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicObservabilityRouter } from '@kobato/server/http/controllers/public/observability.controller'
 import { __resetFrontendGateForTests, activateFrontendGate } from '@kobato/server/infra/trace/frontend-gate'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -22,13 +23,13 @@ afterEach(() => {
 function activate(): void {
   activateFrontendGate(
     {},
-    {
+    unsafeCast<never>({
       applicationId: 'test',
       service: 'kobato',
       environment: 'production',
       sessionSampleRate: 100,
       clientIdentity: 'anonymous',
-    } as never,
+    }),
     RELAY,
   )
 }

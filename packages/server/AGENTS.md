@@ -49,8 +49,8 @@ server/
 - Naming: `kebab-case.ts`/`.tsx`; entity domains plural, mass nouns singular; `*.controller.ts` only for router-owning
   controllers; every `http/loaders/*.ts` exports a loader.
 
-infra/ conventions (config table, cache planes, job registry, safe-fetch, SEA runtime) live in `src/infra/AGENTS.md`;
-domains with dedicated docs: `src/domains/{backup,storage,fonts}/AGENTS.md`.
+infra/ conventions (config table, cache planes, job registry, safe-fetch, SEA runtime, email rendering) live in
+`src/infra/AGENTS.md`; domains with dedicated docs: `src/domains/{backup,storage,fonts}/AGENTS.md`.
 
 ## domains/
 

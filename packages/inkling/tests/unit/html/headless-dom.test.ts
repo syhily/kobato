@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment node
 import { HEADLESS_DOM_MISSING_MESSAGE, resolveHeadlessDom } from '@kobato/inkling/html/headless-dom'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
@@ -43,8 +44,8 @@ describe('resolveHeadlessDom', () => {
       )
 
       expect(rejected).toBeInstanceOf(Error)
-      expect((rejected as Error).message).toBe(HEADLESS_DOM_MISSING_MESSAGE)
-      expect((rejected as Error).cause).toBe(cause)
+      expect(unsafeCast<Error>(rejected).message).toBe(HEADLESS_DOM_MISSING_MESSAGE)
+      expect(unsafeCast<Error>(rejected).cause).toBe(cause)
     },
   )
 

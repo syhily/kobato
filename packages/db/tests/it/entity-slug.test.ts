@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 async function seedPost(slug: string): Promise<number> {
@@ -53,7 +53,7 @@ describe('reserveSlugTx', () => {
   it('throws CONFLICT when another own entity has the same slug', async () => {
     await seedPost('hello')
 
-    expect(() => reserveSlugInTransaction(db, 'post', 'hello', 999, {})).toThrowError(SlugOccupiedError)
+    expect(() => reserveSlugInTransaction(db, 'post', 'hello', 999, {})).toThrow(SlugOccupiedError)
     expect(() => reserveSlugInTransaction(db, 'post', 'hello', 999, {})).toThrow("slug 'hello' is taken by a post")
   })
 

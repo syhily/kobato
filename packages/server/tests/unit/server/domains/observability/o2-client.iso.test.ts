@@ -1,5 +1,6 @@
 import { createO2Client, O2ClientError } from '@kobato/server/domains/observability/o2-client'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
+import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const dnsSeam = async () => [{ address: '203.0.113.10', family: 4 }]
@@ -49,7 +50,7 @@ async function failure(promise: Promise<unknown>): Promise<O2ClientError> {
     await promise
   } catch (error) {
     expect(error).toBeInstanceOf(O2ClientError)
-    return error as O2ClientError
+    return assertInstance(error, O2ClientError)
   }
   throw new Error('expected the call to reject')
 }
@@ -65,7 +66,7 @@ describe('o2-client — health and version', () => {
 
     expect(calls.map((call) => call.url)).toEqual([`${BASE}/healthz`, `${BASE}/api/my-site/config`])
     for (const call of calls) {
-      expect((call.init.headers as Record<string, string>).authorization).toBe(
+      expect(assertRecord(call.init.headers).authorization).toBe(
         `Basic ${Buffer.from('admin@example.com:secret').toString('base64')}`,
       )
     }
@@ -204,7 +205,7 @@ describe('o2-client — organization creation', () => {
       thrown = error
     }
     expect(thrown).toBeInstanceOf(O2ClientError)
-    expect((thrown as O2ClientError).kind).toBe('config')
+    expect(assertInstance(thrown, O2ClientError).kind).toBe('config')
     expect(fn).not.toHaveBeenCalled()
   })
 })
@@ -265,7 +266,7 @@ describe('o2-client — assets', () => {
     })
     expect(calls.at(-1)?.url).toBe(`${BASE}/api/my-site/pipelines`)
     expect(calls.at(-1)?.init.method).toBe('PUT')
-    expect(JSON.parse(String(calls.at(-1)?.init.body))).toMatchObject({ pipeline_id: 'pid-1', version: 4 })
+    expect(JSON.parse(assertString(calls.at(-1)?.init.body))).toMatchObject({ pipeline_id: 'pid-1', version: 4 })
   })
 
   it('updates an existing dashboard by title and creates a missing one', async () => {
@@ -316,7 +317,7 @@ describe('o2-client — streams', () => {
     await expect(client().setStreamRetention('_rumdata', 'logs', 30)).resolves.toBeUndefined()
     expect(calls[0]?.url).toBe(`${BASE}/api/my-site/streams/_rumdata/settings?type=logs`)
     expect(calls[0]?.init.method).toBe('PUT')
-    expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ data_retention: 30 })
+    expect(JSON.parse(assertString(calls[0]?.init.body))).toEqual({ data_retention: 30 })
   })
 
   it('classifies a streams failure with the closed operation', async () => {

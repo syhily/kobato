@@ -2,6 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ObservableGauge } from '@opentelemetry/api'
 import type { ELDHistogram } from 'node:perf_hooks'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __getLifecycleContainer, registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import {
   __resetTraceFacadeForTests,
@@ -38,16 +39,16 @@ function resolution(): TraceConfigResolution {
 function fakeMonitor(): { monitor: ELDHistogram; enable: ReturnType<typeof vi.fn>; disable: ReturnType<typeof vi.fn> } {
   const enable = vi.fn()
   const disable = vi.fn()
-  return { monitor: { enable, disable, mean: 1 } as unknown as ELDHistogram, enable, disable }
+  return { monitor: unsafeCast<ELDHistogram>({ enable, disable, mean: 1 }), enable, disable }
 }
 
 function fakeGauge(addCallback: (callback: unknown) => void = vi.fn()): ObservableGauge {
-  return { addCallback } as unknown as ObservableGauge
+  return unsafeCast<ObservableGauge>({ addCallback })
 }
 
 beforeEach(() => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   stopSqliteQueryTrace()
 })
@@ -162,11 +163,11 @@ describe('trace runtime lifecycle — event-loop observer failure', () => {
 describe('trace runtime lifecycle — stop cleanup isolation', () => {
   it('continues every cleanup step after failures, never rejects, and is idempotent', async () => {
     const monitor = fakeMonitor()
-    const uninstall = vi.fn((delegate) => {
+    const uninstall = vi.fn((delegate: Parameters<typeof uninstallTraceDelegate>[0]) => {
       uninstallTraceDelegate(delegate)
       throw new Error('uninstall failed')
     })
-    const unregister = vi.fn((hook) => {
+    const unregister = vi.fn((hook: Parameters<typeof unregisterShutdownHook>[0]) => {
       unregisterShutdownHook(hook)
       throw new Error('unregister failed')
     })

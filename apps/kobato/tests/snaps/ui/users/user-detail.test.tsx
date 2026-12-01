@@ -1,18 +1,33 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'
 import { UserEditForm } from '@/ui/users/UserEditForm'
 import { UserOperationsCard } from '@/ui/users/UserOperationsCard'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false, error: null as { message: string } | null }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  isPending: false,
+  error: unsafeCast<{ message: string } | null>(null),
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+}
 
 beforeEach(() => {
-  queryMocks.mutation = { mutate: vi.fn(), isPending: false, error: null }
+  queryMocks.mutation = {
+    mutate: vi.fn(),
+    isPending: false,
+    error: null,
+    mutateAsync: vi.fn(),
+    isError: false,
+    isSuccess: false,
+  }
 })
 
 describe('snapshot: UserEditForm', () => {
@@ -39,6 +54,9 @@ describe('snapshot: UserEditForm', () => {
       mutate: vi.fn(),
       isPending: false,
       error: { message: '邮箱已被占用' },
+      mutateAsync: vi.fn(),
+      isError: false,
+      isSuccess: false,
     }
     const user = makeAdminUser({ id: 'user-1', name: 'Alice', email: 'alice@example.com' })
     const html = stableHtml(renderToHtml(<UserEditForm user={user} />))
@@ -58,7 +76,7 @@ describe('snapshot: UserOperationsCard', () => {
     })
     const html = stableHtml(
       renderToHtml(
-        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={true} onDeleted={() => {}} />,
+        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={true} onDeleted={() => undefined} />,
       ),
     )
     expect(html).toContain('操作')
@@ -75,7 +93,7 @@ describe('snapshot: UserOperationsCard', () => {
     const user = makeAdminUser({ id: 'user-1', name: 'Alice', role: 'admin' })
     const html = stableHtml(
       renderToHtml(
-        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={false} onDeleted={() => {}} />,
+        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={false} onDeleted={() => undefined} />,
       ),
     )
     expect(html).toContain('操作')
@@ -92,7 +110,7 @@ describe('snapshot: UserOperationsCard', () => {
     })
     const html = stableHtml(
       renderToHtml(
-        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={false} onDeleted={() => {}} />,
+        <UserOperationsCard user={user} currentUserId="user-1" passkeyEnabled={false} onDeleted={() => undefined} />,
       ),
     )
     expect(html).toContain('解除禁言')

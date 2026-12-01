@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const migrateMock = vi.fn()
@@ -14,7 +15,7 @@ describe('db migrations', () => {
   })
 
   it('uses the package-owned migration folder by default', () => {
-    const db = {} as never
+    const db = unsafeCast<Parameters<typeof migrateDatabase>[0]>({})
     migrateDatabase(db)
 
     expect(migrateMock).toHaveBeenCalledWith(db, {
@@ -29,7 +30,7 @@ describe('db migrations', () => {
 
   it('owns the migration lifecycle around a caller-provided adapter', () => {
     const logger = { info: vi.fn(), error: vi.fn() }
-    const db = {} as never
+    const db = unsafeCast<Parameters<typeof migrateDatabase>[0]>({})
     migrateDatabase(db, { migrationsFolder: '/vfs/drizzle', embedded: true, logger })
 
     expect(migrateMock).toHaveBeenCalledWith(db, {
@@ -50,7 +51,7 @@ describe('db migrations', () => {
       throw new Error('boom')
     })
 
-    expect(() => migrateDatabase({} as never, { logger })).toThrow('boom')
+    expect(() => migrateDatabase(unsafeCast<Parameters<typeof migrateDatabase>[0]>({}), { logger })).toThrow('boom')
     expect(logger.error).toHaveBeenCalledWith('Database migrations failed', { error: 'boom' })
   })
 })

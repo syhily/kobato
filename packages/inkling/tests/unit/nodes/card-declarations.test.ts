@@ -1,4 +1,5 @@
-import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling/labels/inkling-labels'
 import { AudioNode } from '@kobato/inkling/nodes/AudioNode'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
@@ -32,7 +33,7 @@ import { describe, expect, it } from 'vitest'
 function collectFromConstructedCards<T>(
   collect: (node: InstanceType<(typeof CARD_WRAPPER_NODES)[number]['node']>) => T,
 ): Map<string, T> {
-  const editor = createHeadlessEditor({ nodes: CARD_WRAPPER_NODES.map((card) => card.node), onError: () => {} })
+  const editor = createHeadlessEditor({ nodes: CARD_WRAPPER_NODES.map((card) => card.node), onError: () => undefined })
   const collected = new Map<string, T>()
   editor.update(() => {
     for (const card of CARD_WRAPPER_NODES) {
@@ -96,17 +97,19 @@ describe('card declarations as the single source of truth', () => {
     for (const declaration of CARD_DECLARATIONS) {
       const menu = 'menu' in declaration ? declaration.menu : undefined
       for (const entry of menu ?? []) {
-        expect(DEFAULT_LABELS[`menu.${entry.labelKey}.label` as keyof typeof DEFAULT_LABELS]).toBe(entry.label)
+        expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${entry.labelKey}.label`)]).toBe(entry.label)
         if (entry.desc !== undefined) {
-          expect(DEFAULT_LABELS[`menu.${entry.labelKey}.desc` as keyof typeof DEFAULT_LABELS]).toBe(entry.desc)
+          expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${entry.labelKey}.desc`)]).toBe(entry.desc)
         }
       }
     }
 
     const tableMenu = TABLE_MENU_SOURCE[1].cardMenu
     const tableEntry = Array.isArray(tableMenu) ? tableMenu[0] : tableMenu
-    expect(DEFAULT_LABELS[`menu.${tableEntry?.labelKey}.label` as keyof typeof DEFAULT_LABELS]).toBe(tableEntry?.label)
-    expect(DEFAULT_LABELS[`menu.${tableEntry?.labelKey}.desc` as keyof typeof DEFAULT_LABELS]).toBe(tableEntry?.desc)
+    expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${tableEntry?.labelKey}.label`)]).toBe(
+      tableEntry?.label,
+    )
+    expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${tableEntry?.labelKey}.desc`)]).toBe(tableEntry?.desc)
   })
 
   it('carries no menu.* labels-table key without a menu entry naming it (and vice versa)', () => {
@@ -222,7 +225,7 @@ describe('built-in derived views with a host card present', () => {
   })
 
   it('adopts the host card spec on the assembled class', () => {
-    const editor = createHeadlessEditor({ nodes: [probe.node], onError: () => {} })
+    const editor = createHeadlessEditor({ nodes: [probe.node], onError: () => undefined })
     editor.update(() => {
       const node = new probe.node({})
       expect(node).toHaveProperty('__probeFlag')

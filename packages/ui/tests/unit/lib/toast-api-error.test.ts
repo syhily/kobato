@@ -83,7 +83,7 @@ describe('toastApiError', () => {
 
   it('never promotes err.message into the title', () => {
     toastApiError(new Error('boom'), 'admin.toast.deleteFailed', tZhCN)
-    const [title] = toastMock.error.mock.calls[0] as [string]
+    const [title] = toastMock.error.mock.calls[0]!
     expect(title).toBe('删除失败')
   })
 

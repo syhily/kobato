@@ -43,7 +43,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('adminCategoriesRouter.list', () => {

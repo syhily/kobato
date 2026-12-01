@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isSafeMediaUrl, isSafeUrl } from '@kobato/inkling/nodes/base/utils/is-safe-url'
 import { describe, expect, it } from 'vitest'
 
@@ -55,9 +56,9 @@ describe('isSafeUrl', () => {
   })
 
   it('rejects non-string values', () => {
-    expect(isSafeUrl(null as unknown as string)).toBe(false)
-    expect(isSafeUrl(undefined as unknown as string)).toBe(false)
-    expect(isSafeUrl(123 as unknown as string)).toBe(false)
+    expect(isSafeUrl(unsafeCast<string>(null))).toBe(false)
+    expect(isSafeUrl(unsafeCast<string>(undefined))).toBe(false)
+    expect(isSafeUrl(unsafeCast<string>(123))).toBe(false)
   })
 })
 
@@ -109,8 +110,8 @@ describe('isSafeMediaUrl', () => {
   })
 
   it('rejects non-string values', () => {
-    expect(isSafeMediaUrl(null as unknown as string)).toBe(false)
-    expect(isSafeMediaUrl(undefined as unknown as string)).toBe(false)
-    expect(isSafeMediaUrl(123 as unknown as string)).toBe(false)
+    expect(isSafeMediaUrl(unsafeCast<string>(null))).toBe(false)
+    expect(isSafeMediaUrl(unsafeCast<string>(undefined))).toBe(false)
+    expect(isSafeMediaUrl(unsafeCast<string>(123))).toBe(false)
   })
 })

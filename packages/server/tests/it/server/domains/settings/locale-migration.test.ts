@@ -5,6 +5,7 @@ import { setting } from '@kobato/db/sqlite/schema/config'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { migrateLegacySiteIdentityLocale } from '@kobato/server/domains/settings/services/locale-migration'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -26,7 +27,7 @@ function seedInstalledSite(overrides: Record<string, unknown> = {}): void {
     if (row === null) {
       throw new Error('expected a seeded blog.general row')
     }
-    upsertSetting(db, { ...(row.data as Record<string, unknown>), ...overrides }, null, 'blog.general')
+    upsertSetting(db, { ...assertRecord(row.data), ...overrides }, null, 'blog.general')
   }
 }
 
@@ -102,20 +103,23 @@ describe('server/domains/settings/services/locale-migration', () => {
 
     it('preserves a legacy timeFormat as a custom pattern and maps a blank one to null', async () => {
       seedInstalledSite({ locale: 'zh-TW', timeFormat: 'yyyy-LL-dd HH:mm' })
-      expect((await refreshBlogSettings(db))?.siteIdentity?.timeFormat).toBe('yyyy-LL-dd HH:mm')
+      const awaited1 = await refreshBlogSettings(db)
+      expect(awaited1?.siteIdentity?.timeFormat).toBe('yyyy-LL-dd HH:mm')
 
       seedInstalledSite({ timeFormat: '' })
-      expect((await refreshBlogSettings(db))?.siteIdentity?.timeFormat).toBeNull()
+      const awaited2 = await refreshBlogSettings(db)
+      expect(awaited2?.siteIdentity?.timeFormat).toBeNull()
     })
 
     it('reads a row written before timeFormat existed as null (follow the locale)', async () => {
       seedInstalledSite()
       const row = findSettingByScope(db, 'blog.general')
-      const data = { ...(row?.data as Record<string, unknown>) }
+      const data = { ...assertRecord(row?.data) }
       delete data.timeFormat
       upsertSetting(db, data, null, 'blog.general')
 
-      expect((await refreshBlogSettings(db))?.siteIdentity?.timeFormat).toBeNull()
+      const awaited3 = await refreshBlogSettings(db)
+      expect(awaited3?.siteIdentity?.timeFormat).toBeNull()
     })
 
     it('survives corrupt (non-string) locale and timeFormat values instead of dropping the section', async () => {

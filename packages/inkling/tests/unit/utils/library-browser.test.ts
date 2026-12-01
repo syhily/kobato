@@ -94,7 +94,7 @@ describe('createLibraryBrowser: search track', () => {
 
   it('schedules non-empty searches with the 300ms debounce', () => {
     const search = vi.fn<(query: string) => Promise<TestItem[] | undefined>>(() => Promise.resolve([]))
-    const schedule = vi.fn<LibraryScheduler['schedule']>(() => () => {})
+    const schedule = vi.fn<LibraryScheduler['schedule']>(() => () => undefined)
     const browser = createLibraryBrowser<TestItem>({ search, scheduler: { schedule } })
 
     browser.dispatch({ type: 'search', term: 'cat' })
@@ -106,7 +106,7 @@ describe('createLibraryBrowser: search track', () => {
 
   it('honours a custom debounce', () => {
     const search = vi.fn<(query: string) => Promise<TestItem[] | undefined>>(() => Promise.resolve([]))
-    const schedule = vi.fn<LibraryScheduler['schedule']>(() => () => {})
+    const schedule = vi.fn<LibraryScheduler['schedule']>(() => () => undefined)
     const browser = createLibraryBrowser<TestItem>({ search, scheduler: { schedule }, debounceMs: 25 })
 
     browser.dispatch({ type: 'search', term: 'cat' })

@@ -1,13 +1,14 @@
 // @vitest-environment node
 import type { LexicalEditor, EditorConfig } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   AtLinkNode,
   $createAtLinkNode,
   $isAtLinkNode,
   $createAtLinkSearchNode,
   AtLinkSearchNode,
-} from '@kobato/inkling/nodes/base/index'
+} from '@kobato/inkling/nodes/base/nodes/at-link/index'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -106,7 +107,7 @@ describe('AtLinkNode', function () {
     editorTest(
       () => editor,
       function () {
-        const atLinkNode = AtLinkNode.importJSON({ linkFormat: 1 } as ReturnType<AtLinkNode['exportJSON']>)
+        const atLinkNode = AtLinkNode.importJSON(unsafeCast<ReturnType<AtLinkNode['exportJSON']>>({ linkFormat: 1 }))
         expect(atLinkNode.getLinkFormat()!).toBe(1)
       },
     ),
@@ -118,7 +119,7 @@ describe('AtLinkNode', function () {
       () => editor,
       function () {
         const atLinkNode = $createAtLinkNode(null)
-        const dom = atLinkNode.createDOM({ theme: { atLink: 'multiple classes' } } as unknown as EditorConfig)
+        const dom = atLinkNode.createDOM(unsafeCast<EditorConfig>({ theme: { atLink: 'multiple classes' } }))
         expect(dom.classList.contains('multiple')).toBe(true)
         expect(dom.classList.contains('classes')).toBe(true)
       },

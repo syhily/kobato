@@ -1,10 +1,13 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ServerMessageId } from '@kobato/server/floor/i18n/messages/server/en-US'
+import type { ReactNode } from 'react'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { serverMessagesEnUS } from '@kobato/server/floor/i18n/messages/server/en-US'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-import { type ReactNode, Fragment, createElement } from 'react'
+import { assertString } from '@kobato/server/tests/utils/assert'
+import { Fragment, createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -26,7 +29,7 @@ function formatCase(entry: Case, locale: AppLocale): string {
       null,
       t.formatRich(entry.key, {
         ...entry.params,
-        siteLink: (chunks: ReactNode[]) => chunks.join(''),
+        siteLink: (chunks: ReactNode[]) => chunks.map((chunk) => assertString(chunk)).join(''),
       }),
     ),
   )
@@ -925,7 +928,9 @@ const CASES: Case[] = [
 describe('server email messages — four locales', () => {
   it('covers every email.* key in the server catalog', () => {
     const tableKeys = new Set(CASES.map((entry) => entry.key))
-    const catalogKeys = (Object.keys(serverMessagesEnUS) as ServerMessageId[]).filter((key) => key.startsWith('email.'))
+    const catalogKeys = unsafeCast<ServerMessageId[]>(Object.keys(serverMessagesEnUS)).filter((key) =>
+      key.startsWith('email.'),
+    )
     expect(catalogKeys.filter((key) => !tableKeys.has(key))).toEqual([])
   })
 

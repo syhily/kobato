@@ -103,10 +103,8 @@ describe('lib/locale-sync', () => {
   })
 
   it('survives a constructor that throws (sandboxed iframe policy)', () => {
-    class ThrowingBroadcastChannel {
-      constructor() {
-        throw new Error('blocked')
-      }
+    function ThrowingBroadcastChannel() {
+      throw new Error('blocked')
     }
     vi.stubGlobal('BroadcastChannel', ThrowingBroadcastChannel)
     const { received, unsubscribe } = collect()

@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PutStreamInput, StorageBackend } from '@kobato/server/infra/storage/backend'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -74,17 +75,17 @@ beforeEach(async () => {
   restoreFromStagedBackup.mockClear()
   assertStagedBackupContainsAdmin.mockClear()
   restoreDeps = {
-    drain: vi.fn(async () => {}),
-    prepareForSwap: vi.fn(async () => {}),
+    drain: vi.fn(async () => undefined),
+    prepareForSwap: vi.fn(async () => undefined),
     reopenAfterSwap: vi.fn(async () => db),
-    complete: vi.fn(async () => {}),
+    complete: vi.fn(async () => undefined),
   }
   wireRestoreMachine(restoreDeps)
 })
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   resetRestoreMachine()
   resetPendingEncryptedUploads()
   resetStagingProgress()
@@ -190,7 +191,7 @@ describe('adminBackupRouter.create', () => {
       (error: unknown) => error,
     )
     expect(conflict).toBeInstanceOf(ORPCError)
-    expect((conflict as ORPCError<'CONFLICT', unknown>).code).toBe('CONFLICT')
+    expect(unsafeCast<ORPCError<'CONFLICT', unknown>>(conflict).code).toBe('CONFLICT')
 
     releaseUpload()
     const res = await first
@@ -395,7 +396,7 @@ function parkUploadedBackup(fileName = 'backup.db.tar.gz.enc'): { token: string;
 
 function destroyStageSource(source: unknown): void {
   if (source instanceof Readable) {
-    source.on('error', () => {})
+    source.on('error', () => undefined)
     source.destroy()
   }
 }
@@ -674,7 +675,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     const ctx = adminCtx(admin)
     for (let i = 0; i < 30; i++) {
       await expect(
-        call(adminBackupRouter.uploadRestoreDecrypt, { token: `unknown-${i}` } as never, {
+        call(adminBackupRouter.uploadRestoreDecrypt, unsafeCast<never>({ token: `unknown-${i}` }), {
           context: ctx,
         }),
       ).rejects.toMatchObject({ status: 400 })

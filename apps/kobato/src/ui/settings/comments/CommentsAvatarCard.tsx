@@ -61,7 +61,7 @@ export function CommentsAvatarCard({ comments }: CommentsFormProps) {
     if (!result.reachable) {
       return <span className="text-xs text-destructive">{t('admin.settings.comments.avatar.unreachable')}</span>
     }
-    return <span className="text-xs text-green-600">{result.latencyMs} ms</span>
+    return <span className="text-xs text-status-success-fg">{result.latencyMs} ms</span>
   }
 
   const current = comments.comments.avatar.mirror
@@ -158,7 +158,7 @@ export function CommentsAvatarCard({ comments }: CommentsFormProps) {
                   }
                 }}
               >
-                <SelectTrigger id="comments-avatar-mirror" className="w-full">
+                <SelectTrigger id="comments-avatar-mirror" full>
                   <SelectValue>
                     {(value: string | null) => {
                       const option = options.find((entry) => entry.value === value)

@@ -58,8 +58,10 @@ describe('bench static server', () => {
   })
 
   it('answers 404 for unknown routes and ignores query strings', async () => {
-    expect((await fetch(`${server.h1Origin}/missing`)).status).toBe(404)
-    expect((await fetch(`${server.h1Origin}/static/font.woff2?v=1`)).status).toBe(200)
+    const missing = await fetch(`${server.h1Origin}/missing`)
+    expect(missing.status).toBe(404)
+    const queryIgnored = await fetch(`${server.h1Origin}/static/font.woff2?v=1`)
+    expect(queryIgnored.status).toBe(200)
   })
 
   it('serves the same routes over TLS HTTP/2', async () => {
@@ -67,6 +69,7 @@ describe('bench static server', () => {
     expect(response.status).toBe(200)
     expect(response.body).toBe('face')
     expect(response.cacheControl).toBe('public, max-age=31536000, immutable')
-    expect((await viaHttp2('/missing')).status).toBe(404)
+    const missing = await viaHttp2('/missing')
+    expect(missing.status).toBe(404)
   })
 })

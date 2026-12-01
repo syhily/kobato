@@ -94,11 +94,13 @@ export function VersionDialog({ open, onOpenChange }: VersionDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TagIcon className="size-5 text-muted-foreground" />
-            {t('admin.shell.version.title')}
+          <DialogTitle>
+            <span className="flex items-center gap-2">
+              <TagIcon className="size-5 text-muted-foreground" />
+              {t('admin.shell.version.title')}
+            </span>
           </DialogTitle>
         </DialogHeader>
 
@@ -108,12 +110,12 @@ export function VersionDialog({ open, onOpenChange }: VersionDialogProps) {
               <img
                 src="/logo.svg?original"
                 alt={t('admin.shell.brand.iconAlt')}
-                className="h-full w-full rounded-xl object-cover dark:hidden"
+                className="size-full rounded-xl object-cover dark:hidden"
               />
               <img
                 src="/logo-dark.svg?original"
                 alt={t('admin.shell.brand.iconAlt')}
-                className="hidden h-full w-full rounded-xl object-cover dark:block"
+                className="hidden size-full rounded-xl object-cover dark:block"
               />
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -137,7 +139,9 @@ export function VersionDialog({ open, onOpenChange }: VersionDialogProps) {
               href="https://yufan.me"
               icon={
                 avatarData?.avatar ? (
-                  <Image src={avatarData.avatar} alt="" width={14} height={14} className="size-3.5" loading="lazy" />
+                  <span className="size-3.5">
+                    <Image src={avatarData.avatar} alt="" width={14} height={14} fill block loading="lazy" />
+                  </span>
                 ) : (
                   <div className="size-3.5 rounded-full bg-muted" />
                 )

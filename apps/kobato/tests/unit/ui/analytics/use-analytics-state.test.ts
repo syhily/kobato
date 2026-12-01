@@ -1,13 +1,15 @@
 import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
 
 import { PRESET_KEYS, computeDateRange } from '@kobato/api/floor/utils/date-range'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { buildAnalyticsInput, useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 
 const mock = vi.hoisted(() => ({
-  setSearchParams: vi.fn(),
+  setSearchParams:
+    vi.fn<(update: (prev: URLSearchParams) => URLSearchParams, options?: { replace?: boolean }) => void>(),
   useSearchParams: vi.fn(),
 }))
 
@@ -123,7 +125,7 @@ describe('ui/admin/analytics/useAnalyticsState', () => {
 
   it('setPreset writes the preset and clears the explicit range', () => {
     const { setPreset } = renderHook(() => useAnalyticsState())
-    setPreset('last-30d' as PresetKey)
+    setPreset(unsafeCast<PresetKey>('last-30d'))
     expect(mock.setSearchParams).toHaveBeenCalledTimes(1)
     const [, options] = mock.setSearchParams.mock.calls[0]!
     expect(options).toEqual({ replace: true })

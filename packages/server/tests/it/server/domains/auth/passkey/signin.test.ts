@@ -2,6 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { SigninFlowContext } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -21,13 +22,17 @@ import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const swaMocks = vi.hoisted(() => ({
-  generateAuthenticationOptions: vi.fn(),
-  verifyAuthenticationResponse: vi.fn(),
+  generateAuthenticationOptions: vi.fn<(typeof import('@simplewebauthn/server'))['generateAuthenticationOptions']>(),
+  verifyAuthenticationResponse: vi.fn<(typeof import('@simplewebauthn/server'))['verifyAuthenticationResponse']>(),
 }))
 
 vi.mock('@simplewebauthn/server', () => ({
-  generateAuthenticationOptions: vi.fn((...args: unknown[]) => swaMocks.generateAuthenticationOptions(...args)),
-  verifyAuthenticationResponse: vi.fn((...args: unknown[]) => swaMocks.verifyAuthenticationResponse(...args)),
+  generateAuthenticationOptions: vi.fn((...args: Parameters<typeof swaMocks.generateAuthenticationOptions>) =>
+    swaMocks.generateAuthenticationOptions(...args),
+  ),
+  verifyAuthenticationResponse: vi.fn((...args: Parameters<typeof swaMocks.verifyAuthenticationResponse>) =>
+    swaMocks.verifyAuthenticationResponse(...args),
+  ),
 }))
 
 const db = getTestDb()
@@ -76,12 +81,14 @@ async function seedCredential(userId: number, credentialId: string): Promise<voi
 }
 
 async function beginAuthentication(challenge: string, email?: string): Promise<void> {
-  swaMocks.generateAuthenticationOptions.mockResolvedValueOnce({ challenge, rpId: 'example.com' })
+  swaMocks.generateAuthenticationOptions.mockResolvedValueOnce(
+    unsafeCast<Awaited<ReturnType<typeof swaMocks.generateAuthenticationOptions>>>({ challenge, rpId: 'example.com' }),
+  )
   await generateAuthenticationOptions(db, email)
 }
 
 function ctx(session: BlogSession): SigninFlowContext {
-  return { db, session, clientAddress: CLIENT, markSessionDirty: () => {} }
+  return { db, session, clientAddress: CLIENT, markSessionDirty: () => undefined }
 }
 
 function request(): Request {
@@ -108,7 +115,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
@@ -154,18 +161,20 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     const userId = await seedUser()
     await seedCredential(userId, 'cred-1')
     await beginAuthentication('challenge-1')
-    swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce({
-      verified: true,
-      authenticationInfo: {
-        credentialID: 'cred-1',
-        newCounter: 1,
-        userVerified: true,
-        credentialDeviceType: 'singleDevice',
-        credentialBackedUp: false,
-        origin: 'https://example.com',
-        rpID: 'example.com',
-      },
-    })
+    swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({
+        verified: true,
+        authenticationInfo: {
+          credentialID: 'cred-1',
+          newCounter: 1,
+          userVerified: true,
+          credentialDeviceType: 'singleDevice',
+          credentialBackedUp: false,
+          origin: 'https://example.com',
+          rpID: 'example.com',
+        },
+      }),
+    )
 
     const session = makeSession({})
     const result = await signInWithPasskey(ctx(session), request(), passkeyForm(), '/admin')
@@ -204,7 +213,9 @@ describe('auth/passkey/signin — signInWithPasskey (real engine)', () => {
     const userId = await seedUser()
     await seedCredential(userId, 'cred-1')
     await beginAuthentication('challenge-1')
-    swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce({ verified: false })
+    swaMocks.verifyAuthenticationResponse.mockResolvedValueOnce(
+      unsafeCast<Awaited<ReturnType<typeof swaMocks.verifyAuthenticationResponse>>>({ verified: false }),
+    )
 
     const result = await signInWithPasskey(ctx(makeSession({})), request(), passkeyForm(), '/admin')
 

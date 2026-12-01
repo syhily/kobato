@@ -173,7 +173,11 @@ describe('snapshot: Empty primitives', () => {
 
 describe('snapshot: Skeleton primitive', () => {
   it('renders a skeleton placeholder', () => {
-    const html = renderToHtml(<Skeleton className="h-4 w-20" />)
+    const html = renderToHtml(
+      <div className="h-4 w-20">
+        <Skeleton fill />
+      </div>,
+    )
     expect(html).toContain('data-slot="skeleton"')
   })
 })

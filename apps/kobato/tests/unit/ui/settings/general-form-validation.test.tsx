@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 // @vitest-environment happy-dom
@@ -20,7 +21,7 @@ const EXPECTED = {
 
 async function clearTitleAndReadError(locale: keyof typeof EXPECTED): Promise<string> {
   renderForm(locale)
-  const input = document.getElementById('general-title') as HTMLInputElement | null
+  const input = unsafeCast<HTMLInputElement | null>(document.getElementById('general-title'))
   expect(input).not.toBeNull()
   fireEvent.change(input!, { target: { value: '' } })
   await screen.findAllByText(EXPECTED[locale])

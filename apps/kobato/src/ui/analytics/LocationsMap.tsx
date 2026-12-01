@@ -22,11 +22,10 @@ const LazyLocationsMapInner = lazy(() =>
 
 export interface LocationsMapProps {
   initial?: MetricRow[]
-  className?: string
   scope?: AnalyticsScope
 }
 
-export function LocationsMap({ initial, className, scope }: LocationsMapProps) {
+export function LocationsMap({ initial, scope }: LocationsMapProps) {
   const { t } = useI18n()
   const state = useAnalyticsDashboardState()
   const query = useQuery(
@@ -39,9 +38,9 @@ export function LocationsMap({ initial, className, scope }: LocationsMapProps) {
   const ready = useHydrated()
 
   return (
-    <Card className={cn('flex flex-col gap-2 shadow-none lg:h-[500px]', className)}>
+    <Card gap="sm" height="panel">
       <CardHeader>
-        <CardTitle className="text-sm font-semibold">{t('admin.analytics.locations.title')}</CardTitle>
+        <CardTitle size="sm">{t('admin.analytics.locations.title')}</CardTitle>
         <CardAction>
           <a
             href="https://db-ip.com"
@@ -53,7 +52,7 @@ export function LocationsMap({ initial, className, scope }: LocationsMapProps) {
           </a>
         </CardAction>
       </CardHeader>
-      <CardContent className="relative min-h-64 flex-1" aria-busy={isFetching}>
+      <CardContent layout="canvas" aria-busy={isFetching}>
         <AnalyticsQueryState
           isError={isError}
           onRetry={retry}
@@ -78,7 +77,7 @@ function LocationsMapSkeleton() {
   return (
     <div className="absolute inset-0 overflow-hidden" role="status" aria-busy="true">
       <span className="sr-only">{t('common.state.loading')}</span>
-      <Skeleton aria-hidden className="size-full rounded-none" />
+      <Skeleton aria-hidden fill radius="none" />
     </div>
   )
 }

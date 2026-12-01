@@ -3,6 +3,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/base/settings/getters'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -50,7 +51,7 @@ function makeApiApp() {
   const rc = makeRequestContext({ db, session: makeSession({ csrfToken: CSRF }) })
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', rc as unknown as Env['Variables']['requestContext'])
+    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>(rc))
     await next()
   })
   app.route('/', createApiApp())
@@ -71,7 +72,7 @@ async function coldBootstrap(): Promise<BootstrapPayload> {
     body: '{}',
   })
   expect(response.status).toBe(200)
-  const body = (await response.json()) as { json: BootstrapPayload }
+  const body = unsafeCast<{ json: BootstrapPayload }>(await response.json())
   return body.json
 }
 
@@ -94,9 +95,9 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(200)
-    const json = (await response.json()) as {
+    const json = unsafeCast<{
       json: { i18n: { locale: string; messages: Record<string, string> }; blogSettings: unknown }
-    }
+    }>(await response.json())
     expect(json.json.i18n.locale).toBe('zh-TW')
     expect(Object.keys(json.json.i18n.messages).sort()).toEqual(
       Object.keys(uiMessagesZhTW)
@@ -119,7 +120,9 @@ describe('cold /rpc/public/content/bootstrap', () => {
       body: '{}',
     })
 
-    const json = (await response.json()) as { json: { i18n: { locale: string; messages: Record<string, string> } } }
+    const json = unsafeCast<{ json: { i18n: { locale: string; messages: Record<string, string> } } }>(
+      await response.json(),
+    )
     expect(json.json.i18n.locale).toBe('zh-CN')
     expect(Object.keys(json.json.i18n.messages).sort()).toEqual(
       Object.keys(uiMessagesZhCN)
@@ -152,7 +155,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(413)
-    const json = (await response.json()) as { error: { message: string } }
+    const json = unsafeCast<{ error: { message: string } }>(await response.json())
     expect(json.error.message).toBe('請求內容過大')
   })
 
@@ -169,7 +172,7 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(403)
-    const json = (await response.json()) as { error: { message: string } }
+    const json = unsafeCast<{ error: { message: string } }>(await response.json())
     expect(json.error.message).toBe('安全驗證失敗，請重新整理頁面後再試。')
     expect(getBlogSettingsBundleSync()).not.toBeNull()
   })

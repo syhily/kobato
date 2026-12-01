@@ -5,7 +5,7 @@ import type {
 } from '@kobato/inkling/components/ui/cards/card-ui-types'
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 import type { EditorState, LexicalEditor } from 'lexical'
-import type { CSSProperties, RefObject } from 'react'
+import type { RefObject } from 'react'
 
 import DeleteIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
 import { CardCaptionEditor } from '@kobato/inkling/components/ui/CardCaptionEditor'
@@ -29,7 +29,7 @@ function GalleryRow({ index, images, deleteImage, isDragging }: GalleryRowProps)
       images.length === 1 ? 'single' : idx === 0 ? 'first' : idx === images.length - 1 ? 'last' : 'middle'
 
     return (
-      <GalleryImage
+      <GalleryRowImage
         key={image.src}
         deleteImage={deleteImage}
         image={image}
@@ -46,19 +46,17 @@ function GalleryRow({ index, images, deleteImage, isDragging }: GalleryRowProps)
   )
 }
 
-interface GalleryImageProps {
+interface GalleryRowImageProps {
   image: GalleryImage
   deleteImage: (image: GalleryImage) => void
   position: 'single' | 'first' | 'middle' | 'last'
   isDragging: boolean
 }
 
-function GalleryImage({ image, deleteImage, position, isDragging }: GalleryImageProps) {
+function GalleryRowImage({ image, deleteImage, position, isDragging }: GalleryRowImageProps) {
   const labels = useInklingLabels()
   const aspectRatio = (image.width || 1) / (image.height || 1)
-  const style: CSSProperties = {
-    flex: `${aspectRatio} 1 0%`,
-  }
+  const flexStyle: { [key: `--${string}`]: string } = { '--gallery-flex': `${aspectRatio} 1 0%` }
 
   let classes: string[] = []
   let overlayClasses: string[] = []
@@ -80,7 +78,12 @@ function GalleryImage({ image, deleteImage, position, isDragging }: GalleryImage
   }
 
   return (
-    <div className={`group/image relative ${classes.join(' ')}`} data-testid="gallery-image" style={style} data-image>
+    <div
+      className={`group/image relative flex-(--gallery-flex) ${classes.join(' ')}`}
+      data-testid="gallery-image"
+      data-image
+      style={flexStyle}
+    >
       <img
         alt={image.alt ?? ''}
         className="pointer-events-none block size-full"
@@ -91,7 +94,7 @@ function GalleryImage({ image, deleteImage, position, isDragging }: GalleryImage
 
       {isDragging ? null : (
         <div
-          className={`pointer-events-none invisible absolute inset-0 bg-gradient-to-t from-black/0 via-black/5 to-black/30 p-3 opacity-0 transition-all group-hover/image:visible group-hover/image:opacity-100 ${overlayClasses.join(' ')}`}
+          className={`pointer-events-none invisible absolute inset-0 bg-linear-to-t from-black/0 via-black/5 to-black/30 p-3 opacity-0 transition-all group-hover/image:visible group-hover/image:opacity-100 ${overlayClasses.join(' ')}`}
         >
           <div className="flex flex-row-reverse">
             <IconButton
@@ -239,7 +242,7 @@ export function GalleryCard({
 
         {errorMessage && !isDragging ? (
           <div className="absolute inset-0 flex items-center justify-center bg-black/60" data-testid="gallery-error">
-            <span className="bg-red block px-2 font-bold text-white">
+            <span className="block bg-red px-2 font-bold text-white">
               {errorMessage}.
               <button
                 className="ml-2 cursor-pointer underline"

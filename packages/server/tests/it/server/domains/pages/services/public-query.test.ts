@@ -9,6 +9,7 @@ import {
   findPublicPageMetaBySlug,
   listSitemapPages,
 } from '@kobato/server/domains/pages/services/public-query'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
@@ -65,20 +66,22 @@ describe('pages services/public-query', () => {
   it('finds public page meta and lists public pages', async () => {
     await seedPage({ slug: 'hello' })
 
-    const meta = await findPublicPageMetaBySlug(db, 'hello')
+    const meta = findPublicPageMetaBySlug(db, 'hello')
     expect(meta).toMatchObject({ slug: 'hello', deletedAt: null })
   })
 
   it('excludes soft-deleted rows from the public meta lookup', async () => {
     await seedPage({ slug: 'gone', deletedAt: new Date() })
 
-    expect(await findPublicPageMetaBySlug(db, 'gone')).toBeNull()
+    expect(findPublicPageMetaBySlug(db, 'gone')).toBeNull()
   })
 
   it('finds a live page by slug with the slim projection', async () => {
     await seedPage({ slug: 'hello', title: 'Hello' })
 
-    expect(await findLivePageBySlug(db, 'hello')).toEqual({ id: expect.any(Number), title: 'Hello' })
+    const live = await findLivePageBySlug(db, 'hello')
+    expect(live).toMatchObject({ title: 'Hello' })
+    expect(typeof assertRecord(live).id).toBe('number')
   })
 
   it('lists sitemap pages with slug + timestamps only', async () => {

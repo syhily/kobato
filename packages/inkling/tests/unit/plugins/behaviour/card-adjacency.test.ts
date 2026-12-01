@@ -1,6 +1,7 @@
 import type { CardNode } from '@kobato/inkling/tests/utils/card-node'
 
-import { $createMarkdownNode, MarkdownNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $createMarkdownNode, MarkdownNode } from '@kobato/inkling/nodes/base/nodes/markdown/MarkdownNode'
 import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   $deselectCard,
@@ -39,7 +40,7 @@ function createTestEditor(nodes: LexicalNodeConfig[] = CARD_ADJACENCY_TEST_NODES
   return createEditor({
     namespace: 'test',
     nodes,
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -581,7 +582,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, $getRoot().getFirstChild() as CardNode)
+        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -616,7 +617,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, $getRoot().getFirstChild() as CardNode)
+        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -644,7 +645,7 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, $getRoot().getFirstChild() as CardNode)
+        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()))
       })
 
       read(() => {
@@ -679,7 +680,9 @@ describe('card-adjacency', () => {
       })
 
       await updateEditor(editor, () => {
-        $removeOrReplaceNodeWithParagraph(editor, $getRoot().getFirstChild() as CardNode, { focus: 'root-first' })
+        $removeOrReplaceNodeWithParagraph(editor, unsafeCast<CardNode>($getRoot().getFirstChild()), {
+          focus: 'root-first',
+        })
       })
 
       expect(focusSpy).toHaveBeenCalledTimes(1)

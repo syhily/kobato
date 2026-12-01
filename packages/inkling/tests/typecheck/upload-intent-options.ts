@@ -1,8 +1,12 @@
-import type { FileUploader } from '@kobato/inkling/index'
+import type { FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { Equal, Expect, Extends } from '@kobato/inkling/tests/utils/type-pins'
 import type { LexicalEditor, NodeKey } from 'lexical'
 
-import { $isAudioNode, $isFileNode, $isHeaderNode, $isImageNode, $isVideoNode } from '@kobato/inkling/nodes/base/index'
+import { $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
+import { $isFileNode } from '@kobato/inkling/nodes/base/nodes/file/FileNode'
+import { $isHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
+import { $isImageNode } from '@kobato/inkling/nodes/base/nodes/image/ImageNode'
+import { $isVideoNode } from '@kobato/inkling/nodes/base/nodes/video/VideoNode'
 import {
   audioThumbnailUploadIntent,
   audioUploadIntent,
@@ -26,7 +30,7 @@ type _HostUpload = ReturnType<FileUploader['useFileUpload']>['upload']
 type _HostUploadAssignableToUploadFn = Expect<Extends<_HostUpload, UploadFn>>
 type _UploadFnAssignableToHostUpload = Expect<Extends<UploadFn, _HostUpload>>
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
@@ -50,7 +54,7 @@ runUploadIntent({
   },
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isAudioNode,
@@ -68,7 +72,7 @@ runUploadIntent({
   },
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -77,7 +81,7 @@ runUploadIntent({
   metadata: { kind: 'preExtracted', meta: { duration: 3, width: 1, height: 2, mimeType: 'video/mp4' } },
   emptyResult: {
     kind: 'bail',
-    onBail: () => {},
+    onBail: () => undefined,
   },
   patch: (node, { meta }) => {
     type _InferredMeta = Expect<
@@ -87,7 +91,7 @@ runUploadIntent({
   },
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isFileNode,
@@ -102,7 +106,7 @@ runUploadIntent({
   },
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isHeaderNode,
@@ -129,7 +133,7 @@ void videoUploadIntent({
   upload,
   files,
   meta: { duration: 3, width: 1, height: 2, mimeType: 'video/mp4' },
-  onEmptyPreview: () => {},
+  onEmptyPreview: () => undefined,
 })
 void videoThumbnailUploadIntent({ editor, nodeKey, upload, files, videoUrl: 'https://example.com/v.mp4' })
 void customThumbnailUploadIntent({ editor, nodeKey, upload, files })
@@ -141,22 +145,22 @@ void videoFlowUploadIntent({
   thumbnailUpload: upload,
   files,
   meta: { duration: 3, width: 1, height: 2, mimeType: 'video/mp4', thumbnailBlob: null },
-  onEmptyPreview: () => {},
+  onEmptyPreview: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
   files,
   upload,
   // @ts-expect-error - there is no top-level previewPatch; a publish lives inside the lease policy
-  previewPatch: () => {},
+  previewPatch: () => undefined,
   emptyResult: { kind: 'patch' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
@@ -165,21 +169,21 @@ runUploadIntent({
   // @ts-expect-error - there is no top-level metadataTiming; timing lives inside the extract policy
   metadataTiming: 'afterUpload',
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
   files,
   upload,
   // @ts-expect-error - onBail belongs to the bail policy only
-  emptyResult: { kind: 'patch', onBail: () => {} },
-  patch: () => {},
+  emptyResult: { kind: 'patch', onBail: () => undefined },
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
@@ -187,10 +191,10 @@ runUploadIntent({
   upload,
   // @ts-expect-error - isEmptyResult belongs to the bail policy only
   emptyResult: { kind: 'patch', isEmptyResult: () => true },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -203,10 +207,10 @@ runUploadIntent({
     extract: async () => ({ duration: 4 }),
   },
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -220,10 +224,10 @@ runUploadIntent({
     meta: { duration: 3 },
   },
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -232,10 +236,10 @@ runUploadIntent({
   // @ts-expect-error - `extract` is required whenever a timing is present
   metadata: { kind: 'extract', timing: 'afterUpload' },
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -244,20 +248,20 @@ runUploadIntent({
   // @ts-expect-error - the metadata policy is discriminated; a bare value has no valid shape
   metadata: { meta: { duration: 3 } },
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })
 
 // @ts-expect-error - emptyResult is required
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
   files,
   upload,
-  patch: () => {},
+  patch: () => undefined,
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isImageNode,
@@ -270,7 +274,7 @@ runUploadIntent({
   },
 })
 
-runUploadIntent({
+void runUploadIntent({
   editor,
   nodeKey,
   guard: $isVideoNode,
@@ -283,5 +287,5 @@ runUploadIntent({
     },
   },
   emptyResult: { kind: 'bail' },
-  patch: () => {},
+  patch: () => undefined,
 })

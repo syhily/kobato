@@ -4,6 +4,7 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { assertSectionPatchKeys } from '@kobato/server/domains/settings/services/section-patch'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance, assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 const FULL_GENERAL = {
@@ -76,7 +77,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       }
 
       expect(error).toBeInstanceOf(DomainError)
-      const domainError = error as DomainError
+      const domainError = assertInstance(error, DomainError)
       expect(domainError.code).toBe('BAD_REQUEST')
       expect(domainError.issues).toContainEqual({
         messageKey: 'admin.settings.errors.unrecognizedKeys',
@@ -93,7 +94,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
         return
       }
       const payload = structuredClone(fullPayload(section))
-      ;(payload[nestedKey] as Record<string, unknown>).bogus = 1
+      assertRecord(payload[nestedKey]).bogus = 1
 
       let error: unknown
       try {
@@ -103,7 +104,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       }
 
       expect(error).toBeInstanceOf(DomainError)
-      const domainError = error as DomainError
+      const domainError = assertInstance(error, DomainError)
       expect(domainError.issues).toContainEqual({
         messageKey: 'admin.settings.errors.unrecognizedKeys',
         params: { keys: 'bogus' },
@@ -122,7 +123,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
       error = e
     }
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).issues).toContainEqual({
+    expect(assertInstance(error, DomainError).issues).toContainEqual({
       messageKey: 'admin.settings.errors.expectedObject',
       fallbackMessage: 'The settings patch must be an object.',
       code: 'invalid_type',
@@ -141,7 +142,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
     }
 
     expect(error).toBeInstanceOf(DomainError)
-    const issues = (error as DomainError).issues ?? []
+    const issues = assertInstance(error, DomainError).issues ?? []
     expect(issues).toHaveLength(2)
     for (const issue of issues) {
       expect(issue).toMatchObject({
@@ -157,7 +158,7 @@ describe('server/domains/settings/services/assertSectionPatchKeys', () => {
   it('rejects mask fields the loader projection attaches', () => {
     expect(() =>
       assertSectionPatchKeys('mail', { mail: { smtpHost: 'smtp.example.com', smtpPassMask: 'abcd' } }),
-    ).toThrowError(DomainError)
+    ).toThrow(DomainError)
   })
 
   it('treats arrays as leaves — element values are the merged validation’s job', () => {

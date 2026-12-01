@@ -1,6 +1,6 @@
 import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/keyboard-navigation/types'
 
-import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
 import {
   $getLogicallyAdjacentCard,
   $getVisuallyAdjacentCard,

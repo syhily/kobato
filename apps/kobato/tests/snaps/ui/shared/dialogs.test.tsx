@@ -1,34 +1,41 @@
 import type { ReactNode } from 'react'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { UploadImageDialog } from '@kobato/ui/components/image-edit/UploadImageDialog'
 import { SidebarProvider } from '@kobato/ui/components/sidebar'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AdminSearchDialog } from '@/ui/shell/AdminSearchDialog'
 import { AdminShell } from '@/ui/shell/AdminShell'
 import { NavMenuItem } from '@/ui/shell/NavMenuItem'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isPending: false,
   isFetching: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
+  isLoading: false,
+  isError: false,
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
   setQueryData: vi.fn(),
   removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 const noop = () => undefined
@@ -64,6 +71,8 @@ describe('snapshot: AdminSearchDialog', () => {
       isFetching: false,
       error: null,
       refetch: vi.fn(),
+      isLoading: false,
+      isError: false,
     }
     const html = stableHtml(renderInRouter(<AdminSearchDialog open={true} onOpenChange={noop} />))
     if (html !== '') {
@@ -82,6 +91,8 @@ describe('snapshot: AdminSearchDialog', () => {
       isFetching: false,
       error: null,
       refetch: vi.fn(),
+      isLoading: false,
+      isError: false,
     }
     const html = stableHtml(renderInRouter(<AdminSearchDialog open={true} onOpenChange={noop} />))
     if (html !== '') {

@@ -31,7 +31,7 @@ beforeEach(() => {
 describe('ui/shared/notifications/LazyNotificationsDrawer', () => {
   it('renders nothing until the first open (SSR-stable)', () => {
     const { container } = render(
-      <LazyNotificationsDrawer open={false} onOpenChange={() => {}} isAdmin={false} unreadCount={0} />,
+      <LazyNotificationsDrawer open={false} onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />,
     )
     expect(container.innerHTML).toBe('')
   })
@@ -40,17 +40,17 @@ describe('ui/shared/notifications/LazyNotificationsDrawer', () => {
     await import('@kobato/ui/components/notifications/NotificationsDrawer')
 
     const { rerender } = render(
-      <LazyNotificationsDrawer open={false} onOpenChange={() => {}} isAdmin={false} unreadCount={0} />,
+      <LazyNotificationsDrawer open={false} onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />,
     )
-    rerender(<LazyNotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    rerender(<LazyNotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
 
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50))
     })
     expect(await screen.findByText('消息通知')).toBeTruthy()
 
-    rerender(<LazyNotificationsDrawer open={false} onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
-    rerender(<LazyNotificationsDrawer open onOpenChange={() => {}} isAdmin={false} unreadCount={0} />)
+    rerender(<LazyNotificationsDrawer open={false} onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
+    rerender(<LazyNotificationsDrawer open onOpenChange={() => undefined} isAdmin={false} unreadCount={0} />)
     expect(screen.getByText('消息通知')).toBeTruthy()
   }, 15_000)
 })

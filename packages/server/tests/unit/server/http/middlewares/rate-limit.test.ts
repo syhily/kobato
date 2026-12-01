@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { rateLimitByIp } from '@kobato/server/http/middlewares/rate-limit'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
@@ -9,7 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 function buildApp(...args: Parameters<typeof rateLimitByIp>) {
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', { clientAddress: '203.0.113.7' } as unknown as Env['Variables']['requestContext'])
+    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>({ clientAddress: '203.0.113.7' }))
     await next()
   })
   app.get('/ping', rateLimitByIp(...args), (c) => c.text('pong'))
@@ -19,7 +20,7 @@ function buildApp(...args: Parameters<typeof rateLimitByIp>) {
 function buildAppWithAddress(clientAddress: string, ...args: Parameters<typeof rateLimitByIp>) {
   const app = new Hono<Env>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', { clientAddress } as unknown as Env['Variables']['requestContext'])
+    c.set('requestContext', unsafeCast<Env['Variables']['requestContext']>({ clientAddress }))
     await next()
   })
   app.get('/ping', rateLimitByIp(...args), (c) => c.text('pong'))
@@ -66,7 +67,8 @@ describe('rateLimitByIp middleware', () => {
   it('answers 429 with the default HTTPException shape when exceeded', async () => {
     seedSingleAttemptResourceBucket()
     const app = buildApp('setupRestore', 'resource')
-    expect((await app.request('/ping')).status).toBe(200)
+    const awaited1 = await app.request('/ping')
+    expect(awaited1.status).toBe(200)
 
     const res = await app.request('/ping')
 
@@ -77,8 +79,10 @@ describe('rateLimitByIp middleware', () => {
   it('accepts an explicit bucket object that governs instead of the settings snapshot', async () => {
     const app = buildApp('setupRestore', { windowSeconds: 3600, maxAttempts: 1 })
 
-    expect((await app.request('/ping')).status).toBe(200)
-    expect((await app.request('/ping')).status).toBe(429)
+    const awaited2 = await app.request('/ping')
+    expect(awaited2.status).toBe(200)
+    const awaited3 = await app.request('/ping')
+    expect(awaited3.status).toBe(429)
     expect(__rateLimitKeysForTests()).toEqual(['rate-limit:setupRestore:203.0.113.7'])
   })
 })

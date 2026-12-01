@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   collectLexicalHeadings,
   collectLexicalImageStoragePaths,
@@ -68,7 +69,7 @@ describe('lexical/collect — collectLexicalHeadings', () => {
       { type: 'extended-heading', version: 1, tag: 'div', direction: 'ltr', format: '', indent: 0, children: [] },
     ])
 
-    expect(collectLexicalHeadings(state as never)).toEqual([])
+    expect(collectLexicalHeadings(unsafeCast<never>(state))).toEqual([])
   })
 
   it('returns [] for a body without headings', () => {

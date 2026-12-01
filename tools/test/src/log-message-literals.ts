@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
-import { parseAst } from 'vite'
+import { parseSync } from 'vite'
 
 export type LogMessageRule = 'dynamic-message' | 'marker-message' | 'dynamic-option-message'
 
@@ -50,7 +50,20 @@ interface LiteralMessage {
 }
 
 function isNode(value: unknown): value is AstNode {
-  return value !== null && typeof value === 'object' && typeof (value as AstNode).type === 'string'
+  return value !== null && typeof value === 'object' && 'type' in value && typeof value.type === 'string'
+}
+
+function templateElementText(quasi: unknown): string {
+  if (!isNode(quasi) || !('value' in quasi)) {
+    return ''
+  }
+  const value = quasi.value
+  if (value === null || typeof value !== 'object') {
+    return ''
+  }
+  const cooked = 'cooked' in value && typeof value.cooked === 'string' ? value.cooked : undefined
+  const raw = 'raw' in value && typeof value.raw === 'string' ? value.raw : undefined
+  return cooked ?? raw ?? ''
 }
 
 function lineStartOffsets(source: string): number[] {
@@ -133,8 +146,7 @@ function literalMessage(node: unknown): LiteralMessage | null {
   }
   const parts: string[] = []
   for (const quasi of quasis) {
-    const value = (quasi as { value?: { cooked?: string; raw?: string } }).value
-    parts.push(value?.cooked ?? value?.raw ?? '')
+    parts.push(templateElementText(quasi))
   }
   return {
     text: parts.join('\u2026'),
@@ -151,7 +163,7 @@ function isNonLoggerReceiver(node: unknown): boolean {
     return false
   }
   if (node.type === 'Identifier') {
-    return NON_LOGGER_RECEIVER_IDENTIFIERS.has(node.name as string)
+    return typeof node.name === 'string' && NON_LOGGER_RECEIVER_IDENTIFIERS.has(node.name)
   }
   if (node.type === 'ThisExpression') {
     return true
@@ -241,7 +253,12 @@ function visit(node: AstNode, ctx: VisitContext): void {
         if (method !== null && LOG_METHODS.has(method) && !isNonLoggerReceiver(callee.object)) {
           const args = Array.isArray(node.arguments) ? (node.arguments as readonly unknown[]) : []
           const receiver = callee.object
-          if (isNode(receiver) && receiver.type === 'Identifier' && ctx.pinoRootNames.has(receiver.name as string)) {
+          if (
+            isNode(receiver) &&
+            receiver.type === 'Identifier' &&
+            typeof receiver.name === 'string' &&
+            ctx.pinoRootNames.has(receiver.name)
+          ) {
             checkPinoMessage(ctx, args)
           } else {
             const message = args[0]
@@ -311,13 +328,14 @@ function collectPinoRootNames(program: AstNode): Set<string> {
 
 export function scanSourceForLogMessages(source: string, file: string): LogMessageViolation[] {
   const violations: LogMessageViolation[] = []
-  const program = parseAst(source, { lang: file.endsWith('.tsx') ? 'tsx' : 'ts' }, file) as unknown as AstNode
-  visit(program, {
+  const program = parseSync(file, source, { lang: file.endsWith('.tsx') ? 'tsx' : 'ts' }).program
+  const root: AstNode = { ...program }
+  visit(root, {
     source,
     file,
     lineStarts: lineStartOffsets(source),
     violations,
-    pinoRootNames: collectPinoRootNames(program),
+    pinoRootNames: collectPinoRootNames(root),
   })
   return violations
 }

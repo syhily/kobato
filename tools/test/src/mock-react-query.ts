@@ -1,11 +1,42 @@
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
 
 export interface TanstackQueryControl {
-  query: any
-  mutation: any
-  infinite: any
-  queryClient: any
-  [slot: string]: any
+  query: {
+    data: unknown
+    isLoading: boolean
+    isPending: boolean
+    isFetching: boolean
+    isError: boolean
+    error: unknown
+    refetch: Mock
+  }
+  mutation: {
+    mutate: Mock
+    mutateAsync: Mock
+    isPending: boolean
+    isError: boolean
+    isSuccess: boolean
+  }
+  infinite: {
+    data: unknown
+    isLoading: boolean
+    isPending: boolean
+    isFetching: boolean
+    isError: boolean
+    isFetchingNextPage: boolean
+    isFetchNextPageError: boolean
+    hasNextPage: boolean
+    error: unknown
+    fetchNextPage: Mock
+    refetch: Mock
+  }
+  queryClient: {
+    invalidateQueries: Mock
+    setQueryData: Mock
+    removeQueries: Mock
+    cancelQueries: Mock
+  }
+  [slot: string]: unknown
 }
 
 const control: TanstackQueryControl = {

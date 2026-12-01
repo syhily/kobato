@@ -44,7 +44,7 @@ function UserMenuTrigger({ currentUser, unreadCount, onClick }: UserMenuTriggerP
     <Button
       variant="ghost"
       size="icon"
-      className="relative size-9 rounded-full"
+      shape="circle"
       aria-label={
         badgeCount > 0 ? t('public.chrome.userMenuUnread', { count: badgeCount }) : t('public.chrome.userMenu')
       }
@@ -55,7 +55,7 @@ function UserMenuTrigger({ currentUser, unreadCount, onClick }: UserMenuTriggerP
       onFocus={warmUserMenuChunk}
     >
       {' '}
-      <Avatar className="size-8">
+      <Avatar>
         <AvatarImage src={avatarImageUrl(currentUser.id)} alt={currentUser.name} />
         <AvatarFallback>{initial}</AvatarFallback>
       </Avatar>

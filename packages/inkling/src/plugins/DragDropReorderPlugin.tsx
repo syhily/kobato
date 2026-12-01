@@ -1,7 +1,7 @@
 import { useCardSelectionState } from '@kobato/inkling/context/CardSelectionStoreContext'
 import { useDragDropHandle, useDragDropHandleState } from '@kobato/inkling/context/DragDropHandleContext'
 import { useInklingDragScrollContainerSelector } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import {
   $insertDraggedImage,

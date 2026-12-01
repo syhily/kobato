@@ -1,10 +1,10 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import * as lifecycle from '@kobato/server/domains/content/lifecycle'
-import * as adminQuery from '@kobato/server/domains/pages/services/admin-query'
+import { saveBody } from '@kobato/server/domains/content/lifecycle'
+import { getPageDetailForAdmin, listPagesForAdmin } from '@kobato/server/domains/pages/services/admin-query'
 import { pageLifecycleAdapter } from '@kobato/server/domains/pages/services/lifecycle-adapter'
-import * as mutate from '@kobato/server/domains/pages/services/mutate'
+import { createPage, updatePageMeta } from '@kobato/server/domains/pages/services/mutate'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -72,12 +72,12 @@ describe('cms/pages/service — listPagesForAdmin / getPageDetailForAdmin', () =
       await seedPage({ slug: `page-${i}`, updatedAt: new Date(base + i * 60_000) })
     }
 
-    const more = await adminQuery.listPagesForAdmin(db, { offset: 0, limit: 2 })
+    const more = await listPagesForAdmin(db, { offset: 0, limit: 2 })
     expect(more.total).toBe(5)
     expect(more.hasMore).toBe(true)
     expect(more.pages.map((p) => p.slug)).toEqual(['page-5', 'page-4'])
 
-    const last = await adminQuery.listPagesForAdmin(db, { offset: 4, limit: 2 })
+    const last = await listPagesForAdmin(db, { offset: 4, limit: 2 })
     expect(last.total).toBe(5)
     expect(last.hasMore).toBe(false)
     expect(last.pages.map((p) => p.slug)).toEqual(['page-1'])
@@ -89,7 +89,7 @@ describe('cms/pages/service — listPagesForAdmin / getPageDetailForAdmin', () =
     const draft = await seedRevision(meta.id, { revisionNo: 4, status: 'draft' })
     await sqliteOf(db).update(contentTable).set({ ownerId: meta.id }).where(eq(contentTable.id, published.id))
 
-    const detail = await adminQuery.getPageDetailForAdmin(db, meta.id)
+    const detail = await getPageDetailForAdmin(db, meta.id)
     expect(detail.page.id).toBe(String(meta.id))
     expect(detail.latestRevision?.revisionNo).toBe(4)
     expect(detail.latestRevision?.status).toBe('draft')
@@ -101,13 +101,13 @@ describe('cms/pages/service — listPagesForAdmin / getPageDetailForAdmin', () =
 
 describe('cms/pages/service — createPage / updatePageMeta validation', () => {
   it('rejects slugs that contain illegal characters', async () => {
-    await expect(mutate.createPage(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
+    await expect(createPage(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
     expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
   })
 
   it('rejects reserved slugs that would shadow public routes', async () => {
     for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
-      await expect(mutate.createPage(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
+      await expect(createPage(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
     }
     expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
   })
@@ -115,7 +115,7 @@ describe('cms/pages/service — createPage / updatePageMeta validation', () => {
   it('updatePageMeta tolerates a same-slug edit (no collision check fires)', async () => {
     const meta = await seedPage({ slug: 'about', title: 'old' })
 
-    const dto = await mutate.updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
+    const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
 
     expect(dto.title).toBe('new')
     const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
@@ -124,7 +124,7 @@ describe('cms/pages/service — createPage / updatePageMeta validation', () => {
   })
 
   it('createPage always inserts status=draft even when input says true', async () => {
-    const dto = await mutate.createPage(db, { title: 'New Page', published: true }, null)
+    const dto = await createPage(db, { title: 'New Page', published: true }, null)
 
     expect(dto.published).toBe(false)
     const rows = await sqliteOf(db).select().from(pageMetaTable)
@@ -135,7 +135,7 @@ describe('cms/pages/service — createPage / updatePageMeta validation', () => {
   it('updatePageMeta never touches published even when input includes it', async () => {
     const meta = await seedPage({ slug: 'about', published: true })
 
-    const dto = await mutate.updatePageMeta(db, {
+    const dto = await updatePageMeta(db, {
       id: meta.id,
       slug: 'about',
       title: 'Updated',
@@ -154,7 +154,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
     const meta = await seedPage()
 
     await expect(
-      lifecycle.saveBody(
+      saveBody(
         db,
         pageLifecycleAdapter,
         {
@@ -171,7 +171,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
 
   it('rejects when the page row is missing without touching the revisions table', async () => {
     await expect(
-      lifecycle.saveBody(
+      saveBody(
         db,
         pageLifecycleAdapter,
         { entityId: 999, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
@@ -190,7 +190,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
       lexicalHeading('h2', 'Hello'),
       lexicalImage({ src: 'https://cdn/example.jpg', storagePath: 'images/2026/05/foo.jpg' }),
     ])
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       { entityId: meta.id, body, authorId: 42, resolveMusicEmbeds: NO_MUSIC },
@@ -213,7 +213,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
       clientRevisionToken: '11111111-2222-3333-4444-555555555555',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {
@@ -239,7 +239,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
   it('publish projects the saved revision back as a "saved" wire DTO and flips the meta row', async () => {
     const meta = await seedPage({ published: false, publishedRevisionId: null })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       { entityId: meta.id, body: VALID_BODY, authorId: 5, resolveMusicEmbeds: NO_MUSIC },
@@ -267,7 +267,7 @@ describe('cms/pages lifecycle — saveBody CAS + force', () => {
       clientRevisionToken: 'expected-token-abc',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {
@@ -295,7 +295,7 @@ describe('cms/pages lifecycle — saveBody CAS + force', () => {
       clientRevisionToken: 'server-side-newer',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {
@@ -336,7 +336,7 @@ describe('cms/pages lifecycle — saveBody CAS + force', () => {
       clientRevisionToken: 'aligned-token',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {
@@ -362,7 +362,7 @@ describe('cms/pages lifecycle — saveBody CAS + force', () => {
       clientRevisionToken: 'newer-than-client',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {
@@ -394,7 +394,7 @@ describe('cms/pages lifecycle — saveBody CAS + force', () => {
       clientRevisionToken: 'srv-token',
     })
 
-    const result = await lifecycle.saveBody(
+    const result = await saveBody(
       db,
       pageLifecycleAdapter,
       {

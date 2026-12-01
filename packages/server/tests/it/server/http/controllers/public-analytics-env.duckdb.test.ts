@@ -1,6 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { engineOf } from '@kobato/db/duckdb/connection'
 import {
   __adoptAnalyticsHandleForTests,
@@ -44,7 +45,7 @@ afterAll(async () => {
 })
 
 async function record(input: unknown, clientAddress = '127.0.0.1') {
-  return call(publicAnalyticsRouter.recordDeviceEnv, input as never, {
+  return call(publicAnalyticsRouter.recordDeviceEnv, unsafeCast<never>(input), {
     context: makePublicCtx({ db, clientAddress }),
   })
 }
@@ -93,7 +94,8 @@ describe('public.analytics.recordDeviceEnv', () => {
   it('accepts an orphan event id by design', async () => {
     const orphan = '00000000-0000-4000-8000-00000000dead'
     expect(await record({ eventId: orphan, hasStatic: false })).toEqual({ accepted: true })
-    expect((await deviceEnvRows())[0]).toMatchObject({ eventId: orphan, hasStatic: false })
+    const awaited1 = await deviceEnvRows()
+    expect(awaited1[0]).toMatchObject({ eventId: orphan, hasStatic: false })
   })
 
   it('deduplicates a replayed beacon', async () => {

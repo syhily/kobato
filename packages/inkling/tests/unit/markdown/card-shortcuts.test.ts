@@ -120,7 +120,7 @@ describe('$fireFenceKeyboardShortcut without the code card registered', () => {
     return createEditor({
       namespace: 'test',
       nodes: [],
-      onError: () => {},
+      onError: () => undefined,
     })
   }
 

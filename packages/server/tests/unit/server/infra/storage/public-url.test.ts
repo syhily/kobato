@@ -7,7 +7,17 @@ import {
   resolveAssetUrl,
   safeResolveAssetUrl,
 } from '@kobato/server/infra/storage/public-url'
+import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+function captureError(fn: () => void): unknown {
+  try {
+    fn()
+    return null
+  } catch (error) {
+    return error
+  }
+}
 
 const SITE = 'https://site.example.com'
 const HASH = 'a'.repeat(64)
@@ -17,7 +27,7 @@ function seedSettings(overrides: { assetHost?: string; storageEnabled?: boolean;
     ...TEST_BLOG_SETTINGS_BUNDLE,
     siteIdentity: {
       ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!,
-      website: (overrides.website === undefined ? 'https://site.example.com' : overrides.website) as string,
+      website: assertString(overrides.website === undefined ? 'https://site.example.com' : overrides.website),
     },
     assets: {
       ...TEST_BLOG_SETTINGS_BUNDLE.assets!,
@@ -79,9 +89,10 @@ describe('resolveAssetUrl — missing-origin guard', () => {
   it('throws ActionFailure(503) when the site origin is empty (no relative URL)', () => {
     seedSettings({ website: '' })
     expect(() => resolveAssetUrl('images/a.jpg')).toThrow(ActionFailure)
-    expect(() => resolveAssetUrl('images/a.jpg')).toThrow(
-      expect.objectContaining({ descriptor: expect.objectContaining({ messageKey: 'storage.error.siteUrlMissing' }) }),
-    )
+    const error = captureError(() => resolveAssetUrl('images/a.jpg'))
+    expect(assertInstance(error, ActionFailure).descriptor).toMatchObject({
+      messageKey: 'storage.error.siteUrlMissing',
+    })
     expect(safeResolveAssetUrl('images/a.jpg')).toBeNull()
   })
 

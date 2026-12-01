@@ -3,6 +3,7 @@ import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { serverConfig } from '@kobato/server/infra/config'
 import { encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
+import { assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +28,7 @@ async function seedSetting(scope: string, data: Record<string, unknown>): Promis
 async function readData(scope: string): Promise<Record<string, unknown>> {
   const row = findSettingByScope(db, scope)
   expect(row).not.toBeNull()
-  return row!.data as Record<string, unknown>
+  return assertRecord(row!.data)
 }
 
 beforeEach(async () => {
@@ -55,13 +56,15 @@ describe('migrateSecretsEncryption', () => {
 
     await migrateSecretsEncryption(db)
 
-    const mail = (await readData('blog.mail')).mail as Record<string, unknown>
-    const storage = (await readData('blog.assets')).storage as Record<string, unknown>
+    const awaited1 = await readData('blog.mail')
+    const mail = assertRecord(awaited1.mail)
+    const awaited2 = await readData('blog.assets')
+    const storage = assertRecord(awaited2.storage)
     expect(mail.smtpPass).toMatch(/^enc2:/)
     expect(storage.secretAccessKey).toMatch(/^enc2:/)
     const { decryptIfNeeded } = await import('@kobato/server/infra/crypto/secret-encryption')
-    expect(decryptIfNeeded(mail.smtpPass as string)).toBe('plain-mail-key')
-    expect(decryptIfNeeded(storage.secretAccessKey as string)).toBe('plain-s3-key')
+    expect(decryptIfNeeded(assertString(mail.smtpPass))).toBe('plain-mail-key')
+    expect(decryptIfNeeded(assertString(storage.secretAccessKey))).toBe('plain-s3-key')
   })
 
   it('leaves already-encrypted (enc2:) secrets untouched', async () => {

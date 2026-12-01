@@ -1,4 +1,5 @@
-import type { CardSpecFieldMapFor, NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { NestedEditorSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { EditorState, LexicalEditor } from 'lexical'
 import type { ReactNode } from 'react'
 
 import { SOLUTION_NODE_TYPE } from '@kobato/api/floor/lexical/node-whitelist'
@@ -24,13 +25,14 @@ const solutionNestedEditors = [
   { ...SOLUTION_NESTED_EDITOR, nodes: EDITOR_BASE_NODES, nullable: true },
 ] as const satisfies readonly NestedEditorSpec[]
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseSolutionNode extends CardSpecFieldMapFor<readonly [], typeof solutionNestedEditors> {}
 export class BaseSolutionNode extends generateDecoratorNode({
   nodeType: SOLUTION_NODE_TYPE,
   properties: SOLUTION_CARD_PROPERTIES,
   defaultRenderFn: renderSolutionCard,
-}) {}
+}) {
+  declare __contentEditor: LexicalEditor | null
+  declare __contentEditorInitialState: EditorState | undefined
+}
 
 export type SolutionCardNode = InstanceType<typeof BaseSolutionNode>
 
@@ -40,7 +42,7 @@ export function SolutionCardView({ children }: { children?: ReactNode }) {
       <div className={SOLUTION_CARD_CLASSES.begin}>{SOLUTION_CARD_BEGIN_TEXT}</div>
       {children}
       <span className={SOLUTION_CARD_CLASSES.qed} aria-hidden="true">
-        <svg viewBox="0 0 14 14" className="block h-full w-full" fill="none" stroke="currentColor" strokeWidth={1.5}>
+        <svg viewBox="0 0 14 14" className="block size-full" fill="none" stroke="currentColor" strokeWidth={1.5}>
           <rect x="1" y="1" width="12" height="12" />
         </svg>
       </span>

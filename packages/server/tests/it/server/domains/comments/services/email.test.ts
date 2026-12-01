@@ -1,11 +1,13 @@
 import type { CommentAndUser } from '@kobato/server/domains/comments/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { sendNewComment } from '@kobato/server/domains/comments/services/email'
 import { sendTestMail } from '@kobato/server/infra/email/sender'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { assertFormData, assertString, assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -65,13 +67,13 @@ afterEach(() => {
 })
 
 describe('email/sender — internalSend (via sendNewComment)', () => {
-  const commentInfo = {
+  const commentInfo = unsafeCast<CommentAndUser>({
     id: 7,
     body: 'hello',
     content: '<p>hello</p>',
     isPending: false,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },
-  } as unknown as CommentAndUser
+  })
 
   it('skips with reason=disabled when the master switch is off', async () => {
     setMail({ enabled: false })
@@ -110,9 +112,9 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
     expect(fetchMock).toHaveBeenCalledOnce()
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://api.mailgun.net/v3/mg.example.com/messages')
-    const headers = (init?.headers ?? {}) as Record<string, string>
+    const headers = assertRecord(init?.headers ?? {})
     expect(headers.Authorization).toBe(`Basic ${Buffer.from('api:SECRET').toString('base64')}`)
-    const body = init?.body as FormData
+    const body = assertFormData(init?.body)
     expect(body.get('from')).toBe('noreply@example.com')
     expect(body.get('to')).toBe(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.author.email)
   })
@@ -152,17 +154,17 @@ describe('email/sender — internalSend (via sendNewComment)', () => {
 })
 
 describe('comments email — sendNewComment maps onto the admin-notification seam', () => {
-  const commentInfo = {
+  const commentInfo = unsafeCast<CommentAndUser>({
     id: 7,
     body: 'hello',
     content: '<p>hello</p>',
     isPending: false,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },
-  } as unknown as CommentAndUser
+  })
 
   function sentBody(): FormData {
     const [, init] = fetchMock.mock.calls[0]
-    return init?.body as FormData
+    return assertFormData(init?.body)
   }
 
   beforeEach(() => {
@@ -178,7 +180,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
     const body = sentBody()
     expect(body.get('to')).toBe(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.author.email)
     expect(body.get('subject')).toBe(`您的网站【${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}】有了新评论`)
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('新留言')
     expect(html).toContain('留言文章：')
     expect(html).toContain('>Hi</a>')
@@ -197,7 +199,7 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
       { type: 'post', ownerId },
     )
 
-    const html = sentBody().get('html') as string
+    const html = assertString(sentBody().get('html'))
     expect(html).not.toContain('<script')
     expect(html).not.toContain('javascript:')
     expect(html).toContain('<p>hi</p>')
@@ -205,15 +207,15 @@ describe('comments email — sendNewComment maps onto the admin-notification sea
 
   it('degrades a body with an empty content snapshot to escaped plain text', async () => {
     const ownerId = await seedTargetPost()
-    const noSnapshot = {
+    const noSnapshot = unsafeCast<CommentAndUser>({
       ...commentInfo,
       body: 'plain <b>raw</b> text',
       content: null,
-    } as unknown as CommentAndUser
+    })
 
     await sendNewComment(db, noSnapshot, { type: 'post', ownerId })
 
-    const html = sentBody().get('html') as string
+    const html = assertString(sentBody().get('html'))
     expect(html).toContain('plain &lt;b&gt;raw&lt;/b&gt; text')
     expect(html).not.toContain('<b>raw</b>')
   })
@@ -237,7 +239,7 @@ describe('email/sender — sendTestMail', () => {
     expect(result.ok).toBe(true)
     expect(fetchMock).toHaveBeenCalledOnce()
     const [, init] = fetchMock.mock.calls[0]
-    const body = init?.body as FormData
+    const body = assertFormData(init?.body)
     expect(body.get('to')).toBe('me@example.com')
     expect(body.get('subject')).toContain(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title)
   })
@@ -270,13 +272,13 @@ describe('email/sender — sendTestMail', () => {
 })
 
 describe('comments email — site locale at send time', () => {
-  const commentInfo = {
+  const commentInfo = unsafeCast<CommentAndUser>({
     id: 11,
     body: '',
     content: '<p>hello in english</p>',
     isPending: true,
     user: { id: 1, name: 'visitor', email: 'visitor@example.com' },
-  } as unknown as CommentAndUser
+  })
 
   it('renders the English subject, labels, note and CTA for an en-US site', async () => {
     setBlogSettingsBundleForTests({
@@ -292,7 +294,7 @@ describe('comments email — site locale at send time', () => {
 
     expect(result.ok).toBe(true)
     const [, init] = fetchMock.mock.calls[0]
-    const body = init?.body as FormData
+    const body = assertFormData(init?.body)
     const t = createServerTranslator('en-US')
     expect(body.get('subject')).toBe(
       t.format('email.adminNotification.subject', {
@@ -300,7 +302,7 @@ describe('comments email — site locale at send time', () => {
         subject: t.format('email.newComment.subjectSuffix'),
       }),
     )
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain(htmlText(t.format('email.newComment.preview', { title: 'Hi' })))
     expect(html).toContain('Post:')
     expect(html).toContain('This comment needs review')

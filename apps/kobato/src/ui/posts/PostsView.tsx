@@ -1,11 +1,10 @@
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
-import { Button, buttonVariants } from '@kobato/ui/components/button'
+import { Button } from '@kobato/ui/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@kobato/ui/components/empty'
 import { FilterPillBar } from '@kobato/ui/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@kobato/ui/components/list/AdminInfiniteListFooter'
 import { AdminListPage } from '@kobato/ui/components/list/AdminListPage'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
 import { useFilterPills } from '@kobato/ui/lib/use-filter-pills'
@@ -125,7 +124,7 @@ export function PostsView() {
                 }
               }}
             >
-              <SelectTrigger className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
+              <SelectTrigger variant="button-outline">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

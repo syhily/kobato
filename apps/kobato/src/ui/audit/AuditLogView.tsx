@@ -128,9 +128,11 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
             <p className="text-lg text-foreground">{t('admin.list.loadFailed')}</p>
             <p className="text-sm">{error.message || t('admin.list.retryHint')}</p>
-            <Button type="button" variant="outline" className="mt-4" onClick={reset}>
-              {t('common.action.retry')}
-            </Button>
+            <div className="mt-4">
+              <Button type="button" variant="outline" onClick={reset}>
+                {t('common.action.retry')}
+              </Button>
+            </div>
           </div>
         ) : rows.length === 0 ? (
           <Empty>
@@ -165,7 +167,7 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
       </AdminListPage.Body>
 
       <AlertDialog open={exportOpen} onOpenChange={setExportOpen}>
-        <AlertDialogContent className="sm:max-w-sm">
+        <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>{t('admin.audit.exportTitle')}</AlertDialogTitle>
             <AlertDialogDescription>{t('admin.audit.exportBody')}</AlertDialogDescription>
@@ -199,11 +201,19 @@ function AuditLogSkeleton() {
         <div key={key} className="px-4 py-3">
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
-              <Skeleton className="h-5 w-16" />
-              <Skeleton className="h-4 w-24" />
+              <div className="h-5 w-16">
+                <Skeleton fill />
+              </div>
+              <div className="h-4 w-24">
+                <Skeleton fill />
+              </div>
             </div>
-            <Skeleton className="h-3 w-1/2" />
-            <Skeleton className="h-8 w-full" />
+            <div className="h-3 w-1/2">
+              <Skeleton fill />
+            </div>
+            <div className="h-8 w-full">
+              <Skeleton fill />
+            </div>
           </div>
         </div>
       ))}

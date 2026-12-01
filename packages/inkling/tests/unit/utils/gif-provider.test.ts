@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { extractErrorMessage, getGifProviderConfig, isInvalidKeyError } from '@kobato/inkling/services/gif'
 import { describe, expect, test } from 'vitest'
 
@@ -14,7 +15,7 @@ describe('Utils: getGifProviderConfig', () => {
     expect(getGifProviderConfig(undefined)).toBeNull()
     expect(getGifProviderConfig({})).toBeNull()
     expect(
-      getGifProviderConfig({ tenor: null, klipy: null } as unknown as Parameters<typeof getGifProviderConfig>[0]),
+      getGifProviderConfig(unsafeCast<Parameters<typeof getGifProviderConfig>[0]>({ tenor: null, klipy: null })),
     ).toBeNull()
   })
 

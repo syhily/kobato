@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { expect, test } from '@kobato/pack/instance/browser/fixtures'
 import { waitForHydration } from '@kobato/pack/instance/browser/journey'
 
@@ -36,9 +37,9 @@ test('aligns the sidebar brand, search trigger, and active menu edges', async ({
     undefined,
     { timeout: 10_000 },
   )
-  const { logoBox, searchBox, activeMenuBox } = (await boxesHandle.jsonValue()) as NonNullable<
-    Awaited<ReturnType<typeof boxesHandle.jsonValue>>
-  >
+  const { logoBox, searchBox, activeMenuBox } = unsafeCast<
+    NonNullable<Awaited<ReturnType<typeof boxesHandle.jsonValue>>>
+  >(await boxesHandle.jsonValue())
 
   expect({
     logoLeft: logoBox.x,

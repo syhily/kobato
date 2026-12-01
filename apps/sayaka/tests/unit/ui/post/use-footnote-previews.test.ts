@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook } from '@testing-library/react'
 import { createRef, type RefObject } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -17,7 +18,7 @@ function mountContainer(html: string): { container: HTMLDivElement; ref: RefObje
   container.innerHTML = html
   document.body.appendChild(container)
   const ref = createRef<HTMLDivElement>()
-  ;(ref as { current: HTMLDivElement | null }).current = container
+  ref.current = container
   return { container, ref }
 }
 
@@ -95,7 +96,7 @@ describe('useFootnotePreviews', () => {
 
     const anchor = container.querySelector<HTMLAnchorElement>('sup a')!
     anchor.getBoundingClientRect = () =>
-      ({ top: 200, bottom: 212, left: 400, width: 12, right: 412, height: 12, x: 400, y: 200 }) as DOMRect
+      unsafeCast<DOMRect>({ top: 200, bottom: 212, left: 400, width: 12, right: 412, height: 12, x: 400, y: 200 })
 
     anchor.dispatchEvent(new Event('mouseenter'))
     const popover = document.body.querySelector<HTMLDivElement>('.footnote-preview')!
@@ -106,7 +107,7 @@ describe('useFootnotePreviews', () => {
     anchor.dispatchEvent(new Event('mouseleave'))
 
     anchor.getBoundingClientRect = () =>
-      ({ top: 20, bottom: 32, left: 400, width: 12, right: 412, height: 12, x: 400, y: 20 }) as DOMRect
+      unsafeCast<DOMRect>({ top: 20, bottom: 32, left: 400, width: 12, right: 412, height: 12, x: 400, y: 20 })
     anchor.dispatchEvent(new Event('mouseenter'))
     expect(popover.dataset.side).toBe('bottom')
     expect(popover.style.top).toBe('40px')
@@ -120,7 +121,7 @@ describe('useFootnotePreviews', () => {
 
     const anchor = container.querySelector<HTMLAnchorElement>('sup a')!
     anchor.getBoundingClientRect = () =>
-      ({ top: 200, bottom: 212, left: 0, width: 12, right: 12, height: 12, x: 0, y: 200 }) as DOMRect
+      unsafeCast<DOMRect>({ top: 200, bottom: 212, left: 0, width: 12, right: 12, height: 12, x: 0, y: 200 })
 
     anchor.dispatchEvent(new Event('mouseenter'))
     const popover = document.body.querySelector<HTMLDivElement>('.footnote-preview')!

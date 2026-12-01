@@ -1,6 +1,7 @@
 import type { ResolvedMenuItem } from '@kobato/inkling/nodes/cards/card-menu-build'
 import type { AnyLexicalCommand } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   registerMenuArrowsClose,
   registerMenuKeyboardNavigation,
@@ -17,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ITEM: ResolvedMenuItem = {
   label: 'Image',
-  insertCommand: undefined as never,
+  insertCommand: undefined,
 }
 function basePorts() {
   return {
@@ -36,7 +37,7 @@ describe('registerMenuKeyboardNavigation', () => {
   let teardown: (() => void) | null = null
 
   beforeEach(() => {
-    editor = createEditor({ onError: () => {} })
+    editor = createEditor({ onError: () => undefined })
     ports = basePorts()
   })
 
@@ -63,7 +64,11 @@ describe('registerMenuKeyboardNavigation', () => {
   })
 
   it('inserts the selected item on enter and swallows the key', () => {
-    const item: ResolvedMenuItem = { ...ITEM, label: 'Image', insertCommand: { type: 'insert-image' } as never }
+    const item: ResolvedMenuItem = {
+      ...ITEM,
+      label: 'Image',
+      insertCommand: unsafeCast<AnyLexicalCommand>({ type: 'insert-image' }),
+    }
     ports.selectedItem.mockReturnValue(item)
     teardown = registerMenuKeyboardNavigation(editor, ports)
 

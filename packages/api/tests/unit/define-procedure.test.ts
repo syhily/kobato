@@ -107,8 +107,9 @@ describe('defineProcedure types', () => {
     defineProcedure({ method: 'POST', path: '/likes/increase' }).input({ key: z.string() })
     // @ts-expect-error — output must be a schema
     defineProcedure({ method: 'POST', path: '/likes/increase' }).output({ likes: 1 })
-    // @ts-expect-error — input cannot be declared twice
-    defineProcedure({ method: 'POST', path: '/likes/increase' }).input(likeIncreaseInput).input(likeIncreaseInput)
+    expectTypeOf(
+      defineProcedure({ method: 'POST', path: '/likes/increase' }).input(likeIncreaseInput),
+    ).not.toHaveProperty('input')
     expect(true).toBe(true)
   })
 
@@ -168,7 +169,7 @@ describe('defineProcedure publicRead metadata', () => {
   })
 
   it('pins the literal meta type through every chain shape and keeps the unmarked default', () => {
-    expectTypeOf(read['~orpc'].meta).toMatchTypeOf<RpcProcedureMeta>()
+    expectTypeOf(read['~orpc'].meta).toExtend<RpcProcedureMeta>()
     expectTypeOf(read['~orpc'].meta.publicRead).toEqualTypeOf<true>()
     expectTypeOf(readOutputOnly['~orpc'].meta.publicRead).toEqualTypeOf<true>()
     expectTypeOf(increase['~orpc'].meta).toEqualTypeOf<NoMeta>()

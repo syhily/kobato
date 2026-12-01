@@ -8,7 +8,7 @@ export { INSERT_CODE_BLOCK_COMMAND } from '@kobato/inkling/nodes/cards/card-comm
 export type { CodeBlockNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const CodeBlockNode = assembleCardNodeOnce(codeBlockDeclaration)
-export type CodeBlockNode = InstanceType<typeof CodeBlockNode>
-export function $createCodeBlockNode(dataset: CodeBlockNodeDataset): CodeBlockNode {
+export type CodeBlockNodeInstance = InstanceType<typeof CodeBlockNode>
+export function $createCodeBlockNode(dataset: CodeBlockNodeDataset): CodeBlockNodeInstance {
   return new CodeBlockNode(dataset)
 }

@@ -37,7 +37,9 @@ export function commentAvatarClass(depth: number): string {
   return cn(
     'relative flex shrink-0 items-center justify-center',
     'rounded-full leading-none font-semibold whitespace-nowrap',
-    depth === 1 ? 'mr-[15px] size-10 max-md:mr-2.5 max-md:size-7' : 'mr-[15px] size-[30px] max-md:mr-2.5 max-md:size-7',
+    depth === 1
+      ? 'mr-comment-avatar-gap size-10 max-md:mr-2.5 max-md:size-7'
+      : 'mr-comment-avatar-gap size-7.5 max-md:mr-2.5 max-md:size-7',
   )
 }
 
@@ -52,10 +54,7 @@ export function commentContentClass(depth: number): string {
   return depth === 1 ? cn(base, 'my-2 leading-copy') : cn(base, 'my-1.5 break-all max-md:my-1.25')
 }
 
-export const commentFooterButtonClass = cn(
-  'bg-transparent',
-  'transition-[color,background-color,border-color] duration-300 ease-linear',
-)
+export const commentFooterButtonClass = cn('bg-transparent', 'transition-comment-footer duration-300 ease-linear')
 
 export function editableHint(
   expiresAt: number | undefined,

@@ -1,5 +1,6 @@
 import type { ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
@@ -99,7 +100,7 @@ describe('cms/pages/projection — toCmsPage', () => {
       contentRow({
         id: 200,
         body: [],
-        imageSources: ['ok.jpg', 42, null] as unknown as ContentRow['imageSources'],
+        imageSources: unsafeCast<ContentRow['imageSources']>(['ok.jpg', 42, null]),
       }),
     )
     expect(dto.imageSources).toEqual(['ok.jpg'])
@@ -111,11 +112,11 @@ describe('cms/pages/projection — toCmsPage', () => {
       contentRow({
         id: 200,
         body: [],
-        headings: [
+        headings: unsafeCast<ContentRow['headings']>([
           { depth: 2, text: 'ok', slug: 'ok' },
           { depth: 'two', text: 'x' },
           null,
-        ] as unknown as ContentRow['headings'],
+        ]),
       }),
     )
     expect(dto.headings).toEqual([{ depth: 2, text: 'ok', slug: 'ok' }])
@@ -143,13 +144,13 @@ describe('content/projection — toAdminRevisionDto', () => {
 
   it('throws on malformed body so the editor never hydrates with garbage', () => {
     expect(() =>
-      toAdminRevisionDto(contentRow({ body: { root: { type: 'root' } } as unknown as ContentRow['body'] })),
+      toAdminRevisionDto(contentRow({ body: unsafeCast<ContentRow['body']>({ root: { type: 'root' } }) })),
     ).toThrow()
   })
 
   it('coalesces unknown statuses to draft (defensive)', () => {
     const dto = toAdminRevisionDto(
-      contentRow({ status: 'somethingElse' as unknown as ContentRow['status'], body: emptyLexicalBody() }),
+      contentRow({ status: unsafeCast<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
     )
     expect(dto.status).toBe('draft')
   })

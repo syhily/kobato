@@ -225,9 +225,11 @@ export function GeneratedOgPreview({ slug, cover, title, summary }: GeneratedOgP
           onError={markPreviewErrored}
         />
       ) : null}
-      <Badge variant="secondary" className="pointer-events-none absolute top-1.5 left-1.5 gap-1">
-        <SparklesIcon className="size-3" /> {t('admin.editor.coverOg.ogGeneratedBadge')}
-      </Badge>
+      <span className="pointer-events-none absolute top-1.5 left-1.5">
+        <Badge variant="secondary">
+          <SparklesIcon className="size-3" /> {t('admin.editor.coverOg.ogGeneratedBadge')}
+        </Badge>
+      </span>
     </>
   )
 }

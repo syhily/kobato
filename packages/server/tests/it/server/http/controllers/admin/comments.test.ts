@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
@@ -25,7 +26,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 let seq = 0
@@ -276,7 +277,7 @@ describe('adminCommentsRouter.loadAll', () => {
     await expect(
       call(
         adminCommentsRouter.loadAll,
-        { offset: 0, limit: 20, q: 'foo', match: 'equals' as 'contains' },
+        { offset: 0, limit: 20, q: 'foo', match: unsafeCast<'contains'>('equals') },
         { context: makeAuthedCtx({ db }) },
       ),
     ).rejects.toBeDefined()

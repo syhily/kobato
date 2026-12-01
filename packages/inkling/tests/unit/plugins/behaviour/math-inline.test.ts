@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import $convertToHtmlString from '@kobato/inkling/html/renderer/convert-to-html-string'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { $createMathInlineNode, $isMathInlineNode, MathInlineNode } from '@kobato/inkling/nodes/math/MathInlineNode'
@@ -6,6 +7,7 @@ import {
   EDIT_MATH_INLINE_COMMAND,
   registerMathInlineEnter,
 } from '@kobato/inkling/plugins/behaviour/math-inline'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import defaultTheme from '@kobato/inkling/themes/default'
 import { createHeadlessEditor } from '@lexical/headless'
 import {
@@ -67,7 +69,7 @@ describe('MathInlineNode', () => {
         svg: '<svg/>',
       })
 
-      const imported = MathInlineNode.importJSON(json as unknown as Record<string, unknown>)
+      const imported = MathInlineNode.importJSON(unsafeCast<Record<string, unknown>>(json))
       expect(imported.tex).toBe('x^2')
       expect(imported.mathml).toBe('<math/>')
       expect(imported.svg).toBe('<svg/>')
@@ -115,7 +117,7 @@ describe('MathInlineNode', () => {
           tex: 'x^2',
           svg: '<svg viewBox="0 0 10 10"><path d="M0 0z"/></svg><script>alert(1)</script>',
         })
-        const element = node.createDOM({} as EditorConfig)
+        const element = node.createDOM(unsafeCast<EditorConfig>({}))
 
         expect(element.getAttribute('data-inkling-math-inline')).toBe('true')
         expect(element.innerHTML).toContain('<svg viewBox="0 0 10 10"><path d="M0 0z"></path></svg>')
@@ -127,7 +129,7 @@ describe('MathInlineNode', () => {
       'renders the mathml artifact when no svg is present',
       editorTest(async () => {
         const node = $createMathInlineNode({ tex: 'x^2', mathml: '<math><mi>x</mi></math>' })
-        const element = node.createDOM({} as EditorConfig)
+        const element = node.createDOM(unsafeCast<EditorConfig>({}))
 
         expect(element.innerHTML).toBe('<math><mi>x</mi></math>')
       }),
@@ -137,7 +139,7 @@ describe('MathInlineNode', () => {
       'falls back to the tex source when no artifact is stored',
       editorTest(async () => {
         const node = $createMathInlineNode({ tex: 'a < b' })
-        const element = node.createDOM({} as EditorConfig)
+        const element = node.createDOM(unsafeCast<EditorConfig>({}))
 
         expect(element.querySelector('code')?.textContent).toBe('a < b')
       }),
@@ -166,7 +168,7 @@ describe('MathInlineNode', () => {
         })
         const { element } = node.exportDOM(editor)
 
-        expect((element as HTMLElement).outerHTML).toBe(
+        expect(htmlElement(element).outerHTML).toBe(
           '<span class="inkling-math-inline"><svg viewBox="0 0 10 10"><path d="M0 0z"></path></svg></span>',
         )
       }),
@@ -178,9 +180,7 @@ describe('MathInlineNode', () => {
         const node = $createMathInlineNode({ tex: 'x^2', mathml: '<math><mi>x</mi></math>' })
         const { element } = node.exportDOM(editor)
 
-        expect((element as HTMLElement).outerHTML).toBe(
-          '<span class="inkling-math-inline"><math><mi>x</mi></math></span>',
-        )
+        expect(htmlElement(element).outerHTML).toBe('<span class="inkling-math-inline"><math><mi>x</mi></math></span>')
       }),
     )
 
@@ -190,7 +190,7 @@ describe('MathInlineNode', () => {
         const node = $createMathInlineNode({ tex: 'a < b' })
         const { element } = node.exportDOM(editor)
 
-        expect((element as HTMLElement).outerHTML).toBe('<code class="inkling-math-inline">a &lt; b</code>')
+        expect(htmlElement(element).outerHTML).toBe('<code class="inkling-math-inline">a &lt; b</code>')
       }),
     )
   })

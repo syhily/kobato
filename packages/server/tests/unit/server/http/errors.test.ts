@@ -1,6 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
@@ -36,28 +37,30 @@ async function run(
 }> {
   const app = new Hono()
   app.use('*', async (c, next) => {
-    c.set('requestId' as never, 'req-1' as never)
+    c.set(unsafeCast<never>('requestId'), unsafeCast<never>('req-1'))
     c.set(
-      'requestContext' as never,
-      makeRequestContext({
-        localization: {
-          locale: options.locale ?? 'zh-CN',
-          timeZone: 'UTC',
-          timeFormat: null,
-          revision: 'boot-test:0000000000',
-        },
-      }) as never,
+      unsafeCast<never>('requestContext'),
+      unsafeCast<never>(
+        makeRequestContext({
+          localization: {
+            locale: options.locale ?? 'zh-CN',
+            timeZone: 'UTC',
+            timeFormat: null,
+            revision: 'boot-test:0000000000',
+          },
+        }),
+      ),
     )
     await next()
   })
   app.get('/', () => {
     throw err
   })
-  app.onError((e, c) => onErrorHandler(e, c as never))
+  app.onError((e, c) => onErrorHandler(e, unsafeCast<never>(c)))
   const res = await app.request('/')
   return {
     status: res.status,
-    body: (await res.json()) as ErrorBody,
+    body: unsafeCast<ErrorBody>(await res.json()),
     requestIdHeader: res.headers.get('X-Request-Id'),
     header: (name) => res.headers.get(name),
   }
@@ -68,7 +71,7 @@ function zodErrorOf(): z.ZodError {
   try {
     schema.parse({ windowSeconds: 59 })
   } catch (error) {
-    return error as z.ZodError
+    return unsafeCast<z.ZodError>(error)
   }
   throw new Error('expected a ZodError')
 }
@@ -172,7 +175,7 @@ describe('server/http/errors — onErrorHandler', () => {
     try {
       schema.parse({})
     } catch (e) {
-      zodErr = e as z.ZodError
+      zodErr = unsafeCast<z.ZodError>(e)
     }
     const res = await run(zodErr)
     expect(res.status).toBe(400)
@@ -196,7 +199,7 @@ describe('server/http/errors — onErrorHandler', () => {
       'zh-HK': '時間視窗不能小於 60 秒',
     }
     for (const [locale, message] of Object.entries(expected)) {
-      const res = await run(zodErrorOf(), { locale: locale as AppLocale })
+      const res = await run(zodErrorOf(), { locale: unsafeCast<AppLocale>(locale) })
       const issue = res.body.error.issues?.[0]
       expect(issue?.message).toBe(message)
       expect(issue?.messageKey).toBe('admin.settings.rateLimit.error.windowMin')

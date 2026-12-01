@@ -135,12 +135,12 @@ describe('SharedEditorStateContext', () => {
     }
 
     const { rerender } = render(
-      <SharedEditorStateContext onChange={() => {}}>
+      <SharedEditorStateContext onChange={() => undefined}>
         <Consumer />
       </SharedEditorStateContext>,
     )
     rerender(
-      <SharedEditorStateContext onChange={() => {}}>
+      <SharedEditorStateContext onChange={() => undefined}>
         <Consumer />
       </SharedEditorStateContext>,
     )

@@ -87,7 +87,7 @@
 .inkling-lexical-caption {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply font-sans text-sm leading-[2.4rem] tracking-wide;
+      @apply font-sans text-sm leading-6 tracking-wide;
     }
   }
 }
@@ -95,7 +95,7 @@
 .inkling-lexical-section-title {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply font-sans text-md leading-normal font-bold tracking-[-.01em] uppercase;
+      @apply font-sans text-md leading-normal font-bold tracking-title uppercase;
     }
     :where(strong):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
       @apply !font-extrabold;
@@ -106,7 +106,7 @@
 .inkling-lexical-heading {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply font-sans !leading-[1.1] font-bold tracking-tight;
+      @apply font-sans !leading-heading font-bold tracking-tight;
     }
     :where(a, a span):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
       @apply !text-current;
@@ -163,7 +163,7 @@
 .inkling-lexical-subheading.subheading-xsmall {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply text-[1.6rem] font-normal;
+      @apply text-ui-lg font-normal;
     }
   }
 }
@@ -179,7 +179,7 @@
 .inkling-lexical-subheading.subheading-medium {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply text-lg sm:text-xl md:text-[2.2rem];
+      @apply text-lg sm:text-xl md:text-subhead-md;
     }
   }
 }
@@ -187,7 +187,7 @@
 .inkling-lexical-subheading.subheading-large {
   .inkling-prose {
     :where(p, blockquote, aside, ul, ol):not(:where(.not-inkling-prose, [class~='not-inkling-prose'] *)) {
-      @apply text-lg sm:text-xl md:text-[2.2rem] lg:text-2xl;
+      @apply text-lg sm:text-xl md:text-subhead-md lg:text-2xl;
     }
   }
 }

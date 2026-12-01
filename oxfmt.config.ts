@@ -31,19 +31,4 @@ export default defineConfig({
       'unknown',
     ],
   },
-  sortTailwindcss: {
-    stylesheet: './packages/ui/src/styles/ui.css',
-    functions: ['cn'],
-    preserveWhitespace: true,
-  },
-  overrides: [
-    {
-      files: ['packages/inkling/src/**', 'apps/inkling-demo/**'],
-      sortTailwindcss: {
-        stylesheet: './packages/inkling/src/styles/index.css',
-        functions: ['clsx'],
-        preserveWhitespace: true,
-      },
-    },
-  ],
 })

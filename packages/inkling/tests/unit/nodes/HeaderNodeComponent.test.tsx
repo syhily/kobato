@@ -40,8 +40,8 @@ describe('HeaderNodeComponent', () => {
 
   beforeEach(() => {
     editor = createTestEditor({ nodes: [HeaderNode], headless: false })
-    headerTextEditor = createEditor({ namespace: 'header-text', nodes: MINIMAL_NODES, onError: () => {} })
-    subheaderTextEditor = createEditor({ namespace: 'subheader-text', nodes: MINIMAL_NODES, onError: () => {} })
+    headerTextEditor = createEditor({ namespace: 'header-text', nodes: MINIMAL_NODES, onError: () => undefined })
+    subheaderTextEditor = createEditor({ namespace: 'subheader-text', nodes: MINIMAL_NODES, onError: () => undefined })
   })
 
   function addHeaderNode(editor: LexicalEditor) {

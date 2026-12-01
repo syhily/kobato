@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
@@ -7,19 +8,19 @@ import React from 'react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const ink_plugins_EmojiPickerPlugin = await import('@kobato/inkling/plugins/EmojiPickerPlugin')
-vi.spyOn(ink_plugins_EmojiPickerPlugin, 'EmojiPickerPlugin').mockImplementation((() => (
-  <div data-testid="emoji-picker-plugin" />
-)) as never)
-vi.spyOn(ink_plugins_EmojiPickerPlugin, 'default').mockImplementation((() => (
-  <div data-testid="emoji-picker-plugin" />
-)) as never)
+vi.spyOn(ink_plugins_EmojiPickerPlugin, 'EmojiPickerPlugin').mockImplementation(
+  unsafeCast<typeof ink_plugins_EmojiPickerPlugin.EmojiPickerPlugin>(() => <div data-testid="emoji-picker-plugin" />),
+)
+vi.spyOn(ink_plugins_EmojiPickerPlugin, 'default').mockImplementation(
+  unsafeCast<typeof ink_plugins_EmojiPickerPlugin.default>(() => <div data-testid="emoji-picker-plugin" />),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
 function createNestedEditor(): LexicalEditor {
-  return createEditor({ namespace: 'nested', nodes: [], onError: () => {} })
+  return createEditor({ namespace: 'nested', nodes: [], onError: () => undefined })
 }
 
 describe('emoji surface gating (isEmojiEnabled)', () => {

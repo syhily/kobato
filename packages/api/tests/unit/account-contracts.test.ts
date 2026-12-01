@@ -53,6 +53,7 @@ import {
   setupVerifyTokenOutputSchema,
 } from '@kobato/api/contracts/account/setup'
 import { successDto } from '@kobato/api/contracts/primitives'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
@@ -75,7 +76,7 @@ interface ContractSpec {
 
 const CONTRACT_SPECS: Record<string, ContractSpec> = {
   'account/self': {
-    contract: accountSelfContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(accountSelfContract),
     routes: {
       profile: { method: 'GET', path: '/account/profile', output: accountProfileOutputSchema },
       sessions: { method: 'GET', path: '/account/sessions', output: accountSessionsOutputSchema },
@@ -125,7 +126,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   'comments/authed': {
-    contract: commentsAuthedContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(commentsAuthedContract),
     routes: {
       loadMine: {
         method: 'GET',
@@ -149,7 +150,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   passkey: {
-    contract: passkeyContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(passkeyContract),
     routes: {
       authBegin: {
         method: 'POST',
@@ -166,7 +167,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   auth: {
-    contract: accountAuthContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(accountAuthContract),
     routes: {
       status: { method: 'GET', path: '/auth/status', input: authStatusInput, output: authStatusOutputSchema },
       identify: {
@@ -216,7 +217,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
     },
   },
   setup: {
-    contract: accountSetupContract as unknown as Record<string, unknown>,
+    contract: unsafeCast<Record<string, unknown>>(accountSetupContract),
     routes: {
       status: { method: 'GET', path: '/setup/status', input: setupStatusInput, output: setupStatusOutputSchema },
       verifyToken: {
@@ -232,7 +233,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
 }
 
 function procedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return router as Record<string, AnyContractProcedure>
+  return unsafeCast<Record<string, AnyContractProcedure>>(router)
 }
 
 describe('account contract shapes', () => {

@@ -8,14 +8,16 @@ import { TEST_DOCUMENT_FACTS } from '@kobato/ui/tests/utils/document-facts'
 import { renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+type LogoutResponse = { type: 'redirect'; to: string } | { type: 'error'; message: string }
+
 const { logoutMock, setCsrfTokenMock } = vi.hoisted(() => ({
-  logoutMock: vi.fn(),
-  setCsrfTokenMock: vi.fn(),
+  logoutMock: vi.fn<(redirectTo: { redirectTo: string }) => Promise<LogoutResponse>>(),
+  setCsrfTokenMock: vi.fn<(token: string | undefined) => void>(),
 }))
 
 vi.mock('@kobato/api/browser/client', () => ({
-  orpc: { account: { auth: { logout: (...args: unknown[]) => logoutMock(...args) } } },
-  setCsrfToken: (...args: unknown[]) => setCsrfTokenMock(...args),
+  orpc: { account: { auth: { logout: (redirectTo: { redirectTo: string }) => logoutMock(redirectTo) } } },
+  setCsrfToken: (token: string | undefined) => setCsrfTokenMock(token),
 }))
 
 const { useLogout } = await import('@kobato/ui/lib/use-logout')

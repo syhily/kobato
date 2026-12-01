@@ -4,6 +4,7 @@ import { SOCIAL_NETWORK_META, SOCIAL_NETWORKS } from '@kobato/api/floor/settings
 import { Button } from '@kobato/ui/components/button'
 import { Label } from '@kobato/ui/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@kobato/ui/components/select'
+import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { SortableDragHandle, useSortableRow } from '@kobato/ui/lib/sortable'
 import { Trash2Icon } from 'lucide-react'
@@ -27,11 +28,19 @@ export function SortableFooterNavRow({
   onRemove: (idx: number) => void
 }) {
   const { t } = useI18n()
-  const { setNodeRef, style: rowStyle, isDragging, dragHandleProps } = useSortableRow({ id: item.clientId })
-  const style = { ...rowStyle, opacity: isDragging ? 0.5 : 1 }
+  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({ id: item.clientId })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
+  }
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3">
+    <div
+      ref={setNodeRef}
+      {...motionProps}
+      style={style}
+      className={cn('flex items-center gap-3 rounded-xl border bg-muted/30 p-3', isDragging && 'opacity-50')}
+    >
       <SortableDragHandle {...dragHandleProps} />
       <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-col gap-1">

@@ -1,5 +1,6 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   TEST_BLOG_SETTINGS_BUNDLE,
   resetBlogSettingsForTests,
@@ -25,16 +26,16 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 const runtimeMock = {
   startTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'startTraceRuntime')
-    .mockImplementation(async () => ({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() }) as never),
+    .mockImplementation(async () => unsafeCast<never>({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })),
   stopTraceRuntime: vi
     .spyOn(await import('@kobato/server/infra/trace/runtime'), 'stopTraceRuntime')
-    .mockImplementation(async () => {}),
+    .mockImplementation(async () => undefined),
 }
 
 const retentionMock = {
   syncObservabilityRetention: vi
     .spyOn(await import('@kobato/server/domains/observability/retention'), 'syncObservabilityRetention')
-    .mockImplementation(async () => {}),
+    .mockImplementation(async () => undefined),
 }
 
 afterAll(() => {

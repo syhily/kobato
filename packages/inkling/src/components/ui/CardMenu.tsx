@@ -4,7 +4,7 @@ import type { AnyLexicalCommand } from 'lexical'
 import TrashCardIcon from '@kobato/inkling/assets/icons/inkling-trash.svg?react'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { type MouseEvent, type ComponentType, type SVGProps, type ReactNode, useEffect, useRef } from 'react'
+import { Fragment, type MouseEvent, type ComponentType, type SVGProps, type ReactNode, useEffect, useRef } from 'react'
 export type CardMenuItemData = ResolvedMenuItem
 export type CardMenuSectionData = MenuSection
 
@@ -47,8 +47,8 @@ function useCardMenuItemChrome<T extends HTMLElement>({
 
 function CardMenuItemIcon({ Icon }: { Icon: ComponentType<SVGProps<SVGSVGElement>> }) {
   return (
-    <div className="text-grey-900 dark:text-grey-500 flex size-7 shrink-0 items-center justify-center rounded-md bg-white dark:bg-transparent">
-      <Icon className="size-[1.8rem]" />
+    <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white text-grey-900 dark:bg-transparent dark:text-grey-500">
+      <Icon className="size-4.5" />
     </div>
   )
 }
@@ -94,33 +94,29 @@ export const CardMenuItem = ({
   }
 
   return (
-    <li
-      className={`mb-0 ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`}
-      data-testid={dataTestId}
-      onClick={onClick}
-      {...props}
-    >
+    <li className={`mb-0 ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`} data-testid={dataTestId} {...props}>
       <button
         ref={itemRef}
-        className={`group text-grey-800 hover:bg-grey-100 dark:hover:bg-grey-900 flex w-full cursor-pointer flex-row items-center gap-3 border border-transparent px-2 py-[.6rem] text-left md:rounded-md ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`}
+        className={`group flex w-full cursor-pointer flex-row items-center gap-3 border border-transparent px-2 py-1.5 text-left text-grey-800 hover:bg-grey-100 md:rounded-md dark:hover:bg-grey-900 ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`}
         data-inkling-card-menu-item={label}
         type="button"
+        onClick={onClick}
         {...chromeProps}
       >
         {Icon && <CardMenuItemIcon Icon={Icon} />}
         <div className="flex w-full justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start">
-            <div className="text-grey-900 dark:text-grey-200 m-0 w-full truncate text-[1.35rem] leading-snug font-medium tracking-[.02rem]">
+            <div className="m-0 w-full truncate text-ui-md leading-snug font-medium tracking-label text-grey-900 dark:text-grey-200">
               {label}
             </div>
             {desc && (
-              <div className="text-grey-500 dark:text-grey-200 m-0 text-[1.35rem] leading-snug font-medium tracking-[.02rem] break-words whitespace-normal">
+              <div className="m-0 text-ui-md leading-snug font-medium tracking-label wrap-break-word whitespace-normal text-grey-500 dark:text-grey-200">
                 {desc}
               </div>
             )}
           </div>
           {shortcut && (
-            <div className="text-grey-500 dark:text-grey-200 invisible m-0 shrink-0 truncate text-[1.35rem] leading-snug font-medium tracking-[.02rem] group-hover:visible">
+            <div className="invisible m-0 shrink-0 truncate text-ui-md leading-snug font-medium tracking-label text-grey-500 group-hover:visible dark:text-grey-200">
               {shortcut}
             </div>
           )}
@@ -128,7 +124,7 @@ export const CardMenuItem = ({
       </button>
       {onRemove && (
         <button
-          className="text-red ml-auto text-xs"
+          className="ml-auto text-xs text-red"
           type="button"
           onClick={(e) => {
             e.stopPropagation()
@@ -149,22 +145,22 @@ export interface CardMenuSectionProps {
 
 export const CardMenuSection = ({ label, children }: CardMenuSectionProps) => {
   return (
-    <li
-      className="border-grey-200 text-grey-600 dark:border-grey-900 dark:text-grey-600 flex shrink-0 flex-col justify-center border-t text-[1.1rem] font-semibold tracking-wide first-of-type:border-t-0"
-      role="separator"
-    >
+    <li className="flex shrink-0 flex-col justify-center text-ui-xs font-semibold tracking-wide text-grey-600">
       <span
-        className="flex items-center justify-between px-4 pt-3 pb-2 uppercase"
+        className="flex min-w-menu-section-label items-center justify-between px-4 pt-3 pb-2 uppercase"
         data-card-menu-section="label"
-        style={{ minWidth: 'calc(100% - 3.2rem)' }}
       >
         {label}
       </span>
-      <ul className="md:grid md:gap-y-[.2rem] md:px-2" role="menu">
+      <ul className="md:grid md:gap-y-0.5 md:px-2" role="menu">
         {children}
       </ul>
     </li>
   )
+}
+
+export function CardMenuSectionDivider() {
+  return <hr className="border-t border-grey-200 dark:border-grey-900" />
 }
 
 export interface CardSnippetItemProps {
@@ -205,25 +201,26 @@ export const CardSnippetItem = ({
   }
 
   return (
-    <li className="mb-0 min-w-0 md:col-span-2" data-testid={dataTestId} onClick={onClick}>
+    <li className="mb-0 min-w-0 md:col-span-2" data-testid={dataTestId}>
       <div
         ref={itemRef}
-        className={`inkling-cardmenu-card-hover group text-grey-800 hover:bg-grey-100 dark:hover:bg-grey-900 flex w-full min-w-0 cursor-pointer flex-row items-center rounded-md border border-transparent px-2 py-1 ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`}
+        className={`inkling-cardmenu-card-hover group flex w-full min-w-0 cursor-pointer flex-row items-center rounded-md border border-transparent px-2 py-1 text-grey-800 hover:bg-grey-100 dark:hover:bg-grey-900 ${isSelected ? 'bg-grey-100 dark:bg-grey-900' : ''}`}
         tabIndex={-1}
+        onClick={onClick}
         {...chromeProps}
       >
         {Icon && <CardMenuItemIcon Icon={Icon} />}
-        <div className="text-grey-900 dark:text-grey-200 m-0 ml-4 min-w-0 flex-1 truncate text-[1.35rem] leading-snug font-medium tracking-[.02rem]">
+        <div className="m-0 ml-4 min-w-0 flex-1 truncate text-ui-md leading-snug font-medium tracking-label text-grey-900 dark:text-grey-200">
           {label}
         </div>
         {onRemove && (
           <button
-            className="hover:bg-grey-200 dark:hover:bg-grey-950 ml-auto shrink-0 cursor-pointer rounded-md p-[0.4rem] group-hover:block"
+            className="ml-auto shrink-0 cursor-pointer rounded-md p-1 group-hover:block hover:bg-grey-200 dark:hover:bg-grey-950"
             title={labels['snippet.remove']}
             type="button"
             onClick={handleSnippetRemove}
           >
-            <TrashCardIcon className="stroke-red text-red size-[1.8rem] stroke-[1.5]" />
+            <TrashCardIcon className="size-4.5 stroke-red stroke-thin text-red" />
             <span className="sr-only">{labels['action.remove']}</span>
           </button>
         )}
@@ -256,63 +253,66 @@ export const CardMenu = ({
 
   return (
     <ul
-      className="not-inkling-prose dark:bg-grey-950 z-[9999999] m-0 mb-3 max-h-[42rem] w-[31.2rem] scroll-p-2 flex-col overflow-x-hidden overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 font-sans text-sm shadow-md after:block after:pb-1 md:w-[34.8rem]"
+      className="not-inkling-prose z-9999999 m-0 mb-3 max-h-105 w-78 scroll-p-2 flex-col overflow-x-hidden overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 font-sans text-sm shadow-md after:block after:pb-1 md:w-87 dark:bg-grey-950"
       data-inkling-card-menu
       role="menu"
     >
       {sections.map((section, sectionIndex) => (
-        <CardMenuSection key={section.label} label={section.label}>
-          {section.items.map((item, itemIndex) => {
-            const index = sectionStartIndexes[sectionIndex] + itemIndex
-            const isSelected = index === selectedItemIndex
-            const onClick = (event: MouseEvent): void => {
-              event.preventDefault()
-              event.stopPropagation()
-              insert?.(item.insertCommand, {
-                insertParams: item.insertParams,
-                queryParams: item.queryParams,
-              })
-              trackEvent('Card Added', { card: item.label ?? 'unknown' })
-            }
+        <Fragment key={section.label}>
+          {sectionIndex > 0 && <CardMenuSectionDivider />}
+          <CardMenuSection label={section.label}>
+            {section.items.map((item, itemIndex) => {
+              const index = sectionStartIndexes[sectionIndex] + itemIndex
+              const isSelected = index === selectedItemIndex
+              const onClick = (event: MouseEvent): void => {
+                event.preventDefault()
+                event.stopPropagation()
+                insert?.(item.insertCommand, {
+                  insertParams: item.insertParams,
+                  queryParams: item.queryParams,
+                })
+                trackEvent('Card Added', { card: item.label ?? 'unknown' })
+              }
 
-            if (!item.type || item.type === 'card') {
-              return (
-                <CardMenuItem
-                  key={index}
-                  Icon={item.Icon}
-                  data-inkling-cardmenu-idx={index}
-                  data-testid={item.dataTestId}
-                  dataItemId={index}
-                  desc={item.desc}
-                  isSelected={isSelected}
-                  label={item.label}
-                  scrollToItem={isSelected && scrollToSelectedItem}
-                  shortcut={item.shortcut}
-                  onClick={onClick}
-                />
-              )
-            }
+              if (!item.type || item.type === 'card') {
+                return (
+                  <CardMenuItem
+                    key={index}
+                    Icon={item.Icon}
+                    data-inkling-cardmenu-idx={index}
+                    data-testid={item.dataTestId}
+                    dataItemId={index}
+                    desc={item.desc}
+                    isSelected={isSelected}
+                    label={item.label}
+                    scrollToItem={isSelected && scrollToSelectedItem}
+                    shortcut={item.shortcut}
+                    onClick={onClick}
+                  />
+                )
+              }
 
-            if (item.type === 'snippet') {
-              return (
-                <CardSnippetItem
-                  key={index}
-                  closeMenu={closeMenu}
-                  dataItemId={index}
-                  dataTestId={item.dataTestId}
-                  Icon={item.Icon}
-                  isSelected={isSelected}
-                  label={item.label}
-                  scrollToItem={isSelected && scrollToSelectedItem}
-                  onClick={onClick}
-                  onRemove={item.onRemove}
-                />
-              )
-            }
+              if (item.type === 'snippet') {
+                return (
+                  <CardSnippetItem
+                    key={index}
+                    closeMenu={closeMenu}
+                    dataItemId={index}
+                    dataTestId={item.dataTestId}
+                    Icon={item.Icon}
+                    isSelected={isSelected}
+                    label={item.label}
+                    scrollToItem={isSelected && scrollToSelectedItem}
+                    onClick={onClick}
+                    onRemove={item.onRemove}
+                  />
+                )
+              }
 
-            return null
-          })}
-        </CardMenuSection>
+              return null
+            })}
+          </CardMenuSection>
+        </Fragment>
       ))}
     </ul>
   )

@@ -1,5 +1,7 @@
 import type { Logger } from '@kobato/server/infra/logger'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { assertFormData } from '@kobato/server/tests/utils/assert'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -53,7 +55,7 @@ describe('email/admin-notification — sendAdminNotification', () => {
     expect(result.ok).toBe(true)
     expect(fetchMock).toHaveBeenCalledOnce()
     const [, init] = fetchMock.mock.calls[0]
-    const body = init?.body as FormData
+    const body = assertFormData(init?.body)
     expect(body.get('to')).toBe(TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.author.email)
     expect(body.get('subject')).toBe(`您的网站【${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}】有了新评论`)
     expect(body.get('html')).toContain('stub notification body')
@@ -65,7 +67,7 @@ describe('email/admin-notification — fireAndForgetNotify', () => {
 
   it('swallows rejections and logs them through the given logger', async () => {
     const errorSpy = vi.fn()
-    const log = { error: errorSpy } as unknown as Logger
+    const log = unsafeCast<Logger>({ error: errorSpy })
     const failure = new Error('boom')
 
     fireAndForgetNotify(Promise.reject(failure), log, 'new comment')
@@ -80,7 +82,7 @@ describe('email/admin-notification — fireAndForgetNotify', () => {
 
   it('does not log when the send resolves', async () => {
     const errorSpy = vi.fn()
-    const log = { error: errorSpy } as unknown as Logger
+    const log = unsafeCast<Logger>({ error: errorSpy })
 
     fireAndForgetNotify(Promise.resolve({ ok: true }), log, 'new webmention')
     await settleNotify()

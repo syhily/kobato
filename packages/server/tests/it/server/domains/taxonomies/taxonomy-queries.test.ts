@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -106,7 +107,7 @@ describe('getCategoryLinks', () => {
 
   it('filters out null/empty names', async () => {
     const { getCategoryLinks } = await import('@kobato/server/domains/taxonomies/categories/services/query')
-    const links = await getCategoryLinks(db, ['', null as unknown as string, undefined as unknown as string])
+    const links = await getCategoryLinks(db, ['', unsafeCast<string>(null), unsafeCast<string>(undefined)])
     expect(Object.keys(links)).toHaveLength(0)
   })
 

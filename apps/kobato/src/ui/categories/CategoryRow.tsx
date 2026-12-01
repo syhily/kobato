@@ -19,14 +19,19 @@ interface CategoryRowProps {
 
 export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, onEdit, onDelete }: CategoryRowProps) {
   const { t } = useI18n()
-  const { setNodeRef, style, isDragging, dragHandleProps } = useSortableRow({
+  const { setNodeRef, motion, motionProps, isDragging, dragHandleProps } = useSortableRow({
     id: category.id,
     disabled: !sortEnabled,
   })
+  const style: { [key: `--${string}`]: string | undefined } = {
+    '--sortable-transform': motion.transform,
+    '--sortable-transition': motion.transition,
+  }
 
   return (
     <div
       ref={setNodeRef}
+      {...motionProps}
       style={style}
       className={cn(
         'group relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50',
@@ -47,16 +52,9 @@ export const CategoryRow = memo(function CategoryRow({ category, sortEnabled, on
         <GripVerticalIcon className="size-4" />
       </button>
 
-      <div className="relative aspect-[16/10] w-admin-thumb flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
         {category.cover ? (
-          <Image
-            src={category.cover}
-            alt={category.name}
-            width={200}
-            height={125}
-            className="size-full object-cover"
-            loading="lazy"
-          />
+          <Image src={category.cover} alt={category.name} width={200} height={125} fill fit="cover" loading="lazy" />
         ) : null}
       </div>
 
@@ -118,11 +116,7 @@ interface CategoryDescriptionProps {
 function CategoryDescription({ description }: CategoryDescriptionProps) {
   return (
     <Tooltip placement="top">
-      <Tooltip.Trigger
-        as="button"
-        type="button"
-        className="cursor-help truncate text-left text-admin-sm text-muted-foreground hover:text-foreground focus-visible:rounded-sm focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
+      <Tooltip.Trigger as="button" type="button" variant="hint">
         {description}
       </Tooltip.Trigger>
       <Tooltip.Content>{description}</Tooltip.Content>
@@ -136,15 +130,29 @@ export function CategoriesSkeleton() {
       {Array.from({ length: 4 }, (_, i) => (
         <Fragment key={`skeleton-${i}`}>
           <div className="flex items-center gap-4 px-4 py-3">
-            <Skeleton className="size-6 shrink-0 rounded-sm" />
-            <Skeleton className="aspect-[16/10] w-admin-thumb shrink-0 rounded-xl" />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <Skeleton className="h-4 w-1/3" />
-              <Skeleton className="h-3 w-1/4" />
+            <div className="size-6 shrink-0">
+              <Skeleton radius="sm" fill />
             </div>
-            <Skeleton className="hidden h-4 w-admin-col-narrow md:block" />
-            <Skeleton className="h-sidebar-item w-admin-col-narrow rounded-xl" />
-            <Skeleton className="h-sidebar-item w-admin-col-narrow rounded-xl" />
+            <div className="aspect-16/10 w-admin-thumb shrink-0">
+              <Skeleton radius="xl" fill />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="h-4 w-1/3">
+                <Skeleton fill />
+              </div>
+              <div className="h-3 w-1/4">
+                <Skeleton fill />
+              </div>
+            </div>
+            <div className="hidden h-4 w-admin-col-narrow md:block">
+              <Skeleton fill />
+            </div>
+            <div className="h-sidebar-item w-admin-col-narrow">
+              <Skeleton radius="xl" fill />
+            </div>
+            <div className="h-sidebar-item w-admin-col-narrow">
+              <Skeleton radius="xl" fill />
+            </div>
           </div>
         </Fragment>
       ))}

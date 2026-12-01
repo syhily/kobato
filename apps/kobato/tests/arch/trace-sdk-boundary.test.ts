@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
@@ -68,7 +69,7 @@ function collectTelemetryViolations(filePaths: readonly string[]): string[] {
   const violations: string[] = []
   for (const filePath of filePaths) {
     const rel = relativePath(filePath)
-    if ((APPROVED_SDK_ENTRIES as readonly string[]).includes(rel)) {
+    if (unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel)) {
       continue
     }
     for (const specifier of getValueSpecifiers(readFileSync(filePath, 'utf-8'))) {
@@ -180,10 +181,10 @@ describe('trace SDK source boundary', () => {
   })
 
   it('depends on the slim RUM package only — never the full RUM, browser-logs, or Replay recorder', () => {
-    const packageJson = JSON.parse(readFileSync(join(PROJECT_ROOT, 'apps/sayaka/package.json'), 'utf-8')) as {
+    const packageJson = unsafeCast<{
       dependencies?: Record<string, string>
       devDependencies?: Record<string, string>
-    }
+    }>(JSON.parse(readFileSync(join(PROJECT_ROOT, 'apps/sayaka/package.json'), 'utf-8')))
     const allDependencies = { ...packageJson.dependencies, ...packageJson.devDependencies }
 
     expect(allDependencies['@openobserve/browser-rum-slim']).toBe('catalog:')

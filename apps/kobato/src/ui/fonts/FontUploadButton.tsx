@@ -99,7 +99,7 @@ export function FontUploadButton() {
       </Button>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && reset()}>
-        <DialogContent className="sm:max-w-sm" showCloseButton={phase.kind !== 'uploading'}>
+        <DialogContent size="sm" showCloseButton={phase.kind !== 'uploading'}>
           {phase.kind === 'input' && (
             <UploadInputPhase
               familyName={phase.familyName}
@@ -199,15 +199,15 @@ function UploadSuccessPhase({ familyName, onClose }: { familyName: string; onClo
   const { t } = useI18n()
   return (
     <div className="flex flex-col items-center gap-4 py-4">
-      <CircleCheckIcon className="size-10 text-emerald-500" />
+      <CircleCheckIcon className="size-10 text-status-success-fg" />
       <div className="text-center">
         <p className="font-semibold">{t('admin.fonts.upload.success')}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('admin.fonts.upload.successBody', { name: familyName })}
         </p>
       </div>
-      <DialogFooter className="w-full">
-        <Button onClick={onClose} className="w-full">
+      <DialogFooter full>
+        <Button onClick={onClose} width="full">
           {t('common.action.close')}
         </Button>
       </DialogFooter>
@@ -240,7 +240,7 @@ function UploadErrorPhase({
         {message}
       </div>
       <DialogFooter>
-        <Button onClick={onClose} className="w-full">
+        <Button onClick={onClose} width="full">
           {t('common.action.close')}
         </Button>
       </DialogFooter>

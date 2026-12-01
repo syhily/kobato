@@ -1,5 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const draftStore = vi.hoisted(() => ({
@@ -9,10 +10,15 @@ const draftStore = vi.hoisted(() => ({
 }))
 
 const draftStoreMod = await import('@/ui/editor-shell/drafts/draft-store')
-vi.spyOn(draftStoreMod, 'getDraft').mockImplementation(((key: string) => draftStore.get(key)) as never)
-vi.spyOn(draftStoreMod, 'setDraft').mockImplementation(((key: string, record: unknown) =>
-  draftStore.set(key, record)) as never)
-vi.spyOn(draftStoreMod, 'removeDraft').mockImplementation(((key: string) => draftStore.remove(key)) as never)
+vi.spyOn(draftStoreMod, 'getDraft').mockImplementation(
+  unsafeCast<typeof draftStoreMod.getDraft>((key: string) => draftStore.get(key)),
+)
+vi.spyOn(draftStoreMod, 'setDraft').mockImplementation(
+  unsafeCast<typeof draftStoreMod.setDraft>((key: string, record: unknown) => draftStore.set(key, record)),
+)
+vi.spyOn(draftStoreMod, 'removeDraft').mockImplementation(
+  unsafeCast<typeof draftStoreMod.removeDraft>((key: string) => draftStore.remove(key)),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -157,7 +163,7 @@ describe('useCreateDraft — synchronous return shape', () => {
     for (let i = 0; i < 5; i++) {
       await Promise.resolve()
     }
-    const setCalls = draftStore.set.mock.calls as Array<[string, Record<string, unknown>]>
+    const setCalls = unsafeCast<Array<[string, Record<string, unknown>]>>(draftStore.set.mock.calls)
     const editCall = setCalls.find(([k]) => k.startsWith(config.editKeyPrefix))
     expect(editCall).toBeDefined()
     expect(editCall![0]).toBe('cms-post-draft:post-42:rev-7')
@@ -176,7 +182,7 @@ describe('useCreateDraft — BroadcastChannel unavailable', () => {
     delete (globalThis as { BroadcastChannel?: unknown }).BroadcastChannel
   })
   afterEach(() => {
-    ;(globalThis as { BroadcastChannel?: unknown }).BroadcastChannel = savedBc as never
+    unsafeCast<{ BroadcastChannel?: unknown }>(globalThis).BroadcastChannel = savedBc
   })
 
   it('does not throw when BroadcastChannel is unavailable on mount', () => {

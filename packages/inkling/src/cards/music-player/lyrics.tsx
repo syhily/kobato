@@ -50,7 +50,7 @@ export function LyricsPanel({ lrc, currentTime, onSeek }: LyricsPanelProps) {
   return (
     <div
       ref={containerRef}
-      className="max-h-44 overflow-y-auto scroll-smooth border-t border-line-muted [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)] px-4 py-3"
+      className="max-h-44 overflow-y-auto scroll-smooth border-t border-line-muted mask-fade-y px-4 py-3"
     >
       {lines.map(([time, text], index) => (
         <button

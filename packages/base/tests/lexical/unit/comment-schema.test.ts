@@ -52,7 +52,7 @@ describe('commentEditorStateSchema', () => {
   })
 
   it('rejects article-only node types', () => {
-    const articleOnly: unknown[] = [
+    const articleOnly: Array<{ type: string } & Record<string, unknown>> = [
       element('extended-heading', [text('h')], { tag: 'h3' }),
       {
         type: 'image',
@@ -75,7 +75,7 @@ describe('commentEditorStateSchema', () => {
       { type: 'music-player', version: 1, playerId: 'p1' },
     ]
     for (const node of articleOnly) {
-      expect(commentEditorStateSchema.safeParse(state([node])).success, (node as { type: string }).type).toBe(false)
+      expect(commentEditorStateSchema.safeParse(state([node])).success, node.type).toBe(false)
     }
   })
 

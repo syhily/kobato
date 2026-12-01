@@ -15,7 +15,11 @@ export interface CreateTestEditorOptions {
   headless?: boolean
 }
 
-export function createTestEditor({ nodes = [], onError = () => {}, headless = true }: CreateTestEditorOptions = {}) {
+export function createTestEditor({
+  nodes = [],
+  onError = () => undefined,
+  headless = true,
+}: CreateTestEditorOptions = {}) {
   return headless ? createHeadlessEditor({ nodes, onError }) : createEditor({ namespace: 'test', nodes, onError })
 }
 

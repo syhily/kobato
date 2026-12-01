@@ -47,13 +47,13 @@ export function UserMenu({
           <Button
             variant="ghost"
             size="icon"
-            className="relative size-9 rounded-full"
+            shape="circle"
             aria-label={
               badgeCount > 0 ? t('public.chrome.userMenuUnread', { count: badgeCount }) : t('public.chrome.userMenu')
             }
           >
             {' '}
-            <Avatar className="size-8">
+            <Avatar>
               <AvatarImage src={avatarImageUrl(currentUser.id)} alt={currentUser.name} />
               <AvatarFallback>{initial}</AvatarFallback>
             </Avatar>
@@ -67,14 +67,14 @@ export function UserMenu({
         }
       />
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
+        <DropdownMenuLabel variant="stack">
           <span className="text-sm font-medium">{currentUser.name}</span>
           <span className="text-xs font-normal text-muted-foreground">{t(ROLE_LABEL_KEYS[currentUser.role])}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => onOpenNotifications()} onPointerEnter={warmNotificationsDrawerChunk}>
           <BellIcon /> {t('public.chrome.notifications')}
-          <NotificationBadge count={badgeCount} className="px-1.5 text-[11px] leading-none" />
+          <NotificationBadge count={badgeCount} className="px-1.5 text-micro leading-none" />
         </DropdownMenuItem>
         <DropdownMenuItem
           render={

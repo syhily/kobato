@@ -63,7 +63,8 @@ describe('adminJobsRouter.list', () => {
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const backup = res.tasks.find((task) => task.taskKey === 'backup')!
-    expect(backup.liveState).toEqual({ suspended: false, nextRunAt: expect.any(String), running: false })
+    expect(backup.liveState).toMatchObject({ suspended: false, running: false })
+    expect(typeof backup.liveState!.nextRunAt).toBe('string')
   })
 
   it('aggregates the webmention queue stats (outbox depth/attention, inbox depth/attention)', async () => {
@@ -80,9 +81,11 @@ describe('adminJobsRouter.list', () => {
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const outbox = res.tasks.find((task) => task.taskKey === 'webmention-outbox')!
-    expect(outbox.queue).toEqual({ depth: 1, nextDueAt: expect.any(String), attentionCount: 1 })
+    expect(outbox.queue).toMatchObject({ depth: 1, attentionCount: 1 })
+    expect(typeof outbox.queue!.nextDueAt).toBe('string')
     const inbox = res.tasks.find((task) => task.taskKey === 'webmention-inbox')!
-    expect(inbox.queue).toEqual({ depth: 2, nextDueAt: expect.any(String), attentionCount: 1 })
+    expect(inbox.queue).toMatchObject({ depth: 2, attentionCount: 1 })
+    expect(typeof inbox.queue!.nextDueAt).toBe('string')
     const reverify = res.tasks.find((task) => task.taskKey === 'webmention-reverify')!
     expect(reverify.queue).toEqual({ depth: 0, nextDueAt: null, attentionCount: null })
     expect(res.tasks.find((task) => task.taskKey === 'backup')!.queue).toBeNull()

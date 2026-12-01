@@ -13,7 +13,7 @@ describe('usePreviewLease', () => {
       leaseCount += 1
       return `blob:preview-${leaseCount}`
     })
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {

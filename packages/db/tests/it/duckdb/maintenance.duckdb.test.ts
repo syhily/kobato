@@ -52,19 +52,14 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
     )
     const paths = result.getRowObjects().map((row) => row.path)
     expect(paths).toEqual(['/recent'])
-    expect(log.lines).toContainEqual(
-      expect.objectContaining({
-        level: 'info',
-        msg: 'analytics maintenance completed',
-        ctx: expect.objectContaining({
-          retentionDays: 180,
-          rowsBefore: 2n,
-          rowsAfter: 1n,
-          bytesBefore: expect.any(Number),
-          bytesAfter: expect.any(Number),
-        }),
-      }),
-    )
+    const completed = log.lines.find((line) => line.msg === 'analytics maintenance completed')
+    expect(completed).toMatchObject({
+      level: 'info',
+      msg: 'analytics maintenance completed',
+      ctx: { retentionDays: 180, rowsBefore: 2n, rowsAfter: 1n },
+    })
+    expect(typeof completed?.ctx?.bytesBefore).toBe('number')
+    expect(typeof completed?.ctx?.bytesAfter).toBe('number')
 
     await closeTestAnalyticsDb(analyticsHandle)
   })
@@ -101,13 +96,12 @@ describe('db maintenance — DuckDB retention + checkpoint (plan §1.11)', () =>
     )
     expect(client.getRowObjects()).toEqual([{ id: recentId }])
 
-    expect(log.lines).toContainEqual(
-      expect.objectContaining({
-        level: 'info',
-        msg: 'analytics maintenance completed',
-        ctx: expect.objectContaining({ rowsBefore: 6n, rowsAfter: 3n }),
-      }),
-    )
+    const completed = log.lines.find((line) => line.msg === 'analytics maintenance completed')
+    expect(completed).toMatchObject({
+      level: 'info',
+      msg: 'analytics maintenance completed',
+      ctx: { rowsBefore: 6n, rowsAfter: 3n },
+    })
 
     await closeTestAnalyticsDb(analyticsHandle)
   })

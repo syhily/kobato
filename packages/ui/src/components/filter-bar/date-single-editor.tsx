@@ -13,7 +13,6 @@ import {
   type SingleDateFilterValue,
 } from '@kobato/ui/components/filter-bar/date-filter'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
@@ -46,35 +45,30 @@ export function formatDateInput(date: Date): string {
 function DateOperatorTrigger({
   value,
   onChange,
-  className,
 }: {
   value: SingleDateFilterOperator
   onChange: (op: SingleDateFilterOperator) => void
-  className?: string
 }) {
   const { t } = useI18n()
   const currentLabel = t(SINGLE_DATE_FILTER_OPERATOR_LABEL_IDS[value])
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn(
-          'flex h-9 w-full cursor-pointer items-center justify-between gap-1 px-3 text-sm transition',
-          'hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none',
-          className,
-        )}
-      >
-        {currentLabel}
-        <ChevronDownIcon className="size-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-32">
-        {SINGLE_DATE_FILTER_OPERATORS.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => onChange(option.value)}
-            className="flex items-center justify-between"
+        render={
+          <button
+            type="button"
+            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
           >
+            {currentLabel}
+            <ChevronDownIcon className="size-3.5 text-muted-foreground" />
+          </button>
+        }
+      />
+      <DropdownMenuContent align="start" width="xs">
+        {SINGLE_DATE_FILTER_OPERATORS.map((option) => (
+          <DropdownMenuItem key={option.value} onClick={() => onChange(option.value)}>
             <span>{t(SINGLE_DATE_FILTER_OPERATOR_LABEL_IDS[option.value])}</span>
-            {option.value === value && <CheckIcon className="size-3.5 text-primary" />}
+            {option.value === value && <CheckIcon className="ml-auto size-3.5 text-primary" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -151,8 +145,8 @@ export function DateSingleFilterEditor({ value, onChange }: DateSingleFilterEdit
   }
 
   return (
-    <div className="flex h-full w-full items-stretch">
-      <DateOperatorTrigger value={op} onChange={handleOperatorChange} className="border-r border-line-muted" />
+    <div className="flex size-full items-stretch">
+      <DateOperatorTrigger value={op} onChange={handleOperatorChange} />
       <div className="flex flex-1 items-stretch">
         <input
           ref={inputRef}
@@ -172,12 +166,17 @@ export function DateSingleFilterEditor({ value, onChange }: DateSingleFilterEdit
         />
         <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
           <PopoverTrigger
-            aria-label={t('admin.shared.filter.openCalendar')}
-            className="flex w-8 cursor-pointer items-center justify-center text-muted-foreground transition hover:text-foreground focus-visible:outline-none"
-          >
-            <CalendarIcon className="size-3.5" />
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-auto overflow-hidden p-0" sideOffset={4}>
+            render={
+              <button
+                type="button"
+                aria-label={t('admin.shared.filter.openCalendar')}
+                className="flex w-8 cursor-pointer items-center justify-center text-muted-foreground transition hover:text-foreground focus-visible:outline-none"
+              >
+                <CalendarIcon className="size-3.5" />
+              </button>
+            }
+          />
+          <PopoverContent align="end" width="auto" padding="none" clip sideOffset={4}>
             <Calendar
               mode="single"
               month={calendarMonth}

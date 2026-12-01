@@ -2,28 +2,28 @@
 
 import type { LikeValidateOutput as ValidateLikeTokenOutput } from '@kobato/api/contracts/public/likes'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
-  validate: vi.fn(),
-  increase: vi.fn(),
-  decrease: vi.fn(),
+  validate: vi.fn<(input: unknown) => unknown>(),
+  increase: vi.fn<(input: unknown) => unknown>(),
+  decrease: vi.fn<(input: unknown) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      public: {
-        likes: {
-          validate: (input: unknown) => api.validate(input),
-          increase: (input: unknown) => api.increase(input),
-          decrease: (input: unknown) => api.decrease(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<never>({
+    public: {
+      likes: {
+        validate: (input: unknown) => api.validate(input),
+        increase: (input: unknown) => api.increase(input),
+        decrease: (input: unknown) => api.decrease(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {
@@ -42,23 +42,26 @@ const PERMALINK = '/posts/hello'
 const TOKENS_KEY = 'like-tokens'
 
 const store = new Map<string, string>()
-vi.stubGlobal('localStorage', {
-  getItem(key: string) {
-    return store.get(key) ?? null
-  },
-  setItem(key: string, value: string) {
-    store.set(key, value)
-  },
-  removeItem(key: string) {
-    store.delete(key)
-  },
-  clear() {
-    store.clear()
-  },
-} as unknown as Storage)
+vi.stubGlobal(
+  'localStorage',
+  unsafeCast<Storage>({
+    getItem(key: string) {
+      return store.get(key) ?? null
+    },
+    setItem(key: string, value: string) {
+      store.set(key, value)
+    },
+    removeItem(key: string) {
+      store.delete(key)
+    },
+    clear() {
+      store.clear()
+    },
+  }),
+)
 
 function readStoredTokens(): Record<string, string> {
-  return JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}') as Record<string, string>
+  return unsafeCast<Record<string, string>>(JSON.parse(localStorage.getItem(TOKENS_KEY) ?? '{}'))
 }
 
 function renderButton(likes = 5) {

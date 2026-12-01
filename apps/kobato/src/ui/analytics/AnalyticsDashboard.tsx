@@ -1,9 +1,8 @@
-import type { CountersDto, MetricGroup, MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
+import type { CountersDto, MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
 
 import { METRIC_GROUPS } from '@kobato/api/contracts/admin/analytics'
 import { Card } from '@kobato/ui/components/card'
 import { Switch } from '@kobato/ui/components/switch'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 
 import { AnalyticsStateProvider } from '@/ui/analytics/analytics-state-context'
@@ -27,19 +26,11 @@ export interface AnalyticsDashboardProps {
   scope?: AnalyticsScope
 }
 
-const GROUP_SPAN: Record<MetricGroup, string> = {
-  location: 'lg:col-span-4',
-  referer: 'lg:col-span-6',
-  time: 'lg:col-span-6',
-  device: 'lg:col-span-6',
-  browser: 'lg:col-span-6',
-}
-
 export function AnalyticsDashboard({ data, state, scope }: AnalyticsDashboardProps) {
   const { t } = useI18n()
   return (
     <AnalyticsStateProvider state={state}>
-      <Card className="px-4 py-3 shadow-none">
+      <Card padding="compact">
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <DateRangePicker
@@ -74,15 +65,13 @@ export function AnalyticsDashboard({ data, state, scope }: AnalyticsDashboardPro
         aria-label={t('admin.analytics.breakdownAria')}
         className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6"
       >
-        <LocationsMap initial={data.initialMetrics.country} scope={scope} className="lg:col-span-8" />
+        <div className="lg:col-span-8">
+          <LocationsMap initial={data.initialMetrics.country} scope={scope} />
+        </div>
         {METRIC_GROUPS.map((group) => (
-          <MetricsGroup
-            key={group}
-            group={group}
-            initial={data.initialMetrics}
-            scope={scope}
-            className={cn(GROUP_SPAN[group])}
-          />
+          <div key={group} className={group === 'location' ? 'lg:col-span-4' : 'lg:col-span-6'}>
+            <MetricsGroup group={group} initial={data.initialMetrics} scope={scope} />
+          </div>
         ))}
       </section>
     </AnalyticsStateProvider>

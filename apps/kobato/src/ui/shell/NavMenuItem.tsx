@@ -139,7 +139,7 @@ function NavMenuCollapsibleItem({ ariaLabel, children, action }: NavMenuCollapsi
         aria-expanded={expanded}
         aria-label={ariaLabel}
         className={cn(
-          'absolute top-0 left-4 z-10 flex !h-sidebar-item w-auto items-center justify-center',
+          'absolute top-0 left-4 z-10 flex h-sidebar-item! w-auto items-center justify-center',
           'rounded-xl p-0 text-sidebar-accent-foreground transition-all',
           'hover:bg-transparent hover:text-sidebar-accent-foreground',
           expanded ? 'opacity-100' : 'opacity-0 group-hover/menu-item:opacity-100',
@@ -150,10 +150,7 @@ function NavMenuCollapsibleItem({ ariaLabel, children, action }: NavMenuCollapsi
       </button>
       <SidebarMenuButton
         onClick={() => onExpandedChange(!expanded)}
-        className={cn(
-          '[&>svg]:transition-opacity',
-          expanded ? '[&>svg]:opacity-0' : 'group-hover/menu-item:[&>svg]:opacity-0',
-        )}
+        iconVisibility={expanded ? 'hidden' : 'hover-hidden'}
       >
         {children}
       </SidebarMenuButton>
@@ -174,7 +171,7 @@ function NavMenuCollapsibleMenu({ children }: NavMenuCollapsibleMenuProps) {
       id={id}
       className={cn(
         'grid overflow-hidden border-0 p-0 transition-all duration-200 ease-out',
-        expanded ? 'mb-5 grid-rows-[1fr]' : 'mb-0 grid-rows-[0fr]',
+        expanded ? 'mb-5 grid-rows-expanded' : 'mb-0 grid-rows-collapsed',
       )}
     >
       <ul className="min-h-0 list-none overflow-hidden p-0">{children}</ul>

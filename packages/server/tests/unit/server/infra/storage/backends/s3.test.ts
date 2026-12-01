@@ -1,5 +1,6 @@
 import type { AssetsSettings, BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { Readable } from 'node:stream'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -88,7 +89,7 @@ function bundleWithStorage(overrides: StorageOverrides): BlogSettingsBundle {
 }
 
 function commandInput(call: number) {
-  return (sendMock.mock.calls[call]![0] as { input: Record<string, unknown> }).input
+  return unsafeCast<{ input: Record<string, unknown> }>(sendMock.mock.calls[call]![0]).input
 }
 
 beforeEach(() => {
@@ -114,7 +115,7 @@ describe('storage/backends/s3 — isAvailable', () => {
     'is unavailable when half-configured (%s empty)',
     async (field) => {
       const backend = await importBackend()
-      setBundle(bundleWithStorage({ [field]: '' } as StorageOverrides))
+      setBundle(bundleWithStorage(unsafeCast<StorageOverrides>({ [field]: '' })))
       expect(backend.isAvailable()).toBe(false)
     },
   )
@@ -289,7 +290,11 @@ describe('storage/backends/s3 — get', () => {
 
   it('propagates stream errors', async () => {
     const backend = await importBackend()
-    const stream = new Readable({ read() {} })
+    const stream = new Readable({
+      read() {
+        return undefined
+      },
+    })
     sendMock.mockResolvedValue({ Body: stream, ContentLength: undefined })
     const promise = backend.get('key')
     await new Promise((r) => setImmediate(r))
@@ -351,7 +356,7 @@ describe('storage/backends/s3 — list', () => {
   function mockPagedListing(keys: string[], serverPageCap = Number.POSITIVE_INFINITY) {
     const all = keys.map((key) => ({ Key: key, Size: 1, LastModified: new Date('2024-01-01') }))
     sendMock.mockImplementation((command) => {
-      const input = (command as { input: { MaxKeys: number; ContinuationToken?: string } }).input
+      const input = unsafeCast<{ input: { MaxKeys: number; ContinuationToken?: string } }>(command).input
       const offset = input.ContinuationToken === undefined ? 0 : Number(input.ContinuationToken)
       const page = all.slice(offset, offset + Math.min(input.MaxKeys, serverPageCap))
       const next = offset + page.length

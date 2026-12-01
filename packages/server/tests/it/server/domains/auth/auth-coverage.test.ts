@@ -1,3 +1,6 @@
+import type { SafeUser } from '@kobato/db/sqlite/operations/identity/user'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
@@ -52,7 +55,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.useRealTimers()
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 async function seedUser(role: 'admin' | 'visitor' | 'author' = 'admin', email = 'a@example.com') {
@@ -74,7 +77,7 @@ async function seedSessionRow(sid: string, userId: number | null, expiresAt?: Da
 describe('auth/verification-tokens — issueResetToken', () => {
   it('issues a token and round-trips peek then consume', async () => {
     const u = await seedUser()
-    const { token } = await issueResetToken(db, u.id)
+    const { token } = issueResetToken(db, u.id)
 
     const peeked = await peekToken(db, token, 'password-reset')
     expect(peeked).not.toBeNull()
@@ -89,7 +92,7 @@ describe('auth/verification-tokens — issueResetToken', () => {
 
   it('returns null when peeking with a mismatched purpose', async () => {
     const u = await seedUser('admin', 'mismatch@example.com')
-    const { token } = await issueResetToken(db, u.id)
+    const { token } = issueResetToken(db, u.id)
     expect(await peekToken(db, token, 'author-invite')).toBeNull()
   })
 
@@ -100,8 +103,8 @@ describe('auth/verification-tokens — issueResetToken', () => {
 
   it('rotates a token in place on re-issue via UPSERT', async () => {
     const u = await seedUser('admin', 'rot@example.com')
-    const first = await issueResetToken(db, u.id)
-    const second = await issueResetToken(db, u.id)
+    const first = issueResetToken(db, u.id)
+    const second = issueResetToken(db, u.id)
     expect(first.token).not.toBe(second.token)
 
     expect(await peekToken(db, first.token, 'password-reset')).toBeNull()
@@ -112,7 +115,8 @@ describe('auth/verification-tokens — issueResetToken', () => {
     const u = await seedUser('admin', 'exp@example.com')
     const past = new Date(Date.now() - 60 * 60 * 1000)
     const raw = '0'.repeat(43)
-    const value = await (await import('node:crypto')).createHash('sha256').update(raw).digest('hex')
+    const awaited1 = await import('node:crypto')
+    const value = awaited1.createHash('sha256').update(raw).digest('hex')
     await sqliteOf(db).insert(verification).values({
       id: 'expiredtokenid1234567890ab',
       purpose: 'password-reset',
@@ -127,7 +131,7 @@ describe('auth/verification-tokens — issueResetToken', () => {
 describe('auth/verification-tokens — issueSetupToken', () => {
   it('issues an author-invite token', async () => {
     const u = await seedUser('author', 'invite@example.com')
-    const { token } = await issueSetupToken(db, u.id)
+    const { token } = issueSetupToken(db, u.id)
     expect(await peekToken(db, token, 'author-invite')).not.toBeNull()
   })
 })
@@ -135,7 +139,7 @@ describe('auth/verification-tokens — issueSetupToken', () => {
 describe('auth/verification-tokens — signin-link', () => {
   it('issues a signin-link token that peeks, consumes once, and rejects replay', async () => {
     const u = await seedUser('admin', 'magic@example.com')
-    const { token } = await issueSignInLinkToken(db, u.id)
+    const { token } = issueSignInLinkToken(db, u.id)
 
     expect(await peekToken(db, token, 'signin-link')).not.toBeNull()
     expect(await peekToken(db, token, 'signin-link')).not.toBeNull()
@@ -148,15 +152,15 @@ describe('auth/verification-tokens — signin-link', () => {
 
   it('does not peek under a different purpose', async () => {
     const u = await seedUser('admin', 'magic2@example.com')
-    const { token } = await issueSignInLinkToken(db, u.id)
+    const { token } = issueSignInLinkToken(db, u.id)
     expect(await peekToken(db, token, 'password-reset')).toBeNull()
     expect(await peekToken(db, token, 'signin-link')).not.toBeNull()
   })
 
   it('re-issue rotates the live token in place', async () => {
     const u = await seedUser('admin', 'magic3@example.com')
-    const first = await issueSignInLinkToken(db, u.id)
-    const second = await issueSignInLinkToken(db, u.id)
+    const first = issueSignInLinkToken(db, u.id)
+    const second = issueSignInLinkToken(db, u.id)
     expect(second.token).not.toBe(first.token)
     expect(await peekToken(db, first.token, 'signin-link')).toBeNull()
     expect(await peekToken(db, second.token, 'signin-link')).not.toBeNull()
@@ -166,7 +170,7 @@ describe('auth/verification-tokens — signin-link', () => {
 describe('auth/verification-tokens — revokeTokensFor', () => {
   it('deletes all tokens for the given (user, purpose)', async () => {
     const u = await seedUser('admin', 'rev@example.com')
-    const { token } = await issueResetToken(db, u.id)
+    const { token } = issueResetToken(db, u.id)
     await revokeTokensFor(db, u.id, 'password-reset')
     expect(await peekToken(db, token, 'password-reset')).toBeNull()
   })
@@ -464,7 +468,13 @@ describe('auth/primitives — establishLoginSession & logout', () => {
       .returning()
     const session = await getRequestSession(new Request('http://localhost/'))
     await expect(
-      establishLoginSession(db, session, { ...u, role: null } as any, new Request('http://localhost/'), '1.1.1.1'),
+      establishLoginSession(
+        db,
+        session,
+        unsafeCast<SafeUser>({ ...u, role: null }),
+        new Request('http://localhost/'),
+        '1.1.1.1',
+      ),
     ).rejects.toThrow(/role/)
   })
 
@@ -473,7 +483,7 @@ describe('auth/primitives — establishLoginSession & logout', () => {
     const session = await getRequestSession(new Request('http://localhost/'))
     const request = new Request('http://localhost/', { headers: { 'User-Agent': 'vitest' } })
 
-    const result = await establishLoginSession(db, session, u as any, request, '127.0.0.1')
+    const result = await establishLoginSession(db, session, unsafeCast<SafeUser>(u), request, '127.0.0.1')
     expect(result.sid).toMatch(/^[0-9a-f-]+$/)
     expect(result.setCookie).toContain('__session=')
 
@@ -491,12 +501,25 @@ describe('auth/primitives — establishLoginSession & logout', () => {
   it('revokes other sessions when revokeOtherSessions is set', async () => {
     const u = await seedUser('admin', 'revoke-others@example.com')
     const session1 = await getRequestSession(new Request('http://localhost/'))
-    const first = await establishLoginSession(db, session1, u as any, new Request('http://localhost/'), '127.0.0.1')
+    const first = await establishLoginSession(
+      db,
+      session1,
+      unsafeCast<SafeUser>(u),
+      new Request('http://localhost/'),
+      '127.0.0.1',
+    )
 
     const session2 = await getRequestSession(new Request('http://localhost/'))
-    const second = await establishLoginSession(db, session2, u as any, new Request('http://localhost/'), '127.0.0.1', {
-      revokeOtherSessions: true,
-    })
+    const second = await establishLoginSession(
+      db,
+      session2,
+      unsafeCast<SafeUser>(u),
+      new Request('http://localhost/'),
+      '127.0.0.1',
+      {
+        revokeOtherSessions: true,
+      },
+    )
 
     expect(second.sid).not.toBe(first.sid)
     expect(await sqliteOf(db).select().from(sessionTable).where(eq(sessionTable.id, first.sid))).toHaveLength(0)

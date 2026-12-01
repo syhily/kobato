@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -15,6 +16,7 @@ import {
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { assertInstance, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -65,15 +67,15 @@ beforeEach(async () => {
 
 describe('server/domains/settings/services/core', () => {
   it('rejects the write through the shared defaults validator when the section seed is corrupt', async () => {
-    const mutableRegistry = SECTION_REGISTRY as unknown as Record<string, { defaults: unknown }>
+    const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {
       const error = await updateBlogSettingsSection(db, 'limits', {}, null).catch((e: unknown) => e)
 
       expect(error).toBeInstanceOf(DomainError)
-      expect((error as DomainError).code).toBe('INTERNAL')
-      expect((error as DomainError).message).toBe(
+      expect(assertInstance(error, DomainError).code).toBe('INTERNAL')
+      expect(assertInstance(error, DomainError).message).toBe(
         'blog.limits defaults invalid at `maxRequestBodySize`: Invalid input: expected number, received NaN',
       )
     } finally {
@@ -109,7 +111,7 @@ describe('server/domains/settings/services/core', () => {
   })
 
   it('reports no warnings when the section change handler succeeds', async () => {
-    registerSectionChangeHandler('limits', () => {})
+    registerSectionChangeHandler('limits', () => undefined)
 
     const result = await updateBlogSettingsSection(db, 'limits', { maxRequestBodySize: 2048 }, null)
 
@@ -162,19 +164,16 @@ describe('server/domains/settings/services/core — assets write-path URL rules'
   async function patchError(payload: unknown): Promise<DomainError> {
     const error = await updateBlogSettingsSection(db, 'assets', payload, null).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(DomainError)
-    return error as DomainError
+    return assertInstance(error, DomainError)
   }
 
   it('rejects an http:// storage endpoint on write', async () => {
     const error = await patchError({ storage: { endpoint: 'http://minio.internal:9000' } })
 
     expect(error.code).toBe('BAD_REQUEST')
-    expect(error.issues).toContainEqual(
-      expect.objectContaining({
-        path: ['storage', 'endpoint'],
-        fallbackMessage: expect.stringContaining('HTTPS'),
-      }),
-    )
+    const issue = error.issues?.find((candidate) => candidate.path?.join('.') === 'storage.endpoint')
+    expect(issue).toBeDefined()
+    expect(assertString(assertRecord(issue).fallbackMessage)).toContain('HTTPS')
   })
 
   it('rejects a CDN template that is not an https URL carrying {src}', async () => {
@@ -238,13 +237,13 @@ describe('server/domains/settings/services/core — assets write-path URL rules'
 
 describe('computeSecretMasks', () => {
   it('derives a last-4 mask for every SECRET_FIELDS entry', () => {
-    const bundle = {
+    const bundle = unsafeCast<BlogSettingsBundle>({
       mail: { mail: { smtpPass: 'pass-bb22', mailgunApiKey: 'mg-cc33' } },
       assets: { storage: { secretAccessKey: 's3-dd44' } },
       comments: { comments: { githubToken: 'ghp-ee55' } },
       backup: { encryption: { password: 'bk-ff66' } },
       observability: { observability: { password: 'obs-gg77', rumClientToken: 'rum-hh88' } },
-    } as unknown as BlogSettingsBundle
+    })
 
     const masks = computeSecretMasks(bundle)
 
@@ -263,10 +262,10 @@ describe('computeSecretMasks', () => {
   })
 
   it('returns null masks when secrets are missing or empty', () => {
-    const bundle = {
+    const bundle = unsafeCast<BlogSettingsBundle>({
       mail: { mail: { smtpPass: 'pass-bb22', mailgunApiKey: null } },
       assets: null,
-    } as unknown as BlogSettingsBundle
+    })
 
     const masks = computeSecretMasks(bundle)
 

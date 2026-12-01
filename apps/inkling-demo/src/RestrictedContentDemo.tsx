@@ -1,9 +1,11 @@
-import { MINIMAL_NODES, RestrictContentPlugin } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
+import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { ListItemNode, ListNode } from '@lexical/list'
 import { useMemo } from 'react'
 import { useLocation } from 'react-router'
 
-import { DemoEditorShell } from '@/components/DemoEditorShell'
+import { DemoEditorShell } from '@/inkling/DemoEditorShell'
 
 const RESTRICTED_DEMO_NODES = [...MINIMAL_NODES, ListNode, ListItemNode]
 

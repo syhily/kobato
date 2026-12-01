@@ -48,14 +48,14 @@ const InitialContentToggle = ({
   return (
     <>
       <button
-        className="absolute top-4 right-6 z-20 block h-[22px] w-[42px] cursor-pointer rounded-full bg-black transition-all ease-in-out"
+        className="absolute top-4 right-6 z-20 block h-switch-track-y w-switch-track-x cursor-pointer rounded-full bg-black transition-all ease-in-out"
         type="button"
         onClick={toggle}
       >
-        <EyeOpenIcon className="absolute top-[5px] left-[6px] size-3 text-white" />
-        <EyeClosedIcon className="absolute top-[5px] right-[6px] size-3 text-white" />
+        <EyeOpenIcon className="absolute top-switch-glyph left-1.5 size-3 text-white" />
+        <EyeClosedIcon className="absolute top-switch-glyph right-1.5 size-3 text-white" />
         <div
-          className={`absolute top-[2px] size-[18px] rounded-full bg-white transition-all ease-in-out ${isOn ? 'left-[22px]' : 'left-[2px]'}`}
+          className={`absolute top-0.5 size-switch-knob rounded-full bg-white transition-all ease-in-out ${isOn ? 'left-switch-travel' : 'left-0.5'}`}
         ></div>
       </button>
     </>

@@ -288,11 +288,12 @@ export function CardMenuPopup({
     if (!buttonAnchor) {
       return null
     }
+    const plusMenuStyle: { [key: `--${string}`]: string } = { '--plus-menu-top': `${buttonAnchor.top}px` }
     return (
       <div
         ref={containerRef}
-        className="absolute z-50"
-        style={{ top: `${buttonAnchor.top}px` }}
+        className="absolute top-(--plus-menu-top) z-50"
+        style={plusMenuStyle}
         data-inkling-plus-container
       >
         <PlusButton onClick={openMenuFromButton} />

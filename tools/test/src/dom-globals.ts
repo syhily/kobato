@@ -1,24 +1,51 @@
 import { installWebStreamGlobals } from '@kobato/test/web-streams'
 
+class MockResizeObserver {
+  observe(_target: Element, _options?: ResizeObserverOptions): void {
+    return undefined
+  }
+  unobserve(_target: Element): void {
+    return undefined
+  }
+  disconnect(): void {
+    return undefined
+  }
+}
+
+class MockIntersectionObserver {
+  observe(_target: Element, _options?: IntersectionObserverInit): void {
+    return undefined
+  }
+  unobserve(_target: Element): void {
+    return undefined
+  }
+  disconnect(): void {
+    return undefined
+  }
+  takeRecords(): IntersectionObserverEntry[] {
+    return []
+  }
+}
+
 export function installDomGlobals(): void {
   installWebStreamGlobals()
 
-  if (typeof globalThis.DOMParser !== 'function' && globalThis.window?.DOMParser) {
-    globalThis.DOMParser = globalThis.window.DOMParser as unknown as typeof globalThis.DOMParser
+  const windowRef: typeof globalThis.window | undefined = globalThis.window
+  if (typeof globalThis.DOMParser !== 'function' && windowRef?.DOMParser) {
+    globalThis.DOMParser = windowRef.DOMParser
   }
 
-  function MockResizeObserver() {}
-  MockResizeObserver.prototype.observe = () => {}
-  MockResizeObserver.prototype.unobserve = () => {}
-  MockResizeObserver.prototype.disconnect = () => {}
-  globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    value: MockResizeObserver,
+    configurable: true,
+    writable: true,
+  })
 
-  function MockIntersectionObserver() {}
-  MockIntersectionObserver.prototype.observe = () => {}
-  MockIntersectionObserver.prototype.unobserve = () => {}
-  MockIntersectionObserver.prototype.disconnect = () => {}
-  MockIntersectionObserver.prototype.takeRecords = () => []
-  globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    value: MockIntersectionObserver,
+    configurable: true,
+    writable: true,
+  })
 
   class InMemoryStorage implements Storage {
     private readonly store = new Map<string, string>()

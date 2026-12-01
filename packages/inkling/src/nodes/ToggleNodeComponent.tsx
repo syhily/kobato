@@ -1,4 +1,4 @@
-import type { ToggleNode } from '@kobato/inkling/nodes/ToggleNode'
+import type { ToggleNodeInstance } from '@kobato/inkling/nodes/ToggleNode'
 import type { EditorState, LexicalEditor } from 'lexical'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
@@ -40,7 +40,7 @@ export function ToggleNodeComponent({
   )
 }
 
-export function renderToggleCard(node: ToggleNode) {
+export function renderToggleCard(node: ToggleNodeInstance) {
   if (!node.__titleEditor || !node.__contentEditor) {
     return null
   }

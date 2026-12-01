@@ -1,6 +1,7 @@
 import { __TOKENS_FOR_TESTS } from '@kobato/ui/lib/cn'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
+import { __unstable__loadDesignSystem } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
 const CSS_PATH = resolve(process.cwd(), 'packages/ui/src/styles/tailwind.css')
@@ -23,6 +24,10 @@ const KNOWN_THEME_NAMESPACES = [
   'text',
   'z-index',
   'z',
+  'ease',
+  'drop-shadow',
+  'tracking',
+  'aspect',
 ] as const
 
 function extractThemeInlineTokens(css: string): Map<string, Set<string>> {
@@ -113,6 +118,36 @@ describe('tailwind.css @theme inline ↔ cn.ts token parity', () => {
           `Token "${namespace}-${name}" is in @theme inline but not registered in cn.ts`,
         ).toBe(true)
       }
+    }
+  })
+})
+
+const TRANSITION_UTILITIES: ReadonlyArray<readonly [string, string]> = [
+  ['transition-interactive', 'color, box-shadow'],
+  ['transition-interactive-bg', 'color, background-color, box-shadow'],
+  ['transition-filter', 'filter'],
+  ['transition-field', 'color, background-color, border-color, box-shadow'],
+]
+
+describe('tailwind.css transition utilities', () => {
+  it('emit the property list plus duration and timing, like the builtin transition utilities', async () => {
+    const stub = '@theme { --spacing: 0.25rem; }\n'
+    const ds = await __unstable__loadDesignSystem(stub + readFileSync(CSS_PATH, 'utf-8'), {
+      base: dirname(CSS_PATH),
+      loadStylesheet: (id, basedir) => {
+        const file = resolve(basedir, id)
+        return Promise.resolve({ path: file, content: readFileSync(file, 'utf-8'), base: dirname(file) })
+      },
+    })
+    const compiled = ds.candidatesToCss(TRANSITION_UTILITIES.map(([name]) => name))
+    for (const [index, [name, properties]] of TRANSITION_UTILITIES.entries()) {
+      const rule = compiled[index]
+      expect(rule, `${name} did not compile`).not.toBeNull()
+      expect(rule, name).toContain(`transition-property: ${properties};`)
+      expect(rule, name).toContain(
+        'transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));',
+      )
+      expect(rule, name).toContain('transition-duration: var(--tw-duration, var(--default-transition-duration));')
     }
   })
 })

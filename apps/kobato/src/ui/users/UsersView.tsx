@@ -61,20 +61,22 @@ export function UsersView() {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <InputGroup className="h-9 w-full sm:w-56">
-              <InputGroupAddon>
-                <SearchIcon className="size-4" />
-              </InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                size="sm"
-                value={qInput}
-                onChange={(e) => setQInput(e.target.value)}
-                placeholder={t('admin.users.searchPlaceholder')}
-              />
-            </InputGroup>
+            <div className="w-full sm:w-56">
+              <InputGroup>
+                <InputGroupAddon>
+                  <SearchIcon className="size-4" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  type="search"
+                  size="sm"
+                  value={qInput}
+                  onChange={(e) => setQInput(e.target.value)}
+                  placeholder={t('admin.users.searchPlaceholder')}
+                />
+              </InputGroup>
+            </div>
             <UsersToolbar
-              role={filters.role}
+              roleFilter={filters.role}
               sortBy={filters.sortBy}
               includeDeleted={filters.includeDeleted}
               onRoleChange={setRole}

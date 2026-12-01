@@ -26,29 +26,41 @@ const track: AdminMusicDto = {
 
 const playlist: AdminMusicDto[] = [track]
 
-const player = vi.hoisted(() => ({
-  state: {
-    currentTrack: null as AdminMusicDto | null,
+const player = vi.hoisted(() => {
+  const state: {
+    currentTrack: AdminMusicDto | null
+    isPlaying: boolean
+    duration: number
+    volume: number
+    muted: boolean
+    extractedColor: string | null
+    playlist: AdminMusicDto[]
+    currentIndex: number
+  } = {
+    currentTrack: null,
     isPlaying: false,
     duration: 0,
     volume: 0.7,
     muted: false,
-    extractedColor: null as string | null,
-    playlist: [] as AdminMusicDto[],
+    extractedColor: null,
+    playlist: [],
     currentIndex: -1,
-  },
-  time: 0,
-  actions: {
-    load: vi.fn(),
-    playIndex: vi.fn(),
-    toggle: vi.fn(),
-    pause: vi.fn(),
-    seek: vi.fn(),
-    setVolume: vi.fn(),
-    toggleMute: vi.fn(),
-    close: vi.fn(),
-  },
-}))
+  }
+  return {
+    state,
+    time: 0,
+    actions: {
+      load: vi.fn(),
+      playIndex: vi.fn(),
+      toggle: vi.fn(),
+      pause: vi.fn(),
+      seek: vi.fn(),
+      setVolume: vi.fn(),
+      toggleMute: vi.fn(),
+      close: vi.fn(),
+    },
+  }
+})
 
 const musicplayercontext = await import('@/ui/music/player/music-player-context')
 vi.spyOn(musicplayercontext, 'useMusicPlayerState').mockImplementation(() => player.state)
@@ -158,10 +170,10 @@ describe('ui/admin/musics/AdminMusicPlayerFloat', () => {
     it('hydrates a stored {x, y} position into the inline style', async () => {
       localStorage.setItem('kobato-admin-player-pos', JSON.stringify({ x: 120, y: 200 }))
       const html = await renderFloat()
-      expect(html).toContain('left:120px')
-      expect(html).toContain('top:200px')
-      expect(html).toContain('right:auto')
-      expect(html).toContain('bottom:auto')
+      expect(html).toContain('--player-x:120px')
+      expect(html).toContain('--player-y:200px')
+      expect(html).toContain('right-auto left-(--player-x)')
+      expect(html).toContain('top-(--player-y) bottom-auto')
     })
 
     it('ignores a stored payload that is not a valid {x, y} object', async () => {

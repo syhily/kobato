@@ -66,26 +66,53 @@ function addManifestFile(content: string): void {
 
 function buildPluginContext() {
   const written: Record<string, string> = {}
-  return {
-    written,
-    ctx: {
-      environment: undefined,
-      options: { dir: join(buildRoot, 'server') } as { dir?: string },
-      async writeFile(path: string, content: string) {
-        written[path] = content
-      },
+  const ctx: {
+    environment: { name: string } | undefined
+    options: { dir?: string; ssr?: boolean }
+    writeFile(path: string, content: string): Promise<void>
+  } = {
+    environment: undefined,
+    options: { dir: join(buildRoot, 'server') },
+    async writeFile(path: string, content: string) {
+      written[path] = content
     },
   }
+  return { written, ctx }
 }
 
 async function invokeWriteBundle(ctx: ReturnType<typeof buildPluginContext>['ctx']): Promise<void> {
   const plugin = routeWarmupPlugin({ warmupEntry: WARMUP_ENTRY })
-  const writeBundle = (plugin as { writeBundle: { handler: (o: unknown, b: unknown) => Promise<void> } }).writeBundle
-  await writeBundle.handler.call(ctx, ctx.options, {})
+  const writeBundle = typeof plugin.writeBundle === 'object' ? plugin.writeBundle.handler : plugin.writeBundle
+  if (typeof writeBundle !== 'function') {
+    throw new TypeError('routeWarmupPlugin exposes no writeBundle handler')
+  }
+  await Reflect.apply(writeBundle, ctx, [ctx.options, {}])
 }
 
-function readWarmupManifest(): Record<string, string[]> {
-  return JSON.parse(readFileSync(manifestPath(), 'utf8')) as Record<string, string[]>
+interface WarmupManifest {
+  version: string
+  tier1: string[]
+  tier2: string[]
+}
+
+function isWarmupManifest(value: unknown): value is WarmupManifest {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    'tier1' in value &&
+    'tier2' in value &&
+    Array.isArray(value.tier1) &&
+    Array.isArray(value.tier2)
+  )
+}
+
+function readWarmupManifest(): WarmupManifest {
+  const parsed: unknown = JSON.parse(readFileSync(manifestPath(), 'utf8'))
+  if (!isWarmupManifest(parsed)) {
+    throw new TypeError('the warmup manifest did not parse into the { version, tier1, tier2 } shape')
+  }
+  return parsed
 }
 
 describe('route-warmup plugin — writeBundle handler', () => {
@@ -180,7 +207,7 @@ describe('route-warmup plugin — writeBundle handler', () => {
     expect(manifest.tier2).not.toContain('/assets/shared.js')
     expect(manifest.tier2).not.toContain('/assets/home.js')
 
-    for (const tier of ['tier1', 'tier2']) {
+    for (const tier of ['tier1', 'tier2'] as const) {
       expect(manifest[tier]).not.toContain('/assets/canvas-hl.js')
     }
   })
@@ -244,7 +271,7 @@ describe('route-warmup plugin — environment guards', () => {
   it('skips when running under the client Vite environment', async () => {
     addManifestFile(buildManifest('window.__reactRouterManifest='))
     const { ctx } = buildPluginContext()
-    ;(ctx as unknown as { environment: unknown }).environment = { name: 'client' }
+    ctx.environment = { name: 'client' }
 
     await invokeWriteBundle(ctx)
 
@@ -254,7 +281,7 @@ describe('route-warmup plugin — environment guards', () => {
   it('skips older Vite SSR builds (no environment API + options.ssr)', async () => {
     addManifestFile(buildManifest('window.__reactRouterManifest='))
     const { ctx } = buildPluginContext()
-    ;(ctx.options as { ssr?: boolean }).ssr = true
+    ctx.options.ssr = true
 
     await invokeWriteBundle(ctx)
 

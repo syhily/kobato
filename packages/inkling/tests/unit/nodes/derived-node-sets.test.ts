@@ -1,7 +1,8 @@
 import type { Transformer } from '@lexical/markdown'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_HTML_NODES } from '@kobato/inkling/html/default-html-nodes'
-import '@kobato/inkling/index'
+import '@kobato/inkling/register-card-decorate-adapter'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/inkling/markdown/round-trip'
 import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
@@ -10,12 +11,12 @@ import { describe, expect, it } from 'vitest'
 function nodeSetSnapshot(nodes: readonly unknown[]): string[] {
   return nodes.map((entry) => {
     if (typeof entry === 'function' && 'getType' in entry && typeof entry.getType === 'function') {
-      return entry.getType()
+      return unsafeCast<{ getType: () => string }>(entry).getType()
     }
     if (entry && typeof entry === 'object' && 'replace' in entry) {
       const { replace } = entry
       if (typeof replace === 'function' && 'getType' in replace && typeof replace.getType === 'function') {
-        return `replace:${replace.getType()}`
+        return `replace:${unsafeCast<{ getType: () => string }>(replace).getType()}`
       }
     }
     return 'undefined'

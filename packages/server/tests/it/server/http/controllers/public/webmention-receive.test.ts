@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionInbox } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
@@ -54,7 +55,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
   mockFetch.reset()
-  globalThis.fetch = mockFetch.fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = unsafeCast<typeof globalThis.fetch>(mockFetch.fetch)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
@@ -89,8 +90,10 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
   it('folds a repeat call of the same pair into one queued row', async () => {
     await seedLivePost('wm-target')
-    expect((await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
-    expect((await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
+    const awaited1 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
+    expect(awaited1.status).toBe(200)
+    const awaited2 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
+    expect(awaited2.status).toBe(200)
 
     expect(await sqliteOf(db).select().from(webmentionInbox)).toHaveLength(1)
   })
@@ -98,7 +101,8 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
   it('converges source URL variants (fragment / trailing slash) onto one queued row', async () => {
     await seedLivePost('wm-target')
     for (const source of [SOURCE, `${SOURCE}#comments`, `${SOURCE}/`]) {
-      expect((await callReceive({ source, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
+      const awaited3 = await callReceive({ source, target: 'https://example.com/posts/wm-target' })
+      expect(awaited3.status).toBe(200)
     }
 
     const queued = await sqliteOf(db).select().from(webmentionInbox)
@@ -126,7 +130,9 @@ describe('integration / public.webmentions.receive (async enqueue)', () => {
 
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/no-such-post' })
     expect(res.status).toBe(404)
-    const envelope = (await res.json()) as { json: { code: string; message: string; data: { descriptor: unknown } } }
+    const envelope = unsafeCast<{ json: { code: string; message: string; data: { descriptor: unknown } } }>(
+      await res.json(),
+    )
     expect(envelope.json.code).toBe('NOT_FOUND')
     expect(envelope.json.message).toBe(TARGET_NOT_FOUND_MESSAGE)
     expect(mockFetch.calls).toHaveLength(0)
@@ -146,17 +152,19 @@ describe('integration / public.webmentions.receive — receive switch (G5)', () 
     const answer = await parseRpcJson<{ kind: string; message: string }>(res)
     expect(answer).toEqual({ kind: 'disabled', message: DISABLED_MESSAGE })
     expect(mockFetch.calls).toHaveLength(0)
-    expect((await sqliteOf(db).select().from(webmentionInbox)).length).toBe(0)
+    const awaited4 = await sqliteOf(db).select().from(webmentionInbox)
+    expect(awaited4.length).toBe(0)
   })
 
   it('answers NOT_FOUND when the settings bundle is missing (no site exists yet)', async () => {
     setBlogSettingsBundleForTests(null)
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(404)
-    const envelope = (await res.json()) as { json: { code: string; message: string } }
+    const envelope = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
     expect(envelope.json.code).toBe('NOT_FOUND')
     expect(envelope.json.message).toBe(TARGET_NOT_FOUND_MESSAGE)
-    expect((await sqliteOf(db).select().from(webmentionInbox)).length).toBe(0)
+    const awaited5 = await sqliteOf(db).select().from(webmentionInbox)
+    expect(awaited5.length).toBe(0)
   })
 })
 
@@ -170,10 +178,11 @@ describe('integration / public.webmentions.receive — rate limits', () => {
       },
     })
     await seedLivePost('wm-target')
-    expect((await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
+    const awaited6 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
+    expect(awaited6.status).toBe(200)
     const res = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
     expect(res.status).toBe(429)
-    const envelope = (await res.json()) as { json: { code: string; message: string } }
+    const envelope = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
     expect(envelope.json.code).toBe('TOO_MANY_REQUESTS')
     expect(envelope.json.message).toBe(RATE_LIMITED_MESSAGE)
   })
@@ -187,10 +196,13 @@ describe('integration / public.webmentions.receive — rate limits', () => {
       },
     })
     await seedLivePost('wm-target')
-    expect((await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
-    expect(
-      (await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' }, '203.0.113.99')).status,
-    ).toBe(200)
+    const awaited7 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
+    expect(awaited7.status).toBe(200)
+    const awaited8 = await callReceive(
+      { source: SOURCE, target: 'https://example.com/posts/wm-target' },
+      '203.0.113.99',
+    )
+    expect(awaited8.status).toBe(200)
   })
 
   it('backpressures a flooded source host while other hosts still enqueue', async () => {
@@ -202,9 +214,12 @@ describe('integration / public.webmentions.receive — rate limits', () => {
       })
     }
 
-    expect(
-      (await callReceive({ source: 'https://spam.example/new', target: 'https://example.com/posts/wm-target' })).status,
-    ).toBe(429)
-    expect((await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })).status).toBe(200)
+    const awaited9 = await callReceive({
+      source: 'https://spam.example/new',
+      target: 'https://example.com/posts/wm-target',
+    })
+    expect(awaited9.status).toBe(429)
+    const awaited10 = await callReceive({ source: SOURCE, target: 'https://example.com/posts/wm-target' })
+    expect(awaited10.status).toBe(200)
   })
 })

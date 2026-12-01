@@ -18,7 +18,6 @@ import {
 import { DateRangeCalendarPicker } from '@kobato/ui/components/filter-bar/calendar-picker'
 import { SearchableOptionList } from '@kobato/ui/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@kobato/ui/components/popover'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
@@ -42,15 +41,17 @@ export function OptionsValueEditor<K extends string>({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        className={cn(
-          'flex h-full cursor-pointer items-center gap-1 px-3 text-sm text-foreground transition',
-          'hover:bg-secondary',
-        )}
-      >
-        {currentLabel}
-      </PopoverTrigger>
+        render={
+          <button
+            type="button"
+            className="flex h-full cursor-pointer items-center gap-1 px-3 text-sm text-foreground transition hover:bg-secondary"
+          >
+            {currentLabel}
+          </button>
+        }
+      />
       {field.searchable ? (
-        <PopoverContent align="start" className="w-56 p-0">
+        <PopoverContent align="start" width="lg" padding="none">
           <SearchableOptionList
             options={field.options}
             selectedValue={value}
@@ -61,7 +62,7 @@ export function OptionsValueEditor<K extends string>({
           />
         </PopoverContent>
       ) : (
-        <PopoverContent align="start" className="w-32 p-1">
+        <PopoverContent align="start" width="xs" padding="compact">
           {field.options.map((option) => (
             <button
               key={option.value}
@@ -111,7 +112,7 @@ export function SearchComboboxEditor<K extends string>({
       }}
       filter={null}
     >
-      <ComboboxTrigger className="h-full border-0 px-3 shadow-none data-[popup-open]:ring-0">
+      <ComboboxTrigger variant="embedded">
         <ComboboxValue placeholder={field.placeholder} />
       </ComboboxTrigger>
       <ComboboxContent<FilterOptionItem>
@@ -132,35 +133,30 @@ function TextOperatorTrigger({
   value,
   onChange,
   operators,
-  className,
 }: {
   value: string
   onChange: (op: string) => void
   operators: readonly { value: string; label: string }[]
-  className?: string
 }) {
   const currentLabel = operators.find((o) => o.value === value)?.label ?? value
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className={cn(
-          'flex h-9 w-full cursor-pointer items-center justify-between gap-1 px-3 text-sm transition',
-          'hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none',
-          className,
-        )}
-      >
-        {currentLabel}
-        <ChevronDownIcon className="size-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-32">
-        {operators.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => onChange(option.value)}
-            className="flex items-center justify-between"
+        render={
+          <button
+            type="button"
+            className="flex h-9 w-full cursor-pointer items-center justify-between gap-1 border-r border-line-muted px-3 text-sm transition hover:bg-accent focus-visible:shadow-focus focus-visible:outline-none"
           >
+            {currentLabel}
+            <ChevronDownIcon className="size-3.5 text-muted-foreground" />
+          </button>
+        }
+      />
+      <DropdownMenuContent align="start" width="xs">
+        {operators.map((option) => (
+          <DropdownMenuItem key={option.value} onClick={() => onChange(option.value)}>
             <span>{option.label}</span>
-            {option.value === value && <CheckIcon className="size-3.5 text-primary" />}
+            {option.value === value && <CheckIcon className="ml-auto size-3.5 text-primary" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -213,14 +209,9 @@ export function TextFilterEditor<K extends string>({
   const showOperator = field.operators.length > 1
 
   return (
-    <div className="flex h-full w-full items-stretch">
+    <div className="flex size-full items-stretch">
       {showOperator && (
-        <TextOperatorTrigger
-          value={value.op}
-          onChange={handleOperatorChange}
-          operators={field.operators}
-          className="border-r border-line-muted"
-        />
+        <TextOperatorTrigger value={value.op} onChange={handleOperatorChange} operators={field.operators} />
       )}
       <div className="flex flex-1 items-stretch">
         <input

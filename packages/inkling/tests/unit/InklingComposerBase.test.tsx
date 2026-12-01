@@ -1,5 +1,6 @@
 import type { SerializedEditorState, SerializedParagraphNode, SerializedTextNode } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
@@ -68,9 +69,9 @@ describe('InklingComposerBase', () => {
 
     expect(container.querySelector('[contenteditable]')).toHaveTextContent('hello')
     expect(serialized).toBeDefined()
-    const paragraph = serialized?.root.children[0] as SerializedParagraphNode | undefined
+    const paragraph = unsafeCast<SerializedParagraphNode | undefined>(serialized?.root.children[0])
     expect(paragraph?.type).toBe('paragraph')
-    const text = paragraph?.children[0] as SerializedTextNode | undefined
+    const text = unsafeCast<SerializedTextNode | undefined>(paragraph?.children[0])
     expect(text).toMatchObject({ text: 'hello', type: 'extended-text' })
   })
 

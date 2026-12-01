@@ -156,12 +156,12 @@ export function CalloutCard({
           )}
         </div>
         <InklingNestedEditor
-          autoFocus={true}
           defaultInklingEnterBehaviour={true}
+          focusOnMount={true}
           initialEditor={textEditor}
           initialEditorState={textEditorInitialState}
           nodes="minimal"
-          placeholderClassName={`font-serif text-xl font-normal tracking-wide text-grey-500 !dark:text-white opacity-30`}
+          placeholderClassName={`font-serif text-xl font-normal tracking-wide text-grey-500 dark:text-white! opacity-30`}
           placeholderText={labels['callout.text.placeholder']}
           singleParagraph={true}
           textClassName={`!my-0 w-full whitespace-normal bg-transparent font-serif text-xl font-normal ${CALLOUT_TEXT_COLORS[color]}`}

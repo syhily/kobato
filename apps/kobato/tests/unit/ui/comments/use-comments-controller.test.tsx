@@ -45,7 +45,7 @@ function makeWrapper() {
   )
 }
 
-const intents = { edit: () => {}, reply: () => {}, editUser: () => {} }
+const intents = { edit: () => undefined, reply: () => undefined, editUser: () => undefined }
 
 function makePage(comments: AdminComment[], overrides: Partial<AdminCommentsPage> = {}): AdminCommentsPage {
   return {

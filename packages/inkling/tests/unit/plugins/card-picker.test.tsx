@@ -1,6 +1,7 @@
 import type { CardPickerRenderProps } from '@kobato/inkling/nodes/cards/host-card-registry'
 import type { CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
 import { AudioNode } from '@kobato/inkling/nodes/AudioNode'
@@ -172,9 +173,12 @@ describe('CardPickerHostPlugin', () => {
       store.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
     })
     expect(view.getAllByTestId('picker-dialog')).toHaveLength(1)
-    expect(pickerRender).toHaveBeenCalledWith({ editor, nodeKey, close: expect.any(Function), fromInsert: false })
+    expect(pickerRender).toHaveBeenCalledTimes(1)
+    const renderProps = pickerRender.mock.calls[0]?.[0]
+    expect(renderProps).toMatchObject({ editor, nodeKey, fromInsert: false })
+    expect(typeof renderProps?.close).toBe('function')
 
-    const close = pickerRender.mock.calls[0]?.[0].close as () => void
+    const close = unsafeCast<() => void>(pickerRender.mock.calls[0]?.[0].close)
     act(() => close())
     expect(store.getState().request).toBeNull()
     expect(view.queryByTestId('picker-dialog')).toBeNull()
@@ -370,7 +374,10 @@ describe('the variant picker channel (registerCardPicker)', () => {
       store.setState({ request: { nodeKey, nodeType: 'audio' } })
     })
     expect(view.getAllByTestId('audio-picker')).toHaveLength(1)
-    expect(audioPickerRender).toHaveBeenCalledWith({ editor, nodeKey, close: expect.any(Function), fromInsert: false })
+    expect(audioPickerRender).toHaveBeenCalledTimes(1)
+    const audioRenderProps = audioPickerRender.mock.calls[0]?.[0]
+    expect(audioRenderProps).toMatchObject({ editor, nodeKey, fromInsert: false })
+    expect(typeof audioRenderProps?.close).toBe('function')
   })
 
   it('accepts autoOpenOnInsert on the variant channel — the flag rides the insert registration', () => {
@@ -407,7 +414,7 @@ describe('the picker host mount gate', () => {
   it('mounts only on non-nested, editable surfaces', () => {
     const entry = CORE_PLUGINS.find((plugin) => plugin.key === 'card-picker-host')
     expect(entry?.when).toBeDefined()
-    const scope = { isNested: false, readOnly: false } as CorePluginScope
+    const scope = unsafeCast<CorePluginScope>({ isNested: false, readOnly: false })
     expect(entry?.when?.(scope)).toBe(true)
     expect(entry?.when?.({ ...scope, readOnly: true })).toBe(false)
     expect(entry?.when?.({ ...scope, isNested: true })).toBe(false)

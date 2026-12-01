@@ -47,7 +47,7 @@ function OutboxRow({ row }: { row: AdminWebmentionOutboxWire }) {
           href={row.targetUrl}
           target="_blank"
           rel="noreferrer"
-          className="text-link text-sm font-medium break-all hover:underline"
+          className="text-sm font-medium break-all text-link hover:underline"
         >
           {row.targetUrl}
         </a>
@@ -105,7 +105,7 @@ export function WebmentionOutboxView() {
               <TabsTrigger value="failed">{t('admin.webmentions.outbox.failed')}</TabsTrigger>
             </TabsList>
           </Tabs>
-          <Link to="/admin/tasks" className="text-link text-sm hover:underline">
+          <Link to="/admin/tasks" className="text-sm text-link hover:underline">
             {t('admin.webmentions.outbox.queueHint')}
           </Link>
         </div>

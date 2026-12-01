@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import {
   isSlashTriggerPress,
@@ -25,7 +26,7 @@ function createTestEditor(): LexicalEditor {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_NODES,
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -71,10 +72,10 @@ async function buildListItem(editor: LexicalEditor, text: string, caretOffset = 
 
 function getEditorTextNode(rootElement: HTMLElement): Text {
   const textNode = rootElement.querySelector('[data-lexical-text="true"]')?.firstChild
-  if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
-    throw new Error('expected a rendered text node')
+  if (!(textNode instanceof Text)) {
+    throw new TypeError('expected a rendered text node')
   }
-  return textNode as Text
+  return textNode
 }
 
 function mockNativeSelection(
@@ -83,19 +84,21 @@ function mockNativeSelection(
 ) {
   const resolvedFocusNode = focusNode ?? anchorNode
   const resolvedFocusOffset = focusOffset ?? anchorOffset
-  return vi.spyOn(window, 'getSelection').mockReturnValue({
-    anchorNode,
-    focusNode: resolvedFocusNode,
-    anchorOffset,
-    focusOffset: resolvedFocusOffset,
-    isCollapsed: anchorNode === resolvedFocusNode && anchorOffset === resolvedFocusOffset,
-    rangeCount: anchorNode ? 1 : 0,
-    getRangeAt: () => new Range(),
-    removeAllRanges: () => {},
-    addRange: () => {},
-    setBaseAndExtent: () => {},
-    toString: () => '',
-  } as unknown as Selection)
+  return vi.spyOn(window, 'getSelection').mockReturnValue(
+    unsafeCast<Selection>({
+      anchorNode,
+      focusNode: resolvedFocusNode,
+      anchorOffset,
+      focusOffset: resolvedFocusOffset,
+      isCollapsed: anchorNode === resolvedFocusNode && anchorOffset === resolvedFocusOffset,
+      rangeCount: anchorNode ? 1 : 0,
+      getRangeAt: () => new Range(),
+      removeAllRanges: () => undefined,
+      addRange: () => undefined,
+      setBaseAndExtent: () => undefined,
+      toString: () => '',
+    }),
+  )
 }
 
 const slashPress = (overrides: Partial<SlashPressEvent> = {}): SlashPressEvent => ({
@@ -108,7 +111,7 @@ const slashPress = (overrides: Partial<SlashPressEvent> = {}): SlashPressEvent =
 
 function stubElementFromPoint(element: Element | null) {
   const mock = vi.fn(() => element)
-  ;(document as unknown as { elementFromPoint: (x: number, y: number) => Element | null }).elementFromPoint = mock
+  unsafeCast<{ elementFromPoint: (x: number, y: number) => Element | null }>(document).elementFromPoint = mock
   return mock
 }
 
@@ -206,7 +209,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 14 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toHaveLength(1)
       const verdict = verdicts[0]
@@ -219,9 +222,12 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 1 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
-      expect(verdicts).toEqual([{ type: 'query', query: '', commandParams: [], cursorRange: expect.any(Range) }])
+      expect(verdicts).toHaveLength(1)
+      const emptyVerdict = verdicts[0]
+      expect(emptyVerdict).toMatchObject({ type: 'query', query: '', commandParams: [] })
+      expect(emptyVerdict.type === 'query' && emptyVerdict.cursorRange).toBeInstanceOf(Range)
     })
 
     it('closes when the caret sits in a paragraph not starting with /', async () => {
@@ -229,7 +235,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'close' }])
     })
@@ -239,7 +245,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'close' }])
     })
@@ -250,7 +256,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(textNode, { anchorOffset: 0, focusNode: textNode, focusOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'close' }])
     })
@@ -276,7 +282,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(paragraph)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'close' }])
     })
@@ -292,7 +298,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(outside.firstChild)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'close' }])
     })
@@ -308,7 +314,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(span)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([])
     })
@@ -319,7 +325,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([])
       composing.mockRestore()
@@ -332,13 +338,15 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 2 })
       extra = []
 
-      await drainEnqueuedUpdates(editor, () => {})
-      expect(extra).toEqual([{ type: 'query', query: 'x', commandParams: [], cursorRange: expect.any(Range) }])
+      await drainEnqueuedUpdates(editor, () => undefined)
+      expect(extra).toHaveLength(1)
+      expect(extra[0]).toMatchObject({ type: 'query', query: 'x', commandParams: [] })
+      expect(extra[0].type === 'query' && extra[0].cursorRange).toBeInstanceOf(Range)
 
       unregister()
       extra = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
       expect(extra).toEqual([])
     })
   })
@@ -360,7 +368,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(paragraph)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'show', paragraph }])
     })
@@ -370,7 +378,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(getEditorTextNode(rootElement), { anchorOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'hide' }])
     })
@@ -381,7 +389,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(textNode, { anchorOffset: 0, focusNode: textNode, focusOffset: 3 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'hide' }])
     })
@@ -407,7 +415,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(paragraph.firstChild)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'hide' }])
     })
@@ -419,7 +427,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(outside)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'hide' }])
     })
@@ -429,7 +437,7 @@ describe('card-menu-trigger', () => {
       mockNativeSelection(null)
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([{ type: 'hide' }])
     })
@@ -439,7 +447,7 @@ describe('card-menu-trigger', () => {
       await buildParagraph(editor, 'hello', { anchorOffset: 2 })
       verdicts = []
 
-      await drainEnqueuedUpdates(editor, () => {})
+      await drainEnqueuedUpdates(editor, () => undefined)
 
       expect(verdicts).toEqual([])
       composing.mockRestore()
@@ -474,7 +482,7 @@ describe('card-menu-trigger', () => {
         x: 100,
         y: 0,
         toJSON: () => ({}),
-      } as DOMRect)
+      })
       const elementFromPoint = stubElementFromPoint(paragraph)
 
       expect(resolvePlusHoverButtonVerdict(editor, 50, 10)).toEqual({ type: 'show', paragraph })

@@ -40,7 +40,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.warning).toBeTruthy()
     expect(restored.warning).toContain('shared-slug')
 
-    const owner = await findSlugRegistryBySlug(db, 'shared-slug')
+    const owner = findSlugRegistryBySlug(db, 'shared-slug')
     expect(owner).not.toBeNull()
     expect(owner?.entityType).toBe('post')
     expect(owner?.entityId).toBe(999999)
@@ -66,7 +66,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.success).toBe(true)
     expect(restored.warning).toBeUndefined()
 
-    const owner = await findSlugRegistryBySlug(db, 'lonely-post')
+    const owner = findSlugRegistryBySlug(db, 'lonely-post')
     expect(owner).not.toBeNull()
     expect(owner?.entityType).toBe('post')
     expect(owner?.entityId).toBe(Number(created.post.id))
@@ -102,7 +102,7 @@ describe('integration / admin posts restore', () => {
     expect(restored.warning).toContain('cross-slug')
     expect(restored.warning).toContain('页面')
 
-    const owner = await findSlugRegistryBySlug(db, 'cross-slug')
+    const owner = findSlugRegistryBySlug(db, 'cross-slug')
     expect(owner?.entityType).toBe('page')
     expect(owner?.entityId).toBe(Number(page.page.id))
   })

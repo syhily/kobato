@@ -25,24 +25,26 @@ export function AppSidebarContent({
   userCount,
 }: AppSidebarContentProps) {
   return (
-    <SidebarContent className="justify-between px-6 pt-4">
-      <div className="flex flex-col gap-2">
-        <NavMain role={role} />
-        <NavContent
-          role={role}
-          pendingCommentCount={pendingCommentCount}
-          pendingWebmentionCount={pendingWebmentionCount}
-          userCount={userCount}
-        />
+    <SidebarContent>
+      <div className="flex flex-1 flex-col justify-between gap-4 px-6 pt-4">
+        <div className="flex flex-col gap-2">
+          <NavMain role={role} />
+          <NavContent
+            role={role}
+            pendingCommentCount={pendingCommentCount}
+            pendingWebmentionCount={pendingWebmentionCount}
+            userCount={userCount}
+          />
+        </div>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <NavNotifications unreadCount={unreadCount} onOpen={onOpenNotifications} />
+              <NavSettings role={role} />
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </div>
-      <SidebarGroup>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            <NavNotifications unreadCount={unreadCount} onOpen={onOpenNotifications} />
-            <NavSettings role={role} />
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
     </SidebarContent>
   )
 }

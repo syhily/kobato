@@ -55,7 +55,7 @@ export function PasskeyToggleCard({ security }: { security: SecuritySettings }) 
                   save={save}
                   disabled={!domainValid && !field.value}
                 />
-                <FieldLabel htmlFor="passkey-enabled" className="font-normal">
+                <FieldLabel htmlFor="passkey-enabled">
                   {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                 </FieldLabel>
               </div>

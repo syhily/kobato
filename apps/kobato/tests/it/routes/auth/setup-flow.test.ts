@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
@@ -32,7 +33,7 @@ async function loader(_args: Record<string, unknown> & { request: Request }): Pr
 }
 
 async function action(args: Record<string, unknown> & { request: Request }): Promise<unknown> {
-  return route.clientAction({ request: args.request } as never)
+  return route.clientAction(unsafeCast<Parameters<typeof route.clientAction>[0]>({ request: args.request }))
 }
 
 beforeEach(async () => {
@@ -44,13 +45,13 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 async function readMintedSetupToken(): Promise<string> {
   const rows = await sqliteOf(db).select().from(oneTimeToken).where(eq(oneTimeToken.key, 'setup_token'))
   expect(rows).toHaveLength(1)
-  return rows[0]!.payload as string
+  return unsafeCast<string>(rows[0]!.payload)
 }
 
 describe('integration: /admin/setup full install flow', () => {
@@ -64,7 +65,7 @@ describe('integration: /admin/setup full install flow', () => {
       request: new Request('http://localhost/admin/setup'),
     })
 
-    const loaderPayload = (loaderResult as { data: Record<string, unknown> }).data
+    const loaderPayload = unsafeCast<{ data: Record<string, unknown> }>(loaderResult).data
     expect(loaderPayload.setupTokenVerified).toBe(false)
 
     const setupToken = await readMintedSetupToken()
@@ -82,7 +83,7 @@ describe('integration: /admin/setup full install flow', () => {
       }),
     })
 
-    const verifyPayload = (verifyResult as { data?: Record<string, unknown> }).data
+    const verifyPayload = unsafeCast<{ data?: Record<string, unknown> }>(verifyResult).data
     expect(verifyPayload?.setupTokenVerified).toBe(true)
 
     const installFormData = new FormData()
@@ -183,7 +184,7 @@ describe('integration: /admin/setup full install flow', () => {
       }),
     })
 
-    const payload = (result as { data?: { error?: string } }).data
+    const payload = unsafeCast<{ data?: { error?: string } }>(result).data
     expect(payload?.error).toBe('请先验证 Setup Token。')
   })
 })

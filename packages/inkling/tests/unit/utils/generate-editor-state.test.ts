@@ -1,4 +1,5 @@
-import { DEFAULT_NODES } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import generateEditorState, { _$generateNodesFromHTML } from '@kobato/inkling/utils/generate-editor-state'
 import { $isElementNode, createEditor, type CreateEditorArgs, type LexicalNode } from 'lexical'
 import { describe, expect, test } from 'vitest'

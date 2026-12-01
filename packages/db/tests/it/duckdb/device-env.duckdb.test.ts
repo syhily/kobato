@@ -1,6 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 import type { DeviceEnvClientRow, DeviceEnvServerRow } from '@kobato/db/duckdb/device-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { analyticsWriterOf, engineOf } from '@kobato/db/duckdb/connection'
 import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb/database'
 import { appendDeviceEnvClientRows, appendDeviceEnvServerRows } from '@kobato/db/duckdb/device-env'
@@ -36,7 +37,7 @@ async function tableNames(handle: AnalyticsHandle): Promise<string[]> {
   const result = await engineOf(handle).reader.runAndReadAll(
     `SELECT table_name FROM duckdb_tables() WHERE table_name LIKE 'device_env_%' ORDER BY table_name`,
   )
-  return result.getRowObjects().map((row) => row.table_name as string)
+  return result.getRowObjects().map((row) => unsafeCast<string>(row.table_name))
 }
 
 function serverRow(overrides: Partial<DeviceEnvServerRow> = {}): DeviceEnvServerRow {
@@ -122,26 +123,23 @@ describe('device_env DDL', () => {
       `INSERT INTO device_env_client (event_id, timestamp, has_static) VALUES ('00000000-0000-4000-8000-000000000002', to_timestamp(0), false)`,
     )
 
-    expect(
-      (
-        await engineOf(handle).reader.runAndReadAll(`
-          SELECT
-            event_id::VARCHAR AS eventId,
-            epoch_ms(timestamp) AS ts,
-            ua_full_version AS uaFullVersion,
-            platform,
-            platform_version AS platformVersion,
-            model,
-            mobile,
-            brands,
-            arch,
-            bitness,
-            form_factors AS formFactors,
-            accept_language AS acceptLanguage
-          FROM device_env_server
-        `)
-      ).getRowObjects(),
-    ).toEqual([
+    const serverRows = await engineOf(handle).reader.runAndReadAll(`
+      SELECT
+        event_id::VARCHAR AS eventId,
+        epoch_ms(timestamp) AS ts,
+        ua_full_version AS uaFullVersion,
+        platform,
+        platform_version AS platformVersion,
+        model,
+        mobile,
+        brands,
+        arch,
+        bitness,
+        form_factors AS formFactors,
+        accept_language AS acceptLanguage
+      FROM device_env_server
+    `)
+    expect(serverRows.getRowObjects()).toEqual([
       {
         eventId: '00000000-0000-4000-8000-000000000002',
         ts: 0n,
@@ -157,38 +155,35 @@ describe('device_env DDL', () => {
         acceptLanguage: '',
       },
     ])
-    expect(
-      (
-        await engineOf(handle).reader.runAndReadAll(`
-          SELECT
-            event_id::VARCHAR AS eventId,
-            epoch_ms(timestamp) AS ts,
-            screen_w AS screenW,
-            screen_h AS screenH,
-            avail_w AS availW,
-            avail_h AS availH,
-            viewport_w AS viewportW,
-            viewport_h AS viewportH,
-            dpr,
-            color_depth AS colorDepth,
-            touch_points AS touchPoints,
-            pointer,
-            hover,
-            color_scheme AS colorScheme,
-            reduced_motion AS reducedMotion,
-            net_effective_type AS netEffectiveType,
-            net_downlink AS netDownlink,
-            net_rtt AS netRtt,
-            net_save_data AS netSaveData,
-            locale,
-            timezone,
-            hardware_concurrency AS hardwareConcurrency,
-            device_memory AS deviceMemory,
-            has_static AS hasStatic
-          FROM device_env_client
-        `)
-      ).getRowObjects(),
-    ).toEqual([
+    const clientRows = await engineOf(handle).reader.runAndReadAll(`
+      SELECT
+        event_id::VARCHAR AS eventId,
+        epoch_ms(timestamp) AS ts,
+        screen_w AS screenW,
+        screen_h AS screenH,
+        avail_w AS availW,
+        avail_h AS availH,
+        viewport_w AS viewportW,
+        viewport_h AS viewportH,
+        dpr,
+        color_depth AS colorDepth,
+        touch_points AS touchPoints,
+        pointer,
+        hover,
+        color_scheme AS colorScheme,
+        reduced_motion AS reducedMotion,
+        net_effective_type AS netEffectiveType,
+        net_downlink AS netDownlink,
+        net_rtt AS netRtt,
+        net_save_data AS netSaveData,
+        locale,
+        timezone,
+        hardware_concurrency AS hardwareConcurrency,
+        device_memory AS deviceMemory,
+        has_static AS hasStatic
+      FROM device_env_client
+    `)
+    expect(clientRows.getRowObjects()).toEqual([
       {
         eventId: '00000000-0000-4000-8000-000000000002',
         ts: 0n,

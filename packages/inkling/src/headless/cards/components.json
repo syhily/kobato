@@ -1,0 +1,5 @@
+{
+  "tailwind": {
+    "css": "../../../../../apps/sayaka/src/styles/public.css"
+  }
+}

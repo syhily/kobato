@@ -10,10 +10,18 @@ import { TaskCard } from '@/ui/jobs/TaskCard'
 function TasksSkeleton() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Skeleton className="h-48" />
-      <Skeleton className="h-48" />
-      <Skeleton className="h-48" />
-      <Skeleton className="h-48" />
+      <div className="h-48">
+        <Skeleton fill />
+      </div>
+      <div className="h-48">
+        <Skeleton fill />
+      </div>
+      <div className="h-48">
+        <Skeleton fill />
+      </div>
+      <div className="h-48">
+        <Skeleton fill />
+      </div>
     </div>
   )
 }

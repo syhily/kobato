@@ -130,10 +130,10 @@ export function FriendsView() {
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder={t('admin.friends.searchPlaceholder')}
                 aria-label={t('admin.friends.searchAria')}
-                className="pl-9"
+                iconStart="default"
               />
             </div>
-            <div className="flex h-9 items-center gap-2 rounded-sm border border-line-muted px-3 transition-[color,box-shadow] focus-within:border-ring focus-within:shadow-focus">
+            <div className="flex h-9 items-center gap-2 rounded-sm border border-line-muted px-3 transition-interactive focus-within:border-ring focus-within:shadow-focus">
               <Checkbox
                 id="friends-include-hidden"
                 checked={includeHidden}

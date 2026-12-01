@@ -20,8 +20,8 @@ export function ChunkReloadOverlay() {
       aria-label={t('public.chrome.loadingLatest')}
       className={cn('fixed inset-0 flex items-center justify-center', 'bg-surface-body', 'z-(--z-nav-splash)')}
     >
-      <div className="relative aspect-[1237/300] w-[min(80vw,560px)]">
-        <BrandLogo alt="" className="h-full w-full select-none" draggable={false} />
+      <div className="relative aspect-1237/300 w-logo-max">
+        <BrandLogo alt="" fill draggable={false} />
       </div>
     </output>
   )

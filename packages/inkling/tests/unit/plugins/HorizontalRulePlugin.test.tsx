@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -24,7 +25,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [HorizontalRuleNode],
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -63,10 +64,10 @@ describe('HorizontalRulePlugin shortcut listener', () => {
     })
     vi.spyOn(window, 'getSelection').mockImplementation(() => {
       const dom = lastAnchorKey ? editor.getElementByKey(lastAnchorKey) : null
-      return {
+      return unsafeCast<Selection>({
         anchorNode: dom?.firstChild ?? null,
-        setBaseAndExtent: () => {},
-      } as unknown as Selection
+        setBaseAndExtent: () => undefined,
+      })
     })
   }
 

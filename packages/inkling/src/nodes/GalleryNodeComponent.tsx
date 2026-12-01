@@ -1,4 +1,4 @@
-import type { GalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import type { GalleryNodeInstance } from '@kobato/inkling/nodes/GalleryNode'
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
@@ -122,7 +122,7 @@ export function GalleryNodeComponent({
   )
 }
 
-export function renderGalleryCard(node: GalleryNode) {
+export function renderGalleryCard(node: GalleryNodeInstance) {
   return (
     <GalleryNodeComponent
       captionEditor={node.__captionEditor}

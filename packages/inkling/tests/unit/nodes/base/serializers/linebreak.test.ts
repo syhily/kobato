@@ -1,7 +1,8 @@
 import type { ElementNode, HTMLConfig, LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
-import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/index'
+import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/inkling-default-nodes'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -12,7 +13,7 @@ describe('Serializers: linebreak', function () {
   let editor: LexicalEditor
 
   beforeEach(function () {
-    editor = createHeadlessEditor({ nodes: DEFAULT_BASE_NODES, html: DEFAULT_CONFIG.html as HTMLConfig })
+    editor = createHeadlessEditor({ nodes: DEFAULT_BASE_NODES, html: unsafeCast<HTMLConfig>(DEFAULT_CONFIG.html) })
   })
 
   describe('import', function () {
@@ -45,10 +46,10 @@ describe('Serializers: linebreak', function () {
 
             expect(nodes.length).toBe(1)
             expect(nodes[0].getType()).toBe('paragraph')
-            expect((nodes[0] as ElementNode).getChildren().length).toBe(3)
-            expect((nodes[0] as ElementNode).getChildren()[0].getType()).toBe('extended-text')
-            expect((nodes[0] as ElementNode).getChildren()[1].getType()).toBe('linebreak')
-            expect((nodes[0] as ElementNode).getChildren()[2].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren().length).toBe(3)
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[1].getType()).toBe('linebreak')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[2].getType()).toBe('extended-text')
           },
         ),
       )
@@ -67,16 +68,16 @@ describe('Serializers: linebreak', function () {
             expect(nodes.length).toBe(3)
 
             expect(nodes[0].getType()).toBe('paragraph')
-            expect((nodes[0] as ElementNode).getChildren().length).toBe(1)
-            expect((nodes[0] as ElementNode).getChildren()[0].getType()).toBe('extended-text')
-            expect((nodes[0] as ElementNode).getChildren()[0].getTextContent()).toBe('Before')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren().length).toBe(1)
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getTextContent()).toBe('Before')
 
             expect(nodes[1].getType()).toBe('linebreak')
 
             expect(nodes[2].getType()).toBe('paragraph')
-            expect((nodes[2] as ElementNode).getChildren().length).toBe(1)
-            expect((nodes[2] as ElementNode).getChildren()[0].getType()).toBe('extended-text')
-            expect((nodes[2] as ElementNode).getChildren()[0].getTextContent()).toBe('After')
+            expect(unsafeCast<ElementNode>(nodes[2]).getChildren().length).toBe(1)
+            expect(unsafeCast<ElementNode>(nodes[2]).getChildren()[0].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[2]).getChildren()[0].getTextContent()).toBe('After')
           },
         ),
       )
@@ -92,14 +93,14 @@ describe('Serializers: linebreak', function () {
 
             expect(nodes.length).toBe(2)
             expect(nodes[0].getType()).toBe('paragraph')
-            expect((nodes[0] as ElementNode).getChildren().length).toBe(1)
-            expect((nodes[0] as ElementNode).getChildren()[0].getType()).toBe('extended-text')
-            expect((nodes[0] as ElementNode).getChildren()[0].getTextContent()).toBe('Before')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren().length).toBe(1)
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[0]).getChildren()[0].getTextContent()).toBe('Before')
 
             expect(nodes[1].getType()).toBe('paragraph')
-            expect((nodes[1] as ElementNode).getChildren().length).toBe(1)
-            expect((nodes[1] as ElementNode).getChildren()[0].getType()).toBe('extended-text')
-            expect((nodes[1] as ElementNode).getChildren()[0].getTextContent()).toBe('After')
+            expect(unsafeCast<ElementNode>(nodes[1]).getChildren().length).toBe(1)
+            expect(unsafeCast<ElementNode>(nodes[1]).getChildren()[0].getType()).toBe('extended-text')
+            expect(unsafeCast<ElementNode>(nodes[1]).getChildren()[0].getTextContent()).toBe('After')
           },
         ),
       )

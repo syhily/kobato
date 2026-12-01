@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DRAG_DROP_PASTE } from '@lexical/rich-text'
 import { $getRoot, COMMAND_PRIORITY_LOW, createEditor, DROP_COMMAND, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -97,7 +98,7 @@ describe('file drop', () => {
       registerFileDropCommands(editor, PORTS)
       editor.registerCommand(DRAG_DROP_PASTE, busHandler, COMMAND_PRIORITY_LOW)
 
-      const event = new Event('drop', { bubbles: true }) as DragEvent
+      const event = unsafeCast<DragEvent>(new Event('drop', { bubbles: true }))
       Object.defineProperty(event, 'dataTransfer', { value: { files: [createFile('a.png', 'image/png')] } })
 
       const handled = editor.dispatchCommand(DROP_COMMAND, event)
@@ -109,7 +110,7 @@ describe('file drop', () => {
     it('ignores drops with no files', () => {
       registerFileDropCommands(editor, PORTS)
 
-      const event = new Event('drop', { bubbles: true }) as DragEvent
+      const event = unsafeCast<DragEvent>(new Event('drop', { bubbles: true }))
       Object.defineProperty(event, 'dataTransfer', { value: { files: [] } })
 
       expect(editor.dispatchCommand(DROP_COMMAND, event)).toBe(false)
@@ -126,7 +127,7 @@ describe('file drop', () => {
 
   describe('registerDragOverSuppression', () => {
     function dragEvent(type: string, target: Element): DragEvent {
-      const event = new Event(type, { bubbles: true, cancelable: true }) as DragEvent
+      const event = unsafeCast<DragEvent>(new Event(type, { bubbles: true, cancelable: true }))
       Object.defineProperty(event, 'dataTransfer', { value: {} })
       Object.defineProperty(event, 'target', { value: target })
       return event
@@ -161,7 +162,7 @@ describe('file drop', () => {
       registerDragOverSuppression(editor)
       await tick()
 
-      const event = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent
+      const event = unsafeCast<DragEvent>(new Event('drop', { bubbles: true, cancelable: true }))
       Object.defineProperty(event, 'dataTransfer', {
         value: { getData: (mime: string) => (mime === MIME_TEXT_HTML ? '<p>dropped html</p>' : '') },
       })
@@ -181,7 +182,7 @@ describe('file drop', () => {
       await tick()
       selectionMock.forceNull = true
 
-      const event = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent
+      const event = unsafeCast<DragEvent>(new Event('drop', { bubbles: true, cancelable: true }))
       Object.defineProperty(event, 'dataTransfer', {
         value: { getData: (mime: string) => (mime === MIME_TEXT_HTML ? '<p>dropped html</p>' : '') },
       })

@@ -141,7 +141,7 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
           <CardTitle>{t('admin.users.ops.title')}</CardTitle>
           <CardDescription>{t('admin.users.ops.description')}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+        <CardContent layout="stack-sm">
           {user.id !== currentUserId && user.role !== null && (
             <div className="flex flex-col gap-2">
               <Label htmlFor="user-role">{t('admin.users.ops.role')}</Label>
@@ -172,7 +172,7 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
                   })
                 }}
               >
-                <SelectTrigger id="user-role" className="w-full">
+                <SelectTrigger id="user-role" full>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

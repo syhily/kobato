@@ -112,9 +112,7 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                   onCheckedChange={field.onChange}
                   save={save}
                 />
-                <FieldLabel htmlFor="scheduled-enabled" className="font-normal">
-                  {t('admin.settings.shared.toggle.on')}
-                </FieldLabel>
+                <FieldLabel htmlFor="scheduled-enabled">{t('admin.settings.shared.toggle.on')}</FieldLabel>
               </div>
             )}
           />
@@ -161,9 +159,11 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                       onValueChange={(v) => field.onChange(Number(v))}
                       save={save}
                     >
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
+                      <div className="w-24">
+                        <SelectTrigger full>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </div>
                       <SelectContent>
                         {HOURS.map((h) => (
                           <SelectItem key={h} value={String(h)}>
@@ -186,9 +186,11 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                       save={save}
                       items={MINUTES.map((m) => ({ value: String(m), label: String(m).padStart(2, '0') }))}
                     >
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
+                      <div className="w-24">
+                        <SelectTrigger full>
+                          <SelectValue />
+                        </SelectTrigger>
+                      </div>
                       <SelectContent>
                         {MINUTES.map((m) => (
                           <SelectItem key={m} value={String(m)}>
@@ -273,7 +275,7 @@ export function BackupScheduleForm({ backup }: BackupScheduleFormProps) {
                       onCheckedChange={field.onChange}
                       save={save}
                     />
-                    <FieldLabel htmlFor="retention-enabled" className="font-normal">
+                    <FieldLabel htmlFor="retention-enabled">
                       {t('admin.settings.backup.schedule.retentionToggle')}
                     </FieldLabel>
                   </div>

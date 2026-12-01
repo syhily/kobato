@@ -1,7 +1,9 @@
 import { accountContract } from '@kobato/api/account-contract'
 import { adminContract } from '@kobato/api/admin-contract'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicContract } from '@kobato/api/public-contract'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { isContractProcedure } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
@@ -60,7 +62,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
     if (isContractProcedure(node)) {
       leaves.set(path, node)
     } else if (typeof node === 'object' && node !== null) {
-      for (const [nestedPath, nestedLeaf] of leavesOf(node as Record<string, unknown>, path)) {
+      for (const [nestedPath, nestedLeaf] of leavesOf(assertRecord(node), path)) {
         leaves.set(nestedPath, nestedLeaf)
       }
     }
@@ -69,7 +71,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function publicReadMetaOf(leaf: unknown): unknown {
-  return (leaf as { '~orpc': { meta: { publicRead?: unknown } } })['~orpc'].meta.publicRead
+  return unsafeCast<{ '~orpc': { meta: { publicRead?: unknown } } }>(leaf)['~orpc'].meta.publicRead
 }
 
 describe('isPublicReadRpcPath', () => {

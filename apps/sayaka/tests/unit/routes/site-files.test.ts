@@ -191,8 +191,9 @@ describe('manifest.webmanifest — bootstrap facts', () => {
     async (locale) => {
       const response = await manifestFor(locale, { siteIdentity: { title: 'Test Blog' }, assets: { branding: {} } })
       expect(response.headers.get('Content-Language')).toBe(locale)
-      const body = (await response.text()) as string
-      const json = JSON.parse(body) as { lang: string; name: string; icons: unknown[]; display: string }
+      const json = unsafeCast<{ lang: string; name: string; icons: unknown[]; display: string }>(
+        JSON.parse(await response.text()),
+      )
       expect(json.lang).toBe(locale)
       expect(json.name).toBe('Test Blog')
       expect(json.icons).toHaveLength(2)
@@ -210,7 +211,7 @@ describe('manifest.webmanifest — bootstrap facts', () => {
 
   it('falls back to the hard-coded name and the bootstrap locale when the bundle is null', async () => {
     const response = await manifestFor('zh-CN', {})
-    const json = JSON.parse((await response.text()) as string) as { name: string; lang: string }
+    const json = unsafeCast<{ name: string; lang: string }>(JSON.parse(await response.text()))
     expect(json.name).toBe('Site')
     expect(json.lang).toBe('zh-CN')
   })

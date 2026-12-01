@@ -32,7 +32,7 @@ export function BackupPasswordDialog({ title, description, pending, onSubmit, on
         }
       }}
     >
-      <AlertDialogContent className="sm:max-w-sm">
+      <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -53,7 +53,7 @@ export function BackupPasswordDialog({ title, description, pending, onSubmit, on
             disabled={pending}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <AlertDialogFooter className="mt-4">
+          <AlertDialogFooter spacing="lg">
             <AlertDialogCancel disabled={pending}>{t('common.action.cancel')}</AlertDialogCancel>
             <AlertDialogAction type="submit" disabled={pending || password === ''}>
               {pending ? t('admin.settings.backup.password.verifying') : t('common.action.confirm')}

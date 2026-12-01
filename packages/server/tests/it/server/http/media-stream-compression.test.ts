@@ -2,6 +2,7 @@ import type { ServerType } from '@hono/node-server'
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { resetBlogSettingsForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -69,7 +70,7 @@ async function postProcedure(path: string, input: Record<string, unknown>): Prom
 }
 
 async function jsonAnswer(response: Response): Promise<{ json: Record<string, unknown> }> {
-  return (await response.json()) as { json: Record<string, unknown> }
+  return unsafeCast<{ json: Record<string, unknown> }>(await response.json())
 }
 
 describe('media stream answers over the real compressed perimeter', () => {
@@ -93,7 +94,8 @@ describe('media stream answers over the real compressed perimeter', () => {
       ifNoneMatch: etag ?? '',
     })
     expect(conditional.status).toBe(200)
-    expect((await jsonAnswer(conditional)).json).toMatchObject({ kind: 'not-modified', etag })
+    const awaited1 = await jsonAnswer(conditional)
+    expect(awaited1.json).toMatchObject({ kind: 'not-modified', etag })
   })
 
   it('serves a compressible ≥1 KiB embedded ttf uncompressed with a strong etag and exact revalidation', async () => {
@@ -114,6 +116,7 @@ describe('media stream answers over the real compressed perimeter', () => {
 
     const conditional = await postProcedure('/public/fonts/embedded', { path, ifNoneMatch: etag ?? '' })
     expect(conditional.status).toBe(200)
-    expect((await jsonAnswer(conditional)).json).toMatchObject({ kind: 'not-modified', etag })
+    const awaited2 = await jsonAnswer(conditional)
+    expect(awaited2.json).toMatchObject({ kind: 'not-modified', etag })
   })
 })

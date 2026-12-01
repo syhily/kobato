@@ -20,7 +20,7 @@ const TabView = ({
   return (
     <>
       <div
-        className={`no-scrollbar border-grey-300 dark:border-grey-900 flex gap-4 border-b ${tabs.length > 1 ? 'w-full px-6' : 'mx-6'}`}
+        className={`flex gap-4 border-b border-grey-300 dark:border-grey-900 ${tabs.length > 1 ? 'w-full px-6' : 'mx-6'}`}
       >
         {tabs.map((tab: { id: string; label: string }) => (
           <button

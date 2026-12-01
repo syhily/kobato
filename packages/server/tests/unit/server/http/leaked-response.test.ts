@@ -1,5 +1,6 @@
 import type { Hono } from 'hono'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -24,7 +25,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
   it('returns the original response when fetch succeeds', async () => {
     const ok = new Response('hi', { status: 200 })
     const app = makeApp(() => ok)
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     const res = await app.fetch(new Request('https://example.com'))
     expect(res).toBe(ok)
   })
@@ -34,7 +35,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
     const app = makeApp(() => {
       throw leaked
     })
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     const res = await app.fetch(new Request('https://example.com'))
     expect(res).toBe(leaked)
   })
@@ -44,7 +45,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
     const app = makeApp(async () => {
       throw leaked
     })
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     const res = await app.fetch(new Request('https://example.com'))
     expect(res).toBe(leaked)
   })
@@ -54,7 +55,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
     const app = makeApp(() => {
       throw leaked
     })
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     await app.fetch(new Request('https://example.com/admin/signin?action=login&token=one-time-secret'))
     const warns = leakedResponseWarns()
     expect(warns).toHaveLength(1)
@@ -66,7 +67,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
     const app = makeApp(() => {
       throw new Error('boom')
     })
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     expect(() => app.fetch(new Request('https://example.com'))).toThrow('boom')
   })
 
@@ -74,7 +75,7 @@ describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', (
     const app = makeApp(async () => {
       throw new Error('async boom')
     })
-    wrapFetchWithLeakedResponseHandler(app as unknown as Hono)
+    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
     await expect(app.fetch(new Request('https://example.com'))).rejects.toThrow('async boom')
   })
 })

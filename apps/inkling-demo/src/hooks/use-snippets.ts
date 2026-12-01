@@ -1,4 +1,4 @@
-import type { SnippetItem } from '@kobato/inkling'
+import type { SnippetItem } from '@kobato/inkling/context/InklingHostIntegrationContext'
 
 import { useState } from 'react'
 

@@ -2,7 +2,7 @@ import type { GalleryImage } from '@kobato/inkling/types/gallery'
 
 import { createGalleryImagesMirror, type GalleryImagesMirror } from '@kobato/inkling/hooks/gallery-images-mirror'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
-import { $isGalleryNode } from '@kobato/inkling/nodes/base/index'
+import { $isGalleryNode } from '@kobato/inkling/nodes/base/nodes/gallery/GalleryNode'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getNodeByKey, type NodeKey } from 'lexical'
 import { useEffect, useState, useSyncExternalStore } from 'react'

@@ -40,16 +40,16 @@ function PageStatusText({ page }: { page: AdminPageDto }) {
   }
   if (!page.published) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-pink-500">
-        <span className="size-1.5 rounded-full bg-pink-500" />
+      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-draft-fg">
+        <span className="size-1.5 rounded-full bg-status-draft-fg" />
         {t('admin.content.status.draft')}
       </span>
     )
   }
   if (page.publishedRevisionId === null) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-amber-600">
-        <span className="size-1.5 rounded-full bg-amber-600" />
+      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-warn-fg">
+        <span className="size-1.5 rounded-full bg-status-warn-fg" />
         {t('admin.content.status.draftOnly')}
       </span>
     )
@@ -72,9 +72,9 @@ export function PageRow({ page }: PageRowProps) {
       )}
       data-deleted={isDeleted || undefined}
     >
-      <div className="relative aspect-[16/10] w-admin-thumb flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
         {page.cover ? (
-          <Image src={page.cover} alt="" width={200} height={125} className="size-full object-cover" loading="lazy" />
+          <Image src={page.cover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
             <ImageIcon className="size-5" />

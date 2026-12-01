@@ -12,7 +12,7 @@ import { LikeButton, LikeShare } from '@/ui/LikeActions'
 
 const queryMocks = mockTanstackQuery()
 
-queryMocks.mutation = { isPending: false, mutate: vi.fn(), mutateAsync: vi.fn() }
+queryMocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, isError: false, isSuccess: false }
 
 vi.mock('@/ui/comments/use-comment-guest', () => ({
   useCommentGuest: () => ({
@@ -93,7 +93,11 @@ describe('snapshot: CommentActions', () => {
     const html = stableHtml(
       renderInRouter(
         <Leaf>
-          <CommentActions comment={makeComment({ ...aliceComment })} onEditAdmin={() => {}} onEditOwn={() => {}} />
+          <CommentActions
+            comment={makeComment({ ...aliceComment })}
+            onEditAdmin={() => undefined}
+            onEditOwn={() => undefined}
+          />
         </Leaf>,
         '/posts/1',
       ),
@@ -113,8 +117,8 @@ describe('snapshot: CommentActions', () => {
         <Leaf>
           <CommentActions
             comment={makeComment({ ...aliceComment, id: '7', isPending: true })}
-            onEditAdmin={() => {}}
-            onEditOwn={() => {}}
+            onEditAdmin={() => undefined}
+            onEditOwn={() => undefined}
           />
         </Leaf>,
         '/admin',
@@ -133,8 +137,8 @@ describe('snapshot: CommentActions', () => {
         <Leaf>
           <CommentActions
             comment={makeComment({ ...aliceComment, isPending: false })}
-            onEditAdmin={() => {}}
-            onEditOwn={() => {}}
+            onEditAdmin={() => undefined}
+            onEditOwn={() => undefined}
           />
         </Leaf>,
         '/admin',
@@ -152,8 +156,8 @@ describe('snapshot: CommentActions', () => {
         <Leaf>
           <CommentActions
             comment={makeComment({ ...aliceComment, id: '42', userId: '42' })}
-            onEditAdmin={() => {}}
-            onEditOwn={() => {}}
+            onEditAdmin={() => undefined}
+            onEditOwn={() => undefined}
           />
         </Leaf>,
         '/posts/1',
@@ -178,8 +182,8 @@ describe('snapshot: CommentActions', () => {
               userId: '42',
               deleteRequestedAt: '2024-06-01T00:00:00.000Z',
             })}
-            onEditAdmin={() => {}}
-            onEditOwn={() => {}}
+            onEditAdmin={() => undefined}
+            onEditOwn={() => undefined}
           />
         </Leaf>,
         '/posts/1',
@@ -195,7 +199,7 @@ describe('snapshot: CommentReplyForm', () => {
   it('renders the top-level (no reply target) form with name / email / link fields', () => {
     const html = stableHtml(
       renderInRouter(
-        <CommentReplyForm commentKey="post-1" replyToId={0} onCancel={() => {}} onReplied={() => {}} />,
+        <CommentReplyForm commentKey="post-1" replyToId={0} onCancel={() => undefined} onReplied={() => undefined} />,
         '/posts/1',
       ),
     )
@@ -222,8 +226,8 @@ describe('snapshot: CommentReplyForm', () => {
           commentKey="post-1"
           replyToId={42}
           replyTarget={replyTarget}
-          onCancel={() => {}}
-          onReplied={() => {}}
+          onCancel={() => undefined}
+          onReplied={() => undefined}
         />,
         '/posts/1',
       ),
@@ -239,7 +243,7 @@ describe('snapshot: CommentReplyForm', () => {
     try {
       const html = stableHtml(
         renderInRouter(
-          <CommentReplyForm commentKey="post-1" replyToId={0} onCancel={() => {}} onReplied={() => {}} />,
+          <CommentReplyForm commentKey="post-1" replyToId={0} onCancel={() => undefined} onReplied={() => undefined} />,
           '/posts/1',
         ),
       )

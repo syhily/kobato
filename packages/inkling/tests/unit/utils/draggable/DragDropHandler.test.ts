@@ -139,7 +139,7 @@ describe('DragDropHandler', () => {
   function initiateDrag(containerName: string) {
     const containerElement = createContainer(containerName)
     handler.registerContainer(containerElement, createHandlers())
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
 
     const img = document.createElement('img')
     img.width = 100
@@ -219,8 +219,8 @@ describe('DragDropHandler', () => {
     const containerElement = createContainer('null-resolution')
     const handlers = createHandlers()
     handler.registerContainer(containerElement, handlers)
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
-    const droppable = containerElement.querySelector('.droppable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
+    const droppable = containerElement.querySelector<HTMLElement>('.droppable')!
     document.elementFromPoint = vi.fn(() => droppable)
 
     const img = document.createElement('img')
@@ -284,7 +284,7 @@ describe('DragDropHandler', () => {
   it('does not initiate drag on right click', () => {
     const containerElement = createContainer('rightclick')
     handler.registerContainer(containerElement, createHandlers())
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
 
     const mouseDown = new MouseEvent('mousedown', {
       bubbles: true,
@@ -308,7 +308,7 @@ describe('DragDropHandler', () => {
   it('does not initiate drag when drag disabled element is target', () => {
     const containerElement = createContainer('dragdisabled')
     handler.registerContainer(containerElement, createHandlers())
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
 
     const dragDisabled = document.createElement('div')
     dragDisabled.dataset.inklingDndDisabled = 'true'
@@ -338,7 +338,7 @@ describe('DragDropHandler', () => {
     handler = new DragDropHandler({ editorContainerElement: editorContainer })
     handler.registerContainer(containerElement, createHandlers())
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.width = 100
     img.height = 100
@@ -363,7 +363,7 @@ describe('DragDropHandler', () => {
 
     const containerElement = createContainer('indicator-scope')
     ownHandler.registerContainer(containerElement, createHandlers())
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.width = 100
     img.height = 100
@@ -393,7 +393,7 @@ describe('DragDropHandler', () => {
     handler = new DragDropHandler({ editorContainerElement: lexicalEditor })
     handler.registerContainer(containerElement, createHandlers())
 
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.width = 100
     img.height = 100
@@ -424,7 +424,7 @@ describe('DragDropHandler', () => {
   function dragIn(handler: DragDropHandler, containerName: string) {
     const containerElement = createContainer(containerName)
     handler.registerContainer(containerElement, createHandlers())
-    const draggable = containerElement.querySelector('.draggable') as HTMLElement
+    const draggable = containerElement.querySelector<HTMLElement>('.draggable')!
     const img = document.createElement('img')
     img.width = 100
     img.height = 100

@@ -30,7 +30,7 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="none">
-      <AppSidebarHeader className="px-8 pt-10 pb-0" siteTitle={siteTitle} />
+      <AppSidebarHeader siteTitle={siteTitle} />
       <AppSidebarContent
         role={currentUser.role}
         unreadCount={unreadCount}
@@ -40,7 +40,6 @@ export function AppSidebar({
         userCount={userCount}
       />
       <AppSidebarFooter
-        className="gap-0 p-5"
         id={currentUser.id}
         name={currentUser.name}
         email={currentUser.email}

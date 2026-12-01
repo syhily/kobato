@@ -1,16 +1,18 @@
 import type { Browser } from '@playwright/test'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { relaunchingOnLoss } from '@kobato/fonts/scripts/bench/browser'
 import { describe, expect, it, vi } from 'vitest'
 
 const lost = (): Error =>
   new Error('page.goto: Target page, context or browser has been closed\nCall log:\n  - navigating')
-const fakeBrowser = (): Browser => ({ close: vi.fn(async () => undefined) }) as unknown as Browser
+const fakeBrowser = (close: () => Promise<void>): Browser => unsafeCast<Browser>({ close })
 
 describe('bench browser', () => {
   it('relaunches the browser when it was lost and repeats the work', async () => {
-    const first = fakeBrowser()
-    const second = fakeBrowser()
+    const firstClose = vi.fn(async (): Promise<void> => undefined)
+    const first = fakeBrowser(firstClose)
+    const second = fakeBrowser(vi.fn(async (): Promise<void> => undefined))
     const launch = vi.fn(async () => second)
     const run = vi.fn().mockRejectedValueOnce(lost()).mockResolvedValueOnce('measured')
     const log = vi.fn()
@@ -19,7 +21,7 @@ describe('bench browser', () => {
     expect(outcome.value).toBe('measured')
     expect(run).toHaveBeenCalledTimes(2)
     expect(run.mock.calls[1]).toEqual([second])
-    expect(first.close).toHaveBeenCalledTimes(1)
+    expect(firstClose).toHaveBeenCalledTimes(1)
     expect(launch).toHaveBeenCalledTimes(1)
     expect(log).toHaveBeenCalledWith(
       'the browser went away (page.goto: Target page, context or browser has been closed) — relaunching, attempt 2 of 3',
@@ -27,7 +29,7 @@ describe('bench browser', () => {
   })
 
   it('does not retry any other failure', async () => {
-    const browser = fakeBrowser()
+    const browser = fakeBrowser(vi.fn(async (): Promise<void> => undefined))
     const launch = vi.fn()
     const run = vi.fn().mockRejectedValue(new Error('page.goto: Timeout 30000ms exceeded'))
     await expect(relaunchingOnLoss(vi.fn(), browser, run, launch)).rejects.toThrow(/Timeout/)
@@ -36,7 +38,11 @@ describe('bench browser', () => {
   })
 
   it('gives up after three attempts', async () => {
-    const browsers = [fakeBrowser(), fakeBrowser(), fakeBrowser()]
+    const browsers = [
+      fakeBrowser(vi.fn(async (): Promise<void> => undefined)),
+      fakeBrowser(vi.fn(async (): Promise<void> => undefined)),
+      fakeBrowser(vi.fn(async (): Promise<void> => undefined)),
+    ]
     const launch = vi.fn().mockResolvedValueOnce(browsers[1]!).mockResolvedValueOnce(browsers[2]!)
     const run = vi.fn().mockRejectedValue(lost())
     await expect(relaunchingOnLoss(vi.fn(), browsers[0]!, run, launch)).rejects.toThrow(/has been closed/)

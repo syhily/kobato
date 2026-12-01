@@ -34,7 +34,7 @@ describe('useDocumentClock', () => {
 
   it('renders the document instant first (SSR/hydration parity), then switches to the live client clock after mount', async () => {
     const { renders } = setup(LOADER_NOW)
-    await act(async () => {})
+    await act(async () => undefined)
 
     expect(renders[0]).toBe(LOADER_NOW)
     expect(renders.at(-1)).toBe(CLIENT_NOW)
@@ -42,7 +42,7 @@ describe('useDocumentClock', () => {
 
   it('falls back to the client clock before mount when the document carries no instant', async () => {
     const { renders } = setup()
-    await act(async () => {})
+    await act(async () => undefined)
 
     expect(renders[0]).toBe(CLIENT_NOW)
     expect(renders.at(-1)).toBe(CLIENT_NOW)
@@ -50,9 +50,11 @@ describe('useDocumentClock', () => {
 
   it('refreshes the client clock every minute so a long-lived tab rolls over', async () => {
     const { renders } = setup(LOADER_NOW)
-    await act(async () => {})
+    await act(async () => undefined)
 
-    act(() => vi.advanceTimersByTime(60_000))
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
 
     expect(renders.at(-1)).toBe('2026-08-01T00:31:00.000Z')
   })

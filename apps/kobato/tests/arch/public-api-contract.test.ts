@@ -1,4 +1,5 @@
 import { apiContract } from '@kobato/api/contract'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { publicContract } from '@kobato/api/public-contract'
 import { describe, expect, it } from 'vitest'
 
@@ -86,7 +87,7 @@ function isContractProcedure(value: unknown): value is ContractProcedure {
   if (typeof value !== 'object' || value === null || !('~orpc' in value)) {
     return false
   }
-  const meta = (value as { '~orpc': unknown })['~orpc']
+  const meta = unsafeCast<{ '~orpc': unknown }>(value)['~orpc']
   return typeof meta === 'object' && meta !== null && 'route' in meta
 }
 

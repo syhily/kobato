@@ -81,9 +81,9 @@ export function PostRow({ post, onFilterCategory }: PostRowProps) {
       )}
       data-deleted={isDeleted || undefined}
     >
-      <div className="relative aspect-[16/10] w-admin-thumb flex-shrink-0 overflow-hidden rounded-xl bg-muted">
+      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
         {post.cover ? (
-          <Image src={post.cover} alt="" width={200} height={125} className="size-full object-cover" loading="lazy" />
+          <Image src={post.cover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
             <ImageIcon className="size-5" />

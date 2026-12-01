@@ -1,7 +1,8 @@
 import CardContext, { type CardContextValue } from '@kobato/inkling/context/CardContext'
 import { TKHandleContext } from '@kobato/inkling/context/TKHandleContext'
 import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
-import { ExtendedTextNode, TKNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { createTKHandle, type TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
@@ -57,7 +58,7 @@ describe('TKPlugin', () => {
     editor = createTestEditor({ headless: false })
     mockComposerEditor(editor)
 
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const cardValue = createCardContextValue()
     expect(() => {
@@ -91,7 +92,7 @@ describe('TKPlugin', () => {
 
   it('renders TK indicators for top-level editor', () => {
     editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector('[data-lexical-editor]') as HTMLElement)
+    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
     mockComposerEditor(editor)
 
     const paragraph = document.createElement('p')
@@ -120,7 +121,7 @@ describe('TKPlugin', () => {
 
   it('does not render indicator when parent container is missing', () => {
     editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector('[data-lexical-editor]') as HTMLElement)
+    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
     mockComposerEditor(editor)
 
     handle.setState({
@@ -140,7 +141,7 @@ describe('TKPlugin', () => {
 
   it('removes editor on unmount', () => {
     editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector('[data-lexical-editor]') as HTMLElement)
+    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
     mockComposerEditor(editor)
 
     const removeEditor = vi.spyOn(handle, 'removeEditor')
@@ -154,7 +155,7 @@ describe('TKPlugin', () => {
 
   it('wires the real TK matcher and node classes into useInklingTextEntity', () => {
     editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector('[data-lexical-editor]') as HTMLElement)
+    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
     mockComposerEditor(editor)
 
     const cardValue = createCardContextValue()
@@ -169,7 +170,7 @@ describe('TKPlugin', () => {
 
   it('the createTKNode passed to the hook builds a TKNode with the text content', async () => {
     editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector('[data-lexical-editor]') as HTMLElement)
+    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
     mockComposerEditor(editor)
 
     const cardValue = createCardContextValue()

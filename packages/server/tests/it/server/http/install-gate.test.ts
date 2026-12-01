@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
@@ -65,10 +66,13 @@ describe('honoInstallGateMiddleware', () => {
     const { honoInstallGateMiddleware } = await import('@kobato/server/http/middlewares/install-gate')
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
-      c.set('requestContext', {
-        url: normalizeDocumentUrl(new URL(c.req.url)),
-        db,
-      } as unknown as Env['Variables']['requestContext'])
+      c.set(
+        'requestContext',
+        unsafeCast<Env['Variables']['requestContext']>({
+          url: normalizeDocumentUrl(new URL(c.req.url)),
+          db,
+        }),
+      )
       await next()
     })
     app.use(honoInstallGateMiddleware)

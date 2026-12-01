@@ -1,6 +1,7 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
 import { setCsrfToken } from '@kobato/api/browser/client'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@kobato/api/browser/client', () => ({
@@ -17,7 +18,7 @@ vi.mock('@kobato/api/browser/client', () => ({
 const { orpc } = await import('@kobato/api/browser/client')
 
 function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
-  return {
+  return unsafeCast<ContentBootstrapOutput>({
     admin: false,
     currentUser: null,
     blogSettings: null,
@@ -28,7 +29,7 @@ function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): Content
     installState: 'installed',
     i18n: { locale: 'en-US', revision: 'root-loader-test', messages: {} },
     ...overrides,
-  } as ContentBootstrapOutput
+  })
 }
 
 async function importRoot() {
@@ -38,12 +39,12 @@ async function importRoot() {
 type RootClientLoaderArgs = Parameters<Awaited<ReturnType<typeof importRoot>>['clientLoader']>[0]
 
 function loaderArgs(path: string): RootClientLoaderArgs {
-  return {
+  return unsafeCast<RootClientLoaderArgs>({
     request: new Request(`http://localhost${path}`),
     params: {},
     context: undefined,
     serverLoader: () => Promise.resolve(),
-  } as unknown as RootClientLoaderArgs
+  })
 }
 
 describe('root clientLoader', () => {
@@ -72,13 +73,13 @@ describe('root clientLoader', () => {
 
     await expect(clientLoader(loaderArgs('/admin/signin'))).rejects.toMatchObject({
       status: 303,
-      headers: { get: expect.any(Function) },
+      headers: { get: unsafeCast<() => unknown>(expect.any(Function)) },
     })
     try {
       await clientLoader(loaderArgs('/admin/signin'))
     } catch (error) {
-      expect((error as Response).status).toBe(303)
-      expect((error as Response).headers.get('Location')).toBe('/admin/setup')
+      expect(unsafeCast<Response>(error).status).toBe(303)
+      expect(unsafeCast<Response>(error).headers.get('Location')).toBe('/admin/setup')
     }
   })
 

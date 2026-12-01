@@ -2,11 +2,19 @@ import { deployedBaselineJson, parseDeployedBaseline } from '@kobato/fonts/scrip
 import { syntheticResults } from '@kobato/fonts/tests/unit/scripts/bench/results-fixture'
 import { describe, expect, it } from 'vitest'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 describe('the deployed-package baseline', () => {
   it('reads back in the shape a fresh measurement records', () => {
     const measured = syntheticResults().pageCost.deployed
     const json = deployedBaselineJson(measured)
-    expect(Object.keys(JSON.parse(json))).toEqual([
+    const parsed: unknown = JSON.parse(json)
+    if (!isRecord(parsed)) {
+      throw new Error('deployedBaselineJson did not serialize into a JSON record')
+    }
+    expect(Object.keys(parsed)).toEqual([
       'schemaVersion',
       'measured',
       'source',

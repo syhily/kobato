@@ -1,5 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -92,8 +93,8 @@ describe('content/services/asset-url-backfill — backfillStorageAssetUrls', () 
 
     expect(result).toEqual({ contentRows: 1, posts: 1, pages: 1, friends: 0, categories: 1, skippedContentRows: 0 })
     expect(await postCover(postId)).toBe('/storage/images/cover.jpg')
-    const body = (await contentBodyOf(postId)) as LexicalEditorState
-    const srcs = body.root.children.map((node) => (node as unknown as { src: string }).src)
+    const body = unsafeCast<LexicalEditorState>(await contentBodyOf(postId))
+    const srcs = body.root.children.map((node) => unsafeCast<{ src: string }>(node).src)
     expect(srcs[0]).toBe('/storage/images/baked.jpg')
     expect(srcs[1]).toBe('/storage/images/resolved.jpg')
     expect(srcs[2]).toBe('https://external.example/hotlink.jpg')
@@ -145,11 +146,9 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
     expect(result.contentRows).toBe(1)
     expect(result.skippedContentRows).toBe(0)
     const row = contentRowOf(postId)
-    const body = row.body as LexicalEditorState
-    expect((body.root.children[0] as unknown as { src: string }).src).toBe('/storage/images/baked.jpg')
-    expect((body.root.children[1] as unknown as { content: string }).content).toContain(
-      'src="/storage/images/nested.jpg"',
-    )
+    const body = unsafeCast<LexicalEditorState>(row.body)
+    expect(unsafeCast<{ src: string }>(body.root.children[0]).src).toBe('/storage/images/baked.jpg')
+    expect(unsafeCast<{ content: string }>(body.root.children[1]).content).toContain('src="/storage/images/nested.jpg"')
     expect(row.bodyHtmlFeed).toContain('/storage/images/baked.jpg')
     expect(row.bodyHtmlFeed).toContain('/storage/images/nested.jpg')
     expect(row.bodyHtmlFeed).not.toContain(CDN)
@@ -187,8 +186,8 @@ describe('content/services/asset-url-backfill — Lexical bodies', () => {
     expect(result.skippedContentRows).toBe(1)
     expect(result.contentRows).toBe(1)
     expect(await contentBodyOf(garbageId)).toEqual({ not: 'a-body' })
-    const body = (await contentBodyOf(okId)) as LexicalEditorState
-    expect((body.root.children[1] as unknown as { src: string }).src).toBe('/storage/images/x.jpg')
+    const body = unsafeCast<LexicalEditorState>(await contentBodyOf(okId))
+    expect(unsafeCast<{ src: string }>(body.root.children[1]).src).toBe('/storage/images/x.jpg')
   })
 })
 

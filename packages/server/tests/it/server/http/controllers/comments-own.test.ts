@@ -72,8 +72,8 @@ describe('commentsOwnRouter — delete-request wire shape', () => {
     initAllBatchers(getDatabaseHandle())
   })
 
-  afterEach(() => {
-    resetAllBatchers()
+  afterEach(async () => {
+    await resetAllBatchers()
   })
 
   it('requestDeleteOwn returns the wire comment with the flag set', async () => {
@@ -113,8 +113,8 @@ describe('commentsOwnRouter.updateOwn', () => {
     initAllBatchers(getDatabaseHandle())
   })
 
-  afterEach(() => {
-    resetAllBatchers()
+  afterEach(async () => {
+    await resetAllBatchers()
   })
 
   it('returns the updated wire comment', async () => {

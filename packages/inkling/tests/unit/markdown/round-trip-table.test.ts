@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { lexicalStateToMarkdown, markdownToLexicalState } from '@kobato/inkling/markdown/round-trip'
 import { describe, expect, it } from 'vitest'
 
@@ -24,10 +25,10 @@ describe('Markdown round-trip: GFM tables', function () {
   it('marks the header row as first-row header cells in the tree', function () {
     const state = markdownToLexicalState('| a | b |\n| --- | --- |\n| c | d |')
 
-    const table = state.root.children[0] as unknown as {
+    const table = unsafeCast<{
       type: string
       children: Array<{ children: Array<{ headerState: number }> }>
-    }
+    }>(state.root.children[0])
     expect(table.type).toBe('table')
     expect(table.children[0].children.map((cell) => cell.headerState)).toEqual([1, 1])
     expect(table.children[1].children.map((cell) => cell.headerState)).toEqual([0, 0])
@@ -40,7 +41,7 @@ describe('Markdown round-trip: GFM tables', function () {
 
   it('leaves a pipe line without a divider as a literal paragraph', function () {
     const state = markdownToLexicalState('| a | b |')
-    expect((state.root.children[0] as unknown as { type: string }).type).toBe('paragraph')
+    expect(unsafeCast<{ type: string }>(state.root.children[0]).type).toBe('paragraph')
     expect(roundTrip('| a | b |')).toBe('| a | b |')
   })
 })

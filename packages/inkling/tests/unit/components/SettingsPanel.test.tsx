@@ -1,7 +1,8 @@
 import type { CardConfig } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import type { ListOptionItem } from '@kobato/inkling/hooks/useSearchLinks'
 
-import { SettingDescription, SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { SettingLabel } from '@kobato/inkling/components/ui/SettingLabel'
 import {
   ButtonGroupSetting,
   ColorOptionSetting,
@@ -37,7 +38,9 @@ function createListOptionItem(): ListOptionItem {
 
 const passthrough_InklingHostIntegrationContext = await import('@kobato/inkling/context/InklingHostIntegrationContext')
 vi.spyOn(passthrough_InklingHostIntegrationContext, 'useInklingLinkingSettings').mockImplementation(
-  (() => mocks.contextValue.cardConfig) as never,
+  unsafeCast<typeof passthrough_InklingHostIntegrationContext.useInklingLinkingSettings>(
+    () => mocks.contextValue.cardConfig,
+  ),
 )
 
 afterAll(() => {
@@ -83,22 +86,22 @@ describe('SettingsPanel', function () {
 
   describe('setting helpers', function () {
     it('renders ToggleSetting', function () {
-      render(<ToggleSetting isChecked={false} label="Enable feature" onChange={() => {}} />)
-      expect(screen.getByText('Enable feature')).toBeInTheDocument()
+      render(<ToggleSetting isChecked={false} label="Enable feature" onChange={() => undefined} />)
+      expect(screen.getByRole('checkbox', { name: 'Enable feature' })).toBeInTheDocument()
     })
 
     it('renders InputSetting', function () {
-      render(<InputSetting label="Name" value="Inkling" onChange={() => {}} />)
+      render(<InputSetting label="Name" value="Inkling" onChange={() => undefined} />)
       expect(screen.getByDisplayValue('Inkling')).toBeInTheDocument()
     })
 
     it('renders ButtonGroupSetting', function () {
-      render(<ButtonGroupSetting buttons={[{ name: 'left' }]} label="Alignment" onClick={() => {}} />)
+      render(<ButtonGroupSetting buttons={[{ name: 'left' }]} label="Alignment" onClick={() => undefined} />)
       expect(screen.getByText('Alignment')).toBeInTheDocument()
     })
 
     it('renders ColorOptionSetting', function () {
-      render(<ColorOptionSetting buttons={[{ name: 'red', color: '#f00' }]} label="Color" onClick={() => {}} />)
+      render(<ColorOptionSetting buttons={[{ name: 'red', color: '#f00' }]} label="Color" onClick={() => undefined} />)
       expect(screen.getByText('Color')).toBeInTheDocument()
     })
 
@@ -114,14 +117,14 @@ describe('SettingsPanel', function () {
           listOptions={[{ value: 'https://example.com', label: 'Example' }]}
           placeholder="https://..."
           value=""
-          onChange={() => {}}
+          onChange={() => undefined}
         />,
       )
       expect(screen.getByText('URL')).toBeInTheDocument()
     })
 
     it('renders MediaUploadSetting', function () {
-      render(<MediaUploadSetting label="Cover" onFileChange={() => {}} onRemoveMedia={() => {}} />)
+      render(<MediaUploadSetting label="Cover" onFileChange={() => undefined} onRemoveMedia={() => undefined} />)
       expect(screen.getByText('Cover')).toBeInTheDocument()
       expect(screen.getByTestId('media-upload-setting')).toBeInTheDocument()
     })
@@ -136,20 +139,15 @@ describe('SettingsPanel', function () {
       expect(label).toHaveClass('text-sm', 'font-medium', 'tracking-normal', 'text-grey-900', 'dark:text-grey-300')
     })
 
-    it('renders SettingDescription with the shared styling, merged with extra classes', function () {
-      render(<SettingDescription className="mt-1 w-11/12">Help text</SettingDescription>)
+    it('renders SettingDescription with the shared styling inside the row description wrapper', function () {
+      render(
+        <ToggleSetting description="Help text" isChecked={false} label="Enable feature" onChange={() => undefined} />,
+      )
 
       const description = screen.getByText('Help text')
       expect(description.tagName).toBe('P')
-      expect(description).toHaveClass(
-        'mt-1',
-        'w-11/12',
-        'text-xs',
-        'leading-snug',
-        'font-normal',
-        'text-grey-700',
-        'dark:text-grey-600',
-      )
+      expect(description).toHaveClass('text-xs', 'leading-snug', 'font-normal', 'text-grey-700', 'dark:text-grey-600')
+      expect(description.parentElement).toHaveClass('mt-1', 'w-11/12')
     })
   })
 
@@ -158,7 +156,7 @@ describe('SettingsPanel', function () {
       const fetchAutocompleteLinks = vi.fn(async (): Promise<ListOptionItem[]> => [createListOptionItem()])
       mocks.contextValue.cardConfig = { fetchAutocompleteLinks }
 
-      render(<InputUrlSetting dataTestId="url" label="URL" value="" onChange={() => {}} />)
+      render(<InputUrlSetting dataTestId="url" label="URL" value="" onChange={() => undefined} />)
 
       fireEvent.focus(screen.getByRole('textbox'))
 
@@ -175,7 +173,7 @@ describe('SettingsPanel', function () {
       )
       mocks.contextValue.cardConfig = { fetchAutocompleteLinks }
 
-      const { unmount } = render(<InputUrlSetting dataTestId="url" label="URL" value="" onChange={() => {}} />)
+      const { unmount } = render(<InputUrlSetting dataTestId="url" label="URL" value="" onChange={() => undefined} />)
 
       expect(fetchAutocompleteLinks).toHaveBeenCalled()
 
@@ -184,7 +182,7 @@ describe('SettingsPanel', function () {
         throw new Error('Expected autocomplete request to create a resolver')
       }
       resolveLinks([createListOptionItem()])
-      await act(async () => {})
+      await act(async () => undefined)
     })
   })
 })

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { rootMatchesWithI18n } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -6,7 +7,7 @@ import { meta } from '@/routes/admin/pages/index'
 describe('route: admin/pages/index', () => {
   describe('meta', () => {
     it('returns meta tags with the page title', () => {
-      const result = meta({ matches: rootMatchesWithI18n() } as never)
+      const result = meta(unsafeCast<Parameters<typeof meta>[0]>({ matches: rootMatchesWithI18n() }))
       expect(Array.isArray(result)).toBe(true)
       expect(result).toContainEqual({ title: '页面管理 - 且听书吟' })
     })

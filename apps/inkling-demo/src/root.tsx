@@ -1,13 +1,14 @@
+import '@kobato/inkling/register-card-decorate-adapter'
 import '@/styles/demo.css'
 import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'
 import '@kobato/ui/styles/ui.css'
 import '@/styles/public.css'
-import type { InklingHostValue, InklingTranslate } from '@kobato/inkling'
+import type { InklingHostValue, InklingTranslate } from '@kobato/inkling/context/InklingHostContext'
 import type { ReactNode } from 'react'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { InklingHostProvider } from '@kobato/inkling'
+import { InklingHostProvider } from '@kobato/inkling/context/InklingHostContext'
 import { createIntl, createIntlCache } from 'react-intl'
 import { Links, Outlet, Scripts } from 'react-router'
 
@@ -35,7 +36,7 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export function HydrateFallback() {
-  return <div className="inkling-lexical top" />
+  return <div className="relative flex size-full overflow-x-hidden" />
 }
 
 export default function App() {

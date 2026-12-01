@@ -1,8 +1,9 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminCategory } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { type ReactNode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -10,39 +11,56 @@ import { CategoriesView } from '@/ui/categories/CategoriesView'
 import { CategoriesSkeleton, CategoryRow } from '@/ui/categories/CategoryRow'
 import { EditCategoryDialog } from '@/ui/categories/EditCategoryDialog'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isPending: false,
   isFetching: false,
   error: null,
   refetch: vi.fn(),
+  isLoading: false,
+  isError: false,
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.infinite = {
-  data: { pages: [] as unknown[] },
+  data: { pages: unsafeCast<unknown[]>([]) },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
   error: null,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 vi.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }: { children: ReactNode }) => children,
-  PointerSensor: class PointerSensor {},
-  KeyboardSensor: class KeyboardSensor {},
+  PointerSensor: class PointerSensor {
+    sensorId = 'pointer'
+  },
+  KeyboardSensor: class KeyboardSensor {
+    sensorId = 'keyboard'
+  },
   useSensor: () => ({}),
   useSensors: (...sensors: unknown[]) => sensors,
   closestCenter: () => ({}),
@@ -55,7 +73,7 @@ vi.mock('@dnd-kit/sortable', () => ({
   useSortable: () => ({
     attributes: {},
     listeners: {},
-    setNodeRef: () => {},
+    setNodeRef: () => undefined,
     transform: null,
     transition: undefined,
     isDragging: false,
@@ -80,17 +98,34 @@ vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
 describe('snapshot: CategoriesView', () => {
   beforeEach(() => {
     queryMocks.query = {
-      data: null as unknown,
+      data: null,
       isPending: false,
       isFetching: false,
       error: null,
       refetch: vi.fn(),
+      isLoading: false,
+      isError: false,
     }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the loading skeleton while fetching', () => {
-    queryMocks.query = { ...queryMocks.query, isFetching: true }
+    queryMocks.query = {
+      ...queryMocks.query,
+      isFetching: true,
+      isLoading: false,
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderToHtml(<CategoriesView />))
     expect(html).toContain('分类管理')
     expect(html).toContain('新增分类')
@@ -98,7 +133,15 @@ describe('snapshot: CategoriesView', () => {
   })
 
   it('renders the empty state when no categories exist', () => {
-    queryMocks.query = { ...queryMocks.query, isFetching: false }
+    queryMocks.query = {
+      ...queryMocks.query,
+      isFetching: false,
+      isLoading: false,
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderToHtml(<CategoriesView />))
     expect(html).toContain('分类管理')
     expect(html).toContain('未找到分类')
@@ -116,6 +159,11 @@ describe('snapshot: CategoriesView', () => {
         ],
         total: 2,
       },
+      isLoading: false,
+      isPending: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<CategoriesView />))
     expect(html).toContain('分类管理')
@@ -138,7 +186,9 @@ describe('snapshot: CategoryRow', () => {
       sortOrder: 1,
     })
     const html = stableHtml(
-      renderInRouter(<CategoryRow category={category} sortEnabled={true} onEdit={() => {}} onDelete={() => {}} />),
+      renderInRouter(
+        <CategoryRow category={category} sortEnabled={true} onEdit={() => undefined} onDelete={() => undefined} />,
+      ),
     )
     expect(html).toContain('编程')
     expect(html).toContain('/cats/programming')
@@ -150,7 +200,9 @@ describe('snapshot: CategoryRow', () => {
   it('renders a category without cover or description', () => {
     const category = makeAdminCategory({ name: '随笔', slug: 'essays', cover: '', description: '', postCount: 3 })
     const html = stableHtml(
-      renderInRouter(<CategoryRow category={category} sortEnabled={false} onEdit={() => {}} onDelete={() => {}} />),
+      renderInRouter(
+        <CategoryRow category={category} sortEnabled={false} onEdit={() => undefined} onDelete={() => undefined} />,
+      ),
     )
     expect(html).toContain('随笔')
     expect(html).toContain('/cats/essays')
@@ -170,7 +222,7 @@ describe('snapshot: CategoriesSkeleton', () => {
 describe('snapshot: EditCategoryDialog', () => {
   it('renders nothing when closed', () => {
     const html = stableHtml(
-      renderToHtml(<EditCategoryDialog category={undefined} onClose={() => {}} onSaved={() => {}} />),
+      renderToHtml(<EditCategoryDialog category={undefined} onClose={() => undefined} onSaved={() => undefined} />),
     )
     expect(html).toBe('')
   })
@@ -181,7 +233,7 @@ describe('snapshot: EditCategoryDialog', () => {
       if (target === undefined) {
         setTarget(null)
       }
-      return <EditCategoryDialog category={target} onClose={() => {}} onSaved={() => {}} />
+      return <EditCategoryDialog category={target} onClose={() => undefined} onSaved={() => undefined} />
     }
     const html = stableHtml(renderToHtml(<Wrapper />))
     expect(html).toContain('新增分类')
@@ -206,7 +258,7 @@ describe('snapshot: EditCategoryDialog', () => {
       if (target === undefined) {
         setTarget(category)
       }
-      return <EditCategoryDialog category={target} onClose={() => {}} onSaved={() => {}} />
+      return <EditCategoryDialog category={target} onClose={() => undefined} onSaved={() => undefined} />
     }
     const html = stableHtml(renderToHtml(<Wrapper />))
     expect(html).toContain('编辑分类')

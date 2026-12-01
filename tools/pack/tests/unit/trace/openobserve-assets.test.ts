@@ -29,13 +29,26 @@ interface Dashboard {
 }
 
 async function dashboards(): Promise<Array<{ file: string; body: Dashboard }>> {
-  const files = (await readdir(DASHBOARDS)).filter((name) => name.endsWith('.json')).sort()
+  const entries = await readdir(DASHBOARDS)
+  const files = entries.filter((name) => name.endsWith('.json')).sort()
   return Promise.all(
     files.map(async (file) => ({
       file,
-      body: JSON.parse(await readFile(join(DASHBOARDS, file), 'utf-8')) as Dashboard,
+      body: parseDashboard(await readFile(join(DASHBOARDS, file), 'utf-8')),
     })),
   )
+}
+
+function isDashboard(value: unknown): value is Dashboard {
+  return typeof value === 'object' && value !== null
+}
+
+function parseDashboard(source: string): Dashboard {
+  const parsed: unknown = JSON.parse(source)
+  if (!isDashboard(parsed)) {
+    throw new Error('a dashboard asset did not parse into a JSON record')
+  }
+  return parsed
 }
 
 describe('OpenObserve development assets', () => {
@@ -126,7 +139,8 @@ describe('OpenObserve development assets', () => {
     }
     expect(logPanels).toBe(3)
 
-    const slowRequests = (await dashboards())
+    const dashboardsList = await dashboards()
+    const slowRequests = dashboardsList
       .find((entry) => entry.file === 'correlation.json')
       ?.body.tabs?.flatMap((tab) => tab.panels ?? [])
       .find((panel) => panel.id === 'co-slow-requests')
@@ -146,7 +160,7 @@ describe('OpenObserve development assets', () => {
     expect(slowSql.toUpperCase()).not.toContain('JOIN')
     expect(slowRequests?.queries?.[0]?.fields?.stream_type).toBe('traces')
 
-    const correlation = (await dashboards()).find((entry) => entry.file === 'correlation.json')
+    const correlation = dashboardsList.find((entry) => entry.file === 'correlation.json')
     const logs = (correlation?.body.tabs ?? [])
       .flatMap((tab) => tab.panels ?? [])
       .find((panel) => panel.id === 'co-logs')

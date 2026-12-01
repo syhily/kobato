@@ -43,10 +43,10 @@ describe('sweepExpiredKvEntries', () => {
     await expect(getItemWithExpiry('feed', 'k:expired')).resolves.toBeNull()
     await expect(getItemWithExpiry('feed', 'k:live')).resolves.toMatchObject({ value: { json: 2 } })
     await expect(getItemWithExpiry('feed', 'k:immortal')).resolves.toMatchObject({ value: { json: 3 } })
-    expect((await sqliteOf(db).select({ key: oneTimeToken.key }).from(oneTimeToken)).map((row) => row.key)).toEqual([
-      'comment:token:live',
-    ])
-    expect((await sqliteOf(db).select({ id: session.id }).from(session)).map((row) => row.id)).toEqual(['live-sid'])
+    const awaited1 = await sqliteOf(db).select({ key: oneTimeToken.key }).from(oneTimeToken)
+    expect(awaited1.map((row) => row.key)).toEqual(['comment:token:live'])
+    const awaited2 = await sqliteOf(db).select({ id: session.id }).from(session)
+    expect(awaited2.map((row) => row.id)).toEqual(['live-sid'])
   })
 
   it('reaps aged _tmp orphans and trash dirs, leaving young ones alone', async () => {

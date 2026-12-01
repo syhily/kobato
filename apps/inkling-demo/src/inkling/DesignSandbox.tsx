@@ -37,7 +37,7 @@ function ComponentTitle({ label }: { label: string }) {
 
 function ToolbarItem({ label, Icon }: { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }) {
   return (
-    <li aria-label={label} className="m-0 flex p-0 first:m-0">
+    <li aria-label={label} className="m-0 flex p-0">
       <div className="flex size-9 items-center justify-center">
         <Icon className="fill-white" />
       </div>
@@ -46,7 +46,7 @@ function ToolbarItem({ label, Icon }: { label: string; Icon: ComponentType<SVGPr
 }
 
 function ToolbarSeparator() {
-  return <li className="bg-grey-900 m-0 mx-1 h-5 w-px"></li>
+  return <li className="m-0 mx-1 h-5 w-px bg-grey-900"></li>
 }
 
 function TextToolbar() {
@@ -100,20 +100,17 @@ function PlusButton() {
   return (
     <button
       aria-label="Add a card"
-      className="group border-grey hover:border-grey-900 relative flex size-7 cursor-pointer items-center justify-center rounded-full border bg-white transition-all ease-linear md:size-9"
+      className="group relative flex size-7 cursor-pointer items-center justify-center rounded-full border border-grey bg-white transition-all ease-linear hover:border-grey-900 md:size-9"
       type="button"
     >
-      <PlusIcon className="stroke-grey-800 group-hover:stroke-grey-900 size-4 stroke-2" />
+      <PlusIcon className="size-4 stroke-grey-800 stroke-2 group-hover:stroke-grey-900" />
     </button>
   )
 }
 
 function CardMenuSection({ label }: { label: string }) {
   return (
-    <div
-      className="text-2xs text-grey mb-2 flex shrink-0 flex-col justify-center px-4 pt-3 font-medium tracking-[.06rem] uppercase"
-      style={{ minWidth: 'calc(100% - 3.2rem)' }}
-    >
+    <div className="mb-2 flex shrink-0 flex-col justify-center px-4 pt-3 text-2xs font-medium tracking-caps text-grey uppercase">
       {label}
     </div>
   )
@@ -129,17 +126,13 @@ function CardMenuItem({
   Icon: ComponentType<SVGProps<SVGSVGElement>>
 }) {
   return (
-    <div className="text-grey-800 hover:bg-grey-100 flex cursor-pointer flex-row items-center border border-transparent px-4 py-2">
+    <div className="flex cursor-pointer flex-row items-center border border-transparent px-4 py-2 text-grey-800 hover:bg-grey-100">
       <div className="flex items-center">
         <Icon className="size-7" />
       </div>
       <div className="flex flex-col">
-        <div className="text-grey-900 m-0 ml-4 truncate text-[1.3rem] leading-[1.333em] font-normal tracking-[.02rem]">
-          {label}
-        </div>
-        <div className="text-2xs text-grey m-0 ml-4 truncate leading-[1.333em] font-normal tracking-[.02rem]">
-          {desc}
-        </div>
+        <div className="m-0 ml-4 truncate text-ui-sm leading-row font-normal tracking-label text-grey-900">{label}</div>
+        <div className="m-0 ml-4 truncate text-2xs leading-row font-normal tracking-label text-grey">{desc}</div>
       </div>
     </div>
   )
@@ -147,14 +140,12 @@ function CardMenuItem({
 
 function CardSnippetItem({ label, Icon }: { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }) {
   return (
-    <div className="text-grey-800 hover:bg-grey-100 flex cursor-pointer flex-row items-center border border-transparent px-4 py-2">
+    <div className="flex cursor-pointer flex-row items-center border border-transparent px-4 py-2 text-grey-800 hover:bg-grey-100">
       <div className="flex items-center">
         <Icon className="size-7" />
       </div>
       <div className="flex flex-col">
-        <div className="text-grey-900 m-0 ml-4 truncate text-[1.3rem] leading-[1.333em] font-normal tracking-[.02rem]">
-          {label}
-        </div>
+        <div className="m-0 ml-4 truncate text-ui-sm leading-row font-normal tracking-label text-grey-900">{label}</div>
       </div>
     </div>
   )
@@ -162,7 +153,7 @@ function CardSnippetItem({ label, Icon }: { label: string; Icon: ComponentType<S
 
 function CardMenu() {
   return (
-    <div className="z-[9999999] m-0 mb-3 max-h-[376px] w-[312px] flex-col overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 text-sm shadow">
+    <div className="z-9999999 m-0 mb-3 max-h-sandbox-menu w-sandbox-menu flex-col overflow-y-auto rounded-lg bg-white bg-clip-padding p-0 text-sm shadow">
       <CardMenuSection label="Primary" />
       <CardMenuItem desc="Upload, or embed with /image [url]" Icon={ImageCardIcon} label="Image" />
       <CardMenuItem desc="Insert a raw HTML card" Icon={HtmlCardIcon} label="HTML" />
@@ -189,16 +180,16 @@ function CardMenu() {
 function DividerCard() {
   return (
     <div>
-      <hr className="border-grey-300 block h-[1px] border-0 border-t" />
+      <hr className="block h-px border-0 border-t border-grey-300" />
     </div>
   )
 }
 
 function CodeBlock() {
   return (
-    <div className="border-green border-2">
-      <div className="bg-grey-50 rounded px-3 py-2">
-        <textarea className="bg-grey-50 w-full resize-none font-mono text-[1.7rem]" />
+    <div className="border-2 border-green">
+      <div className="rounded bg-grey-50 px-3 py-2">
+        <textarea className="w-full resize-none bg-grey-50 font-mono text-body" />
       </div>
       <CaptionEditor placeholder="Type caption for code block (optional)" />
     </div>
@@ -209,10 +200,10 @@ function MediaPlaceholder({ desc, Icon }: { desc: string; Icon: ComponentType<SV
   return (
     <div className="relative">
       <figure className="cursor-pointer border border-transparent">
-        <div className="border-grey-100 bg-grey-50 relative flex h-100 items-center justify-center border before:pb-[62.5%]">
+        <div className="relative flex h-100 items-center justify-center border border-grey-100 bg-grey-50 before:pb-media-ratio">
           <button className="group flex flex-col items-center justify-center p-20" type="button">
             <Icon className="size-32 opacity-80 transition-all ease-linear group-hover:scale-105 group-hover:opacity-100" />
-            <p className="text-grey-700 group-hover:text-grey-800 mt-4 text-sm font-normal">{desc}</p>
+            <p className="mt-4 text-sm font-normal text-grey-700 group-hover:text-grey-800">{desc}</p>
           </button>
         </div>
       </figure>
@@ -226,7 +217,7 @@ function MediaPlaceholder({ desc, Icon }: { desc: string; Icon: ComponentType<SV
 function CaptionEditor({ placeholder }: { placeholder: string }) {
   return (
     <input
-      className="not-inkling-prose text-grey-900 w-full p-2 text-center font-sans text-sm font-normal tracking-wide"
+      className="not-inkling-prose w-full p-2 text-center font-sans text-sm font-normal tracking-wide text-grey-900"
       placeholder={placeholder}
     />
   )
@@ -247,11 +238,11 @@ function ImageCard() {
 
   if (isActive) {
     return (
-      <div className="border border-transparent shadow-[0_0_0_2px_#30cf43]" onClick={toggleActive}>
+      <div className="border border-transparent ring-2 ring-green" onClick={toggleActive}>
         <MediaPlaceholder desc="Click to select an image" Icon={ImgPlaceholderIcon} />
         <CaptionEditor placeholder="Type caption for image (optional)" />
         <button
-          className={`absolute right-0 bottom-0 m-3 cursor-pointer rounded border px-1 text-[1.3rem] leading-7 font-normal tracking-wide transition-all duration-100 ${altText ? 'border-green bg-green text-white' : 'border-grey text-grey'} `}
+          className={`absolute right-0 bottom-0 m-3 cursor-pointer rounded border px-1 text-ui-sm leading-7 font-normal tracking-wide transition-all duration-100 ${altText ? 'border-green bg-green text-white' : 'border-grey text-grey'} `}
           type="button"
           onClick={(e) => toggleAltText(e)}
         >
@@ -261,7 +252,7 @@ function ImageCard() {
     )
   }
   return (
-    <div className="border border-transparent hover:shadow-[0_0_0_1px_#30cf43]" onClick={toggleActive}>
+    <div className="border border-transparent hover:ring-1 hover:ring-green" onClick={toggleActive}>
       <MediaPlaceholder desc="Click to select an image" Icon={ImgPlaceholderIcon} />
     </div>
   )
@@ -269,7 +260,7 @@ function ImageCard() {
 
 function GalleryCard() {
   return (
-    <div className="border-green border-2">
+    <div className="border-2 border-green">
       <MediaPlaceholder desc="Click to select up to 9 images" Icon={GalleryPlaceholderIcon} />
       <CaptionEditor placeholder="Type caption for gallery (optional)" />
     </div>
@@ -295,22 +286,22 @@ const DesignSandbox = () => {
       <CardMenu />
 
       <ComponentTitle label="Divider card" />
-      <div className="relative max-w-[740px]">
+      <div className="relative max-w-296">
         <DividerCard />
       </div>
 
       <ComponentTitle label="Code block" />
-      <div className="relative max-w-[740px]">
+      <div className="relative max-w-296">
         <CodeBlock />
       </div>
 
       <ComponentTitle label="Image card" />
-      <div className="relative max-w-[740px]">
+      <div className="relative max-w-296">
         <ImageCard />
       </div>
 
       <ComponentTitle label="Gallery card" />
-      <div className="relative max-w-[1172px]">
+      <div className="relative max-w-sandbox-measure">
         <GalleryCard />
       </div>
     </div>

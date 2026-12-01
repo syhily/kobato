@@ -1,8 +1,8 @@
-// @vitest-environment happy-dom
-
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
+// @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
@@ -11,21 +11,20 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 
 const api = vi.hoisted(() => ({
-  searchPages: vi.fn(),
-  searchAuthors: vi.fn(),
+  searchPages: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
+  searchAuthors: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        comments: {
-          searchPages: (input: unknown) => api.searchPages(input),
-          searchAuthors: (input: unknown) => api.searchAuthors(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      comments: {
+        searchPages: (input: { key?: string; q?: string }) => api.searchPages(input),
+        searchAuthors: (input: { key?: string; q?: string }) => api.searchAuthors(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {

@@ -2,7 +2,7 @@ import type { ElementTransformer } from '@kobato/inkling/html/renderer/transform
 import type { RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import type { ElementNode } from 'lexical'
 
-import { $isAsideNode } from '@kobato/inkling/nodes/base/index'
+import { $isAsideNode } from '@kobato/inkling/nodes/base/nodes/aside/AsideNode'
 import { slugify } from '@kobato/inkling/utils/index'
 /* c8 ignore start */
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'

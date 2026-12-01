@@ -1,6 +1,7 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
@@ -84,7 +85,7 @@ function renderClient(siteIdentity: SiteIdentitySettings) {
 function byId(container: HTMLElement, id: string): HTMLElement {
   const element = container.querySelector(`#${id}`)
   expect(element).not.toBeNull()
-  return element as HTMLElement
+  return unsafeCast<HTMLElement>(element)
 }
 
 async function pickOption(container: HTMLElement, triggerId: string, label: string): Promise<void> {
@@ -125,7 +126,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     await waitFor(() => expect(payloads).toHaveLength(1))
     expect(payloadOf(0)).toEqual({ timeZone: 'UTC' })
 
-    const formatInput = byId(tabB.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(tabB.container, 'general-time-format'))
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
 
     const release = gateField('timeFormat')
@@ -161,7 +162,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     const tabA = renderClient(structuredClone(INITIAL))
     const tabB = renderClient(structuredClone(INITIAL))
 
-    const formatInput = byId(tabB.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(tabB.container, 'general-time-format'))
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
 
     await pickOption(tabA.container, 'general-locale', 'English (United States)')
@@ -188,7 +189,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     const tabA = renderClient(structuredClone(INITIAL))
     const tabB = renderClient(structuredClone(INITIAL))
 
-    const formatInput = byId(tabB.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(tabB.container, 'general-time-format'))
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
 
     await pickOption(tabA.container, 'general-locale', 'English (United States)')
@@ -206,7 +207,7 @@ describe('General locale sync — two tabs sharing one server', () => {
 describe('General locale sync — a peer announcement', () => {
   it('flushes this workspace’s dirty fields BEFORE reloading, exactly once', async () => {
     const view = renderClient(structuredClone(INITIAL))
-    const formatInput = byId(view.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(view.container, 'general-time-format'))
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
 
     publishLocaleChange('en-US', 'peer-tab')
@@ -219,7 +220,7 @@ describe('General locale sync — a peer announcement', () => {
 
   it('ignores an announcement for the locale already loaded, and repeats while a sync runs', async () => {
     const view = renderClient(structuredClone(INITIAL))
-    const formatInput = byId(view.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(view.container, 'general-time-format'))
 
     publishLocaleChange('zh-CN', 'peer-tab')
     await settle()
@@ -245,7 +246,7 @@ describe('General locale sync — a peer announcement', () => {
   it('keeps dirty edits, releases inert and restores focus when the flush fails', async () => {
     rejectFields.add('timeFormat')
     const view = renderClient(structuredClone(INITIAL))
-    const formatInput = byId(view.container, 'general-time-format') as HTMLInputElement
+    const formatInput = unsafeCast<HTMLInputElement>(byId(view.container, 'general-time-format'))
     formatInput.focus()
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
 

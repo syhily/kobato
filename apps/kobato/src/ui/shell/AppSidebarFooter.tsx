@@ -18,14 +18,13 @@ import { Link } from 'react-router'
 import { VersionDialog } from '@/ui/shell/VersionDialog'
 
 interface AppSidebarFooterProps {
-  className?: string
   id: string
   name: string
   email: string
   unreadCount: number | null
 }
 
-export function AppSidebarFooter({ className, id, name, email, unreadCount }: AppSidebarFooterProps) {
+export function AppSidebarFooter({ id, name, email, unreadCount }: AppSidebarFooterProps) {
   const { t } = useI18n()
   const [versionOpen, setVersionOpen] = useState(false)
   const logout = useLogout()
@@ -33,7 +32,7 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
   const badgeCount = unreadCount ?? 0
 
   return (
-    <SidebarFooter className={className}>
+    <SidebarFooter padding="lg" gap="none">
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
@@ -49,9 +48,9 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                   }
                 >
                   <span className="relative">
-                    <Avatar className="size-8">
+                    <Avatar>
                       {id ? <AvatarImage src={avatarImageUrl(id)} alt={name} /> : null}
-                      <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+                      <AvatarFallback variant="primary" size="xs" weight="semibold">
                         {initial}
                       </AvatarFallback>
                     </Avatar>
@@ -70,11 +69,11 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                 </button>
               }
             />
-            <DropdownMenuContent align="start" sideOffset={8} className="min-w-[var(--anchor-width)] px-3 pt-3">
-              <DropdownMenuLabel className="flex items-center gap-3 rounded-xl p-3">
-                <Avatar className="size-10">
+            <DropdownMenuContent align="start" sideOffset={8} width="anchor" padding="roomy">
+              <DropdownMenuLabel variant="media">
+                <Avatar size="lg">
                   {id ? <AvatarImage src={avatarImageUrl(id)} alt={name} /> : null}
-                  <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">
+                  <AvatarFallback variant="primary" size="sm" weight="semibold">
                     {initial}
                   </AvatarFallback>
                 </Avatar>
@@ -83,9 +82,9 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                   <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator className="my-2" />
+              <DropdownMenuSeparator spacing="loose" />
               <DropdownMenuItem
-                className="my-0.5 rounded-xl px-3 py-2 text-sm"
+                size="lg"
                 render={
                   <Link to="/admin/me/profile" prefetch="intent">
                     <UserIcon className="mr-2 size-4" />
@@ -94,7 +93,7 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                 }
               />
               <DropdownMenuItem
-                className="my-0.5 rounded-xl px-3 py-2 text-sm"
+                size="lg"
                 render={
                   <Link to="/admin/me/comments" prefetch="intent">
                     <MessageSquareIcon className="mr-2 size-4" />
@@ -103,7 +102,7 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                 }
               />
               <DropdownMenuItem
-                className="my-0.5 rounded-xl px-3 py-2 text-sm"
+                size="lg"
                 render={
                   <Link to="/admin/me/sessions" prefetch="intent">
                     <MonitorIcon className="mr-2 size-4" />
@@ -111,13 +110,13 @@ export function AppSidebarFooter({ className, id, name, email, unreadCount }: Ap
                   </Link>
                 }
               />
-              <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="my-0.5 rounded-xl px-3 py-2 text-sm" onClick={() => setVersionOpen(true)}>
+              <DropdownMenuSeparator spacing="loose" />
+              <DropdownMenuItem size="lg" onClick={() => setVersionOpen(true)}>
                 <InfoIcon className="mr-2 size-4" />
                 {t('admin.shell.version.title')}
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-2" />
-              <DropdownMenuItem className="my-0.5 rounded-xl px-3 py-2 text-sm" onClick={() => void logout('/')}>
+              <DropdownMenuSeparator spacing="loose" />
+              <DropdownMenuItem size="lg" onClick={() => void logout('/')}>
                 <LogOutIcon className="mr-2 size-4" />
                 {t('public.chrome.signOut')}
               </DropdownMenuItem>

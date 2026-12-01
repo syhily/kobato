@@ -1,9 +1,5 @@
-import type {
-  CardSpecFieldMapFor,
-  DecoratorNodeProperty,
-  NestedEditorSpec,
-  TransientPropSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { EditorState, LexicalEditor } from 'lexical'
 
 import {
   generateDecoratorNode,
@@ -38,14 +34,15 @@ export type SerializedCodeBlockNode = SerializedGeneratedDecoratorNode<
   DecoratorNodeValueMap<typeof codeBlockProperties>
 >
 
-export interface BaseCodeBlockNode
-  // oxlint-disable-next-line typescript/no-empty-object-type
-  extends CardSpecFieldMapFor<typeof codeBlockTransientProps, typeof codeBlockNestedEditors> {}
 export class BaseCodeBlockNode extends generateDecoratorNode({
   nodeType: 'codeblock',
   properties: codeBlockProperties,
   defaultRenderFn: renderCodeBlockNode,
 }) {
+  declare __openInEditMode: boolean
+  declare __captionEditor: LexicalEditor
+  declare __captionEditorInitialState: EditorState | undefined
+
   static importDOM() {
     return parseCodeBlockNode(this)
   }

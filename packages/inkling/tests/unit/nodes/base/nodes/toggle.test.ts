@@ -1,8 +1,14 @@
 import type { LexicalEditor } from 'lexical'
 
-import { BaseToggleNode, $createBaseToggleNode, $isToggleNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  BaseToggleNode,
+  $createBaseToggleNode,
+  $isToggleNode,
+} from '@kobato/inkling/nodes/base/nodes/toggle/ToggleNode'
 import { populateNestedEditor, setupNestedEditor } from '@kobato/inkling/nodes/nested-editors'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -245,7 +251,7 @@ describe('BaseToggleNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [toggleNode] = $getRoot().getChildren() as BaseToggleNode[]
+            const [toggleNode] = unsafeCast<BaseToggleNode[]>($getRoot().getChildren())
 
             expect(toggleNode.heading).toBe(dataset.heading)
             expect(toggleNode.content).toBe(dataset.content)
@@ -270,7 +276,7 @@ describe('BaseToggleNode', function () {
           }
           const toggleNode = $createBaseToggleNode(payload)
           const result = toggleNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -305,7 +311,7 @@ describe('BaseToggleNode', function () {
           async function () {
             const toggleNode = $createBaseToggleNode(adversarialPayload)
             const result = toggleNode.exportDOM(editor, exportOptions)
-            const element = result.element as HTMLElement
+            const element = htmlElement(result.element)
 
             await expectHtml(
               element.outerHTML,
@@ -340,7 +346,7 @@ describe('BaseToggleNode', function () {
 
           const toggleNode = $createBaseToggleNode(payload)
           const result = toggleNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
           expect(element.outerHTML).toContain('<h4 class="inkling-toggle-heading-text">Heading</h4>')
         },
       ),
@@ -358,7 +364,7 @@ describe('BaseToggleNode', function () {
 
           const toggleNode = $createBaseToggleNode(payload)
           const result = toggleNode.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
           expect(element.outerHTML).toContain('<div class="inkling-toggle-content">Content</div>')
         },
       ),
@@ -384,7 +390,7 @@ describe('BaseToggleNode', function () {
               <div class="inkling-toggle-content">Content</div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseToggleNode[]
+          const nodes = unsafeCast<BaseToggleNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].heading).toBe('Heading')
           expect(nodes[0].content).toBe('Content')

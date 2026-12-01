@@ -30,6 +30,9 @@ export function RestoreProgressPanel({ current, percent, hasDecrypt }: RestorePr
     <div className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-4" role="status" aria-live="polite">
       {steps.map((step, index) => {
         const status = index < currentIndex ? 'done' : index === currentIndex ? 'active' : 'pending'
+        const progressStyle: { [key: `--${string}`]: string | undefined } = {
+          '--restore-progress': percent === null ? undefined : `${percent}%`,
+        }
         return (
           <div key={step} className="flex items-center gap-3">
             <span
@@ -55,8 +58,8 @@ export function RestoreProgressPanel({ current, percent, hasDecrypt }: RestorePr
               <span className="ml-auto flex items-center gap-2">
                 <span className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
                   <span
-                    className="block h-full rounded-full bg-brand transition-all"
-                    style={{ width: `${percent}%` }}
+                    className="block h-full w-(--restore-progress) rounded-full bg-brand transition-all"
+                    style={progressStyle}
                   />
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">{percent}%</span>

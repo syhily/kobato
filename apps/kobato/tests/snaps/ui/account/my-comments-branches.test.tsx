@@ -1,45 +1,66 @@
 import type { MyCommentItem } from '@kobato/api/contracts/account/comments'
 
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks<{ items: MyCommentItem[]; total: number; hasMore: boolean }>()
 
 queryMocks.infinite = {
-  data: { pages: [] as { items: MyCommentItem[]; total: number; hasMore: boolean }[] },
-  isLoading: false,
-  isPending: false,
-  isFetching: false,
-  isFetchingNextPage: false,
-  hasNextPage: false,
-  error: null as unknown,
-  fetchNextPage: vi.fn(),
-}
-
-queryMocks.query = {
-  data: null as unknown,
+  data: { pages: [] },
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  isFetchingNextPage: false,
+  isFetchNextPageError: false,
+  hasNextPage: false,
+  error: null,
+  fetchNextPage: vi.fn(),
   refetch: vi.fn(),
+} satisfies InfiniteMockSlot<{ items: MyCommentItem[]; total: number; hasMore: boolean }>
+
+queryMocks.query = {
+  data: null,
+  isLoading: false,
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  error: null,
+  refetch: vi.fn(),
+} satisfies QueryMockSlot
+
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
-
-queryMocks.queryClient = { invalidateQueries: vi.fn() }
+queryMocks.queryClient = {
+  invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
+}
 
 vi.stubGlobal(
   'IntersectionObserver',
   class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    observe(): void {
+      return undefined
+    }
+    unobserve(): void {
+      return undefined
+    }
+    disconnect(): void {
+      return undefined
+    }
   },
 )
 

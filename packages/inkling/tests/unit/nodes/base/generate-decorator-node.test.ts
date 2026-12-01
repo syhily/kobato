@@ -1,8 +1,10 @@
 import type { NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
+import type { ExportDOMOutput } from '@kobato/inkling/nodes/base/export-dom'
 import type { GeneratedDecoratorNodeClass } from '@kobato/inkling/nodes/base/generate-decorator-node'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { ensureLexicalNodeOwnMethods } from '@kobato/inkling/nodes/base/ensure-node-own-methods'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
-import { ensureLexicalNodeOwnMethods, type ExportDOMOutput } from '@kobato/inkling/nodes/base/index'
 import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
 import { populateNestedEditor } from '@kobato/inkling/nodes/nested-editors'
 import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
@@ -185,7 +187,7 @@ describe('Utils: generateDecoratorNode', function () {
         () => [SpeclessNode] as const,
         function (_testEditor, [RegisteredSpeclessNode]) {
           const node = new RegisteredSpeclessNode({ caption: '<p>hi</p>', flag: true, seed: 'abc' })
-          const fields = node as unknown as Record<string, unknown>
+          const fields = unsafeCast<Record<string, unknown>>(node)
 
           expect(fields.__captionEditor).toBeUndefined()
           expect(fields.__flag).toBeUndefined()
@@ -240,12 +242,14 @@ describe('Utils: generateDecoratorNode', function () {
       editorTest(
         () => editor,
         function () {
-          const node = SpecAdoptingNode.importJSON({
-            type: 'spec-contract-test',
-            version: 1,
-            caption: 123,
-            body: '',
-          }) as SpecAdoptingNode
+          const node = unsafeCast<SpecAdoptingNode>(
+            SpecAdoptingNode.importJSON({
+              type: 'spec-contract-test',
+              version: 1,
+              caption: 123,
+              body: '',
+            }),
+          )
 
           expect(node.__captionEditorInitialState).toBeUndefined()
           expect(node.__captionEditor.getEditorState().read(() => $getRoot().getTextContent())).toBe('')

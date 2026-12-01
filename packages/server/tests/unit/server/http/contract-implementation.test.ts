@@ -172,7 +172,7 @@ describe('router composition against the contract', () => {
   })
 
   it('carries the declared publicRead meta through implementation and mounting', () => {
-    expectTypeOf(apiRouter.public.content.home['~orpc'].meta).toMatchTypeOf<RpcProcedureMeta>()
+    expectTypeOf(apiRouter.public.content.home['~orpc'].meta).toExtend<RpcProcedureMeta>()
     expectTypeOf(apiRouter.public.content.home['~orpc'].meta.publicRead).toEqualTypeOf<true>()
     expect(apiRouter.public.content.home['~orpc'].meta.publicRead).toBe(true)
     expectTypeOf(apiRouter.public.comments.getRaw['~orpc'].meta).toEqualTypeOf<NoMeta>()

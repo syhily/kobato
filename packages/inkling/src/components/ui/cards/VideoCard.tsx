@@ -84,7 +84,7 @@ function PopulatedVideoCard({
             />
           )}
         </div>
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/0 via-black/5 to-black/30">
+        <div className="absolute inset-0 flex items-center justify-center bg-linear-to-t from-black/0 via-black/5 to-black/30">
           {videoUploader?.isLoading || (
             <button className="flex size-20 items-center justify-center rounded-full bg-black/50" type="button">
               <PlayIcon className="h-auto w-5 fill-white" />
@@ -92,7 +92,7 @@ function PopulatedVideoCard({
           )}
         </div>
         <div
-          className={`absolute bottom-0 flex h-20 w-full justify-end bg-gradient-to-b from-black/0 to-black/50 ${cardWidth === 'full' ? 'px-7 py-4' : 'px-4'}`}
+          className={`absolute bottom-0 flex h-20 w-full justify-end bg-linear-to-b from-black/0 to-black/50 ${cardWidth === 'full' ? 'px-7 py-4' : 'px-4'}`}
         >
           <MediaPlayer duration={totalDuration} theme="light" />
         </div>

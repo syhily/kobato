@@ -87,8 +87,11 @@ describe('sea/sayaka-sea-vfs-fs-patch — createSequentialWritev', () => {
       result = { error, written }
     })
     expect(result?.written).toBe(3)
-    expect(result?.error).toBeInstanceOf(Error)
-    expect((result?.error as NodeJS.ErrnoException | undefined)?.code).toBe('ENOSPC')
+    const error = result?.error
+    if (!(error instanceof Error)) {
+      throw new TypeError(`writev did not surface the writer failure as an Error (${String(error)})`)
+    }
+    expect('code' in error ? error.code : undefined).toBe('ENOSPC')
     expect(calls).toHaveLength(2)
   })
 

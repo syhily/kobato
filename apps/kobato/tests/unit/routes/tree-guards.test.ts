@@ -1,5 +1,6 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@kobato/api/browser/client', () => ({
@@ -35,7 +36,7 @@ function bootWith(
   currentUser: ContentBootstrapOutput['currentUser'],
   overrides: Partial<ContentBootstrapOutput> = {},
 ): ContentBootstrapOutput {
-  return {
+  return unsafeCast<ContentBootstrapOutput>({
     admin: currentUser?.role === 'admin',
     currentUser,
     blogSettings: null,
@@ -46,7 +47,7 @@ function bootWith(
     installState: 'installed',
     i18n: { locale: 'en-US', revision: 'layout-guard-test', messages: {} },
     ...overrides,
-  } as ContentBootstrapOutput
+  })
 }
 
 function user(role: 'admin' | 'author' | 'visitor'): NonNullable<ContentBootstrapOutput['currentUser']> {
@@ -65,18 +66,23 @@ async function catchThrown(promise: Promise<unknown>): Promise<unknown> {
 describe('route-tree guards', () => {
   it('admin layout lets any signed-in viewer through and reads the shell data over orpc', async () => {
     vi.mocked(stub.public.content.bootstrap).mockResolvedValue(
-      bootWith(user('admin'), {
-        blogSettings: {
-          siteIdentity: { title: 'Layout Site' },
-        },
-      } as Partial<ContentBootstrapOutput> as ContentBootstrapOutput),
+      bootWith(
+        user('admin'),
+        unsafeCast<ContentBootstrapOutput>({
+          blogSettings: {
+            siteIdentity: { title: 'Layout Site' },
+          },
+        }),
+      ),
     )
-    vi.mocked(stub.admin.comments.pendingCount).mockResolvedValue({ all: 2 } as never)
-    vi.mocked(stub.admin.webmentions.pendingCount).mockResolvedValue(3 as never)
-    vi.mocked(stub.admin.users.count).mockResolvedValue(4 as never)
+    vi.mocked(stub.admin.comments.pendingCount).mockResolvedValue({ all: 2 })
+    vi.mocked(stub.admin.webmentions.pendingCount).mockResolvedValue(3)
+    vi.mocked(stub.admin.users.count).mockResolvedValue(4)
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader({ request: new Request('http://localhost/admin') } as never)
+    const result = await clientLoader(
+      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') }),
+    )
 
     expect(result).toMatchObject({
       data: {
@@ -93,7 +99,9 @@ describe('route-tree guards', () => {
     vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(user('author')))
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const result = await clientLoader({ request: new Request('http://localhost/admin') } as never)
+    const result = await clientLoader(
+      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') }),
+    )
 
     expect(stub.admin.comments.pendingCount).not.toHaveBeenCalled()
     expect(result).toMatchObject({
@@ -105,10 +113,14 @@ describe('route-tree guards', () => {
     vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(null))
 
     const { clientLoader } = await import('@/routes/admin/layout')
-    const thrown = await catchThrown(clientLoader({ request: new Request('http://localhost/admin/posts') } as never))
+    const thrown = await catchThrown(
+      clientLoader(
+        unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin/posts') }),
+      ),
+    )
 
-    expect((thrown as Response).status).toBe(302)
-    expect((thrown as Response).headers.get('Location')).toBe(
+    expect(unsafeCast<Response>(thrown).status).toBe(302)
+    expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe(
       `/admin/signin?redirect_to=${encodeURIComponent('/admin/posts')}`,
     )
   })
@@ -117,7 +129,9 @@ describe('route-tree guards', () => {
     vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(user('author')))
 
     const { clientLoader } = await import('@/routes/editor/layout')
-    const result = await clientLoader({ request: new Request('http://localhost/editor/post/new') } as never)
+    const result = await clientLoader(
+      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/editor/post/new') }),
+    )
 
     expect(result).toMatchObject({ data: { currentUser: { id: 'u-author', role: 'author' } } })
   })
@@ -133,10 +147,12 @@ describe('route-tree guards', () => {
       magicToken: null,
       authError: null,
       csrfToken: null,
-    } as never)
+    })
 
     const { clientLoader } = await import('@/routes/auth/signin')
-    const result = await clientLoader({ request: new Request('http://localhost/admin/signin') } as never)
+    const result = await clientLoader(
+      unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin/signin') }),
+    )
 
     expect(result).toMatchObject({
       data: { action: 'login', redirectTo: '/' },
@@ -150,7 +166,7 @@ describe('route-tree guards', () => {
     const { clientLoader } = await import('@/routes/auth/setup/index')
     const thrown = await catchThrown(clientLoader())
 
-    expect((thrown as Response).status).toBe(303)
-    expect((thrown as Response).headers.get('Location')).toBe('/admin/signin')
+    expect(unsafeCast<Response>(thrown).status).toBe(303)
+    expect(unsafeCast<Response>(thrown).headers.get('Location')).toBe('/admin/signin')
   })
 })

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
 import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -90,7 +91,9 @@ describe('analytics/geoip-update', () => {
       )
       expect(readFileSync(MAXMIND_DB_PATH).equals(MMDB)).toBe(true)
       expect(existsSync(`${MAXMIND_DB_PATH}.download`)).toBe(false)
-      const storedMeta = JSON.parse(readFileSync(MAXMIND_META_PATH, 'utf8')) as { version: string; source: string }
+      const storedMeta = unsafeCast<{ version: string; source: string }>(
+        JSON.parse(readFileSync(MAXMIND_META_PATH, 'utf8')),
+      )
       expect(storedMeta.source).toBe('remote')
       expect(storedMeta.version).toBe('1.0.87')
     })

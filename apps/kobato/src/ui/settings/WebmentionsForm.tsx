@@ -50,7 +50,7 @@ function WebmentionReceiveCard({ webmentions }: WebmentionsFormProps) {
                 />
               )}
             />
-            <FieldLabel htmlFor="webmention-receive-enabled" className="font-normal">
+            <FieldLabel htmlFor="webmention-receive-enabled">
               {t('admin.settings.webmentions.receive.label')}
             </FieldLabel>
           </div>
@@ -96,7 +96,7 @@ function WebmentionDisplayCard({ webmentions }: WebmentionsFormProps) {
                 />
               )}
             />
-            <FieldLabel htmlFor="webmention-display-on-posts" className="font-normal">
+            <FieldLabel htmlFor="webmention-display-on-posts">
               {t('admin.settings.webmentions.display.label')}
             </FieldLabel>
           </div>

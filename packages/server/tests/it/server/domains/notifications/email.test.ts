@@ -14,10 +14,11 @@ import {
 } from '@kobato/server/domains/notifications/service'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { assertFormData, assertNumber, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 
-function emailLogs(level: 'warn' | 'error') {
+function emailLogs(level: 'warn' | 'error'): Array<{ ctx: Record<string, unknown>; msg: string }> {
   return __logCaptureForTests().filter((entry) => entry.scope === 'notifications.email' && entry.level === level)
 }
 
@@ -80,7 +81,7 @@ async function settle(): Promise<void> {
 
 function sentMessage(index: number): FormData {
   const [, init] = fetchMock.mock.calls[index]!
-  return init?.body as FormData
+  return assertFormData(init?.body)
 }
 
 beforeEach(async () => {
@@ -135,7 +136,7 @@ describe('notifications email — direct and admin kinds', () => {
     const body = sentMessage(0)
     expect(body.get('to')).toBe('visitor-2@example.com')
     expect(body.get('subject')).toBe(`您在【${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}】收到一条新私信`)
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('私信标题')
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
     expect(html).not.toContain('<script>alert(1)</script>')
@@ -154,13 +155,13 @@ describe('notifications email — direct and admin kinds', () => {
     expect(row).not.toBeNull()
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
 
-    const recipients = [sentMessage(0).get('to'), sentMessage(1).get('to')].sort((a, b) =>
-      String(a).localeCompare(String(b)),
+    const recipients = [assertString(sentMessage(0).get('to')), assertString(sentMessage(1).get('to'))].sort((a, b) =>
+      a.localeCompare(b),
     )
     expect(recipients).toEqual(['admin-1@example.com', 'admin2-2@example.com'])
     expect(recipients).not.toContain('author-3@example.com')
 
-    const html = sentMessage(0).get('html') as string
+    const html = assertString(sentMessage(0).get('html'))
     const expectedTitle = ZH_NOTICE.format(SYSTEM_NOTICE.titleKey)
     expect(sentMessage(0).get('subject')).toBe(
       `【${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}】系统提醒：${expectedTitle}`,
@@ -192,7 +193,7 @@ describe('notifications email — replies', () => {
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
     fetchMock.mockClear()
 
-    replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '回复' })
+    await replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '回复' })
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(sentMessage(0).get('to')).toBe('admin-1@example.com')
@@ -208,7 +209,7 @@ describe('notifications email — replies', () => {
     await settle()
     expect(fetchMock).not.toHaveBeenCalled()
 
-    replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '想问问' })
+    await replyToThread(db, viewer(visitorId, 'visitor', 'visitor'), { threadId: root.threadId, body: '想问问' })
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
 
     expect(sentMessage(0).get('to')).toBe('admin-1@example.com')
@@ -229,9 +230,9 @@ describe('notifications email — failure isolation', () => {
     expect(unreadCount(db, visitorId)).toBe(1)
 
     await vi.waitFor(() => expect(emailLogs('warn').length).toBeGreaterThan(0))
-    const context = emailLogs('warn')[0]!.ctx
+    const context = assertRecord(emailLogs('warn')[0]!.ctx)
     expect(context).toMatchObject({ reason: 'network', userId: visitorId })
-    expect(context).not.toMatchObject({ to: expect.anything() })
+    expect(context).not.toHaveProperty('to')
     expect(JSON.stringify(context)).not.toContain('visitor-2@example.com')
     expect(unreadCount(db, visitorId)).toBe(1)
   })
@@ -244,14 +245,14 @@ describe('notifications email — failure isolation', () => {
     notifyAdmins(db, SYSTEM_NOTICE)
 
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    const attempted = fetchMock.mock.calls.map((_, index) => String(sentMessage(index).get('to')))
+    const attempted = fetchMock.mock.calls.map((_, index) => assertString(sentMessage(index).get('to')))
     expect(new Set(attempted)).toEqual(new Set(['admin-1@example.com', 'admin2-2@example.com']))
 
     const warns = emailLogs('warn')
     expect(warns).toHaveLength(1)
-    const warned = warns[0]!.ctx as { reason: string; userId: number }
+    const warned = assertRecord(warns[0]!.ctx)
     expect(warned.reason).toBe('network')
-    expect(attempted[0]).toBe(warned.userId === adminId ? 'admin-1@example.com' : 'admin2-2@example.com')
+    expect(attempted[0]).toBe(assertNumber(warned.userId) === adminId ? 'admin-1@example.com' : 'admin2-2@example.com')
     expect(emailLogs('error')).toHaveLength(0)
 
     expect(unreadCount(db, adminId)).toBe(1)
@@ -298,7 +299,7 @@ describe('notifications email — site locale at send time', () => {
 
     const body = sentMessage(0)
     expect(body.get('subject')).toBe(`You received a new direct message on ${title}`)
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('New direct message')
     expect(html).toContain('Title:')
     expect(html).toContain('Content:')
@@ -319,7 +320,7 @@ describe('notifications email — site locale at send time', () => {
     const body = sentMessage(0)
     const expectedTitle = EN_NOTICE.format(SYSTEM_NOTICE.titleKey)
     expect(body.get('subject')).toBe(`${title}: System alert: ${expectedTitle}`)
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('Open the admin panel')
     expect(html).toContain('href="https://example.com/admin"')
     expect(html).toContain(expectedTitle)
@@ -372,7 +373,7 @@ describe('notifications email — descriptor resolution', () => {
         title: expected.title,
       }),
     )
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain(expected.title)
     expect(html).toContain(expected.body)
 
@@ -411,7 +412,7 @@ describe('notifications email — descriptor resolution', () => {
 
     const body = sentMessage(0)
     expect(body.get('subject')).toBe(`【${title}】系統提醒：Removed system notice`)
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('Removed system notice')
     expect(html).toContain('This row outlived its catalog key.')
   })
@@ -432,7 +433,7 @@ describe('notifications email — descriptor resolution', () => {
     const body = sentMessage(0)
     expect(body.get('subject')).toBe(`${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}: System alert: ${row.title}`)
 
-    const html = body.get('html') as string
+    const html = assertString(body.get('html'))
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
     expect(html).not.toContain('<script>alert(1)</script>')
     expect(html).toContain('Unexpected token')

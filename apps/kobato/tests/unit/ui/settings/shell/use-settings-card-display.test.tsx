@@ -49,7 +49,7 @@ function Harness({ source }: { source: Source }) {
         type="button"
         onClick={() => {
           form.setValue('title', 'Typed', { shouldDirty: true })
-          save()
+          void save()
         }}
       >
         save

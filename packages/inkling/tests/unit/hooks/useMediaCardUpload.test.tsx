@@ -1,7 +1,7 @@
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { useMediaCardUpload, type UseMediaCardUploadOptions } from '@kobato/inkling/hooks/useMediaCardUpload'
 import { $isFileNode } from '@kobato/inkling/nodes/FileNode'
-import { $createImageNode, $isImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createImageNode, $isImageNode, ImageNode, type ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
 import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -85,7 +85,7 @@ describe('useMediaCardUpload', () => {
 
   it('types the options guard as a type predicate, not a boolean guard (audit §4-6)', () => {
     const booleanGuard = (node: unknown) => node !== null
-    const options: UseMediaCardUploadOptions<ImageNode> = {
+    const options: UseMediaCardUploadOptions<ImageNodeInstance> = {
       kind: 'image',
       nodeKey: 'key',
       // @ts-expect-error -- a boolean guard never narrows; the options boundary only accepts real predicates

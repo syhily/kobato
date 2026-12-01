@@ -9,6 +9,7 @@ import {
   raceChildExit,
   scrubbedParentEnv,
   watchChildExit,
+  writeLine,
 } from '@kobato/pack/instance/process'
 import { waitForHttp } from '@kobato/pack/instance/sea-instance'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
@@ -115,7 +116,7 @@ async function shutdownOnSignal(reason: string): Promise<void> {
   }
   if (smokeState.tempRoot !== null) {
     if (failed) {
-      console.log(`    ${reason}: stopped all children, kept ${smokeState.tempRoot} (a check failed)`)
+      writeLine(`    ${reason}: stopped all children, kept ${smokeState.tempRoot} (a check failed)`)
     } else {
       try {
         execSync(`pkill -9 -f '${smokeState.tempRoot}'`, { stdio: 'ignore' })
@@ -125,9 +126,9 @@ async function shutdownOnSignal(reason: string): Promise<void> {
         await rm(smokeState.tempRoot, { recursive: true, force: true }).catch(() => undefined)
       }
       if (existsSync(smokeState.tempRoot)) {
-        console.log(`    ${reason}: stopped all children, could not fully remove ${smokeState.tempRoot}`)
+        writeLine(`    ${reason}: stopped all children, could not fully remove ${smokeState.tempRoot}`)
       } else {
-        console.log(`    ${reason}: stopped all children, removed ${smokeState.tempRoot}`)
+        writeLine(`    ${reason}: stopped all children, removed ${smokeState.tempRoot}`)
       }
     }
   }
@@ -262,12 +263,12 @@ async function check(name: string, fn: () => string | undefined | Promise<string
   try {
     const detail = (await fn()) ?? ''
     results.push({ name, ok: true, detail })
-    console.log(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
+    writeLine(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
     return true
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error)
     results.push({ name, ok: false, detail })
-    console.log(`  FAIL  ${name} — ${detail}`)
+    writeLine(`  FAIL  ${name} — ${detail}`)
     return false
   }
 }
@@ -608,7 +609,7 @@ async function main(): Promise<void> {
   }
   const kobatoIdentity = readAppIdentity('kobato')
   const sayakaIdentity = readAppIdentity('sayaka')
-  console.log(`    mode: ${SEA_MODE ? 'SEA binaries (dist-sea)' : 'node builds (build/server)'}`)
+  writeLine(`    mode: ${SEA_MODE ? 'SEA binaries (dist-sea)' : 'node builds (build/server)'}`)
 
   const dirs = await makeTempDirs()
   smokeState.tempRoot = dirs.root
@@ -627,9 +628,9 @@ async function main(): Promise<void> {
   const kobatoLog = join(dirs.root, 'kobato.log')
   const sayakaLog = join(dirs.root, 'sayaka.log')
 
-  console.log(`    kobato:  ${kobatoOrigin} (log: ${kobatoLog})`)
-  console.log(`    sayaka:  ${sayakaOrigin} (log: ${sayakaLog})`)
-  console.log(`    temp dir: ${dirs.root}`)
+  writeLine(`    kobato:  ${kobatoOrigin} (log: ${kobatoLog})`)
+  writeLine(`    sayaka:  ${sayakaOrigin} (log: ${sayakaLog})`)
+  writeLine(`    temp dir: ${dirs.root}`)
 
   let kobato: RunningServer | null = null
   let sayaka: RunningServer | null = null
@@ -777,7 +778,7 @@ async function main(): Promise<void> {
         return assertHydratedSetupForm(dom, 'uninstalled /admin/signin')
       })
     } else {
-      console.log(`  SKIP  uninstalled-instance browser checks — no headless Chrome at ${HEADLESS_CHROME}`)
+      writeLine(`  SKIP  uninstalled-instance browser checks — no headless Chrome at ${HEADLESS_CHROME}`)
     }
 
     await stopServer(kobato)
@@ -1908,7 +1909,7 @@ async function main(): Promise<void> {
         return assertHydratedSigninForm(dom, 'anonymous /admin/')
       })
     } else {
-      console.log(`  SKIP  browser SPA hydration checks — no headless Chrome at ${HEADLESS_CHROME}`)
+      writeLine(`  SKIP  browser SPA hydration checks — no headless Chrome at ${HEADLESS_CHROME}`)
     }
 
     await stopServer(kobato)
@@ -1976,7 +1977,7 @@ async function main(): Promise<void> {
   } catch (error) {
     keepTemp = true
     results.push({ name: 'boot', ok: false, detail: error instanceof Error ? error.message : String(error) })
-    console.log(`  FAIL  boot — ${error instanceof Error ? error.message : String(error)}`)
+    writeLine(`  FAIL  boot — ${error instanceof Error ? error.message : String(error)}`)
   } finally {
     if (sayaka !== null) {
       await stopServer(sayaka).catch(() => undefined)
@@ -1987,14 +1988,14 @@ async function main(): Promise<void> {
     if (!keepTemp && results.every((result) => result.ok)) {
       await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
     } else {
-      console.log(`    temp dir kept for inspection: ${dirs.root}`)
+      writeLine(`    temp dir kept for inspection: ${dirs.root}`)
     }
   }
 
   const failed = results.filter((result) => !result.ok)
-  console.log(`\nsplit smoke: ${results.length - failed.length}/${results.length} checks passed`)
+  writeLine(`\nsplit smoke: ${results.length - failed.length}/${results.length} checks passed`)
   if (failed.length > 0) {
-    console.log(`    logs: ${kobatoLog} / ${sayakaLog}`)
+    writeLine(`    logs: ${kobatoLog} / ${sayakaLog}`)
     process.exitCode = 1
   }
 }

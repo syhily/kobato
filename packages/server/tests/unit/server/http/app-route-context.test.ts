@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
@@ -12,7 +13,7 @@ type TestEnv = {
 function buildApp(mount: string) {
   const app = new Hono<TestEnv>()
   app.use('*', async (c, next) => {
-    c.set('requestContext', { marker: 'derived-once' } as unknown as TestEnv['Variables']['requestContext'])
+    c.set('requestContext', unsafeCast<TestEnv['Variables']['requestContext']>({ marker: 'derived-once' }))
     await next()
   })
   const sub = new Hono<TestEnv>()

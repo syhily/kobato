@@ -1,9 +1,11 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { projectSectionForAdmin } from '@kobato/server/domains/settings/services/admin-projection'
 import { computeSecretMasks } from '@kobato/server/domains/settings/services/masks'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 function bundleWithSecrets(): BlogSettingsBundle {
@@ -19,9 +21,9 @@ describe('projectSectionForAdmin', () => {
   it('projects the mail section into the loader shape with masks instead of secrets', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = projectSectionForAdmin('mail', bundle, computeSecretMasks(bundle)) as {
+    const projected = unsafeCast<{
       mail: Record<string, unknown>
-    }
+    }>(projectSectionForAdmin('mail', bundle, computeSecretMasks(bundle)))
 
     expect(projected.mail.smtpPassMask).toBe('bb22')
     expect(projected.mail.mailgunApiKeyMask).toBe('cc33')
@@ -33,11 +35,11 @@ describe('projectSectionForAdmin', () => {
   it('projects the assets section with the storage mask and the full branding status map', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = projectSectionForAdmin('assets', bundle, computeSecretMasks(bundle)) as {
+    const projected = unsafeCast<{
       storage: Record<string, unknown>
       secretAccessKeyMask: string | null
       branding: Record<string, { etag: string }>
-    }
+    }>(projectSectionForAdmin('assets', bundle, computeSecretMasks(bundle)))
 
     expect(projected.secretAccessKeyMask).toBe('dd44')
     expect('secretAccessKey' in projected.storage).toBe(false)
@@ -49,9 +51,9 @@ describe('projectSectionForAdmin', () => {
   it('projects the comments section into the loader shape with the githubToken mask', () => {
     const bundle = bundleWithSecrets()
 
-    const projected = projectSectionForAdmin('comments', bundle, computeSecretMasks(bundle)) as {
+    const projected = unsafeCast<{
       comments: Record<string, unknown> & { avatar: Record<string, unknown> }
-    }
+    }>(projectSectionForAdmin('comments', bundle, computeSecretMasks(bundle)))
 
     expect(projected.comments.githubTokenMask).toBe('ee55')
     expect('githubToken' in projected.comments).toBe(false)
@@ -69,16 +71,16 @@ describe('projectSectionForAdmin', () => {
 
   it('fails loudly with DomainError(INTERNAL) when the projected slice drifts from the schema', () => {
     const bundle = bundleWithSecrets()
-    bundle.limits = { ...bundle.limits!, maxRequestBodySize: 'ten' as unknown as number }
+    bundle.limits = { ...bundle.limits!, maxRequestBodySize: unsafeCast<number>('ten') }
 
-    expect(() => projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle))).toThrowError(DomainError)
+    expect(() => projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle))).toThrow(DomainError)
     try {
       projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle))
       expect.unreachable()
     } catch (e) {
       expect(e).toBeInstanceOf(DomainError)
-      expect((e as DomainError).code).toBe('INTERNAL')
-      expect((e as DomainError).message).toContain('admin projection shape validation failed (limits)')
+      expect(assertInstance(e, DomainError).code).toBe('INTERNAL')
+      expect(assertInstance(e, DomainError).message).toContain('admin projection shape validation failed (limits)')
     }
   })
 })

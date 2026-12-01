@@ -31,7 +31,7 @@ const embedResponse: BookmarkEmbedResponse = {
 }
 
 function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [BookmarkNode], onError: () => {} })
+  const editor = createEditor({ namespace: 'test', nodes: [BookmarkNode], onError: () => undefined })
   editor.setRootElement(document.createElement('div'))
   return editor
 }
@@ -158,7 +158,7 @@ describe('useBookmarkMetadata', () => {
   })
 
   it('tracks loading through the fetch lifecycle', async () => {
-    let resolveFetch: (response: BookmarkEmbedResponse) => void = () => {}
+    let resolveFetch: (response: BookmarkEmbedResponse) => void = () => undefined
     const fetchEmbed = vi.fn(
       () =>
         new Promise<BookmarkEmbedResponse>((resolve) => {

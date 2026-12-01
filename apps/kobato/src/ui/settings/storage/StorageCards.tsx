@@ -130,7 +130,7 @@ function AssetsDomainCard({ assets }: { assets: AssetsLoaderShape }) {
             name="assetScheme"
             render={({ field }) => (
               <SettingsSelect name={field.name} value={field.value} onValueChange={field.onChange} save={save}>
-                <SelectTrigger id="assets-asset-scheme" className="w-full">
+                <SelectTrigger id="assets-asset-scheme" full>
                   <SelectValue>
                     {(value: string | null) => SCHEME_OPTIONS.find((o) => o.value === value)?.label ?? value ?? ''}
                   </SelectValue>
@@ -295,9 +295,7 @@ function S3ConfigCard({ assets }: { assets: AssetsLoaderShape }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="assets-force-path-style" className="font-normal">
-              {t('admin.settings.storage.s3.pathStyleLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="assets-force-path-style">{t('admin.settings.storage.s3.pathStyleLabel')}</FieldLabel>
           </div>
         </SettingsRow>
         <SettingsRow

@@ -1,8 +1,14 @@
 import type { LexicalEditor } from 'lexical'
 
-import { BaseHeaderNode, $createBaseHeaderNode, $isHeaderNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  BaseHeaderNode,
+  $createBaseHeaderNode,
+  $isHeaderNode,
+} from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
 import { populateNestedEditor, setupNestedEditor } from '@kobato/inkling/nodes/nested-editors'
 import { createDocument, dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -146,7 +152,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = $generateNodesFromDOM(editor, document) as BaseHeaderNode[]
+            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             const node = nodes[0]
             expect(node.backgroundColor).toBe('accent')
@@ -179,7 +185,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = $generateNodesFromDOM(editor, document) as BaseHeaderNode[]
+            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('left')
           },
@@ -200,7 +206,7 @@ describe('BaseHeaderNode', function () {
                         </div>
                     </div>`
             const document = createDocument(htmlstring)
-            const nodes = $generateNodesFromDOM(editor, document) as BaseHeaderNode[]
+            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('')
           },
@@ -220,7 +226,7 @@ describe('BaseHeaderNode', function () {
             </div>`
 
             const document = createDocument(htmlstring)
-            const nodes = $generateNodesFromDOM(editor, document) as BaseHeaderNode[]
+            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             const headerNodes = nodes.filter((node) => $isHeaderNode(node))
             expect(headerNodes.length).toBe(0)
           },
@@ -397,7 +403,7 @@ describe('BaseHeaderNode', function () {
           function () {
             const headerNode = $createBaseHeaderNode(dataset)
             const { element } = headerNode.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             const renderedHtml = el.outerHTML.replace(/\s/g, '')
             const expectedHtml = `
@@ -425,7 +431,7 @@ describe('BaseHeaderNode', function () {
           function () {
             const node = $createBaseHeaderNode({ ...dataset, alignment: 'left' })
             const { element } = node.exportDOM(editor, exportOptions)
-            const textElement = (element as HTMLElement).querySelector('.inkling-header-card-text')
+            const textElement = htmlElement(element).querySelector('.inkling-header-card-text')
             expect(textElement?.classList.contains('inkling-align-left')).toBe(true)
           },
         ),
@@ -438,8 +444,8 @@ describe('BaseHeaderNode', function () {
           function () {
             const node = $createBaseHeaderNode({ ...dataset, alignment: 'left' })
             const { element } = node.exportDOM(editor, exportOptions)
-            const document = createDocument((element as HTMLElement).outerHTML)
-            const nodes = $generateNodesFromDOM(editor, document) as BaseHeaderNode[]
+            const document = createDocument(htmlElement(element).outerHTML)
+            const nodes = unsafeCast<BaseHeaderNode[]>($generateNodesFromDOM(editor, document))
             expect(nodes.length).toBe(1)
             expect(nodes[0].alignment).toBe('left')
           },
@@ -452,14 +458,14 @@ describe('BaseHeaderNode', function () {
           () => editor,
           function () {
             const node = $createBaseHeaderNode(dataset)
-            node.header = null as unknown as string
-            node.subheader = null as unknown as string
+            node.header = unsafeCast<string>(null)
+            node.subheader = unsafeCast<string>(null)
             node.buttonEnabled = false
             const { element } = node.exportDOM(editor, exportOptions)
             expect(element).not.toBeNull()
-            expect((element as HTMLElement).querySelector('.inkling-header-card-heading') ?? null).toBeNull()
-            expect((element as HTMLElement).querySelector('.inkling-header-card-subheading') ?? null).toBeNull()
-            expect((element as HTMLElement).querySelector('.inkling-header-card-button') ?? null).toBeNull()
+            expect(htmlElement(element).querySelector('.inkling-header-card-heading') ?? null).toBeNull()
+            expect(htmlElement(element).querySelector('.inkling-header-card-subheading') ?? null).toBeNull()
+            expect(htmlElement(element).querySelector('.inkling-header-card-button') ?? null).toBeNull()
           },
         ),
       )
@@ -483,7 +489,7 @@ describe('BaseHeaderNode', function () {
             const node = $createBaseHeaderNode(payload)
 
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const renderedHtml = el.outerHTML.replace(/\s/g, '')
             const expectedHtml = `
                 <div class="inkling-card inkling-header-card inkling-v2 inkling-width-full inkling-content-wide " style="background-color: #000000;" data-background-color="#000000">
@@ -522,7 +528,7 @@ describe('BaseHeaderNode', function () {
             const node = $createBaseHeaderNode(payload)
 
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const renderedHtml = el.outerHTML.replace(/\s/g, '')
             const expectedHtml = `
                 <div class="inkling-card inkling-header-card inkling-v2 inkling-width-full inkling-content-wide " data-background-color="#000000">
@@ -565,14 +571,14 @@ describe('BaseHeaderNode', function () {
             }
             const node = $createBaseHeaderNode(payload)
             const { element } = node.exportDOM(editor, exportOptions)
-            const html = (element as HTMLElement).outerHTML
+            const html = htmlElement(element).outerHTML
 
             expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
             expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
             expect(html).toContain('&lt;em&gt;Button&lt;/em&gt;')
             expect(html).not.toContain('<script>alert(1)</script>')
             expect(html).not.toContain('javascript:alert(1)')
-            expect((element as HTMLElement).querySelector('.inkling-header-card-button')).not.toBeNull()
+            expect(htmlElement(element).querySelector('.inkling-header-card-button')).not.toBeNull()
           },
         ),
       )
@@ -587,12 +593,12 @@ describe('BaseHeaderNode', function () {
               textColor: 'red"><img src=x onerror=alert(1)>',
             })
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const html = el.outerHTML
 
             expect(html).not.toContain('onerror')
             expect(html).not.toContain('<img src=x')
-            const heading = el.querySelector('.inkling-header-card-heading') as HTMLElement
+            const heading = el.querySelector<HTMLElement>('.inkling-header-card-heading')!
             expect(heading).toBeDefined()
             expect(heading).not.toBeNull()
             expect(heading.getAttribute('data-text-color')!).toBe('#000000')
@@ -611,7 +617,7 @@ describe('BaseHeaderNode', function () {
               backgroundColor: 'url(https://evil.example/x)',
             })
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const html = el.outerHTML
 
             expect(html).not.toContain('evil.example')
@@ -631,11 +637,11 @@ describe('BaseHeaderNode', function () {
               buttonColor: 'expression(alert(1))',
             })
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
             const html = el.outerHTML
 
             expect(html).not.toContain('expression')
-            const button = el.querySelector('.inkling-header-card-button') as HTMLElement
+            const button = el.querySelector<HTMLElement>('.inkling-header-card-button')!
             expect(button).toBeDefined()
             expect(button).not.toBeNull()
             expect(button.getAttribute('data-button-color')!).toBe('transparent')
@@ -658,12 +664,12 @@ describe('BaseHeaderNode', function () {
                 backgroundColor: color,
               })
               const { element } = node.exportDOM(editor, exportOptions)
-              const el = element as HTMLElement
+              const el = htmlElement(element)
 
               expect(el.getAttribute('data-background-color')!).toBe(color)
-              const heading = el.querySelector('.inkling-header-card-heading') as HTMLElement
+              const heading = el.querySelector<HTMLElement>('.inkling-header-card-heading')!
               expect(heading.getAttribute('data-text-color')!).toBe(color)
-              const button = el.querySelector('.inkling-header-card-button') as HTMLElement
+              const button = el.querySelector<HTMLElement>('.inkling-header-card-button')!
               expect(button.getAttribute('data-button-color')!).toBe(color)
               expect(button.getAttribute('data-button-text-color')!).toBe(color)
             }
@@ -682,11 +688,11 @@ describe('BaseHeaderNode', function () {
               buttonColor: 'accent',
             })
             const { element } = node.exportDOM(editor, exportOptions)
-            const el = element as HTMLElement
+            const el = htmlElement(element)
 
             expect(el.getAttribute('data-background-color')!).toBe('accent')
             expect(el.className).toContain('inkling-style-accent')
-            const button = el.querySelector('.inkling-header-card-button') as HTMLElement
+            const button = el.querySelector<HTMLElement>('.inkling-header-card-button')!
             expect(button).toBeDefined()
             expect(button).not.toBeNull()
             expect(button.getAttribute('data-button-color')!).toBe('accent')

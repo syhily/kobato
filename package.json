@@ -52,7 +52,9 @@
   "devDependencies": {
     "@kobato/pack": "workspace:*",
     "@kobato/test": "workspace:*",
+    "@kobato/ui": "workspace:*",
     "@playwright/test": "catalog:",
+    "@shadcn/lint": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "bcryptjs": "catalog:",
@@ -60,6 +62,7 @@
     "lint-staged": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-tailwindcss": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "taze": "catalog:",
     "typescript": "catalog:",

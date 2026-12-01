@@ -75,7 +75,9 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[12vh] -translate-y-0 overflow-hidden rounded-xl border-0 p-0 shadow-2xl sm:max-w-popup-md"
+        chrome="palette"
+        size="popup"
+        position="top"
         onKeyDown={(event) => {
           if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') {
             return
@@ -107,7 +109,7 @@ export function AdminSearchDialog({ open, onOpenChange }: AdminSearchDialogProps
           items[idx]?.focus()
         }}
       >
-        <DialogTitle className="sr-only">{t('admin.shell.search.title')}</DialogTitle>
+        <DialogTitle visuallyHidden>{t('admin.shell.search.title')}</DialogTitle>
 
         <div className="flex items-center gap-3 px-5 py-4">
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" />

@@ -1,5 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runAnalyticsBlobMigrationAtBoot } from '@kobato/db/duckdb/blob-migration'
 import { engineOf } from '@kobato/db/duckdb/connection'
 import { openAnalyticsDatabase } from '@kobato/db/duckdb/database'
@@ -68,7 +69,7 @@ async function seedLegacyRows(): Promise<void> {
 }
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
   if (handle?.closed === false) {
     await closeTestAnalyticsDb(handle)
   }
@@ -122,7 +123,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
 
     const flag = findSettingByScope(db, 'system.analytics-blob-migration')
     expect(flag).not.toBeNull()
-    expect((flag!.data as { migratedRows: number }).migratedRows).toBe(2)
+    expect(unsafeCast<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
   })
 
   it('keeps live events written between a failed run and its retry', async () => {
@@ -166,7 +167,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     const rows = await engineOf(handle).reader.runAndReadAll('SELECT count(*) AS c FROM access_events')
     expect(Number(rows.getRowObjects()[0]?.c)).toBe(2)
     const flag = findSettingByScope(db, 'system.analytics-blob-migration')
-    expect((flag!.data as { migratedRows: number }).migratedRows).toBe(2)
+    expect(unsafeCast<{ migratedRows: number }>(flag!.data).migratedRows).toBe(2)
   })
 
   it('is a no-op on the second run (flag-gated)', async () => {
@@ -201,7 +202,7 @@ describe('analytics blob migration (legacy access_log → access_events)', () =>
     } finally {
       await engineOf(memory)
         .writer.run('CHECKPOINT')
-        .catch(() => {})
+        .catch(() => undefined)
       engineOf(memory).writer.closeSync()
       engineOf(memory).reader.closeSync()
       engineOf(memory).instance.closeSync()

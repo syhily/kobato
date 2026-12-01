@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { AtLinkNode } from '@kobato/inkling/nodes/base/index'
+import { AtLinkNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
 import { registerNodeTransformIfPresent } from '@kobato/inkling/transforms/register-node-transform'
 /* c8 ignore start */
 import { $isTextNode } from 'lexical'

@@ -104,7 +104,7 @@ function SearchPopup({ open, onClose }: SearchPopupProps) {
           }
         }}
       >
-        <div className="px-4 py-4 md:px-12 md:py-8">
+        <div className="p-4 md:px-12 md:py-8">
           <div className="mx-auto max-w-sm">
             <div className="mb-4 md:mb-6">
               <Input
@@ -113,7 +113,8 @@ function SearchPopup({ open, onClose }: SearchPopupProps) {
                 required
                 enterKeyHint="search"
                 size="lg"
-                className="bg-canvas text-center"
+                variant="canvas"
+                align="center"
                 placeholder={t('public.search.inputPlaceholder')}
                 aria-label={t('public.search.popupTitle')}
               />

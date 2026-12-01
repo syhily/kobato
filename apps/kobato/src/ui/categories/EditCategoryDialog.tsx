@@ -155,7 +155,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
               value={draft.cover}
               onChange={(value) => setDraft((prev) => ({ ...prev, cover: value }))}
               uploadKind={slugSafe ? { kind: 'category', slug: slugForOg } : null}
-              thumbnailClassName="h-40 w-full"
+              thumbnail="tall"
             />
           </div>
           <div className="sm:col-span-1">
@@ -167,7 +167,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
               onChange={(value) => setDraft((prev) => ({ ...prev, og: value }))}
               uploadKind={slugSafe ? { kind: 'generic' } : null}
               fallbackSrc={ogFallbackSrc}
-              thumbnailClassName="h-40 w-full"
+              thumbnail="tall"
             />
           </div>
           <div className="flex flex-col gap-2 sm:col-span-2">
@@ -182,7 +182,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
             />
           </div>
           {errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{errorMessage}</p> : null}
-          <DialogFooter className="sm:col-span-2">
+          <DialogFooter span="sm">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}
             </Button>

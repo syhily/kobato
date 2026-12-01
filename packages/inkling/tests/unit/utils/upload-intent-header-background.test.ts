@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createBaseHeaderNode, BaseHeaderNode } from '@kobato/inkling/nodes/base/nodes/header/HeaderNode'
 import { headerBackgroundUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -7,7 +8,9 @@ import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
-vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(vi.fn() as never)
+vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
+  unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -18,7 +21,7 @@ describe('headerBackgroundUploadIntent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    editor = createHeadlessEditor({ nodes: [BaseHeaderNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [BaseHeaderNode], onError: () => undefined })
     vi.mocked(getImageDimensions).mockResolvedValue({ width: 100, height: 200 })
   })
 

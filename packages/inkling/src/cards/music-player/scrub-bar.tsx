@@ -90,6 +90,7 @@ export function ScrubBar({ value, onScrub, onSeek, ariaLabel, className }: Scrub
   )
 
   const shown = dragValue ?? value
+  const scrubStyle: { [key: `--${string}`]: string } = { '--scrub-value': `${shown * 100}%` }
 
   return (
     <div
@@ -107,12 +108,9 @@ export function ScrubBar({ value, onScrub, onSeek, ariaLabel, className }: Scrub
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
     >
-      <div className="relative h-1 w-full rounded-full bg-surface-dim">
-        <div className="absolute inset-y-0 left-0 rounded-full bg-brand" style={{ width: `${shown * 100}%` }} />
-        <span
-          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand opacity-0 shadow-sm transition-opacity group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100"
-          style={{ left: `${shown * 100}%` }}
-        />
+      <div className="relative h-1 w-full rounded-full bg-surface-dim" style={scrubStyle}>
+        <div className="absolute inset-y-0 left-0 w-(--scrub-value) rounded-full bg-brand" />
+        <span className="absolute top-1/2 left-(--scrub-value) size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand opacity-0 shadow-sm transition-opacity group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" />
       </div>
     </div>
   )

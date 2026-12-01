@@ -2,6 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -30,7 +31,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-magiclink-csrf-token'
 
-const MAGIC_LINK_TEST_BUNDLE = {
+const MAGIC_LINK_TEST_BUNDLE = unsafeCast<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   security: {
     ...TEST_BLOG_SETTINGS_BUNDLE.security,
@@ -50,7 +51,7 @@ const MAGIC_LINK_TEST_BUNDLE = {
     signIn: { windowSeconds: 60, maxAttempts: 10 },
     otpSend: { windowSeconds: 60, maxAttempts: 3 },
   },
-} as BlogSettingsBundle
+})
 
 const { clientAction, clientLoader } = await import('@/routes/auth/signin')
 
@@ -72,7 +73,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
   mail.restore()
 })
 
@@ -127,13 +128,27 @@ function setContext(action: string | null, redirectTo = '/admin', clientAddress 
   })
 }
 
+interface SigninWireData {
+  message?: string
+  method?: string
+  action?: string
+  magicToken?: string | null
+  tokenError?: string | null
+  error?: string
+  errorDescriptor?: { messageKey?: string }
+  messageDescriptor?: { messageKey?: string }
+  redirectTo?: string
+}
+
+type SigninCallResult = Response & { data?: SigninWireData }
+
 async function callAction(
   actionName: string | null,
   formData: FormData,
   redirectTo = '/admin',
   clientAddress = '127.0.0.1',
   requestUrl = 'http://localhost/admin/signin',
-): Promise<Response & { data?: any }> {
+): Promise<SigninCallResult> {
   setContext(actionName, redirectTo, clientAddress)
   const url = new URL(requestUrl)
   const routedUrl = new URL(url)
@@ -144,7 +159,7 @@ async function callAction(
     body: formData,
   })
   try {
-    return (await clientAction({ request } as never)) as Response
+    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -157,11 +172,13 @@ function getSetCookie(): string | null {
   return orpcStubCookies()[0] ?? null
 }
 
-async function callLoader(search: string): Promise<Response & { data?: any }> {
+async function callLoader(search: string): Promise<SigninCallResult> {
   const url = new URL(`http://localhost/admin/signin${search}`)
   makeRouteContext({ session: testSession, db, request: new Request(url), markSessionDirty })
   try {
-    return (await clientLoader({ request: new Request(url) } as never)) as unknown as Response
+    return unsafeCast<SigninCallResult>(
+      await clientLoader(unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
+    )
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -204,14 +221,15 @@ function linkFromBody(body: string): string {
 }
 
 async function extractLinkFromMail(): Promise<string> {
-  return linkFromBody((await parseMail(mail)).body)
+  const parsed = await parseMail(mail)
+  return linkFromBody(parsed.body)
 }
 
 async function identifyAndExtractToken(email = 'admin@example.com'): Promise<string> {
   await callAction('identify', emailFormData(email))
   const token = new URL(await extractLinkFromMail()).searchParams.get('token')
   expect(token).toBeTruthy()
-  return token as string
+  return unsafeCast<string>(token)
 }
 
 describe('integration: magic-link signin flow (real DB)', () => {
@@ -239,7 +257,8 @@ describe('integration: magic-link signin flow (real DB)', () => {
     await seedUser('magic-link')
 
     await callAction('identify', emailFormData(), '/admin', '127.0.0.1', 'http://evil.tld/admin/signin')
-    const link = linkFromBody((await parseMail(mail)).body)
+    const sentMail = await parseMail(mail)
+    const link = linkFromBody(sentMail.body)
     expect(link.startsWith('https://example.com/admin/signin?action=magiclink')).toBe(true)
     expect(link).not.toContain('evil.tld')
   })

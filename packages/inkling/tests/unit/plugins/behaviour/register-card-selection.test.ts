@@ -20,7 +20,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 

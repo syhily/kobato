@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { INSERT_HTML_COMMAND } from '@kobato/inkling/nodes/HtmlNode'
@@ -18,7 +19,7 @@ function createTestEditor(): LexicalEditor {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_NODES,
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -56,18 +57,20 @@ async function setupPlusPlugin() {
 }
 
 function mockSelectionWithParagraph(paragraphElement: Element | null) {
-  return vi.spyOn(window, 'getSelection').mockReturnValue({
-    anchorNode: paragraphElement,
-    anchorOffset: 0,
-    focusNode: paragraphElement,
-    focusOffset: 0,
-    isCollapsed: true,
-    rangeCount: 1,
-    removeAllRanges: () => {},
-    addRange: () => {},
-    getRangeAt: () => ({}) as Range,
-    toString: () => '',
-  } as unknown as Selection)
+  return vi.spyOn(window, 'getSelection').mockReturnValue(
+    unsafeCast<Selection>({
+      anchorNode: paragraphElement,
+      anchorOffset: 0,
+      focusNode: paragraphElement,
+      focusOffset: 0,
+      isCollapsed: true,
+      rangeCount: 1,
+      removeAllRanges: () => undefined,
+      addRange: () => undefined,
+      getRangeAt: () => unsafeCast<Range>({}),
+      toString: () => '',
+    }),
+  )
 }
 
 describe('PlusCardMenuPlugin', () => {
@@ -86,7 +89,7 @@ describe('PlusCardMenuPlugin', () => {
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
 
     await act(async () => {
-      await updateEditor(editor, () => {})
+      await updateEditor(editor, () => undefined)
     })
 
     await waitFor(() => {
@@ -101,7 +104,7 @@ describe('PlusCardMenuPlugin', () => {
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
 
     await act(async () => {
-      await updateEditor(editor, () => {})
+      await updateEditor(editor, () => undefined)
     })
 
     await waitFor(() => {
@@ -126,7 +129,7 @@ describe('PlusCardMenuPlugin', () => {
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
 
     await act(async () => {
-      await updateEditor(editor, () => {})
+      await updateEditor(editor, () => undefined)
     })
 
     await waitFor(() => {

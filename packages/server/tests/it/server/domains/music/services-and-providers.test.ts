@@ -1,5 +1,6 @@
 import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { music } from '@kobato/db/sqlite/schema/media'
 import { user } from '@kobato/db/sqlite/schema/user'
@@ -30,7 +31,7 @@ const processImageBufferMock = vi.fn(async ({ buffer }: { buffer: Buffer }) => (
   thumbhash: 'thumb',
 }))
 vi.spyOn(await import('@kobato/server/infra/image/process'), 'processImageBuffer').mockImplementation(
-  processImageBufferMock as never,
+  unsafeCast<never>(processImageBufferMock),
 )
 
 const read = await import('@kobato/server/domains/music/services/read')
@@ -49,7 +50,7 @@ beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
   vi.clearAllMocks()
-  s3Put = vi.fn(s3Memory.backend.put)
+  s3Put = vi.fn((...args: Parameters<typeof s3Memory.backend.put>) => s3Memory.backend.put(...args))
   __setStorageBackendForTests('s3', { ...s3Memory.backend, put: s3Put })
   __setStorageBackendForTests('local', localMemory.backend)
 })
@@ -424,7 +425,7 @@ describe('music/providers/netease — neteaseProvider', () => {
   })
 
   it('resolveCoverUrl returns a netease photo url', async () => {
-    const url = await neteaseProvider.neteaseProvider.resolveCoverUrl({ picId: 'abc' } as never)
+    const url = await neteaseProvider.neteaseProvider.resolveCoverUrl(unsafeCast<never>({ picId: 'abc' }))
     expect(url).toContain('abc')
   })
 })
@@ -459,7 +460,7 @@ describe('music/providers/tencent — tencentProvider', () => {
   })
 
   it('resolveCoverUrl returns a y.gtimg url', async () => {
-    const url = await tencentProvider.tencentProvider.resolveCoverUrl({ picId: 'xyz' } as never)
+    const url = await tencentProvider.tencentProvider.resolveCoverUrl(unsafeCast<never>({ picId: 'xyz' }))
     expect(url).toContain('xyz')
     expect(url).toContain('y.gtimg.cn')
   })

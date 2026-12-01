@@ -22,7 +22,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 async function seedUser(overrides: Record<string, unknown> = {}): Promise<number> {

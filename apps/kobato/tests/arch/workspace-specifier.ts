@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -61,9 +62,9 @@ function probe(path: string): string | null {
 }
 
 function readExports(dir: string): PackageExports {
-  const manifest = JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8')) as {
+  const manifest = unsafeCast<{
     exports?: Record<string, ExportTarget>
-  }
+  }>(JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8')))
   const exact = new Map<string, ExportTarget>()
   const patterns: ExportPattern[] = []
   for (const [key, target] of Object.entries(manifest.exports ?? {})) {
@@ -128,9 +129,9 @@ function pathRows(directory: string): readonly PathRow[] | null {
   const config = join(directory, 'tsconfig.json')
   let rows: readonly PathRow[] | null = null
   if (isFile(config)) {
-    const parsed = JSON.parse(readFileSync(config, 'utf8')) as {
+    const parsed = unsafeCast<{
       compilerOptions?: { paths?: Record<string, string[]> }
-    }
+    }>(JSON.parse(readFileSync(config, 'utf8')))
     rows = Object.entries(parsed.compilerOptions?.paths ?? {}).map(([alias, targets]) => {
       const star = alias.indexOf('*')
       return {

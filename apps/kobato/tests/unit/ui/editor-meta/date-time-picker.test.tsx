@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DateTimePicker } from '@/ui/editor-meta/DateTimePicker'
 
-const noop = () => {}
+const noop = () => undefined
 
 describe('DateTimePicker i18n', () => {
   it('renders the wall-clock value per locale in an explicit zone', () => {

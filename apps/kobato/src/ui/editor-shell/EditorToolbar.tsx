@@ -1,7 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { Button } from '@kobato/ui/components/button'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import {
   ArrowLeftIcon,
@@ -146,7 +145,7 @@ export function EditorToolbar({ mode, entityLabelId, listPath, publicPath, analy
           }
           aria-pressed={state.metaOpen}
           aria-label={t('admin.editor.toolbar.metaToggleAria', { entity })}
-          className={cn(state.metaOpen && 'border border-transparent')}
+          framed={state.metaOpen}
         >
           <SlidersHorizontalIcon />
           <span className="sr-only sm:not-sr-only">{t('admin.editor.toolbar.metadata')}</span>

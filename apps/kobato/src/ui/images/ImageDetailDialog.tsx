@@ -86,14 +86,19 @@ export function ImageDetailDialog({
   }
 
   const fileName = image.storagePath.split('/').pop() ?? image.storagePath
+  const viewerImageStyle: { [key: `--${string}`]: string } = { '--viewer-img-h': '35vh', '--viewer-img-h-sm': '50vh' }
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="h-dvh max-h-dvh w-dvw max-w-dvw gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[min(900px,92dvh)] sm:max-w-3xl sm:rounded-xl sm:border">
-        <div className="flex h-dvh flex-col sm:h-auto sm:max-h-[min(900px,92dvh)]">
-          <DialogHeader className="shrink-0 px-4 pt-4 sm:px-6 sm:pt-6">
-            <DialogTitle className="truncate text-base sm:text-lg">{fileName}</DialogTitle>
-            <DialogDescription className="truncate text-xs sm:text-sm">{image.storagePath}</DialogDescription>
+      <DialogContent chrome="viewer" size="3xl">
+        <div className="flex h-dvh flex-col sm:h-auto sm:max-h-dialog-viewer">
+          <DialogHeader pinned padding="responsive">
+            <DialogTitle size="adaptive" truncate>
+              {fileName}
+            </DialogTitle>
+            <DialogDescription size="adaptive" truncate>
+              {image.storagePath}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-2 sm:gap-4 sm:px-6">
@@ -103,7 +108,8 @@ export function ImageDetailDialog({
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="max-h-[35vh] w-auto max-w-full rounded-xl object-contain sm:max-h-[50vh] lg:max-h-[60vh]"
+                className="max-h-(--viewer-img-h) w-auto max-w-full rounded-xl object-contain sm:max-h-(--viewer-img-h-sm) lg:max-h-dialog-max-h-sm"
+                style={viewerImageStyle}
               />
             </div>
 
@@ -123,7 +129,7 @@ export function ImageDetailDialog({
             </dl>
 
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs text-muted-foreground">{t('admin.images.detail.publicUrl')}</Label>
+              <Label variant="caption">{t('admin.images.detail.publicUrl')}</Label>
               <div className="flex flex-wrap items-center gap-2">
                 <code className="min-w-0 flex-1 truncate rounded border bg-muted px-2 py-1 font-mono text-xs">
                   {image.publicUrl}
@@ -162,7 +168,7 @@ export function ImageDetailDialog({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs text-muted-foreground">{t('admin.images.detail.note')}</Label>
+              <Label variant="caption">{t('admin.images.detail.note')}</Label>
               {editingNote ? (
                 <Input
                   ref={inputRef}
@@ -198,14 +204,8 @@ export function ImageDetailDialog({
             </div>
           </div>
 
-          <DialogFooter className="shrink-0 flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-between sm:px-6 sm:py-4">
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              className="w-full sm:w-auto"
-              onClick={() => onDelete(image)}
-            >
+          <DialogFooter pinned separated padding="responsive" align="between">
+            <Button type="button" variant="destructive" size="sm" width="adaptive" onClick={() => onDelete(image)}>
               <Trash2Icon data-icon /> {t('common.action.delete')}
             </Button>
             <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -213,7 +213,7 @@ export function ImageDetailDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full sm:w-auto"
+                width="adaptive"
                 onClick={() => onRecalculateThumbhash(image)}
                 disabled={isRecalculatingThumbhash}
               >
@@ -222,7 +222,7 @@ export function ImageDetailDialog({
                   ? t('admin.images.detail.recalculating')
                   : t('admin.images.detail.recalculate')}
               </Button>
-              <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto" onClick={onClose}>
+              <Button type="button" variant="outline" size="sm" width="adaptive" onClick={onClose}>
                 <XIcon data-icon /> {t('common.action.close')}
               </Button>
             </div>

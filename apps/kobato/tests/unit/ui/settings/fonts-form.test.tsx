@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { ReactElement } from 'react'
+import type { Mock } from 'vitest'
 
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -14,21 +15,28 @@ import type { UseFileUploadOptions } from '@kobato/ui/lib/use-file-upload'
 import { MemoryRouter } from 'react-router'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const hookMock = vi.hoisted(() => ({
-  calls: [] as UseFileUploadOptions[],
-  upload: vi.fn(),
-  pending: false,
-}))
+const hookMock = vi.hoisted(() => {
+  const state: { calls: UseFileUploadOptions[]; upload: Mock; pending: boolean } = {
+    calls: [],
+    upload: vi.fn(),
+    pending: false,
+  }
+  return state
+})
 
 const useFileUploadMod = await import('@kobato/ui/lib/use-file-upload')
-vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(((options: UseFileUploadOptions) => {
-  hookMock.calls.push(options)
-  return { upload: hookMock.upload, pending: hookMock.pending }
-}) as never)
+vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
+  unsafeCast<typeof useFileUploadMod.useFileUpload>((options: UseFileUploadOptions) => {
+    hookMock.calls.push(options)
+    return { upload: hookMock.upload, pending: hookMock.pending }
+  }),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
 import { FontsForm } from '@/ui/settings/FontsForm'
 

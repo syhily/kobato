@@ -1,38 +1,54 @@
 import type { MyCommentItem } from '@kobato/api/contracts/account/comments'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MyCommentsView } from '@/ui/account/MyCommentsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 queryMocks.infinite = {
-  data: { pages: [] as { items: MyCommentItem[]; total: number; hasMore: boolean }[] },
+  data: { pages: unsafeCast<{ items: MyCommentItem[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: false,
   isPending: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
-  error: null as unknown,
+  error: null,
   fetchNextPage: vi.fn(),
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
-queryMocks.queryClient = { invalidateQueries: vi.fn() }
+queryMocks.queryClient = {
+  invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
+}
 
 vi.mock('@kobato/ui/components/CommentMarkdownEditor', () => ({
   CommentMarkdownEditor: () => <div data-testid="comment-body-editor">CommentMarkdownEditor</div>,
@@ -79,6 +95,9 @@ describe('snapshot: MyCommentsView data-loaded', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
     queryMocks.query = {
       data: { entities: [] },
@@ -111,6 +130,15 @@ describe('snapshot: MyCommentsView data-loaded', () => {
           },
         ],
       },
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('我的评论')
@@ -134,6 +162,16 @@ describe('snapshot: MyCommentsView data-loaded', () => {
     queryMocks.infinite = {
       ...queryMocks.infinite,
       data: { pages: [{ items: [], total: 0, hasMore: false }] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('我的评论')
@@ -161,6 +199,16 @@ describe('snapshot: MyCommentsView data-loaded', () => {
           },
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('已申请删除')
@@ -187,6 +235,16 @@ describe('snapshot: MyCommentsView data-loaded', () => {
           },
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('已删除')
@@ -213,6 +271,16 @@ describe('snapshot: MyCommentsView data-loaded', () => {
           },
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('回复')
@@ -228,6 +296,14 @@ describe('snapshot: MyCommentsView data-loaded', () => {
       },
       hasNextPage: true,
       isFetchingNextPage: false,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
     expect(html).toContain('data-slot="my-comment-row"')

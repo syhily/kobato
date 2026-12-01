@@ -1,6 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { RequestContext } from '@kobato/server/http/request-context'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
@@ -24,7 +25,7 @@ describe('requestContextMiddleware', () => {
   })
   const commitSessionWithMaxAge = vi
     .spyOn(sessionStorageModule, 'commitSessionWithMaxAge')
-    .mockResolvedValue('__session=abc' as never)
+    .mockResolvedValue(unsafeCast<never>('__session=abc'))
   const getClientAddress = vi.spyOn(clientAddressModule, 'getClientAddress').mockReturnValue('192.168.1.1')
 
   afterEach(() => {
@@ -45,7 +46,9 @@ describe('requestContextMiddleware', () => {
     if (options.presetCsrfToken !== false) {
       session.set('csrfToken', 'preset-token')
     }
-    resolveSessionContext.mockImplementation(async () => ({ session, user, dirty: false, ...sessionCtx }) as never)
+    resolveSessionContext.mockImplementation(async () =>
+      unsafeCast<never>({ session, user, dirty: false, ...sessionCtx }),
+    )
 
     const { requestContextMiddleware } = await import('@kobato/server/http/middlewares/request-context')
     const app = new Hono<Env>()
@@ -72,7 +75,7 @@ describe('requestContextMiddleware', () => {
     expect(captured?.requestFacts).toMatchObject({ path: '/posts', isDataRequest: true })
     expect(captured?.db).toBe(fakeDb)
     expect(captured?.cspNonce).toEqual(expect.any(String))
-    expect(captured?.markSessionDirty).toEqual(expect.any(Function))
+    expect(typeof captured?.markSessionDirty).toBe('function')
   })
 
   it('pins the settings bundle and localization from ONE snapshot capture', async () => {

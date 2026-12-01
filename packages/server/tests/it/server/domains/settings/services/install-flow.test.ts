@@ -1,5 +1,6 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
@@ -61,7 +62,7 @@ describe('server/domains/settings/services/install-flow', () => {
       const assets = builtRows()[1]?.payload
 
       expect(assets?.asset).toEqual({ host: 'localhost', scheme: 'https' })
-      const storage = assets?.storage as { enabled: boolean }
+      const storage = unsafeCast<{ enabled: boolean }>(assets?.storage)
       expect(storage.enabled).toBe(false)
     })
 
@@ -77,12 +78,12 @@ describe('server/domains/settings/services/install-flow', () => {
     })
 
     it('rethrows the shared DomainError when a registry default drifted from its schema', () => {
-      const mutableRegistry = SECTION_REGISTRY as unknown as Record<string, { defaults: unknown }>
+      const mutableRegistry = unsafeCast<Record<string, { defaults: unknown }>>(SECTION_REGISTRY)
       const original = SECTION_REGISTRY.limits
       mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
       try {
-        expect(() => buildInstallSectionRows(INPUT)).toThrowError(DomainError)
-        expect(() => buildInstallSectionRows(INPUT)).toThrowError(
+        expect(() => buildInstallSectionRows(INPUT)).toThrow(DomainError)
+        expect(() => buildInstallSectionRows(INPUT)).toThrow(
           'blog.limits defaults invalid at `maxRequestBodySize`: Invalid input: expected number, received NaN',
         )
       } finally {

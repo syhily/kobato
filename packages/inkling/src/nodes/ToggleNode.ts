@@ -8,7 +8,7 @@ export { INSERT_TOGGLE_COMMAND } from '@kobato/inkling/nodes/cards/card-commands
 export type { ToggleNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const ToggleNode = assembleCardNodeOnce(toggleDeclaration)
-export type ToggleNode = InstanceType<typeof ToggleNode>
-export const $createToggleNode = (dataset?: ToggleNodeDataset): ToggleNode => {
+export type ToggleNodeInstance = InstanceType<typeof ToggleNode>
+export const $createToggleNode = (dataset?: ToggleNodeDataset): ToggleNodeInstance => {
   return new ToggleNode(dataset)
 }

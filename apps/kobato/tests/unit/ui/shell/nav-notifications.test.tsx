@@ -8,17 +8,17 @@ const { NavNotifications } = await import('@/ui/shell/NavNotifications')
 
 describe('ui/admin/shell/NavNotifications', () => {
   it('renders the unread badge from the prop and hides it at zero', () => {
-    const { rerender } = renderWithI18n(<NavNotifications unreadCount={3} onOpen={() => {}} />)
+    const { rerender } = renderWithI18n(<NavNotifications unreadCount={3} onOpen={() => undefined} />)
 
     expect(screen.getByText('消息通知')).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()
 
-    rerender(wrapWithI18n(<NavNotifications unreadCount={0} onOpen={() => {}} />))
+    rerender(wrapWithI18n(<NavNotifications unreadCount={0} onOpen={() => undefined} />))
     expect(screen.queryByText('3')).toBeNull()
   })
 
   it('caps the badge at 99+', () => {
-    renderWithI18n(<NavNotifications unreadCount={128} onOpen={() => {}} />)
+    renderWithI18n(<NavNotifications unreadCount={128} onOpen={() => undefined} />)
     expect(screen.getByText('99+')).toBeTruthy()
   })
 

@@ -70,6 +70,7 @@ export function CodeEditor({ code, language, updateCode, updateLanguage, onEscap
 
   const onCreateEditor = useCallback((view: EditorView) => {
     viewRef.current = view
+    view.focus()
   }, [])
 
   const onLanguageChange = useCallback(
@@ -95,9 +96,8 @@ export function CodeEditor({ code, language, updateCode, updateLanguage, onEscap
   }, [darkMode, language, onEscape])
 
   return (
-    <div className="not-inkling-prose min-h-[17rem]">
+    <div className="not-inkling-prose min-h-42.5">
       <CodeMirror
-        autoFocus={true}
         basicSetup={false}
         extensions={extensions}
         value={code}
@@ -106,7 +106,7 @@ export function CodeEditor({ code, language, updateCode, updateLanguage, onEscap
       />
       <input
         aria-label={labels['aria.codeblockLanguage']}
-        className={`border-grey-300 text-grey-900 dark:border-grey-900 dark:text-grey-400 absolute top-1.5 right-1.5 z-999 w-1/5 rounded-md border px-2 py-1 font-sans text-[1.3rem] leading-4 transition-opacity focus-visible:outline-none ${showLanguage ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute top-1.5 right-1.5 z-999 w-1/5 rounded-md border border-grey-300 px-2 py-1 font-sans text-ui-sm leading-4 text-grey-900 transition-opacity focus-visible:outline-none dark:border-grey-900 dark:text-grey-400 ${showLanguage ? 'opacity-100' : 'opacity-0'}`}
         data-testid="code-card-language"
         placeholder={labels['codeblock.language.placeholder']}
         type="text"

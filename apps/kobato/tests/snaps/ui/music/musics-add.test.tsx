@@ -1,9 +1,11 @@
 import type { MetingSearchHit } from '@kobato/api/contracts/admin/music'
 import type { ReactNode, ElementType } from 'react'
+import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminMusic } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AddMusicDialog } from '@/ui/music/AddMusicDialog'
@@ -13,41 +15,56 @@ import { MusicPlayerProvider } from '@/ui/music/player/music-player-context'
 import { SearchAlbumCard } from '@/ui/music/SearchAlbumCard'
 import { SearchResultItem } from '@/ui/music/SearchResultItem'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isLoading: false,
   isPending: false,
   isFetching: false,
   isError: false,
-  error: null as unknown,
+  error: null,
   refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
   setQueryData: vi.fn(),
   removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
-const searchHookMock = vi.hoisted(() => ({
-  state: {
-    results: [] as MetingSearchHit[],
+const searchHookMock = vi.hoisted(() => {
+  const state: {
+    results: MetingSearchHit[]
+    hasMore: boolean
+    isSearching: boolean
+    isLoadingMore: boolean
+    error: string | null
+    search: Mock
+    loadMore: Mock
+    reset: Mock
+  } = {
+    results: [],
     hasMore: false,
     isSearching: false,
     isLoadingMore: false,
-    error: null as string | null,
+    error: null,
     search: vi.fn(),
     loadMore: vi.fn(),
     reset: vi.fn(),
-  },
-}))
+  }
+  return { state }
+})
 
 vi.mock('@/ui/music/use-meting-music-search', () => ({
   useMetingMusicSearch: () => searchHookMock.state,
@@ -99,7 +116,7 @@ vi.mock('motion/react', async () => {
             as,
             ...rest
           }: { children?: ReactNode; as?: string } & Record<string, unknown>) => {
-            const Tag = (as ?? 'div') as ElementType
+            const Tag = unsafeCast<ElementType>(as ?? 'div')
             for (const key of MOTION_ONLY_PROPS) {
               delete rest[key]
             }
@@ -139,7 +156,14 @@ function resetQueryMocks(): void {
     error: null,
     refetch: vi.fn(),
   }
-  queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+  queryMocks.mutation = {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    error: null,
+  }
   resetSearchHookMock()
 }
 
@@ -161,6 +185,12 @@ describe('snapshot: AddMusicDialog', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: null,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderToHtml(
@@ -305,6 +335,12 @@ describe('snapshot: AddMusicView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: null,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -328,6 +364,12 @@ describe('snapshot: AddMusicView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { musics: [music], total: 1, hasMore: false },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -463,6 +505,10 @@ describe('snapshot: MusicDetailView', () => {
       ...queryMocks.query,
       isLoading: true,
       isPending: true,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -480,6 +526,10 @@ describe('snapshot: MusicDetailView', () => {
       ...queryMocks.query,
       isError: true,
       error: { message: '上游暂不可用' },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -498,6 +548,12 @@ describe('snapshot: MusicDetailView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { music: null },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -527,6 +583,12 @@ describe('snapshot: MusicDetailView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { music },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -565,6 +627,12 @@ describe('snapshot: MusicDetailView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { music },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(
@@ -584,6 +652,12 @@ describe('snapshot: MusicDetailView', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { music },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(
       renderInRouter(

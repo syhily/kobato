@@ -1,6 +1,7 @@
 import { assertDownloadSize, parseSha256Sidecar, runSelfUpdate } from '@kobato/server/domains/update/pipeline'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { assertInstance, assertString } from '@kobato/server/tests/utils/assert'
 import { createHash } from 'node:crypto'
 import { chmodSync } from 'node:fs'
 import { chmod, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
@@ -12,7 +13,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const OLD_BINARY = 'old-binary-v1'
 const NEW_BINARY = 'new-binary-v2-payload'
 
-const fetchMock = vi.fn()
+function captureError(fn: () => void): unknown {
+  try {
+    fn()
+    return null
+  } catch (error) {
+    return error
+  }
+}
+
+const fetchMock = vi.fn<typeof globalThis.fetch>()
 
 function sha256(data: Buffer): string {
   return createHash('sha256').update(data).digest('hex')
@@ -83,11 +93,12 @@ describe('update/pipeline', () => {
 
     expect(await readFile(execPath, 'utf8')).toBe('new-binary-v2-payload')
     expect(await readFile(`${execPath}.bak`, 'utf8')).toBe('old-binary-v1')
-    expect((await stat(execPath)).mode & 0o777).toBe(0o755)
+    const awaited1 = await stat(execPath)
+    expect(awaited1.mode & 0o777).toBe(0o755)
     expect(await readdir(dir)).not.toContain('.kobato-update')
     expect(states).toEqual(['downloading', 'verifying', 'swapping'])
 
-    const urls = fetchMock.mock.calls.map((call) => String(call[0]))
+    const urls = fetchMock.mock.calls.map((call) => assertString(call[0]))
     expect(urls[0]).toContain(`/releases/download/v9.9.9/kobato-linux-${process.arch}.tar.gz`)
     expect(urls[1]).toBe(`${urls[0]}.sha256`)
     expect(urls[2]).toContain(`/releases/download/v9.9.9/kobato-linux-${process.arch}.sha256`)
@@ -134,16 +145,16 @@ describe('update/pipeline', () => {
 
     const error = await runSelfUpdate({ tagName: 'v9.9.9', execPath }).catch((err: unknown) => err)
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).code).toBe('INTERNAL')
-    expect((error as DomainError).descriptor).toEqual(
+    expect(assertInstance(error, DomainError).code).toBe('INTERNAL')
+    expect(assertInstance(error, DomainError).descriptor).toEqual(
       expect.objectContaining({
         messageKey: 'update.error.downloadFailed',
         params: { status: 404 },
         fallbackMessage: 'Downloading the update package failed (HTTP 404)',
       }),
     )
-    expect((error as DomainError).message).toBe('Downloading the update package failed (HTTP 404)')
-    expect((error as DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+    expect(assertInstance(error, DomainError).message).toBe('Downloading the update package failed (HTTP 404)')
+    expect(assertInstance(error, DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
 
     expect(await readFile(execPath, 'utf8')).toBe('old-binary-v1')
     await expect(stat(`${execPath}.bak`)).rejects.toThrow()
@@ -180,12 +191,12 @@ describe('update/pipeline', () => {
   })
 
   it('rejects malformed sha256 sidecars', () => {
-    expect(() => parseSha256Sidecar('not-a-hash  kobato')).toThrow(
-      expect.objectContaining({ descriptor: expect.objectContaining({ messageKey: 'update.error.sidecarInvalid' }) }),
-    )
-    expect(() => parseSha256Sidecar('')).toThrow(
-      expect.objectContaining({ descriptor: expect.objectContaining({ messageKey: 'update.error.sidecarInvalid' }) }),
-    )
+    const malformed = captureError(() => parseSha256Sidecar('not-a-hash  kobato'))
+    expect(assertInstance(malformed, DomainError).descriptor).toMatchObject({
+      messageKey: 'update.error.sidecarInvalid',
+    })
+    const empty = captureError(() => parseSha256Sidecar(''))
+    expect(assertInstance(empty, DomainError).descriptor).toMatchObject({ messageKey: 'update.error.sidecarInvalid' })
   })
 
   it('reports a served sidecar that does not parse as a descriptor, not raw prose', async () => {
@@ -200,8 +211,8 @@ describe('update/pipeline', () => {
   it('reports a sidecar download HTTP failure with its status', async () => {
     serveUpdate(NEW_BINARY)
     const serve = fetchMock.getMockImplementation()!
-    fetchMock.mockImplementation(async (input: unknown) => {
-      if (String(input).endsWith('.tar.gz.sha256')) {
+    fetchMock.mockImplementation(async (input) => {
+      if (assertString(input).endsWith('.tar.gz.sha256')) {
         return new Response('nope', { status: 502 })
       }
       return serve(input)
@@ -224,28 +235,25 @@ describe('update/pipeline', () => {
   })
 
   it('size cap: reports the descriptor with the formatted ceiling', () => {
-    expect(() => assertDownloadSize(101, 100)).toThrow(
-      expect.objectContaining({
-        descriptor: expect.objectContaining({
-          messageKey: 'update.error.packageTooLarge',
-          params: { max: '100 bytes' },
-        }),
-      }),
-    )
+    const error = captureError(() => assertDownloadSize(101, 100))
+    expect(assertInstance(error, DomainError).descriptor).toMatchObject({
+      messageKey: 'update.error.packageTooLarge',
+      params: { max: '100 bytes' },
+    })
     expect(() => assertDownloadSize(4 * 1024 * 1024, 4 * 1024 * 1024)).not.toThrow()
     try {
       assertDownloadSize(512 * 1024 * 1024 + 1)
       expect.unreachable()
     } catch (error) {
       expect(error).toBeInstanceOf(DomainError)
-      expect((error as DomainError).descriptor).toMatchObject({
+      expect(assertInstance(error, DomainError).descriptor).toMatchObject({
         messageKey: 'update.error.packageTooLarge',
         params: { max: '512 MB' },
       })
-      expect((error as DomainError).message).toBe(
+      expect(assertInstance(error, DomainError).message).toBe(
         createServerTranslator('en-US').format('update.error.packageTooLarge', { max: '512 MB' }),
       )
-      expect((error as DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
+      expect(assertInstance(error, DomainError).message).not.toMatch(/[\u3400-\u4DBF\u4E00-\u9FFF]/)
     }
   })
 })

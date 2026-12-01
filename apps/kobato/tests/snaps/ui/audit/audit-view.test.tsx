@@ -1,11 +1,12 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { FilterAddButton } from '@kobato/ui/components/filter-bar/add-button'
 import { FilterPill } from '@kobato/ui/components/filter-bar/pill'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
@@ -14,25 +15,39 @@ import { AuditLogRow } from '@/ui/audit/AuditLogRow'
 import { AuditLogView } from '@/ui/audit/AuditLogView'
 import { buildAuditFilterFields } from '@/ui/audit/filter-fields'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: undefined as { pages: { items: AuditLogItemDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: unsafeCast<{ pages: { items: AuditLogItemDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: false,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.query = {
-  data: undefined as AuditLogActorDto[] | undefined,
+  data: unsafeCast<AuditLogActorDto[] | undefined>(undefined),
+  isLoading: false,
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  error: null,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   mutateAsync: vi.fn(),
   isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 let rowIdCounter = 0
@@ -69,9 +84,29 @@ describe('snapshot: AuditLogView', () => {
       hasNextPage: false,
       isFetchingNextPage: false,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.query = { data: ACTORS }
-    queryMocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }
+    queryMocks.query = {
+      data: ACTORS,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the page shell under SSR (header, filter trigger, export button)', () => {
@@ -154,8 +189,8 @@ describe('snapshot: AuditLogFilterPill', () => {
           field={fields.find((f) => f.key === filter.field)}
           filter={filter}
           search={{}}
-          onRemove={() => {}}
-          onValueChange={() => {}}
+          onRemove={() => undefined}
+          onValueChange={() => undefined}
         />,
       ),
     )
@@ -173,8 +208,8 @@ describe('snapshot: AuditLogFilterPill', () => {
           field={fields.find((f) => f.key === filter.field)}
           filter={filter}
           search={{}}
-          onRemove={() => {}}
-          onValueChange={() => {}}
+          onRemove={() => undefined}
+          onValueChange={() => undefined}
         />,
       ),
     )
@@ -192,8 +227,8 @@ describe('snapshot: AuditLogFilterPill', () => {
           field={fields.find((f) => f.key === filter.field)}
           filter={filter}
           search={{}}
-          onRemove={() => {}}
-          onValueChange={() => {}}
+          onRemove={() => undefined}
+          onValueChange={() => undefined}
         />,
       ),
     )
@@ -210,7 +245,7 @@ describe('snapshot: AuditLogFilterAddButton', () => {
           fields={buildAuditFilterFields(ACTORS, tZhCN)}
           filters={[]}
           search={{}}
-          onAddFilter={() => {}}
+          onAddFilter={() => undefined}
         />,
       ),
     )
@@ -227,7 +262,7 @@ describe('snapshot: AuditLogFilterAddButton', () => {
           fields={buildAuditFilterFields(ACTORS, tZhCN)}
           filters={filters}
           search={{}}
-          onAddFilter={() => {}}
+          onAddFilter={() => undefined}
         />,
       ),
     )

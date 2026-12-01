@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   CONFIG_TABLE,
   ConfigFileError,
@@ -10,6 +11,7 @@ import {
   parseRestorableConfigJson,
   resolveConfigFilePath,
 } from '@kobato/server/infra/config'
+import { assertInstance, assertRecord } from '@kobato/server/tests/utils/assert'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -49,9 +51,11 @@ function clearConfigEnv(): void {
 describe('infra/config — loadConfig', () => {
   beforeEach(() => {
     clearConfigEnv()
-    vi.spyOn(process, 'exit').mockImplementation((() => {
-      throw new Error('process.exit called')
-    }) as never)
+    vi.spyOn(process, 'exit').mockImplementation(
+      unsafeCast<never>(() => {
+        throw new Error('process.exit called')
+      }),
+    )
   })
 
   afterEach(() => {
@@ -72,10 +76,10 @@ describe('infra/config — loadConfig', () => {
 
     expect(existsSync(path)).toBe(true)
     expect(statSync(path).mode & 0o777).toBe(0o600)
-    const written = JSON.parse(readFileSync(path, 'utf-8'))
-    expect(written.server.port).toBe(4321)
-    expect(written.storage.database).toBe('')
-    expect(written.security.sessionSecret).toBe('')
+    const written = assertRecord(JSON.parse(readFileSync(path, 'utf-8')))
+    expect(assertRecord(written.server).port).toBe(4321)
+    expect(assertRecord(written.storage).database).toBe('')
+    expect(assertRecord(written.security).sessionSecret).toBe('')
 
     expect(() => loadConfig()).not.toThrow()
   })
@@ -103,9 +107,9 @@ describe('infra/config — loadConfig', () => {
     expect(env['storage.database']).toBe('/data/from-env.db')
     expect(env['server.port']).toBe('5000')
 
-    const written = JSON.parse(readFileSync(path, 'utf-8'))
-    expect(written.storage.database).toBe('/data/from-env.db')
-    expect(written.server.port).toBe(5000)
+    const written = assertRecord(JSON.parse(readFileSync(path, 'utf-8')))
+    expect(assertRecord(written.storage).database).toBe('/data/from-env.db')
+    expect(assertRecord(written.server).port).toBe(5000)
   })
 
   it('never coerces a numeric-looking secret on write-back (precision/type loss corrupts the file)', () => {
@@ -118,8 +122,8 @@ describe('infra/config — loadConfig', () => {
 
     loadConfig()
 
-    const written = JSON.parse(readFileSync(path, 'utf-8'))
-    expect(written.security.sessionSecret).toBe(secret)
+    const written = assertRecord(JSON.parse(readFileSync(path, 'utf-8')))
+    expect(assertRecord(written.security).sessionSecret).toBe(secret)
   })
 
   it('survives an unwritable config location (warns, keeps effective values in memory)', () => {
@@ -151,8 +155,8 @@ describe('infra/config — loadConfig', () => {
 
     vi.stubEnv('security__sessionSecret', 'another-secret-that-is-at-least-32-chars')
     loadConfig()
-    const written = JSON.parse(readFileSync(path, 'utf-8'))
-    expect(written.security.sessionSecret).toBe('another-secret-that-is-at-least-32-chars')
+    const written = assertRecord(JSON.parse(readFileSync(path, 'utf-8')))
+    expect(assertRecord(written.security).sessionSecret).toBe('another-secret-that-is-at-least-32-chars')
   })
 
   it('rejects a config file whose comma-joined sessionSecrets are individually under 32 chars', () => {
@@ -250,7 +254,7 @@ describe('infra/config — loadConfig', () => {
       ),
     )
 
-    const written = JSON.parse(readFileSync(path, 'utf-8'))
+    const written = assertRecord(JSON.parse(readFileSync(path, 'utf-8')))
     expect(written).toEqual({
       security: { sessionSecret: 'a-secret-that-is-at-least-32-characters-long' },
       storage: { data: '/var/lib/kobato', defaultFont: '/usr/share/fonts/x.ttf' },
@@ -266,9 +270,11 @@ describe('infra/config — loadConfig', () => {
 describe('infra/config — loadServerConfig', () => {
   beforeEach(() => {
     clearConfigEnv()
-    vi.spyOn(process, 'exit').mockImplementation((() => {
-      throw new Error('process.exit called')
-    }) as never)
+    vi.spyOn(process, 'exit').mockImplementation(
+      unsafeCast<never>(() => {
+        throw new Error('process.exit called')
+      }),
+    )
   })
 
   afterEach(() => {
@@ -630,9 +636,9 @@ describe('infra/config — parseRestorableConfigJson (boot-equivalence for resto
       thrown = error
     }
     expect(thrown).toBeInstanceOf(ConfigFileError)
-    expect((thrown as ConfigFileError).kind).toBe('schema')
-    expect((thrown as Error).message).toContain('security.sessionSecret')
-    expect((thrown as Error).message).toContain('security.encryptionKey')
+    expect(assertInstance(thrown, ConfigFileError).kind).toBe('schema')
+    expect(assertInstance(thrown, Error).message).toContain('security.sessionSecret')
+    expect(assertInstance(thrown, Error).message).toContain('security.encryptionKey')
   })
 })
 

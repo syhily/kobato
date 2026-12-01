@@ -1,5 +1,6 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -8,6 +9,7 @@ import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
 import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
@@ -31,7 +33,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 async function seedViewer(): Promise<number> {
@@ -94,12 +96,12 @@ function withMailEnabled(bundle: BlogSettingsBundle = TEST_BLOG_SETTINGS_BUNDLE)
 }
 
 function mailgunPayload(init: RequestInit | undefined): { to: string; bcc: string[]; subject: string; html: string } {
-  const body = init?.body as FormData
+  const body = assertFormData(init?.body)
   return {
-    to: body.get('to') as string,
-    bcc: body.getAll('bcc') as string[],
-    subject: body.get('subject') as string,
-    html: body.get('html') as string,
+    to: assertString(body.get('to')),
+    bcc: unsafeCast<string[]>(body.getAll('bcc')),
+    subject: assertString(body.get('subject')),
+    html: assertString(body.get('html')),
   }
 }
 
@@ -114,7 +116,8 @@ describe('admin users-admin controller', () => {
     expect(body.user.id).toBe(String(id))
     expect(body.user.isMuted).toBe(true)
 
-    expect((await userRow(id)).isMuted).toBe(true)
+    const awaited1 = await userRow(id)
+    expect(awaited1.isMuted).toBe(true)
     const rows = await auditRowsFor('user_muted')
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceId).toBe(String(id))
@@ -127,7 +130,8 @@ describe('admin users-admin controller', () => {
     const response = await call('/mute', { id: String(adminId), muted: true }, viewerId)
     expect(response.status).toBe(404)
 
-    expect((await userRow(adminId)).isMuted).toBe(false)
+    const awaited2 = await userRow(adminId)
+    expect(awaited2.isMuted).toBe(false)
     expect(await auditRowsFor('user_muted')).toHaveLength(0)
   })
 
@@ -140,7 +144,8 @@ describe('admin users-admin controller', () => {
     const body = await parseRpcJson<{ user: { role: string | null } }>(response)
     expect(body.user.role).toBe('visitor')
 
-    expect((await userRow(id)).role).toBe('visitor')
+    const awaited3 = await userRow(id)
+    expect(awaited3.role).toBe('visitor')
     const rows = await auditRowsFor('user_role_changed')
     expect(rows).toHaveLength(1)
     expect(rows[0]!.resourceId).toBe(String(id))
@@ -189,7 +194,8 @@ describe('admin users-admin controller', () => {
     fetchMock.enqueue(MAILGUN_URL, jsonResponse({ ok: true }))
     const viewerId = await seedViewer()
 
-    expect((await call('/inviteAuthor', { email: 'bob@example.com', name: 'Bob' }, viewerId)).status).toBe(200)
+    const awaited4 = await call('/inviteAuthor', { email: 'bob@example.com', name: 'Bob' }, viewerId)
+    expect(awaited4.status).toBe(200)
 
     const response = await call('/inviteAuthor', { email: 'bob@example.com', name: 'Bob' }, viewerId)
     expect(response.status).toBe(429)

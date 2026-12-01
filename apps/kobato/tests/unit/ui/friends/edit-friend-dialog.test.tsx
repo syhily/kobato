@@ -2,14 +2,14 @@
 
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderWithI18n, wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen } from '@testing-library/react'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
 vi.mock('@kobato/ui/components/image-edit/CoverInputRow', () => ({
@@ -33,12 +33,21 @@ const friend: AdminFriendDto = {
 }
 
 function renderDialog(target: AdminFriendDto | null) {
-  const view = renderWithI18n(<EditFriendDialog friend={undefined} onClose={() => {}} onSaved={() => {}} />)
-  view.rerender(wrapWithI18n(<EditFriendDialog friend={target} onClose={() => {}} onSaved={() => {}} />))
+  const view = renderWithI18n(
+    <EditFriendDialog friend={undefined} onClose={() => undefined} onSaved={() => undefined} />,
+  )
+  view.rerender(wrapWithI18n(<EditFriendDialog friend={target} onClose={() => undefined} onSaved={() => undefined} />))
 }
 
 beforeEach(() => {
-  queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+  queryMocks.mutation = {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    error: null,
+  }
 })
 
 describe('EditFriendDialog', () => {

@@ -8,7 +8,7 @@ import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
 
 describe('ui/public/chrome/RumConsentBanner', () => {
   it('renders a labelled dialog with the title and explanation', () => {
-    renderWithI18n(<RumConsentBanner onAccept={() => {}} onDecline={() => {}} />)
+    renderWithI18n(<RumConsentBanner onAccept={() => undefined} onDecline={() => undefined} />)
 
     expect(screen.getByRole('dialog', { name: '匿名使用统计' })).toBeTruthy()
     expect(screen.getByText(/IP 地址不会被存储/)).toBeTruthy()

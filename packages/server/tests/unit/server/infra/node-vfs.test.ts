@@ -1,3 +1,4 @@
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -24,7 +25,7 @@ function runVfsProbe(script: string, args: string[] = []): Record<string, unknow
   })
   expect(result.error).toBeUndefined()
   expect(result.status, `probe stderr: ${result.stderr}`).toBe(0)
-  return JSON.parse(result.stdout.trim())
+  return assertRecord(JSON.parse(result.stdout.trim()))
 }
 
 describe('node:vfs (userland, --experimental-vfs)', () => {

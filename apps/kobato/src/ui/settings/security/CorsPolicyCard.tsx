@@ -59,7 +59,7 @@ export function CorsPolicyCard({ security }: { security: SecuritySettings }) {
                   onCheckedChange={field.onChange}
                   save={save}
                 />
-                <FieldLabel htmlFor="cors-enabled" className="font-normal">
+                <FieldLabel htmlFor="cors-enabled">
                   {field.value ? t('admin.settings.shared.toggle.on') : t('admin.settings.shared.toggle.off')}
                 </FieldLabel>
               </div>
@@ -79,14 +79,15 @@ export function CorsPolicyCard({ security }: { security: SecuritySettings }) {
             ) : (
               rows.fields.map((field, index) => (
                 <div key={field.id} className="flex items-center gap-2">
-                  <SettingsInput
-                    flushOnBlur={flushOnBlur}
-                    type="url"
-                    placeholder="https://example.com"
-                    maxLength={253}
-                    className="flex-1"
-                    {...form.register(`origins.${index}.url` as const)}
-                  />
+                  <div className="flex-1">
+                    <SettingsInput
+                      flushOnBlur={flushOnBlur}
+                      type="url"
+                      placeholder="https://example.com"
+                      maxLength={253}
+                      {...form.register(`origins.${index}.url` as const)}
+                    />
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"

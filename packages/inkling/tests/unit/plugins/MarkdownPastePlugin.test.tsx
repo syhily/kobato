@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
@@ -39,7 +40,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [HeadingNode, CodeBlockNode, HorizontalRuleNode],
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }
@@ -64,7 +65,7 @@ describe('MarkdownPastePlugin', () => {
   let editor: TestEditor
 
   beforeEach(async () => {
-    globalThis.DataTransfer = MockDataTransfer as unknown as typeof DataTransfer
+    globalThis.DataTransfer = unsafeCast<typeof DataTransfer>(MockDataTransfer)
 
     await loadPasteDialect()
 

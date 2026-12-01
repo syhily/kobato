@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -54,10 +55,12 @@ describe('images/services/resolve — readManyMeta', () => {
 
   it('reflects a row delete immediately (no cache tier to invalidate)', async () => {
     await seedImage({ storagePath: 'images/to-clear.jpg' })
-    expect((await cache.readManyMeta(db, ['images/to-clear.jpg'])).get('images/to-clear.jpg')?.found).toBe(true)
+    const awaited1 = await cache.readManyMeta(db, ['images/to-clear.jpg'])
+    expect(awaited1.get('images/to-clear.jpg')?.found).toBe(true)
 
     await sqliteOf(db).delete(image).where(eq(image.storagePath, 'images/to-clear.jpg'))
-    const meta = (await cache.readManyMeta(db, ['images/to-clear.jpg'])).get('images/to-clear.jpg')
+    const awaited2 = await cache.readManyMeta(db, ['images/to-clear.jpg'])
+    const meta = awaited2.get('images/to-clear.jpg')
     expect(meta?.found).toBe(false)
   })
 })
@@ -301,7 +304,7 @@ describe('images/services/upload — UploadKind toKeySpec', () => {
     const buf = Buffer.alloc(20)
     await expect(
       upload.uploadImage(db, {
-        kind: { kind: 'unknown' } as never,
+        kind: unsafeCast<never>({ kind: 'unknown' }),
         buffer: buf,
         maxBytes: 1000,
         jpegQuality: 80,

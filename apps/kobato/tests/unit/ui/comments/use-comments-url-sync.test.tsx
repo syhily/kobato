@@ -2,38 +2,38 @@
 
 import type { ReactElement, ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render as rtlRender } from '@testing-library/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
-  loadAll: vi.fn(),
-  approve: vi.fn(),
-  deleteComment: vi.fn(),
-  approveCommentDeletion: vi.fn(),
-  searchPages: vi.fn(),
-  searchAuthors: vi.fn(),
+  loadAll: vi.fn<(input: unknown) => unknown>(),
+  approve: vi.fn<(input: unknown) => unknown>(),
+  deleteComment: vi.fn<(input: unknown) => unknown>(),
+  approveCommentDeletion: vi.fn<(input: unknown) => unknown>(),
+  searchPages: vi.fn<(input: unknown) => unknown>(),
+  searchAuthors: vi.fn<(input: unknown) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        comments: {
-          loadAll: (input: unknown) => api.loadAll(input),
-          approve: (input: unknown) => api.approve(input),
-          delete: (input: unknown) => api.deleteComment(input),
-          approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
-          searchPages: (input: unknown) => api.searchPages(input),
-          searchAuthors: (input: unknown) => api.searchAuthors(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      comments: {
+        loadAll: (input: unknown) => api.loadAll(input),
+        approve: (input: unknown) => api.approve(input),
+        delete: (input: unknown) => api.deleteComment(input),
+        approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
+        searchPages: (input: unknown) => api.searchPages(input),
+        searchAuthors: (input: unknown) => api.searchAuthors(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {
@@ -53,7 +53,7 @@ type Pills = ReturnType<typeof useFilterPills<CommentFilterFieldKey>>
 type Controller = ReturnType<typeof useCommentsController>
 type Sink = { current: { pills: Pills; controller: Controller } | null }
 
-function Harness({ sink }: { sink: Sink }) {
+function Harness({ sinkRef }: { sinkRef: Sink }) {
   const [searchParams] = useSearchParams()
   const [initial] = useState(() => parseCommentFiltersFromSearchParams(searchParams, tZhCN))
   const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial })
@@ -61,9 +61,11 @@ function Harness({ sink }: { sink: Sink }) {
     filters: pills.filters,
     dispatch: pills.dispatch,
     queryInput: pills.queryInput(),
-    intents: { edit: () => {}, reply: () => {}, editUser: () => {} },
+    intents: { edit: () => undefined, reply: () => undefined, editUser: () => undefined },
   })
-  sink.current = { pills, controller }
+  useEffect(() => {
+    sinkRef.current = { pills, controller }
+  })
   return null
 }
 
@@ -72,7 +74,7 @@ function setup(initialPath: string) {
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   })
   const sink: Sink = { current: null }
-  const router = createMemoryRouter([{ path: '*', element: <Harness sink={sink} /> }], {
+  const router = createMemoryRouter([{ path: '*', element: <Harness sinkRef={sink} /> }], {
     initialEntries: [initialPath],
   })
   const render = (ui: ReactElement) =>

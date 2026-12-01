@@ -188,7 +188,7 @@ export function BackupFileList({
           }
         }}
       >
-        <AlertDialogContent className="sm:max-w-sm">
+        <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>{t('admin.settings.backup.files.createTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -220,7 +220,7 @@ export function BackupFileList({
               disabled={isCreating}
               onChange={(event) => setCreatePassword(event.target.value)}
             />
-            <AlertDialogFooter className="mt-4">
+            <AlertDialogFooter spacing="lg">
               <AlertDialogCancel disabled={isCreating}>{t('common.action.cancel')}</AlertDialogCancel>
               <AlertDialogAction type="submit" disabled={isCreating}>
                 {isCreating ? t('admin.settings.backup.files.creating') : t('admin.settings.backup.files.start')}

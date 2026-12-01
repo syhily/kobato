@@ -8,7 +8,7 @@ export { INSERT_CALLOUT_COMMAND } from '@kobato/inkling/nodes/cards/card-command
 export type { CalloutNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const CalloutNode = assembleCardNodeOnce(calloutDeclaration)
-export type CalloutNode = InstanceType<typeof CalloutNode>
-export const $createCalloutNode = (dataset: CalloutNodeDataset): CalloutNode => {
+export type CalloutNodeInstance = InstanceType<typeof CalloutNode>
+export const $createCalloutNode = (dataset: CalloutNodeDataset): CalloutNodeInstance => {
   return new CalloutNode(dataset)
 }

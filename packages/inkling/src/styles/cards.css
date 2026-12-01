@@ -9,6 +9,16 @@
   --color-ink-4: var(--ink-4);
 }
 
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility mask-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+
 @source '../cards';
 @source '../headless/cards';
 @source '../host-cards';

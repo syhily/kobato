@@ -1,4 +1,5 @@
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 describe('domains/settings/services — mergeSectionPatch', () => {
@@ -50,8 +51,8 @@ describe('domains/settings/services — mergeSectionPatch', () => {
   it('does not mutate the base or the patch', () => {
     const base = { mail: { host: 'old.example.com', tls: { secure: true } } }
     const patch = { mail: { host: 'new.example.com' } }
-    const baseSnapshot = JSON.parse(JSON.stringify(base))
-    const patchSnapshot = JSON.parse(JSON.stringify(patch))
+    const baseSnapshot = assertRecord(JSON.parse(JSON.stringify(base)))
+    const patchSnapshot = assertRecord(JSON.parse(JSON.stringify(patch)))
 
     mergeSectionPatch(base, patch)
 

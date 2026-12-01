@@ -1,79 +1,83 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-class FakeQuery {
+class FakeQuery extends Promise<unknown[]> {
+  static get [Symbol.species]() {
+    return Promise
+  }
+
   rows: unknown[] = []
   private resolveValue: unknown = null
 
-  select() {
+  constructor() {
+    super((resolve) => {
+      queueMicrotask(() => {
+        resolve(this.resolveValue !== null ? [this.resolveValue] : this.rows)
+      })
+    })
+  }
+
+  select(): this {
     return this
   }
-  insert() {
+  insert(): this {
     return this
   }
-  update() {
+  update(): this {
     return this
   }
-  delete() {
+  delete(): this {
     return this
   }
-  from() {
+  from(): this {
     return this
   }
-  where() {
+  where(): this {
     return this
   }
-  limit() {
+  limit(): this {
     return this
   }
-  groupBy() {
+  groupBy(): this {
     return this
   }
-  inArray() {
+  inArray(): this {
     return this
   }
-  set() {
+  set(): this {
     return this
   }
-  values(values: unknown) {
+  values(values: unknown): this {
     this.resolveValue = Array.isArray(values) ? values[0] : values
     return this
   }
-  returning() {
+  returning(): this {
     return this
   }
-  all() {
+  all(): unknown[] {
     return this.rows
   }
-  run() {
+  run(): { changes: number; lastInsertRowid: number } {
     return { changes: 1, lastInsertRowid: 1 }
   }
 
-  withRows(rows: unknown[]) {
+  withRows(rows: unknown[]): this {
     this.rows = rows
     return this
-  }
-
-  then(resolve: (value: unknown) => unknown, reject?: (err: unknown) => unknown) {
-    if (this.resolveValue !== null) {
-      const val = this.resolveValue
-      this.resolveValue = null
-      return Promise.resolve([val]).then(resolve, reject)
-    }
-    return Promise.resolve(this.rows).then(resolve, reject)
   }
 }
 
 function fakeDb(rows: unknown[] = []): Database {
   const query = new FakeQuery().withRows(rows)
-  return {
+  return unsafeCast<Database>({
     select: () => query.select(),
     insert: () => query.insert(),
     update: () => query.update(),
     delete: () => query.delete(),
-    transaction: (fn: (tx: Database) => unknown) => fn(fakeDb(rows) as Database),
-  } as unknown as Database
+    transaction: (fn: (tx: Database) => unknown) => fn(fakeDb(rows)),
+  })
 }
 
 import {
@@ -99,13 +103,13 @@ describe('like operations', () => {
 
   it('consumes an active like token', async () => {
     const db = fakeDb([{ id: 1 }])
-    const consumed = await consumeLikeAndDecrement(db, { type: 'post', ownerId: 1 }, 'token')
+    const consumed = consumeLikeAndDecrement(db, { type: 'post', ownerId: 1 }, 'token')
     expect(consumed).toBe(true)
   })
 
   it('returns false when no token is consumed', async () => {
     const db = fakeDb([])
-    const consumed = await consumeLikeAndDecrement(db, { type: 'post', ownerId: 1 }, 'token')
+    const consumed = consumeLikeAndDecrement(db, { type: 'post', ownerId: 1 }, 'token')
     expect(consumed).toBe(false)
   })
 

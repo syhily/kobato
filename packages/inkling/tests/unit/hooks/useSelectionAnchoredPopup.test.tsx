@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useSelectionAnchoredPopup } from '@kobato/inkling/hooks/useSelectionAnchoredPopup'
 import { type PopupRectLike } from '@kobato/inkling/utils/selection-anchored-popup'
 import { act, renderHook } from '@testing-library/react'
@@ -9,10 +10,10 @@ function rect(top: number, left: number, width: number, height: number): PopupRe
 }
 
 function createEditor(root: HTMLElement): LexicalEditor {
-  return {
+  return unsafeCast<LexicalEditor>({
     update: (fn: () => void) => fn(),
     getRootElement: () => root,
-  } as unknown as LexicalEditor
+  })
 }
 
 function setBodyScroll(scrollHeight: number, scrollTop = 0) {
@@ -42,8 +43,8 @@ describe('useSelectionAnchoredPopup', () => {
       useSelectionAnchoredPopup({
         editor,
         popupRef,
-        anchor: () => anchorRect.current as DOMRect,
-        containerRect: () => container as DOMRect,
+        anchor: () => unsafeCast<DOMRect>(anchorRect.current),
+        containerRect: () => unsafeCast<DOMRect>(container),
       }),
     )
 
@@ -68,14 +69,14 @@ describe('useSelectionAnchoredPopup', () => {
     const { popup } = setup()
     popup.style.top = ''
 
-    const root = document.body.firstElementChild as HTMLElement
+    const root = unsafeCast<HTMLElement>(document.body.firstElementChild)
     const editor = createEditor(root)
     renderHook(() =>
       useSelectionAnchoredPopup({
         editor,
         popupRef: { current: popup },
         anchor: () => null,
-        containerRect: () => rect(0, 20, 460, 800) as DOMRect,
+        containerRect: () => unsafeCast<DOMRect>(rect(0, 20, 460, 800)),
       }),
     )
 

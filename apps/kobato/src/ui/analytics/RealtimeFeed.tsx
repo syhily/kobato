@@ -20,23 +20,23 @@ export function RealtimeFeed({ className }: { className?: string }) {
   }, [events])
 
   return (
-    <Card className={cn('flex flex-col gap-2 shadow-none', className)}>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-semibold">{t('admin.analytics.realtime.title')}</CardTitle>
+    <Card gap="sm" className={className}>
+      <CardHeader layout="row" padding="compact">
+        <CardTitle size="sm">{t('admin.analytics.realtime.title')}</CardTitle>
         <StatusPip state={state} />
       </CardHeader>
-      <CardContent className="px-2 pb-3">
+      <CardContent padding="sm">
         {ordered.length === 0 ? (
           <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
             {t('admin.analytics.realtime.empty')}
           </div>
         ) : (
-          <div className="max-h-[28rem] overflow-y-auto pr-2">
+          <div className="max-h-112 overflow-y-auto pr-2">
             <ul className="flex flex-col gap-1">
               {ordered.map((e) => (
                 <li
                   key={`${e.ts}-${e.path}-${e.browser ?? ''}-${e.os ?? ''}`}
-                  className="grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-xl px-2 py-1 text-xs hover:bg-accent/40"
+                  className="grid grid-cols-fill-row items-center gap-2 rounded-xl px-2 py-1 text-xs hover:bg-accent/40"
                 >
                   <span className="text-muted-foreground tabular-nums">{formatClockTime(e.ts)}</span>
                   <span className="truncate text-foreground" title={e.path}>

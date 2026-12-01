@@ -6,10 +6,7 @@ export function SettingsHintTooltip({ content }: { content: string }) {
   const { t } = useI18n()
   return (
     <Tooltip>
-      <Tooltip.Trigger
-        aria-label={t('admin.settings.shared.hintTooltip')}
-        className="inline-flex cursor-help text-muted-foreground transition-colors hover:text-foreground"
-      >
+      <Tooltip.Trigger aria-label={t('admin.settings.shared.hintTooltip')} variant="icon">
         <CircleHelpIcon className="size-3.5" />
       </Tooltip.Trigger>
       <Tooltip.Content>{content}</Tooltip.Content>

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
 import { render, screen } from '@testing-library/react'
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 class FakeIntersectionObserver {
@@ -37,7 +38,7 @@ class FakeIntersectionObserver {
   }
 
   fire(isIntersecting: boolean) {
-    this.callback([{ isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver)
+    this.callback([unsafeCast<IntersectionObserverEntry>({ isIntersecting })], unsafeCast<IntersectionObserver>(this))
   }
 }
 
@@ -73,20 +74,16 @@ function RootedHarness({ tailKey = 1, ...props }: HarnessProps) {
   )
 }
 
-function GatedHarness({ tailKey = 1, ...props }: HarnessProps) {
-  const [width, setWidth] = useState(0)
-  useLayoutEffect(() => {
-    setWidth(1200)
-  }, [])
+function GatedHarness({ open, tailKey = 1, ...props }: HarnessProps & { open: boolean }) {
   const sentinelRef = useInfiniteScrollSentinel({ ...props, tailKey })
   return (
     <div>
-      {width <= 0 ? (
-        <div data-testid="skeleton" />
-      ) : (
+      {open ? (
         <Fragment ref={sentinelRef}>
           <div data-testid="sentinel" />
         </Fragment>
+      ) : (
+        <div data-testid="skeleton" />
       )}
     </div>
   )
@@ -152,7 +149,12 @@ describe('useInfiniteScrollSentinel', () => {
   })
 
   it('arms once a late-mounting fragment appears after the gating deps settled', () => {
-    render(<GatedHarness hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} />)
+    const { rerender } = render(
+      <GatedHarness open={false} hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} />,
+    )
+    expect(FakeIntersectionObserver.instances).toHaveLength(0)
+
+    rerender(<GatedHarness open={true} hasNextPage={true} isFetchingNextPage={false} fetchNextPage={vi.fn()} />)
     expect(FakeIntersectionObserver.instances).toHaveLength(1)
     const observer = FakeIntersectionObserver.instances[0]!
     expect(observer.observed.has(screen.getByTestId('sentinel'))).toBe(true)

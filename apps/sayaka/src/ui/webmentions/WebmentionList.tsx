@@ -27,7 +27,7 @@ function WebmentionCard({ mention }: { mention: PublicWebmentionWire }) {
         href={mention.sourceUrl}
         target="_blank"
         rel="noreferrer"
-        className="text-link mt-1 inline-block break-all hover:underline"
+        className="mt-1 inline-block break-all text-link hover:underline"
       >
         {mention.title ?? mention.sourceUrl}
       </a>

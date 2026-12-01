@@ -18,8 +18,8 @@ beforeEach(async () => {
   initAllBatchers(getDatabaseHandle())
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 async function seedUser(opts: Partial<typeof userTable.$inferInsert> = {}): Promise<number> {
@@ -76,7 +76,8 @@ describe('admin users-crud controller', () => {
         ),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
 
-      expect((await userRow(id)).link).toBeNull()
+      const awaited1 = await userRow(id)
+      expect(awaited1.link).toBeNull()
     })
 
     it('clears the stored link and badge name when null is sent', async () => {

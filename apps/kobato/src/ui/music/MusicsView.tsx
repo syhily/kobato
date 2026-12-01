@@ -8,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@kobato/ui/components/dropdown-menu'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { useAdminInfiniteList } from '@kobato/ui/lib/use-admin-infinite-list'
 import { useInfiniteScrollSentinel } from '@kobato/ui/lib/use-infinite-scroll-sentinel'
@@ -153,18 +152,23 @@ export function MusicsView() {
           <div className="flex shrink-0 items-center overflow-hidden rounded-full bg-surface-dim">
             <DropdownMenu>
               <DropdownMenuTrigger
-                className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-ink-1 transition-colors hover:bg-surface sm:px-4"
-                aria-label={t('admin.musics.sort')}
-              >
-                <SortIcon sortBy={sortBy} sortOrder={sortOrder} />
-                <span className="hidden sm:inline">{t(SORT_LABEL_IDS[sortBy])}</span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-40">
+                render={
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-ink-1 transition-colors hover:bg-surface sm:px-4"
+                    aria-label={t('admin.musics.sort')}
+                  >
+                    <SortIcon sortBy={sortBy} sortOrder={sortOrder} />
+                    <span className="hidden sm:inline">{t(SORT_LABEL_IDS[sortBy])}</span>
+                  </button>
+                }
+              />
+              <DropdownMenuContent width="sm">
                 {sortLabelEntries().map(([key, label]) => (
                   <DropdownMenuItem
                     key={key}
                     onClick={() => handleSortChange(key)}
-                    className={cn(sortBy === key ? 'text-ink-1' : 'text-ink-3')}
+                    tone={sortBy === key ? undefined : 'muted'}
                   >
                     <span>{t(label)}</span>
                     {sortBy === key && (

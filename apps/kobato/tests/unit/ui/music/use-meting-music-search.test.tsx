@@ -1,8 +1,8 @@
-// @vitest-environment happy-dom
-
 import type { MetingSearchHit, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
+// @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,15 +12,14 @@ const searchMock = vi.hoisted(() =>
 )
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        music: {
-          search: (input: { source?: string; keyword: string; limit?: number; offset?: number }) => searchMock(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      music: {
+        search: (input: { source?: string; keyword: string; limit?: number; offset?: number }) => searchMock(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {

@@ -1,8 +1,12 @@
+import '@kobato/inkling/register-card-decorate-adapter'
 import '@kobato/inkling/styles/index.css'
 import '@/ui/styles/inkling-editor.css'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { InklingEditor, InklingHostComposer, blockQuoteAsideCycle, useEditorSurface } from '@kobato/inkling'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
+import { blockQuoteAsideCycle } from '@kobato/inkling/hooks/block-quote-aside-cycle'
+import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'
 import { Button } from '@kobato/ui/components/button'
 import { InklingHostBridge } from '@kobato/ui/components/InklingHostBridge'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
@@ -82,7 +86,6 @@ function PageBodyEditorClient({ initialBody, bodyKey, onBodyChange, disabled, he
               registerAPI={registerAPI}
               onChange={handleChange}
               placeholderText={t('admin.editor.body.placeholder')}
-              placeholderClassName="kobato-page-placeholder"
               contentEditableClassName="typeset typeset-post"
             />
           </InklingHostComposer>

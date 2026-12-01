@@ -2,6 +2,7 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Mock } from 'vitest'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -31,7 +32,7 @@ const mail = await createCaptureMailFixture()
 
 const CSRF_TOKEN = 'signin-route-csrf-token'
 
-const MAIL_READY_BUNDLE = {
+const MAIL_READY_BUNDLE = unsafeCast<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   mail: {
     mail: {
@@ -48,22 +49,22 @@ const MAIL_READY_BUNDLE = {
     otpSend: { windowSeconds: 60, maxAttempts: 10 },
     otpVerify: { windowSeconds: 60, maxAttempts: 10 },
   },
-} as BlogSettingsBundle
+})
 
-const PASSKEY_ON_BUNDLE = {
+const PASSKEY_ON_BUNDLE = unsafeCast<BlogSettingsBundle>({
   ...TEST_BLOG_SETTINGS_BUNDLE,
   security: { ...TEST_BLOG_SETTINGS_BUNDLE.security!, passkey: { enabled: true } },
-} as BlogSettingsBundle
+})
 
 function withBucket(
   base: BlogSettingsBundle,
   bucket: keyof NonNullable<BlogSettingsBundle['rateLimit']>,
   maxAttempts: number,
 ): BlogSettingsBundle {
-  return {
+  return unsafeCast<BlogSettingsBundle>({
     ...base,
     rateLimit: { ...base.rateLimit!, [bucket]: { windowSeconds: 60, maxAttempts } },
-  } as BlogSettingsBundle
+  })
 }
 
 const { clientAction, clientLoader } = await import('@/routes/auth/signin')
@@ -86,7 +87,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await flushAuditLog()
   mail.restore()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 afterAll(async () => {
@@ -144,17 +145,31 @@ function setContext(action: string | null, redirectTo: string | null = '/admin',
   })
 }
 
+interface SigninWireData {
+  message?: string
+  method?: string
+  action?: string
+  magicToken?: string | null
+  tokenError?: string | null
+  error?: string
+  errorDescriptor?: { messageKey?: string }
+  messageDescriptor?: { messageKey?: string }
+  redirectTo?: string
+}
+
+type SigninCallResult = Response & { data?: SigninWireData }
+
 async function callAction(
   actionName: string | null,
   formData: FormData,
   redirectTo: string | null = '/admin',
   clientAddress = '127.0.0.1',
-): Promise<Response & { data?: any }> {
+): Promise<SigninCallResult> {
   const url = contextUrl(actionName, redirectTo)
   makeRouteContext({ session: testSession, clientAddress, db, request: new Request(url), markSessionDirty })
   const request = new Request(url, { method: 'POST', body: formData })
   try {
-    return (await clientAction({ request } as never)) as Response & { data?: any }
+    return unsafeCast<SigninCallResult>(await clientAction(unsafeCast<Parameters<typeof clientAction>[0]>({ request })))
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -163,11 +178,13 @@ async function callAction(
   }
 }
 
-async function callLoader(search: string): Promise<Response & { data?: any }> {
+async function callLoader(search: string): Promise<SigninCallResult> {
   const url = new URL(`http://localhost/admin/signin${search}`)
   setContext(null, search.includes('redirect_to=') || search.includes('action=') ? null : '/admin')
   try {
-    return (await clientLoader({ request: new Request(url) } as never)) as unknown as Response & { data?: any }
+    return unsafeCast<SigninCallResult>(
+      await clientLoader(unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request(url) })),
+    )
   } catch (error) {
     if (error instanceof Response) {
       return error
@@ -205,7 +222,7 @@ function getSetCookie(): string | null {
 }
 
 function extractData(result: unknown): Record<string, unknown> {
-  return (result as { data?: Record<string, unknown> }).data ?? {}
+  return unsafeCast<{ data?: Record<string, unknown> }>(result).data ?? {}
 }
 
 async function extractOtpFromMail(): Promise<string> {
@@ -445,9 +462,9 @@ describe('routes/signin — OTP (real db + tokens)', () => {
     expect(markSessionDirty).toHaveBeenCalled()
 
     const failures = await auditRowsFor('otp_failed')
-    const lockout = failures.find((row) => (row.details as Record<string, unknown> | null)?.lockedOut === true)
+    const lockout = failures.find((row) => unsafeCast<Record<string, unknown> | null>(row.details)?.lockedOut === true)
     expect(lockout).toBeDefined()
-    expect((lockout!.details as Record<string, unknown>).failCount).toBe(3)
+    expect(unsafeCast<Record<string, unknown>>(lockout!.details).failCount).toBe(3)
   })
 
   it('resends OTP and resets fail count', async () => {
@@ -602,7 +619,7 @@ describe('routes/signin — OTP (real db + tokens)', () => {
 
     await callAction('resendotp', withCsrf())
 
-    const updated = testSession.get('pendingOtpUser') as { expiresAt: number; sentAt: number }
+    const updated = unsafeCast<{ expiresAt: number; sentAt: number }>(testSession.get('pendingOtpUser'))
     expect(updated.expiresAt).toBeGreaterThan(oldExpires)
     expect(updated.sentAt).toBeGreaterThan(oldSent)
     expect(markSessionDirty).toHaveBeenCalled()
@@ -729,7 +746,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{not-json', 'challenge-value'))
 
     expect(extractData(result).error).toBe('Passkey 响应格式错误。')
-    expect((extractData(result).errorDescriptor as { messageKey: string }).messageKey).toBe(
+    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.responseInvalid',
     )
     expect(await sqliteOf(db).select().from(sessionTable)).toHaveLength(0)
@@ -742,7 +759,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{"id":"c"}'))
 
     expect(extractData(result).error).toBe('Passkey 响应缺失。')
-    expect((extractData(result).errorDescriptor as { messageKey: string }).messageKey).toBe(
+    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.responseMissing',
     )
     expect(await sqliteOf(db).select().from(sessionTable)).toHaveLength(0)
@@ -755,7 +772,7 @@ describe('routes/signin — passkey finish dispatch (real db)', () => {
     const result = await callAction('passkey', passkeyFormData('{"id":"c"}', 'challenge-value'))
 
     expect(extractData(result).error).toBe('Passkey 登录未启用。')
-    expect((extractData(result).errorDescriptor as { messageKey: string }).messageKey).toBe(
+    expect(unsafeCast<{ messageKey: string }>(extractData(result).errorDescriptor).messageKey).toBe(
       'auth.passkey.error.disabled',
     )
   })

@@ -51,9 +51,11 @@ export function Counters({ initial, className, scope }: CountersProps) {
         {CARDS.map((card) => {
           const Icon = card.icon
           return (
-            <Card key={card.key} className="gap-2 py-4 shadow-none">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-medium">{t(card.labelId)}</CardTitle>
+            <Card key={card.key} gap="sm" padding="md">
+              <CardHeader layout="row">
+                <CardTitle size="sm" weight="medium">
+                  {t(card.labelId)}
+                </CardTitle>
                 <Icon aria-hidden className="size-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -68,7 +70,11 @@ export function Counters({ initial, className, scope }: CountersProps) {
                       format={{ notation: 'standard' }}
                     />
                   )}
-                  {!hasLoaded && <Skeleton className="absolute inset-y-0 left-0 h-8 w-20" aria-hidden />}
+                  {!hasLoaded && (
+                    <div className="absolute inset-y-0 left-0 h-8 w-20" aria-hidden>
+                      <Skeleton fill />
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

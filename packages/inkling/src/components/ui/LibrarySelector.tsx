@@ -16,12 +16,17 @@ export interface LibrarySelectorProps {
 const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibrarySelectorProps) => {
   const labels = useInklingLabels()
   const selectorRef = useRef<HTMLDivElement | null>(null)
+  const searchRef = useRef<HTMLInputElement | null>(null)
   const snapshot = useSyncExternalStore(browser.subscribe, browser.getSnapshot)
   const { items, isLoading, error } = snapshot
 
   useEffect(() => {
     browser.dispatch({ type: 'search', term: '' })
   }, [browser])
+
+  useEffect(() => {
+    searchRef.current?.focus()
+  }, [])
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target
@@ -42,25 +47,25 @@ const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibraryS
   return (
     <div
       ref={selectorRef}
-      className="border-grey-200 bg-grey-50 dark:bg-grey-900 flex h-[54rem] flex-col rounded border dark:border-none"
+      className="flex h-135 flex-col rounded border border-grey-200 bg-grey-50 dark:border-none dark:bg-grey-900"
       data-testid="library-selector"
 
       onClick={(e) => e.stopPropagation()}
     >
       <header className="flex items-center gap-3 p-6">
         <div className="relative w-full">
-          <SearchIcon className="text-grey-500 dark:text-grey-800 absolute top-1/2 left-4 size-4 -translate-y-2" />
+          <SearchIcon className="absolute top-1/2 left-4 size-4 -translate-y-2 text-grey-500 dark:text-grey-800" />
           <input
-            className="border-grey-300 focus:border-green focus:shadow-insetgreen dark:border-grey-800 dark:bg-grey-950 dark:placeholder:text-grey-800 dark:focus:border-green h-10 w-full rounded-full border pr-8 pl-10 font-sans text-md font-normal text-black dark:text-white"
+            ref={searchRef}
+            className="h-10 w-full rounded-full border border-grey-300 bg-white pr-8 pl-10 font-sans text-md font-normal text-black focus:border-green focus:shadow-insetgreen dark:border-grey-800 dark:bg-grey-950 dark:text-white dark:placeholder:text-grey-800 dark:focus:border-green"
             placeholder={labels['library.search.placeholder']}
-            autoFocus
             onChange={handleSearch}
           />
         </div>
         {onUpload && (
           <button
             type="button"
-            className="border-grey-300 hover:border-green dark:border-grey-800 dark:hover:border-green flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 font-sans text-md font-normal text-black dark:text-white"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-grey-300 px-4 font-sans text-md font-normal text-black hover:border-green dark:border-grey-800 dark:text-white dark:hover:border-green"
             data-testid="library-upload"
             onClick={onUpload}
           >
@@ -78,7 +83,7 @@ const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibraryS
                 <button
                   key={item.src}
                   type="button"
-                  className="group border-grey-200 bg-grey-100 hover:border-green dark:border-grey-800 dark:bg-grey-950 dark:hover:border-green relative aspect-square overflow-hidden rounded border"
+                  className="group relative aspect-square overflow-hidden rounded border border-grey-200 bg-grey-100 hover:border-green dark:border-grey-800 dark:bg-grey-950 dark:hover:border-green"
                   data-testid="library-item"
                   onClick={() => onPick(item)}
                 >
@@ -95,7 +100,7 @@ const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibraryS
 
           {!error && !isLoading && items.length === 0 && (
             <p
-              className="text-grey-600 dark:text-grey-700 p-6 text-center font-sans text-md"
+              className="p-6 text-center font-sans text-md text-grey-600 dark:text-grey-700"
               data-testid="library-selector-empty"
             >
               {labels['library.empty']}
@@ -106,7 +111,7 @@ const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibraryS
 
           {!!error && (
             <div
-              className="text-grey-600 dark:text-grey-700 p-6 text-center font-sans text-md"
+              className="p-6 text-center font-sans text-md text-grey-600 dark:text-grey-700"
               data-testid="library-selector-error"
             >
               <p>{labels['library.error']}</p>

@@ -1,29 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const createBackup = vi.fn().mockResolvedValue({ path: '/backup' })
-const cleanupOldBackups = vi.fn().mockResolvedValue(undefined)
-const registerShutdownHook = vi.fn()
+const createBackup = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue({ path: '/backup' })
+const cleanupOldBackups = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue(undefined)
+const registerShutdownHook = vi.fn<(...args: unknown[]) => unknown>()
 
 vi.mock('@kobato/server/domains/backup/services/backup', () => ({
-  createBackup: (...args: unknown[]) => createBackup(...args),
-  cleanupOldBackups: (...args: unknown[]) => cleanupOldBackups(...args),
+  createBackup: (...args: Parameters<typeof createBackup>) => createBackup(...args),
+  cleanupOldBackups: (...args: Parameters<typeof cleanupOldBackups>) => cleanupOldBackups(...args),
   wireBackupSnapshots: vi.fn(),
   wireBackupEncryption: vi.fn(),
 }))
 
 vi.mock('@kobato/server/infra/lifecycle', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@kobato/server/infra/lifecycle')>()),
-  registerShutdownHook: (...args: unknown[]) => registerShutdownHook(...args),
+  registerShutdownHook: (...args: Parameters<typeof registerShutdownHook>) => registerShutdownHook(...args),
 }))
 
 vi.mock('@kobato/server/infra/scheduler-utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@kobato/server/infra/scheduler-utils')>()
   return {
     ...actual,
-    computeNextRun: vi.fn((_settings, _tz, now) => new Date(now.getTime() + 3_600_000)),
+    computeNextRun: vi.fn<(typeof import('@kobato/server/infra/scheduler-utils'))['computeNextRun']>(
+      (_settings, _tz, now) => new Date(now.getTime() + 3_600_000),
+    ),
   }
 })
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 
 const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/server/infra/job-registry')
@@ -32,16 +35,16 @@ const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-ut
 
 const { getTestDb } = await import('@kobato/server/tests/utils/integration-db')
 const testDb = getTestDb()
-setJobHandleGetter({ getDatabaseHandle: () => ({ db: testDb }) as never })
+setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: testDb }) })
 
-const sharedJobStopHook = registerShutdownHook.mock.calls[0]?.[0] as (() => void | Promise<void>) | undefined
+const sharedJobStopHook = unsafeCast<(() => void | Promise<void>) | undefined>(registerShutdownHook.mock.calls[0]?.[0])
 
 function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {
-  return {
+  return unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
     ...TEST_BLOG_SETTINGS_BUNDLE,
     backup,
     assets: { ...TEST_BLOG_SETTINGS_BUNDLE.assets, storage: { enabled: true } },
-  } as unknown as typeof TEST_BLOG_SETTINGS_BUNDLE
+  })
 }
 
 describe('backup scheduler', () => {
@@ -106,18 +109,18 @@ describe('backup scheduler', () => {
 
   it('handles a next-run in the past by scheduling in one minute', async () => {
     const { computeNextRun } = await import('@kobato/server/infra/scheduler-utils')
-    ;(computeNextRun as ReturnType<typeof vi.fn>).mockReturnValueOnce(new Date(Date.now() - 1000))
+    vi.mocked(computeNextRun).mockReturnValueOnce(new Date(Date.now() - 1000))
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
     )
     scheduleRegisteredJob('backup.scheduler')
   })
 
-  it('resets retry attempt and reschedules on settings change', () => {
+  it('resets retry attempt and reschedules on settings change', async () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
     )
-    rescheduleBackup()
+    await rescheduleBackup()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 

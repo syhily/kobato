@@ -31,7 +31,7 @@ export function MySessionRow({ item, submitting, onRevoke, dateFormat, config }:
           <MonitorIcon className="size-4 text-muted-foreground" />
           <span className="text-sm font-medium">{label}</span>
           {item.isCurrent && (
-            <Badge className="bg-status-success-bg text-status-success-fg hover:bg-status-success-bg">
+            <Badge variant="success" soft>
               {t('admin.sessions.current')}
             </Badge>
           )}

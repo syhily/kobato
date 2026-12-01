@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -52,21 +53,21 @@ describe('parseCommentFiltersFromSearchParams — text', () => {
     expect(filters).toHaveLength(1)
     const chip = filters[0]!
     expect(chip.field).toBe('text')
-    const value = JSON.parse(chip.value) as { op: string; value: string }
+    const value = unsafeCast<{ op: string; value: string }>(JSON.parse(chip.value))
     expect(value).toEqual({ op: 'contains', value: 'foo' })
     expect(chip.label).toBe('包含「foo」')
   })
 
   it('honors a valid `match` param', () => {
     const filters = parseCommentFiltersFromSearchParams(new URLSearchParams('q=foo&match=does-not-contain'))
-    const value = JSON.parse(filters[0]!.value) as { op: string; value: string }
+    const value = unsafeCast<{ op: string; value: string }>(JSON.parse(filters[0]!.value))
     expect(value).toEqual({ op: 'does-not-contain', value: 'foo' })
     expect(filters[0]!.label).toBe('不包含「foo」')
   })
 
   it('falls back to `contains` for an unknown `match` value', () => {
     const filters = parseCommentFiltersFromSearchParams(new URLSearchParams('q=foo&match=bogus'))
-    const value = JSON.parse(filters[0]!.value) as { op: string; value: string }
+    const value = unsafeCast<{ op: string; value: string }>(JSON.parse(filters[0]!.value))
     expect(value.op).toBe('contains')
   })
 
@@ -82,14 +83,14 @@ describe('parseCommentFiltersFromSearchParams — date', () => {
     expect(filters).toHaveLength(1)
     const chip = filters[0]!
     expect(chip.field).toBe('date')
-    const value = JSON.parse(chip.value) as { date: string; op: string }
+    const value = unsafeCast<{ date: string; op: string }>(JSON.parse(chip.value))
     expect(value).toEqual({ date: '2026-06-01', op: 'is-greater' })
     expect(chip.label).toBe('之后 2026-06-01')
   })
 
   it('falls back to DEFAULT_SINGLE_DATE_OPERATOR (is-or-less) when only `date` is set', () => {
     const filters = parseCommentFiltersFromSearchParams(new URLSearchParams('date=2026-06-01'))
-    const value = JSON.parse(filters[0]!.value) as { date: string; op: string }
+    const value = unsafeCast<{ date: string; op: string }>(JSON.parse(filters[0]!.value))
     expect(value.op).toBe('is-or-less')
     expect(value.date).toBe('2026-06-01')
     expect(filters[0]!.label).toBe('不晚于 2026-06-01')
@@ -97,7 +98,7 @@ describe('parseCommentFiltersFromSearchParams — date', () => {
 
   it('falls back to DEFAULT_SINGLE_DATE_OPERATOR when `dateOp` is invalid', () => {
     const filters = parseCommentFiltersFromSearchParams(new URLSearchParams('date=2026-06-01&dateOp=bogus'))
-    const value = JSON.parse(filters[0]!.value) as { date: string; op: string }
+    const value = unsafeCast<{ date: string; op: string }>(JSON.parse(filters[0]!.value))
     expect(value.op).toBe('is-or-less')
   })
 

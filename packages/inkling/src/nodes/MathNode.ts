@@ -7,7 +7,7 @@ export { INSERT_MATH_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 export type { MathNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const MathNode = assembleCardNodeOnce(mathDeclaration)
-export type MathNode = InstanceType<typeof MathNode>
-export function $createMathNode(dataset: MathNodeDataset): MathNode {
+export type MathNodeInstance = InstanceType<typeof MathNode>
+export function $createMathNode(dataset: MathNodeDataset): MathNodeInstance {
   return new MathNode(dataset)
 }

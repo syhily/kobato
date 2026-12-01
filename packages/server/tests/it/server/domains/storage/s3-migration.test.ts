@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
@@ -15,6 +16,7 @@ import { updateBlogSettingsSection } from '@kobato/server/domains/settings/servi
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
@@ -25,8 +27,14 @@ const s3Probe = vi.hoisted(() => ({ send: vi.fn<(...args: unknown[]) => Promise<
 vi.mock('@aws-sdk/client-s3', () => ({
   S3Client: class {
     send = s3Probe.send
-    destroy(): void {}
-    middlewareStack = { addRelativeTo(): void {} }
+    destroy(): void {
+      return undefined
+    }
+    middlewareStack = {
+      addRelativeTo(): void {
+        return undefined
+      },
+    }
   },
   HeadBucketCommand: class {
     constructor(public input: unknown) {}
@@ -230,14 +238,15 @@ describe('storage/s3-migration — local-to-s3', () => {
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
     await __awaitStorageMigrationForTests()
 
-    expect((await getStorageMigrationStatus(db)).phase).toBe('completed')
+    const awaited1 = await getStorageMigrationStatus(db)
+    expect(awaited1.phase).toBe('completed')
     const [post] = await sqliteOf(db)
       .select({ cover: postTable.cover })
       .from(postTable)
       .where(eq(postTable.id, postRow!.id))
     expect(post!.cover).toBe('/storage/images/a.jpg')
     const [revision] = await sqliteOf(db).select({ body: contentTable.body }).from(contentTable)
-    const blocks = (revision!.body as { root: { children: { src: string }[] } }).root.children
+    const blocks = unsafeCast<{ root: { children: { src: string }[] } }>(revision!.body).root.children
     expect(blocks[0]!.src).toBe('/storage/images/a.jpg')
     expect(blocks[1]!.src).toBe('https://external.example/hotlink.jpg')
   })
@@ -371,7 +380,8 @@ describe('storage/s3-migration — header propagation', () => {
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
     await __awaitStorageMigrationForTests()
 
-    expect((await getStorageMigrationStatus(db)).phase).toBe('completed')
+    const awaited2 = await getStorageMigrationStatus(db)
+    expect(awaited2.phase).toBe('completed')
     expect(targetMem.store.get('images/v.jpg')).toMatchObject({
       contentType: 'image/jpeg',
       cacheControl: 'public, max-age=60',
@@ -392,7 +402,8 @@ describe('storage/s3-migration — header propagation', () => {
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
     await __awaitStorageMigrationForTests()
 
-    expect((await getStorageMigrationStatus(db)).phase).toBe('completed')
+    const awaited3 = await getStorageMigrationStatus(db)
+    expect(awaited3.phase).toBe('completed')
     expect(targetMem.store.get('backup/x.db.gz')).toMatchObject({
       contentType: 'application/gzip',
       cacheControl: DEFAULT_PRIVATE_CACHE_CONTROL,
@@ -487,13 +498,14 @@ describe('storage/s3-migration — resume / cancel / single-flight', () => {
     const rejected = results.filter((r) => r.status === 'rejected')
     expect(fulfilled).toHaveLength(1)
     expect(rejected).toHaveLength(1)
-    expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({
+    expect(unsafeCast<PromiseRejectedResult>(rejected[0]).reason).toMatchObject({
       name: 'DomainError',
       code: 'CONFLICT',
     })
 
     await __awaitStorageMigrationForTests()
-    expect((await getStorageMigrationStatus(db)).phase).toBe('completed')
+    const awaited4 = await getStorageMigrationStatus(db)
+    expect(awaited4.phase).toBe('completed')
   })
 
   it('persists the latest checkpoint cursor when the run fails', async () => {
@@ -796,9 +808,9 @@ describe('storage/s3-migration — corrupt rows & error paths', () => {
     await seedSettingsRows(TEST_BLOG_SETTINGS_BUNDLE)
     seedObject(s3Mem, 'images/a.jpg')
 
-    const legacySource = { ...s3Mem.backend } as Record<string, unknown>
+    const legacySource = assertRecord({ ...s3Mem.backend })
     delete legacySource.getStreamWithMeta
-    __setS3MigrationSourceFactoryForTests(() => legacySource as unknown as typeof s3Mem.backend)
+    __setS3MigrationSourceFactoryForTests(() => unsafeCast<typeof s3Mem.backend>(legacySource))
 
     await startStorageMigration(db, { target: 's3', config: TARGET_CONFIG })
     await __awaitStorageMigrationForTests()

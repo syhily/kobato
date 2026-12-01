@@ -1,31 +1,33 @@
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { AdminNotificationEmail } from '@kobato/server/infra/email/templates/AdminNotificationEmail'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const sendAdminNotification = vi
   .spyOn(await import('@kobato/server/infra/email/admin-notification'), 'sendAdminNotification')
-  .mockImplementation(async () => ({ ok: true }) as never)
+  .mockImplementation(async () => unsafeCast<never>({ ok: true }))
 const { sendNewWebmention } = await import('@kobato/server/domains/webmentions/email')
 
 afterAll(() => {
   sendAdminNotification.mockRestore()
 })
 
-const mention = {
+const mention = unsafeCast<WebmentionRow>({
   sourceUrl: 'https://sender.example/mentioning-post',
   title: '提及了你的文章',
   authorName: 'Jane Doe',
   summary: '一段摘要。',
-} as WebmentionRow
+})
 
 const target = { title: '目标文章标题', canonicalUrl: 'https://example.com/posts/target/' }
 
 function lastCall(): { subject: string; props: Record<string, unknown> } {
   const calls = sendAdminNotification.mock.calls
   const [{ subject, element }] = calls[calls.length - 1]
-  return { subject, props: element.props as Record<string, unknown> }
+  return { subject, props: assertRecord(element.props) }
 }
 
 describe('webmentions/email — sendNewWebmention', () => {

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -9,7 +10,7 @@ function buildBlock(): string {
   const jobBlocks = sea.slice(sea.indexOf('jobs:')).split(/\n  (?=\S)/)
   const build = jobBlocks.find((b) => b.startsWith('build:'))
   expect(build, 'sea.yml job block for build').toBeDefined()
-  return build as string
+  return unsafeCast<string>(build)
 }
 
 describe('release chain: the draft-release flow stays triggerable', () => {

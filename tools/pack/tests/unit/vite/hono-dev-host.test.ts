@@ -10,6 +10,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const PROBE = 'kobatoDevHostProbe'
 const VITE_DEV_SERVER_SLOT = Symbol.for('kobato.vite-dev-server')
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function isFetchHandler(value: unknown): value is () => Response {
+  return typeof value === 'function'
+}
+
 let root: string
 let previousNodeEnv: string | undefined
 let previousArgv: string[]
@@ -66,8 +74,11 @@ describe('honoDevHost', () => {
       server: { middlewareMode: true, hmr: false, watch: null },
     })
     try {
-      const entry = await server.ssrLoadModule('src/server.ts')
-      const probe = Reflect.get(globalThis, PROBE) as { marked: boolean; hot: unknown; argv: string[] }
+      const entry: unknown = await server.ssrLoadModule('src/server.ts')
+      const probe: unknown = Reflect.get(globalThis, PROBE)
+      if (!isRecord(probe)) {
+        throw new TypeError('the dev-host probe entry published no probe record on globalThis')
+      }
 
       expect(probe.marked).toBe(true)
       expect(probe.hot).toBeUndefined()
@@ -77,7 +88,14 @@ describe('honoDevHost', () => {
           'drops it before the entry evaluates and leaves every other Vite flag in place',
       ).toEqual(['apps/kobato', '--port', '4320'])
       expect(devHostState(), 'the server-side reader sees the marker the plugin set').toBeDefined()
-      expect(await (entry.default.fetch() as Response).text()).toBe('ok')
+      if (!isRecord(entry) || !isRecord(entry.default) || !isFetchHandler(entry.default.fetch)) {
+        throw new TypeError('the dev-host probe entry exposes no default fetch handler')
+      }
+      const response: unknown = entry.default.fetch()
+      if (!(response instanceof Response)) {
+        throw new TypeError('the probe handler answered no Response')
+      }
+      expect(await response.text()).toBe('ok')
       expect(
         Reflect.get(globalThis, VITE_DEV_SERVER_SLOT),
         'exposeViteDevServer published the dev server',

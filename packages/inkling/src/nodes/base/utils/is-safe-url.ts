@@ -1,3 +1,7 @@
+const UNSAFE_URL_CHARACTERS = new RegExp(
+  `[\\u${(0).toString(16).padStart(4, '0')}-\\u${(32).toString(16).padStart(4, '0')}]`,
+)
+
 export function isSafeUrl(url: string): boolean {
   if (typeof url !== 'string') {
     return false
@@ -8,7 +12,7 @@ export function isSafeUrl(url: string): boolean {
     return false
   }
 
-  if (/[\x00-\x20]/.test(trimmed)) {
+  if (UNSAFE_URL_CHARACTERS.test(trimmed)) {
     return false
   }
 
@@ -31,7 +35,7 @@ export function isSafeMediaUrl(url: string): boolean {
     return false
   }
 
-  if (/[\x00-\x20]/.test(trimmed)) {
+  if (UNSAFE_URL_CHARACTERS.test(trimmed)) {
     return false
   }
 

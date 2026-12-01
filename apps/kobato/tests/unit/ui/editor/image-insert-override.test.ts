@@ -1,15 +1,14 @@
-import {
-  COMMAND_PRIORITY_HIGH,
-  createHeadlessEditor,
-  INSERT_CARD_COMMAND,
-  INSERT_IMAGE_COMMAND,
-  type InsertCardPayload,
-  type LexicalEditor,
-  OPEN_IMAGE_LIBRARY_COMMAND,
-} from '@kobato/inkling'
+import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
+
+import '@kobato/inkling/register-card-decorate-adapter'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
+import { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
+import { INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/ImageNode'
+import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { createHeadlessEditor } from '@lexical/headless'
 import { JSDOM } from 'jsdom'
-import { COMMAND_PRIORITY_CRITICAL } from 'lexical'
+import { COMMAND_PRIORITY_CRITICAL, COMMAND_PRIORITY_HIGH, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { registerKobatoImageInsertCommands } from '@/ui/editor/image-insert-override'
@@ -27,7 +26,7 @@ let captured: InsertCardPayload[]
 
 beforeEach(() => {
   captured = []
-  editor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => {} })
+  editor = createHeadlessEditor({ nodes: [KobatoImageNode], onError: () => undefined })
   editor.registerCommand(
     INSERT_CARD_COMMAND,
     (payload) => {
@@ -58,7 +57,7 @@ describe('registerKobatoImageInsertCommands', () => {
     expect(captured).toHaveLength(1)
     const cardNode = captured[0]!.cardNode
     expect(cardNode).toBeInstanceOf(KobatoImageNode)
-    const kobato = cardNode as KobatoImageNode
+    const kobato = unsafeCast<KobatoImageNode>(cardNode)
     expect({
       thumbhash: kobato.__thumbhash,
       storagePath: kobato.__storagePath,
@@ -75,7 +74,7 @@ describe('registerKobatoImageInsertCommands', () => {
     const { cardNode, openPicker } = captured[0]!
     expect(cardNode).toBeInstanceOf(KobatoImageNode)
     expect(openPicker).toBe(true)
-    expect((cardNode as KobatoImageNode).__thumbhash).toBe('')
+    expect(unsafeCast<KobatoImageNode>(cardNode).__thumbhash).toBe('')
   })
 
   it('the paste/drop leg (initialFile dataset) never carries openPicker', () => {

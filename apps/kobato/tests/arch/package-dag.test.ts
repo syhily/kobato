@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import {
   ASSET_SPECIFIER,
@@ -24,8 +25,9 @@ const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/b
 
 function packageExports(dir: string): Record<string, ExportTarget> {
   return (
-    (JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as { exports?: Record<string, ExportTarget> })
-      .exports ?? {}
+    unsafeCast<{ exports?: Record<string, ExportTarget> }>(
+      JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')),
+    ).exports ?? {}
   )
 }
 
@@ -250,7 +252,7 @@ type DependencyKinds = Record<(typeof DEPENDENCY_KINDS)[number], Record<string, 
 
 function readManifest(pkgName: string): DependencyKinds {
   const dir = REPO_PACKAGES.find((pkg) => pkg.name === pkgName)!.dir
-  return JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as DependencyKinds
+  return unsafeCast<DependencyKinds>(JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')))
 }
 
 function declaredInternalDeps(pkgName: string): string[] {
@@ -822,9 +824,9 @@ describe('package DAG', () => {
   })
 
   it('the base tsconfig carries no path table, and only the app tsconfigs declare aliases', () => {
-    const base = JSON.parse(readFileSync(`${REPO_ROOT}/tsconfig.base.json`, 'utf8')) as {
+    const base = unsafeCast<{
       compilerOptions: { paths?: unknown }
-    }
+    }>(JSON.parse(readFileSync(`${REPO_ROOT}/tsconfig.base.json`, 'utf8')))
     expect(base.compilerOptions.paths, 'workspace packages resolve through their package exports').toBeUndefined()
 
     const expected: Record<string, Record<string, readonly string[]>> = {
@@ -840,9 +842,9 @@ describe('package DAG', () => {
       .sort()
     expect(pathOwners, 'an app owns its own aliases; nothing else declares paths').toEqual(Object.keys(expected).sort())
     for (const [file, paths] of Object.entries(expected)) {
-      const parsed = JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')) as {
+      const parsed = unsafeCast<{
         compilerOptions: { paths: Record<string, readonly string[]> }
-      }
+      }>(JSON.parse(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
       expect(parsed.compilerOptions.paths, file).toEqual(paths)
       for (const target of Object.values(paths).flat()) {
         expect(existsSync(`${REPO_ROOT}/${dirname(file)}/${target.replace(/\*$/, '')}`), `${file}: ${target}`).toBe(
@@ -923,7 +925,7 @@ describe('package DAG', () => {
       .filter((key) => !key.includes('*'))
       .sort()
     expect(structural, 'the exact entries are the structural ones').toEqual(
-      ['.', './host-cards', './headless', './types'].sort(),
+      ['./host-cards', './headless', './types'].sort(),
     )
     expect(exports['./*'], 'every Inkling source module is reachable to the workspace').toEqual(conditional('./src'))
   })
@@ -940,7 +942,7 @@ describe('package DAG', () => {
             typeof target,
             `${pkg.name} ${key}: plain Node loads this package, so the target carries its extension`,
           ).toBe('string')
-          expect(target as string, `${pkg.name} ${key}`).toMatch(/\.[a-z]+$/)
+          expect(unsafeCast<string>(target), `${pkg.name} ${key}`).toMatch(/\.[a-z]+$/)
           continue
         }
         const rest =
@@ -1022,18 +1024,22 @@ describe('package DAG', () => {
   })
 
   it('workspace package versions stay synchronized', () => {
-    const source = JSON.parse(readFileSync(`${REPO_ROOT}/apps/kobato/package.json`, 'utf8')) as { version: string }
+    const source = unsafeCast<{ version: string }>(
+      JSON.parse(readFileSync(`${REPO_ROOT}/apps/kobato/package.json`, 'utf8')),
+    )
     for (const pkg of REPO_PACKAGES) {
-      const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${pkg.dir}/package.json`, 'utf8')) as { version: string }
+      const manifest = unsafeCast<{ version: string }>(
+        JSON.parse(readFileSync(`${REPO_ROOT}/${pkg.dir}/package.json`, 'utf8')),
+      )
       expect(manifest.version, `${pkg.dir}/package.json version`).toBe(source.version)
     }
   })
 
   it('db and ui expose bounded package surfaces', () => {
     for (const dir of ['packages/db', 'packages/ui']) {
-      const manifest = JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')) as {
+      const manifest = unsafeCast<{
         exports: Record<string, string>
-      }
+      }>(JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')))
       expect(manifest.exports, `${dir} must not expose every source file`).not.toHaveProperty('./*')
     }
   })
@@ -1088,11 +1094,14 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('inkling is reached only through its barrel, headless, host-cards, cards, styles, or host-context entries, or test-tree helper imports', () => {
-    const whiteBoxHostPin = 'apps/kobato/tests/unit/ui/editor/cards/host-cards.test.tsx'
+  it('sayaka and every package reach inkling only through headless, host-cards, cards, styles, or host-context entries, or test-tree helper imports', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {
-      if (file.startsWith('apps/inkling-demo/') || file.startsWith('packages/inkling/') || file === whiteBoxHostPin) {
+      if (
+        file.startsWith('apps/inkling-demo/') ||
+        file.startsWith('apps/kobato/') ||
+        file.startsWith('packages/inkling/')
+      ) {
         continue
       }
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -1117,7 +1126,10 @@ describe('package DAG', () => {
         }
       }
     }
-    expect(offenders).toEqual([])
+    expect(
+      offenders,
+      'sayaka and the packages compose inkling only through its entry surfaces; the kobato app is the one host that reaches the source wildcard directly (the React barrel is gone)',
+    ).toEqual([])
   })
 
   it('ui imports inkling only for the host bridge context', () => {
@@ -1139,11 +1151,14 @@ describe('package DAG', () => {
     expect(offenders).toEqual([])
   })
 
-  it('server never reaches the React inkling barrel', () => {
+  it('server never reaches the React inkling graph', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('packages/server/src')) {
       for (const specifier of importSpecifiers(readSource(file))) {
-        if (specifier === '@kobato/inkling') {
+        if (
+          specifier === '@kobato/inkling' ||
+          (specifier.startsWith('@kobato/inkling/') && !specifier.startsWith('@kobato/inkling/headless'))
+        ) {
           offenders.push(`${file}: ${specifier} (server must use @kobato/inkling/headless)`)
         }
       }

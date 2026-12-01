@@ -56,8 +56,7 @@ export const CardWrapper = forwardRef<HTMLDivElement, CardWrapperProps>(
         <div className="sticky top-0 lg:top-8">
           <IndicatorIcon
             aria-label={interpolateLabel(labels['aria.indicator'], { cardType: cardType ?? '' })}
-            className="text-grey absolute left-[-6rem] size-5"
-            style={{ top: '.6rem' }}
+            className="absolute top-1.5 -left-15 size-5 text-grey"
           />
         </div>
       )

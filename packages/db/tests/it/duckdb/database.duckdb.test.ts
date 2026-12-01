@@ -89,13 +89,14 @@ describe('analytics sidecar storage format', () => {
     expect(await readStorageVersion(analyticsPath)).toBe(999n)
     const rows = await engineOf(handle).reader.runAndReadAll('SELECT blob1 AS path FROM access_events')
     expect(rows.getRowObjects()).toEqual([{ path: '/old-format' }])
-    expect(log.lines).toContainEqual(
-      expect.objectContaining({
-        level: 'info',
-        msg: 'Analytics sidecar upgraded to the DuckDB 2.0 storage format',
-        ctx: expect.objectContaining({ path: analyticsPath }),
-      }),
+    const upgraded = log.lines.find(
+      (line) => line.msg === 'Analytics sidecar upgraded to the DuckDB 2.0 storage format',
     )
+    expect(upgraded).toMatchObject({
+      level: 'info',
+      msg: 'Analytics sidecar upgraded to the DuckDB 2.0 storage format',
+    })
+    expect(upgraded?.ctx).toMatchObject({ path: analyticsPath })
 
     await closeAnalyticsDatabase(handle)
   })

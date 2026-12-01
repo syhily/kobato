@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/api/tests/utils/stub-kobato'
 import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { Hono } from 'hono'
@@ -17,7 +18,7 @@ function relayApp(): Hono {
     kobatoRpcUrl: 'http://kobato.test/rpc',
     requestTimeoutMs: 30_000,
     trustedProxies: [],
-    getLogger: () => ({ error: () => {} }),
+    getLogger: () => ({ error: () => undefined }),
   })
   const app = new Hono()
   app.use('*', honoLayer.rumIntakeRelay)
@@ -26,9 +27,13 @@ function relayApp(): Hono {
 }
 
 function postRum(path: string, init: RequestInit = {}) {
-  return relayApp().request(path, { method: 'POST', ...init }, {
-    incoming: { socket: { remoteAddress: '203.0.113.9' } },
-  } as never)
+  return relayApp().request(
+    path,
+    { method: 'POST', ...init },
+    unsafeCast<never>({
+      incoming: { socket: { remoteAddress: '203.0.113.9' } },
+    }),
+  )
 }
 
 const OK_ACCEPTED = { kind: 'accepted' } as const
@@ -192,9 +197,13 @@ describe('RUM intake Hono layer handler', () => {
     ['POST', '/api/rum/intakes/rum/v1/default/rum'],
   ])('leaves %s %s to the rest of the Hono layer', async (method, path) => {
     const stubbed = stubIntake(() => OK_ACCEPTED)
-    const res = await relayApp().request(path, { method }, {
-      incoming: { socket: { remoteAddress: '203.0.113.9' } },
-    } as never)
+    const res = await relayApp().request(
+      path,
+      { method },
+      unsafeCast<never>({
+        incoming: { socket: { remoteAddress: '203.0.113.9' } },
+      }),
+    )
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ fell: 'through' })
     expect(stubbed.calls).toHaveLength(0)

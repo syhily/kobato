@@ -173,3 +173,10 @@
     border-bottom: 1px solid var(--grey-900);
   }
 }
+
+.placeholder,
+.inkling-footnote-definition,
+.inkling-footnote-definition-index,
+.inkling-footnote-definition-content,
+.inkling-footnote-definition-delete {
+}

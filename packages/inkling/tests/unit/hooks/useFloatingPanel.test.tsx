@@ -1,5 +1,6 @@
 import type { LexicalEditor, NodeKey } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import useFloatingPanel from '@kobato/inkling/hooks/useFloatingPanel'
 import { LexicalComposerContext, type LexicalComposerContextWithEditor } from '@lexical/react/LexicalComposerContext'
 import { act, render, screen } from '@testing-library/react'
@@ -32,10 +33,10 @@ class MockResizeObserver {
   }
 
   emit(width: number) {
-    const entry = {
+    const entry = unsafeCast<ResizeObserverEntry>({
       target: this.targets[0],
       contentBoxSize: [{ inlineSize: width, blockSize: 0 }],
-    } as unknown as ResizeObserverEntry
+    })
     this.callback([entry], this)
   }
 }
@@ -51,7 +52,15 @@ function Harness({ cardWidth = 'regular' }: { cardWidth?: string }) {
   const cardRef = useRef<HTMLDivElement | null>(null)
   const { ref } = useFloatingPanel({ positionToRef: cardRef, cardWidth })
   return (
-    <div data-testid="scroll-container" style={{ overflowY: 'auto' }}>
+    <div
+      className="overflow-y-auto"
+      data-testid="scroll-container"
+      ref={(node) => {
+        if (node) {
+          node.style.overflowY = 'auto'
+        }
+      }}
+    >
       <div ref={cardRef} data-testid="card" />
       <div ref={ref} data-testid="settings-panel">
         <input data-testid="panel-input" />
@@ -97,7 +106,7 @@ describe('useFloatingPanel', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     setWindowSize(1024, 768)
-    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver = unsafeCast<typeof ResizeObserver>(MockResizeObserver)
     MockResizeObserver.instances.length = 0
 
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
@@ -148,7 +157,7 @@ describe('useFloatingPanel', () => {
   it('resolves the card element from the card key via editor.getElementByKey', () => {
     const cardElement = document.createElement('div')
     const getElementByKey = vi.fn<(key: NodeKey) => HTMLElement | null>(() => cardElement)
-    const editor = { getElementByKey } as unknown as LexicalEditor
+    const editor = unsafeCast<LexicalEditor>({ getElementByKey })
 
     render(<KeyHarness cardKey="card-1" editor={editor} />)
 

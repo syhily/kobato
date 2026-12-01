@@ -87,7 +87,7 @@ export function MetricName({ name, type }: MetricNameProps) {
       <span className="flex min-w-0 items-start gap-1.5">
         <span
           aria-hidden
-          className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-[10px] leading-none font-medium text-muted-foreground uppercase"
+          className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm bg-muted text-nano leading-none font-medium text-muted-foreground uppercase"
         >
           {name.charAt(0)}
         </span>

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
@@ -17,7 +18,7 @@ function collectPackages(root: string, dir: string, out: WorkspacePackage[]): vo
     if (entry.isDirectory()) {
       collectPackages(root, full, out)
     } else if (entry.name === 'package.json') {
-      const manifest = JSON.parse(readFileSync(full, 'utf8')) as { name: string }
+      const manifest = unsafeCast<{ name: string }>(JSON.parse(readFileSync(full, 'utf8')))
       const dir = relative(root, full).slice(0, -'/package.json'.length).split(sep).join('/')
       out.push({ name: manifest.name, dir })
     }

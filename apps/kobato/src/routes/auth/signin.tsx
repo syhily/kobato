@@ -189,7 +189,9 @@ export default function LoginRoute({ actionData, loaderData }: Route.ComponentPr
   return (
     <div className="flex flex-col gap-8">
       <header className="text-center">
-        <BrandLogo alt="" className="mx-auto mb-10 h-20 w-auto" />
+        <div className="mx-auto mb-10 h-20 w-fit">
+          <BrandLogo alt="" fit="height" />
+        </div>
       </header>
 
       {hasError(actionData) || hasMessage(actionData) || loaderData.tokenError || loaderData.authError ? (

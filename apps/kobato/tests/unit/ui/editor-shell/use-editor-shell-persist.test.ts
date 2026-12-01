@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface MutationConfig {
-  onSuccess?: (data: never) => void
+  onSuccess?: (data: unknown) => void
   onError?: (error: Error) => void
 }
 
@@ -138,7 +140,12 @@ function makeArgs(
       initialBody: emptyLexicalBody(),
       ...overrides.draft,
     },
-    localDraftConfig: {} as never,
+    localDraftConfig: {
+      keyPrefix: 'test-post',
+      broadcastName: 'test-post-broadcast',
+      editType: 'post-edit',
+      bodySchema: lexicalEditorStateSchema,
+    },
     mutations: {
       upsertMetaFn: vi.fn(),
       saveDraftFn: vi.fn(),
@@ -169,18 +176,13 @@ function slotFor(fn: unknown): MutationSlot {
 function lastAutosaveOptions() {
   const call = useAutosaveMock.mock.calls.at(-1)
   expect(call).toBeDefined()
-  return call![0] as {
-    enabled: boolean
-    initialBaseline: LexicalEditorState | null
-    flush: (body: never) => Promise<'saved' | 'conflict'>
-    onStatusChange: (status: { kind: string; at?: number }) => void
-  }
+  return call![0]
 }
 
 function lastLocalDraftOptions() {
   const call = useLocalDraftMock.mock.calls.at(-1)
   expect(call).toBeDefined()
-  return call![1] as { entityId: string | null; clientRevisionToken: string | null }
+  return call![1]
 }
 
 beforeEach(() => {
@@ -291,7 +293,7 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
     expect(args.mutations.buildUpsertMetaPayload).toHaveBeenCalledWith({
       meta: args.draft.meta,
       id: 'e1',
-      publishedAt: expect.any(String),
+      publishedAt: unsafeCast<string>(expect.any(String)),
     })
   })
 
@@ -299,9 +301,9 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
     const args = makeArgs({ detail: makeDetail() })
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(result.current.previewBanner).toEqual({ kind: 'draft', slug: 's' })
-    expect(result.current.status).toEqual({ kind: 'saved', at: expect.any(Date) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
     expect(result.current.displaySaveAtMs).toBe(Date.parse('2026-07-10T00:00:00.000Z'))
     expect(args.notifications.applyServerMeta).toHaveBeenCalledWith({ ...baseMeta, slug: 's' })
   })
@@ -326,12 +328,12 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
       expectedClientRevisionToken: 'tok-0',
     })
 
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(result.current.previewBanner).toBeNull()
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.({ status: 'saved', revision } as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.({ status: 'saved', revision }))
     expect(result.current.previewBanner).toEqual({ kind: 'draft', slug: 's' })
-    expect(result.current.status).toEqual({ kind: 'saved', at: expect.any(Date) })
+    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
     expect(result.current.expectedToken).toBe('tok-2')
     expect(result.current.isBodyDirty).toBe(false)
     expect(lastLocalDraftOptions().clientRevisionToken).toBe('tok-2')
@@ -345,10 +347,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING) as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING)))
     expect(result.current.status).toEqual({ kind: 'warning', message: WARNING })
 
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(result.current.status).toEqual({ kind: 'warning', message: WARNING })
   })
 
@@ -359,11 +361,11 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
     })
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING) as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING)))
     expect(result.current.status).toEqual({ kind: 'warning', message: WARNING })
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload() as never))
-    expect(result.current.status).toEqual({ kind: 'saved', at: expect.any(Date) })
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload()))
+    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
   })
 
   it('drops the armed banner when the body leg conflicts', () => {
@@ -374,10 +376,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — edit-mode save dispatc
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload() as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload()))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
 
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(result.current.previewBanner).toBeNull()
   })
 
@@ -400,7 +402,7 @@ describe('ui/admin/editor-shell/useEditorShellPersist — manual save advances t
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({ body: divergedBody }) as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({ body: divergedBody })))
     expect(autosaveMockReturns.setBaseline).toHaveBeenCalledTimes(1)
     expect(autosaveMockReturns.setBaseline).toHaveBeenCalledWith(divergedBody)
   })
@@ -412,7 +414,7 @@ describe('ui/admin/editor-shell/useEditorShellPersist — manual save advances t
     })
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(autosaveMockReturns.setBaseline).not.toHaveBeenCalled()
   })
 
@@ -424,10 +426,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — manual save advances t
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload() as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload()))
     expect(autosaveMockReturns.setBaseline).not.toHaveBeenCalled()
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload() as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload()))
     expect(autosaveMockReturns.setBaseline).not.toHaveBeenCalled()
   })
 })
@@ -477,13 +479,13 @@ describe('ui/admin/editor-shell/useEditorShellPersist — owned conflict freeze'
 
     let outcome: 'saved' | 'conflict' | undefined
     await act(async () => {
-      outcome = await lastAutosaveOptions().flush([] as never)
+      outcome = await lastAutosaveOptions().flush([])
     })
     expect(outcome).toBe('conflict')
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
     expect(lastAutosaveOptions().enabled).toBe(false)
 
-    act(() => lastAutosaveOptions().onStatusChange({ kind: 'saved', at: Date.now() }))
+    act(() => lastAutosaveOptions().onStatusChange?.({ kind: 'saved', at: Date.now() }))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
   })
 
@@ -492,13 +494,13 @@ describe('ui/admin/editor-shell/useEditorShellPersist — owned conflict freeze'
     const { result } = renderHook(() => useEditorShellPersist(args))
 
     await act(async () => {
-      await lastAutosaveOptions().flush([] as never)
+      await lastAutosaveOptions().flush([])
     })
     expect(lastAutosaveOptions().enabled).toBe(false)
 
     act(() =>
       slotFor(args.mutations.saveDraftFn).config.onSuccess?.(
-        savedPayload({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }) as never,
+        savedPayload({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }),
       ),
     )
     expect(lastAutosaveOptions().enabled).toBe(true)
@@ -567,10 +569,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — success legs never dow
     const { result } = renderHook(() => useEditorShellPersist(args))
     act(() => result.current.persistSave())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload() as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload()))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
 
-    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.upsertMetaFn).config.onSuccess?.(savedEntity()))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
   })
 
@@ -583,10 +585,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — success legs never dow
     act(() => result.current.persistSave())
     act(() => result.current.persistUnpublish())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload() as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(conflictPayload()))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
 
-    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity()))
     expect(result.current.status).toEqual({ kind: 'conflict', expectedToken: 'tok-server' })
   })
 
@@ -599,10 +601,10 @@ describe('ui/admin/editor-shell/useEditorShellPersist — success legs never dow
     act(() => result.current.persistSave())
     act(() => result.current.persistUnpublish())
 
-    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING) as never))
+    act(() => slotFor(args.mutations.saveDraftFn).config.onSuccess?.(savedPayload({}, WARNING)))
     expect(result.current.status).toEqual({ kind: 'warning', message: WARNING })
 
-    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity() as never))
+    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity()))
     expect(result.current.status).toEqual({ kind: 'warning', message: WARNING })
   })
 })
@@ -629,7 +631,7 @@ describe('ui/admin/editor-shell/useEditorShellPersist — publish / unpublish', 
       publishedAt: new Date('2099-06-01T12:00').toISOString(),
     })
 
-    act(() => slotFor(args.mutations.publishFn).config.onSuccess?.(savedPayload({ status: 'published' }) as never))
+    act(() => slotFor(args.mutations.publishFn).config.onSuccess?.(savedPayload({ status: 'published' })))
     expect(args.notifications.markMetaPublished).toHaveBeenCalledTimes(1)
     expect(result.current.previewBanner).toEqual({ kind: 'published', slug: 's' })
     expect(result.current.publishedRevision).not.toBeNull()
@@ -682,8 +684,8 @@ describe('ui/admin/editor-shell/useEditorShellPersist — publish / unpublish', 
     expect(result.current.status).toEqual({ kind: 'saving' })
     expect(slotFor(args.mutations.unpublishFn).mutate).toHaveBeenCalledTimes(1)
 
-    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity() as never))
-    expect(result.current.status).toEqual({ kind: 'saved', at: expect.any(Date) })
+    act(() => slotFor(args.mutations.unpublishFn).config.onSuccess?.(savedEntity()))
+    expect(result.current.status).toEqual({ kind: 'saved', at: unsafeCast<Date>(expect.any(Date)) })
     expect(args.notifications.applyServerMeta).toHaveBeenCalledWith({ ...baseMeta, slug: 's' })
   })
 })

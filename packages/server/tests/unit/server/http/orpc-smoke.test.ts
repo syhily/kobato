@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ORPCError, os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
@@ -49,7 +50,7 @@ const router = {
     softDelete: adminProc
       .input(z.object({ id: z.string() }))
       .output(z.void())
-      .handler(() => {}),
+      .handler(() => undefined),
   },
 }
 
@@ -78,7 +79,7 @@ describe('oRPC smoke', () => {
     const { matched, response } = await call(handler, '/public/echo', { msg: 'hi' }, makeCtx())
     expect(matched).toBe(true)
     expect(response?.status).toBe(200)
-    const body = (await response?.json()) as { json: { echoed: string } }
+    const body = unsafeCast<{ json: { echoed: string } }>(await response?.json())
     expect(body.json.echoed).toBe('hi')
   })
 
@@ -92,7 +93,7 @@ describe('oRPC smoke', () => {
     const { matched, response } = await call(handler, '/account/me', {}, makeCtx('visitor'))
     expect(matched).toBe(true)
     expect(response?.status).toBe(200)
-    const body = (await response?.json()) as { json: { role: string } }
+    const body = unsafeCast<{ json: { role: string } }>(await response?.json())
     expect(body.json.role).toBe('visitor')
   })
 

@@ -21,8 +21,8 @@ beforeEach(async () => {
   mail.useCapture()
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
   mail.restore()
 })
 
@@ -145,7 +145,8 @@ describe('adminUsersRouter.softDelete', () => {
       call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(id) }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
 
-    expect((await userRow(id)).deletedAt).toBeNull()
+    const awaited1 = await userRow(id)
+    expect(awaited1.deletedAt).toBeNull()
   })
 
   it('refuses with CONFLICT when removing the last admin', async () => {
@@ -155,7 +156,8 @@ describe('adminUsersRouter.softDelete', () => {
       call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(999) }),
     ).rejects.toMatchObject({ code: 'CONFLICT' })
 
-    expect((await userRow(id)).deletedAt).toBeNull()
+    const awaited2 = await userRow(id)
+    expect(awaited2.deletedAt).toBeNull()
   })
 
   it('soft-deletes the row and revokes the target sessions on success', async () => {
@@ -165,7 +167,8 @@ describe('adminUsersRouter.softDelete', () => {
     const res = await call(adminUsersCrudRouter.softDelete, { id: String(id) }, { context: ctxFor(999) })
 
     expect(res).toBeUndefined()
-    expect((await userRow(id)).deletedAt).not.toBeNull()
+    const awaited3 = await userRow(id)
+    expect(awaited3.deletedAt).not.toBeNull()
     expect(await sessionRow('doomed-session')).toBeUndefined()
   })
 })
@@ -183,7 +186,8 @@ describe('adminUsersRouter.update', () => {
     const res = await call(adminUsersCrudRouter.update, { id: String(id), name: 'X' }, { context: ctxFor(999) })
 
     expect(res).toEqual({ success: true })
-    expect((await userRow(id)).name).toBe('X')
+    const awaited4 = await userRow(id)
+    expect(awaited4.name).toBe('X')
   })
 })
 

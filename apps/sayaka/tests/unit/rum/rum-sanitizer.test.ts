@@ -1,3 +1,7 @@
+import type { RumEvent } from '@openobserve/browser-rum-slim'
+import type { RumEventRecord } from '@tests/utils/rum-events'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   makeErrorEvent,
   makeLongTaskEvent,
@@ -10,15 +14,19 @@ import {
 } from '@tests/utils/rum-events'
 import { describe, expect, it } from 'vitest'
 
+import type { RumEventPolicy } from '@/rum/rum-sanitizer'
+
 import { RUM_EVENT_LIMITS } from '@/rum/rum-budget'
 import { createRumEventPolicy, projectRumEvent } from '@/rum/rum-sanitizer'
 
-type ProjectedEvent = Record<string, any>
-
-function project(event: Record<string, unknown>, scope = makeScope()): ProjectedEvent {
+function project(event: RumEventRecord, scope = makeScope()): RumEventRecord {
   const projected = projectRumEvent(event, scope)
   expect(projected).not.toBeNull()
-  return projected as ProjectedEvent
+  return unsafeCast<RumEventRecord>(projected)
+}
+
+function send(policy: RumEventPolicy, event: RumEventRecord): boolean {
+  return policy.beforeSend(unsafeCast<RumEvent>(event), {})
 }
 
 describe('RUM view projection', () => {
@@ -74,10 +82,10 @@ describe('RUM view projection', () => {
     expect(projected.view).not.toHaveProperty('interaction_to_next_paint_target_selector')
     expect(projected.view).not.toHaveProperty('cumulative_layout_shift_target_selector')
     expect(projected.view).not.toHaveProperty('custom_timings')
-    expect(projected.view.performance.cls).not.toHaveProperty('target_selector')
-    expect(projected.view.performance.cls).not.toHaveProperty('previous_rect')
-    expect(projected.view.performance.lcp.resource_url).toBe('')
-    expect(projected.view.performance.inp).not.toHaveProperty('target_selector')
+    expect(projected.view.performance!.cls).not.toHaveProperty('target_selector')
+    expect(projected.view.performance!.cls).not.toHaveProperty('previous_rect')
+    expect(projected.view.performance!.lcp!.resource_url).toBe('')
+    expect(projected.view.performance!.inp).not.toHaveProperty('target_selector')
 
     for (const key of ['usr', 'account', 'context', 'device', 'connectivity', 'display', 'privacy']) {
       expect(projected).not.toHaveProperty(key)
@@ -131,9 +139,9 @@ describe('RUM resource projection', () => {
       first_byte: { duration: 3_000_000, start: 3_000_000 },
       download: { duration: 4_000_000, start: 6_000_000 },
     })
-    expect(projected.resource.request).toEqual({})
-    expect(projected.resource.response).toEqual({})
-    expect(projected.resource.graphql).toEqual({ variables: '' })
+    expect(projected.resource!.request).toEqual({})
+    expect(projected.resource!.response).toEqual({})
+    expect(projected.resource!.graphql).toEqual({ variables: '' })
     expect(projected.resource).not.toHaveProperty('provider')
     expect(projected.resource).not.toHaveProperty('encoded_body_size')
     expect(JSON.stringify(projected)).not.toContain('Bearer secret')
@@ -144,7 +152,7 @@ describe('RUM resource projection', () => {
     const resource = project(
       makeResourceEvent({ url: 'http://localhost:4321/rpc/content/posts/bySlug?slug=secret&draft=true' }),
     )
-    expect(resource.resource.url).toBe('/rpc/content.posts.bySlug')
+    expect(resource.resource!.url).toBe('/rpc/content.posts.bySlug')
 
     const error = project(
       makeErrorEvent({
@@ -155,7 +163,7 @@ describe('RUM resource projection', () => {
         },
       }),
     )
-    expect(error.error.resource.url).toBe('/rpc/admin.posts.mySummary')
+    expect(error.error!.resource!.url).toBe('/rpc/admin.posts.mySummary')
   })
 
   it('preserves the W3C trace/span ids used for RUM→server correlation', () => {
@@ -189,13 +197,13 @@ describe('RUM error projection', () => {
       message: 'network_error',
       resource: { method: 'GET', status_code: 404, url: '/posts/:slug' },
     })
-    expect(projected.error.message).not.toContain('ORPCError')
-    expect(projected.error.fingerprint).toBe('')
-    expect(projected.error.handling_stack).toBe('')
-    expect(projected.error).not.toHaveProperty('causes')
-    expect(projected.error).not.toHaveProperty('threads')
-    expect(projected.error).not.toHaveProperty('meta')
-    expect(projected.error.resource).not.toHaveProperty('provider')
+    expect(projected.error!.message).not.toContain('ORPCError')
+    expect(projected.error!.fingerprint).toBe('')
+    expect(projected.error!.handling_stack).toBe('')
+    expect(projected.error!).not.toHaveProperty('causes')
+    expect(projected.error!).not.toHaveProperty('threads')
+    expect(projected.error!).not.toHaveProperty('meta')
+    expect(projected.error!.resource).not.toHaveProperty('provider')
     expect(JSON.stringify(projected)).not.toContain('does not exist')
     expect(JSON.stringify(projected)).not.toContain('secret-slug')
     expect(JSON.stringify(projected)).not.toContain('database row')
@@ -203,23 +211,23 @@ describe('RUM error projection', () => {
 
   it('keeps only same-origin source frame locations and strips function names', () => {
     const projected = project(makeErrorEvent())
-    expect(projected.error.stack).toBe('at /src/routes/public/post/detail.tsx:42:7')
-    expect(projected.error.stack).not.toContain('loadPost')
-    expect(projected.error.stack).not.toContain('cdn.example.com')
-    expect(projected.error.stack).not.toContain('eval')
+    expect(projected.error!.stack).toBe('at /src/routes/public/post/detail.tsx:42:7')
+    expect(projected.error!.stack).not.toContain('loadPost')
+    expect(projected.error!.stack).not.toContain('cdn.example.com')
+    expect(projected.error!.stack).not.toContain('eval')
   })
 
   it('overwrites a stack with no safe frames so the free-form message cannot survive', () => {
     const event = makeErrorEvent({ stack: 'Error: secret-slug leaked\n    at eval @ :370:30' })
-    const projected = projectRumEvent(event, makeScope()) as ProjectedEvent
-    expect(projected.error.stack).toBe('')
+    const projected = unsafeCast<RumEventRecord>(projectRumEvent(event, makeScope()))
+    expect(projected.error!.stack).toBe('')
     expect(JSON.stringify(projected)).not.toContain('secret-slug leaked')
   })
 
   it('prefers a stable application error code from the domain context', () => {
     const event = makeErrorEvent({ resource: undefined })
-    const projected = projectRumEvent(event, makeScope(), 'NOT_FOUND') as ProjectedEvent
-    expect(projected.error.code).toBe('NOT_FOUND')
+    const projected = unsafeCast<RumEventRecord>(projectRumEvent(event, makeScope(), 'NOT_FOUND'))
+    expect(projected.error!.code).toBe('NOT_FOUND')
   })
 
   it('drops an error with an unknown source or without an error object', () => {
@@ -231,7 +239,7 @@ describe('RUM error projection', () => {
 
   it('maps an unknown error type onto the closed Error class', () => {
     const projected = project(makeErrorEvent({ type: 'SecretRuntimeError' }))
-    expect(projected.error.type).toBe('Error')
+    expect(projected.error!.type).toBe('Error')
   })
 })
 
@@ -283,52 +291,52 @@ describe('RUM event shape validation', () => {
 })
 
 describe('RUM event budget', () => {
-  function resource(index: number, sessionId = RUM_TEST_SESSION_ID): Record<string, unknown> {
+  function resource(index: number, sessionId = RUM_TEST_SESSION_ID): RumEventRecord {
     return makeResourceEvent(
       { url: 'http://localhost:4321/rpc/content.home' },
       { session: { id: sessionId, type: 'user' }, date: 1_760_000_000_000 + index },
     )
   }
 
-  function error(index: number, sessionId = RUM_TEST_SESSION_ID): Record<string, unknown> {
+  function error(index: number, sessionId = RUM_TEST_SESSION_ID): RumEventRecord {
     return makeErrorEvent({}, { session: { id: sessionId, type: 'user' }, date: 1_760_000_000_000 + index })
   }
 
   it(`accepts at most ${RUM_EVENT_LIMITS.resourcesPerSession} resource events per session`, () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     for (let index = 0; index < RUM_EVENT_LIMITS.resourcesPerSession; index += 1) {
-      expect(policy.beforeSend(resource(index) as never, {} as never)).toBe(true)
+      expect(send(policy, resource(index))).toBe(true)
     }
     const excess = resource(RUM_EVENT_LIMITS.resourcesPerSession)
-    expect(policy.beforeSend(excess as never, {} as never)).toBe(false)
+    expect(send(policy, excess)).toBe(false)
     expect(excess).toHaveProperty('resource')
   })
 
   it(`accepts at most ${RUM_EVENT_LIMITS.errorsPerSession} sanitized errors per session`, () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     for (let index = 0; index < RUM_EVENT_LIMITS.errorsPerSession; index += 1) {
-      expect(policy.beforeSend(error(index) as never, {} as never)).toBe(true)
+      expect(send(policy, error(index))).toBe(true)
     }
-    expect(policy.beforeSend(error(RUM_EVENT_LIMITS.errorsPerSession) as never, {} as never)).toBe(false)
+    expect(send(policy, error(RUM_EVENT_LIMITS.errorsPerSession))).toBe(false)
   })
 
   it('resets both counters when the SDK session id changes', () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     for (let index = 0; index < RUM_EVENT_LIMITS.resourcesPerSession; index += 1) {
-      policy.beforeSend(resource(index) as never, {} as never)
+      send(policy, resource(index))
     }
-    expect(policy.beforeSend(resource(0) as never, {} as never)).toBe(false)
+    expect(send(policy, resource(0))).toBe(false)
 
     const nextSession = '018f2b6c-7d4e-7a3b-9c1d-000000000001'
-    expect(policy.beforeSend(resource(0, nextSession) as never, {} as never)).toBe(true)
+    expect(send(policy, resource(0, nextSession))).toBe(true)
   })
 
   it('counts only accepted events: a dropped event does not consume budget', () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     const dropped = makeResourceEvent({ url: 'https://cdn.example.com/app.js' })
-    expect(policy.beforeSend(dropped as never, {} as never)).toBe(false)
+    expect(send(policy, dropped)).toBe(false)
     for (let index = 0; index < RUM_EVENT_LIMITS.resourcesPerSession; index += 1) {
-      expect(policy.beforeSend(resource(index) as never, {} as never)).toBe(true)
+      expect(send(policy, resource(index))).toBe(true)
     }
   })
 
@@ -346,26 +354,26 @@ describe('RUM event budget', () => {
     }
     const policy = createRumEventPolicy({ getScope: () => makeScope(), budgetStore: store })
 
-    expect(policy.beforeSend(resource(0) as never, {} as never)).toBe(true)
-    expect(policy.beforeSend(resource(1) as never, {} as never)).toBe(true)
-    expect(policy.beforeSend(resource(2) as never, {} as never)).toBe(false)
+    expect(send(policy, resource(0))).toBe(true)
+    expect(send(policy, resource(1))).toBe(true)
+    expect(send(policy, resource(2))).toBe(false)
     expect(saved.at(-1)).toMatchObject({ sessionId: RUM_TEST_SESSION_ID, resources: 500 })
 
-    expect(policy.beforeSend(error(0) as never, {} as never)).toBe(true)
-    expect(policy.beforeSend(error(1) as never, {} as never)).toBe(false)
+    expect(send(policy, error(0))).toBe(true)
+    expect(send(policy, error(1))).toBe(false)
 
     const nextSession = '018f2b6c-7d4e-7a3b-9c1d-000000000002'
-    expect(policy.beforeSend(resource(3, nextSession) as never, {} as never)).toBe(true)
+    expect(send(policy, resource(3, nextSession))).toBe(true)
   })
 
   it('reset() clears session state', () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     for (let index = 0; index < RUM_EVENT_LIMITS.errorsPerSession; index += 1) {
-      policy.beforeSend(error(index) as never, {} as never)
+      send(policy, error(index))
     }
-    expect(policy.beforeSend(error(0) as never, {} as never)).toBe(false)
+    expect(send(policy, error(0))).toBe(false)
     policy.reset()
-    expect(policy.beforeSend(error(0) as never, {} as never)).toBe(true)
+    expect(send(policy, error(0))).toBe(true)
   })
 })
 
@@ -373,10 +381,10 @@ describe('RUM sanitizer failure closes', () => {
   it('sends a minimal safe view and drops a resource when the route scope is unavailable', () => {
     const policy = createRumEventPolicy({ getScope: () => null })
     const view = makeViewEvent()
-    expect(policy.beforeSend(view as never, {} as never)).toBe(true)
-    expect((view as any).view).toMatchObject({ name: 'unknown', url: '/unknown', referrer: '' })
+    expect(send(policy, view)).toBe(true)
+    expect(view.view).toMatchObject({ name: 'unknown', url: '/unknown', referrer: '' })
     expect(JSON.stringify(view)).not.toContain('secret-slug')
-    expect(policy.beforeSend(makeResourceEvent() as never, {} as never)).toBe(false)
+    expect(send(policy, makeResourceEvent())).toBe(false)
   })
 
   it('writes safe view fields even when the scope resolver throws, and drops a resource', () => {
@@ -386,10 +394,10 @@ describe('RUM sanitizer failure closes', () => {
       },
     })
     const view = makeViewEvent()
-    expect(policy.beforeSend(view as never, {} as never)).toBe(true)
-    expect((view as any).view).toMatchObject({ name: 'unknown', url: '/unknown', referrer: '' })
-    expect((view as any).view.performance.lcp.resource_url).toBe('')
-    expect(policy.beforeSend(makeResourceEvent() as never, {} as never)).toBe(false)
+    expect(send(policy, view)).toBe(true)
+    expect(view.view).toMatchObject({ name: 'unknown', url: '/unknown', referrer: '' })
+    expect(view.view.performance!.lcp!.resource_url).toBe('')
+    expect(send(policy, makeResourceEvent())).toBe(false)
   })
 
   it('keeps a hostile view safe and drops a hostile resource', () => {
@@ -400,12 +408,12 @@ describe('RUM sanitizer failure closes', () => {
       },
     }
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
-    expect(policy.beforeSend(hostileView as never, {} as never)).toBe(true)
-    expect((hostileView as any).view).toMatchObject({
+    expect(send(policy, hostileView)).toBe(true)
+    expect(hostileView.view).toMatchObject({
       name: 'routes/public/post/detail',
       url: 'http://localhost:4321/posts/:slug',
     })
-    expect((hostileView as any).view.url).not.toContain('secret-slug')
+    expect(hostileView.view.url).not.toContain('secret-slug')
 
     const hostileResource = {
       ...makeResourceEvent(),
@@ -413,7 +421,7 @@ describe('RUM sanitizer failure closes', () => {
         throw new Error('boom')
       },
     }
-    expect(policy.beforeSend(hostileResource as never, {} as never)).toBe(false)
+    expect(send(policy, hostileResource)).toBe(false)
   })
 
   it('never returns the original event object', () => {
@@ -426,8 +434,8 @@ describe('RUM sanitizer failure closes', () => {
   it('mutates the SDK event in place only after a successful projection', () => {
     const policy = createRumEventPolicy({ getScope: () => makeScope() })
     const event = makeViewEvent()
-    expect(policy.beforeSend(event as never, {} as never)).toBe(true)
-    expect((event as any).view.url).toBe('http://localhost:4321/posts/:slug')
+    expect(send(policy, event)).toBe(true)
+    expect(event.view.url).toBe('http://localhost:4321/posts/:slug')
     expect(event).not.toHaveProperty('device')
     expect(event).not.toHaveProperty('usr')
   })

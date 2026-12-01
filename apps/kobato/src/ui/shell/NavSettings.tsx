@@ -46,13 +46,9 @@ function ThemeToggleItem() {
       >
         {isDark ? <SunIcon className="size-4 shrink-0" /> : <MoonIcon className="size-4 shrink-0" />}
         <span className="flex-1 truncate">{isDark ? t('admin.shell.theme.light') : t('admin.shell.theme.dark')}</span>
-        <Switch
-          aria-hidden
-          readOnly
-          tabIndex={-1}
-          className="pointer-events-none ml-auto h-5 w-9 [&>[data-slot=switch-thumb]]:size-4 [&>[data-slot=switch-thumb]]:data-[checked]:translate-x-4"
-          checked={isDark}
-        />
+        <span className="pointer-events-none ml-auto">
+          <Switch aria-hidden readOnly tabIndex={-1} size="sm" checked={isDark} />
+        </span>
       </button>
     </SidebarMenuItem>
   )

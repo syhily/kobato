@@ -1,4 +1,4 @@
-import type { ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import type { ImageNodeInstance } from '@kobato/inkling/nodes/ImageNode'
 
 import { ActionToolbar } from '@kobato/inkling/components/ui/ActionToolbar'
 import { CardActionToolbar, useCardToolbarLabel } from '@kobato/inkling/components/ui/CardActionToolbar'
@@ -240,7 +240,7 @@ export function ImageNodeComponent({
   )
 }
 
-export function renderImageCard(node: ImageNode) {
+export function renderImageCard(node: ImageNodeInstance) {
   const Selector = node.__selector
   const cardWidth = normalizeCardWidth(node.cardWidth) ?? 'regular'
 

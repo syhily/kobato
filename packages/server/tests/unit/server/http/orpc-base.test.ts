@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import {
   resetBlogSettingsForTests,
@@ -68,14 +69,15 @@ describe('resourceRateLimit oRPC middleware', () => {
     const res = await callPing({ msg: 'hi' })
 
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { json: { echoed: string } }
+    const body = unsafeCast<{ json: { echoed: string } }>(await res.json())
     expect(body.json.echoed).toBe('hi')
     expect(__rateLimitKeysForTests()).toEqual(['rate-limit:resource:127.0.0.1'])
   })
 
   it('answers 429 with the ORPCError shape when exceeded', async () => {
     seedSingleAttemptResourceBucket()
-    expect((await callPing({ msg: 'hi' })).status).toBe(200)
+    const awaited1 = await callPing({ msg: 'hi' })
+    expect(awaited1.status).toBe(200)
 
     const res = await callPing({ msg: 'hi' })
 
@@ -137,7 +139,7 @@ describe('passkeyGuard oRPC middleware', () => {
     const res = await callPasskeyPing({})
 
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { json: { ok: boolean } }
+    const body = unsafeCast<{ json: { ok: boolean } }>(await res.json())
     expect(body.json.ok).toBe(true)
   })
 
@@ -200,9 +202,9 @@ describe('domainErrorGuard translation', () => {
     const res = await callPing({ msg: '' })
 
     expect(res.status).toBe(400)
-    const body = (await res.json()) as {
+    const body = unsafeCast<{
       json: { message: string; data: { issues: Array<{ path: string[]; message: string }> } }
-    }
+    }>(await res.json())
     expect(body.json.message).toContain('msg')
     expect(body.json.message).not.toBe('Invalid Input')
     expect(body.json.data.issues[0]).toMatchObject({ path: ['msg'] })
@@ -400,7 +402,7 @@ describe('contract implementer bases', () => {
     const ctx = makePublicCtx()
     await expect(call(publicImplRouter.ping, { msg: 'hi' }, { context: ctx })).resolves.toEqual({ ok: true })
     await expect(
-      call(publicImplRouter.ping, { wrong: 1 } as unknown as { msg: string }, { context: ctx }),
+      call(publicImplRouter.ping, unsafeCast<{ msg: string }>({ wrong: 1 }), { context: ctx }),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
     })

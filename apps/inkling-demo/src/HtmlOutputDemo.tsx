@@ -1,7 +1,8 @@
-import { HtmlOutputPlugin } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import HtmlOutputPlugin from '@kobato/inkling/plugins/HtmlOutputPlugin'
 import { useState } from 'react'
 
-import { DemoEditorShell } from '@/components/DemoEditorShell'
+import { DemoEditorShell } from '@/inkling/DemoEditorShell'
 
 function HtmlOutputDemo() {
   const [html, setHtml] = useState(

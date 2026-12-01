@@ -1,12 +1,20 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
 const { readHeadings, readRevisionProjection } = await import('@kobato/server/domains/content/projection-read')
 
 function revisionRow(overrides: Partial<ContentRow>): ContentRow {
-  return { body: [], bodyHtml: null, bodyHtmlFeed: null, imageSources: [], headings: [], ...overrides } as ContentRow
+  return unsafeCast<ContentRow>({
+    body: [],
+    bodyHtml: null,
+    bodyHtmlFeed: null,
+    imageSources: [],
+    headings: [],
+    ...overrides,
+  })
 }
 
 describe('content/projection-read — readRevisionProjection (body routing)', () => {

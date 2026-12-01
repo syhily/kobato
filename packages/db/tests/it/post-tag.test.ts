@@ -8,7 +8,7 @@ import { describe, expect, it, beforeEach } from 'vitest'
 const db = getTestDb()
 
 beforeEach(async () => {
-  await clearAllTables(db)
+  clearAllTables(db)
 })
 
 async function seedPost(overrides: Partial<typeof post.$inferInsert> = {}) {
@@ -48,7 +48,7 @@ describe('db/operations/post-tag', () => {
       const postRow = await seedPost()
       const tags = await seedTags(['typescript', 'react'])
 
-      await setPostTags(
+      setPostTags(
         db,
         postRow.id,
         tags.map((t) => t.id),
@@ -62,8 +62,8 @@ describe('db/operations/post-tag', () => {
       const postRow = await seedPost()
       const [t1, t2, t3] = await seedTags(['a', 'b', 'c'])
 
-      await setPostTags(db, postRow.id, [t1.id, t2.id])
-      await setPostTags(db, postRow.id, [t3.id])
+      setPostTags(db, postRow.id, [t1.id, t2.id])
+      setPostTags(db, postRow.id, [t3.id])
 
       const names = await findTagNamesByPostId(db, postRow.id)
       expect(names).toEqual(['c'])
@@ -73,8 +73,8 @@ describe('db/operations/post-tag', () => {
       const postRow = await seedPost()
       const [t1] = await seedTags(['a'])
 
-      await setPostTags(db, postRow.id, [t1.id])
-      await setPostTags(db, postRow.id, [])
+      setPostTags(db, postRow.id, [t1.id])
+      setPostTags(db, postRow.id, [])
 
       const names = await findTagNamesByPostId(db, postRow.id)
       expect(names).toEqual([])
@@ -87,8 +87,8 @@ describe('db/operations/post-tag', () => {
       const p2 = await seedPost({ slug: 'p2' })
       const [t1, t2] = await seedTags(['alpha', 'beta'])
 
-      await setPostTags(db, p1.id, [t1.id])
-      await setPostTags(db, p2.id, [t1.id, t2.id])
+      setPostTags(db, p1.id, [t1.id])
+      setPostTags(db, p2.id, [t1.id, t2.id])
 
       const map = await findTagNamesByPostIds(db, [p1.id, p2.id])
       expect(map.get(p1.id)).toEqual(['alpha'])
@@ -109,7 +109,7 @@ describe('db/operations/post-tag', () => {
     it('omits unknown postIds from the result map', async () => {
       const p1 = await seedPost({ slug: 'p1' })
       const [t1] = await seedTags(['alpha'])
-      await setPostTags(db, p1.id, [t1.id])
+      setPostTags(db, p1.id, [t1.id])
 
       const map = await findTagNamesByPostIds(db, [p1.id, 999999])
       expect(map.size).toBe(1)

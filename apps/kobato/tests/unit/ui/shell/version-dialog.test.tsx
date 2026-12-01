@@ -2,6 +2,7 @@
 
 import type { UpdateCheckResult, UpdateJobStatus } from '@kobato/api/contracts/admin/update'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { installFetch, jsonResponse } from '@kobato/test/fetch'
 import { renderWithI18n, wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -40,18 +41,18 @@ function checkResult(overrides: Partial<UpdateCheckResult> = {}): UpdateCheckRes
 
 describe('ui/admin/shell/VersionDialog', () => {
   let queryClient: QueryClient
-  const statusNow = { current: { state: 'idle', targetVersion: null } as unknown as UpdateJobStatus }
+  const statusNow = { current: unsafeCast<UpdateJobStatus>({ state: 'idle', targetVersion: null }) }
 
   beforeEach(() => {
     mockFetch.reset()
     statusNow.current = { state: 'idle' }
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
       if (url.endsWith('/rpc/admin/update/status')) {
         return jsonResponse({ json: statusNow.current })
       }
-      return mockFetch.fetch(input as never, init)
-    }) as unknown as typeof globalThis.fetch
+      return mockFetch.fetch(input, init)
+    })
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     queryClient.setQueryData(orpcQuery.public.github.avatar.queryOptions({ input: {} }).queryKey, { avatar: null })
   })

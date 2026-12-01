@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react'
 
 import { CardMenu, CardMenuItem, CardMenuSection, CardSnippetItem } from '@kobato/inkling/components/ui/CardMenu'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 describe('CardMenuItem', () => {
@@ -22,7 +22,7 @@ describe('CardMenuItem', () => {
     const onClick = vi.fn()
     render(<CardMenuItem label="Item" dataTestId="menu-item" onClick={onClick} />)
 
-    fireEvent.click(screen.getByTestId('menu-item'))
+    fireEvent.click(within(screen.getByTestId('menu-item')).getByRole('menuitem'))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
@@ -71,7 +71,7 @@ describe('CardSnippetItem', () => {
     const onClick = vi.fn()
     render(<CardSnippetItem label="Snippet" dataTestId="snippet-item" onClick={onClick} />)
 
-    fireEvent.click(screen.getByTestId('snippet-item'))
+    fireEvent.click(within(screen.getByTestId('snippet-item')).getByRole('menuitem'))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
@@ -125,7 +125,7 @@ describe('CardMenu', () => {
     expect(screen.getByText('Basic')).toBeInTheDocument()
     expect(screen.getByTestId('paragraph-item')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByTestId('heading-item'))
+    fireEvent.click(within(screen.getByTestId('heading-item')).getByRole('menuitem'))
     expect(insert).toHaveBeenCalledWith(undefined, { insertParams: undefined, queryParams: undefined })
   })
 

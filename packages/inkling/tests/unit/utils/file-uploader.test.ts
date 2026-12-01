@@ -19,7 +19,7 @@ describe('normalizeFileUploader', () => {
   })
 
   it('installs the erroring fallback hook when useFileUpload is missing', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const result = normalizeFileUploader({})
 
     const hookResult = result.useFileUpload('image')
@@ -29,7 +29,7 @@ describe('normalizeFileUploader', () => {
   })
 
   it('installs the fallback hook when useFileUpload is not a function', () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const result = normalizeFileUploader({ useFileUpload: 'not-a-function' })
 
     result.useFileUpload('image')

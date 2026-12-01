@@ -23,7 +23,7 @@ describe('CardActionToolbar', () => {
   let nodeKey: NodeKey
 
   beforeEach(async () => {
-    editor = createEditor({ namespace: 'test', nodes: [ButtonNode], onError: () => {} })
+    editor = createEditor({ namespace: 'test', nodes: [ButtonNode], onError: () => undefined })
     mockComposerContext(editor)
     nodeKey = await new Promise<NodeKey>((resolve) => {
       editor.update(

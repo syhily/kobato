@@ -13,7 +13,7 @@ describe('VideoNode', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
   })
 
   it('matches node with $isVideoNode', async () => {

@@ -1,3 +1,6 @@
+import type { ExportDOMOptions, ExportPolicyKey } from '@kobato/inkling/nodes/base/export-dom'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { createRenderContext, type RenderContext } from '@kobato/inkling/nodes/base/render-context'
 import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
@@ -49,10 +52,10 @@ describe('createRenderContext', () => {
 
       expect(Object.isFrozen(context)).toBe(true)
       expect(() => {
-        ;(context as unknown as Record<string, unknown>).inklingVersion = '4.0'
+        unsafeCast<Record<string, unknown>>(context).inklingVersion = '4.0'
       }).toThrow(TypeError)
       expect(() => {
-        ;(context as unknown as Record<string, unknown>).safeUrl = () => ''
+        unsafeCast<Record<string, unknown>>(context).safeUrl = () => ''
       }).toThrow(TypeError)
     })
 
@@ -106,9 +109,9 @@ describe('createRenderContext', () => {
     })
 
     it('carries inklingVersion for the markdown card', () => {
-      const context = createRenderContext({ dom, inklingVersion: '3.9' })
+      const context = createRenderContext(unsafeCast<ExportDOMOptions>({ dom, inklingVersion: '3.9' }))
 
-      expect(context.inklingVersion).toBe('3.9')
+      expect(unsafeCast<Record<string, unknown>>(context).inklingVersion).toBe('3.9')
     })
 
     it('leaves the data options undefined when not passed', () => {
@@ -117,11 +120,11 @@ describe('createRenderContext', () => {
       expect(context.imageOptimization).toBeUndefined()
       expect(context.canTransformImage).toBeUndefined()
       expect(context.canTransformImageToFormat).toBeUndefined()
-      expect(context.inklingVersion).toBeUndefined()
+      expect(unsafeCast<Record<string, unknown>>(context).inklingVersion).toBeUndefined()
     })
 
     it('throws the pinned markdown TypeError for a truthy non-function createDocument', () => {
-      expect(() => createRenderContext({ createDocument: true as unknown as () => Document })).toThrow(
+      expect(() => createRenderContext(unsafeCast<ExportDOMOptions>({ createDocument: true }))).toThrow(
         /^renderMarkdownNode requires options\.createDocument to be a function$/,
       )
     })
@@ -158,22 +161,26 @@ describe('createRenderContext', () => {
     })
 
     it('forwards the deprecated flat keys as the resolver fallback', () => {
-      const context = createRenderContext({ dom, inklingVersion: '3.9', footnotesSectionTitle: 'References' })
+      const context = createRenderContext(
+        unsafeCast<ExportDOMOptions>({ dom, inklingVersion: '3.9', footnotesSectionTitle: 'References' }),
+      )
 
       expect(context.resolveExportPolicy('inkling-version')).toBe('3.9')
       expect(context.resolveExportPolicy('footnotes-section-title')).toBe('References')
-      expect(context.inklingVersion).toBe('3.9')
+      expect(unsafeCast<Record<string, unknown>>(context).inklingVersion).toBe('3.9')
     })
 
     it('lets the resolver win over a deprecated flat key', () => {
-      const context = createRenderContext({
-        dom,
-        inklingVersion: '3.9',
-        resolveExportPolicy: (key) => (key === 'inkling-version' ? '4.2' : undefined),
-      })
+      const context = createRenderContext(
+        unsafeCast<ExportDOMOptions>({
+          dom,
+          inklingVersion: '3.9',
+          resolveExportPolicy: (key: ExportPolicyKey) => (key === 'inkling-version' ? '4.2' : undefined),
+        }),
+      )
 
       expect(context.resolveExportPolicy('inkling-version')).toBe('4.2')
-      expect(context.inklingVersion).toBe('4.2')
+      expect(unsafeCast<Record<string, unknown>>(context).inklingVersion).toBe('4.2')
     })
   })
 

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Buffer } from 'node:buffer'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,7 +41,7 @@ const originalProd = import.meta.env.PROD
 
 beforeEach(() => {
   vi.clearAllMocks()
-  ;(import.meta.env as any).PROD = true
+  unsafeCast<{ PROD: boolean }>(import.meta.env).PROD = true
   __resetCacheCountersForTests()
   __resetMemoryCacheForTests()
   fileStoreMock.getItemWithExpiry.mockResolvedValue(null)
@@ -56,7 +57,7 @@ beforeEach(() => {
 })
 
 afterAll(() => {
-  ;(import.meta.env as any).PROD = originalProd
+  unsafeCast<{ PROD: boolean }>(import.meta.env).PROD = originalProd
 })
 
 afterEach(() => {
@@ -72,7 +73,7 @@ function mockNow(iso: string): number {
 describe('cache registry — through', () => {
   it('returns the cached value on a hit without running the loader', async () => {
     fileStoreMock.getItemWithExpiry.mockResolvedValue({ value: { rss: '<rss/>', atom: '<atom/>' }, expiresAtMs: 0 })
-    const loader = vi.fn()
+    const loader = vi.fn(async () => ({ rss: '<rss/>', atom: '<atom/>' }))
     const onHit = vi.fn()
 
     const value = await through(
@@ -198,7 +199,7 @@ describe('cache registry — through', () => {
 
 describe('cache registry — devBypass', () => {
   it('re-runs the loader in dev but still writes the entry', async () => {
-    ;(import.meta.env as any).PROD = false
+    unsafeCast<{ PROD: boolean }>(import.meta.env).PROD = false
     fileStoreMock.getItemRawWithExpiry.mockResolvedValue({ value: Buffer.from('stale-png'), expiresAtMs: 0 })
     const loader = vi.fn().mockResolvedValue(Buffer.from('fresh-png'))
 
@@ -248,16 +249,16 @@ describe('cache registry — key shapes', () => {
     }
     await set('og', params, Buffer.from('png'))
 
-    const key = fileStoreMock.setItemRaw.mock.calls[0]?.[1] as string
+    const key = unsafeCast<string>(fileStoreMock.setItemRaw.mock.calls[0]?.[1])
     expect(key.startsWith(`og:${REVISIONS.og}:post-x-`)).toBe(true)
     expect(key.slice(`og:${REVISIONS.og}:post-x-`.length)).toMatch(/^[0-9a-f]{16}$/)
 
     await set('og', { ...params, title: 'T2' }, Buffer.from('png'))
-    const otherKey = fileStoreMock.setItemRaw.mock.calls[1]?.[1] as string
+    const otherKey = unsafeCast<string>(fileStoreMock.setItemRaw.mock.calls[1]?.[1])
     expect(otherKey).not.toBe(key)
 
     await set('og', { ...params, settingsRevision: 'other-boot:0000000001' }, Buffer.from('png'))
-    const nextGeneration = fileStoreMock.setItemRaw.mock.calls[2]?.[1] as string
+    const nextGeneration = unsafeCast<string>(fileStoreMock.setItemRaw.mock.calls[2]?.[1])
     expect(nextGeneration).not.toBe(key)
     expect(nextGeneration.startsWith('og:other-boot:0000000001:post-x-')).toBe(true)
   })
@@ -302,7 +303,7 @@ describe('cache registry — key shapes', () => {
 
   it('hashes the search key parts', async () => {
     await set('searchResult', { generation: 7, parts: ['foo'] }, ['a'])
-    const searchKey = fileStoreMock.setItem.mock.calls[0]?.[1] as string
+    const searchKey = unsafeCast<string>(fileStoreMock.setItem.mock.calls[0]?.[1])
     expect(searchKey).toMatch(/^search-result:7:[0-9a-f]{64}$/)
   })
 })
@@ -311,7 +312,7 @@ describe('cache registry — avatar sentinel codec', () => {
   it('encodes a present avatar as sentinel byte 0 + payload', async () => {
     await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: Buffer.from('png') })
 
-    const blob = fileStoreMock.setItemRaw.mock.calls[0]?.[2] as Buffer
+    const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
     expect(blob[0]).toBe(AvatarStatus.HAVE_AVATAR)
     expect(blob.subarray(1).toString()).toBe('png')
   })
@@ -319,14 +320,14 @@ describe('cache registry — avatar sentinel codec', () => {
   it('encodes a missing avatar as the lone sentinel byte 1', async () => {
     await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.NO_AVATAR, buffer: null })
 
-    const blob = fileStoreMock.setItemRaw.mock.calls[0]?.[2] as Buffer
+    const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
     expect(blob).toEqual(Buffer.from([AvatarStatus.NO_AVATAR]))
   })
 
   it('treats a HAVE_AVATAR entry with a null buffer as the negative sentinel', async () => {
     await set('avatar', { size: 80, email: 'a@b.c' }, { status: AvatarStatus.HAVE_AVATAR, buffer: null })
 
-    const blob = fileStoreMock.setItemRaw.mock.calls[0]?.[2] as Buffer
+    const blob = unsafeCast<Buffer>(fileStoreMock.setItemRaw.mock.calls[0]?.[2])
     expect(blob).toEqual(Buffer.from([AvatarStatus.NO_AVATAR]))
   })
 
@@ -495,11 +496,11 @@ describe('cache registry — L1 memory tier', () => {
       },
     )
 
-    const cached = (await get('sitemap', { settingsRevision: 'rev' })) as {
+    const cached = unsafeCast<{
       count: unknown
       at: unknown
       nested: Record<string, unknown>
-    }
+    }>(await get('sitemap', { settingsRevision: 'rev' }))
 
     expect(cached.count).toBeNull()
     expect(cached.at).toBe('2026-01-01T00:00:00.000Z')
@@ -513,7 +514,7 @@ describe('cache registry — L1 memory tier', () => {
     try {
       vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
       await set('sitemap', { settingsRevision: 'rev' }, ['cat'])
-      const options = fileStoreMock.setItem.mock.calls[0]?.[3] as { expiresAtMs: number }
+      const options = unsafeCast<{ expiresAtMs: number }>(fileStoreMock.setItem.mock.calls[0]?.[3])
       expect(options.expiresAtMs).toBe(Date.now() + 300_000)
 
       vi.setSystemTime(new Date(options.expiresAtMs))

@@ -63,7 +63,7 @@ async function compileEntry(entryRel: string): Promise<CompiledSheet> {
     }
   const compiler = await compile(readFileSync(entry, 'utf8'), {
     base,
-    onDependency: () => {},
+    onDependency: () => undefined,
     customCssResolver: resolver(true),
     customJsResolver: resolver(false),
   })

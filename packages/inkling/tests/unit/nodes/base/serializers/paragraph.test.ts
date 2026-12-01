@@ -1,7 +1,8 @@
 import type { ElementNode, HTMLConfig, LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_BASE_NODES } from '@kobato/inkling/nodes/base/default-base-nodes'
-import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/index'
+import { DEFAULT_CONFIG } from '@kobato/inkling/nodes/base/inkling-default-nodes'
 import { createDocument } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -80,8 +81,8 @@ describe('Serializers: paragraph', function () {
           expect(nodes.length).toBe(3)
           expect(nodes[0].getType()).toBe('paragraph')
           expect(nodes[1].getType()).toBe('paragraph')
-          expect((nodes[1] as ElementNode).getChildren().length).toBe(1)
-          expect((nodes[1] as ElementNode).getChildren()[0].getType()).toBe('horizontalrule')
+          expect(unsafeCast<ElementNode>(nodes[1]).getChildren().length).toBe(1)
+          expect(unsafeCast<ElementNode>(nodes[1]).getChildren()[0].getType()).toBe('horizontalrule')
           expect(nodes[2].getType()).toBe('paragraph')
         },
       ),

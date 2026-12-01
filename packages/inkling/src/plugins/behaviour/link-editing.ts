@@ -1,4 +1,4 @@
-import { $isAtLinkSearchNode } from '@kobato/inkling/nodes/base/index'
+import { $isAtLinkSearchNode } from '@kobato/inkling/nodes/base/nodes/at-link/index'
 import { createComposerHandle, type ComposerHandle } from '@kobato/inkling/plugins/behaviour/composer-handle'
 import { getSelectedNode } from '@kobato/inkling/utils/get-selected-node'
 import { $isLinkNode, TOGGLE_LINK_COMMAND, type LinkNode } from '@lexical/link'

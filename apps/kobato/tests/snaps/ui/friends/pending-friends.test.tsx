@@ -1,36 +1,52 @@
 import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FriendsView } from '@/ui/friends/FriendsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: [{ friends: [] as AdminFriendDto[], total: 0, hasMore: false }] } as unknown,
+  data: { pages: [{ friends: unsafeCast<AdminFriendDto[]>([]), total: 0, hasMore: false }] },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
   error: null,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.query = {
-  data: undefined as { friends: AdminFriendDto[] } | undefined,
+  data: unsafeCast<{ friends: AdminFriendDto[] } | undefined>(undefined),
   isLoading: false,
-  error: null as Error | null,
+  error: null,
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
@@ -60,13 +76,41 @@ describe('snapshot: FriendsView pending bucket', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isPending: false,
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.query = { data: undefined, isLoading: false, error: null }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.query = {
+      data: undefined,
+      isLoading: false,
+      error: null,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('stays hidden while the pending query has no rows', () => {
-    queryMocks.query = { ...queryMocks.query, data: { friends: [] } }
+    queryMocks.query = {
+      ...queryMocks.query,
+      data: { friends: [] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).not.toContain('待审核申请')
   })
@@ -75,6 +119,12 @@ describe('snapshot: FriendsView pending bucket', () => {
     queryMocks.query = {
       ...queryMocks.query,
       data: { friends: [makePendingFriend({ poster: 'https://applicant.example.com/cover.jpg' })] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).toContain('待审核申请')
@@ -90,6 +140,12 @@ describe('snapshot: FriendsView pending bucket', () => {
       data: {
         friends: [makePendingFriend({ poster: 'https://applicant.example.com/cover.jpg' })],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).toContain('请先编辑友链并从后台上传封面图，再通过审核')
@@ -97,7 +153,16 @@ describe('snapshot: FriendsView pending bucket', () => {
   })
 
   it('keeps approve disabled until a poster is filled in', () => {
-    queryMocks.query = { ...queryMocks.query, data: { friends: [makePendingFriend()] } }
+    queryMocks.query = {
+      ...queryMocks.query,
+      data: { friends: [makePendingFriend()] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
     expect(html).toContain('待审核申请')
     expect(html).toContain('无封面')

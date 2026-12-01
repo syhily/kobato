@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
 import { htmlToLexical as importWithDom } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
@@ -11,13 +12,15 @@ interface NodeJSON {
 }
 
 function htmlToLexical(html: string) {
-  return importWithDom(html, {
-    editorConfig: {
-      onError(error: Error) {
-        throw error
+  return unsafeCast<{ root: { children: NodeJSON[] } }>(
+    importWithDom(html, {
+      editorConfig: {
+        onError(error: Error) {
+          throw error
+        },
       },
-    },
-  }) as unknown as { root: { children: NodeJSON[] } }
+    }),
+  )
 }
 
 function collect(nodes: NodeJSON[], type: string): NodeJSON[] {

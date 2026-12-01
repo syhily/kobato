@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const TEST_NODES = [ImageNode]
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: TEST_NODES, onError: () => {} })
+  return createEditor({ namespace: 'test', nodes: TEST_NODES, onError: () => undefined })
 }
 
 describe('$ensureParagraphAfterCard', () => {

@@ -33,18 +33,10 @@ export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableP
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t('admin.users.table.user')}
-          </TableHead>
-          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t('admin.users.table.role')}
-          </TableHead>
-          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t('admin.users.table.status')}
-          </TableHead>
-          <TableHead className="px-4 py-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t('admin.users.table.registered')}
-          </TableHead>
+          <TableHead variant="column">{t('admin.users.table.user')}</TableHead>
+          <TableHead variant="column">{t('admin.users.table.role')}</TableHead>
+          <TableHead variant="column">{t('admin.users.table.status')}</TableHead>
+          <TableHead variant="column">{t('admin.users.table.registered')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -52,8 +44,8 @@ export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableP
           <UsersSkeleton />
         ) : rows.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={4} className="p-0">
-              <Empty className="border-0">
+            <TableCell colSpan={4} padding="none">
+              <Empty>
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
                     <SearchIcon />
@@ -102,7 +94,7 @@ const UserRow = memo(function UserRow({ user, config, now }: UserRowProps) {
 
   return (
     <TableRow
-      className="cursor-pointer"
+      interactive
       onClick={(e) => {
         if (e.target instanceof Element && e.target.closest('a, button, [role="menuitem"]')) {
           return
@@ -110,11 +102,13 @@ const UserRow = memo(function UserRow({ user, config, now }: UserRowProps) {
         void navigate(detailPath)
       }}
     >
-      <TableCell className="px-4 py-4">
+      <TableCell padding="md">
         <div className="flex items-center gap-3">
-          <Avatar className="size-10 shrink-0">
+          <Avatar size="lg">
             <AvatarImage src={avatarImageUrl(user.id)} alt={user.name} />
-            <AvatarFallback className="bg-muted text-xs font-semibold">{initial}</AvatarFallback>
+            <AvatarFallback size="xs" weight="semibold">
+              {initial}
+            </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
             <Link
@@ -129,15 +123,15 @@ const UserRow = memo(function UserRow({ user, config, now }: UserRowProps) {
           </div>
         </div>
       </TableCell>
-      <TableCell className="px-4 py-4">
+      <TableCell padding="md">
         <span className="text-sm">
           {user.role === null ? t('common.role.anonymous') : t(ROLE_LABEL_KEYS[user.role])}
         </span>
       </TableCell>
-      <TableCell className="px-4 py-4">
+      <TableCell padding="md">
         <span className={cn('text-sm', statusClass)}>{statusText}</span>
       </TableCell>
-      <TableCell className="px-4 py-4">
+      <TableCell padding="md">
         <div>
           <div className="text-sm">{formatLocalDate(createdDate, DATE_FORMAT, config)}</div>
           <div className="text-xs text-muted-foreground">{formatShowDate(createdDate, config, now)}</div>
@@ -152,12 +146,18 @@ function UsersSkeleton() {
     <>
       {skeletonKeys(5).map((key) => (
         <TableRow key={key}>
-          <TableCell colSpan={4} className="py-4">
+          <TableCell colSpan={4} padding="roomy">
             <div className="flex items-center gap-3">
-              <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="size-10 shrink-0">
+                <Skeleton radius="full" fill />
+              </div>
               <div className="flex flex-col gap-1.5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-48" />
+                <div className="h-4 w-32">
+                  <Skeleton fill />
+                </div>
+                <div className="h-3 w-48">
+                  <Skeleton fill />
+                </div>
               </div>
             </div>
           </TableCell>

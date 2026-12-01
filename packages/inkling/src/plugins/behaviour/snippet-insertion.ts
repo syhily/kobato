@@ -1,4 +1,4 @@
-import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import { $generateNodesFromSerializedNodes, $insertGeneratedNodes } from '@lexical/clipboard'

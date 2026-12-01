@@ -88,28 +88,23 @@ describe('useDropTarget', () => {
       result.current.setRef(element)
     })
 
-    expect(registerContainer).toHaveBeenCalledWith(
-      element,
-      expect.objectContaining({
-        draggable: expect.objectContaining({
-          draggableSelector: '[data-draggable]',
-          isDragEnabled: true,
-          getDraggableInfo: expect.any(Function),
-        }),
-        droppable: expect.objectContaining({
-          droppableSelector: '[data-droppable]',
-          getIndicatorPosition: expect.any(Function),
-          onDrop: expect.any(Function),
-          onDragEnterContainer: expect.any(Function),
-          onDragLeaveContainer: expect.any(Function),
-        }),
-        lifecycle: expect.objectContaining({
-          onDragStart: expect.any(Function),
-          onDragEnd: expect.any(Function),
-          onDropEnd: expect.any(Function),
-        }),
-      }),
-    )
+    const [registeredElement, options] = registerContainer.mock.calls.at(-1)!
+    expect(registeredElement).toBe(element)
+    expect(options.draggable).toMatchObject({
+      draggableSelector: '[data-draggable]',
+      isDragEnabled: true,
+    })
+    expect(typeof options.draggable.getDraggableInfo).toBe('function')
+    expect(options.droppable).toMatchObject({
+      droppableSelector: '[data-droppable]',
+    })
+    expect(typeof options.droppable.getIndicatorPosition).toBe('function')
+    expect(typeof options.droppable.onDrop).toBe('function')
+    expect(typeof options.droppable.onDragEnterContainer).toBe('function')
+    expect(typeof options.droppable.onDragLeaveContainer).toBe('function')
+    expect(typeof options.lifecycle?.onDragStart).toBe('function')
+    expect(typeof options.lifecycle?.onDragEnd).toBe('function')
+    expect(typeof options.lifecycle?.onDropEnd).toBe('function')
   })
 
   it('calls enableDrag/disableDrag on the registered container as enabled toggles', async () => {

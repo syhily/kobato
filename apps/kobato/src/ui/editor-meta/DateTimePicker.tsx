@@ -115,14 +115,17 @@ export function DateTimePicker({ value, onChange, disabled, id }: DateTimePicker
             type="button"
             disabled={disabled}
             data-empty={parsed === null}
-            className={cn('w-full justify-start text-left font-normal data-[empty=true]:text-muted-foreground')}
+            width="full"
+            align="start"
+            weight="normal"
+            mutedWhenEmpty
           >
             <CalendarIcon className="mr-2" />
             {display}
           </Button>
         }
       />
-      <PopoverContent align="start" className="w-auto overflow-hidden p-0">
+      <PopoverContent align="start" width="auto" padding="none" clip>
         <div className="flex flex-col sm:flex-row">
           <Calendar
             mode="single"
@@ -210,7 +213,7 @@ function CalendarDropdown({ options, ...selectProps }: DropdownProps) {
 }
 
 function ColumnScroller({ children }: { children: ReactNode }) {
-  return <div className="flex w-16 flex-col gap-1 overflow-y-auto p-1.5 sm:w-20">{children}</div>
+  return <div className="flex w-16 flex-col gap-1 overflow-y-auto p-1.5 font-mono sm:w-20">{children}</div>
 }
 
 interface SlotButtonProps {
@@ -229,7 +232,7 @@ function SlotButton({ active, onClick, disabled, children, 'aria-label': ariaLab
       size="sm"
       onClick={onClick}
       disabled={disabled}
-      className="w-full shrink-0 font-mono"
+      width="full"
       aria-label={ariaLabel}
     >
       {children}

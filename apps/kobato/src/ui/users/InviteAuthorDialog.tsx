@@ -39,7 +39,7 @@ export function InviteAuthorDialog({ open, onClose, onInvited }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('admin.users.invite.title')}</DialogTitle>
           <DialogDescription>{t('admin.users.invite.description')}</DialogDescription>

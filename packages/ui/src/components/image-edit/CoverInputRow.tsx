@@ -18,8 +18,16 @@ export interface CoverInputRowProps {
   uploadKind: UploadKind | null
   fallbackSrc?: string
   thumbnailClassName?: string
+  thumbnail?: 'default' | 'tall' | 'banner' | 'og'
   objectFit?: 'cover' | 'contain'
 }
+
+const THUMBNAIL_CLASSES = {
+  default: 'h-24 w-full',
+  tall: 'h-40 w-full',
+  banner: 'aspect-3/1 w-full',
+  og: 'aspect-og w-full',
+} as const
 
 export function CoverInputRow({
   label,
@@ -30,6 +38,7 @@ export function CoverInputRow({
   uploadKind,
   fallbackSrc,
   thumbnailClassName,
+  thumbnail = 'default',
   objectFit = 'cover',
 }: CoverInputRowProps) {
   const { t } = useI18n()
@@ -71,7 +80,7 @@ export function CoverInputRow({
           onClick={() => setUploadOpen(true)}
           className={cn(
             'flex items-center justify-center overflow-hidden rounded border bg-muted',
-            thumbnailClassName ?? 'h-24 w-full',
+            thumbnailClassName ?? THUMBNAIL_CLASSES[thumbnail],
             uploadDisabled
               ? 'cursor-not-allowed opacity-60'
               : 'cursor-pointer hover:border-primary hover:ring-2 hover:ring-primary/30',
@@ -84,7 +93,7 @@ export function CoverInputRow({
               alt={hasValue ? label : t('admin.shared.cover.preview', { label })}
               loading="lazy"
               decoding="async"
-              className={cn('h-full w-full', objectFit === 'contain' ? 'object-contain' : 'object-cover')}
+              className={cn('size-full', objectFit === 'contain' ? 'object-contain' : 'object-cover')}
               onError={markPreviewErrored}
             />
           ) : (

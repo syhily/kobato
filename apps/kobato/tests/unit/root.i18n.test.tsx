@@ -1,10 +1,11 @@
-// @vitest-environment jsdom
 import type { ReactNode } from 'react'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+// @vitest-environment jsdom
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
@@ -195,10 +196,7 @@ describe('root ErrorBoundary — loader-failure behavior', () => {
   it('renders the workspace fallback without any public chrome when no payload exists', async () => {
     const html = await prerenderToHtml(
       <RouterProvider
-        router={makeRouter(
-          undefined,
-          <ErrorBoundary error={undefined} loaderData={undefined as never} params={{} as never} />,
-        )}
+        router={makeRouter(undefined, <ErrorBoundary error={undefined} loaderData={undefined} params={{}} />)}
       />,
     )
 
@@ -213,10 +211,11 @@ describe('root ErrorBoundary — loader-failure behavior', () => {
           rootDataFor('en-US', uiMessagesEnUS),
           <ErrorBoundary
             error={boom()}
-            loaderData={
-              { blogSettings: TEST_BLOG_SETTINGS_BUNDLE, i18n: rootDataFor('en-US', uiMessagesEnUS).i18n } as never
-            }
-            params={{} as never}
+            loaderData={unsafeCast<Parameters<typeof ErrorBoundary>[0]['loaderData']>({
+              blogSettings: TEST_BLOG_SETTINGS_BUNDLE,
+              i18n: rootDataFor('en-US', uiMessagesEnUS).i18n,
+            })}
+            params={{}}
           />,
         )}
       />,

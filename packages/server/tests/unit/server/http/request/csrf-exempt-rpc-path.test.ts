@@ -1,5 +1,6 @@
 import { apiContract } from '@kobato/api/contract'
 import { isCsrfExemptRpcPath } from '@kobato/server/http/request/csrf-exempt-rpc-path'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { isContractProcedure } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
@@ -18,7 +19,7 @@ function procedurePaths(tree: Record<string, unknown>, prefix = ''): string[] {
     if (isContractProcedure(value)) {
       return [`/rpc/${path}`]
     }
-    return typeof value === 'object' && value !== null ? procedurePaths(value as Record<string, unknown>, path) : []
+    return typeof value === 'object' && value !== null ? procedurePaths(assertRecord(value), path) : []
   })
 }
 
@@ -28,7 +29,7 @@ describe('isCsrfExemptRpcPath', () => {
   })
 
   it('derives exactly the frozen set and fails closed for every other procedure', () => {
-    const paths = procedurePaths(apiContract as unknown as Record<string, unknown>)
+    const paths = procedurePaths(assertRecord(apiContract))
     expect(paths.filter(isCsrfExemptRpcPath).sort()).toEqual([...EXPECTED_PATHS].sort())
     expect(isCsrfExemptRpcPath('/rpc/admin/backup/uploadRestore')).toBe(false)
     expect(isCsrfExemptRpcPath('/rpc/public/observability/rumStatus')).toBe(false)

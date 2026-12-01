@@ -58,6 +58,9 @@ Token rules (merge groups, dark tiers) live in `packages/ui/src/styles/AGENTS.md
 ## Component & styling rules
 
 - Compose with children and slots, not boolean prop matrices; React 19: no `forwardRef` on new components.
+- `@kobato/ui` primitives are called by their role-named props (`size`, `variant`, `block`, `radius`, …) — never a
+  restyling `className`; a layout class (`flex-1`, `w-full`, margins) goes on a plain wrapper (`shadcn/no-restyle`, root
+  `AGENTS.md`).
 - Raw HTML uses `dangerouslySetInnerHTML` on the host element — no generic wrapper. Conditional classNames go through
   `cn()`.
 - Icons: named imports from `lucide-react`, plus the brand marks — plain `.svg` files imported as components through the
@@ -65,8 +68,9 @@ Token rules (merge groups, dark tiers) live in `packages/ui/src/styles/AGENTS.md
   from `ui/analytics/metric-brands/<brand>.svg`, assembled into `METRIC_BRAND_ICONS` by `ui/analytics/metric-brands.ts`.
   Interface copy is a UI message id resolved through `useI18n()` (tests rendering `@kobato/ui/components` primitives
   directly must mount `I18nProvider`, `@kobato/ui/tests/utils/i18n-render.tsx`).
-- Animation is Motion Only: the `@kobato/ui/components/lazy-motion` facade with constants from `@kobato/ui/lib/motion`
-  (root `AGENTS.md` holds the full rule).
+- Animation is Motion Only: the eager `EagerMotion*` elements from `@kobato/ui/lib/motion-elements` under
+  `LazyMotionConfig` from `@kobato/ui/components/lazy-motion`, with constants from `@kobato/ui/lib/motion` (root
+  `AGENTS.md` holds the full rule).
 - Use `<Image />` from `@kobato/ui/components/Image` for transformed remote images.
 - **Shiki is SSR-only** — never import `shiki`/`@shikijs/*` here (Oniguruma `.wasm` violates the strict CSP);
   highlighted code arrives pre-rendered.

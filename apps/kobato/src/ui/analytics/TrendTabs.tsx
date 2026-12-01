@@ -20,8 +20,8 @@ export function TrendTabs({ scope }: TrendTabsProps) {
   const state = useAnalyticsDashboardState()
 
   return (
-    <Card className="gap-2 shadow-none">
-      <CardContent className="flex flex-col gap-3 px-4 pb-4">
+    <Card gap="sm">
+      <CardContent layout="stack-md" padding="compact">
         <Tabs
           value={state.viewMode}
           onValueChange={(value: string) => {
@@ -31,7 +31,7 @@ export function TrendTabs({ scope }: TrendTabsProps) {
           }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <TabsList className="h-8">
+            <TabsList size="sm">
               <TabsTrigger value="trend">{t('admin.analytics.tabs.trend')}</TabsTrigger>
               <TabsTrigger value="heatmap">{t('admin.analytics.tabs.heatmap')}</TabsTrigger>
             </TabsList>
@@ -45,9 +45,11 @@ export function TrendTabs({ scope }: TrendTabsProps) {
                   }
                 }}
               >
-                <SelectTrigger className="h-8 w-[120px]" aria-label={t('admin.analytics.tabs.metricAria')}>
-                  <SelectValue />
-                </SelectTrigger>
+                <div className="w-30">
+                  <SelectTrigger size="sm" full aria-label={t('admin.analytics.tabs.metricAria')}>
+                    <SelectValue />
+                  </SelectTrigger>
+                </div>
                 <SelectContent>
                   {METRIC_OPTIONS.map((value) => (
                     <SelectItem key={value} value={value}>
@@ -58,10 +60,10 @@ export function TrendTabs({ scope }: TrendTabsProps) {
               </Select>
             )}
           </div>
-          <TabsContent value="trend" className="mt-3">
+          <TabsContent value="trend" spacing="sm">
             {state.viewMode === 'trend' && <ViewsChart scope={scope} />}
           </TabsContent>
-          <TabsContent value="heatmap" className="mt-3">
+          <TabsContent value="heatmap" spacing="sm">
             {state.viewMode === 'heatmap' && <Heatmap metric={state.heatmapMetric} scope={scope} />}
           </TabsContent>
         </Tabs>

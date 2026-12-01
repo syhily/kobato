@@ -1,9 +1,12 @@
-import { htmlToLexical as importWithDom, type htmlToLexicalOptions } from '@kobato/inkling/html/html-to-lexical/index'
+import type { htmlToLexicalOptions } from '@kobato/inkling/html/html-to-lexical/html-to-lexical'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { htmlToLexical as importWithDom } from '@kobato/inkling/html/html-to-lexical/html-to-lexical'
 import { createTestDom } from '@kobato/inkling/tests/utils/render-live'
 
 const dom = createTestDom()
 
 export function htmlToLexical(html: string, options?: Omit<htmlToLexicalOptions, 'dom'>) {
   const state = importWithDom(html, { ...options, dom })
-  return JSON.parse(JSON.stringify(state)) as ReturnType<typeof importWithDom>
+  return unsafeCast<ReturnType<typeof importWithDom>>(JSON.parse(JSON.stringify(state)))
 }

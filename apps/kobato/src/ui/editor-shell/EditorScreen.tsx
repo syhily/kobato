@@ -119,6 +119,10 @@ export function EditorScreen<
     navigate,
   })
 
+  const editorColsStyle: { [key: `--${string}`]: string } = {
+    '--editor-cols': state.metaOpen ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)',
+  }
+
   return (
     <div className="flex min-h-admin-content-min flex-col gap-0 p-2 md:gap-4 md:p-4">
       <EditorToolbar
@@ -141,12 +145,7 @@ export function EditorScreen<
         />
       ) : null}
 
-      <div
-        className={cn(
-          'mt-4 grid grow gap-4 md:mt-0',
-          state.metaOpen ? 'lg:grid-cols-[minmax(0,1fr)_360px]' : 'lg:grid-cols-[minmax(0,1fr)]',
-        )}
-      >
+      <div className={cn('mt-4 grid grow gap-4 md:mt-0', 'lg:grid-cols-(--editor-cols)')} style={editorColsStyle}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
           {mode === 'create' ? (
             <CreateModeBanner entityLabelId={adapter.entityLabelId} draftSavedAt={state.createDraftSavedAt} />

@@ -72,12 +72,12 @@ describe('snapshot: UsersToolbar', () => {
     const html = stableHtml(
       renderInRouter(
         <UsersToolbar
-          role="all"
+          roleFilter="all"
           sortBy="recent"
           includeDeleted={false}
-          onRoleChange={() => {}}
-          onSortByChange={() => {}}
-          onIncludeDeletedChange={() => {}}
+          onRoleChange={() => undefined}
+          onSortByChange={() => undefined}
+          onIncludeDeletedChange={() => undefined}
         />,
       ),
     )
@@ -89,12 +89,12 @@ describe('snapshot: UsersToolbar', () => {
     const html = stableHtml(
       renderInRouter(
         <UsersToolbar
-          role="admin"
+          roleFilter="admin"
           sortBy="commentCount"
           includeDeleted={true}
-          onRoleChange={() => {}}
-          onSortByChange={() => {}}
-          onIncludeDeletedChange={() => {}}
+          onRoleChange={() => undefined}
+          onSortByChange={() => undefined}
+          onIncludeDeletedChange={() => undefined}
         />,
       ),
     )
@@ -106,7 +106,9 @@ describe('snapshot: UsersToolbar', () => {
 
 describe('snapshot: InviteAuthorDialog', () => {
   it('renders closed', () => {
-    const html = stableHtml(renderToHtml(<InviteAuthorDialog open={false} onClose={() => {}} onInvited={() => {}} />))
+    const html = stableHtml(
+      renderToHtml(<InviteAuthorDialog open={false} onClose={() => undefined} onInvited={() => undefined} />),
+    )
     expect(html).toBe('')
   })
 })

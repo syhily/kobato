@@ -7,7 +7,7 @@ export { INSERT_HEADER_COMMAND } from '@kobato/inkling/nodes/cards/card-commands
 export type { HeaderNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const HeaderNode = assembleCardNodeOnce(headerDeclaration)
-export type HeaderNode = InstanceType<typeof HeaderNode>
-export const $createHeaderNode = (dataset: HeaderNodeDataset): HeaderNode => {
+export type HeaderNodeInstance = InstanceType<typeof HeaderNode>
+export const $createHeaderNode = (dataset: HeaderNodeDataset): HeaderNodeInstance => {
   return new HeaderNode(dataset)
 }

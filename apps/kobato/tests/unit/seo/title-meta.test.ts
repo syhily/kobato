@@ -3,6 +3,7 @@ import type { MetaDescriptor } from 'react-router'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { fallbackMessages } from '@kobato/base/i18n/fallback-messages'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { describe, expect, it } from 'vitest'
@@ -12,7 +13,7 @@ import { titleMeta } from '@/seo/title-meta'
 type MetaEntry = MetaDescriptor & Record<string, unknown>
 
 function findByName(meta: MetaEntry[], name: string) {
-  return meta.find((m) => m.name === name) as MetaEntry | undefined
+  return unsafeCast<MetaEntry | undefined>(meta.find((m) => m.name === name))
 }
 
 const rootMatchWithI18n = (
@@ -28,14 +29,14 @@ const MESSAGES = {
 describe('seo/title-meta — titleMeta', () => {
   it('resolves through matches on client navigation without any snapshot', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = titleMeta('meta.title.auth.signin')({ matches: rootMatchWithI18n('zh-CN') }) as MetaEntry[]
+    const meta = unsafeCast<MetaEntry[]>(titleMeta('meta.title.auth.signin')({ matches: rootMatchWithI18n('zh-CN') }))
 
     expect(meta[0]?.title).toBe(`用户登陆 - ${TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!.title}`)
   })
 
   it('uses the shared fallback module for the pre-install title without matches', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = titleMeta('meta.title.auth.setup')({ matches: [] }) as MetaEntry[]
+    const meta = unsafeCast<MetaEntry[]>(titleMeta('meta.title.auth.setup')({ matches: [] }))
 
     expect(meta[0]).toMatchObject({ title: fallbackMessages['meta.preinstall'] })
     expect(findByName(meta, 'robots')?.content).toBe('noindex,follow')
@@ -43,9 +44,11 @@ describe('seo/title-meta — titleMeta', () => {
 
   it('localizes the pre-install title through matches', () => {
     setBlogSettingsBundleForTests(null)
-    const meta = titleMeta('meta.title.auth.setup')({
-      matches: rootMatchWithI18n('zh-TW', null),
-    }) as MetaEntry[]
+    const meta = unsafeCast<MetaEntry[]>(
+      titleMeta('meta.title.auth.setup')({
+        matches: rootMatchWithI18n('zh-TW', null),
+      }),
+    )
 
     expect(meta).toHaveLength(3)
     expect(meta[0]).toMatchObject({ title: '建立網站' })

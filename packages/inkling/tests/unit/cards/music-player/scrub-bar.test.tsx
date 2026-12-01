@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 describe('cards/music-player/scrub-bar', () => {
   it('exposes slider semantics with the current percentage', () => {
-    const { getByRole } = render(<ScrubBar ariaLabel="播放进度" value={0.4} onSeek={() => {}} />)
+    const { getByRole } = render(<ScrubBar ariaLabel="播放进度" value={0.4} onSeek={() => undefined} />)
     const slider = getByRole('slider')
     expect(slider.getAttribute('aria-valuenow')).toBe('40')
     expect(slider.getAttribute('aria-label')).toBe('播放进度')

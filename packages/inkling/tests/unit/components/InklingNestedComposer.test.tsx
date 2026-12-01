@@ -2,7 +2,8 @@ import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import { ExtendedTextNode, TKNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
@@ -18,7 +19,7 @@ describe('InklingNestedComposer', () => {
     const nestedEditor = createEditor({
       namespace: 'nested',
       nodes: NESTED_NODES,
-      onError: () => {},
+      onError: () => undefined,
     })
 
     await updateEditor(

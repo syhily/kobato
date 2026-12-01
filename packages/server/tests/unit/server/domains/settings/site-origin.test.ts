@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import { describe, expect, it } from 'vitest'
@@ -16,7 +17,7 @@ describe('server/domains/settings/site-origin — resolveSiteOrigin', () => {
   it('falls back to the request origin when no website is configured', () => {
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
-      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: null as unknown as string },
+      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: unsafeCast<string>(null) },
     })
     const request = new Request('http://internal:3000/rpc/admin/users/mute')
     expect(resolveSiteOrigin(request)).toBe('http://internal:3000')

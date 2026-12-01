@@ -1,6 +1,7 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
 import { METRIC_GROUPS, METRIC_GROUP_TABS, type AdminPostAnalyticsData } from '@kobato/api/contracts/admin/analytics'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
@@ -26,8 +27,6 @@ vi.mock('@kobato/api/browser/client', async () => {
   return createOrpcClientMockModule()
 })
 
-const analytics = vi.hoisted(() => ({ handle: null as unknown as AnalyticsHandle }))
-
 vi.mock('@/ui/analytics/PostAnalyticsView', () => ({
   PostAnalyticsHeader: () => null,
   PostAnalyticsView: () => null,
@@ -35,7 +34,7 @@ vi.mock('@/ui/analytics/PostAnalyticsView', () => ({
 
 const db = getTestDb()
 
-analytics.handle = await createTestAnalyticsDb()
+const analytics: { handle: AnalyticsHandle } = { handle: await createTestAnalyticsDb() }
 __adoptAnalyticsHandleForTests(analytics.handle)
 
 const adminRoute = await import('@/routes/admin/posts/analytics')
@@ -46,9 +45,9 @@ const request = new Request('http://localhost/analytics?startAt=1000&endAt=2000'
 const paritySession = authorSession()
 paritySession.set('csrfToken', 'post-analytics-parity-csrf-token')
 
-function parityArgs(params: Record<string, string>) {
+function parityArgs<TArgs>(route: (args: TArgs) => unknown, params: Record<string, string>): TArgs {
   stubRouteRequestContext({ request, session: paritySession, db })
-  return { request, params } as never
+  return unsafeCast<TArgs>({ request, params })
 }
 
 beforeEach(async () => {
@@ -134,10 +133,10 @@ describe('post analytics route parity (real db + real analytics)', () => {
     await seedViews(postId)
 
     const adminData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await adminRoute.clientLoader(parityArgs({ postId: String(postId) })),
+      await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) })),
     )
     const editorData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await editorRoute.clientLoader(parityArgs({ id: String(postId) })),
+      await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) })),
     )
 
     expect(editorData).toEqual(adminData)
@@ -149,10 +148,10 @@ describe('post analytics route parity (real db + real analytics)', () => {
     await seedViews(postId)
 
     const adminData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await adminRoute.clientLoader(parityArgs({ postId: String(postId) })),
+      await adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: String(postId) })),
     )
     const editorData = unwrapLoaderData<AdminPostAnalyticsData>(
-      await editorRoute.clientLoader(parityArgs({ id: String(postId) })),
+      await editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: String(postId) })),
     )
 
     for (const data of [adminData, editorData]) {
@@ -166,7 +165,11 @@ describe('post analytics route parity (real db + real analytics)', () => {
   })
 
   it('404s both routes for an unknown post', async () => {
-    await expect(adminRoute.clientLoader(parityArgs({ postId: '404' }))).rejects.toMatchObject({ status: 404 })
-    await expect(editorRoute.clientLoader(parityArgs({ id: '404' }))).rejects.toMatchObject({ status: 404 })
+    await expect(adminRoute.clientLoader(parityArgs(adminRoute.clientLoader, { postId: '404' }))).rejects.toMatchObject(
+      { status: 404 },
+    )
+    await expect(editorRoute.clientLoader(parityArgs(editorRoute.clientLoader, { id: '404' }))).rejects.toMatchObject({
+      status: 404,
+    })
   })
 })

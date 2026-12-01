@@ -6,8 +6,7 @@ import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/dom
 import { sectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
 import { countEntryFiles, resolveCacheRoot } from '@kobato/server/infra/cache/file-store'
-import * as cacheRegistry from '@kobato/server/infra/cache/registry'
-import { get, set } from '@kobato/server/infra/cache/registry'
+import { get, set, through } from '@kobato/server/infra/cache/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
@@ -233,7 +232,7 @@ describe('settings sections — section-scoped representation generations', () =
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    const pendingFeed = cacheRegistry.through('feed', before, async () => {
+    const pendingFeed = through('feed', before, async () => {
       await gate
       settled = true
       return { rss: '<stale/>', atom: '<stale/>' }
@@ -257,9 +256,11 @@ describe('settings sections — section-scoped representation generations', () =
 
   it('routes a bucket-clear failure into the save warning channel', async () => {
     const failure = new Error('cache db unavailable')
-    const spy = vi.spyOn(cacheRegistry, 'clearLocalizedOutputs').mockImplementationOnce(() => {
-      throw failure
-    })
+    const spy = vi
+      .spyOn(await import('@kobato/server/infra/cache/registry'), 'clearLocalizedOutputs')
+      .mockImplementationOnce(() => {
+        throw failure
+      })
 
     const result = await updateBlogSettingsSection(db, 'general', { locale: 'zh-TW' }, null)
 

@@ -30,7 +30,7 @@ export function createSelectionEditor({
     namespace: 'test',
     nodes,
     parentEditor,
-    onError: () => {},
+    onError: () => undefined,
   })
 
   if (root) {

@@ -40,7 +40,7 @@ vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
 }))
 
 function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => {} })
+  const editor = createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => undefined })
   const rootElement = document.createElement('div')
   editor.setRootElement(rootElement)
   return editor

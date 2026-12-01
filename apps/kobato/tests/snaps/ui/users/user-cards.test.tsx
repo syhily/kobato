@@ -1,5 +1,6 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@kobato/ui/tests/utils/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,7 +10,7 @@ import { UserOperationsCard } from '@/ui/users/UserOperationsCard'
 function makeAdminUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
   const id = overrides.id ?? `user-${Math.random().toString(36).slice(2, 8)}`
   const pick = <K extends keyof AdminUserDto>(key: K, fallback: AdminUserDto[K]): AdminUserDto[K] =>
-    key in overrides ? (overrides[key] as AdminUserDto[K]) : fallback
+    key in overrides ? unsafeCast<AdminUserDto[K]>(overrides[key]) : fallback
   return {
     id,
     name: pick('name', 'User'),

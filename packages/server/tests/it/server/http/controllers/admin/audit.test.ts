@@ -1,6 +1,7 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
+import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
@@ -116,9 +117,11 @@ describe('auditLogRouter.actors', () => {
     await seedAuditRows(2, { actorId: alice })
 
     const result = await call(auditLogRouter.actors, {}, { context: ctx })
-    expect(result).toEqual([
-      { actorId: String(alice), actorName: 'Alice', email: expect.any(String) },
-      { actorId: String(bob), actorName: 'Bob', email: expect.any(String) },
-    ])
+    const actors = assertArray(result)
+    expect(actors).toHaveLength(2)
+    expect(actors[0]).toMatchObject({ actorId: String(alice), actorName: 'Alice' })
+    expect(actors[1]).toMatchObject({ actorId: String(bob), actorName: 'Bob' })
+    expect(typeof assertRecord(actors[0]).email).toBe('string')
+    expect(typeof assertRecord(actors[1]).email).toBe('string')
   })
 })

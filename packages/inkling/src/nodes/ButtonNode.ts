@@ -8,7 +8,7 @@ export { INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/cards/card-commands
 export type { ButtonNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const ButtonNode = assembleCardNodeOnce(buttonDeclaration)
-export type ButtonNode = InstanceType<typeof ButtonNode>
-export const $createButtonNode = (dataset?: ButtonNodeDataset): ButtonNode => {
+export type ButtonNodeInstance = InstanceType<typeof ButtonNode>
+export const $createButtonNode = (dataset?: ButtonNodeDataset): ButtonNodeInstance => {
   return new ButtonNode(dataset)
 }

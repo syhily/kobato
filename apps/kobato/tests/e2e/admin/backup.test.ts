@@ -95,7 +95,8 @@ describe('admin backup/restore round-trip (HTTP e2e)', () => {
     expect([archive[0], archive[1]]).toEqual([0x1f, 0x8b])
 
     await createPost(admin, csrfToken, 'e2e-dropped', 'E2E Dropped Post')
-    expect((await publicSite.get('/posts/e2e-dropped')).status).toBe(200)
+    const droppedPage = await publicSite.get('/posts/e2e-dropped')
+    expect(droppedPage.status).toBe(200)
 
     const restore = await callE2eRpc<{ accepted: boolean }>(
       admin,
@@ -117,7 +118,8 @@ describe('admin backup/restore round-trip (HTTP e2e)', () => {
     const keptPage = await publicSite.get('/posts/e2e-kept')
     expect(keptPage.status).toBe(200)
     expect(await keptPage.text()).toContain('E2E Kept Post')
-    expect((await publicSite.get('/posts/e2e-dropped')).status).not.toBe(200)
+    const droppedAfter = await publicSite.get('/posts/e2e-dropped')
+    expect(droppedAfter.status).not.toBe(200)
 
     const csrfAfter = await getAdminCsrfToken(after)
     await callE2eRpc(after, '/admin/posts/delete', { id: String(keptId) }, csrfAfter)

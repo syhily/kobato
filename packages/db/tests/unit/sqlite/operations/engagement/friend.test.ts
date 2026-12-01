@@ -1,5 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { NewFriend } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 type ResultRow = Record<string, unknown>
@@ -33,7 +35,7 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  return dbProxy as unknown as Database
+  return unsafeCast<Database>(dbProxy)
 }
 
 describe('infra/db/operations/friend — listPublicFriendRows', () => {
@@ -117,19 +119,23 @@ describe('infra/db/operations/friend — single-row lookups', () => {
 describe('infra/db/operations/friend — insertFriend / updateFriend / deleteFriend', () => {
   it('inserts and returns the row', async () => {
     const { insertFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
-    expect(await insertFriend(createMockDb([{ id: 1 }]), { website: 'x', homepage: 'https://x' } as never)).toEqual({
+    expect(
+      await insertFriend(createMockDb([{ id: 1 }]), unsafeCast<NewFriend>({ website: 'x', homepage: 'https://x' })),
+    ).toEqual({
       id: 1,
     })
   })
 
   it('updateFriend returns the row when present', async () => {
     const { updateFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
-    expect(await updateFriend(createMockDb([{ id: 1 }]), 1, { website: 'y' } as never)).toEqual({ id: 1 })
+    expect(await updateFriend(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewFriend>>({ website: 'y' }))).toEqual({
+      id: 1,
+    })
   })
 
   it('updateFriend returns null when absent', async () => {
     const { updateFriend } = await import('@kobato/db/sqlite/operations/engagement/friend')
-    expect(await updateFriend(createMockDb([]), 1, { website: 'y' } as never)).toBeNull()
+    expect(await updateFriend(createMockDb([]), 1, unsafeCast<Partial<NewFriend>>({ website: 'y' }))).toBeNull()
   })
 
   it('deleteFriend returns true when a row was deleted', async () => {

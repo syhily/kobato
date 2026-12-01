@@ -1,6 +1,7 @@
 import type { FontRow } from '@kobato/db/sqlite/schema/font'
 import type { FontSplitOutputFile } from '@kobato/server/domains/fonts/vendor/napi-split'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
@@ -10,6 +11,7 @@ import { fontSplit } from '@kobato/server/domains/fonts/vendor/napi-split'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -84,7 +86,7 @@ function storedCss(cssKey: string): string {
 
 async function readFontsSettingsData(): Promise<Record<string, unknown> | null> {
   const rows = await sqliteOf(db).select().from(setting).where(eq(setting.scope, 'blog.fonts'))
-  return (rows[0]?.data as Record<string, unknown> | undefined) ?? null
+  return unsafeCast<Record<string, unknown> | undefined>(rows[0]?.data) ?? null
 }
 
 describe('fonts/services/mutate — setFontSlot', () => {
@@ -125,8 +127,8 @@ describe('fonts/services/mutate — deleteFont', () => {
     const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).code).toBe('CONFLICT')
-    expect((error as DomainError).message).toContain('global')
+    expect(assertInstance(error, DomainError).code).toBe('CONFLICT')
+    expect(assertInstance(error, DomainError).message).toContain('global')
     const remaining = await sqliteOf(db).select().from(font).where(eq(font.id, target.id))
     expect(remaining).toHaveLength(1)
     expect(packageKeys(target.hash)).toHaveLength(4)
@@ -137,7 +139,7 @@ describe('fonts/services/mutate — deleteFont', () => {
     const error: unknown = await deleteFont(db, '00000000-0000-0000-0000-000000000000').catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).code).toBe('NOT_FOUND')
+    expect(assertInstance(error, DomainError).code).toBe('NOT_FOUND')
   })
 
   it('lists every referencing slot in the CONFLICT message', async () => {
@@ -148,10 +150,10 @@ describe('fonts/services/mutate — deleteFont', () => {
     const error: unknown = await deleteFont(db, target.id).catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as DomainError).code).toBe('CONFLICT')
-    expect((error as DomainError).message).toContain('global')
-    expect((error as DomainError).message).toContain('post')
-    expect((error as DomainError).message).not.toContain('code')
+    expect(assertInstance(error, DomainError).code).toBe('CONFLICT')
+    expect(assertInstance(error, DomainError).message).toContain('global')
+    expect(assertInstance(error, DomainError).message).toContain('post')
+    expect(assertInstance(error, DomainError).message).not.toContain('code')
     const remaining = await sqliteOf(db).select().from(font).where(eq(font.id, target.id))
     expect(remaining).toHaveLength(1)
   })

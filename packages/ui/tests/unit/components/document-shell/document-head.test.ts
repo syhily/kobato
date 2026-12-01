@@ -36,7 +36,7 @@ describe('components/document-shell/document-head — planDocumentHead', () => {
     expect(without.fontSets.global).toEqual(FONTS.global)
     expect(without.fontSets.post).toEqual([])
     expect(without.fontSets.code).toEqual([])
-    expect(Object.keys(without.htmlStyle!)).toEqual(['--font-body'])
+    expect(Object.keys(without.fontVars)).toEqual(['fontBody'])
   })
 
   it('emits every font set and its style variable, locale defaults appended, on a post-fonts route', () => {
@@ -44,15 +44,15 @@ describe('components/document-shell/document-head — planDocumentHead', () => {
 
     expect(plan.fontSets.post).toEqual(FONTS.post)
     expect(plan.fontSets.code).toEqual(FONTS.code)
-    expect(plan.htmlStyle).toEqual({
-      '--font-body': `'Global Sans', ${DEFAULT_FONT_STACKS['en-US'].body}`,
-      '--font-serif': `'Body Serif', ${DEFAULT_FONT_STACKS['en-US'].serif}`,
-      '--font-code': `'Code Mono', ${DEFAULT_FONT_STACKS['en-US'].code}`,
+    expect(plan.fontVars).toEqual({
+      fontBody: `'Global Sans', ${DEFAULT_FONT_STACKS['en-US'].body}`,
+      fontSerif: `'Body Serif', ${DEFAULT_FONT_STACKS['en-US'].serif}`,
+      fontCode: `'Code Mono', ${DEFAULT_FONT_STACKS['en-US'].code}`,
     })
   })
 
   it('emits no style variables without configured fonts', () => {
-    expect(planDocumentHead(documentFactsFor({ fonts: null }), true).htmlStyle).toBeUndefined()
+    expect(planDocumentHead(documentFactsFor({ fonts: null }), true).fontVars).toEqual({})
   })
 
   it('preconnects the asset origin anonymously first, then every distinct origin, and DNS-prefetches each', () => {
@@ -82,8 +82,8 @@ describe('components/document-shell/document-head — planDocumentHead', () => {
       true,
     )
 
-    expect(Object.keys(plan.htmlStyle!)).toEqual(['--font-serif'])
-    expect(plan.htmlStyle!['--font-serif']).toBe(`'Local Only', 'Broken', ${DEFAULT_FONT_STACKS['zh-CN'].serif}`)
+    expect(Object.keys(plan.fontVars)).toEqual(['fontSerif'])
+    expect(plan.fontVars.fontSerif).toBe(`'Local Only', 'Broken', ${DEFAULT_FONT_STACKS['zh-CN'].serif}`)
     expect(plan.preconnects).toEqual([{ origin: ASSET_ORIGIN, crossOrigin: 'anonymous' }, { origin: ASSET_ORIGIN }])
     expect(plan.dnsPrefetch).toEqual([ASSET_ORIGIN])
   })

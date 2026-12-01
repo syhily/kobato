@@ -29,7 +29,7 @@ export const SOLUTION_CARD_CLASSES = {
 export const SOLUTION_CARD_BEGIN_TEXT = '解：'
 
 export const SOLUTION_CARD_QED_SVG =
-  '<svg viewBox="0 0 14 14" class="block h-full w-full" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="12" /></svg>'
+  '<svg viewBox="0 0 14 14" class="block size-full" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="12" /></svg>'
 
 export interface SolutionCardDataset {
   content: string

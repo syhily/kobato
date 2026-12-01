@@ -1,10 +1,11 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const runArchiveJob = vi
   .spyOn(await import('@kobato/server/domains/audit/services/archive'), 'runArchiveJob')
-  .mockResolvedValue(undefined as never)
+  .mockResolvedValue(unsafeCast<never>(undefined))
 const db = {}
 
 const ADVANCE_TO_NEXT_RUN_MS = 86_400_000 + 1_000
@@ -14,7 +15,7 @@ const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/serv
 const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-utils')
 
 let currentDb = db
-setJobHandleGetter({ getDatabaseHandle: () => ({ db: currentDb }) as never })
+setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
 
 function seedHydratedSettings() {
   setBlogSettingsBundleForTests({
@@ -80,9 +81,9 @@ describe('audit scheduler', () => {
     expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
   })
 
-  it('reschedules on settings change', () => {
+  it('reschedules on settings change', async () => {
     seedHydratedSettings()
-    rescheduleArchive()
+    await rescheduleArchive()
     expect(vi.getTimerCount()).toBe(1)
   })
 

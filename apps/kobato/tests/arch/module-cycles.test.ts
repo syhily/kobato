@@ -297,8 +297,8 @@ describe('module cycles', () => {
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/ui/components/button')!)).toBe(
       'packages/ui/src/components/button.tsx',
     )
-    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base/index')!)).toBe(
-      'packages/inkling/src/nodes/base/index.ts',
+    expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/inkling/nodes/base/nodes/at-link/index')!)).toBe(
+      'packages/inkling/src/nodes/base/nodes/at-link/index.ts',
     )
     expect(relative(REPO_ROOT, resolveSpecifier(fromSayaka, '@kobato/pack/instance/temp')!)).toBe(
       'tools/pack/src/instance/temp.ts',

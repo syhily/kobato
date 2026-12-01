@@ -1,5 +1,6 @@
 import type { EmbeddedFontInput } from '@kobato/api/contracts/public/fonts'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -52,9 +53,11 @@ describe('fontsRouter.embedded (local driver)', () => {
   })
 
   it('answers a full immutable stream with the font content type and validators on the transport headers', async () => {
-    const answer = (await callEmbedded({
-      path: `/fonts/embedded/${HASH}/chunk-001.woff2`,
-    })) as ReadableStream<Uint8Array>
+    const answer = unsafeCast<ReadableStream<Uint8Array>>(
+      await callEmbedded({
+        path: `/fonts/embedded/${HASH}/chunk-001.woff2`,
+      }),
+    )
     expect(answer).toBeInstanceOf(ReadableStream)
     const ctx = makePublicCtx({ db })
     await call(fontsRouter.embedded, { path: `/fonts/embedded/${HASH}/chunk-001.woff2` }, { context: ctx })
@@ -69,7 +72,9 @@ describe('fontsRouter.embedded (local driver)', () => {
   })
 
   it('pipes the actual bytes through the stream answer', async () => {
-    const answer = (await callEmbedded({ path: `/fonts/embedded/${HASH}/result.css` })) as ReadableStream<Uint8Array>
+    const answer = unsafeCast<ReadableStream<Uint8Array>>(
+      await callEmbedded({ path: `/fonts/embedded/${HASH}/result.css` }),
+    )
     const chunks: string[] = []
     for await (const chunk of answer) {
       chunks.push(new TextDecoder().decode(chunk))
@@ -187,6 +192,6 @@ describe('fontsRouter.embedded (s3 primary)', () => {
 })
 
 function unsafeCtxHeader(ctx: unknown, name: string): string | null {
-  const headers = (ctx as { responseHeaders: Headers }).responseHeaders
+  const headers = unsafeCast<{ responseHeaders: Headers }>(ctx).responseHeaders
   return headers.get(name)
 }

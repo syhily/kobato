@@ -1,7 +1,8 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ActiveImageFilter } from '@/ui/images/use-images-reducer'
@@ -11,26 +12,36 @@ import { ImagesFilterBar } from '@/ui/images/ImagesFilterBar'
 import { ImagesView } from '@/ui/images/ImagesView'
 import { buildJustifiedRows, JustifiedImageGrid, JustifiedImageGridSkeleton } from '@/ui/images/JustifiedImageGrid'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: [] as { images: AdminImageDto[]; total: number; hasMore: boolean }[] },
+  data: { pages: unsafeCast<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: true,
   isPending: true,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
-  error: null as unknown,
+  error: null,
   fetchNextPage: vi.fn(),
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 queryMocks.mutation = {
   mutate: vi.fn(),
   isPending: false,
+  mutateAsync: vi.fn(),
+  isError: false,
+  isSuccess: false,
+  error: null,
 }
 
 queryMocks.queryClient = {
   invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
 }
 
 function makeImage(overrides: Partial<AdminImageDto> & { id: string } = { id: 'img-1' }): AdminImageDto {
@@ -63,8 +74,18 @@ describe('snapshot: ImagesView', () => {
       hasNextPage: false,
       error: null,
       fetchNextPage: vi.fn(),
+      isError: false,
+      isFetchNextPageError: false,
+      refetch: vi.fn(),
     }
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
   })
 
   it('renders the page shell with header, upload button and filter bar under SSR (pending/loading)', () => {
@@ -86,6 +107,14 @@ describe('snapshot: ImagesView', () => {
       isLoading: false,
       isPending: false,
       data: { pages: [{ images: [], total: 0, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
     expect(html).toContain('图片管理')
@@ -114,6 +143,13 @@ describe('snapshot: ImagesView', () => {
       isPending: false,
       hasNextPage: false,
       data: { pages: [{ images, total: images.length, hasMore: false }] },
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }
     const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
     expect(html).toContain('图片管理')
@@ -127,7 +163,12 @@ describe('snapshot: ImagesFilterBar', () => {
   it('renders the bare "筛选" trigger when no filters are active', () => {
     const html = stableHtml(
       renderToHtml(
-        <ImagesFilterBar filters={[]} onAddFilter={() => {}} onRemoveFilter={() => {}} onClearFilters={() => {}} />,
+        <ImagesFilterBar
+          filters={[]}
+          onAddFilter={() => undefined}
+          onRemoveFilter={() => undefined}
+          onClearFilters={() => undefined}
+        />,
       ),
     )
     expect(html).toContain('筛选')
@@ -144,9 +185,9 @@ describe('snapshot: ImagesFilterBar', () => {
       renderToHtml(
         <ImagesFilterBar
           filters={filters}
-          onAddFilter={() => {}}
-          onRemoveFilter={() => {}}
-          onClearFilters={() => {}}
+          onAddFilter={() => undefined}
+          onRemoveFilter={() => undefined}
+          onClearFilters={() => undefined}
         />,
       ),
     )
@@ -205,7 +246,7 @@ describe('snapshot: JustifiedImageGrid (component)', () => {
         <JustifiedImageGrid
           images={[makeImage({ id: 'a' }), makeImage({ id: 'b' })]}
           assetHost="cdn.example.com"
-          onSelect={() => {}}
+          onSelect={() => undefined}
         />,
       ),
     )
@@ -218,7 +259,7 @@ describe('snapshot: JustifiedImageGridSkeleton', () => {
   it('renders four rows of rounded placeholder tiles', () => {
     const html = stableHtml(renderToHtml(<JustifiedImageGridSkeleton />))
     expect(html).toMatch(/rounded-xl/)
-    const rowCount = html.match(/height:200/g)?.length ?? 0
+    const rowCount = html.match(/--skel-row-h:200/g)?.length ?? 0
     expect(rowCount).toBe(4)
   })
 })
@@ -230,14 +271,14 @@ describe('snapshot: ImageDetailDialog', () => {
         <ImageDetailDialog
           image={null}
           open={false}
-          onClose={() => {}}
+          onClose={() => undefined}
           copied={false}
           isSavingNote={false}
           isRecalculatingThumbhash={false}
-          onCopyUrl={() => {}}
-          onSaveNote={() => {}}
-          onDelete={() => {}}
-          onRecalculateThumbhash={() => {}}
+          onCopyUrl={() => undefined}
+          onSaveNote={() => undefined}
+          onDelete={() => undefined}
+          onRecalculateThumbhash={() => undefined}
         />,
       ),
     )
@@ -250,14 +291,14 @@ describe('snapshot: ImageDetailDialog', () => {
         <ImageDetailDialog
           image={null}
           open={true}
-          onClose={() => {}}
+          onClose={() => undefined}
           copied={false}
           isSavingNote={false}
           isRecalculatingThumbhash={false}
-          onCopyUrl={() => {}}
-          onSaveNote={() => {}}
-          onDelete={() => {}}
-          onRecalculateThumbhash={() => {}}
+          onCopyUrl={() => undefined}
+          onSaveNote={() => undefined}
+          onDelete={() => undefined}
+          onRecalculateThumbhash={() => undefined}
         />,
       ),
     )

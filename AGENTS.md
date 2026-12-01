@@ -51,9 +51,9 @@ Package shape: `package.json`, `AGENTS.md` (required), `src/` (runtime source on
 Naming (pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`): `kebab-case.ts` modules, `PascalCase.tsx`
 components, `use-kebab-case.ts(x)` hooks, `kebab-case-context.tsx` contexts, `*.controller.ts` controllers. Entity
 directories and wire modules plural (`posts`, `comments`); mass nouns singular (`content`, `music`, `settings`,
-`cache`). No `index.ts` barrels and no `export { X } from 'y'` re-exports — the exceptions are `packages/inkling`'s
-public barrel and `tools/pack/src/instance/browser/fixtures.ts`'s re-export of Playwright's `expect` beside its
-`test.extend` fixtures. A new directory needs three or more sibling modules or a documented layer.
+`cache`). No `index.ts` barrels and no `export { X } from 'y'` re-exports — the exception is
+`tools/pack/src/instance/browser/fixtures.ts`'s re-export of Playwright's `expect` beside its `test.extend` fixtures. A
+new directory needs three or more sibling modules or a documented layer.
 
 Runtime facts:
 
@@ -114,8 +114,10 @@ probe JavaScript; and import-scanner test fixtures.
 - Source never imports a package's `tests/` tree; the one sanctioned cross-package seam is
   `@kobato/<owner>/tests/utils/<name>` — the canonical fixture registry lives in `tools/test/AGENTS.md`.
 - Inkling exposes every source module as `@kobato/inkling/<path>` and imports itself that way; outside
-  `packages/inkling` consumers use `@kobato/inkling`, `/headless*`, `/host-cards`, `/cards/*`,
-  `/context/InklingHostContext`, or `/styles/*` — a deep import past those surfaces fails the arch test.
+  `packages/inkling` the kobato app and the demo compose the editor through those source specifiers (plus
+  `@kobato/inkling/register-card-decorate-adapter` for its side effect), while sayaka reaches only `/cards/*` and
+  `/context/InklingHostContext` (plus the `cards.css` stylesheet) and `packages/server`/`packages/db` only `/headless*`
+  — any other deep import past the entry surfaces fails the arch test.
 
 ## Layering
 
@@ -217,7 +219,32 @@ pass. There is no separate type-check command and `tsc` is never run (`oxlint.co
 Each file type-checks through its nearest `tsconfig.json`, so a new package or config file needs no root-level
 registration. The root `tsconfig.json` covers only the root `*.config.ts` files. oxlint skips `.gitignore`d and
 `ignorePatterns` paths: a gitignored tsconfig input (the generated `apps/kobato/.react-router/types/`,
-`apps/sayaka/.react-router/types/`, and `apps/inkling-demo/.react-router/types/`) is never type-checked.
+`apps/sayaka/.react-router/types/`, and `apps/inkling-demo/.react-router/types/`) is never type-checked. Tailwind
+classes lint in the same pass through `oxlint-tailwindcss` with its recommended ruleset as-is
+(`extends: [tailwindcss()]` in `oxlint.config.ts` — no `tailwindcss/*` rule overrides, no disable directives):
+`settings.tailwindcss.entryPoint` maps each surface's sources to its own compile entry — the same ownership contract as
+`apps/kobato/src/styles/AGENTS.md`, with inkling's rendered/host cards (`src/{cards,headless/cards,host-cards}`) linted
+against sayaka's public entry because `cards.css` bridges their product tokens and the `not-typeset` opt-out lives in
+the typeset sheet. The plugin's `enforce-sort-order` owns class order — oxfmt carries no `sortTailwindcss` config.
+Non-utility theme-hook classes (`typeset`, `comment-content`, `text-link`, `font-theme`, …) are anchored as
+declaration-free selectors in the owning surface's partial so `no-unknown-classes` stays clean without suppressions.
+`ignorePatterns` holds no source: its two entries cover vendored skills and generated migrations, nothing with a
+`.ts`/`.tsx`. Every fixture suite (the `cva`/`cn` suites included) composes classes the owning compile knows. The email
+templates are no Tailwind surface: their styling lives in the email stylesheet carrier and is inline-referenced through
+rule markers and dark-mode data attributes, so email markup carries no class a Tailwind build would have to know
+(`packages/server/src/infra/AGENTS.md`).
+
+`@shadcn/lint` runs through `jsPlugins` with its six rules — `no-restyle`, `no-raw-colors`, `no-arbitrary-values`,
+`no-inline-styles`, `no-unknown-classes`, `require-static-classes` — as bare `'error'`, under the workspace's one rule
+set: no `overrides` block, no `settings.shadcn` (`allow`, `contracts`, `ignoreImports`), no disable directives, and the
+same rules in every test tree. A design-system component is recognized through the `components.json` nearest to the file
+— the root one for `@kobato/ui` (`ui` → `@kobato/ui/components`, which is why the root `package.json` carries
+`@kobato/ui` as a devDependency), and one per other surface (`apps/kobato`, `apps/sayaka`, `packages/inkling` plus the
+one beside each card zone, `apps/inkling-demo/src/inkling`), each naming that surface's Tailwind entry so class and
+token lookups resolve against the sheet that actually compiles the file. A caller never passes `className` to a
+design-system primitive: appearance and spacing go through its role-named props (`size`, `variant`, `block`, `radius`,
+…) — add a prop to the primitive when the design calls for one — and layout (`flex-1`, `w-full`, margins) goes on a
+plain wrapper.
 
 ## Tests
 
@@ -244,8 +271,9 @@ Tests live next to the covered package — no root-level test tree.
   Pool defaults, the per-project table, and the `*.iso` contract live in `tools/test/AGENTS.md`.
 - Hygiene: no `process.chdir()` (spy on `process.cwd`), no runtime `process.env.TZ` writes outside the forks project,
   "no browser globals" tests declare `@vitest-environment node`, realm-safe DOM comparisons use identity (`!==`).
-- Tests import production code through the same package-root specifiers; test-local helpers may stay relative. `any`,
-  `as`, `ts-expect-error` are acceptable escapes for intentionally partial mocks.
+- Tests import production code through the same package-root specifiers; test-local helpers may stay relative. The one
+  rule set covers tests too: no `any`, no `as` — an intentionally partial mock goes through `unsafeCast<T>()` from
+  `@kobato/api/floor/utils/unsafe-cast` — and a test never logs; a CLI or probe prints through `process.stdout.write`.
 - Coverage measures the backend/app runtime surface — `apps/kobato/src` (minus the workspace UI tree: `ui/**`,
   `routes.ts`, `root.tsx`), `apps/sayaka/src` (minus its UI tree and framework entries: `ui/**`, `routes.ts`,
   `root.tsx`, `entry.server.tsx`), `api`, `sdk`, `db`, `server`, and `@kobato/base`. The product UI trees — everything
@@ -271,9 +299,10 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
   hydration mismatch). The root `LazyMotionConfig` imports eagerly; other SSR-critical DOM uses a hydration-safe
   `useSyncExternalStore` gate or an eager import. Hydration mount points in projected `body_html` are parity-pinned
   (`musicPlayerFallbackHtml` ⇔ `MusicPlayerCard` paused).
-- JS-driven animation goes only through the lazy-motion facade — `@kobato/ui/components/lazy-motion` in kobato, sayaka's
-  own fork `@/ui/design/components/LazyMotion` — never a direct runtime `motion/react` import. Simple hover/state
-  styling stays on CSS `transition-*`.
+- JS-driven animation goes only through the two motion seams — `@kobato/ui/components/lazy-motion` (the
+  `LazyMotionConfig` provider) and `@kobato/ui/lib/motion-elements` (the eager `EagerMotion*` elements and
+  `EagerAnimatePresence`), sayaka's own forks under `@/ui/design/` — never a direct runtime `motion/react` import
+  anywhere else. Simple hover/state styling stays on CSS `transition-*`.
 - Never use React `<ViewTransition>` / `addTransitionType` / `document.startViewTransition` for element or navigation
   animation — named captures paint in the `::view-transition` overlay above every z-index. The theme-switch wipe in each
   front-end's own `ThemeProvider` (`packages/ui/src/lib/ThemeProvider.tsx` and sayaka's fork) is the sole consumer.

@@ -6,7 +6,8 @@ import {
   useSharedEditorStateContext,
   type SharedEditorStateContextValue,
 } from '@kobato/inkling/context/SharedEditorStateContext'
-import { ExtendedTextNode, extendedTextNodeReplacement, TKNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { TKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
@@ -31,19 +32,23 @@ let topEditor: LexicalEditor | undefined
 let topSharedState: SharedEditorStateContextValue | undefined
 let nestedSharedState: SharedEditorStateContextValue | undefined
 
-function TopEditorProbe() {
-  topEditor = useLexicalComposerContext()[0]
-  topSharedState = useSharedEditorStateContext()
+function TopEditorProbe({
+  onProbe,
+}: {
+  onProbe: (editor: LexicalEditor, shared: SharedEditorStateContextValue) => void
+}) {
+  const [editor] = useLexicalComposerContext()
+  onProbe(editor, useSharedEditorStateContext())
   return null
 }
 
-function NestedSharedStateProbe() {
-  nestedSharedState = useSharedEditorStateContext()
+function NestedSharedStateProbe({ onProbe }: { onProbe: (shared: SharedEditorStateContextValue) => void }) {
+  onProbe(useSharedEditorStateContext())
   return null
 }
 
 function createNestedEditor() {
-  return createEditor({ namespace: 'nested', nodes: NESTED_NODES, onError: () => {} })
+  return createEditor({ namespace: 'nested', nodes: NESTED_NODES, onError: () => undefined })
 }
 
 async function setText(editor: LexicalEditor, text: string) {
@@ -69,17 +74,24 @@ function SurfaceHarness({
   nestedEditor: LexicalEditor
   onChange: (editorState: SerializedEditorState) => void
 }) {
+  const captureTop = (editor: LexicalEditor, shared: SharedEditorStateContextValue) => {
+    topEditor = editor
+    topSharedState = shared
+  }
+  const captureNested = (shared: SharedEditorStateContextValue) => {
+    nestedSharedState = shared
+  }
   return (
     <InklingComposer>
       <InklingSurface corePlugins={CARDLESS_CORE_PLUGINS} onChange={onChange} placeholderText="top level">
-        <TopEditorProbe />
+        <TopEditorProbe onProbe={captureTop} />
         <InklingNestedComposer initialEditor={nestedEditor}>
           <InklingComposableEditor
             corePlugins={CARDLESS_CORE_PLUGINS}
             markdownTransformers={[]}
             placeholderText="nested"
           >
-            <NestedSharedStateProbe />
+            <NestedSharedStateProbe onProbe={captureNested} />
           </InklingComposableEditor>
         </InklingNestedComposer>
       </InklingSurface>
@@ -88,17 +100,24 @@ function SurfaceHarness({
 }
 
 function BareHarness({ nestedEditor }: { nestedEditor: LexicalEditor }) {
+  const captureTop = (editor: LexicalEditor, shared: SharedEditorStateContextValue) => {
+    topEditor = editor
+    topSharedState = shared
+  }
+  const captureNested = (shared: SharedEditorStateContextValue) => {
+    nestedSharedState = shared
+  }
   return (
     <InklingComposer>
       <InklingComposableEditor corePlugins={CARDLESS_CORE_PLUGINS} placeholderText="top level">
-        <TopEditorProbe />
+        <TopEditorProbe onProbe={captureTop} />
         <InklingNestedComposer initialEditor={nestedEditor}>
           <InklingComposableEditor
             corePlugins={CARDLESS_CORE_PLUGINS}
             markdownTransformers={[]}
             placeholderText="nested"
           >
-            <NestedSharedStateProbe />
+            <NestedSharedStateProbe onProbe={captureNested} />
           </InklingComposableEditor>
         </InklingNestedComposer>
       </InklingComposableEditor>
@@ -130,7 +149,7 @@ describe('InklingSurface', () => {
     const nestedEditor = createNestedEditor()
     await setText(nestedEditor, 'nested content')
 
-    render(<SurfaceHarness nestedEditor={nestedEditor} onChange={() => {}} />)
+    render(<SurfaceHarness nestedEditor={nestedEditor} onChange={() => undefined} />)
 
     expect(topSharedState).toBeDefined()
     expect(nestedSharedState).toBeDefined()

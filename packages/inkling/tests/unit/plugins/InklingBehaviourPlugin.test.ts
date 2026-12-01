@@ -1,5 +1,5 @@
 import { HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
   DESELECT_CARD_COMMAND,
   INSERT_CARD_COMMAND,
@@ -29,7 +29,7 @@ function createTestEditor(nodes: LexicalNodeConfig[] = []) {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode, HorizontalRuleNode, ...nodes],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -49,7 +49,7 @@ describe('InklingBehaviourPlugin', () => {
   it('renders and registers commands as an aggregator', async () => {
     renderPlugin()
 
-    let imageNode: ImageNode
+    let imageNode: ImageNodeInstance
     await updateEditor(editor, () => {
       const root = $getRoot()
       root.clear()

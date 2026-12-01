@@ -164,7 +164,7 @@ export function UploadImageDialog({ open, kind, onClose, onUploaded, initialFile
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onClose()}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-3xl">
+      <DialogContent layout="column" overflow="hidden" height="screen" size="3xl">
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{titleFor(kind, t)}</DialogTitle>

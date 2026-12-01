@@ -261,7 +261,7 @@ describe('comments/repos/mutate — insertComment', () => {
   it('inserts and returns the row', async () => {
     const u1 = await seedUser({ name: 'U1', email: 'u1@x.com' })
     const pid = await seedPost('p6')
-    const row = await insertComment(db, {
+    const row = insertComment(db, {
       type: 'post',
       ownerId: pid,
       userId: u1,
@@ -334,7 +334,7 @@ describe('comments/repos/public-query/by-id — countApprovedCommentsByUser', ()
     const pid = await seedPost('p7')
     await seedComment({ userId: u1, ownerId: pid, isPending: true })
     await seedComment({ userId: u1, ownerId: pid, isPending: false })
-    expect(await countApprovedCommentsByUser(db, u1)).toBe(1)
+    expect(countApprovedCommentsByUser(db, u1)).toBe(1)
   })
 })
 

@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { siteUsesHttps } from '@kobato/base/settings/csp'
 import { getBlogSettingsBundleSync } from '@kobato/base/settings/getters'
 import {
@@ -67,10 +68,12 @@ describe('static CSP middleware', () => {
   })
 
   it('keeps the conditional HSTS header for an https site', async () => {
-    setBlogSettingsBundleForTests({
-      ...TEST_BLOG_SETTINGS_BUNDLE,
-      siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: 'https://example.com' },
-    } as never)
+    setBlogSettingsBundleForTests(
+      unsafeCast<never>({
+        ...TEST_BLOG_SETTINGS_BUNDLE,
+        siteIdentity: { ...TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!, website: 'https://example.com' },
+      }),
+    )
     const app = new Hono<Env>()
     configureMiddleware(app)
     const res = await app.request('/health')
@@ -222,7 +225,7 @@ describe('request-timeout restore exemptions', () => {
       await vi.advanceTimersByTimeAsync(31_000)
       const res = await pending
       expect(res.status).toBe(200)
-      expect(((await res.json()) as { aborted: boolean }).aborted).toBe(expectDefaultAbort)
+      expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(expectDefaultAbort)
     } finally {
       vi.useRealTimers()
     }

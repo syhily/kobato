@@ -1,14 +1,15 @@
-import { AudioNode, $createAudioNode, type AudioNode as AudioNodeType } from '@kobato/inkling/nodes/AudioNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { AudioNode, $createAudioNode, type AudioNodeInstance as AudioNodeType } from '@kobato/inkling/nodes/AudioNode'
 import { audioUploadIntent } from '@kobato/inkling/nodes/upload-intent'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
 const ink_utils_get_audio_metadata = await import('@kobato/inkling/utils/get-audio-metadata')
 const getAudioMetadataSpy = vi
   .spyOn(ink_utils_get_audio_metadata, 'getAudioMetadata')
-  .mockImplementation(vi.fn() as never)
+  .mockImplementation(unsafeCast<typeof ink_utils_get_audio_metadata.getAudioMetadata>(vi.fn()))
 const getAudioMetadata = getAudioMetadataSpy
 
 afterAll(() => {
@@ -17,14 +18,14 @@ afterAll(() => {
 
 describe('audioUploadIntent', () => {
   let editor: LexicalEditor
-  let createObjectURLSpy: ReturnType<typeof vi.spyOn>
-  let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
+  let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
+  let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: [AudioNode], onError: () => {} })
+    editor = createHeadlessEditor({ nodes: [AudioNode], onError: () => undefined })
     getAudioMetadata.mockResolvedValue({ duration: 123.456 })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob://audio-preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -54,7 +55,7 @@ describe('audioUploadIntent', () => {
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob://audio-preview')
 
     editor.getEditorState().read(() => {
-      const audioNode = $getNodeByKey(nodeKey) as AudioNodeType | null
+      const audioNode = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
       expect(audioNode).not.toBeNull()
       expect(audioNode!.src).toBe('https://example.com/audio.mp3')
       expect(audioNode!.duration).toBe(123.456)

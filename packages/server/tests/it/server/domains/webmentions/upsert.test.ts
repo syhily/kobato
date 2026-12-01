@@ -94,7 +94,8 @@ describe('integration / upsertWebmention (re-mention update semantics)', () => {
   it('demotes an approved row back to pending without touching moderatedAt', async () => {
     const first = await upsertWebmention(db, mentionValues())
     await setWebmentionStatus(db, first.row.id, 'approved')
-    const moderated = (await rowOf(first.row.id)).moderatedAt
+    const awaited1 = await rowOf(first.row.id)
+    const moderated = awaited1.moderatedAt
     expect(moderated).not.toBeNull()
 
     const second = await upsertWebmention(db, mentionValues({ title: 'Edited after approval' }))

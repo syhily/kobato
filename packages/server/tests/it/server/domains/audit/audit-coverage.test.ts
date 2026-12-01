@@ -30,8 +30,8 @@ beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 })
 
-afterEach(() => {
-  resetAllBatchers()
+afterEach(async () => {
+  await resetAllBatchers()
   stopAllScheduledJobs()
   vi.useRealTimers()
 })
@@ -142,12 +142,12 @@ describe('audit/repos/query — fetchAuditLogActors', () => {
 
 describe('audit/repos/batcher — flushAuditLog', () => {
   it('returns zeros when the batcher is not initialized', async () => {
-    resetAllBatchers()
+    await resetAllBatchers()
     expect(await flushAuditLog()).toEqual({ committed: 0, deadLettered: 0 })
   })
 
-  it('pushAuditEvent throws when the batcher is not initialized', () => {
-    resetAllBatchers()
+  it('pushAuditEvent throws when the batcher is not initialized', async () => {
+    await resetAllBatchers()
     expect(() => pushAuditEvent({ action: 'login', resourceType: 'session' })).toThrow(/initialized/)
   })
 
@@ -164,8 +164,8 @@ describe('audit/repos/batcher — flushAuditLog', () => {
 })
 
 describe('audit/services/record — recordAuditEvent', () => {
-  it('is a no-op when the batcher is not initialized (does not throw)', () => {
-    resetAllBatchers()
+  it('is a no-op when the batcher is not initialized (does not throw)', async () => {
+    await resetAllBatchers()
     expect(() => recordAuditEvent({ action: 'login', resourceType: 'session' })).not.toThrow()
   })
 

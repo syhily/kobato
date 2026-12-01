@@ -20,7 +20,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -53,7 +53,7 @@ describe('registerLinkMatching', () => {
 
 describe('registerLinkMatching bookmark card path', () => {
   it('dispatches INSERT_CARD_COMMAND with a bookmark when the card is registered', async () => {
-    const editor = createEditor({ namespace: 'test', nodes: [LinkNode, BookmarkNode], onError: () => {} })
+    const editor = createEditor({ namespace: 'test', nodes: [LinkNode, BookmarkNode], onError: () => undefined })
     const inserted: unknown[] = []
     editor.registerCommand(
       INSERT_CARD_COMMAND,
@@ -77,7 +77,7 @@ describe('registerLinkMatching bookmark card path', () => {
   })
 
   it('degrades to a plain link when the bookmark card is not registered', async () => {
-    const editor = createEditor({ namespace: 'test', nodes: [LinkNode], onError: () => {} })
+    const editor = createEditor({ namespace: 'test', nodes: [LinkNode], onError: () => undefined })
     registerLinkMatching(editor, { isShiftPressed: { current: false } })
     await placeCaretInBlankParagraph(editor)
 

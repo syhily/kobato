@@ -98,18 +98,19 @@ export function CacheView({ cache }: CacheViewProps) {
             </Button>
           </div>
         </SettingGroup>
-        <Button
-          type="button"
-          variant="destructive"
-          disabled={isClearPending || totalKeys === 0}
-          onClick={() => setConfirmTarget('all')}
-          className="absolute right-6 bottom-6 hidden sm:inline-flex"
-        >
-          <Trash2Icon data-icon />{' '}
-          {isClearPending && status.target === 'all'
-            ? t('admin.settings.cache.view.clearing')
-            : t('admin.settings.cache.view.clearAll')}
-        </Button>
+        <div className="absolute right-6 bottom-6 hidden sm:block">
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isClearPending || totalKeys === 0}
+            onClick={() => setConfirmTarget('all')}
+          >
+            <Trash2Icon data-icon />{' '}
+            {isClearPending && status.target === 'all'
+              ? t('admin.settings.cache.view.clearing')
+              : t('admin.settings.cache.view.clearAll')}
+          </Button>
+        </div>
       </div>
 
       {stats?.buckets.map((bucket) => (

@@ -1,8 +1,11 @@
+import '@kobato/inkling/register-card-decorate-adapter'
 import type { CommentEditorState } from '@kobato/base/lexical/comment-schema'
+import type { SerializedEditorState } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createHeadlessEditor, type SerializedEditorState, useEditorBodyReset } from '@kobato/inkling'
+import { useEditorBodyReset } from '@kobato/inkling/hooks/use-editor-body-reset'
 import { EDITOR_BASE_NODES } from '@kobato/inkling/nodes/base-nodes'
+import { createHeadlessEditor } from '@lexical/headless'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 

@@ -1,4 +1,4 @@
-import type { InklingLabelsInput } from '@kobato/inkling'
+import type { InklingLabelsInput } from '@kobato/inkling/labels/inkling-labels'
 
 export const ZH_LABELS: InklingLabelsInput = {
   'placeholder.editor': '开始创作你的文章……',

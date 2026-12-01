@@ -70,7 +70,7 @@ export function LocationsMapInner({ rows }: LocationsMapInnerProps) {
 
   return (
     <div className="absolute inset-0" role="img" aria-label={summary} aria-describedby={summaryId}>
-      <VisSingleContainer data={{ areas }} style={{ height: '100%', width: '100%' }}>
+      <VisSingleContainer data={{ areas }} className="size-full">
         <VisTopoJSONMap topojson={WorldMapTopoJSON} mapFeatureName="countries" areaColor={areaColor} />
         <VisTooltip
           horizontalShift={20}

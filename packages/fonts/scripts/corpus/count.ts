@@ -22,7 +22,7 @@ export async function build(workers: number = defaultWorkers()): Promise<void> {
   if (!existsSync(dumpPath)) {
     throw new Error(`dump not found at ${dumpPath} — run \`download\` first`)
   }
-  console.log(`streaming ${dumpPath} … (${workers} workers)`)
+  process.stdout.write(`streaming ${dumpPath} … (${workers} workers)\n`)
   const pool = new WorkerPool<BatchMessage, WireResult>(WORKER_URL, workers)
   const hans = new Map<number, number>()
   const hant = new Map<number, number>()
@@ -62,7 +62,7 @@ export async function build(workers: number = defaultWorkers()): Promise<void> {
     for await (const page of pageStream(dumpPath)) {
       streamed += 1
       if (streamed % PROGRESS_PAGES === 0) {
-        console.error(`  …${streamed} pages streamed`)
+        process.stderr.write(`  …${streamed} pages streamed\n`)
       }
       batch.push(page)
       batchBytes += page.bytes.length
@@ -84,7 +84,7 @@ export async function build(workers: number = defaultWorkers()): Promise<void> {
     await Promise.allSettled(inFlight)
     await pool.close()
   }
-  console.log(`counted ${docs} documents (${streamed} pages streamed) in ${seconds(started)}`)
+  process.stdout.write(`counted ${docs} documents (${streamed} pages streamed) in ${seconds(started)}\n`)
 
   const freqBasename = `freq-${CORPUS_ID}`
   const tables: Array<['hans' | 'hant', Map<number, number>]> = [
@@ -94,7 +94,7 @@ export async function build(workers: number = defaultWorkers()): Promise<void> {
   for (const [dim, map] of tables) {
     const path = join(tableDir, `${freqBasename}-${dim}.tsv`)
     writeFileSync(path, charFreqTsv(dim, docs, map))
-    console.log(`wrote ${path} (${keptCodepoints(map)} codepoints, ${docs} documents)`)
+    process.stdout.write(`wrote ${path} (${keptCodepoints(map)} codepoints, ${docs} documents)\n`)
   }
 
   const selected = selectFixtures(candidates)
@@ -105,7 +105,7 @@ export async function build(workers: number = defaultWorkers()): Promise<void> {
   for (const [dim, name] of fixtures) {
     const path = join(pagesDir, name)
     writeFileSync(path, pageFixture(dim, selected))
-    console.log(`wrote ${path} (${selected.length} pages)`)
+    process.stdout.write(`wrote ${path} (${selected.length} pages)\n`)
   }
-  console.log(`build finished in ${seconds(started)}`)
+  process.stdout.write(`build finished in ${seconds(started)}\n`)
 }

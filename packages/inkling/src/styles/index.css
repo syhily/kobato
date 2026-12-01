@@ -6,10 +6,10 @@
 @import './theme.css' reference;
 
 @import './preflight.css' layer(inkling);
-@import './components/inkling-lexical' layer(inkling);
-@import './components/inkling-prose' layer(inkling);
-@import './components/simplemde' layer(inkling);
-@import './components/react-colorful' layer(inkling);
+@import './components/inkling-lexical.css' layer(inkling);
+@import './components/inkling-prose.css' layer(inkling);
+@import './components/simplemde.css' layer(inkling);
+@import './components/react-colorful.css' layer(inkling);
 @import 'tailwindcss/utilities' layer(inkling);
 
 @source '..';
@@ -21,6 +21,7 @@
     --color-current: currentColor;
     --color-white: #fff;
     --color-black: #15171a;
+    --color-header-button-ink: #000000;
 
     --color-grey: #abb4be;
     --color-grey-50: #fafafb;
@@ -100,42 +101,102 @@
     --shadow-inner: inset 0 0 4px 0 rgb(0 0 0 / 0.08);
     --shadow-insetgreen: 0px 0px 0px 1px inset var(--green);
     --shadow-none: 0 0 #0000;
+    --shadow-focus-ring: 0 0 0 0.2rem color-mix(in oklab, var(--color-green) 25%, transparent);
 
     --spacing-px: 1px;
     --spacing-0: 0px;
+    --spacing-hairline: 0.1rem;
+    --spacing-chrome-icon: 0.7rem;
     --spacing-0\.5: 0.2rem;
+    --spacing-0\.75: 0.3rem;
     --spacing-1: 0.4rem;
+    --spacing-1\.25: 0.5rem;
     --spacing-1\.5: 0.6rem;
     --spacing-2: 0.8rem;
     --spacing-2\.5: 1rem;
     --spacing-3: 1.2rem;
     --spacing-3\.5: 1.4rem;
     --spacing-4: 1.6rem;
+    --spacing-4\.5: 1.8rem;
     --spacing-5: 2rem;
     --spacing-6: 2.4rem;
+    --spacing-6\.5: 2.6rem;
     --spacing-7: 2.8rem;
+    --spacing-7\.5: 3rem;
     --spacing-8: 3.2rem;
     --spacing-9: 3.6rem;
+    --spacing-9\.5: 3.8rem;
     --spacing-10: 4rem;
     --spacing-11: 4.4rem;
+    --spacing-11\.5: 4.6rem;
     --spacing-12: 4.8rem;
+    --spacing-12\.5: 5rem;
+    --spacing-13: 5.2rem;
     --spacing-14: 5.6rem;
+    --spacing-15: 6rem;
     --spacing-16: 6.4rem;
+    --spacing-16\.5: 6.6rem;
+    --spacing-17: 6.8rem;
+    --spacing-18: 7.2rem;
     --spacing-20: 8rem;
     --spacing-24: 9.6rem;
+    --spacing-25: 10rem;
     --spacing-28: 11.2rem;
+    --spacing-30: 12rem;
     --spacing-32: 12.8rem;
+    --spacing-35: 14rem;
     --spacing-36: 14.4rem;
     --spacing-40: 16rem;
+    --spacing-42\.5: 17rem;
     --spacing-44: 17.6rem;
+    --spacing-45: 18rem;
     --spacing-48: 19.2rem;
+    --spacing-50: 20rem;
     --spacing-52: 20.8rem;
+    --spacing-53\.5: 21.4rem;
     --spacing-56: 22.4rem;
     --spacing-60: 24rem;
     --spacing-64: 25.6rem;
     --spacing-72: 28.8rem;
+    --spacing-74: 29.6rem;
+    --spacing-78: 31.2rem;
     --spacing-80: 32rem;
+    --spacing-87: 34.8rem;
     --spacing-96: 38.4rem;
+    --spacing-105: 42rem;
+    --spacing-125: 50rem;
+    --spacing-135: 54rem;
+    --spacing-137\.5: 55rem;
+    --spacing-185: 74rem;
+    --spacing-195: 78rem;
+    --spacing-205: 82rem;
+    --spacing-215: 86rem;
+    --spacing-220: 88rem;
+    --spacing-240: 96rem;
+    --spacing-285: 114rem;
+    --spacing-spinner-dot: 1.1rem;
+    --spacing-swatch-slash: 136%;
+    --spacing-scrub-fill: 60%;
+    --spacing-scrub-knob: 55%;
+    --spacing-thumb-min: 33%;
+    --spacing-media-ratio: 62.5%;
+    --spacing-media-strip: 12.5%;
+    --spacing-error-cap: 65%;
+    --spacing-page-pad: 15vmin;
+    --spacing-switch-glyph: 5px;
+    --spacing-switch-travel: 22px;
+    --spacing-overlay-inset-x: 1em;
+    --spacing-overlay-inset-y: 1.1em;
+
+    --height-switch-track-y: 22px;
+    --width-switch-track-x: 42px;
+    --size-switch-knob: 18px;
+    --min-width-url-field: 500px;
+    --width-sandbox-menu: 312px;
+    --min-height-html-body: 3.5vh;
+    --max-height-checklist: 70vh;
+    --max-height-popup-list: 30vh;
+    --max-height-sandbox-menu: 376px;
 
     --max-width-none: none;
     --max-width-0: 0rem;
@@ -157,10 +218,12 @@
     --max-width-max: max-content;
     --max-width-fit: fit-content;
     --max-width-prose: 65ch;
+    --max-width-sandbox-measure: 1172px;
 
     --radius-sm: 0.2rem;
     --radius: 0.4rem;
     --radius-md: 0.6rem;
+    --radius-thumb: 0.5rem;
     --radius-lg: 0.8rem;
     --radius-xl: 1.2rem;
     --radius-2xl: 1.6rem;
@@ -186,6 +249,25 @@
     --text-8xl--line-height: 1;
     --text-9xl: 12.8rem;
     --text-9xl--line-height: 1;
+    --text-ui-xs: 1.1rem;
+    --text-ui-sm: 1.3rem;
+    --text-ui-md: 1.35rem;
+    --text-ui-lg: 1.6rem;
+    --text-body: 1.7rem;
+    --text-subhead-md: 2.2rem;
+    --text-subhead-lg: 2.6rem;
+
+    --leading-heading: 1.1;
+    --leading-body: 1.6em;
+    --leading-row: 1.333em;
+    --leading-picker: 1.65;
+    --leading-code: 2.25rem;
+
+    --tracking-label: 0.02rem;
+    --tracking-caps: 0.06rem;
+    --tracking-title: -0.01em;
+
+    --ease-browser: ease;
 
     --breakpoint-xs: 500px;
 
@@ -209,4 +291,86 @@
 
     --inkling-breakout-adjustment-with-fallback: var(--inkling-breakout-adjustment, 0px);
   }
+}
+
+@utility content-empty {
+  --tw-content: '';
+  content: var(--tw-content);
+}
+
+@utility content-bullet {
+  --tw-content: '•';
+  content: var(--tw-content);
+}
+
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility mask-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+}
+
+@utility stroke-hairline {
+  stroke-width: 0.15rem;
+}
+
+@utility stroke-bold {
+  stroke-width: 0.3rem;
+}
+
+@utility stroke-thin {
+  stroke-width: 1.5;
+}
+
+@utility stroke-thick {
+  stroke-width: 2.5;
+}
+
+@utility min-w-menu-section-label {
+  min-width: calc(100% - 3.2rem);
+}
+
+@utility conic-ring {
+  background: conic-gradient(
+    hsl(360, 100%, 50%),
+    hsl(315, 100%, 50%),
+    hsl(270, 100%, 50%),
+    hsl(225, 100%, 50%),
+    hsl(180, 100%, 50%),
+    hsl(135, 100%, 50%),
+    hsl(90, 100%, 50%),
+    hsl(45, 100%, 50%),
+    hsl(0, 100%, 50%)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+@utility conic-disc {
+  background: conic-gradient(
+    hsl(360, 100%, 50%),
+    hsl(315, 100%, 50%),
+    hsl(270, 100%, 50%),
+    hsl(225, 100%, 50%),
+    hsl(180, 100%, 50%),
+    hsl(135, 100%, 50%),
+    hsl(90, 100%, 50%),
+    hsl(45, 100%, 50%),
+    hsl(0, 100%, 50%)
+  );
+}
+
+@property --tw-content {
+  syntax: '*';
+  inherits: false;
+  initial-value: '';
 }

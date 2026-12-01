@@ -51,7 +51,7 @@ export function PasswordChangeForm() {
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 required
-                className="pr-10"
+                iconEnd="default"
               />
               <button
                 type="button"
@@ -73,7 +73,7 @@ export function PasswordChangeForm() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
                 minLength={6}
-                className="pr-10"
+                iconEnd="default"
               />
               <button
                 type="button"

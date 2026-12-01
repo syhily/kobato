@@ -33,15 +33,9 @@ export function AlbumCard({ music }: AlbumCardProps) {
     <div className="group">
       <div className="relative aspect-square overflow-hidden rounded-lg shadow-md transition-shadow duration-200 group-hover:shadow-xl">
         {music.coverUrl ? (
-          <Image
-            src={music.coverUrl}
-            alt={music.name}
-            width={300}
-            height={300}
-            className={cn('h-full w-full object-cover transition-transform duration-300', 'group-hover:scale-105')}
-          />
+          <Image src={music.coverUrl} alt={music.name} width={300} height={300} fill fit="cover" zoom />
         ) : (
-          <div className="h-full w-full bg-surface-dim" />
+          <div className="size-full bg-surface-dim" />
         )}
 
         <div className="absolute inset-0 flex items-end justify-end bg-black/0 p-3 transition-all duration-200 group-hover:bg-black/40">

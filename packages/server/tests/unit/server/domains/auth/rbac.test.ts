@@ -1,5 +1,6 @@
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   canEditImage,
   canEditPost,
@@ -13,6 +14,7 @@ import {
   type ViewerIdentity,
 } from '@kobato/server/domains/auth/rbac'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 function viewer(role: 'admin' | 'author' | 'visitor', id = '1'): ViewerIdentity {
@@ -20,7 +22,7 @@ function viewer(role: 'admin' | 'author' | 'visitor', id = '1'): ViewerIdentity 
 }
 
 function sessionUser(role: 'admin' | 'author' | 'visitor'): SessionUser {
-  return { id: '1', role, name: 'tester', email: 't@example.com', website: null } as unknown as SessionUser
+  return unsafeCast<SessionUser>({ id: '1', role, name: 'tester', email: 't@example.com', website: null })
 }
 
 describe('server/domains/auth/rbac — requireUserRole', () => {
@@ -39,14 +41,14 @@ describe('server/domains/auth/rbac — requireUserRole', () => {
       throw new Error('should have thrown')
     } catch (e) {
       expect(e).toBeInstanceOf(ActionFailure)
-      expect((e as ActionFailure).status).toBe(403)
+      expect(assertInstance(e, ActionFailure).status).toBe(403)
     }
   })
 
   it('narrows the type on the non-throw path', () => {
     const u: SessionUser | undefined = sessionUser('admin')
     requireUserRole(u, 'admin')
-    expectTypeOf(u).toMatchTypeOf<SessionUser>()
+    expectTypeOf(u).toExtend<SessionUser>()
   })
 })
 

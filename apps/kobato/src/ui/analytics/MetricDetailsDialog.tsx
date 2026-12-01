@@ -21,13 +21,13 @@ export function MetricDetailsDialog({ title, rows, total, type, onSelect }: Metr
     <Dialog>
       <DialogTrigger
         render={
-          <Button type="button" variant="link" className="w-full">
+          <Button type="button" variant="link" width="full">
             <Maximize2Icon data-icon aria-hidden /> {t('admin.analytics.metrics.details')}
           </Button>
         }
       />
-      <DialogContent className="flex max-h-[80vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <DialogHeader className="border-b px-6 py-4">
+      <DialogContent size="2xl" layout="column" bare overflow="hidden" height="bounded">
+        <DialogHeader separated padding="sm">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto">

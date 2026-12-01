@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   flushAllBatchers,
   getBatcher,
@@ -10,17 +11,17 @@ import {
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const handle = { db: {}, client: {}, path: ':memory:', inMemory: true, closed: false } as never
+const handle = unsafeCast<never>({ db: {}, client: {}, path: ':memory:', inMemory: true, closed: false })
 
 function fakeBatcher() {
   return { flush: vi.fn(async () => ({ committed: 0, deadLettered: 0 })) }
 }
 
 describe('server/infra/db/batcher-registry', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks()
     __clearLogCaptureForTests()
-    resetAllBatchers()
+    await resetAllBatchers()
   })
 
   it('initAllBatchers constructs every registered batcher with the handle', () => {
@@ -118,14 +119,14 @@ describe('server/infra/db/batcher-registry', () => {
     expect(__logCaptureForTests().some((e) => e.level === 'warn')).toBe(false)
   })
 
-  it('resetAllBatchers drops instances but keeps registrations', () => {
+  it('resetAllBatchers drops instances but keeps registrations', async () => {
     const batcher = fakeBatcher()
     const init = vi.fn(() => batcher)
     registerBatcher('test-reset', init)
     initAllBatchers(handle)
     expect(requireBatcher('test-reset')).toBe(batcher)
 
-    resetAllBatchers()
+    await resetAllBatchers()
     expect(() => requireBatcher('test-reset')).toThrow('test-reset not initialized')
 
     initAllBatchers(handle)

@@ -5,14 +5,12 @@ import { orpc } from '@kobato/api/browser/client'
 import { Button } from '@kobato/ui/components/button'
 import { Input } from '@kobato/ui/components/input'
 import { Label } from '@kobato/ui/components/label'
-import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { startAuthentication, WebAuthnAbortService } from '@simplewebauthn/browser'
 import { ArrowRightIcon, FingerprintIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Form, Link } from 'react-router'
 
-import { inputClasses } from '@/ui/auth/input-classes'
 import { PasswordToggle } from '@/ui/auth/PasswordToggle'
 
 export interface LoginActionData {
@@ -197,7 +195,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
           </button>
         </div>
         <div className="flex w-full flex-col gap-2">
-          <Label htmlFor="loginForm-password" className="text-admin-base font-semibold">
+          <Label htmlFor="loginForm-password" variant="section">
             {t('auth.signin.password')}
           </Label>
           <div className="relative w-full">
@@ -211,9 +209,10 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
               required
               minLength={10}
               disabled={isSubmitting}
-              className={cn(inputClasses, 'pr-auth-input-pad')}
+              variant="auth"
+              iconEnd="auth"
             />
-            <div className="absolute top-3 right-2 bottom-3 flex items-center gap-1">
+            <div className="absolute inset-y-3 right-2 flex items-center gap-1">
               <PasswordToggle show={showPassword} onToggle={() => setShowPassword((v) => !v)} />
               <Link
                 to="?action=lostpassword"
@@ -224,19 +223,17 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
             </div>
           </div>
         </div>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-        >
-          {isSubmitting ? (
-            t('auth.signin.submitting')
-          ) : (
-            <>
-              {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
-            </>
-          )}
-        </Button>
+        <div className="mt-7">
+          <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+            {isSubmitting ? (
+              t('auth.signin.submitting')
+            ) : (
+              <>
+                {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
+              </>
+            )}
+          </Button>
+        </div>
       </Form>
     )
   }
@@ -253,7 +250,7 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
         {csrfToken ? <input type="hidden" name="csrf_token" value={csrfToken} /> : null}
         <div className="flex w-full flex-col gap-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="identifyForm-email" className="text-admin-base font-semibold">
+            <Label htmlFor="identifyForm-email" variant="section">
               {t('auth.signin.email')}
             </Label>
             {isPasskeyStep && (
@@ -276,41 +273,42 @@ export function LoginForm({ redirectTo, isSubmitting, csrfToken, actionData }: L
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={isSubmitting || isPasskeyStep}
-            className={inputClasses}
+            variant="auth"
           />
         </div>
         {isPasskeyStep ? (
-          <Button
-            type="button"
-            disabled={!webAuthnSupported || isSubmitting || passkeyPending}
-            onClick={() => {
-              void runPasskey()
-            }}
-            className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-          >
-            {passkeyPending ? (
-              t('auth.signin.waitingAuthenticator')
-            ) : (
-              <>
-                {passkeyError ? t('auth.signin.retryPasskey') : t('auth.signin.usePasskey')}
-                <FingerprintIcon className="ml-1 inline-block" size={18} />
-              </>
-            )}
-          </Button>
+          <div className="mt-7">
+            <Button
+              type="button"
+              variant="brand"
+              width="full"
+              disabled={!webAuthnSupported || isSubmitting || passkeyPending}
+              onClick={() => {
+                void runPasskey()
+              }}
+            >
+              {passkeyPending ? (
+                t('auth.signin.waitingAuthenticator')
+              ) : (
+                <>
+                  {passkeyError ? t('auth.signin.retryPasskey') : t('auth.signin.usePasskey')}
+                  <FingerprintIcon className="ml-1 inline-block" size={18} />
+                </>
+              )}
+            </Button>
+          </div>
         ) : (
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="mt-7 h-auth-btn w-full rounded-xl bg-brand text-xl font-normal text-white hover:opacity-90"
-          >
-            {isSubmitting ? (
-              t('auth.signin.submitting')
-            ) : (
-              <>
-                {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
-              </>
-            )}
-          </Button>
+          <div className="mt-7">
+            <Button type="submit" variant="brand" width="full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                t('auth.signin.submitting')
+              ) : (
+                <>
+                  {t('auth.signin.submit')} <ArrowRightIcon className="ml-1 inline-block" size={18} />
+                </>
+              )}
+            </Button>
+          </div>
         )}
       </Form>
       {isPasskeyStep && (

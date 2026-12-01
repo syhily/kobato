@@ -1,11 +1,13 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   customThumbnailUploadIntent,
   videoFlowUploadIntent,
   videoThumbnailUploadIntent,
   videoUploadIntent,
+  type UploadFn,
   type VideoFlowMetadata,
 } from '@kobato/inkling/nodes/upload-intent'
-import { $createVideoNode, VideoNode, type VideoNode as VideoNodeType } from '@kobato/inkling/nodes/VideoNode'
+import { $createVideoNode, VideoNode, type VideoNodeInstance as VideoNodeType } from '@kobato/inkling/nodes/VideoNode'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -13,7 +15,9 @@ import { $getNodeByKey, $getRoot, type LexicalEditor } from 'lexical'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_utils_get_image_dimensions = await import('@kobato/inkling/utils/get-image-dimensions')
-vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(vi.fn() as never)
+vi.spyOn(ink_utils_get_image_dimensions, 'getImageDimensions').mockImplementation(
+  unsafeCast<typeof ink_utils_get_image_dimensions.getImageDimensions>(vi.fn()),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -45,7 +49,7 @@ describe('video upload intents', () => {
   function readNode(): Record<string, unknown> {
     let snapshot: Record<string, unknown> = {}
     editor.getEditorState().read(() => {
-      const node = $getNodeByKey(nodeKey) as VideoNodeType | null
+      const node = unsafeCast<VideoNodeType | null>($getNodeByKey(nodeKey))
       if (!node) {
         throw new Error('video node missing')
       }
@@ -67,7 +71,7 @@ describe('video upload intents', () => {
     const upload = vi.fn().mockResolvedValue([{ url: 'https://example.com/video.mp4' }])
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
 
-    await videoUploadIntent({ editor, nodeKey, upload, files: [file], meta: META, onEmptyPreview: () => {} })
+    await videoUploadIntent({ editor, nodeKey, upload, files: [file], meta: META, onEmptyPreview: () => undefined })
 
     const node = readNode()
     expect(node.src).toBe('https://example.com/video.mp4')
@@ -157,7 +161,7 @@ describe('videoFlowUploadIntent', () => {
   function readNode(): Record<string, unknown> {
     let snapshot: Record<string, unknown> = {}
     editor.getEditorState().read(() => {
-      const node = $getNodeByKey(nodeKey) as VideoNodeType | null
+      const node = unsafeCast<VideoNodeType | null>($getNodeByKey(nodeKey))
       if (!node) {
         throw new Error('video node missing')
       }
@@ -177,7 +181,7 @@ describe('videoFlowUploadIntent', () => {
 
   it('runs the thumbnail sub-flow with a synthesized file only when the main flow produced a url and a blob exists', async () => {
     const videoUpload = vi.fn().mockResolvedValue([{ url: 'https://example.com/video.mp4' }])
-    const thumbnailUpload = vi.fn().mockResolvedValue([{ url: 'https://example.com/thumb.jpg' }])
+    const thumbnailUpload = vi.fn<UploadFn>().mockResolvedValue([{ url: 'https://example.com/thumb.jpg' }])
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
 
     const url = await videoFlowUploadIntent({
@@ -187,7 +191,7 @@ describe('videoFlowUploadIntent', () => {
       thumbnailUpload,
       files: [file],
       meta: META_WITH_BLOB,
-      onEmptyPreview: () => {},
+      onEmptyPreview: () => undefined,
     })
 
     expect(url).toBe('https://example.com/video.mp4')
@@ -232,7 +236,7 @@ describe('videoFlowUploadIntent', () => {
       thumbnailUpload,
       files: [file],
       meta: META,
-      onEmptyPreview: () => {},
+      onEmptyPreview: () => undefined,
     })
 
     expect(url).toBe('https://example.com/video.mp4')

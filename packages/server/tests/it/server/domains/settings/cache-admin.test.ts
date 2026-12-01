@@ -1,5 +1,6 @@
 import type { ClearCacheTarget } from '@kobato/api/floor/settings/cache-bucket'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session } from '@kobato/db/sqlite/schema/session'
@@ -39,7 +40,8 @@ async function entryFileSizes(bucket: string): Promise<number[]> {
     }
     for (const file of files) {
       if (file.isFile()) {
-        sizes.push((await stat(path.join(shardDir, file.name))).size)
+        const awaited1 = await stat(path.join(shardDir, file.name))
+        sizes.push(awaited1.size)
       }
     }
   }
@@ -78,12 +80,14 @@ describe('service: cache admin', () => {
 
   it('counts only live keys but sums the bytes of every entry file', async () => {
     await seedEntry('og', 'og:live')
-    const liveBytes = (await entryFileSizes('og')).reduce((sum, size) => sum + size, 0)
+    const awaited2 = await entryFileSizes('og')
+    const liveBytes = awaited2.reduce((sum, size) => sum + size, 0)
     await seedEntry('og', 'og:expired', { expired: true })
     const allSizes = await entryFileSizes('og')
     expect(allSizes).toHaveLength(2)
 
-    const og = (await getAdminCacheStats(db)).buckets.find((bucket) => bucket.id === 'og')
+    const awaited3 = await getAdminCacheStats(db)
+    const og = awaited3.buckets.find((bucket) => bucket.id === 'og')
     expect(og?.keyCount).toBe(1)
     expect(og?.byteSize).toBe(allSizes.reduce((sum, size) => sum + size, 0))
     expect(og?.byteSize).toBeGreaterThan(liveBytes)
@@ -209,7 +213,7 @@ describe('service: cache admin', () => {
   })
 
   it('rejects unknown bucket targets with a typed descriptor', async () => {
-    await expect(clearAdminCache(db, 'nope' as unknown as ClearCacheTarget)).rejects.toMatchObject({
+    await expect(clearAdminCache(db, unsafeCast<ClearCacheTarget>('nope'))).rejects.toMatchObject({
       name: 'DomainError',
       code: 'BAD_REQUEST',
       descriptor: {

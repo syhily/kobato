@@ -1,5 +1,7 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import {
   lexicalBodyWith,
   lexicalMusicPlayer,
@@ -23,9 +25,9 @@ function parse(state: unknown) {
 }
 
 function at(state: ReturnType<typeof parse>, ...path: number[]): Record<string, unknown> {
-  let node: Record<string, unknown> = state.root as unknown as Record<string, unknown>
+  let node: Record<string, unknown> = assertRecord(state.root)
   for (const index of path) {
-    node = (node.children as Record<string, unknown>[])[index]!
+    node = unsafeCast<Record<string, unknown>[]>(node.children)[index]!
   }
   return node
 }

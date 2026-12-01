@@ -1,6 +1,7 @@
 import type { AuditContext } from '@kobato/server/domains/audit/types'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -41,7 +42,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('audit/service', () => {
@@ -76,11 +77,11 @@ describe('audit/service', () => {
 
   describe('buildAuditContext', () => {
     it('extracts actor, role, ip and ua from AuditContext', () => {
-      const context = {
+      const context = unsafeCast<AuditContext>({
         viewer: { id: 1, role: 'admin' },
         clientAddress: '192.168.1.1',
         requestFacts: makeRequestFacts({ userAgent: 'TestBot/1.0' }),
-      } as unknown as AuditContext
+      })
 
       const result = buildAuditContext(context)
       expect(result).toEqual({
@@ -92,11 +93,11 @@ describe('audit/service', () => {
     })
 
     it('falls back to null for missing viewer or headers', () => {
-      const context = {
+      const context = unsafeCast<AuditContext>({
         viewer: null,
         clientAddress: '192.168.1.1',
         requestFacts: makeRequestFacts(),
-      } as unknown as AuditContext
+      })
 
       const result = buildAuditContext(context)
       expect(result).toEqual({
@@ -117,11 +118,11 @@ describe('audit/service', () => {
         .values({ name: 'Author', email: `author-${crypto.randomUUID()}@example.com`, password: 'p', role: 'author' })
         .returning({ id: userTable.id })
 
-      const context = {
+      const context = unsafeCast<AuditContext>({
         viewer: { id: actor!.id, role: 'author' },
         clientAddress: '10.0.0.1',
         requestFacts: makeRequestFacts({ userAgent: 'Mozilla/5.0' }),
-      } as unknown as AuditContext
+      })
 
       recordAuditEventFromContext(context, {
         action: 'post_published',

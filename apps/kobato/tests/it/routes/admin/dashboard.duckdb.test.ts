@@ -1,5 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment as commentTable } from '@kobato/db/sqlite/schema/comment'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
@@ -34,9 +35,9 @@ function bootstrapSession(session: ReturnType<typeof adminSession>): ReturnType<
   return session
 }
 
-function clientLoaderArgs(session: ReturnType<typeof adminSession>) {
+function clientLoaderArgs(session: ReturnType<typeof adminSession>): Parameters<typeof clientLoader>[0] {
   stubRouteRequestContext({ session, db })
-  return { request: new Request('http://localhost/admin') } as never
+  return unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') })
 }
 
 const analyticsHandle: AnalyticsHandle = await createTestAnalyticsDb()
@@ -140,7 +141,7 @@ describe('admin dashboard loader (real db + real analytics)', () => {
 
     expect(data.recentDrafts).toEqual([
       { id: String(draftId), title: 'Draft A', updatedAtIso: '2024-02-01T00:00:00.000Z' },
-      { id: expect.any(String), title: 'Draft B', updatedAtIso: '2024-01-15T00:00:00.000Z' },
+      { id: unsafeCast<string>(expect.any(String)), title: 'Draft B', updatedAtIso: '2024-01-15T00:00:00.000Z' },
     ])
     expect(data.recentPublished).toEqual([
       { id: String(publishedId), title: 'Published B', updatedAtIso: '2024-02-03T00:00:00.000Z' },

@@ -1,4 +1,4 @@
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { readConvergedConfig } from '@kobato/pack/instance/seed'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
 import { repoRoot, seaBinaryPath, sayakaBinarySiblingPath } from '@kobato/pack/sea/paths'
@@ -11,7 +11,7 @@ interface SuiteResult {
 }
 
 function runVitest(configPath: string, env: Record<string, string>, label: string): SuiteResult {
-  console.log(`==> vitest run (${label})`)
+  writeLine(`==> vitest run (${label})`)
   const result = spawnSync('pnpm', ['exec', 'vitest', 'run', '--config', configPath], {
     cwd: repoRoot,
     stdio: 'inherit',
@@ -39,10 +39,10 @@ async function main() {
   const kobatoBinaryPath = binaryArg === undefined ? seaBinaryPath('kobato') : resolvePath(repoRoot, binaryArg)
   const sayakaBinaryPath = binaryArg === undefined ? seaBinaryPath('sayaka') : sayakaBinarySiblingPath(kobatoBinaryPath)
 
-  console.log('==> SEA e2e (managed pair + tests/e2e)')
+  writeLine('==> SEA e2e (managed pair + tests/e2e)')
   const instance = await bootSuiteInstance(kobatoBinaryPath, sayakaBinaryPath, {
     adminEmail: 'e2e-admin@kobato.local',
-    log: console.log,
+    log: writeLine,
   })
   const results: SuiteResult[] = []
   try {
@@ -52,7 +52,7 @@ async function main() {
         `config file did not converge: storage.database is ${converged.database}, expected ${instance.databases.database}`,
       )
     }
-    console.log('    config file converged (env written back)')
+    writeLine('    config file converged (env written back)')
 
     const env = {
       baseUrl: instance.baseUrl,
@@ -69,9 +69,9 @@ async function main() {
 
   const failed = results.filter((result) => result.status !== 0)
   if (failed.length === 0) {
-    console.log('==> SEA e2e: passed')
+    writeLine('==> SEA e2e: passed')
   } else {
-    console.log(`==> SEA e2e: failed (${failed.map((result) => `${result.label} exit ${result.status}`).join(', ')})`)
+    writeLine(`==> SEA e2e: failed (${failed.map((result) => `${result.label} exit ${result.status}`).join(', ')})`)
   }
   process.exit(failed.length === 0 ? 0 : 1)
 }

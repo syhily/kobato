@@ -38,7 +38,7 @@ export function BaseLayout({ navigation, footer, currentUser, pathname, search, 
     <div className="flex flex-col lg:flex-row">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-modal focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-background focus:shadow-lg"
+        className="sr-only focus:fixed focus:top-4 focus:left-4 focus:z-modal focus:m-0 focus:size-auto focus:overflow-visible focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:whitespace-normal focus:text-background focus:shadow-lg focus:clip-auto"
       >
         {t('public.chrome.skipToContent')}
       </a>

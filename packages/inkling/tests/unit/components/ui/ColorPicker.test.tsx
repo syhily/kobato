@@ -1,10 +1,13 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ColorIndicator, ColorPicker } from '@kobato/inkling/components/ui/ColorPicker'
 import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_hooks_useClickOutside = await import('@kobato/inkling/hooks/useClickOutside')
-vi.spyOn(ink_hooks_useClickOutside, 'useClickOutside').mockImplementation(vi.fn() as never)
+vi.spyOn(ink_hooks_useClickOutside, 'useClickOutside').mockImplementation(
+  unsafeCast<typeof ink_hooks_useClickOutside.useClickOutside>(vi.fn()),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -35,7 +38,7 @@ describe('ColorPicker', () => {
 
   it('renders eyedropper button when enabled and EyeDropper is available', async () => {
     const eyeDropperMock = vi.fn().mockResolvedValue({ sRGBHex: '#123456' })
-    ;(window as unknown as { EyeDropper: new () => { open: typeof eyeDropperMock } }).EyeDropper = class {
+    unsafeCast<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
       open = eyeDropperMock
     }
 
@@ -50,7 +53,7 @@ describe('ColorPicker', () => {
 
   it('handles EyeDropper cancellation gracefully', async () => {
     const eyeDropperMock = vi.fn().mockRejectedValue(new Error('canceled'))
-    ;(window as unknown as { EyeDropper: new () => { open: typeof eyeDropperMock } }).EyeDropper = class {
+    unsafeCast<{ EyeDropper: new () => { open: typeof eyeDropperMock } }>(window).EyeDropper = class {
       open = eyeDropperMock
     }
 
@@ -80,7 +83,7 @@ describe('ColorPicker', () => {
   })
 
   it('does not render eyedropper button when EyeDropper is unavailable', () => {
-    ;(window as unknown as { EyeDropper?: unknown }).EyeDropper = undefined
+    unsafeCast<{ EyeDropper?: unknown }>(window).EyeDropper = undefined
 
     render(<ColorPicker value="#ff0000" eyedropper={true} onChange={onChange} />)
 
@@ -107,7 +110,7 @@ describe('ColorPicker', () => {
     const addListenerSpy = vi.spyOn(document, 'addEventListener')
     const removeListenerSpy = vi.spyOn(document, 'removeEventListener')
 
-    const picker = document.querySelector('.react-colorful') as HTMLElement
+    const picker = document.querySelector<HTMLElement>('.react-colorful')!
     fireEvent.mouseDown(picker)
 
     expect(document.activeElement).toBe(input)
@@ -133,7 +136,7 @@ describe('ColorPicker', () => {
     const addListenerSpy = vi.spyOn(document, 'addEventListener')
     const removeListenerSpy = vi.spyOn(document, 'removeEventListener')
 
-    const picker = document.querySelector('.react-colorful') as HTMLElement
+    const picker = document.querySelector<HTMLElement>('.react-colorful')!
     fireEvent.touchStart(picker)
 
     expect(document.activeElement).toBe(input)

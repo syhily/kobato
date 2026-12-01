@@ -1,5 +1,6 @@
 import type { CalendarImageOutput, OgImageOutput } from '@kobato/api/contracts/public/images'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
@@ -10,6 +11,7 @@ import { category as categoryTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
@@ -113,15 +115,13 @@ describe('imageRouter.resolveThumbhash', () => {
   it('returns thumbhash, width, and height when image is found', async () => {
     await seedImage()
     const ctx = makePublicCtx({ db })
-    const res = (await call(
-      imageRouter.resolveThumbhash,
-      { src: 'https://assets.example.com/images/test.jpg' },
-      { context: ctx },
-    )) as {
+    const res = unsafeCast<{
       thumbhash: string | null
       width: number | null
       height: number | null
-    }
+    }>(
+      await call(imageRouter.resolveThumbhash, { src: 'https://assets.example.com/images/test.jpg' }, { context: ctx }),
+    )
     expect(res.thumbhash).toBe('abc123')
     expect(res.width).toBe(100)
     expect(res.height).toBe(200)
@@ -129,15 +129,17 @@ describe('imageRouter.resolveThumbhash', () => {
 
   it('returns nulls when image is not found', async () => {
     const ctx = makePublicCtx({ db })
-    const res = (await call(
-      imageRouter.resolveThumbhash,
-      { src: 'https://assets.example.com/images/missing.jpg' },
-      { context: ctx },
-    )) as {
+    const res = unsafeCast<{
       thumbhash: string | null
       width: number | null
       height: number | null
-    }
+    }>(
+      await call(
+        imageRouter.resolveThumbhash,
+        { src: 'https://assets.example.com/images/missing.jpg' },
+        { context: ctx },
+      ),
+    )
     expect(res.thumbhash).toBeNull()
     expect(res.width).toBeNull()
     expect(res.height).toBeNull()
@@ -158,7 +160,7 @@ type CalendarAnswer = CalendarImageOutput
 
 async function callOg(input: { slug: string; category?: boolean }): Promise<OgAnswer> {
   const ctx = makePublicCtx({ db })
-  return (await call(imageRouter.og, input, { context: ctx })) as OgAnswer
+  return unsafeCast<OgAnswer>(await call(imageRouter.og, input, { context: ctx }))
 }
 
 async function callCalendar(input: {
@@ -168,7 +170,7 @@ async function callCalendar(input: {
   ifNoneMatch?: string
 }): Promise<CalendarAnswer> {
   const ctx = makePublicCtx({ db })
-  return (await call(imageRouter.calendar, input, { context: ctx })) as CalendarAnswer
+  return unsafeCast<CalendarAnswer>(await call(imageRouter.calendar, input, { context: ctx }))
 }
 
 describe('imageRouter.og', () => {
@@ -294,11 +296,9 @@ describe('imageRouter.calendar', () => {
 
   it('threads the localization locale through the envelope', async () => {
     const ctx = makePublicCtx({ db, localization: { locale: 'zh-TW', timeZone: 'Asia/Taipei' } })
-    const answer = (await call(
-      imageRouter.calendar,
-      { year: '2026', time: '0617', theme: 'light' },
-      { context: ctx },
-    )) as BinaryOk
+    const answer = unsafeCast<BinaryOk>(
+      await call(imageRouter.calendar, { year: '2026', time: '0617', theme: 'light' }, { context: ctx }),
+    )
     expect(answer.contentLanguage).toBe('zh-TW')
   })
 
@@ -343,9 +343,9 @@ describe('imageRouter.calendar', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('multipart/form-data')
     const form = await res.formData()
-    const serialized = JSON.parse(String(form.get('data'))) as {
-      json: { kind: string; contentType: string; etag: string }
-    }
+    const serialized = unsafeCast<{ json: { kind: string; contentType: string; etag: string } }>(
+      JSON.parse(assertString(form.get('data'))),
+    )
     expect(serialized.json.kind).toBe('ok')
     expect(serialized.json.contentType).toBe('image/png')
     expect(serialized.json.etag).toMatch(/^"[0-9a-f]{32}"$/)

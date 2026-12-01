@@ -159,6 +159,9 @@
   --status-draft-fg: #be185d;
   --status-draft-border: #f9a8d4;
 
+  --badge-bg: var(--brand);
+  --badge-fg: var(--primary-foreground);
+
   --diff-change-bg: var(--status-warn-bg);
   --diff-change-fg: var(--status-warn-fg);
   --diff-change-border: var(--status-warn-border);
@@ -643,11 +646,13 @@ pre.shiki span {
   --spacing-qr-dialog: 210px;
 
   --spacing-admin-content-min: calc(100vh - 4rem);
+  --spacing-tags-name-col: 28%;
 
   --spacing-dialog-max-h: 90vh;
   --spacing-dialog-max-h-sm: 60vh;
 
   --spacing-editor-pad-bottom: 60vh;
+  --spacing-lyrics-panel: 60vh;
 
   --spacing-content-main: 71%;
   --spacing-content-side: 29%;
@@ -720,6 +725,49 @@ pre.shiki span {
   --color-btn-destructive-hover-fg: var(--btn-destructive-hover-fg);
   --color-editor-accent: var(--editor-accent);
 
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-pill: 4rem;
+  --radius-addon: calc(var(--radius) - 5px);
+
+  --text-calendar: 0.8rem;
+  --leading-tooltip: 1.6;
+  --tracking-otp: 0.5em;
+
+  --aspect-og: 1200/630;
+
+  --container-dialog-viewport: calc(100% - 2rem);
+  --container-tooltip: min(24rem, calc(100vw - 1rem));
+
+  --drop-shadow-crop-handle: 0 1px 2px color-mix(in oklab, var(--color-black) 90%, transparent);
+  --drop-shadow-status-warn: 0 2px 10px var(--status-warn-fg);
+
+  --spacing-logo-max: min(80vw, 560px);
+  --spacing-tab-fill: calc(100% - 1px);
+  --spacing-sidebar-drawer: 90vw;
+  --spacing-sidebar-icon-collapsed: calc(var(--sidebar-width-icon) + 1.6rem);
+  --spacing-sidebar-icon-collapsed-bordered: calc(var(--sidebar-width-icon) + 1.6rem + 2px);
+  --spacing-sidebar-inset-clearance: calc(100% - var(--mobile-navbar-height));
+  --spacing-addon-button-nudge: 0.45rem;
+  --spacing-addon-kbd-nudge: 0.35rem;
+  --spacing-message-max: 85%;
+  --spacing-select-popup: max(8rem, var(--anchor-width));
+  --spacing-combobox-list: min(var(--available-height), 20rem);
+  --spacing-dialog-screen: calc(100dvh - 2rem);
+  --spacing-dialog-tall: 80vh;
+  --spacing-dialog-viewer: min(900px, 92dvh);
+  --spacing-dialog-top: 12vh;
+  --spacing-card-panel: 500px;
+  --ease-pop: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  --shadow-like-hover: 0 12px 32px -6px color-mix(in oklab, var(--color-black) 25%, transparent);
+  --spacing-heart: 1.1em;
+  --spacing-footer-gap: 0.5em;
+  --spacing-reply-top: 0.4rem;
+  --spacing-chip-pad-y: 0.15rem;
+  --text-chip: 0.9rem;
+  --leading-toc-title: 3.6rem;
+  --leading-toc: 1.8em;
+
   @keyframes comments-shimmer {
     0% {
       background-position: 200% 0;
@@ -728,6 +776,59 @@ pre.shiki span {
       background-position: -200% 0;
     }
   }
+}
+
+@utility transition-interactive {
+  transition-property: color, box-shadow;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility transition-interactive-bg {
+  transition-property: color, background-color, box-shadow;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility transition-filter {
+  transition-property: filter;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility transition-field {
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility image-dim {
+  filter: brightness(0.72) contrast(0.95) saturate(0.9);
+}
+
+@utility transition-like {
+  transition-property: transform, box-shadow, background-color, border-color;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility grid-cols-form-row {
+  grid-template-columns: 12rem minmax(0, 1fr);
+}
+
+[data-slot='calendar'] {
+  --cell-size: --spacing(8);
+}
+
+[data-slot='card-header'] {
+  grid-template-rows: auto auto;
+}
+[data-slot='card-header']:has([data-slot='card-action']) {
+  grid-template-columns: 1fr auto;
+}
+[data-sortable-motion] {
+  transform: var(--sortable-transform);
+  transition: var(--sortable-transition);
 }
 
 @media (prefers-reduced-motion: reduce) {

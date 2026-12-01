@@ -91,7 +91,7 @@ function SettingsNavItem({ id, label, icon, keywords }: SettingsNavItemProps) {
         )}
         {...props}
       >
-        {Icon ? <Icon className="mr-[7px] size-4 shrink-0" /> : null}
+        {Icon ? <Icon className="mr-1.75 size-4 shrink-0" /> : null}
         <span className="truncate">{label}</span>
       </button>
     </li>

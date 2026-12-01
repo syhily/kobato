@@ -39,7 +39,7 @@ describe('CalloutNodeComponent', () => {
 
   beforeEach(() => {
     editor = createTestEditor({ nodes: [CalloutNode], headless: false })
-    textEditor = createEditor({ namespace: 'callout-text', nodes: MINIMAL_NODES, onError: () => {} })
+    textEditor = createEditor({ namespace: 'callout-text', nodes: MINIMAL_NODES, onError: () => undefined })
   })
 
   function addCalloutNode(editor: LexicalEditor) {

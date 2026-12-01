@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { registerPasteHandler } from '@kobato/inkling/plugins/behaviour/register-paste-handler'
 import { createEditor, PASTE_COMMAND, type LexicalEditor } from 'lexical'
@@ -7,7 +8,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -34,18 +35,18 @@ describe('registerPasteHandler', () => {
     document.body.appendChild(input)
     const cleanup = registerPasteHandler(editor, {})
 
-    const event = { target: input } as unknown as ClipboardEvent
+    const event = unsafeCast<ClipboardEvent>({ target: input })
     expect(editor.dispatchCommand(PASTE_COMMAND, event)).toBe(true)
 
     cleanup()
 
-    expect(editor.dispatchCommand(PASTE_COMMAND, { target: input } as unknown as ClipboardEvent)).toBe(false)
+    expect(editor.dispatchCommand(PASTE_COMMAND, unsafeCast<ClipboardEvent>({ target: input }))).toBe(false)
   })
 
   it('lets paste events from ordinary targets fall through to Lexical', () => {
     const cleanup = registerPasteHandler(editor, {})
 
-    const event = { target: document.body } as unknown as ClipboardEvent
+    const event = unsafeCast<ClipboardEvent>({ target: document.body })
     expect(editor.dispatchCommand(PASTE_COMMAND, event)).toBe(false)
 
     cleanup()

@@ -59,7 +59,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 describe('adminRendersRouter.math', () => {
@@ -83,8 +83,8 @@ describe('adminRendersRouter.math', () => {
     expect(res.mathml).toBe('')
     expect(res.error).toMatchObject({
       messageKey: 'error.api.rawMessage',
-      params: { message: expect.stringContaining('KaTeX') },
     })
+    expect(res.error?.params?.message).toContain('KaTeX')
   })
 
   it('uses the typed render-failed descriptor for a non-Error throw', async () => {

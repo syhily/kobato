@@ -1,6 +1,7 @@
-import { InklingHostProvider, useInklingHost } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
 import { MusicPlayerCard } from '@kobato/inkling/cards/music-player/music-player'
 import { useMusicPlayers } from '@kobato/inkling/cards/use-music-players'
+import { InklingHostProvider, useInklingHost } from '@kobato/inkling/context/InklingHostContext'
 import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/inkling/headless/cards/music-player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 

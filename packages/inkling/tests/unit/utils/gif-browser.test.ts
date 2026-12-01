@@ -531,7 +531,7 @@ describe('createGifBrowser: search track', () => {
 
   it('schedules searches with the 600ms debounce', () => {
     const fetchPage = vi.fn<(url: string) => Promise<GifFetchOutcome>>(() => Promise.resolve(pageOutcome([])))
-    const schedule = vi.fn<GifScheduler['schedule']>(() => () => {})
+    const schedule = vi.fn<GifScheduler['schedule']>(() => () => undefined)
     const browser = createGifBrowser({ config: TEST_CONFIG, fetchPage, scheduler: { schedule } })
 
     browser.dispatch({ type: 'search', term: 'cat' })

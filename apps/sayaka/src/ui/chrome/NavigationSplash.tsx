@@ -101,6 +101,15 @@ export function NavigationSplash() {
     return null
   }
 
+  const splashStyle: { [key: `--${string}`]: string | undefined } = {
+    '--veil': veil === 0 ? '0' : '1',
+    '--veil-ms': `${FADE_OUT_MS}ms`,
+  }
+  const veilStyle: { [key: `--${string}`]: string | undefined } = {
+    '--veil': `${veil}`,
+    '--veil-ms': `${veilMs}ms`,
+  }
+
   return (
     <output
       aria-live="polite"
@@ -109,27 +118,25 @@ export function NavigationSplash() {
         'fixed inset-0 flex items-center justify-center',
         'bg-surface-body',
         'z-(--z-nav-splash)',
+        'opacity-(--veil)',
         'transition-opacity ease-out',
+        'duration-(--veil-ms)',
         'motion-reduce:transition-none',
       )}
-      style={{
-        opacity: veil === 0 ? 0 : 1,
-        transitionDuration: `${FADE_OUT_MS}ms`,
-      }}
+      style={splashStyle}
     >
-      <div className="relative aspect-[1237/300] w-[min(80vw,560px)]">
-        <BrandLogo alt="" className="h-full w-full select-none" draggable={false} />
+      <div className="relative aspect-1237/300 w-logo-max">
+        <BrandLogo alt="" fill draggable={false} />
         <div
           aria-hidden
           className={cn(
             'absolute inset-0 bg-surface-body',
+            'opacity-(--veil)',
             'transition-opacity ease-out',
+            'duration-(--veil-ms)',
             'motion-reduce:transition-none',
           )}
-          style={{
-            opacity: veil,
-            transitionDuration: `${veilMs}ms`,
-          }}
+          style={veilStyle}
         />
       </div>
     </output>

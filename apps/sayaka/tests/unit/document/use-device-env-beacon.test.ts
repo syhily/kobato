@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook } from '@tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -58,8 +59,8 @@ function stubCollectorEnv(
 type SendBeaconMock = ReturnType<typeof vi.fn<(url: string, data: BodyInit | null) => boolean>>
 
 async function sentPayload(sendBeacon: SendBeaconMock, callIndex = 0): Promise<Record<string, unknown>> {
-  const body = sendBeacon.mock.calls[callIndex]![1] as Blob
-  const envelope = JSON.parse(await body.text()) as { json: Record<string, unknown> }
+  const body = unsafeCast<Blob>(sendBeacon.mock.calls[callIndex]![1])
+  const envelope = unsafeCast<{ json: Record<string, unknown> }>(JSON.parse(await body.text()))
   return envelope.json
 }
 

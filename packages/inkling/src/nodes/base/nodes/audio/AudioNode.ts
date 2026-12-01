@@ -1,8 +1,4 @@
-import type {
-  CardSpecFieldMapFor,
-  DecoratorNodeProperty,
-  TransientPropSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { CardImportSpec } from '@kobato/inkling/nodes/base/import-spec'
 
 import { transientInitialFileProp, transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
@@ -65,14 +61,16 @@ export type AudioData = DecoratorNodeData<typeof audioProperties>
 
 export type SerializedAudioNode = SerializedGeneratedDecoratorNode<DecoratorNodeValueMap<typeof audioProperties>>
 
-// oxlint-disable-next-line typescript/no-empty-object-type
-export interface BaseAudioNode extends CardSpecFieldMapFor<typeof audioTransientProps> {}
 export class BaseAudioNode extends generateDecoratorNode({
   nodeType: 'audio',
   properties: audioProperties,
   defaultRenderFn: renderAudioNode,
   importSpec: audioImportSpec,
-}) {}
+}) {
+  declare __triggerFileDialog: boolean
+  declare triggerFileDialog: boolean
+  declare __initialFile: File | undefined
+}
 
 export const $createBaseAudioNode = (dataset: AudioData = {}) => {
   return new BaseAudioNode(dataset)

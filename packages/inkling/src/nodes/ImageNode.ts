@@ -9,7 +9,7 @@ export { INSERT_IMAGE_COMMAND } from '@kobato/inkling/nodes/cards/card-commands'
 export type { ImageNodeDataset } from '@kobato/inkling/nodes/cards/card-commands'
 
 export const ImageNode = assembleCardNodeOnce(imageDeclaration)
-export type ImageNode = InstanceType<typeof ImageNode>
-export const $createImageNode = (dataset: ImageNodeDataset = {}, key?: NodeKey): ImageNode => {
+export type ImageNodeInstance = InstanceType<typeof ImageNode>
+export const $createImageNode = (dataset: ImageNodeDataset = {}, key?: NodeKey): ImageNodeInstance => {
   return new ImageNode(dataset, key)
 }

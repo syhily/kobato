@@ -11,7 +11,10 @@ const queryMocks = mockTanstackQuery()
 
 queryMocks.query = {
   data: null as { revisions: AdminRevisionDto[] } | null,
+  isLoading: false,
+  isPending: false,
   isFetching: false,
+  isError: false,
   error: null as unknown,
   refetch: vi.fn(),
 }
@@ -20,7 +23,15 @@ const noop = () => undefined
 
 describe('snapshot: RevisionHistoryDrawer', () => {
   it('renders the "历史版本" trigger button (closed sheet emits no body on SSR)', () => {
-    queryMocks.query = { data: null, isFetching: false, error: null, refetch: vi.fn() }
+    queryMocks.query = {
+      data: null,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderToHtml(
         <RevisionHistoryDrawer
@@ -36,7 +47,15 @@ describe('snapshot: RevisionHistoryDrawer', () => {
   })
 
   it('renders the page-variant trigger', () => {
-    queryMocks.query = { data: null, isFetching: false, error: null, refetch: vi.fn() }
+    queryMocks.query = {
+      data: null,
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderToHtml(
         <RevisionHistoryDrawer
@@ -56,7 +75,15 @@ describe('snapshot: RevisionHistoryDrawer', () => {
       makeRevision({ id: 'r1', revisionNo: 3, status: 'published', clientRevisionToken: 'tok-3' }),
       makeRevision({ id: 'r2', revisionNo: 2, status: 'draft', clientRevisionToken: 'tok-2' }),
     ]
-    queryMocks.query = { data: { revisions }, isFetching: false, error: null, refetch: vi.fn() }
+    queryMocks.query = {
+      data: { revisions },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderToHtml(
         <RevisionHistoryDrawer
@@ -77,7 +104,15 @@ describe('snapshot: RevisionHistoryDrawer', () => {
   })
 
   it('renders the empty-history row when the query resolves with no revisions', () => {
-    queryMocks.query = { data: { revisions: [] }, isFetching: false, error: null, refetch: vi.fn() }
+    queryMocks.query = {
+      data: { revisions: [] },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(
       renderToHtml(
         <RevisionHistoryDrawer

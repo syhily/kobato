@@ -32,7 +32,7 @@ afterEach(async () => {
   __resetStorageBackendsForTests()
   memory.reset()
   await flushAuditLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 let seq = 0

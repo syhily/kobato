@@ -1,12 +1,16 @@
 import type { Env } from '@kobato/server/http/hono-env'
+import type { HandlerContext } from '@kobato/server/http/orpc-base'
+import type { Context } from 'hono'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
+import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { Hono } from 'hono'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 let capturedContext: unknown
 const handlerHandleMock =
-  vi.fn<(_req: Request, opts: { context: any }) => Promise<{ matched: boolean; response?: Response }>>()
+  vi.fn<(_req: Request, opts: { context: HandlerContext }) => Promise<{ matched: boolean; response?: Response }>>()
 
 function RPCHandlerMock() {
   return { handle: handlerHandleMock }
@@ -25,12 +29,12 @@ vi.mock('@kobato/server/domains/settings/services/hydrate', () => ({
 }))
 
 vi.mock('@kobato/server/http/middlewares/csrf', () => ({
-  csrfGuard: vi.fn(async (_c: any, next: () => Promise<void>) => next()),
+  csrfGuard: vi.fn(async (_c: Context<Env>, next: () => Promise<void>) => next()),
 }))
 
 vi.mock('@kobato/server/http/middlewares/dynamic-body-limit', () => ({
-  dynamicBodyLimit: vi.fn(({ onError }: { onError?: (c: any) => Response }) => {
-    return async (c: any, next: () => Promise<void>) => {
+  dynamicBodyLimit: vi.fn(({ onError }: { onError?: (c: Context<Env>) => Response }) => {
+    return async (c: Context<Env>, next: () => Promise<void>) => {
       const contentLength = Number(c.req.raw.headers.get('content-length') || '0')
       const maxSize = 10 * 1024 * 1024
       if (contentLength > maxSize) {
@@ -54,14 +58,17 @@ describe('createApiApp', () => {
     const { createApiApp } = await import('@kobato/server/http/app')
     const app = new Hono<Env>()
     app.use('*', async (c, next) => {
-      c.set('requestContext', {
-        session: { id: 'session-1' },
-        viewer: null,
-        clientAddress: '127.0.0.1',
-        requestFacts: extractRequestFacts(c.req.raw),
-        db: {},
-        pool: {},
-      } as unknown as Env['Variables']['requestContext'])
+      c.set(
+        'requestContext',
+        unsafeCast<Env['Variables']['requestContext']>({
+          session: { id: 'session-1' },
+          viewer: null,
+          clientAddress: '127.0.0.1',
+          requestFacts: extractRequestFacts(c.req.raw),
+          db: {},
+          pool: {},
+        }),
+      )
       await next()
     })
     app.route('/', createApiApp())
@@ -106,8 +113,8 @@ describe('createApiApp', () => {
       viewer: null,
       clientAddress: '127.0.0.1',
       session: { id: 'session-1' },
-      responseHeaders: expect.any(Headers),
     })
+    expect(assertRecord(capturedContext).responseHeaders).toBeInstanceOf(Headers)
   })
 
   it('rejects oversized requests with the custom error body', async () => {
@@ -121,7 +128,7 @@ describe('createApiApp', () => {
     })
 
     expect(res.status).toBe(413)
-    const body = (await res.json()) as { error: { message: string } }
+    const body = unsafeCast<{ error: { message: string } }>(await res.json())
     expect(body.error.message).toBe('请求体过大')
   })
 })

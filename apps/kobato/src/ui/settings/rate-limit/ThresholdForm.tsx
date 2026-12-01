@@ -52,26 +52,31 @@ function WindowEditCell({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        className={cn(
-          'flex h-7 items-center justify-between gap-1 rounded-md border border-line-muted bg-transparent px-2 text-xs shadow-xs transition-[color,box-shadow] outline-none',
-          'focus-visible:border-ring focus-visible:shadow-focus',
-        )}
-      >
-        <span className="min-w-[3ch]">
-          {matchedOption === undefined
-            ? t('admin.settings.rateLimit.seconds', { seconds: currentValue })
-            : t(matchedOption.labelId)}
-        </span>
-        <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />
-      </PopoverTrigger>
-      <PopoverContent className="w-52 p-2" align="start">
+        render={
+          <button
+            type="button"
+            className={cn(
+              'flex h-7 items-center justify-between gap-1 rounded-md border border-line-muted bg-transparent px-2 text-xs shadow-xs transition-interactive outline-none',
+              'focus-visible:border-ring focus-visible:shadow-focus',
+            )}
+          >
+            <span className="min-w-3ch">
+              {matchedOption === undefined
+                ? t('admin.settings.rateLimit.seconds', { seconds: currentValue })
+                : t(matchedOption.labelId)}
+            </span>
+            <ChevronDownIcon className="size-3.5 shrink-0 opacity-50" />
+          </button>
+        }
+      />
+      <PopoverContent width="md" padding="comfortable" align="start">
         <div className="flex flex-col gap-2">
           <SettingsInput
             flushOnBlur={flushOnBlur}
             type="number"
             min={rateLimitBounds.windowSeconds.min}
             max={rateLimitBounds.windowSeconds.max}
-            className="h-7 text-xs"
+            size="xs"
             value={currentValue}
             onChange={(e) => {
               const val = e.target.value === '' ? rateLimitBounds.windowSeconds.min : Number(e.target.value)
@@ -120,18 +125,21 @@ function AttemptsEditCell({
     ?.message
 
   return (
-    <SettingsInput
-      flushOnBlur={flushOnBlur}
-      type="number"
-      min={rateLimitBounds.maxAttempts.min}
-      max={rateLimitBounds.maxAttempts.max}
-      className={cn('h-7 w-16 text-xs', error && 'border-destructive')}
-      value={currentValue}
-      onChange={(e) => {
-        const val = e.target.value === '' ? rateLimitBounds.maxAttempts.min : Number(e.target.value)
-        form.setValue(fieldName, val, { shouldDirty: true, shouldValidate: true })
-      }}
-    />
+    <div className="w-16">
+      <SettingsInput
+        flushOnBlur={flushOnBlur}
+        type="number"
+        min={rateLimitBounds.maxAttempts.min}
+        max={rateLimitBounds.maxAttempts.max}
+        size="xs"
+        aria-invalid={error ? true : undefined}
+        value={currentValue}
+        onChange={(e) => {
+          const val = e.target.value === '' ? rateLimitBounds.maxAttempts.min : Number(e.target.value)
+          form.setValue(fieldName, val, { shouldDirty: true, shouldValidate: true })
+        }}
+      />
+    </div>
   )
 }
 
@@ -162,10 +170,14 @@ function BucketRow({
         <div className="flex items-center gap-2">
           <span className="font-medium">{t(BUCKET_META[bucketKey].titleId)}</span>
           <Popover>
-            <PopoverTrigger className="inline-flex cursor-help">
-              <InfoIcon className="size-3.5 text-muted-foreground" />
-            </PopoverTrigger>
-            <PopoverContent side="top" className="w-max max-w-xs px-3 py-2 text-xs">
+            <PopoverTrigger
+              render={
+                <button type="button" className="inline-flex cursor-help">
+                  <InfoIcon className="size-3.5 text-muted-foreground" />
+                </button>
+              }
+            />
+            <PopoverContent side="top" width="hint" padding="hint" size="sm">
               {t(BUCKET_META[bucketKey].descriptionId)}
             </PopoverContent>
           </Popover>
@@ -174,10 +186,10 @@ function BucketRow({
       <TableCell>
         <WindowEditCell bucketKey={bucketKey} form={form} flushOnBlur={flushOnBlur} />
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell align="right">
         <AttemptsEditCell bucketKey={bucketKey} form={form} flushOnBlur={flushOnBlur} />
       </TableCell>
-      <TableCell className="w-10 text-right">
+      <TableCell align="right">
         <button
           type="button"
           onClick={resetToDefaults}
@@ -205,12 +217,20 @@ function BucketTable({
   const { t } = useI18n()
   return (
     <Table>
+      <colgroup>
+        <col />
+        <col />
+        <col className="w-24" />
+        <col className="w-10" />
+      </colgroup>
       <TableHeader>
         <TableRow>
-          <TableHead className="min-w-[140px]">{t('admin.settings.rateLimit.table.scenario')}</TableHead>
+          <TableHead>
+            <div className="min-w-31">{t('admin.settings.rateLimit.table.scenario')}</div>
+          </TableHead>
           <TableHead>{t('admin.settings.rateLimit.table.window')}</TableHead>
-          <TableHead className="w-24 text-right">{t('admin.settings.rateLimit.table.maxAttempts')}</TableHead>
-          <TableHead className="w-10" />
+          <TableHead align="right">{t('admin.settings.rateLimit.table.maxAttempts')}</TableHead>
+          <TableHead />
         </TableRow>
       </TableHeader>
       <TableBody>

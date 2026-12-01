@@ -41,7 +41,7 @@ export function HomeLayoutBody({
   const hasSidebar = sidebarSettings.widgets.some((w) => w.enabled)
 
   return (
-    <div className="pt-4 pb-0 md:pt-6 md:pb-0 lg:px-2 2xl:px-12 2xl:pt-12 2xl:pb-0">
+    <div className="pt-4 pb-0 md:pt-6 lg:px-2 2xl:px-12 2xl:pt-12">
       {pageNum === 1 && <FeaturePosts posts={featurePosts} />}
       <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
         <div className="-mx-3 flex flex-wrap">
@@ -116,7 +116,7 @@ export function PostListingBody({
 }: PostListingBodyProps) {
   const { t } = useI18n()
   return (
-    <div className="py-4 md:py-6 lg:px-2 2xl:px-12 2xl:py-12">
+    <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
       <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
         <div className="mb-4 lg:mb-6">
           <h1 className={cn(postTitleClass, 'font-bold')}>{title}</h1>
@@ -189,7 +189,7 @@ function FeaturePost({ post, first = false }: { post: ListingPostCard; first?: b
       <div className="relative block aspect-3/2 flex-1 shrink-0 overflow-hidden">
         <Link
           to={post.permalink}
-          className="group absolute inset-0 rounded-[inherit] border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
+          className="group absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
           prefetch="intent"
         >
           <Image
@@ -199,16 +199,18 @@ function FeaturePost({ post, first = false }: { post: ListingPostCard; first?: b
             height={first ? 500 : 300}
             thumbhash={post.coverThumbhash}
             sizes={first ? '(max-width: 1024px) 100vw, 67vw' : '(max-width: 1024px) 50vw, 33vw'}
-            className="block size-full object-cover"
+            fill
+            fit="cover"
+            block
           />
-          <div className="absolute inset-0 size-full bg-surface-secondary/60 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-[0.22]" />
+          <div className="absolute inset-0 size-full bg-surface-secondary/60 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-22" />
         </Link>
       </div>
       <div className="absolute inset-x-0 bottom-0 z-1 flex flex-none flex-col p-2 md:p-4">
         <div className="flex flex-none flex-col">
           <Link
             to={post.permalink}
-            className="m-0 mb-2 line-clamp-2 block text-base leading-body font-semibold text-ink-on-dark hover:text-ink-on-dark hover:[text-shadow:var(--brand)_1px_0_4px] md:text-xl"
+            className="m-0 mb-2 block overflow-hidden text-base leading-body font-semibold text-ink-on-dark hover:text-shadow-brand-glow md:text-xl"
             prefetch="intent"
           >
             {post.title}
@@ -254,7 +256,7 @@ export function PostCards({
             <div className="relative block aspect-3/2 w-1/2 shrink-0 overflow-hidden md:w-5/12">
               <Link
                 to={post.permalink}
-                className="absolute inset-0 rounded-[inherit] border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
+                className="absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
                 prefetch="intent"
               >
                 <Image
@@ -264,7 +266,9 @@ export function PostCards({
                   height={400}
                   thumbhash={post.coverThumbhash}
                   sizes="(max-width: 768px) 50vw, 42vw"
-                  className="block size-full object-cover"
+                  fill
+                  fit="cover"
+                  block
                 />
               </Link>
               <div className="absolute inset-x-0 top-0 z-2 flex items-center text-ink-on-dark">
@@ -353,7 +357,7 @@ export function PostSquare({ post, first, listingNowIso }: PostSquareProps) {
         <div className={cn('relative block flex-1 shrink-0 overflow-hidden', first ? 'aspect-36/17' : 'aspect-square')}>
           <Link
             to={post.permalink}
-            className="group absolute inset-0 rounded-[inherit] border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
+            className="group absolute inset-0 rounded-inherit border-0 bg-black/10 bg-cover bg-center bg-no-repeat"
             prefetch="intent"
           >
             <Image
@@ -367,14 +371,16 @@ export function PostSquare({ post, first, listingNowIso }: PostSquareProps) {
                   ? '(max-width: 768px) 100vw, (max-width: 1280px) 67vw, 50vw'
                   : '(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw'
               }
-              className="block size-full object-cover"
+              fill
+              fit="cover"
+              block
             />
-            <div className="absolute inset-0 size-full bg-surface-secondary/60 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-[0.22]" />
+            <div className="absolute inset-0 size-full bg-surface-secondary/60 opacity-60 transition-opacity duration-300 ease-in-out group-hover:opacity-22" />
           </Link>
         </div>
         <div className="absolute inset-x-0 bottom-0 z-1 flex flex-none flex-col p-2 md:px-4 md:py-3">
           <Link to={post.permalink} className="flex flex-none flex-col" prefetch="intent">
-            <div className="m-0 mb-2 line-clamp-2 block leading-body font-semibold text-ink-on-dark hover:text-ink-on-dark hover:[text-shadow:var(--brand)_1px_0_4px]">
+            <div className="m-0 mb-2 block overflow-hidden leading-body font-semibold text-ink-on-dark hover:text-shadow-brand-glow">
               {post.title}
             </div>
             <div className="font-number flex flex-1 text-sm text-ink-on-dark">

@@ -13,9 +13,11 @@ export interface LabelledRadioProps {
 export function LabelledRadio({ id, value, label, description, disabled }: LabelledRadioProps) {
   return (
     <div className="flex items-start gap-3">
-      <RadioGroupItem id={id} value={value} disabled={disabled} className="mt-1" aria-labelledby={`${id}-label`} />
+      <div className="pt-1">
+        <RadioGroupItem id={id} value={value} disabled={disabled} aria-labelledby={`${id}-label`} />
+      </div>
       <div className="flex flex-col gap-1">
-        <Label id={`${id}-label`} htmlFor={id} className="font-medium">
+        <Label id={`${id}-label`} htmlFor={id}>
           {label}
         </Label>
         <p className="text-xs text-muted-foreground">{description}</p>
@@ -41,7 +43,9 @@ export function LabelledRadioCard({ id, value, label, description, active }: Lab
         active ? 'border-primary ring-1 ring-primary/30' : 'hover:bg-accent/40',
       )}
     >
-      <RadioGroupItem id={id} value={value} className="mt-0.5" aria-labelledby={`${id}-label`} />
+      <div className="pt-0.5">
+        <RadioGroupItem id={id} value={value} aria-labelledby={`${id}-label`} />
+      </div>
       <div className="grid gap-0.5 text-sm leading-tight">
         <span id={`${id}-label`} className="font-medium">
           {label}

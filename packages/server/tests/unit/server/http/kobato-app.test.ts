@@ -1,6 +1,7 @@
 import type { ServerType } from '@hono/node-server'
 import type { AddressInfo } from 'node:net'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
 import { serverConfig } from '@kobato/server/infra/config'
 import { root } from '@kobato/server/infra/logger'
@@ -44,7 +45,7 @@ function nonceFromCsp(csp: string | null): string | undefined {
 describe('createKobatoApp', () => {
   beforeEach(() => {
     configureMiddlewareMock.mockReset()
-    vi.stubEnv('DEV', false as never)
+    vi.stubEnv('DEV', unsafeCast<never>(false))
   })
 
   afterEach(() => {
@@ -75,12 +76,15 @@ describe('createKobatoApp', () => {
     expect(await asset.text()).toBe('export const ready = true')
 
     for (const path of ['/admin', '/admin/posts', '/editor/post/new']) {
-      expect((await app.request(path)).status, path).toBe(200)
+      const awaited1 = await app.request(path)
+      expect(awaited1.status, path).toBe(200)
     }
     for (const path of ['/', '/archives', '/assets/x.js', '/admin/assets/missing.js']) {
-      expect((await app.request(path)).status, path).toBe(404)
+      const awaited2 = await app.request(path)
+      expect(awaited2.status, path).toBe(404)
     }
-    expect((await app.request('/admin', { method: 'POST' })).status).toBe(404)
+    const awaited3 = await app.request('/admin', { method: 'POST' })
+    expect(awaited3.status).toBe(404)
   })
 })
 
@@ -89,7 +93,7 @@ describe('listenKobato', () => {
 
   beforeEach(() => {
     serveMock.mockReset()
-    serveMock.mockReturnValue(fakeServer as unknown as ServerType)
+    serveMock.mockReturnValue(unsafeCast<ServerType>(fakeServer))
   })
 
   it('binds the configured host and port to the app fetch handler without touching the global objects', async () => {
@@ -103,7 +107,7 @@ describe('listenKobato', () => {
     expect(options.hostname).toBe(serverConfig.server.host)
     expect(options.overrideGlobalObjects).toBe(false)
     expect(options.serverOptions).toBe(HTTP_SERVER_OPTIONS)
-    const fetchHandler = options.fetch as (request: Request) => Promise<Response>
+    const fetchHandler = unsafeCast<(request: Request) => Promise<Response>>(options.fetch)
     const res = await fetchHandler(new Request('http://127.0.0.1/nowhere'))
     expect(res.status).toBe(404)
   })
@@ -114,7 +118,7 @@ describe('listenKobato', () => {
       listenKobato(createKobatoApp(assetsRoot))
 
       const onListening = serveMock.mock.calls[0]![1]!
-      onListening({ address: '127.0.0.1', family: 'IPv4', port: 4321 } as AddressInfo)
+      onListening(unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 4321 }))
 
       expect(infoSpy).toHaveBeenCalledWith({ port: 4321 }, '🚀 Backend server started')
       expect(infoSpy).toHaveBeenCalledWith({ url: 'http://127.0.0.1:4321' }, '🌍 Local server URL')
@@ -140,7 +144,7 @@ describe('listenKobato', () => {
     })
     expect(restartOptions).toEqual(coldBootOptions)
     for (const fetchHandler of [coldBootFetch, restartFetch]) {
-      const res = await (fetchHandler as (request: Request) => Promise<Response>)(
+      const res = await unsafeCast<(request: Request) => Promise<Response>>(fetchHandler)(
         new Request('http://127.0.0.1/nowhere'),
       )
       expect(res.status).toBe(404)

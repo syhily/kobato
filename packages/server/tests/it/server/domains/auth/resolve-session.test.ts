@@ -1,6 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSessionData } from '@kobato/server/domains/auth/session-storage'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -50,7 +51,7 @@ function requestWithCookie(cookie: string): Request {
 }
 
 function legacyUser(id: string, name = 'legacy', email = 'legacy@example.com') {
-  return { id, name, email, website: null } as BlogSessionData['user']
+  return unsafeCast<BlogSessionData['user']>({ id, name, email, website: null })
 }
 
 describe('auth/primitives — resolveSessionContext (real session storage + db)', () => {
@@ -103,11 +104,11 @@ describe('auth/primitives — resolveSessionContext (real session storage + db)'
   it('returns dirty=true and clears user when the back-compat lookup throws', async () => {
     const u = await seedUser()
     const { cookie } = await sessionCookie({ user: legacyUser(String(u.id)) }, { userId: u.id })
-    const brokenDb = {
+    const brokenDb = unsafeCast<Database>({
       select: () => {
         throw new Error('connection lost')
       },
-    } as unknown as Database
+    })
 
     const result = await resolveSessionContext(brokenDb, requestWithCookie(cookie))
 

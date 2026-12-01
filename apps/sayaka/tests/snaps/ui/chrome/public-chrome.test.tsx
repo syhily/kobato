@@ -9,7 +9,7 @@ describe('snapshot: BaseLayout shell', () => {
   it('renders the default chrome (footer on, anonymous)', () => {
     const html = renderInRouter(
       <BaseLayout currentUser={null} pathname="/" search="">
-        <div className="page-body">page body</div>
+        <div className="typeset-post">page body</div>
       </BaseLayout>,
       '/',
     )
@@ -22,7 +22,7 @@ describe('snapshot: BaseLayout shell', () => {
   it('renders without the footer when explicitly disabled (page detail)', () => {
     const html = renderInRouter(
       <BaseLayout currentUser={null} footer={false} pathname="/about" search="">
-        <div className="page-body">about body</div>
+        <div className="typeset-post">about body</div>
       </BaseLayout>,
       '/about',
     )
@@ -33,7 +33,7 @@ describe('snapshot: BaseLayout shell', () => {
   it('renders the admin variant of the chrome', () => {
     const html = renderInRouter(
       <BaseLayout currentUser={adminUser} pathname="/posts/hello" search="">
-        <div className="page-body">post body</div>
+        <div className="typeset-post">post body</div>
       </BaseLayout>,
       '/posts/hello',
     )

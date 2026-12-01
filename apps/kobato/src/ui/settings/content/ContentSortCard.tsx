@@ -52,7 +52,7 @@ export function ContentSortCard({ content }: { content: ContentSettings }) {
             name="postSortBy"
             render={({ field }) => (
               <SettingsSelect name={field.name} value={field.value} onValueChange={field.onChange} save={save}>
-                <SelectTrigger id="content-post-sort-by" className="w-full">
+                <SelectTrigger id="content-post-sort-by" full>
                   <SelectValue>
                     {(value: string | null) => {
                       const option = SORT_BY_ITEMS.find((o) => o.value === value)
@@ -77,7 +77,7 @@ export function ContentSortCard({ content }: { content: ContentSettings }) {
             name="postSort"
             render={({ field }) => (
               <SettingsSelect name={field.name} value={field.value} onValueChange={field.onChange} save={save}>
-                <SelectTrigger id="content-post-sort" className="w-full">
+                <SelectTrigger id="content-post-sort" full>
                   <SelectValue>
                     {(value: string | null) => {
                       const option = SORT_DIR_ITEMS.find((o) => o.value === value)
@@ -114,7 +114,7 @@ export function ContentSortCard({ content }: { content: ContentSettings }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="content-post-feature-enabled" className="font-normal">
+            <FieldLabel htmlFor="content-post-feature-enabled">
               {t('admin.settings.content.sort.featureLabel')}
             </FieldLabel>
           </div>

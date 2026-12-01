@@ -22,7 +22,7 @@ function createTestEditor() {
   return createEditor({
     namespace: 'test',
     nodes: DEFAULT_NODES,
-    onError: () => {},
+    onError: () => undefined,
     theme: {},
   })
 }

@@ -19,6 +19,7 @@ const fileStoreMock = vi.hoisted(() => ({
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import { get, through } from '@kobato/server/infra/cache/registry'
 import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
@@ -47,7 +48,7 @@ let reader: TestMetricReader
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', true as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
   __resetTraceFacadeForTests()
   __resetMemoryCacheForTests()
   fileStoreMock.getItemWithExpiry.mockResolvedValue(null)
@@ -65,7 +66,7 @@ beforeEach(async () => {
   const exporter = {
     export(batch: ReadableSpan[], cb: (result: { code: number }) => void) {
       spans.push(...batch)
-      return spanExporter.export(batch, cb as never)
+      return spanExporter.export(batch, unsafeCast<never>(cb))
     },
     shutdown: () => spanExporter.shutdown(),
     forceFlush: () => spanExporter.forceFlush(),

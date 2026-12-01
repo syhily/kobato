@@ -31,10 +31,12 @@ beforeEach(() => {
   resetFontCache()
   mkdirSync(FONT_DIR, { recursive: true })
   rmSync(OG_FONT_PATH, { force: true })
-  setBlogSettingsBundleForTests({
-    ...TEST_BLOG_SETTINGS_BUNDLE,
-    fonts: { ...TEST_BLOG_SETTINGS_BUNDLE.fonts, og: { family: 'OPPO Sans' } },
-  } as typeof TEST_BLOG_SETTINGS_BUNDLE)
+  setBlogSettingsBundleForTests(
+    unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      fonts: { ...TEST_BLOG_SETTINGS_BUNDLE.fonts, og: { family: 'OPPO Sans' } },
+    }),
+  )
 })
 
 afterAll(() => {

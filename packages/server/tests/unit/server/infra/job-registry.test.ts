@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const {
@@ -41,7 +42,7 @@ describe('job registry', () => {
     const dbA = {}
     const dbB = {}
     let current = { db: dbA }
-    setJobHandleGetter({ getDatabaseHandle: () => current as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>(current) })
 
     expect(jobDb()).toBe(dbA)
     current = { db: dbB }
@@ -50,7 +51,7 @@ describe('job registry', () => {
 
   it('arms every registered job exactly once per start', () => {
     const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => ({ db }) as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
     registerJob({ name: 'test.job-a', nextDelayMs: () => 1_000, run })
     registerJob({ name: 'test.job-b', nextDelayMs: () => 2_000, run })
@@ -67,7 +68,7 @@ describe('job registry', () => {
 
   it('nudge is a no-op before boot start — it never creates the job', () => {
     const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => ({ db }) as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     registerJob({ name: 'test.nudged', nextDelayMs: () => 1_000, run: vi.fn() })
 
     nudgeRegisteredJob('test.nudged')
@@ -79,7 +80,7 @@ describe('job registry', () => {
 
   it('scheduleRegisteredJob creates-or-reschedules a single registered job', () => {
     const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => ({ db }) as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
     registerJob({ name: 'test.single', nextDelayMs: () => 5_000, run })
 
@@ -92,7 +93,7 @@ describe('job registry', () => {
 
   it('re-registering a name replaces the entry and keeps an armed job armed exactly once', () => {
     const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => ({ db }) as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const runV1 = vi.fn()
     const runV2 = vi.fn()
     registerJob({ name: 'test.replaced', nextDelayMs: () => 10_000, run: runV1 })
@@ -111,7 +112,7 @@ describe('job registry', () => {
 
   it('re-registering an unarmed name leaves the entry unarmed', () => {
     const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => ({ db }) as never })
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
 
     registerJob({ name: 'test.unarmed', nextDelayMs: () => 1_000, run: vi.fn() })
@@ -121,7 +122,7 @@ describe('job registry', () => {
   it('carries the registered entries, armed instances included, to a re-evaluated registry under the dev host', async () => {
     const db = {}
     const run = vi.fn()
-    const handle = { getDatabaseHandle: () => ({ db }) as never }
+    const handle = { getDatabaseHandle: () => unsafeCast<never>({ db }) }
     __installDevHostStateForTests()
     vi.resetModules()
     const first = await import('@kobato/server/infra/job-registry')

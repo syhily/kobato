@@ -1,5 +1,6 @@
 import type { ObservabilitySettingsSlice } from '@kobato/server/domains/observability/config'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   TEST_BLOG_SETTINGS_BUNDLE,
   resetBlogSettingsForTests,
@@ -9,14 +10,24 @@ import { observabilityConnectionFingerprint } from '@kobato/server/domains/obser
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const clientMock = vi.hoisted(() => ({
-  listStreams: vi.fn(),
-  setStreamRetention: vi.fn(),
-  createO2Client: vi.fn(),
+  listStreams:
+    vi.fn<
+      (
+        type: import('@kobato/server/domains/observability/o2-client').O2StreamType,
+      ) => Promise<Array<{ name: string; retentionDays: number | null }>>
+    >(),
+  setStreamRetention: vi.fn<(stream: string, type: string, days: number) => Promise<void>>(),
+  createO2Client:
+    vi.fn<
+      (
+        config: import('@kobato/server/domains/observability/o2-client').O2ClientConfig,
+      ) => import('@kobato/server/domains/observability/o2-client').O2Client
+    >(),
 }))
 
 const createO2Client = vi
   .spyOn(await import('@kobato/server/domains/observability/o2-client'), 'createO2Client')
-  .mockImplementation((...args: unknown[]) => clientMock.createO2Client(...(args as [])))
+  .mockImplementation((...args: Parameters<typeof clientMock.createO2Client>) => clientMock.createO2Client(...args))
 afterAll(() => {
   createO2Client.mockRestore()
 })
@@ -70,10 +81,12 @@ beforeEach(() => {
   clientMock.createO2Client.mockReset()
   clientMock.listStreams.mockResolvedValue([])
   clientMock.setStreamRetention.mockResolvedValue(undefined)
-  clientMock.createO2Client.mockReturnValue({
-    listStreams: clientMock.listStreams,
-    setStreamRetention: clientMock.setStreamRetention,
-  })
+  clientMock.createO2Client.mockReturnValue(
+    unsafeCast<import('@kobato/server/domains/observability/o2-client').O2Client>({
+      listStreams: clientMock.listStreams,
+      setStreamRetention: clientMock.setStreamRetention,
+    }),
+  )
   __resetObservabilityRetentionForTests()
 })
 

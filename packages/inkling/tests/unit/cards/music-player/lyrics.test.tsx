@@ -65,20 +65,22 @@ describe('cards/music-player/lyrics', () => {
   describe('LyricsPanel', () => {
     it('renders every line', () => {
       const html = renderToStaticMarkup(
-        <LyricsPanel currentTime={0} lrc="[00:10.00]First\n[00:20.00]Second" onSeek={() => {}} />,
+        <LyricsPanel currentTime={0} lrc="[00:10.00]First\n[00:20.00]Second" onSeek={() => undefined} />,
       )
       expect(html).toContain('First')
       expect(html).toContain('Second')
     })
 
     it('renders nothing when no line parses', () => {
-      const html = renderToStaticMarkup(<LyricsPanel currentTime={0} lrc="no timestamps here" onSeek={() => {}} />)
+      const html = renderToStaticMarkup(
+        <LyricsPanel currentTime={0} lrc="no timestamps here" onSeek={() => undefined} />,
+      )
       expect(html).toBe('')
     })
 
     it('highlights the line matching currentTime', () => {
       const html = renderToStaticMarkup(
-        <LyricsPanel currentTime={25} lrc="[00:10.00]A\n[00:20.00]B\n[00:30.00]C" onSeek={() => {}} />,
+        <LyricsPanel currentTime={25} lrc="[00:10.00]A\n[00:20.00]B\n[00:30.00]C" onSeek={() => undefined} />,
       )
       const buttons = html.split('<button')
       const active = buttons.find((fragment) => fragment.includes('text-brand'))
@@ -86,7 +88,7 @@ describe('cards/music-player/lyrics', () => {
     })
 
     it('highlights nothing before the first timestamp', () => {
-      const html = renderToStaticMarkup(<LyricsPanel currentTime={5} lrc="[00:10.00]A" onSeek={() => {}} />)
+      const html = renderToStaticMarkup(<LyricsPanel currentTime={5} lrc="[00:10.00]A" onSeek={() => undefined} />)
       expect(html).not.toContain('text-brand')
     })
   })

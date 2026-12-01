@@ -50,7 +50,7 @@ describe('getAcceptableMimeTypes', () => {
 
 describe('getEditorAcceptableMimeTypes', () => {
   it('builds the map from the editor’s registered card nodes × the host config', () => {
-    const editor = createEditor({ nodes: [ImageNode, VideoNode], onError: () => {} })
+    const editor = createEditor({ nodes: [ImageNode, VideoNode], onError: () => undefined })
 
     const acceptable = getEditorAcceptableMimeTypes(editor, { image: { mimeTypes: ['image/png'] } })
 
@@ -58,7 +58,7 @@ describe('getEditorAcceptableMimeTypes', () => {
   })
 
   it('returns an empty map for an editor with no card nodes', () => {
-    const editor = createEditor({ onError: () => {} })
+    const editor = createEditor({ onError: () => undefined })
 
     expect(getEditorAcceptableMimeTypes(editor, { image: { mimeTypes: ['image/png'] } })).toEqual({})
   })
@@ -113,7 +113,7 @@ describe('claimDroppedFiles', () => {
 
 describe('file-drop routing (the plugin’s composition)', () => {
   it('claims configured mimes for registered cards and drops everything else', () => {
-    const editor = createEditor({ nodes: [ImageNode, VideoNode], onError: () => {} })
+    const editor = createEditor({ nodes: [ImageNode, VideoNode], onError: () => undefined })
     const acceptable = getEditorAcceptableMimeTypes(editor, { image: { mimeTypes: ['image/png'] } })
 
     const png = file('photo.png', 'image/png')
@@ -126,7 +126,7 @@ describe('file-drop routing (the plugin’s composition)', () => {
   })
 
   it('drops files whose only claimant is not registered in the editor', () => {
-    const editor = createEditor({ nodes: [ImageNode], onError: () => {} })
+    const editor = createEditor({ nodes: [ImageNode], onError: () => undefined })
     const acceptable = getEditorAcceptableMimeTypes(editor, {
       image: { mimeTypes: ['image/png'] },
       video: { mimeTypes: ['video/mp4'] },

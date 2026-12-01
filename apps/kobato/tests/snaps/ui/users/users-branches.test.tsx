@@ -1,8 +1,9 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { UsersFilters } from '@/ui/users/use-users-filters'
@@ -34,15 +35,20 @@ vi.mock('@/ui/users/use-users-filters', async (importOriginal) => {
   }
 })
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: undefined as { pages: { users: AdminUserDto[]; total: number; hasMore: boolean }[] } | undefined,
+  data: unsafeCast<{ pages: { users: AdminUserDto[]; total: number; hasMore: boolean }[] } | undefined>(undefined),
   isLoading: true,
-  error: null as Error | null,
+  error: null,
   hasNextPage: false,
   isFetchingNextPage: false,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isFetching: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
 vi.mock('@kobato/ui/lib/use-debounced-search', () => ({
@@ -54,9 +60,15 @@ const debouncedSearch = vi.hoisted(() => ({ value: '', setInput: vi.fn() }))
 vi.stubGlobal(
   'IntersectionObserver',
   class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    observe() {
+      return undefined
+    }
+    unobserve() {
+      return undefined
+    }
+    disconnect() {
+      return undefined
+    }
   },
 )
 
@@ -88,7 +100,14 @@ describe('snapshot: UsersView branches', () => {
     queryMocks.infinite.error = null
     queryMocks.infinite.hasNextPage = false
     queryMocks.infinite.isFetchingNextPage = false
-    queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+    queryMocks.mutation = {
+      mutate: vi.fn(),
+      mutateAsync: vi.fn(),
+      isPending: false,
+      isError: false,
+      isSuccess: false,
+      error: null,
+    }
     debouncedSearch.value = ''
     debouncedSearch.setInput = vi.fn()
   })

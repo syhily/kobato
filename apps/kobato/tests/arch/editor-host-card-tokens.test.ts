@@ -23,7 +23,16 @@ const TAILWIND_DEFAULT_TEXT_SCALE: Record<string, string> = {
   '9xl': '8rem',
 }
 
-const INKLING_ONLY_TOKENS = new Set(['--text-2xs'])
+const INKLING_ONLY_TOKENS = new Set([
+  '--text-2xs',
+  '--text-body',
+  '--text-subhead-lg',
+  '--text-subhead-md',
+  '--text-ui-lg',
+  '--text-ui-md',
+  '--text-ui-sm',
+  '--text-ui-xs',
+])
 
 function kobatoTextValue(token: string): string {
   const name = token.replace(/^--text-/, '')

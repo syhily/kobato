@@ -93,7 +93,7 @@ describe('snapshot: Comments form variants', () => {
     )
 
     expect(html).toMatch(/<div[^>]*class="[^"]*\bpt-10\b/u)
-    expect(html).toMatch(/<div class="[^"]*\bpointer-events-none\b[^"]*\babsolute\b[^"]*\btop-\[0\.4rem\]/u)
+    expect(html).toMatch(/<div class="[^"]*\bpointer-events-none\b[^"]*\babsolute\b[^"]*\btop-reply-top/u)
     expect(html).toContain('回复 @雨帆')
   })
 

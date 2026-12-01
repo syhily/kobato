@@ -1,4 +1,4 @@
-import type { HeaderNode } from '@kobato/inkling/nodes/HeaderNode'
+import type { HeaderNodeInstance } from '@kobato/inkling/nodes/HeaderNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { HeaderCard } from '@kobato/inkling/components/ui/cards/HeaderCard/HeaderCard'
@@ -186,7 +186,7 @@ function HeaderNodeComponent({
 
 export default HeaderNodeComponent
 
-export function renderHeaderCard(node: HeaderNode) {
+export function renderHeaderCard(node: HeaderNodeInstance) {
   return (
     <HeaderNodeComponent
       alignment={node.alignment}

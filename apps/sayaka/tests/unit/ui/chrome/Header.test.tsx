@@ -18,7 +18,7 @@ describe('security / tabnabbing — Header external nav links', () => {
         pathname="/"
         logoutRedirectTo="/"
         unreadCount={0}
-        onOpenNotifications={() => {}}
+        onOpenNotifications={() => undefined}
       />,
       '/',
     )
@@ -34,7 +34,7 @@ describe('security / tabnabbing — Header external nav links', () => {
         pathname="/"
         logoutRedirectTo="/"
         unreadCount={0}
-        onOpenNotifications={() => {}}
+        onOpenNotifications={() => undefined}
       />,
       '/',
     )

@@ -49,11 +49,7 @@ export function MobileNavBar({ role }: { role: AdminShellProps['currentUser']['r
   const showAdminItems = hasAtLeast(role, 'admin')
 
   return (
-    <div
-      className={cn(
-        'fixed right-0 bottom-0 left-0 z-50 bg-sidebar/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden',
-      )}
-    >
+    <div className={cn('fixed inset-x-0 bottom-0 z-50 bg-sidebar/80 pb-safe backdrop-blur-md md:hidden')}>
       <div
         className={cn(
           'mx-auto grid h-14 w-full max-w-popup-sm items-center justify-items-center px-5',

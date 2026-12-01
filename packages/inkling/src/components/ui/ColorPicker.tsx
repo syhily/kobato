@@ -45,22 +45,12 @@ declare global {
   }
 }
 
-const CONIC_RING_BACKGROUND =
-  'conic-gradient(hsl(360,100%,50%),hsl(315,100%,50%),hsl(270,100%,50%),hsl(225,100%,50%),hsl(180,100%,50%),hsl(135,100%,50%),hsl(90,100%,50%),hsl(45,100%,50%),hsl(0,100%,50%))'
-
 export function ConicRing() {
-  return (
-    <div
-      className="absolute inset-0 rounded-full bg-clip-content p-[0.3rem]"
-      style={{
-        background: CONIC_RING_BACKGROUND,
-        WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-        WebkitMaskComposite: 'xor',
-        mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-        maskComposite: 'exclude',
-      }}
-    />
-  )
+  return <div className="absolute inset-0 rounded-full bg-clip-content conic-ring p-0.75" />
+}
+
+export function ConicDisc() {
+  return <div className="absolute inset-0 rounded-full conic-disc" />
 }
 
 export function ColorPicker({ value, eyedropper, hasTransparentOption, onChange, children }: ColorPickerProps) {
@@ -143,10 +133,10 @@ export function ColorPicker({ value, eyedropper, hasTransparentOption, onChange,
       />
       <div className="mt-3 flex gap-2">
         <div
-          className={`border-grey-100 bg-grey-100 text-grey-900 placeholder:text-grey-500 focus-within:border-green dark:bg-grey-900 dark:selection:bg-grey-800 dark:placeholder:text-grey-700 dark:focus-within:border-green dark:hover:bg-grey-925 dark:focus:bg-grey-925 relative flex w-full items-center rounded-lg border px-3 py-1.5 font-sans text-sm font-normal transition-colors focus-within:bg-white focus-within:shadow-[0_0_0_0.2rem_rgba(48,207,67,.25)] focus-within:outline-none dark:border-transparent dark:text-white`}
+          className={`relative flex w-full items-center rounded-lg border border-grey-100 bg-grey-100 px-3 py-1.5 font-sans text-sm font-normal text-grey-900 transition-colors placeholder:text-grey-500 focus-within:border-green focus-within:bg-white focus-within:shadow-focus-ring focus-within:outline-none dark:border-transparent dark:bg-grey-900 dark:text-white dark:selection:bg-grey-800 dark:placeholder:text-grey-700 dark:focus-within:border-green dark:hover:bg-grey-925 dark:focus:bg-grey-925`}
           onClick={focusHexInputOnClick}
         >
-          <span className="text-grey-700 mr-2 ml-1">#</span>
+          <span className="mr-2 ml-1 text-grey-700">#</span>
           <Fragment ref={hexInputRef}>
             <HexColorInput
               aria-label={labels['aria.colorValue']}
@@ -157,7 +147,7 @@ export function ColorPicker({ value, eyedropper, hasTransparentOption, onChange,
           </Fragment>
           {eyedropper && !!window.EyeDropper && (
             <button
-              className="absolute inset-y-0 right-3 z-50 my-auto size-4 p-[0.1rem]"
+              className="absolute inset-y-0 right-3 z-50 my-auto size-4 p-hairline"
               type="button"
               onClick={(e) => void openColorPicker(e)}
             >
@@ -187,6 +177,7 @@ interface ColorSwatchProps {
 function ColorSwatch({ hex, accent, transparent, title, isSelected, onSelect }: ColorSwatchProps) {
   const editorRoot = useEditorRootElement()
   const backgroundColor = accent ? getAccentColor(editorRoot) : hex
+  const swatchStyle: { [key: `--${string}`]: string } = { '--swatch-bg': backgroundColor ?? 'transparent' }
 
   const ref = useRef<HTMLButtonElement | null>(null)
 
@@ -203,16 +194,16 @@ function ColorSwatch({ hex, accent, transparent, title, isSelected, onSelect }: 
     <button
       ref={ref}
       className={cx(
-        `group border-grey-250 dark:border-grey-800 relative flex size-5 shrink-0 items-center rounded-full border`,
-        isSelected && 'outline outline-2 outline-green',
+        `group relative flex size-5 shrink-0 items-center rounded-full border border-grey-250 bg-(--swatch-bg) dark:border-grey-800`,
+        isSelected && 'outline-2 outline-green',
       )}
-      style={{ backgroundColor }}
+      style={swatchStyle}
       title={title}
       type="button"
       onClick={onSelectHandler}
     >
       {transparent && (
-        <div className="border-b-red absolute top-0 left-0 z-10 w-[136%] origin-left rotate-45 border-b" />
+        <div className="absolute top-0 left-0 z-10 w-swatch-slash origin-left rotate-45 border-b border-b-red" />
       )}
       <Tooltip label={title} />
     </button>
@@ -266,6 +257,7 @@ export function ColorIndicator({
 
   const editorRoot = useEditorRootElement()
   const backgroundColor = resolveSwatchDisplayColor(value, { transparentAs: 'white', rootElement: editorRoot })
+  const indicatorSwatchStyle: { [key: `--${string}`]: string } = { '--swatch-bg': backgroundColor }
   let selectedSwatch: string | undefined = resolveSelectedSwatchTitle(value, swatches)
   if (isExpanded) {
     selectedSwatch = undefined
@@ -275,10 +267,11 @@ export function ColorIndicator({
     onChange(newValue)
   }
 
+  const toggleSwatchStyle: { [key: `--${string}`]: string } = { '--swatch-bg': value }
   return (
     <div className="relative" data-testid="color-selector-button">
       <button
-        className={`relative size-6 cursor-pointer rounded-full ${value ? 'p-[0.2rem]' : 'border-grey-200 dark:border-grey-800 border'}`}
+        className={`relative size-6 cursor-pointer rounded-full ${value ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
         type="button"
         onClick={() => {
           setIsOpen(!isOpen)
@@ -287,14 +280,14 @@ export function ColorIndicator({
         {value && <ConicRing />}
         <span
           className={cx(
-            'block size-full rounded-full border-2 border-white dark:border-grey-950',
+            'block size-full rounded-full border-2 border-white bg-(--swatch-bg) dark:border-grey-950',
             value === 'image' && 'flex items-center justify-center',
           )}
-          style={{ backgroundColor }}
+          style={indicatorSwatchStyle}
         >
-          {value === 'image' && <ImgBgIcon className="size-[1.4rem]" />}
+          {value === 'image' && <ImgBgIcon className="size-3.5" />}
           {value === 'transparent' && (
-            <div className="border-b-red absolute top-[0.3rem] left-[0.3rem] z-10 w-[136%] origin-left rotate-45 border-b" />
+            <div className="absolute top-0.75 left-0.75 z-10 w-swatch-slash origin-left rotate-45 border-b border-b-red" />
           )}
         </span>
       </button>
@@ -303,8 +296,8 @@ export function ColorIndicator({
         <div
           ref={popoverRef}
           className={cx(
-            'absolute -right-3 bottom-full z-10 mb-2 flex flex-col gap-3 rounded-lg bg-white p-3 shadow transition-[width] duration-200 ease-in-out dark:bg-grey-900',
-            (isExpanded || showChildren) && 'min-w-[29.6rem]',
+            'absolute -right-3 bottom-full z-10 mb-2 flex flex-col gap-3 rounded-lg bg-white p-3 shadow transition-width duration-200 ease-in-out dark:bg-grey-900',
+            (isExpanded || showChildren) && 'min-w-74',
           )}
           onClick={stopPropagation}
           onMouseDown={stopPropagation}
@@ -339,7 +332,7 @@ export function ColorIndicator({
             </div>
             <button
               aria-label={labels['aria.pickColor']}
-              className={`group relative size-6 rounded-full ${!selectedSwatch ? 'p-[0.2rem]' : 'border-grey-200 dark:border-grey-800 border'}`}
+              className={`group relative size-6 rounded-full ${!selectedSwatch ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
               data-testid="color-picker-toggle"
               type="button"
               onClick={() => {
@@ -350,16 +343,16 @@ export function ColorIndicator({
                 <>
                   <ConicRing />
                   <span
-                    className="dark:border-grey-950 block size-full rounded-full border-2 border-white"
-                    style={{ backgroundColor: value }}
+                    className="block size-full rounded-full border-2 border-white bg-(--swatch-bg) dark:border-grey-950"
+                    style={toggleSwatchStyle}
                   >
                     {value === 'transparent' && (
-                      <div className="border-b-red absolute top-[0.3rem] left-[0.3rem] z-10 w-[136%] origin-left rotate-45 border-b" />
+                      <div className="absolute top-0.75 left-0.75 z-10 w-swatch-slash origin-left rotate-45 border-b border-b-red" />
                     )}
                   </span>
                 </>
               ) : (
-                <div className="absolute inset-0 rounded-full" style={{ background: CONIC_RING_BACKGROUND }} />
+                <ConicDisc />
               )}
               <Tooltip label={labels['aria.pickColor']} />
             </button>

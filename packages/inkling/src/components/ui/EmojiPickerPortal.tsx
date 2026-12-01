@@ -4,15 +4,7 @@ import EmojiPicker from '@kobato/inkling/components/ui/EmojiPicker'
 import Portal from '@kobato/inkling/components/ui/Portal'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { loadEmojiDataset, type EmojiLocale } from '@kobato/inkling/plugins/behaviour/emoji-datasets'
-import {
-  type RefObject,
-  type MouseEvent,
-  type CSSProperties,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react'
+import { type RefObject, type MouseEvent, useCallback, useContext, useEffect, useState } from 'react'
 interface EmojiPickerPortalProps {
   onEmojiClick: (emoji: { native?: string }) => void
   positionRef: RefObject<HTMLElement | null>
@@ -68,18 +60,17 @@ const EmojiPickerPortal = ({ onEmojiClick, positionRef }: EmojiPickerPortalProps
     e.stopPropagation()
   }
 
-  const style: CSSProperties = {
-    left: x,
-    top: y,
-    position: 'fixed',
+  const pickerPosition: { [key: `--${string}`]: string } = {
+    '--emoji-picker-left': `${x}px`,
+    '--emoji-picker-top': `${y}px`,
   }
 
   return (
     <Portal>
       <div
-        className="dark:bg-grey-950 z-20 mt-10 mr-9 overflow-hidden rounded-md bg-white shadow-md"
+        className="fixed top-(--emoji-picker-top) left-(--emoji-picker-left) z-20 mt-10 mr-9 overflow-hidden rounded-md bg-white shadow-md dark:bg-grey-950"
         data-testid="emoji-picker-container"
-        style={style}
+        style={pickerPosition}
         onClick={handleClick}
       >
         <EmojiPicker

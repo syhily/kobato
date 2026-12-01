@@ -1,0 +1,8 @@
+{
+  "aliases": {
+    "ui": "@kobato/inkling/components/ui"
+  },
+  "tailwind": {
+    "css": "../../../../packages/inkling/src/styles/index.css"
+  }
+}

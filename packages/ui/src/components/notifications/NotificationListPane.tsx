@@ -168,7 +168,7 @@ function NotificationRow({
             </span>
           </span>
           <span className="line-clamp-2 text-xs text-muted-foreground">{item.body}</span>
-          <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
+          <span className="flex items-center gap-1.5 text-micro text-muted-foreground/80">
             <span>{t(meta.kindLabelId)}</span>
             <span aria-hidden>·</span>
             <span>{item.sender === null ? t('notifications.list.system') : item.sender.name}</span>

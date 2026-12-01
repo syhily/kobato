@@ -12,7 +12,6 @@
     }
   },
   "exports": {
-    ".": "./src/index.ts",
     "./host-cards": "./src/host-cards/index.ts",
     "./headless": "./src/headless/index.ts",
     "./headless/*": {

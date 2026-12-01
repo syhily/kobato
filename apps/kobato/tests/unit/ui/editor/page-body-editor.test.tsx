@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { InklingHostComposerProps } from '@kobato/inkling'
+import type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'
 
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
@@ -17,22 +17,21 @@ vi.mock('@/ui/shared/use-inkling-labels', () => ({
   useKobatoInklingLabels: vi.fn(),
 }))
 
-vi.mock('@kobato/inkling', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@kobato/inkling')>()
-  return {
-    ...actual,
-    InklingEditor: () => null,
-    InklingHostComposer: vi.fn((props: InklingHostComposerProps) => {
-      composerProps.current = props
-      return props.children
-    }),
-  }
-})
+vi.mock('@kobato/inkling/components/InklingEditor', () => ({
+  default: () => null,
+}))
+
+vi.mock('@kobato/inkling/components/InklingHostComposer', () => ({
+  default: vi.fn((props: InklingHostComposerProps) => {
+    composerProps.current = props
+    return props.children
+  }),
+}))
 
 function renderPageEditor() {
   renderWithI18n(
     <ThemeProvider>
-      <PageBodyEditor initialBody={emptyLexicalBody()} bodyKey="page-1" onBodyChange={() => {}} />
+      <PageBodyEditor initialBody={emptyLexicalBody()} bodyKey="page-1" onBodyChange={() => undefined} />
     </ThemeProvider>,
     {
       locale: 'zh-CN',

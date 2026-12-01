@@ -1,8 +1,8 @@
-// @vitest-environment happy-dom
-
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
+// @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { wrapWithI18n } from '@kobato/ui/tests/utils/i18n-render'
@@ -12,29 +12,28 @@ import { MemoryRouter } from 'react-router'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({
-  loadAll: vi.fn(),
-  approve: vi.fn(),
-  deleteComment: vi.fn(),
-  approveCommentDeletion: vi.fn(),
-  searchPages: vi.fn(),
-  searchAuthors: vi.fn(),
+  loadAll: vi.fn<(input: unknown) => unknown>(),
+  approve: vi.fn<(input: unknown) => unknown>(),
+  deleteComment: vi.fn<(input: unknown) => unknown>(),
+  approveCommentDeletion: vi.fn<(input: unknown) => unknown>(),
+  searchPages: vi.fn<(input: unknown) => unknown>(),
+  searchAuthors: vi.fn<(input: unknown) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        comments: {
-          loadAll: (input: unknown) => api.loadAll(input),
-          approve: (input: unknown) => api.approve(input),
-          delete: (input: unknown) => api.deleteComment(input),
-          approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
-          searchPages: (input: unknown) => api.searchPages(input),
-          searchAuthors: (input: unknown) => api.searchAuthors(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      comments: {
+        loadAll: (input: unknown) => api.loadAll(input),
+        approve: (input: unknown) => api.approve(input),
+        delete: (input: unknown) => api.deleteComment(input),
+        approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
+        searchPages: (input: unknown) => api.searchPages(input),
+        searchAuthors: (input: unknown) => api.searchAuthors(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {

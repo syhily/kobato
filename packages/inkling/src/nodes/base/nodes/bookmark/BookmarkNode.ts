@@ -1,11 +1,10 @@
 import type {
-  CardSpecFieldMapFor,
   CardSpecNestedEditorDataset,
   DecoratorNodeProperty,
   NestedEditorSpec,
   TransientPropSpec,
 } from '@kobato/inkling/nodes/base/card-specs'
-import type { SerializedLexicalNode } from 'lexical'
+import type { EditorState, LexicalEditor, SerializedLexicalNode } from 'lexical'
 
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { parseBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/bookmark-parser'
@@ -84,14 +83,15 @@ export interface SerializedBookmarkNode extends SerializedLexicalNode {
   caption: string
 }
 
-export interface BaseBookmarkNode
-  // oxlint-disable-next-line typescript/no-empty-object-type
-  extends CardSpecFieldMapFor<typeof bookmarkTransientProps, typeof bookmarkNestedEditors> {}
 export class BaseBookmarkNode extends generateDecoratorNode<typeof bookmarkProperties, SerializedBookmarkNode>({
   nodeType: 'bookmark',
   properties: bookmarkProperties,
   defaultRenderFn: renderBookmarkNode,
 }) {
+  declare __createdWithUrl: boolean
+  declare __captionEditor: LexicalEditor
+  declare __captionEditorInitialState: EditorState | undefined
+
   static importDOM() {
     return parseBookmarkNode(this)
   }

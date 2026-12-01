@@ -1,6 +1,7 @@
 import type { NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { ComponentType, SVGProps } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { generateDecoratorNode } from '@kobato/inkling/nodes/base/generate-decorator-node'
 import { $isInklingCard, InklingDecoratorNode } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
 import { resolveCardInsertCommand } from '@kobato/inkling/nodes/cards/card-commands'
@@ -69,7 +70,7 @@ const musicPlayer = defineCard({
     const src: string = node.src
     expect(typeof src).toBe('string')
     // @ts-expect-error …and undeclared properties are a compile error (negative pin)
-    const _bpm = node.bpm
+    const _bpm: unknown = node.bpm
     return null
   },
 })
@@ -161,7 +162,7 @@ describe('defineCard', () => {
     expect(() =>
       defineCard({
         nodeType: 'notACard',
-        baseNode: NotACardNode as unknown as CardBaseNodeClass,
+        baseNode: unsafeCast<CardBaseNodeClass>(NotACardNode),
         toolbarLabel: 'not-a-card',
         render: () => null,
       }),
@@ -169,7 +170,7 @@ describe('defineCard', () => {
   })
 
   it('assembles a class whose instances pass $isInklingCard with no host-side ceremony', () => {
-    const editor = createHeadlessEditor({ nodes: [musicPlayer.node], onError: () => {} })
+    const editor = createHeadlessEditor({ nodes: [musicPlayer.node], onError: () => undefined })
 
     editor.update(() => {
       const node = new musicPlayer.node({ src: 'https://example.com/song.mp3' })
@@ -179,7 +180,7 @@ describe('defineCard', () => {
   })
 
   it('threads the spec type onto card.node: const-asserted spec arrays resolve typed __* fields and accessors', () => {
-    const editor = createHeadlessEditor({ nodes: [typedWidget.node], onError: () => {} })
+    const editor = createHeadlessEditor({ nodes: [typedWidget.node], onError: () => undefined })
 
     editor.update(() => {
       const node = new typedWidget.node({ body: '<p>x</p>' })
@@ -195,7 +196,7 @@ describe('defineCard', () => {
       expect(node.__triggerFileDialog).toBe(true)
 
       // @ts-expect-error — no spec entry named 'missing'
-      const _missing = node.__missing
+      const _missing: unknown = node.__missing
       // @ts-expect-error — the entry is nullable: true, so the field is LexicalEditor | null
       const _nonNull: LexicalEditor = node.__bodyEditor
       // @ts-expect-error — the accessor value type is boolean
@@ -281,7 +282,7 @@ describe('host card insert integration', () => {
   })
 
   function createHostEditor(nodes: Array<typeof musicPlayer.node>) {
-    return createHeadlessEditor({ namespace: 'test', nodes, onError: () => {} })
+    return createHeadlessEditor({ namespace: 'test', nodes, onError: () => undefined })
   }
 
   async function mountRegistrar(target: LexicalEditor) {

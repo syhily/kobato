@@ -2,6 +2,7 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import type { Worker } from 'node:worker_threads'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
@@ -27,11 +28,12 @@ class FakeWorker extends EventEmitter {
 }
 
 function createFakeWorker(): Worker {
-  return new FakeWorker() as unknown as Worker
+  return unsafeCast<Worker>(new FakeWorker())
 }
 
 function workersOf(pool: InstanceType<typeof WorkerPool>): Array<{ worker: FakeWorker }> {
-  return (pool as any).workers
+  return unsafeCast<{ workers: Array<{ worker: FakeWorker; busy: boolean; currentJobId: number | null }> }>(pool)
+    .workers
 }
 
 const CONFIG: ServerTraceRuntimeConfig = {
@@ -55,8 +57,8 @@ let reader: TestMetricReader
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   __setWorkerFactory(createFakeWorker)
   exporter = new InMemorySpanExporter()
@@ -64,7 +66,7 @@ beforeEach(async () => {
   const harnessed = {
     export(batch: ReadableSpan[], cb: (result: { code: number }) => void) {
       spans.push(...batch)
-      return exporter.export(batch, cb as never)
+      return exporter.export(batch, unsafeCast<never>(cb))
     },
     shutdown: () => exporter.shutdown(),
     forceFlush: () => exporter.forceFlush(),

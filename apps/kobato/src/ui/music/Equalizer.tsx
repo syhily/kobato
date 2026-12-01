@@ -1,4 +1,4 @@
-import { LazyMotionDiv } from '@kobato/ui/components/lazy-motion'
+import { EagerMotionDiv } from '@kobato/ui/lib/motion-elements'
 import { useMediaQuery } from '@kobato/ui/lib/use-media-query'
 
 const BAR_HEIGHTS = [3, 14, 3] as const
@@ -6,21 +6,23 @@ const BAR_BASES = [3, 2, 4] as const
 
 export function Equalizer({ color = 'var(--brand)' }: { color?: string }) {
   const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const containerStyle: { [key: `--${string}`]: string } = { '--eq-color': color }
   return (
-    <div className="flex items-end gap-0.5" style={{ color }}>
-      {[0, 1, 2].map((i) =>
-        prefersReducedMotion ? (
-          <div key={i} className="w-0.5 rounded-sm" style={{ height: BAR_HEIGHTS[i] }} />
+    <div className="flex items-end gap-0.5 text-(--eq-color)" style={containerStyle}>
+      {[0, 1, 2].map((i) => {
+        const barStyle: { [key: `--${string}`]: string } = { '--eq-h': `${BAR_HEIGHTS[i]}px` }
+        return prefersReducedMotion ? (
+          <div key={i} className="h-(--eq-h) w-0.5 rounded-sm" style={barStyle} />
         ) : (
-          <LazyMotionDiv
+          <EagerMotionDiv
             key={i}
-            className="w-0.5 rounded-sm"
-            fallbackStyle={{ height: BAR_HEIGHTS[i] }}
+            className="h-(--eq-h) w-0.5 rounded-sm"
+            style={barStyle}
             animate={{ height: [BAR_BASES[i], BAR_HEIGHTS[i], BAR_BASES[i]] }}
             transition={{ repeat: Infinity, duration: 0.8, ease: 'easeInOut', delay: i * 0.1 }}
           />
-        ),
-      )}
+        )
+      })}
     </div>
   )
 }

@@ -14,7 +14,7 @@ describe('settings combobox defaults', () => {
         name="zone"
         items={[{ value: 'UTC', label: 'UTC' }]}
         value={{ value: 'UTC', label: 'UTC' }}
-        save={() => {}}
+        save={() => undefined}
       >
         <ComboboxTrigger aria-label="timezone">
           <ComboboxValue />

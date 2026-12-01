@@ -17,15 +17,15 @@ export const ImageUploadSwatch = ({
   return (
     <button
       className={cx(
-        `group border-grey-300 bg-grey-100 relative flex size-6 shrink-0 items-center justify-center rounded-full border text-black`,
-        showBackgroundImage && 'outline outline-2 outline-green',
+        `group relative flex size-6 shrink-0 items-center justify-center rounded-full border border-grey-300 bg-grey-100 text-black`,
+        showBackgroundImage && 'outline-2 outline-green',
       )}
       data-testid={dataTestId}
       title={labels['color.image']}
       type="button"
       onClick={onClickHandler}
     >
-      <ImgBgIcon className="size-[1.4rem]" />
+      <ImgBgIcon className="size-3.5" />
       <Tooltip label={labels['color.image']} />
     </button>
   )

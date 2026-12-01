@@ -24,7 +24,6 @@ export interface InklingComposableEditorProps {
   placeholder?: ReactElement
   singleParagraph?: boolean
   placeholderText?: string
-  placeholderClassName?: string
   className?: string
   contentEditableClassName?: string
   readOnly?: boolean
@@ -50,7 +49,6 @@ const InklingComposableEditor = ({
   placeholder,
   singleParagraph,
   placeholderText,
-  placeholderClassName = '',
   className = '',
   contentEditableClassName,
   readOnly = false,
@@ -112,7 +110,7 @@ const InklingComposableEditor = ({
       ? ['inkling-prose', contentEditableClassName].filter(Boolean).join(' ')
       : (contentEditableClassName ?? ''),
     readOnly,
-    placeholder: placeholder || <EditorPlaceholder className={placeholderClassName} text={placeholderText} />,
+    placeholder: placeholder || <EditorPlaceholder text={placeholderText} />,
     onEditorChange: _onChange,
     historyState,
     isCollabActive,

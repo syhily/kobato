@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook } from '@kobato/ui/tests/utils/hook'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -60,9 +61,9 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const source: Source = { title: 'Hello', description: 'World' }
     const { form, save } = renderHook(makeHook(source))
     form.setValue('title', 'Updated')
-    save()
+    void save()
     await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    const [section, payload] = commit.mock.calls[0]!
+    const [section, payload] = unsafeCast<[unknown, unknown]>(commit.mock.calls[0])
     expect(section).toBe('general')
     expect(payload).toEqual({ title: 'Updated' })
   })
@@ -71,7 +72,7 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const source: Source = { title: 'Original', description: 'Keep' }
     const { form, save, display } = renderHook(makeHook(source))
     form.setValue('title', 'Changed')
-    save()
+    void save()
     await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
     expect(display).toEqual(source)
   })

@@ -6,17 +6,17 @@ const dbMock = { id: 'db' }
 
 let restoreCallback: ((success: boolean, err?: Error) => Promise<void>) | null = null
 
-const initAllBatchers = vi.fn()
-const flushAllBatchers = vi.fn()
-const resetAllBatchers = vi.fn()
-const resetLikeTokenSweep = vi.fn()
-const startLikeTokenSweep = vi.fn()
-const migrateDatabase = vi.fn()
-const refreshBlogSettings = vi.fn()
-const restartServer = vi.fn()
-const setRestartGetDb = vi.fn()
-const setRestartRefreshSettings = vi.fn()
-const closeDatabase = vi.fn()
+const initAllBatchers = vi.fn<(...args: unknown[]) => unknown>()
+const flushAllBatchers = vi.fn<(...args: unknown[]) => unknown>()
+const resetAllBatchers = vi.fn<(...args: unknown[]) => unknown>()
+const resetLikeTokenSweep = vi.fn<(...args: unknown[]) => unknown>()
+const startLikeTokenSweep = vi.fn<(...args: unknown[]) => unknown>()
+const migrateDatabase = vi.fn<(...args: unknown[]) => unknown>()
+const refreshBlogSettings = vi.fn<(...args: unknown[]) => unknown>()
+const restartServer = vi.fn<(...args: unknown[]) => unknown>()
+const setRestartGetDb = vi.fn<(...args: unknown[]) => unknown>()
+const setRestartRefreshSettings = vi.fn<(...args: unknown[]) => unknown>()
+const closeDatabase = vi.fn<(...args: unknown[]) => unknown>()
 const registerShutdownHook = vi.fn((fn: () => unknown) => fn())
 const wireRestoreMachine = vi.fn((deps: { complete: (success: boolean, err?: Error) => Promise<void> }) => {
   restoreCallback = deps.complete

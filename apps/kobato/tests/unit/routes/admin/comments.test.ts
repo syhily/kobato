@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { rootMatchesWithI18n, tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
@@ -9,7 +10,7 @@ const parseCommentFiltersFromSearchParams = (params: URLSearchParams) => parseCo
 describe('route: admin/comments', () => {
   describe('meta', () => {
     it('returns meta tags with the page title', () => {
-      const result = meta({ matches: rootMatchesWithI18n() } as never)
+      const result = meta(unsafeCast<Parameters<typeof meta>[0]>({ matches: rootMatchesWithI18n() }))
       expect(Array.isArray(result)).toBe(true)
       expect(result).toContainEqual({ title: '评论管理 - 且听书吟' })
     })

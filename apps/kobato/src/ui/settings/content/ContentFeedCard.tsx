@@ -50,9 +50,7 @@ export function ContentFeedCard({ content }: { content: ContentSettings }) {
                 />
               )}
             />
-            <FieldLabel htmlFor="content-feed-full" className="font-normal">
-              {t('admin.settings.content.feed.fullLabel')}
-            </FieldLabel>
+            <FieldLabel htmlFor="content-feed-full">{t('admin.settings.content.feed.fullLabel')}</FieldLabel>
           </div>
         </SettingsRow>
         <SettingsRow label={t('admin.settings.content.feed.size')} htmlFor="content-feed-size">

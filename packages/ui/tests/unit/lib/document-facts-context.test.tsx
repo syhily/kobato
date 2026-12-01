@@ -31,6 +31,6 @@ describe('lib/document-facts-context', () => {
   })
 
   it('throws a named error when a facts hook runs outside the document shell', () => {
-    expect(() => renderToStaticMarkup(<Probe />)).toThrowError(/document shell/)
+    expect(() => renderToStaticMarkup(<Probe />)).toThrow(/document shell/)
   })
 })

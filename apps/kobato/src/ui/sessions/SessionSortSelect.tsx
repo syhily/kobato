@@ -35,14 +35,19 @@ export function SessionSortSelect<T extends string>({ sort, options, onChange }:
     <div className="inline-flex items-center overflow-hidden rounded-md border border-line-muted">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          className={cn(
-            'inline-flex h-9 items-center gap-1.5 px-3 text-sm transition hover:bg-accent',
-            'focus-visible:shadow-focus focus-visible:outline-none',
-          )}
-        >
-          <span>{current === undefined ? sort.field : t(current.labelId)}</span>
-        </PopoverTrigger>
-        <PopoverContent align="end" className="w-44 p-0">
+          render={
+            <button
+              type="button"
+              className={cn(
+                'inline-flex h-9 items-center gap-1.5 px-3 text-sm transition hover:bg-accent',
+                'focus-visible:shadow-focus focus-visible:outline-none',
+              )}
+            >
+              <span>{current === undefined ? sort.field : t(current.labelId)}</span>
+            </button>
+          }
+        />
+        <PopoverContent align="end" width="sm" padding="none">
           <div className="border-b px-3 py-2 text-sm font-medium">{t('admin.sessions.sort')}</div>
           <div className="p-1">
             {options.map((option) => {
@@ -69,7 +74,7 @@ export function SessionSortSelect<T extends string>({ sort, options, onChange }:
         type="button"
         aria-label={sort.direction === 'asc' ? t('admin.sessions.sortAsc') : t('admin.sessions.sortDesc')}
         className={cn(
-          'flex h-9 w-9 items-center justify-center border-l border-line-muted text-muted-foreground transition',
+          'flex size-9 items-center justify-center border-l border-line-muted text-muted-foreground transition',
           'hover:bg-accent hover:text-foreground',
           'focus-visible:shadow-focus focus-visible:outline-none',
         )}

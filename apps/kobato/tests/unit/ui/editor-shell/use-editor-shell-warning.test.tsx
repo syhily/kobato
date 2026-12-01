@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { renderHookWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { act } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 interface MutationSlot {
-  onSuccess?: (data: never) => void
+  onSuccess?: (data: unknown) => void
   onError?: (error: Error) => void
 }
 
@@ -59,7 +60,7 @@ import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/adm
 
 import { emptyLexicalBody } from '@kobato/inkling/tests/utils/lexical'
 
-import type { EditorShellDetail, EntityLike } from '@/ui/editor-shell/editor-shell-types'
+import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
 
@@ -92,7 +93,7 @@ function makeRevision(overrides: Partial<AdminRevisionDto> = {}): AdminRevisionD
   }
 }
 
-function makeEditArgs() {
+function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   const detail: EditorShellDetail<EntityLike> = {
     entity: {
       id: 'post-1',
@@ -114,8 +115,21 @@ function makeEditArgs() {
       publishedAt: '',
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
-    localDraftConfig: {} as never,
-    createDraftConfig: {} as never,
+    localDraftConfig: {
+      keyPrefix: 'test-post',
+      broadcastName: 'test-post-broadcast',
+      editType: 'post-edit',
+      bodySchema: lexicalEditorStateSchema,
+    },
+    createDraftConfig: {
+      keyPrefix: 'test-post-new',
+      sessionKey: 'test-post-new-session',
+      broadcastName: 'test-post-new-broadcast',
+      createType: 'post-create',
+      editType: 'post-edit',
+      editKeyPrefix: 'test-post',
+      bodySchema: lexicalEditorStateSchema,
+    },
     upsertMetaFn: vi.fn(),
     saveDraftFn: vi.fn(),
     publishFn: vi.fn(),
@@ -132,7 +146,7 @@ describe('ui/admin/editor-shell/useEditorShellState — save-result warnings', (
     const { result } = renderHook(() => useEditorShellState<Meta, EntityLike>(makeEditArgs()))
     const payload: SaveBodyOutput = { status: 'saved', revision: makeRevision(), warning: WARNING }
 
-    act(() => slots[1]?.onSuccess?.(payload as never))
+    act(() => slots[1]?.onSuccess?.(payload))
 
     expect(result.current.sidebar.saveStatus).toEqual({ kind: 'warning', message: WARNING })
     expect(result.current.sidebar.expectedToken).toBe('tok-1')
@@ -142,14 +156,14 @@ describe('ui/admin/editor-shell/useEditorShellState — save-result warnings', (
     const { result } = renderHook(() => useEditorShellState<Meta, EntityLike>(makeEditArgs()))
     const payload: SaveBodyOutput = { status: 'saved', revision: makeRevision(), warning: WARNING }
 
-    act(() => slots[1]?.onSuccess?.(payload as never))
+    act(() => slots[1]?.onSuccess?.(payload))
     act(() =>
       slots[0]?.onSuccess?.({
         id: 'post-1',
         slug: 'hello-world',
         updatedAt: '2026-07-10T00:00:00.000Z',
         publishedAt: null,
-      } as never),
+      }),
     )
 
     expect(result.current.sidebar.saveStatus).toEqual({ kind: 'warning', message: WARNING })
@@ -163,10 +177,10 @@ describe('ui/admin/editor-shell/useEditorShellState — save-result warnings', (
       revision: makeRevision({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }),
     }
 
-    act(() => slots[1]?.onSuccess?.(warned as never))
+    act(() => slots[1]?.onSuccess?.(warned))
     expect(result.current.sidebar.saveStatus).toEqual({ kind: 'warning', message: WARNING })
 
-    act(() => slots[1]?.onSuccess?.(clean as never))
+    act(() => slots[1]?.onSuccess?.(clean))
     expect(result.current.sidebar.saveStatus).toEqual({
       kind: 'saved',
       atMs: Date.parse('2026-07-10T00:00:00.000Z'),

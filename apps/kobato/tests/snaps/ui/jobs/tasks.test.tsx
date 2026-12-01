@@ -2,15 +2,15 @@ import type { JobRunDto, JobSummaryDto, JobsListDto } from '@kobato/api/contract
 import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage'
 
 import { JOB_RUN_ERROR_PROCESS_RESTART } from '@kobato/api/contracts/admin/jobs'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { RunHistoryRow, RunHistorySheet } from '@/ui/jobs/RunHistorySheet'
 import { TaskCard } from '@/ui/jobs/TaskCard'
 import { TasksView } from '@/ui/jobs/TasksView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 function makeTask(overrides: Partial<JobSummaryDto> = {}): JobSummaryDto {
   return {
@@ -116,7 +116,15 @@ function makeJobsList(overrides: Partial<JobsListDto> = {}): JobsListDto {
 }
 
 beforeEach(() => {
-  queryMocks.query = { data: undefined, isLoading: false, isPending: false, isFetching: false, error: null }
+  queryMocks.query = {
+    data: undefined,
+    isLoading: false,
+    isPending: false,
+    isFetching: false,
+    error: null,
+    isError: false,
+    refetch: vi.fn(),
+  }
   queryMocks.infinite = {
     data: { pages: [] },
     isLoading: false,
@@ -125,21 +133,54 @@ beforeEach(() => {
     hasNextPage: false,
     error: null,
     fetchNextPage: vi.fn(),
+    isPending: false,
+    isError: false,
+    isFetchNextPageError: false,
+    refetch: vi.fn(),
   }
-  queryMocks.mutation = { mutate: vi.fn(), isPending: false }
-  queryMocks.queryClient = { invalidateQueries: vi.fn(), setQueryData: vi.fn(), removeQueries: vi.fn() }
+  queryMocks.mutation = {
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    isSuccess: false,
+    error: null,
+  }
+  queryMocks.queryClient = {
+    invalidateQueries: vi.fn(),
+    setQueryData: vi.fn(),
+    removeQueries: vi.fn(),
+    cancelQueries: vi.fn(),
+  }
 })
 
 describe('snapshot: TasksView', () => {
   it('renders the loading skeleton before the first poll resolves', () => {
-    queryMocks.query = { ...queryMocks.query, isLoading: true }
+    queryMocks.query = {
+      ...queryMocks.query,
+      isLoading: true,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<TasksView />, '/admin/tasks'))
     expect(html).toContain('任务管理')
     expect(html).not.toContain('定时备份')
   })
 
   it('renders the three catalog groups with status badges and per-task actions', () => {
-    queryMocks.query = { ...queryMocks.query, data: makeJobsList() }
+    queryMocks.query = {
+      ...queryMocks.query,
+      data: makeJobsList(),
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<TasksView />, '/admin/tasks'))
 
     expect(html).toContain('系统')
@@ -170,7 +211,15 @@ describe('snapshot: TasksView', () => {
   })
 
   it('renders an inline error when the poll fails', () => {
-    queryMocks.query = { ...queryMocks.query, error: new Error('boom') }
+    queryMocks.query = {
+      ...queryMocks.query,
+      error: new Error('boom'),
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    }
     const html = stableHtml(renderInRouter(<TasksView />, '/admin/tasks'))
     expect(html).toContain('加载任务状态失败')
   })

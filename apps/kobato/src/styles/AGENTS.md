@@ -13,8 +13,15 @@
   `cursors.css`) is `apps/sayaka`'s (ADR-0009).
 - The admin partial itself lives in `src/ui/styles/` beside the UI tree it scans: it scans `..` (the whole `src/ui`
   tree) and owns the admin zoom/scrollbar utilities — unlayered host rules only, never a compilation entry (no
-  `@import 'tailwindcss'`, no top-level cascade-layer order declaration, no UI reference). The public-surface partials
-  live in the sayaka app. The `dark` variant stays UI-owned: partials must not re-declare `@custom-variant`.
+  `@import 'tailwindcss'`, no top-level cascade-layer order declaration, no UI reference). It also anchors the admin
+  surface's theme-hook classes (`.typeset`, `.typeset-comment`, `.typeset-post`, `.comment-content`,
+  `.kobato-page-editor`, `.kobato-page-placeholder`) as declaration-free selectors so the linters see them; the real
+  styles live in the global ui sheet and `inkling-editor.css`. It owns the admin-only named helpers that keep arbitrary
+  values and inline styles out of the workspace: an `@theme` block with the grid templates (`fill-row`, `auto-pair`,
+  `split-2-3`, `split-even`) and `@utility` helpers (`text-link`, the auth gutters, `min-w-3ch`, `align-icon-nudge`, the
+  hero text shadows, `clip-auto`, `pb-safe`, `grid-rows-collapsed` / `grid-rows-expanded`, `clip-chart-fill`). A helper
+  goes here when only the workspace uses it; shared tokens stay in `@kobato/ui`'s `tailwind.css`. The public-surface
+  partials live in the sayaka app. The `dark` variant stays UI-owned: partials must not re-declare `@custom-variant`.
 - `src/ui/styles/inkling-editor.css` is imported with Inkling's own `index.css` by `PageBodyEditor`. The page canvas
   uses `zoom: 2/3`, token/spacing bridges, and host-card token restores. Inkling owns its own preflight, dark variant,
   layer, utilities, and source scan: never import Inkling's sheet through another Tailwind compile and never scan

@@ -36,7 +36,7 @@ describe('labels/load-inkling-labels — lazy per-locale chunks', () => {
   })
 
   it.each(SUPPORTED_LOCALES)('loads only the %s table chunk', async (locale) => {
-    const { loadInklingLabels } = await import('@kobato/inkling')
+    const { loadInklingLabels } = await import('@kobato/inkling/labels/load-inkling-labels')
 
     const table = await loadInklingLabels(locale)
 

@@ -155,7 +155,8 @@ describe('magic-link signin (HTTP e2e)', () => {
       expect(consumed.json.to).toBe('/admin')
       expect(client.cookieHeader()).toContain('__session=')
 
-      expect((await client.get('/admin')).status).toBe(200)
+      const adminPage = await client.get('/admin')
+      expect(adminPage.status).toBe(200)
 
       await assertAdminSession(client)
 

@@ -21,11 +21,11 @@ vi.mock('@/ui/editor/PageBodyEditor', () => ({
 
 vi.mock('@/ui/shell/AdminShell', () => ({
   useAdminChrome: () => ({
-    setFocused: () => {},
-    setScrollTopLifted: () => {},
+    setFocused: () => undefined,
+    setScrollTopLifted: () => undefined,
   }),
-  useAdminChromeFocus: () => {},
-  useAdminScrollTopLift: () => {},
+  useAdminChromeFocus: () => undefined,
+  useAdminScrollTopLift: () => undefined,
 }))
 
 function makePageDetail(overrides: Partial<AdminPageDetailDto> = {}): AdminPageDetailDto {
@@ -92,7 +92,7 @@ describe('snapshot: MetaSidebar', () => {
       renderToHtml(
         <MetaSidebar
           draft={EMPTY_META_DRAFT}
-          onChange={() => {}}
+          onChange={() => undefined}
           disabled={false}
           publishStatus="live"
           saveStatus={{

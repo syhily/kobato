@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_LABELS, lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { describe, expect, it } from 'vitest'
 
@@ -11,12 +12,12 @@ describe('labels', () => {
     })
 
     it('applies a full override table', () => {
-      const override = Object.fromEntries(
-        Object.keys(DEFAULT_LABELS).map((key) => [key, `zh:${key}`]),
-      ) as unknown as typeof DEFAULT_LABELS
+      const override = unsafeCast<typeof DEFAULT_LABELS>(
+        Object.fromEntries(Object.keys(DEFAULT_LABELS).map((key) => [key, `zh:${key}`])),
+      )
       const labels = resolveLabels(override)
 
-      for (const key of Object.keys(DEFAULT_LABELS) as Array<keyof typeof DEFAULT_LABELS>) {
+      for (const key of unsafeCast<Array<keyof typeof DEFAULT_LABELS>>(Object.keys(DEFAULT_LABELS))) {
         expect(labels[key]).toBe(`zh:${key}`)
       }
     })

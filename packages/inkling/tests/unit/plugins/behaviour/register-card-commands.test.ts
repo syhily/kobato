@@ -1,5 +1,5 @@
 import { HorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
-import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import {
   createCardSelectionStore,
@@ -26,7 +26,7 @@ function createTestEditor(nodes: LexicalNodeConfig[] = []) {
   return createEditor({
     namespace: 'test',
     nodes: [ImageNode, HorizontalRuleNode, ...nodes],
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -51,7 +51,7 @@ describe('registerCardCommands', () => {
   it('INSERT_CARD_COMMAND inserts a card and updates selection state', async () => {
     register()
 
-    let imageNode: ImageNode
+    let imageNode: ImageNodeInstance
     await updateEditor(editor, () => {
       const root = $getRoot()
       root.clear()

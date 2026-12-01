@@ -1,40 +1,38 @@
-import {
-  BASIC_NODES,
-  BASIC_TRANSFORMERS,
-  type CardConfig,
-  CORE_PLUGINS,
-  DEFAULT_NODES,
-  type ExternalControlAPI,
-  type FileUploader,
-  InklingComposableEditor,
-  InklingComposer,
-  InklingEditor,
-  MINIMAL_NODES,
-  MINIMAL_TRANSFORMERS,
-  RestrictContentPlugin,
-  type SearchResult,
-  TKCountPlugin,
-  WordCountPlugin,
-} from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import type { CardConfig, FileUploader } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { SearchResult } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+
 import EarthIcon from '@kobato/inkling/assets/icons/inkling-earth.svg?react'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import MINIMAL_NODES from '@kobato/inkling/nodes/MinimalNodes'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
+import TKCountPlugin from '@kobato/inkling/plugins/TKCountPlugin'
+import WordCountPlugin from '@kobato/inkling/plugins/WordCountPlugin'
 import { type ReactNode, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 
 import DollarIcon from '@/assets/icons/inkling-dollar.svg?react'
 import LockIcon from '@/assets/icons/inkling-lock.svg?react'
-import DarkModeToggle from '@/components/DarkModeToggle'
 import { DemoChrome, useDemoSidebar } from '@/components/DemoChrome'
-import FeatureChecklist from '@/components/FeatureChecklist'
-import InitialContentToggle from '@/components/InitialContentToggle'
-import { musicPlayer } from '@/components/MusicPlayerCard'
 import TitleTextBox from '@/components/TitleTextBox'
-import WordCount from '@/components/WordCount'
 import basicContent from '@/content/basic-content.json'
 import content from '@/content/content.json'
 import minimalContent from '@/content/minimal-content.json'
 import { fileTypes, useFileUpload } from '@/hooks/use-file-upload'
 import { useFocusBelowCanvas } from '@/hooks/use-focus-below-canvas'
 import { useSnippets } from '@/hooks/use-snippets'
+import DarkModeToggle from '@/inkling/DarkModeToggle'
+import FeatureChecklist from '@/inkling/FeatureChecklist'
+import InitialContentToggle from '@/inkling/InitialContentToggle'
+import { musicPlayer } from '@/inkling/MusicPlayerCard'
+import WordCount from '@/inkling/WordCount'
 import { fetchEmbed } from '@/utils/fetchEmbed'
 import { klipyConfig, tenorConfig } from '@/utils/gifConfig'
 import { getDemoImageLibrary } from '@/utils/imageLibrary'
@@ -112,29 +110,17 @@ const defaultCardConfig: CardConfig = {
       setTimeout(
         () => {
           const posts = [
-            {
-              title: 'TK Reminders',
-              url: 'https://inkling.local/changelog/tk-reminders/',
-            },
-            {
-              title: '✨ Emoji autocomplete ✨',
-              url: 'https://inkling.local/changelog/emoji-picker/',
-            },
+            { title: 'TK Reminders', url: 'https://inkling.local/changelog/tk-reminders/' },
+            { title: '✨ Emoji autocomplete ✨', url: 'https://inkling.local/changelog/emoji-picker/' },
           ].filter((item) => item.title.toLowerCase().includes(query))
 
-          const pages = [
-            {
-              title: 'How to update Inkling',
-              url: 'https://inkling.local/docs/update/',
-            },
-          ].filter((item) => item.title.toLowerCase().includes(query))
+          const pages = [{ title: 'How to update Inkling', url: 'https://inkling.local/docs/update/' }].filter((item) =>
+            item.title.toLowerCase().includes(query),
+          )
 
-          const tags = [
-            {
-              title: 'Improved',
-              url: 'https://inkling.local/changelog/tag/improved/',
-            },
-          ].filter((item) => item.title.toLowerCase().includes(query))
+          const tags = [{ title: 'Improved', url: 'https://inkling.local/changelog/tag/improved/' }].filter((item) =>
+            item.title.toLowerCase().includes(query),
+          )
 
           const groups: SearchResult[] = []
 
@@ -341,7 +327,7 @@ function DemoComposer({
 
   const demoLayout = (children: ReactNode) => (
     <div
-      className={`inkling-demo relative h-full grow ${darkMode ? 'dark' : ''}`}
+      className={`relative h-full grow ${darkMode ? 'dark' : ''}`}
       style={sidebar.isSidebarOpen ? { '--inkling-breakout-adjustment': '440px' } : {}}
     >
       {!isMultiplayer && contentParam !== 'false' ? (
@@ -360,7 +346,7 @@ function DemoComposer({
         onClick={onClick}
         onMouseDown={onMouseDown}
       >
-        <div className="mx-auto max-w-[740px] px-6 py-[15vmin] lg:px-0">
+        <div className="mx-auto max-w-296 px-6 py-page-pad lg:px-0">
           {showTitle ? <TitleTextBox ref={titleRef} editorAPI={editorAPI} setTitle={setTitle} title={title} /> : null}
           {children}
         </div>
@@ -411,7 +397,7 @@ function DemoApp({ editorType, isMultiplayer }: DemoAppProps) {
   const location = useLocation()
 
   return (
-    <div key={location.key} className={`inkling-lexical top`}>
+    <div key={location.key} className="inkling-lexical relative flex size-full overflow-x-hidden">
       <WordCount selectionWordCount={selectionWordCount} tkCount={tkCount} wordCount={wordCount} />
 
       <MemoizedDemoComposer

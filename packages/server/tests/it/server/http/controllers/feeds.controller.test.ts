@@ -238,9 +238,12 @@ describe('public.feeds — rate limits', () => {
         resource: { windowSeconds: 60, maxAttempts: 1 },
       },
     })
-    expect((await callFeed('/public/feeds/rss', {})).status).toBe(200)
-    expect((await callFeed('/public/feeds/rss', {})).status).toBe(429)
-    expect((await callFeed('/public/feeds/atom', {})).status).toBe(429)
+    const awaited1 = await callFeed('/public/feeds/rss', {})
+    expect(awaited1.status).toBe(200)
+    const awaited2 = await callFeed('/public/feeds/rss', {})
+    expect(awaited2.status).toBe(429)
+    const awaited3 = await callFeed('/public/feeds/atom', {})
+    expect(awaited3.status).toBe(429)
 
     const sitemap = await callRpc('/public/sitemap/xml', {}, makePublicCtx({ db }))
     expect(sitemap.status).toBe(200)

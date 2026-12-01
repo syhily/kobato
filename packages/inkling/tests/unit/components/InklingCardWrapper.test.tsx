@@ -17,7 +17,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
 }))
 
 function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: [HtmlNode], onError: () => {} })
+  return createEditor({ namespace: 'test', nodes: [HtmlNode], onError: () => undefined })
 }
 
 function addHtmlNode(editor: LexicalEditor, dataset: Record<string, unknown> = {}) {

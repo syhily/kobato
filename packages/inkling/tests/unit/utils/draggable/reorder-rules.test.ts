@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   adjustInsertIndexForRemoval,
   createReorderGeometry,
@@ -15,7 +16,7 @@ function createDroppables(count: number) {
     container.appendChild(document.createElement('div'))
   }
   document.body.appendChild(container)
-  const droppables = Array.from(container.children) as HTMLElement[]
+  const droppables = unsafeCast<HTMLElement[]>(Array.from(container.children))
   return { container, droppables }
 }
 

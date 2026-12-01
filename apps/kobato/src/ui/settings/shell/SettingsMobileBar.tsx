@@ -22,7 +22,7 @@ export function SettingsMobileBar() {
           placeholder={t('admin.settings.shell.searchPlaceholder')}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="h-10 w-full rounded-xl border border-transparent bg-card pr-8 pl-9 text-sm shadow-sm"
+          variant="search-plain"
           autoComplete="off"
           autoCorrect="off"
         />

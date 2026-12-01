@@ -1,4 +1,4 @@
-import { fail } from '@kobato/pack/instance/process'
+import { fail, writeLine } from '@kobato/pack/instance/process'
 import { seaBinaryPath, seaBinarySha256Path, seaDistDir } from '@kobato/pack/sea/paths'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -53,7 +53,7 @@ async function renameBinary(target: string): Promise<void> {
     const dest = join(seaDistDir(), binaryName(app, target))
     await rename(binaryPath, dest)
     await rm(shaPath)
-    console.log(`==> renamed to ${dest} (build checksum verified)`)
+    writeLine(`==> renamed to ${dest} (build checksum verified)`)
   }
 }
 
@@ -72,7 +72,7 @@ async function archiveBinary(target: string): Promise<void> {
 
     await writeVerifiedChecksum(join(dist, tarName), `${join(dist, tarName)}.sha256`, tarName)
     await writeVerifiedChecksum(binPath, join(dist, `${app}-${target}.sha256`), binName)
-    console.log(`==> packaged dist-sea/${tarName} (+ checksum sidecars)`)
+    writeLine(`==> packaged dist-sea/${tarName} (+ checksum sidecars)`)
   }
 }
 

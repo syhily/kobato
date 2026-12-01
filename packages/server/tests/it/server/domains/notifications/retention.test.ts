@@ -8,6 +8,7 @@ import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { markRead, recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { count, eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -90,7 +91,10 @@ describe('notifications / retention prune', () => {
     expect(pruneNotifications(db, NOW)).toEqual({ recipientsPruned: 1, notificationsPruned: 1 })
     expect(messageExists(aged.id)).toBe(false)
     expect(messageExists(fresh.id)).toBe(true)
-    expect(recipientRows(fresh.id)).toEqual([{ userId: visitorId, readAt: expect.any(Date) }])
+    const rows = assertArray(recipientRows(fresh.id))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ userId: visitorId })
+    expect(assertRecord(rows[0]).readAt).toBeInstanceOf(Date)
   })
 
   it('prunes a message read after the window elapsed (age keys on the message)', async () => {
@@ -178,12 +182,9 @@ describe('notifications / retention prune', () => {
     runDbMaintenance(getDatabaseHandle())
 
     expect(messageExists(row.id)).toBe(false)
-    expect(__logCaptureForTests()).toContainEqual(
-      expect.objectContaining({
-        level: 'info',
-        msg: 'database maintenance completed',
-        ctx: expect.objectContaining({ notificationRecipientsPruned: 1, notificationsPruned: 1 }),
-      }),
-    )
+    const entry = __logCaptureForTests().find((entry) => entry.msg === 'database maintenance completed')
+    expect(entry).toBeDefined()
+    expect(entry!.level).toBe('info')
+    expect(entry!.ctx).toMatchObject({ notificationRecipientsPruned: 1, notificationsPruned: 1 })
   })
 })

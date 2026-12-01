@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { BlogSettingsProvider } from '@kobato/ui/lib/blog-settings-context'
@@ -132,7 +133,7 @@ describe('admin routes — Component SSR renders', () => {
         renderInRouter(
           <AnalyticsOverviewRoute
             loaderData={{
-              counters: {} as Record<string, unknown>,
+              counters: unsafeCast<Record<string, unknown>>({}),
               initialMetrics: {},
             }}
           />,
@@ -166,7 +167,7 @@ describe('admin routes — Component SSR renders', () => {
           <PostsAnalyticsRoute
             loaderData={{
               post: { id: '7', title: 'Hello Post', slug: 'hello-post' },
-              counters: {} as Record<string, unknown>,
+              counters: unsafeCast<Record<string, unknown>>({}),
               initialMetrics: {},
             }}
           />,

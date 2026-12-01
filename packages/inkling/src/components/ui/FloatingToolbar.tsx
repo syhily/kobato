@@ -82,8 +82,7 @@ export default function FloatingToolbar({
     <Portal>
       <div
         ref={toolbarRef}
-        className="not-inkling-prose fixed z-[10000]"
-        style={{ opacity: 0, transition: 'opacity 100ms ease' }}
+        className="not-inkling-prose fixed z-10000 opacity-0 transition-opacity duration-100 ease-browser"
         data-inkling-floating-toolbar
       >
         {children}

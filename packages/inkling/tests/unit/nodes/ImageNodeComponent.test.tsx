@@ -42,7 +42,7 @@ describe('ImageNodeComponent', () => {
     mockComposerContext(editor)
     vi.mocked(getImageDimensions).mockResolvedValue({ width: 100, height: 200 })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:image-preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -80,7 +80,7 @@ describe('ImageNodeComponent', () => {
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
-    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
     const composerValue = createHostIntegrationValue({ fileTypes: { image: { mimeTypes: ['image/png'] } } })
     const { wrapper: CardSelectionStoreProvider } = createSelection()
     render(

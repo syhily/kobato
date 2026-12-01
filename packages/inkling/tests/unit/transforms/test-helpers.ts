@@ -44,7 +44,7 @@ export const assertTransform = function (
 
   registerTransforms(editor)
 
-  editor.update(() => {}, { discrete: true })
+  editor.update(() => undefined, { discrete: true })
 
   const afterState = JSON.parse(JSON.stringify(editor.getEditorState().toJSON())) as unknown
 

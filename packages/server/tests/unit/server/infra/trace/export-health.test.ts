@@ -82,10 +82,13 @@ describe('observeExporter', () => {
     const inner = makeExporter({ code: 1, error: new RangeError('upstream 500') })
     const wrapped = observeExporter(inner, token, 'traces')
 
-    const callback = vi.fn()
+    const callback = vi.fn<(result: { code: number; error?: unknown }) => void>()
     wrapped.export([{ span: true }], callback)
 
-    expect(callback).toHaveBeenCalledWith({ code: 1, error: expect.any(RangeError) })
+    expect(callback).toHaveBeenCalledOnce()
+    const [result] = callback.mock.calls[0]!
+    expect(result.code).toBe(1)
+    expect(result.error).toBeInstanceOf(RangeError)
     expect(lastExportFailure()).toMatchObject({ signal: 'traces', error: 'RangeError' })
   })
 

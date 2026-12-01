@@ -1,28 +1,30 @@
 import type { LexicalEditor } from 'lexical'
-import type { ReactNode } from 'react'
 
 import { InklingBlurPlugin } from '@kobato/inkling/plugins/InklingBlurPlugin'
 import { InklingFocusPlugin } from '@kobato/inkling/plugins/InklingFocusPlugin'
-import { LexicalComposer } from '@lexical/react/LexicalComposer'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { render } from '@testing-library/react'
-import { BLUR_COMMAND, FOCUS_COMMAND } from 'lexical'
+import { BLUR_COMMAND, FOCUS_COMMAND, defineExtension } from 'lexical'
+import { useState, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 function Harness({ children }: { children: ReactNode }) {
+  const [extension] = useState(() =>
+    defineExtension({
+      name: 'test',
+      namespace: 'test',
+      nodes: [],
+      onError: (error) => {
+        throw error
+      },
+      theme: {},
+    }),
+  )
   return (
-    <LexicalComposer
-      initialConfig={{
-        namespace: 'test',
-        nodes: [],
-        onError: (error) => {
-          throw error
-        },
-        theme: {},
-      }}
-    >
+    <LexicalExtensionComposer extension={extension} contentEditable={null}>
       {children}
-    </LexicalComposer>
+    </LexicalExtensionComposer>
   )
 }
 

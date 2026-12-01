@@ -1,8 +1,9 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { localBackend, resolveLocalPath } from '@kobato/server/infra/storage/backends/local'
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -66,7 +67,7 @@ describe('storage/local — put/get round-trip', () => {
 
   it('leaves no .tmp-* file behind after a successful write (atomic rename)', async () => {
     await localBackend.put({ key: 'images/a.jpg', body: Buffer.from('x'), contentType: 'image/jpeg' })
-    const all = readdirSync(root, { recursive: true }) as string[]
+    const all = unsafeCast<string[]>(readdirSync(root, { recursive: true }))
     expect(all.some((p) => p.includes('.tmp-'))).toBe(false)
   })
 
@@ -124,8 +125,15 @@ describe('storage/local — private-object permissions', () => {
   it('leaves public objects on the process defaults (umask-derived, not forced owner-only)', async () => {
     await localBackend.put({ key: 'images/a.jpg', body: Buffer.from('x'), contentType: 'image/jpeg' })
 
-    expect(statSync(`${root}/images`).mode & 0o777).toBe(0o777 & ~process.umask())
-    expect(statSync(`${root}/images/a.jpg`).mode & 0o777).toBe(0o666 & ~process.umask())
+    const probeDir = join(root, 'probe-dir')
+    mkdirSync(probeDir)
+    const probeFile = join(probeDir, 'probe.txt')
+    writeFileSync(probeFile, '')
+    const defaultDirMode = statSync(probeDir).mode & 0o777
+    const defaultFileMode = statSync(probeFile).mode & 0o777
+
+    expect(statSync(`${root}/images`).mode & 0o777).toBe(defaultDirMode)
+    expect(statSync(`${root}/images/a.jpg`).mode & 0o777).toBe(defaultFileMode)
   })
 })
 
@@ -166,7 +174,7 @@ describe('storage/local — delete + list', () => {
   })
 
   it('deleteMany stays correct when destructured off the backend (no `this` reliance)', async () => {
-    const { deleteMany } = localBackend
+    const deleteMany = unsafeCast<typeof localBackend.deleteMany>(Reflect.get(localBackend, 'deleteMany'))
     await deleteMany(['images/a.jpg', 'musics/c.mp3'])
     expect(await localBackend.exists('images/a.jpg')).toBe(false)
     expect(await localBackend.exists('musics/c.mp3')).toBe(false)

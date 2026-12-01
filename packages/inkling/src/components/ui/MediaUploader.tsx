@@ -17,6 +17,7 @@ import { cx } from '@kobato/inkling/utils/cx'
 export interface MediaUploaderProps {
   className?: string
   imgClassName?: string
+  frame?: 'panel' | 'strip' | 'thumb'
   src?: string
   alt?: string
   desc?: string
@@ -39,9 +40,16 @@ export interface MediaUploaderProps {
   setFileInputRef?: (ref: RefObject<HTMLInputElement | null>) => void
 }
 
+const FRAME_CLASSES = {
+  panel: 'h-32',
+  strip: 'h-13',
+  thumb: 'h-13 w-18',
+} as const
+
 export function MediaUploader({
   className,
   imgClassName,
+  frame,
   src,
   alt,
   desc,
@@ -83,7 +91,7 @@ export function MediaUploader({
 
   if (isEmpty) {
     return (
-      <div className={className}>
+      <div className={cx(frame && FRAME_CLASSES[frame], className)}>
         <MediaPlaceholder
           borderStyle={borderStyle}
           dataTestId="media-upload-placeholder"
@@ -112,8 +120,9 @@ export function MediaUploader({
     <div
       className={cx(
         'group/image relative flex items-center justify-center',
-        isLoading ? 'min-w-[6.8rem]' : 'min-w-[5.2rem]',
+        isLoading ? 'min-w-17' : 'min-w-13',
         borderStyle === 'rounded' && 'rounded',
+        frame && FRAME_CLASSES[frame],
         className,
       )}
       data-testid="media-upload-filled"
@@ -123,7 +132,7 @@ export function MediaUploader({
           <img
             alt={alt}
             className={cx(
-              'mx-auto h-full w-auto min-w-[5.2rem]',
+              'mx-auto h-full w-auto min-w-13',
               borderStyle === 'rounded' && 'rounded-lg',
               backgroundSize === 'cover' ? 'object-cover' : 'object-contain',
               imgClassName,
@@ -132,7 +141,7 @@ export function MediaUploader({
           />
           <div
             className={cx(
-              'absolute inset-0 bg-gradient-to-t from-black/0 via-black/5 to-black/30 opacity-0 transition-all group-hover/image:opacity-100',
+              'absolute inset-0 bg-linear-to-t from-black/0 via-black/5 to-black/30 opacity-0 transition-all group-hover/image:opacity-100',
               borderStyle === 'rounded' && 'rounded-lg',
             )}
           ></div>
@@ -160,8 +169,9 @@ export function MediaUploader({
 
       {isLoading && (
         <UploadingOverlay
-          className={cx('bg-grey-100', borderStyle === 'rounded' && 'rounded-lg')}
+          rounded={borderStyle === 'rounded'}
           dataTestId="custom-thumbnail-progress"
+          tone="fill"
           progress={progress}
         />
       )}

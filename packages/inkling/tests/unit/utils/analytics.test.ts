@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import trackEvent, { setTelemetryHandler } from '@kobato/inkling/utils/analytics'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,7 +19,7 @@ describe('the telemetry channel', () => {
   describe('the default adapter', () => {
     it('calls plausible when available', () => {
       const plausible = vi.fn()
-      window.plausible = plausible as unknown as typeof window.plausible
+      window.plausible = unsafeCast<typeof window.plausible>(plausible)
 
       trackEvent('test-event', { foo: 'bar' })
 
@@ -29,12 +30,12 @@ describe('the telemetry channel', () => {
       trackEvent('test-event', { foo: 'bar' })
 
       expect(typeof window.plausible).toBe('function')
-      expect((window.plausible as { q?: unknown[] }).q).toHaveLength(1)
+      expect(unsafeCast<{ q?: unknown[] }>(window.plausible).q).toHaveLength(1)
     })
 
     it('calls posthog.capture when available', () => {
       const capture = vi.fn()
-      window.posthog = { capture } as unknown as typeof window.posthog
+      window.posthog = unsafeCast<typeof window.posthog>({ capture })
 
       trackEvent('test-event', { foo: 'bar' })
 
@@ -46,7 +47,7 @@ describe('the telemetry channel', () => {
     it('routes events to the host handler instead of the vendors', () => {
       const hostHandler = vi.fn()
       const plausible = vi.fn()
-      window.plausible = plausible as unknown as typeof window.plausible
+      window.plausible = unsafeCast<typeof window.plausible>(plausible)
       restore()
       restore = setTelemetryHandler(hostHandler)
 
@@ -59,7 +60,7 @@ describe('the telemetry channel', () => {
     it('restores the default adapter on teardown', () => {
       const hostHandler = vi.fn()
       const plausible = vi.fn()
-      window.plausible = plausible as unknown as typeof window.plausible
+      window.plausible = unsafeCast<typeof window.plausible>(plausible)
       const restoreHost = setTelemetryHandler(hostHandler)
 
       restoreHost()
@@ -85,7 +86,7 @@ describe('the telemetry channel', () => {
 
     it('restores the default adapter once every stacked composer has unmounted', () => {
       const plausible = vi.fn()
-      window.plausible = plausible as unknown as typeof window.plausible
+      window.plausible = unsafeCast<typeof window.plausible>(plausible)
       const restoreFirst = setTelemetryHandler(vi.fn())
       const restoreSecond = setTelemetryHandler(vi.fn())
 

@@ -1,4 +1,4 @@
-import type { BookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import type { BookmarkNodeInstance } from '@kobato/inkling/nodes/BookmarkNode'
 
 import { CardActionToolbar } from '@kobato/inkling/components/ui/CardActionToolbar'
 import { BookmarkCard } from '@kobato/inkling/components/ui/cards/BookmarkCard'
@@ -10,7 +10,7 @@ import {
 import { useBookmarkMetadata } from '@kobato/inkling/hooks/useBookmarkMetadata'
 import { useCardChrome } from '@kobato/inkling/hooks/useCardChrome'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
-import { $isBookmarkNode } from '@kobato/inkling/nodes/base/index'
+import { $isBookmarkNode } from '@kobato/inkling/nodes/base/nodes/bookmark/BookmarkNode'
 import { $replaceCardWithParagraph } from '@kobato/inkling/plugins/behaviour/card-removal'
 import trackEvent from '@kobato/inkling/utils/analytics'
 import { isInternalUrl } from '@kobato/inkling/utils/is-internal-url'
@@ -142,7 +142,7 @@ export function BookmarkNodeComponent({
   )
 }
 
-export function renderBookmarkCard(node: BookmarkNode) {
+export function renderBookmarkCard(node: BookmarkNodeInstance) {
   return (
     <BookmarkNodeComponent
       author={node.author}

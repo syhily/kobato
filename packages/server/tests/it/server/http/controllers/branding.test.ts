@@ -74,7 +74,7 @@ describe('brandingRouter', () => {
 
     const res = await app.request('/rpc/admin/branding/upload', { method: 'POST', body: uploadBody, headers: csrf })
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { json: { slot: string; ref: { etag: string } } }
+    const body = unsafeCast<{ json: { slot: string; ref: { etag: string } } }>(await res.json())
     expect(body.json.slot).toBe('logoSvg')
     expect(body.json.ref.etag).toBe(createHash('sha256').update(SVG_BYTES, 'utf8').digest('hex'))
     expect(mem.store.size).toBe(1)

@@ -221,7 +221,7 @@ function SlotGroupCard({ group, branding }: { group: SlotGroup; branding: Assets
         <p className="mt-1 text-sm text-muted-foreground">{t(group.descriptionId)}</p>
       </header>
       <Card>
-        <CardContent className="divide-y divide-border p-0">
+        <CardContent layout="divided" padding="none">
           {group.slots.map((meta) => (
             <SlotRow key={meta.slot} meta={meta} status={branding?.[meta.slot] ?? { etag: '' }} />
           ))}
@@ -304,7 +304,7 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 className="text-sm font-semibold">{t(meta.labelId)}</h3>
           <code className="text-xs text-muted-foreground">{meta.publicPath}</code>
-          <span className={cn('text-xs', configured ? 'text-status-ok-fg' : 'text-muted-foreground')}>
+          <span className={cn('text-xs', configured ? 'text-status-success-fg' : 'text-muted-foreground')}>
             {configured ? t('admin.branding.customized') : t('admin.branding.default')}
           </span>
         </div>
@@ -330,7 +330,6 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
         <Button
           type="button"
           variant="default"
-          className="w-full"
           disabled={pending || clearing}
           onClick={() => fileInputRef.current?.click()}
         >
@@ -341,13 +340,7 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
               : t('admin.shared.upload.submit')}
         </Button>
         {configured ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            disabled={pending || clearing}
-            onClick={() => void handleClear()}
-          >
+          <Button type="button" variant="outline" disabled={pending || clearing} onClick={() => void handleClear()}>
             {clearing ? t('admin.branding.clearing') : t('admin.branding.clear')}
           </Button>
         ) : null}

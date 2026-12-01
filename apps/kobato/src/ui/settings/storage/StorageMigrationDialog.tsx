@@ -85,7 +85,7 @@ export function StorageMigrationDialog({ open, onOpenChange, s3Primary }: Storag
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>{t('admin.settings.storage.migration.dialog.title')}</DialogTitle>
         </DialogHeader>
@@ -188,7 +188,7 @@ export function StorageMigrationDialog({ open, onOpenChange, s3Primary }: Storag
                   checked={target.forcePathStyle}
                   onCheckedChange={(checked) => set({ forcePathStyle: checked })}
                 />
-                <FieldLabel htmlFor="migration-force-path-style" className="font-normal">
+                <FieldLabel htmlFor="migration-force-path-style">
                   {t('admin.settings.storage.s3.pathStyleLabel')}
                 </FieldLabel>
               </div>

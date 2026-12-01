@@ -71,7 +71,7 @@ afterEach(async () => {
   await flushTrackedEvents()
   await flushPageViews()
   await flushAccessLog()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 afterAll(async () => {
@@ -234,7 +234,7 @@ describe('analytics/track — trackPageView', () => {
   })
 
   it('never throws on internal failure (defensive try/catch)', async () => {
-    resetAllBatchers()
+    await resetAllBatchers()
     expect(await track(makeFacts({ userAgent: CHROME_UA }), null)).toBe('00000000-0000-4000-8000-0000000000ab')
     expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
   })

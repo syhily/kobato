@@ -1,7 +1,7 @@
+import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
 // @vitest-environment happy-dom
 
-import type { AssetsLoaderShape } from '@kobato/base/settings/projection'
-
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderWithI18n } from '@kobato/ui/tests/utils/i18n-render'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,19 +27,18 @@ import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
 
 const api = vi.hoisted(() => ({
-  clear: vi.fn(),
+  clear: vi.fn<(input: unknown) => unknown>(),
 }))
 
 const apiClientMod = await import('@kobato/api/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(
-  () =>
-    ({
-      admin: {
-        branding: {
-          clear: (input: unknown) => api.clear(input),
-        },
+vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
+  unsafeCast<typeof apiClientMod.orpc>({
+    admin: {
+      branding: {
+        clear: (input: unknown) => api.clear(input),
       },
-    }) as never,
+    },
+  }),
 )
 
 afterAll(() => {

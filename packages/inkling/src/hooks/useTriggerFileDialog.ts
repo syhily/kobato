@@ -1,4 +1,4 @@
-import { $updateCardNode } from '@kobato/inkling/nodes/base/index'
+import { $updateCardNode } from '@kobato/inkling/nodes/base/update-card-node'
 import { type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
 import { type RefObject, useEffect } from 'react'
 export interface TriggerFileDialogCardNode extends LexicalNode {

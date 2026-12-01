@@ -20,10 +20,10 @@ describe('ui/shared/notifications/NotificationBadge', () => {
     expect(getByText('99+')).toBeTruthy()
   })
 
-  it('merges a caller className into the shared classes', () => {
-    const { getByText } = render(<NotificationBadge count={3} className="px-1.5" />)
+  it('carries the shared badge classes', () => {
+    const { getByText } = render(<NotificationBadge count={3} />)
     const badge = getByText('3')
-    expect(badge.className).toContain('px-1.5')
     expect(badge.className).toContain('rounded-full')
+    expect(badge.className).toContain('bg-primary')
   })
 })

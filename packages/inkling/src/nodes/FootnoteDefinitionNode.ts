@@ -13,7 +13,9 @@ export type FootnoteDefinitionNodeDataset = FootnoteDefinitionData & {
 }
 
 export const FootnoteDefinitionNode = assembleCardNodeOnce(footnoteDefinitionDeclaration)
-export type FootnoteDefinitionNode = InstanceType<typeof FootnoteDefinitionNode>
-export const $createFootnoteDefinitionNode = (dataset?: FootnoteDefinitionNodeDataset): FootnoteDefinitionNode => {
+export type FootnoteDefinitionNodeInstance = InstanceType<typeof FootnoteDefinitionNode>
+export const $createFootnoteDefinitionNode = (
+  dataset?: FootnoteDefinitionNodeDataset,
+): FootnoteDefinitionNodeInstance => {
   return new FootnoteDefinitionNode(dataset)
 }

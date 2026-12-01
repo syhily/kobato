@@ -28,11 +28,11 @@ class UndeclaredCardNode extends DecoratorNode<null> {
 
 describe('getEditorCardNodes', () => {
   it('returns an empty array when no card nodes are registered', () => {
-    expect(getEditorCardNodes(createEditor({ onError: () => {} }))).toEqual([])
+    expect(getEditorCardNodes(createEditor({ onError: () => undefined }))).toEqual([])
   })
 
   it('returns every declared card for an editor with the default node set, in declaration order', () => {
-    const editor = createEditor({ nodes: DEFAULT_NODES, onError: () => {} })
+    const editor = createEditor({ nodes: DEFAULT_NODES, onError: () => undefined })
 
     expect(getEditorCardNodes(editor).map(([nodeType]) => nodeType)).toEqual([
       'codeblock',
@@ -54,7 +54,7 @@ describe('getEditorCardNodes', () => {
   })
 
   it('ignores a registered node with a cardMenu static but no declaration', () => {
-    const editor = createEditor({ nodes: [UndeclaredCardNode], onError: () => {} })
+    const editor = createEditor({ nodes: [UndeclaredCardNode], onError: () => undefined })
 
     expect(getEditorCardNodes(editor)).toEqual([])
   })

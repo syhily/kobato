@@ -3,6 +3,7 @@ import type { MetaDescriptor } from 'react-router'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
+import { assertString } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
 type MetaEntry = MetaDescriptor & Record<string, unknown>
@@ -40,7 +41,7 @@ describe('listingSeo — pagination titles follow the request locale', () => {
     'localizes the bare page title and og:title (%s)',
     (locale) => {
       const meta = seoFor(locale)
-      const title = meta[0]?.title as string
+      const title = assertString(meta[0]?.title)
 
       expect(title).toContain(PAGE_TOKEN[locale])
       expect(findByProperty(meta, 'og:title')?.content).toBe(title)
@@ -54,7 +55,7 @@ describe('listingSeo — pagination titles follow the request locale', () => {
     'localizes the titled page title and keeps the content title (%s)',
     (locale) => {
       const meta = seoFor(locale, { title: 'General' })
-      const title = meta[0]?.title as string
+      const title = assertString(meta[0]?.title)
 
       expect(title).toContain('General')
       expect(title).toContain(PAGE_TOKEN[locale])

@@ -46,13 +46,14 @@ export function CsrfExemptPathsCard({ security }: { security: SecuritySettings }
             ) : (
               rows.fields.map((field, index) => (
                 <div key={field.id} className="flex items-center gap-2">
-                  <SettingsInput
-                    flushOnBlur={flushOnBlur}
-                    type="text"
-                    placeholder="/webhook/github"
-                    className="flex-1"
-                    {...form.register(`exemptPaths.${index}.path` as const)}
-                  />
+                  <div className="flex-1">
+                    <SettingsInput
+                      flushOnBlur={flushOnBlur}
+                      type="text"
+                      placeholder="/webhook/github"
+                      {...form.register(`exemptPaths.${index}.path` as const)}
+                    />
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"

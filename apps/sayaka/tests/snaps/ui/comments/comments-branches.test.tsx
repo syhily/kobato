@@ -9,7 +9,7 @@ import { Comments } from '@/ui/comments/Comments'
 
 const queryMocks = mockTanstackQuery()
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = { mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false, isError: false, isSuccess: false }
 
 const commentsData = (count: number, roots: number): CommentsData => ({
   count,

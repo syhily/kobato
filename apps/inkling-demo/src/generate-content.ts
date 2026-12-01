@@ -1,22 +1,21 @@
-import {
-  $createAudioNode,
-  $createBookmarkNode,
-  $createButtonNode,
-  $createCalloutNode,
-  $createCodeBlockNode,
-  $createFileNode,
-  $createFootnoteDefinitionNode,
-  $createFootnoteRefNode,
-  $createGalleryNode,
-  $createHeaderNode,
-  $createHorizontalRuleNode,
-  $createHtmlNode,
-  $createImageNode,
-  $createMathNode,
-  $createToggleNode,
-  $createVideoNode,
-  DEFAULT_NODES,
-} from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import { $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
+import { $createBookmarkNode } from '@kobato/inkling/nodes/BookmarkNode'
+import { $createButtonNode } from '@kobato/inkling/nodes/ButtonNode'
+import { $createCalloutNode } from '@kobato/inkling/nodes/CalloutNode'
+import { $createCodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
+import { $createFileNode } from '@kobato/inkling/nodes/FileNode'
+import { $createFootnoteRefNode } from '@kobato/inkling/nodes/footnote/FootnoteRefNode'
+import { $createFootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+import { $createGalleryNode } from '@kobato/inkling/nodes/GalleryNode'
+import { $createHeaderNode } from '@kobato/inkling/nodes/HeaderNode'
+import { $createHorizontalRuleNode } from '@kobato/inkling/nodes/HorizontalRuleNode'
+import { $createHtmlNode } from '@kobato/inkling/nodes/HtmlNode'
+import { $createImageNode } from '@kobato/inkling/nodes/ImageNode'
+import { $createMathNode } from '@kobato/inkling/nodes/MathNode'
+import { $createToggleNode } from '@kobato/inkling/nodes/ToggleNode'
+import { $createVideoNode } from '@kobato/inkling/nodes/VideoNode'
 import { withDOM } from '@lexical/headless/dom'
 import { $createLinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode } from '@lexical/list'
@@ -26,7 +25,7 @@ import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type Lex
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-import { musicPlayer } from '@/components/MusicPlayerCard'
+import { musicPlayer } from '@/inkling/MusicPlayerCard'
 
 const OUT_PATH = fileURLToPath(new URL('./content/content.json', import.meta.url))
 

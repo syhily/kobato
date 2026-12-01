@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { ServerType } from '@hono/node-server'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { HTTP_SERVER_OPTIONS } from '@kobato/base/utils/http-server-options'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,7 +21,7 @@ const { serve } = await import('@hono/node-server')
 const { createHonoServer } = await import('@/server/hono/node')
 
 const serveMock = vi.mocked(serve)
-const fakeServer = { id: 'node-server' } as unknown as ServerType
+const fakeServer = unsafeCast<ServerType>({ id: 'node-server' })
 
 describe('server/hono/node — createHonoServer', () => {
   beforeEach(() => {

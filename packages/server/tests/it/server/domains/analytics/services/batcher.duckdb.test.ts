@@ -115,7 +115,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     const rows = await engineOf(analyticsHandle).reader.runAndReadAll(
       'SELECT event_id::VARCHAR AS eventId, blob1 AS path, index1, is_bot FROM access_events',
     )
-    const objects = await rows.getRowObjects()
+    const objects = rows.getRowObjects()
     expect(objects).toHaveLength(1)
     expect(objects[0]).toEqual({
       eventId: '00000000-0000-4000-8000-0000000000aa',
@@ -150,8 +150,8 @@ describe('analytics batcher (DuckDB appender)', () => {
     expect(rows.getRowObjects()[0]?.c).toBe(0n)
   })
 
-  it('throws when pushing before initialization', () => {
-    resetAllBatchers()
+  it('throws when pushing before initialization', async () => {
+    await resetAllBatchers()
     expect(() => pushAccessEvent(makeItem())).toThrow('not initialized')
   })
 

@@ -44,10 +44,10 @@ export async function download(): Promise<void> {
   const local = await fileSize(dumpPath)
   const remote = await remoteSize(DUMP_URL)
   if (local !== null && local === remote) {
-    console.log(`already downloaded: ${dumpPath} (${local} bytes)`)
+    process.stdout.write(`already downloaded: ${dumpPath} (${local} bytes)\n`)
     return
   }
-  console.log(`downloading ${DUMP_URL}\n  -> ${dumpPath}`)
+  process.stdout.write(`downloading ${DUMP_URL}\n  -> ${dumpPath}\n`)
   const status = spawnSync('curl', ['-fL', '-C', '-', '--retry', '3', '-o', dumpPath, DUMP_URL], {
     cwd: packageDir,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -59,7 +59,7 @@ export async function download(): Promise<void> {
     throw new Error(`curl failed with exit code ${status.status}`)
   }
   const size = await fileSize(dumpPath)
-  console.log(`done: ${size ?? 0} bytes`)
+  process.stdout.write(`done: ${size ?? 0} bytes\n`)
 }
 
 function extractTag(blob: Buffer, open: string, close: string): Buffer | null {
@@ -178,6 +178,13 @@ export class PageAssembler {
   }
 }
 
+function chunkBytes(value: unknown): Uint8Array {
+  if (value instanceof Uint8Array) {
+    return value
+  }
+  throw new Error('bzip2 stdout yielded a non-byte chunk')
+}
+
 export async function* pageStream(path: string): AsyncGenerator<PageBytes> {
   const child = spawn('bzip2', ['-dc', path], { stdio: ['ignore', 'pipe', 'inherit'] })
   const exited = new Promise<number | null>((resolve) => child.once('close', resolve))
@@ -185,7 +192,7 @@ export async function* pageStream(path: string): AsyncGenerator<PageBytes> {
   try {
     const assembler = new PageAssembler()
     for await (const chunk of child.stdout) {
-      for (const page of assembler.push(chunk)) {
+      for (const page of assembler.push(chunkBytes(chunk))) {
         yield page
       }
     }

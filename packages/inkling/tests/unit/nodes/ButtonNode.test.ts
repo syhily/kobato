@@ -1,6 +1,7 @@
 import type { LexicalEditor } from 'lexical'
 import type { ReactElement } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ButtonNode, $createButtonNode, $isButtonNode, INSERT_BUTTON_COMMAND } from '@kobato/inkling/nodes/ButtonNode'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
@@ -17,7 +18,7 @@ describe('ButtonNode', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
   })
 
   it('matches node with $isButtonNode', async () => {
@@ -55,7 +56,7 @@ describe('ButtonNode', () => {
     it('decorates with the wide wrapper style', async () => {
       await updateEditor(editor, () => {
         const node = $createButtonNode({ buttonText: 'Click', buttonUrl: 'https://example.com' })
-        const decorated = node.decorate() as ReactElement<{ wrapperStyle?: string }>
+        const decorated = unsafeCast<ReactElement<{ wrapperStyle?: string }>>(node.decorate())
         expect(decorated.props.wrapperStyle).toBe('wide')
       })
     })

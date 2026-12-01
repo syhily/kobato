@@ -1,13 +1,14 @@
 import CardContext from '@kobato/inkling/context/CardContext'
 import { TKHandleContext } from '@kobato/inkling/context/TKHandleContext'
-import { ExtendedTextNode, TKNode, extendedTextNodeReplacement, $isTKNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
+import { TKNode, $isTKNode } from '@kobato/inkling/nodes/base/nodes/TKNode'
 import { createTKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposer } from '@lexical/react/LexicalComposer'
+import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { LexicalNestedComposer } from '@lexical/react/LexicalNestedComposer'
 import { render } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, createEditor } from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, createEditor, defineExtension } from 'lexical'
 import { type ContextType, type ReactNode, useState } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -16,24 +17,26 @@ const NESTED_NODES = [ExtendedTextNode, extendedTextNodeReplacement, TKNode]
 const cardContextValue: ContextType<typeof CardContext> = {
   captionHasFocus: false,
   nodeKey: 'card-1',
-  setCaptionHasFocus: () => {},
+  setCaptionHasFocus: () => undefined,
 }
 
 function TestWrapper({ children }: { children: ReactNode }) {
   const [tkHandle] = useState(createTKHandle)
+  const [extension] = useState(() =>
+    defineExtension({
+      name: 'test',
+      namespace: 'test',
+      nodes: NESTED_NODES,
+      onError: () => undefined,
+      theme: {},
+    }),
+  )
   return (
-    <LexicalComposer
-      initialConfig={{
-        namespace: 'test',
-        nodes: NESTED_NODES,
-        onError: () => {},
-        theme: {},
-      }}
-    >
+    <LexicalExtensionComposer extension={extension} contentEditable={null}>
       <TKHandleContext.Provider value={tkHandle}>
         <CardContext.Provider value={cardContextValue}>{children}</CardContext.Provider>
       </TKHandleContext.Provider>
-    </LexicalComposer>
+    </LexicalExtensionComposer>
   )
 }
 
@@ -46,14 +49,14 @@ describe('TKPlugin in nested editors', () => {
     const parentEditor = createEditor({
       namespace: 'parent',
       nodes: NESTED_NODES,
-      onError: () => {},
+      onError: () => undefined,
     })
 
     const nestedEditor = createEditor({
       namespace: 'nested',
       nodes: NESTED_NODES,
       parentEditor,
-      onError: () => {},
+      onError: () => undefined,
     })
 
     render(

@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { getAccentColor } from '@kobato/inkling/utils/get-accent-color'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -16,7 +17,7 @@ describe('getAccentColor', () => {
 
   it('returns the css custom property value when present', () => {
     const originalGetComputedStyle = window.getComputedStyle
-    window.getComputedStyle = () => ({ getPropertyValue: () => '#abcdef' }) as unknown as CSSStyleDeclaration
+    window.getComputedStyle = () => unsafeCast<CSSStyleDeclaration>({ getPropertyValue: () => '#abcdef' })
 
     expect(getAccentColor()).toBe('#abcdef')
 
@@ -25,7 +26,7 @@ describe('getAccentColor', () => {
 
   it('falls back to the default pink when the property is empty', () => {
     const originalGetComputedStyle = window.getComputedStyle
-    window.getComputedStyle = () => ({ getPropertyValue: () => '' }) as unknown as CSSStyleDeclaration
+    window.getComputedStyle = () => unsafeCast<CSSStyleDeclaration>({ getPropertyValue: () => '' })
 
     expect(getAccentColor()).toBe('#ff0095')
 
@@ -48,9 +49,9 @@ describe('getAccentColor', () => {
 
     const originalGetComputedStyle = window.getComputedStyle
     window.getComputedStyle = (el: Element) =>
-      ({
+      unsafeCast<CSSStyleDeclaration>({
         getPropertyValue: () => (el === editor ? '#111111' : el === second ? '#222222' : ''),
-      }) as unknown as CSSStyleDeclaration
+      })
 
     expect(getAccentColor(firstRoot)).toBe('#111111')
     expect(getAccentColor(secondRoot)).toBe('#222222')

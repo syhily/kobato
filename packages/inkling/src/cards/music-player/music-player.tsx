@@ -110,7 +110,7 @@ export function MusicPlayerCard({ name, artist, url, cover, lrc, className }: Mu
           {playback.isVolumeSupported ? (
             <div
               className={cn(
-                'overflow-hidden transition-[width] duration-200',
+                'overflow-hidden transition-width duration-200',
                 isCoarsePointer ? 'w-20' : 'w-0 group-focus-within/volume:w-20 group-hover/volume:w-20',
               )}
             >

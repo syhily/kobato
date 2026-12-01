@@ -1,11 +1,12 @@
 import {
-  POPUP_LIST_MAX_HEIGHT,
   POPUP_LIST_MAX_HEIGHT_VH,
   POPUP_TOOLBAR_HEIGHT_PX,
   popupMaxHeightBudget,
   resolveAnchoredPopupPlacement,
   type PopupRectLike,
 } from '@kobato/inkling/utils/selection-anchored-popup'
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 function rect(top: number, left: number, width: number, height: number): PopupRectLike {
@@ -33,7 +34,8 @@ describe('popupMaxHeightBudget', () => {
   })
 
   it('single-sources the CSS-side max height', () => {
-    expect(POPUP_LIST_MAX_HEIGHT).toBe('30vh')
+    const themeCss = fs.readFileSync(path.resolve(__dirname, '../../../src/styles/theme.css'), 'utf-8')
+    expect(themeCss).toContain(`--max-height-popup-list: ${POPUP_LIST_MAX_HEIGHT_VH}vh`)
   })
 })
 

@@ -1,5 +1,5 @@
 export function HorizontalRuleCard() {
-  return <hr className="border-grey-300 m-0 block h-[0.1rem] border-0 border-t" />
+  return <hr className="m-0 block h-hairline border-0 border-t border-grey-300" />
 }
 
 export function renderHorizontalRuleCard() {

@@ -1,5 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { NewMusic } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 type ResultRow = Record<string, unknown>
@@ -33,7 +35,7 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  return dbProxy as unknown as Database
+  return unsafeCast<Database>(dbProxy)
 }
 
 describe('infra/db/operations/music — listAdminMusicRows', () => {
@@ -158,17 +160,19 @@ describe('infra/db/operations/music — findMusicByPlayerIds', () => {
 describe('infra/db/operations/music — insertMusic / updateMusic / softDeleteMusic', () => {
   it('inserts and returns the row', async () => {
     const { insertMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await insertMusic(createMockDb([{ id: 1 }]), { playerId: 'p' } as never)).toEqual({ id: 1 })
+    expect(await insertMusic(createMockDb([{ id: 1 }]), unsafeCast<NewMusic>({ playerId: 'p' }))).toEqual({ id: 1 })
   })
 
   it('updateMusic returns the row when present', async () => {
     const { updateMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await updateMusic(createMockDb([{ id: 1 }]), 1, { name: 'x' } as never)).toEqual({ id: 1 })
+    expect(await updateMusic(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewMusic>>({ name: 'x' }))).toEqual({
+      id: 1,
+    })
   })
 
   it('updateMusic returns null when absent', async () => {
     const { updateMusic } = await import('@kobato/db/sqlite/operations/content/music')
-    expect(await updateMusic(createMockDb([]), 1, { name: 'x' } as never)).toBeNull()
+    expect(await updateMusic(createMockDb([]), 1, unsafeCast<Partial<NewMusic>>({ name: 'x' }))).toBeNull()
   })
 
   it('softDeleteMusic returns the row when present', async () => {

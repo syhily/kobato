@@ -1,3 +1,4 @@
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('katex', () => ({
@@ -59,7 +60,7 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
       (e: unknown) => e,
     )
     expect(error).toBeInstanceOf(DomainError)
-    const { issues } = error as DomainError
+    const { issues } = assertInstance(error, DomainError)
     expect(Array.isArray(issues)).toBe(true)
     for (const issue of issues ?? []) {
       expect('message' in issue && typeof issue.message === 'string').toBe(true)

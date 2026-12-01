@@ -2,6 +2,7 @@ import type { AnalyticsQuery, AnalyticsReader } from '@kobato/db/duckdb/connecti
 import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/server/infra/trace/config'
 import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runAnalyticsQuery } from '@kobato/server/domains/analytics/services/analytics-sql'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { METRIC } from '@kobato/server/infra/trace/metrics'
@@ -26,12 +27,12 @@ function resolution(): TraceConfigResolution {
   return { status: 'active', server: CONFIG, frontend: null, frontendRelay: null, diagnostics: [] }
 }
 
-const QUERY = {
+const QUERY = unsafeCast<AnalyticsQuery>({
   toSQL: () => ({ sql: 'SELECT secret_column FROM access_events WHERE blob1 = $1', params: ['secret-param'] }),
-} as unknown as AnalyticsQuery
+})
 
 function readerWith(run: () => Promise<{ getRowObjects: () => Record<string, unknown>[] }>): AnalyticsReader {
-  return { runAndReadAll: vi.fn(run) } as unknown as AnalyticsReader
+  return unsafeCast<AnalyticsReader>({ runAndReadAll: vi.fn(run) })
 }
 
 let exporter: InMemorySpanExporter
@@ -40,15 +41,15 @@ let reader: TestMetricReader
 let handle: Awaited<ReturnType<typeof startTraceRuntime>>
 
 beforeEach(async () => {
-  vi.stubEnv('DEV', true as never)
-  vi.stubEnv('PROD', false as never)
+  vi.stubEnv('DEV', unsafeCast<never>(true))
+  vi.stubEnv('PROD', unsafeCast<never>(false))
   __resetTraceFacadeForTests()
   exporter = new InMemorySpanExporter()
   spanSpy = []
   const harnessed = {
     export(batch: ReadableSpan[], cb: (result: { code: number }) => void) {
       spanSpy.push(...batch)
-      return exporter.export(batch, cb as never)
+      return exporter.export(batch, unsafeCast<never>(cb))
     },
     shutdown: () => exporter.shutdown(),
     forceFlush: () => exporter.forceFlush(),

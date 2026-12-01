@@ -97,11 +97,11 @@ export function TagsView() {
               <Input
                 type="search"
                 size="sm"
+                iconStart="default"
                 value={qInput}
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder={t('admin.tags.searchPlaceholder')}
                 aria-label={t('admin.tags.searchAria')}
-                className="pl-9"
               />
             </div>
             <Button type="button" size="sm" onClick={() => setEditTarget(null)} disabled={isDialogOpen}>
@@ -113,12 +113,18 @@ export function TagsView() {
 
         <AdminListPage.Body>
           <Table>
+            <colgroup>
+              <col className="w-tags-name-col" />
+              <col />
+              <col className="w-24" />
+              <col className="w-15" />
+            </colgroup>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[28%]">{t('admin.tags.table.name')}</TableHead>
+                <TableHead>{t('admin.tags.table.name')}</TableHead>
                 <TableHead>{t('admin.tags.table.slug')}</TableHead>
-                <TableHead className="w-24">{t('admin.tags.table.posts')}</TableHead>
-                <TableHead className="w-[60px] pr-4 text-right" />
+                <TableHead>{t('admin.tags.table.posts')}</TableHead>
+                <TableHead align="right" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -126,8 +132,8 @@ export function TagsView() {
                 <TagsSkeleton />
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="p-0">
-                    <Empty className="border-0">
+                  <TableCell colSpan={4} padding="none">
+                    <Empty>
                       <EmptyHeader>
                         <EmptyMedia variant="icon">
                           <SearchIcon />

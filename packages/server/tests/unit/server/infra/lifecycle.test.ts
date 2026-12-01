@@ -1,10 +1,14 @@
+import type { ServerType } from '@hono/node-server'
+import type { AddressInfo } from 'node:net'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { Server as NodeHttpServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const serveMock = vi.fn()
+const serveMock = vi.fn<(typeof import('@hono/node-server'))['serve']>()
 
 vi.mock('@hono/node-server', () => ({
-  serve: (...args: unknown[]) => serveMock(...args),
+  serve: (...args: Parameters<typeof serveMock>) => serveMock(...args),
 }))
 
 const {
@@ -85,9 +89,9 @@ describe('lifecycle', () => {
   })
 
   it('sets DI references', () => {
-    const app = { fetch: vi.fn() } as unknown as Parameters<typeof setRestartApp>[0]
+    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
     const db = { id: 'db' }
-    const getDb = vi.fn(() => db) as unknown as Parameters<typeof setRestartGetDb>[0]
+    const getDb = unsafeCast<Parameters<typeof setRestartGetDb>[0]>(vi.fn(() => db))
     const refresh = vi.fn()
     setRestartApp(app)
     setRestartGetDb(getDb)
@@ -101,10 +105,13 @@ describe('lifecycle', () => {
     const closeFn = vi.fn((cb: (err?: Error) => void) => cb())
     const closeIdleConnections = vi.fn()
     const closeAllConnections = vi.fn()
-    const fakeServer = Object.create(NodeHttpServer.prototype)
-    fakeServer.close = closeFn
-    fakeServer.closeIdleConnections = closeIdleConnections
-    fakeServer.closeAllConnections = closeAllConnections
+    const fakeServer = unsafeCast<ServerType>(
+      Object.assign(Object.create(NodeHttpServer.prototype), {
+        close: closeFn,
+        closeIdleConnections,
+        closeAllConnections,
+      }),
+    )
     setHttpServer(fakeServer)
     await closeHttpServer()
     expect(closeIdleConnections).toHaveBeenCalled()
@@ -117,8 +124,9 @@ describe('lifecycle', () => {
 
   it('detaches the server on close so a second close is a no-op', async () => {
     const closeFn = vi.fn((cb: (err?: Error) => void) => cb())
-    const fakeServer = Object.create(NodeHttpServer.prototype)
-    fakeServer.close = closeFn
+    const fakeServer = unsafeCast<ServerType>(
+      Object.assign(Object.create(NodeHttpServer.prototype), { close: closeFn }),
+    )
     setHttpServer(fakeServer)
     await closeHttpServer()
     expect(getContainer().httpServer).toBeNull()
@@ -128,7 +136,7 @@ describe('lifecycle', () => {
 
   it('requests shutdown and runs hooks', async () => {
     vi.useFakeTimers()
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
     const hook = vi.fn().mockResolvedValue(undefined)
     registerShutdownHook(hook, 100)
     requestShutdown('test')
@@ -141,14 +149,14 @@ describe('lifecycle', () => {
   })
 
   it('restarts the server when an app is available', async () => {
-    const fakeServer = { close: vi.fn((cb: (err?: Error) => void) => cb()) } as unknown as NodeHttpServer
-    const app = { fetch: { bind: vi.fn(() => vi.fn()) } } as unknown as Parameters<typeof setRestartApp>[0]
+    const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
+    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: { bind: vi.fn(() => vi.fn()) } })
     setRestartApp(app)
-    setHttpServer(fakeServer as Parameters<typeof setHttpServer>[0])
-    const info = { port: 3000 }
-    serveMock.mockImplementation((cfg: { fetch: unknown }, cb?: (serverInfo: typeof info) => void) => {
-      cb?.(info)
-      return { close: vi.fn() }
+    setHttpServer(fakeServer)
+    const info = unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 3000 })
+    serveMock.mockImplementation((_options, listeningListener) => {
+      listeningListener?.(info)
+      return unsafeCast<ServerType>({ close: vi.fn() })
     })
     await restartServer()
     expect(getServerPhase()).toBe('running')
@@ -164,7 +172,7 @@ describe('lifecycle', () => {
   })
 
   it('does not request shutdown twice', async () => {
-    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => unsafeCast<never>(undefined))
     requestShutdown('first')
     requestShutdown('second')
     expect(getServerPhase()).toBe('shutting-down')
@@ -175,15 +183,15 @@ describe('lifecycle', () => {
   })
 
   it('runs refresh settings during restart and continues on failure', async () => {
-    const fakeServer = { close: vi.fn((cb: (err?: Error) => void) => cb()) } as unknown as NodeHttpServer
-    const app = { fetch: { bind: vi.fn(() => vi.fn()) } } as unknown as Parameters<typeof setRestartApp>[0]
+    const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
+    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: { bind: vi.fn(() => vi.fn()) } })
     const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'))
     const db = { id: 'db' }
     setRestartApp(app)
-    setRestartGetDb(vi.fn(() => db) as unknown as Parameters<typeof setRestartGetDb>[0])
+    setRestartGetDb(unsafeCast<Parameters<typeof setRestartGetDb>[0]>(vi.fn(() => db)))
     setRestartRefreshSettings(refresh)
-    setHttpServer(fakeServer as Parameters<typeof setHttpServer>[0])
-    serveMock.mockImplementation(() => ({ close: vi.fn() }))
+    setHttpServer(fakeServer)
+    serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
     await restartServer()
     expect(refresh).toHaveBeenCalledWith(db)
     expect(getServerPhase()).toBe('running')

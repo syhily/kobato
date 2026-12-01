@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   getBlogSettingsBundleSync,
   getBlogSettingsSnapshotSync,
@@ -11,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
 
-const SECTION_KEYS = Object.keys(TEST_BLOG_SETTINGS_BUNDLE) as Array<keyof typeof TEST_BLOG_SETTINGS_BUNDLE>
+const SECTION_KEYS = unsafeCast<Array<keyof typeof TEST_BLOG_SETTINGS_BUNDLE>>(Object.keys(TEST_BLOG_SETTINGS_BUNDLE))
 
 describe('settings/getters — getBlogSettingsBundleSync', () => {
   afterEach(() => {
@@ -73,10 +74,9 @@ describe('settings/getters — snapshot revision', () => {
   it('reads bundle and revision from one call', () => {
     BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
     const snapshot = getBlogSettingsSnapshotSync()
-    expect(snapshot).toEqual({
-      bundle: TEST_BLOG_SETTINGS_BUNDLE,
-      revision: expect.any(String) as string,
-    })
+    expect(Object.keys(snapshot).sort()).toEqual(['bundle', 'revision'])
+    expect(snapshot.bundle).toBe(TEST_BLOG_SETTINGS_BUNDLE)
+    expect(typeof snapshot.revision).toBe('string')
   })
 })
 

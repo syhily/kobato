@@ -1,5 +1,4 @@
 import CloseIcon from '@kobato/inkling/assets/icons/inkling-close.svg?react'
-import { Input } from '@kobato/inkling/components/ui/Input'
 import {
   LinkSuggestionList,
   useLinkDropdownEscape,
@@ -77,13 +76,13 @@ export function LinkInput({ href, update, cancel }: LinkInputProps) {
   )
 
   const inputElement = searchEnabled ? (
-    <Input
-      autoFocus={true}
-      className="bg-grey-100 placeholder:text-grey-500 focus:border-green dark:border-grey-800/80 dark:bg-grey-900 dark:selection:bg-grey-600/40 dark:selection:text-grey-100 dark:focus:border-green dark:focus:bg-grey-900 my-1 h-auto w-full rounded-md border border-transparent px-4 py-2 text-left text-sm leading-snug font-medium text-black placeholder:text-sm placeholder:leading-snug placeholder:font-medium focus:bg-white focus:shadow-[0_0_0_0.2rem_rgba(48,207,67,.25)] dark:text-white"
-      dataTestId={testId}
+    <input
+      ref={inputRef}
+      className="my-1 h-auto w-full rounded-md border border-transparent bg-grey-100 px-4 py-2 text-left text-sm leading-snug font-medium text-black placeholder:text-sm placeholder:leading-snug placeholder:font-medium placeholder:text-grey-500 focus:border-green focus:bg-white focus:shadow-focus-ring dark:border-grey-800/80 dark:bg-grey-900 dark:text-white dark:selection:bg-grey-600/40 dark:selection:text-grey-100 dark:focus:border-green dark:focus:bg-grey-900"
+      data-testid={testId}
       name="link-input"
       placeholder={labels['link.search.placeholder']}
-      value={_href}
+      value={_href ?? ''}
       data-inkling-link-input
       onChange={(e: ChangeEvent<HTMLInputElement>) => {
         setHref(e.target.value)
@@ -98,7 +97,7 @@ export function LinkInput({ href, update, cancel }: LinkInputProps) {
   ) : (
     <input
       ref={inputRef}
-      className="text-grey-900 selection:bg-grey/40 dark:bg-grey-950 dark:text-grey-300 dark:selection:bg-grey-800/40 dark:selection:text-grey-100 mb-[0.1rem] h-8 w-full pl-3 leading-loose"
+      className="mb-hairline h-8 w-full pl-3 leading-loose text-grey-900 selection:bg-grey/40 dark:bg-grey-950 dark:text-grey-300 dark:selection:bg-grey-800/40 dark:selection:text-grey-100"
       data-testid={testId}
       name="link-input"
       placeholder={labels['link.input.placeholder']}
@@ -121,8 +120,8 @@ export function LinkInput({ href, update, cancel }: LinkInputProps) {
       ref={containerRef}
       className={
         searchEnabled
-          ? 'dark:bg-grey-950 relative m-0 flex w-full flex-col rounded-lg bg-white p-1 px-2 font-sans text-sm font-medium shadow-md'
-          : 'dark:bg-grey-950 relative m-0 flex items-center justify-evenly gap-1 rounded-lg bg-white p-1 font-sans text-md font-normal text-black shadow-md'
+          ? 'relative m-0 flex w-full flex-col rounded-lg bg-white p-1 px-2 font-sans text-sm font-medium shadow-md dark:bg-grey-950'
+          : 'relative m-0 flex items-center justify-evenly gap-1 rounded-lg bg-white p-1 font-sans text-md font-normal text-black shadow-md dark:bg-grey-950'
       }
       onKeyDownCapture={searchEnabled ? handleContainerKeyDownCapture : undefined}
     >
@@ -139,7 +138,7 @@ export function LinkInput({ href, update, cancel }: LinkInputProps) {
             inputRef.current?.focus()
           }}
         >
-          <CloseIcon className="text-grey size-4 stroke-2" />
+          <CloseIcon className="size-4 stroke-2 text-grey" />
         </button>
       )}
 

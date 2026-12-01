@@ -162,7 +162,8 @@ test('uses shared sizes for dashboard quick actions and analytics export', async
   const exportButton = adminPage.getByRole('button', { name: '导出 CSV' })
   await expect(exportButton).toBeVisible()
   await waitForHydration(adminPage, 'main button')
-  expect((await exportButton.boundingBox())?.height).toBe(expectedHeight)
+  const exportBox = await exportButton.boundingBox()
+  expect(exportBox?.height).toBe(expectedHeight)
 
   const includeUnknown = adminPage.locator('label[for="analytics-include-unknown"]')
   await expect(includeUnknown).toBeVisible()

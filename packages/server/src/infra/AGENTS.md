@@ -45,6 +45,18 @@ the generic static-asset cache middleware lives in `http/middlewares/cache.ts`.
   both serve through it — never a second `serve()` options shape.
 - Build-time Vite plugins are NOT infra: they live in `tools/pack/src/vite/`. Never import a tool package from here.
 
+## Email rendering (`infra/email/`)
+
+Email markup carries no `class` and no JSX `style` object: every declaration lives in the stylesheet carrier
+`templates/styles/email.css.ts` (`EMAIL_STYLESHEET`, a CSS text interpolating `templates/styles/tokens.ts`), which
+`render.tsx` parses once at module init and fails fast on drift. Elements carry typed markers the `render()` inliner
+resolves and inlines into the `style` attribute: `data-email-rule="text title"` (base rule plus caller rule, spread
+merge semantics, React-matching attribute escaping) set through the `emailRule` prop of the render components or
+directly on template elements, and `data-email-dark="card cta-text"` (multi-name) for the dark-mode overrides selected
+by `[data-email-dark~='…']` inside the stylesheet's `@media (prefers-color-scheme: dark)` block, set through the `dark`
+prop. The rendered email keeps per-element inline styles (HTML email) — light-mode markup and the `style` attribute
+bytes are the inliner's contract; an unknown rule or dark name throws at render time.
+
 ## Config file
 
 - `kobato.config.json` is auto-created with defaults when missing. `CONFIG_TABLE` maps nested config paths to Zod

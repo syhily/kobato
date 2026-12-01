@@ -2,7 +2,7 @@ import type { KeyboardNavigationDeps } from '@kobato/inkling/plugins/behaviour/k
 import type { LexicalEditor } from 'lexical'
 
 import { $fireFenceKeyboardShortcut } from '@kobato/inkling/markdown/card-shortcuts'
-import { $isInklingCard } from '@kobato/inkling/nodes/base/index'
+import { $isInklingCard } from '@kobato/inkling/nodes/base/InklingDecoratorNode'
 import {
   $removeOrReplaceNodeWithParagraph,
   $selectCard,

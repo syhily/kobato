@@ -14,13 +14,13 @@ import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 export type FocusNextTarget = { focus: (fn: () => void) => void; getRootElement: () => HTMLElement | null }
 
 function InklingNestedEditorPlugin({
-  autoFocus,
+  focusOnEdit,
   focusNext,
   hasSettingsPanel,
 
   defaultInklingEnterBehaviour = false,
 }: {
-  autoFocus?: boolean
+  focusOnEdit?: boolean
   focusNext?: FocusNextTarget | null
   hasSettingsPanel?: boolean
   defaultInklingEnterBehaviour?: boolean
@@ -29,7 +29,7 @@ function InklingNestedEditorPlugin({
   const { nodeKey: parentCardNodeKey } = useContext(CardContext)
   const isParentCardEditing = useCardIsEditing(parentCardNodeKey)
 
-  const [shouldFocus, setShouldFocus] = useState(autoFocus)
+  const [shouldFocus, setShouldFocus] = useState(focusOnEdit)
 
   useLayoutEffect(() => {
     if (parentCardNodeKey !== undefined) {
@@ -52,7 +52,7 @@ function InklingNestedEditorPlugin({
   useEffect(() => {
     return mergeRegister(
       editor.registerEditableListener((isEditable) => {
-        if (!autoFocus) {
+        if (!focusOnEdit) {
           return
         }
 
@@ -99,7 +99,7 @@ function InklingNestedEditorPlugin({
         parentEditor: () => getParentEditor(editor),
       }),
     )
-  }, [editor, autoFocus, focusNext, parentCardNodeKey, hasSettingsPanel, defaultInklingEnterBehaviour])
+  }, [editor, focusOnEdit, focusNext, parentCardNodeKey, hasSettingsPanel, defaultInklingEnterBehaviour])
 
   return null
 }

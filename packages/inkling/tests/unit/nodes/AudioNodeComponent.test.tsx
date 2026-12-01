@@ -1,8 +1,9 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   InklingHostIntegrationProvider,
   type FileUploader,
 } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
+import { type AudioNodeInstance, AudioNode, $createAudioNode } from '@kobato/inkling/nodes/AudioNode'
 import { AudioNodeComponent } from '@kobato/inkling/nodes/AudioNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
@@ -54,7 +55,7 @@ function addTriggerAudioNode(editor: LexicalEditor) {
 
 function readTriggerFileDialog(editor: LexicalEditor, nodeKey: NodeKey) {
   return editor.getEditorState().read(() => {
-    const node = $getNodeByKey(nodeKey) as AudioNode | null
+    const node = unsafeCast<AudioNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }
@@ -69,7 +70,7 @@ describe('AudioNodeComponent', () => {
     editor = createTestEditor({ nodes: [AudioNode], headless: false })
     mockComposerContext(editor)
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:audio-preview')
-    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => {})
+    revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -117,11 +118,11 @@ describe('AudioNodeComponent', () => {
     renderComponent(nodeKey)
 
     expect(screen.getByTestId('audio-card-populated')).toBeTruthy()
-    expect((screen.getByTestId('audio-title') as HTMLInputElement).value).toBe('Episode 1')
+    expect(unsafeCast<HTMLInputElement>(screen.getByTestId('audio-title')).value).toBe('Episode 1')
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
-    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+    const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
     const nodeKey = await addTriggerAudioNode(editor)
 
     renderComponent(nodeKey, { src: '', triggerFileDialog: true })

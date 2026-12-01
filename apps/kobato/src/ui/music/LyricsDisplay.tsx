@@ -104,7 +104,7 @@ export function LyricsDisplay({ lrcText, currentTime }: LyricsDisplayProps) {
   }
 
   return (
-    <div ref={containerRef} className="relative max-h-[60vh] scrollbar-thin overflow-y-auto py-8">
+    <div ref={containerRef} className="relative max-h-lyrics-panel scrollbar-thin overflow-y-auto py-8">
       <div className="flex flex-col items-center gap-4 px-4">
         {lines.map(([time, text], index) => (
           <p

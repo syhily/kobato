@@ -1,30 +1,46 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ConfirmDialog } from '@kobato/ui/components/ConfirmDialog'
 import { renderInRouter, renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ActiveImageFilter } from '@/ui/images/use-images-reducer'
 
 import { ImagesView } from '@/ui/images/ImagesView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.infinite = {
-  data: { pages: [] as { images: AdminImageDto[]; total: number; hasMore: boolean }[] },
+  data: { pages: unsafeCast<{ images: AdminImageDto[]; total: number; hasMore: boolean }[]>([]) },
   isLoading: false,
   isPending: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
-  error: null as unknown,
+  error: null,
   fetchNextPage: vi.fn(),
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
-queryMocks.queryClient = { invalidateQueries: vi.fn() }
+queryMocks.queryClient = {
+  invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
+}
 
 interface ControllerShape {
   q: string
@@ -36,14 +52,16 @@ interface ControllerShape {
 
 const controller = vi.hoisted<ControllerShape>(() => ({
   q: '',
-  kind: 'all' as ControllerShape['kind'],
+  kind: 'all',
   dispatch: vi.fn(),
   pageSize: 60,
   activeFilters: [],
 }))
 
 const imagesReducerMod = await import('@/ui/images/use-images-reducer')
-vi.spyOn(imagesReducerMod, 'useImagesReducer').mockImplementation((() => controller) as never)
+vi.spyOn(imagesReducerMod, 'useImagesReducer').mockImplementation(
+  unsafeCast<typeof imagesReducerMod.useImagesReducer>(() => controller),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -160,7 +178,7 @@ describe('snapshot: ImagesView branches', () => {
 
 describe('snapshot: ImagesView confirm dialog branch', () => {
   it('renders nothing user-visible when state is null (closed)', () => {
-    const html = stableHtml(renderToHtml(<ConfirmDialog state={null} onClose={() => {}} />))
+    const html = stableHtml(renderToHtml(<ConfirmDialog state={null} onClose={() => undefined} />))
     expect(html).not.toContain('删除图片')
     expect(html).not.toContain('此操作会从 S3 删除原始对象')
   })

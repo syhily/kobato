@@ -15,12 +15,18 @@ export interface DocumentPreconnect {
   crossOrigin?: 'anonymous'
 }
 
+export interface DocumentFontVars {
+  fontBody?: string
+  fontSerif?: string
+  fontCode?: string
+}
+
 export interface DocumentHeadPlan {
   lang: AppLocale
   themeClass: 'dark' | 'light' | undefined
   colorScheme: string
   fontSets: DocumentFontSets
-  htmlStyle: Record<string, string> | undefined
+  fontVars: DocumentFontVars
   preconnects: readonly DocumentPreconnect[]
   dnsPrefetch: readonly string[]
 }
@@ -58,7 +64,7 @@ export function planDocumentHead(facts: DocumentFacts, postFonts: boolean): Docu
     themeClass: facts.theme ?? undefined,
     colorScheme: facts.theme ?? 'light dark',
     fontSets,
-    htmlStyle: fontStyleVariables(fontSets, facts.locale),
+    fontVars: fontStyleVariables(fontSets, facts.locale),
     preconnects,
     dnsPrefetch,
   }
@@ -73,19 +79,19 @@ function activeFontSets(fonts: DocumentFacts['fonts'], postFonts: boolean): Docu
   }
 }
 
-function fontStyleVariables(fontSets: DocumentFontSets, locale: AppLocale): Record<string, string> | undefined {
+function fontStyleVariables(fontSets: DocumentFontSets, locale: AppLocale): DocumentFontVars {
   const defaults = defaultFontStackFor(locale)
-  const style: Record<string, string> = {}
+  const vars: DocumentFontVars = {}
   if (fontSets.global.length > 0) {
-    style['--font-body'] = `${fontStack(fontSets.global)}, ${defaults.body}`
+    vars.fontBody = `${fontStack(fontSets.global)}, ${defaults.body}`
   }
   if (fontSets.post.length > 0) {
-    style['--font-serif'] = `${fontStack(fontSets.post)}, ${defaults.serif}`
+    vars.fontSerif = `${fontStack(fontSets.post)}, ${defaults.serif}`
   }
   if (fontSets.code.length > 0) {
-    style['--font-code'] = `${fontStack(fontSets.code)}, ${defaults.code}`
+    vars.fontCode = `${fontStack(fontSets.code)}, ${defaults.code}`
   }
-  return Object.keys(style).length > 0 ? style : undefined
+  return vars
 }
 
 function fontStack(fonts: readonly DocumentFontFace[]): string {

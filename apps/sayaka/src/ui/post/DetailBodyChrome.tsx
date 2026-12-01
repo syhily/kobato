@@ -100,7 +100,7 @@ export function DetailBodyChrome({
       {mode === 'admin' && editHref && (
         <Link
           to={editHref}
-          className="absolute top-4 right-4 inline-flex h-8 w-8 translate-y-0.5 items-center justify-center rounded-md text-ink-4 transition-colors hover:bg-surface-soft hover:text-ink-1 md:top-8 md:right-8 md:translate-y-1"
+          className="absolute top-4 right-4 inline-flex size-8 translate-y-0.5 items-center justify-center rounded-md text-ink-4 transition-colors hover:bg-surface-soft hover:text-ink-1 md:top-8 md:right-8 md:translate-y-1"
           aria-label={t('common.action.edit')}
           title={t('common.action.edit')}
           prefetch="intent"

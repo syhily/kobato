@@ -1,13 +1,8 @@
 import { CoverInputRow } from '@kobato/ui/components/image-edit/CoverInputRow'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-const mod_UploadImageDialog = await import('@kobato/ui/components/image-edit/UploadImageDialog')
-vi.spyOn(mod_UploadImageDialog, 'UploadImageDialog').mockImplementation((() => null) as never)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+vi.mock('@kobato/ui/components/image-edit/UploadImageDialog', () => ({ UploadImageDialog: () => null }))
 
 describe('CoverInputRow — upload gating', () => {
   it('keeps the upload trigger enabled whenever a kind is supplied (no S3 toggle)', () => {
@@ -17,7 +12,7 @@ describe('CoverInputRow — upload gating', () => {
           label="封面"
           htmlFor="cover"
           value=""
-          onChange={() => {}}
+          onChange={() => undefined}
           uploadKind={{ kind: 'category', slug: 'my-slug' }}
         />,
       ),
@@ -29,7 +24,9 @@ describe('CoverInputRow — upload gating', () => {
 
   it('disables the upload trigger only when no kind is supplied', () => {
     const html = stableHtml(
-      renderToHtml(<CoverInputRow label="封面" htmlFor="cover" value="" onChange={() => {}} uploadKind={null} />),
+      renderToHtml(
+        <CoverInputRow label="封面" htmlFor="cover" value="" onChange={() => undefined} uploadKind={null} />,
+      ),
     )
     expect(html).toContain('请先填写 slug / host 后再上传')
     expect(html).toContain('disabled')

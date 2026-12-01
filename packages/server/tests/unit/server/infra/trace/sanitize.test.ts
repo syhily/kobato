@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { projectError, sanitizeSpanAttribute, sanitizeSpanAttributes } from '@kobato/server/infra/trace/sanitize'
 import { ORPCError } from '@orpc/server'
 import { describe, expect, it } from 'vitest'
@@ -40,10 +41,10 @@ describe('trace sanitize — span attribute allowlist', () => {
   })
 
   it('never lets a non-string impersonate a closed string attribute', () => {
-    expect(sanitizeSpanAttribute('http.route', 42 as never)).toBeNull()
-    expect(sanitizeSpanAttribute('db.operation', true as never)).toBeNull()
-    expect(sanitizeSpanAttribute('image.operation', 7 as never)).toBeNull()
-    expect(sanitizeSpanAttribute('cache.bucket', false as never)).toBeNull()
+    expect(sanitizeSpanAttribute('http.route', unsafeCast<never>(42))).toBeNull()
+    expect(sanitizeSpanAttribute('db.operation', unsafeCast<never>(true))).toBeNull()
+    expect(sanitizeSpanAttribute('image.operation', unsafeCast<never>(7))).toBeNull()
+    expect(sanitizeSpanAttribute('cache.bucket', unsafeCast<never>(false))).toBeNull()
   })
 
   it('drops null/undefined/non-finite values and empty strings', () => {

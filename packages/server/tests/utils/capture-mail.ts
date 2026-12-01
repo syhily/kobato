@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BLOG_SETTINGS_SNAPSHOT_SLOT } from '@kobato/base/settings/snapshot'
 import { setBlogSettingsBundleForTests, TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/base/tests/utils/blog-settings'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
@@ -104,7 +105,7 @@ export async function createCaptureMailFixture(): Promise<CaptureMailFixture> {
     const probe = createServer()
     probe.once('error', reject)
     probe.listen(0, '127.0.0.1', () => {
-      const { port: chosen } = probe.address() as { port: number }
+      const { port: chosen } = unsafeCast<{ port: number }>(probe.address())
       probe.close(() => resolve(chosen))
     })
   })

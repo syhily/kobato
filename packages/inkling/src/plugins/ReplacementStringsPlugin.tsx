@@ -1,4 +1,4 @@
-import { ExtendedTextNode } from '@kobato/inkling/nodes/base/index'
+import { ExtendedTextNode } from '@kobato/inkling/nodes/base/nodes/ExtendedTextNode'
 import { $replacementStringTransform } from '@kobato/inkling/plugins/behaviour/replacement-strings'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type LexicalEditor, TextNode } from 'lexical'

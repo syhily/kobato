@@ -48,9 +48,9 @@ describe('business list copy — zh-CN', () => {
           friend={FRIEND}
           disabled={false}
           approving={false}
-          onApprove={() => {}}
-          onEdit={() => {}}
-          onDelete={() => {}}
+          onApprove={() => undefined}
+          onEdit={() => undefined}
+          onDelete={() => undefined}
         />,
       ),
     )
@@ -97,9 +97,9 @@ describe('business list copy — en-US', () => {
           friend={FRIEND}
           disabled={false}
           approving={false}
-          onApprove={() => {}}
-          onEdit={() => {}}
-          onDelete={() => {}}
+          onApprove={() => undefined}
+          onEdit={() => undefined}
+          onDelete={() => undefined}
         />,
         { locale: 'en-US' },
       ),

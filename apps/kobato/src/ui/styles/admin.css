@@ -1,5 +1,60 @@
 @source '..';
 
+@theme {
+  --grid-template-columns-fill-row: auto 1fr auto;
+  --grid-template-columns-auto-pair: auto auto;
+  --grid-template-columns-split-2-3: minmax(0, 2fr) minmax(0, 3fr);
+  --grid-template-columns-split-even: 1fr 1fr;
+}
+
+@utility text-link {
+  color: inherit;
+}
+
+@utility px-auth-gutter {
+  padding-inline: 5%;
+}
+
+@utility pb-auth-gutter {
+  padding-bottom: 8vh;
+}
+
+@utility min-w-3ch {
+  min-width: 3ch;
+}
+
+@utility align-icon-nudge {
+  vertical-align: -2px;
+}
+
+@utility text-shadow-hero {
+  text-shadow: 0 2px 20px rgb(0 0 0 / 0.4);
+}
+
+@utility text-shadow-hero-sub {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+
+@utility clip-auto {
+  clip: auto;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility grid-rows-collapsed {
+  grid-template-rows: 0fr;
+}
+
+@utility grid-rows-expanded {
+  grid-template-rows: 1fr;
+}
+
+@utility clip-chart-fill {
+  clip-path: polygon(0 82%, 18% 62%, 36% 72%, 54% 24%, 72% 48%, 88% 10%, 100% 34%, 100% 100%, 0 100%);
+}
+
 @layer utilities {
   .medium-zoom-overlay,
   .medium-zoom-image--opened {
@@ -8,5 +63,14 @@
 
   .scrollbar-thin {
     scrollbar-width: thin;
+  }
+}
+
+@layer components {
+  .comment-content,
+  .kobato-page-editor,
+  .typeset,
+  .typeset-comment,
+  .typeset-post {
   }
 }

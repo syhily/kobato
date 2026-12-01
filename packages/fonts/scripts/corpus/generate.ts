@@ -196,11 +196,11 @@ export function writeTables(): string {
     const df = packs.find((table) => table.name === name)?.df ?? []
     return ((df.filter((value) => value > 0).length / df.length) * 100).toFixed(1)
   }
-  console.log(
+  process.stdout.write(
     `wrote ${tablesFile}\n  ZH_TGH_L1=${size('ZH_TGH_L1')} ZH_TGH_L2=${size('ZH_TGH_L2')} ZH_TGH_L3=${size('ZH_TGH_L3')}` +
       `\n  ZH_HK=${size('ZH_HK')} ZH_TW=${size('ZH_TW')} ZH_JA=${size('ZH_JA')} HANGUL_SYL=${size('HANGUL_SYL')}` +
       `\n  corpus docs=${docs}; freq coverage: L1 ${covered('ZH_TGH_L1')}% L2 ${covered('ZH_TGH_L2')}% L3 ${covered('ZH_TGH_L3')}%` +
-      ` HK ${covered('ZH_HK')}% TW ${covered('ZH_TW')}% JA ${covered('ZH_JA')}%`,
+      ` HK ${covered('ZH_HK')}% TW ${covered('ZH_TW')}% JA ${covered('ZH_JA')}%\n`,
   )
   return rust
 }

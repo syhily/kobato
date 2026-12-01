@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   buildPinturaOptions,
   bustImageCache,
@@ -38,7 +39,7 @@ function ports(overrides: Partial<PinturaAssetPorts> = {}): PinturaAssetPorts {
     importModule: () => Promise.resolve({}),
     isScriptPresent: () => false,
     queryCssLink: () => false,
-    appendCssLink: () => {},
+    appendCssLink: () => undefined,
     baseUrl: BASE,
     ...overrides,
   }
@@ -143,9 +144,9 @@ describe('createPinturaCloseGate', () => {
     const gate = createPinturaCloseGate()
     gate.attach((h) => {
       handler = h
-      return () => {}
+      return () => undefined
     })
-    return { gate, click: (target: EventTarget) => handler({ target } as MouseEvent) }
+    return { gate, click: (target: EventTarget) => handler(unsafeCast<MouseEvent>({ target })) }
   }
 
   it('disallows closing until the close button is clicked', () => {
@@ -184,7 +185,7 @@ describe('buildPinturaOptions', () => {
 
     expect(options.src).toBe('https://cdn.example.com/a.png?v=1')
     expect(options.willClose).toBe(willClose)
-    const locale = options.locale as Record<string, string>
+    const locale = unsafeCast<Record<string, string>>(options.locale)
     expect(locale.labelButtonExport).toBe('Host save')
     expect(locale.customHostKey).toBe('host')
   })
@@ -196,8 +197,8 @@ describe('buildPinturaOptions', () => {
       willClose: () => true,
     })
 
-    expect((options.locale as Record<string, string>).labelButtonExport).toBe('Save')
-    const presets = options.cropSelectPresetOptions as Array<[unknown, unknown]>
+    expect(unsafeCast<Record<string, string>>(options.locale).labelButtonExport).toBe('Save')
+    const presets = unsafeCast<Array<[unknown, unknown]>>(options.cropSelectPresetOptions)
     expect(presets[0]).toEqual([undefined, 'Custom'])
     expect(presets[1]).toEqual([1, 'Square'])
   })

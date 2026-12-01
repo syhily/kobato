@@ -19,7 +19,7 @@ export function CategoryField({ value, onChange, disabled }: CategoryFieldProps)
     <div className="grid gap-2">
       <Label htmlFor="post-category">{t('admin.posts.meta.category')}</Label>
       <Select value={value} onValueChange={(v) => onChange(v ?? '')} disabled={disabled}>
-        <SelectTrigger id="post-category" className="w-full">
+        <SelectTrigger id="post-category" full>
           <SelectValue placeholder={t('admin.posts.meta.noCategory')}>
             {(selected) => {
               const match = categories.find((cat) => cat.id === selected)

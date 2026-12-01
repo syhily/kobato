@@ -6,10 +6,8 @@ const LazyHtmlEditor = lazy(() => import('@kobato/inkling/components/ui/cards/Ht
 
 function HtmlEditorFallback({ html }: { html?: string }) {
   return (
-    <div className="not-inkling-prose min-h-[17rem]">
-      <pre className="px-[0.8rem] py-[0.7rem] font-mono text-[1.6rem] leading-[2.25rem] whitespace-pre-wrap">
-        {html}
-      </pre>
+    <div className="not-inkling-prose min-h-42.5">
+      <pre className="px-2 py-chrome-icon font-mono text-ui-lg leading-code whitespace-pre-wrap">{html}</pre>
     </div>
   )
 }
@@ -44,5 +42,5 @@ export function HtmlCard({
 function HtmlDisplay({ html }: { html?: string }) {
   const sanitizedHtml = sanitizeHtml(html, { replaceJS: true })
 
-  return <div dangerouslySetInnerHTML={{ __html: sanitizedHtml }} className="min-h-[3.5vh] whitespace-normal"></div>
+  return <div dangerouslySetInnerHTML={{ __html: sanitizedHtml }} className="min-h-html-body whitespace-normal"></div>
 }

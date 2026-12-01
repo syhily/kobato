@@ -40,8 +40,8 @@ describe('ToggleNodeComponent', () => {
 
   beforeEach(() => {
     editor = createTestEditor({ nodes: [ToggleNode], headless: false })
-    headingEditor = createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => {} })
-    contentEditor = createEditor({ namespace: 'toggle-content', nodes: MINIMAL_NODES, onError: () => {} })
+    headingEditor = createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => undefined })
+    contentEditor = createEditor({ namespace: 'toggle-content', nodes: MINIMAL_NODES, onError: () => undefined })
   })
 
   function addToggleNode(editor: LexicalEditor) {

@@ -1,5 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   apiErrorData,
   summarizeApiError,
@@ -46,7 +47,10 @@ describe('server/http/translate-domain-error — translateDomainError', () => {
       'zh-HK': '資源不存在。',
     }
     for (const [locale, message] of Object.entries(expected)) {
-      const translated = translateDomainError(new DomainError('NOT_FOUND'), createServerTranslator(locale as AppLocale))
+      const translated = translateDomainError(
+        new DomainError('NOT_FOUND'),
+        createServerTranslator(unsafeCast<AppLocale>(locale)),
+      )
       expect(translated.message).toBe(message)
     }
   })
@@ -69,7 +73,7 @@ describe('server/http/translate-domain-error — translateDomainError', () => {
             fallbackMessage: 'The time window must be at least 60 seconds',
           },
         },
-        createServerTranslator(locale as AppLocale),
+        createServerTranslator(unsafeCast<AppLocale>(locale)),
       )
       expect(translated.message).toBe(message)
     }
@@ -141,7 +145,7 @@ describe('server/http/translate-domain-error — translateDomainError', () => {
     for (const [locale, message] of Object.entries(expected)) {
       const translated = translateDomainError(
         new DomainError('BAD_REQUEST', ErrorMessages.INVALID_INPUT, [issue]),
-        createServerTranslator(locale as AppLocale),
+        createServerTranslator(unsafeCast<AppLocale>(locale)),
       )
       const wire = translated.issues![0]!
       expect(wire.message).toBe(message)
@@ -153,11 +157,11 @@ describe('server/http/translate-domain-error — translateDomainError', () => {
   })
 
   it('never puts a retired catalog key on the wire as the issue message', () => {
-    const retired = {
+    const retired = unsafeCast<DomainErrorIssue>({
       messageKey: 'retired.catalog.key',
       fallbackMessage: 'Retired English copy.',
       path: ['field'],
-    } as unknown as DomainErrorIssue
+    })
     const translated = translateDomainError(
       new DomainError('BAD_REQUEST', ErrorMessages.INVALID_INPUT, [retired]),
       createServerTranslator('zh-CN'),

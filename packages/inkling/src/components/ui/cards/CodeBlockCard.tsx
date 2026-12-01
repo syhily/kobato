@@ -25,7 +25,7 @@ export function CodeBlock({ code, darkMode, language }: CodeBlockProps) {
         <code className={language && `language-${language}`}>{code}</code>
       </pre>
       <div className="absolute top-2 right-2 flex items-center justify-center px-1">
-        <span className="text-grey block font-sans text-sm leading-normal font-medium">{language}</span>
+        <span className="block font-sans text-sm leading-normal font-medium text-grey">{language}</span>
       </div>
     </div>
   )
@@ -66,7 +66,7 @@ export function CodeBlockCard({
     return (
       <LazyCardEditor
         fallback={
-          <div className="min-h-[17rem]">
+          <div className="min-h-42.5">
             <CodeBlock code={code} darkMode={darkMode} language={language} />
           </div>
         }

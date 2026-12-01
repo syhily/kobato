@@ -13,20 +13,13 @@ import { useI18n } from '@/ui/document/I18nProvider'
 import { useDocumentClock } from '@/ui/document/use-document-clock'
 import { SearchBar } from '@/ui/Search'
 
-const sidebarInnerClass = cn('mb-7 px-7 py-8', 'bg-canvas shadow-card', 'xl:sticky xl:top-[30px]')
+const sidebarInnerClass = cn('mb-7 px-7 py-8', 'bg-canvas shadow-card', 'xl:sticky xl:top-7.5')
 
 const widgetClass = 'mb-10'
 
-const widgetTitleClass = cn(
-  'relative border-t-2 border-widget-border',
-  'px-0 py-5',
-  'text-base text-brand',
-  "before:absolute before:-top-0.5 before:left-0 before:h-0.5 before:w-8 before:bg-brand before:content-['']",
-)
-
 const widgetListClass = 'pl-5'
 
-const widgetListItemClass = 'mb-3 list-[circle] truncate'
+const widgetListItemClass = 'mb-3 list-circle truncate'
 
 const widgetEntryLinkClass = 'block truncate hover:text-brand'
 const widgetCommentLinkClass = 'hover:text-brand'
@@ -40,7 +33,7 @@ const tagcloudLinkClass = cn(
   'mr-1.5 mb-1.5 px-4 py-2',
   'rounded-xs border border-line',
   'hover:text-brand',
-  "before:mr-1 before:inline-block before:text-brand before:content-['#']",
+  'before:mr-1 before:inline-block before:text-brand before:content-hash',
 )
 
 export interface SidebarData {
@@ -62,7 +55,7 @@ export function Sidebar({ data }: SidebarProps) {
   }
 
   return (
-    <aside className="box-border hidden w-full max-w-full shrink-0 px-3 xl:ml-auto xl:block xl:w-content-side xl:max-w-[370px]">
+    <aside className="box-border hidden w-full max-w-full shrink-0 px-3 xl:ml-auto xl:block xl:w-content-side xl:max-w-92.5">
       <div className={sidebarInnerClass}>
         {enabledWidgets.map((widget) => {
           switch (widget.type) {
@@ -201,7 +194,7 @@ function RandomTags({ tags }: RandomTagsProps) {
 function WidgetTitle({ children, tooltip }: { children: string; tooltip: string }) {
   return (
     <Tooltip placement="left">
-      <Tooltip.Trigger as="h3" tabIndex={0} className={widgetTitleClass}>
+      <Tooltip.Trigger as="h3" tabIndex={0} variant="widget-title">
         {children}
       </Tooltip.Trigger>
       <Tooltip.Content>{tooltip}</Tooltip.Content>

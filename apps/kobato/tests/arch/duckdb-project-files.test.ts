@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { dbProjects } from '@kobato/test/projects/db-projects'
 import { kobatoAppProjects } from '@kobato/test/projects/kobato-app-projects'
 import { serverProjects } from '@kobato/test/projects/server-projects'
@@ -64,9 +65,9 @@ function touchesRealEngine(source: string): boolean {
 }
 
 function projectByName(projects: unknown[], name: string) {
-  const project = projects.find((entry) => (entry as { test?: { name?: string } }).test?.name === name) as {
+  const project = unsafeCast<{
     test?: { include?: string[]; setupFiles?: string[]; isolate?: boolean }
-  }
+  }>(projects.find((entry) => unsafeCast<{ test?: { name?: string } }>(entry).test?.name === name))
   expect(project, `project ${name} must exist`).toBeDefined()
   return project
 }

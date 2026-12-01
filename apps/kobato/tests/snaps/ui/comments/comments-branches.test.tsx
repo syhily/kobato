@@ -1,9 +1,10 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 import type { ActiveFilter } from '@kobato/ui/components/filter-bar/filter-pills-reducer'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderInRouter, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
@@ -11,51 +12,84 @@ import type { CommentActions } from '@/ui/comments/use-comments-controller'
 
 import { CommentsView } from '@/ui/comments/CommentsView'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
 queryMocks.query = {
-  data: null as unknown,
+  data: null,
   isPending: false,
   isLoading: false,
   isFetching: false,
   error: null,
   refetch: vi.fn(),
+  isError: false,
 }
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 queryMocks.infinite = {
-  data: { pages: [] as unknown[] },
+  data: { pages: unsafeCast<unknown[]>([]) },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,
   hasNextPage: false,
   error: null,
   fetchNextPage: vi.fn(),
+  isPending: false,
+  isError: false,
+  isFetchNextPageError: false,
+  refetch: vi.fn(),
 }
 
-queryMocks.queryClient = { invalidateQueries: vi.fn() }
+queryMocks.queryClient = {
+  invalidateQueries: vi.fn(),
+  setQueryData: vi.fn(),
+  removeQueries: vi.fn(),
+  cancelQueries: vi.fn(),
+}
 
 vi.stubGlobal(
   'IntersectionObserver',
   class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    observe() {
+      return undefined
+    }
+    unobserve() {
+      return undefined
+    }
+    disconnect() {
+      return undefined
+    }
   },
 )
 
-const controllerState = vi.hoisted(() => ({
-  comments: [] as AdminComment[],
-  total: 0,
-  statusCounts: { all: 0, pending: 0, approved: 0, deleteRequested: 0 },
-  hasMore: false,
-  isLoading: false,
-  isFetchingNextPage: false,
-}))
+const controllerState = vi.hoisted(() => {
+  const state: {
+    comments: AdminComment[]
+    total: number
+    statusCounts: { all: number; pending: number; approved: number; deleteRequested: number }
+    hasMore: boolean
+    isLoading: boolean
+    isFetchingNextPage: boolean
+  } = {
+    comments: [],
+    total: 0,
+    statusCounts: { all: 0, pending: 0, approved: 0, deleteRequested: 0 },
+    hasMore: false,
+    isLoading: false,
+    isFetchingNextPage: false,
+  }
+  return state
+})
 
 const stubActions = vi.hoisted((): CommentActions => {
-  const noop = () => {}
+  const noop = () => undefined
   return {
     approve: noop,
     remove: noop,
@@ -73,20 +107,22 @@ const stubActions = vi.hoisted((): CommentActions => {
 })
 
 const commentsControllerMod = await import('@/ui/comments/use-comments-controller')
-vi.spyOn(commentsControllerMod, 'useCommentsController').mockImplementation((() => ({
-  comments: controllerState.comments,
-  total: controllerState.total,
-  statusCounts: controllerState.statusCounts,
-  hasMore: controllerState.hasMore,
-  isLoading: controllerState.isLoading,
-  isFetchingNextPage: controllerState.isFetchingNextPage,
-  sentinelRef: { current: null },
-  actions: stubActions,
-  confirm: null,
-  closeConfirm: vi.fn(),
-  updateCommentBody: vi.fn(),
-  invalidateList: vi.fn(),
-})) as never)
+vi.spyOn(commentsControllerMod, 'useCommentsController').mockImplementation(
+  unsafeCast<typeof commentsControllerMod.useCommentsController>(() => ({
+    comments: controllerState.comments,
+    total: controllerState.total,
+    statusCounts: controllerState.statusCounts,
+    hasMore: controllerState.hasMore,
+    isLoading: controllerState.isLoading,
+    isFetchingNextPage: controllerState.isFetchingNextPage,
+    sentinelRef: { current: null },
+    actions: stubActions,
+    confirm: null,
+    closeConfirm: vi.fn(),
+    updateCommentBody: vi.fn(),
+    invalidateList: vi.fn(),
+  })),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
@@ -120,6 +156,7 @@ describe('snapshot: CommentsView render branches', () => {
       isFetching: false,
       error: null,
       refetch: vi.fn(),
+      isError: false,
     }
   })
 
@@ -133,6 +170,12 @@ describe('snapshot: CommentsView render branches', () => {
         ],
         authors: [],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     controllerState.comments = [makeAdminComment({ id: '1', name: 'Alice', pageTitle: 'Hello World' })]
     controllerState.total = 1
@@ -153,6 +196,12 @@ describe('snapshot: CommentsView render branches', () => {
           { id: 'u2', name: 'Dave' },
         ],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     controllerState.comments = [makeAdminComment({ id: '2', name: 'Carol' })]
     controllerState.total = 1
@@ -169,6 +218,12 @@ describe('snapshot: CommentsView render branches', () => {
         pages: [{ key: 'post-2', title: 'Other Post' }],
         authors: [],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const activeFilters: ActiveFilter<CommentFilterFieldKey>[] = [
       { field: 'page', value: 'post-1', label: 'Pinned Page' },
@@ -189,6 +244,12 @@ describe('snapshot: CommentsView render branches', () => {
         pages: [],
         authors: [{ id: 'u2', name: 'Fetched Author' }],
       },
+      isLoading: false,
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
     }
     const activeFilters: ActiveFilter<CommentFilterFieldKey>[] = [
       { field: 'author', value: 'u-missing', label: 'Pinned Author' },

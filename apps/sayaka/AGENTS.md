@@ -86,8 +86,9 @@ domain logic.
   declared). Pinned by `apps/sayaka/tests/arch/import-boundary.test.ts`.
 - Sayaka owns its entire UI layer in `src/ui/**` — the design system fork (`src/ui/design`: components, lib, the brand
   icons, and the token/typeset/base-defaults/dark-variant stylesheets copied from `@kobato/ui` as the starting point of
-  its own design, free to diverge), the document runtime (`src/ui/document`: the document shell, providers, document
-  facts, the locale/theme/i18n stack, sayaka's own `InklingHostBridge`), the notifications family
+  its own design, free to diverge; `components.json` at the app root is `@shadcn/lint`'s view of the fork — `ui` →
+  `@/ui/design/components`, theme `src/styles/public.css`), the document runtime (`src/ui/document`: the document shell,
+  providers, document facts, the locale/theme/i18n stack, sayaka's own `InklingHostBridge`), the notifications family
   (`src/ui/notifications`), the comment editor (`src/ui/comments/CommentMarkdownEditor` + `CommentContentHtml` with
   their Markdown helpers), and the product features (`src/ui/chrome`, `src/ui/post`, …) that compose them. Nothing here
   is imported from `@kobato/ui`; the iOS viewport lock sayaka's `useIosNoZoomOnFocus` hook holds is sayaka's own copy in

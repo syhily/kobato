@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE, setBlogSettingsBundleForTests } from '@kobato/base/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -56,7 +57,7 @@ interface SentCommandInput {
 }
 
 function commandInput(call: number): SentCommandInput {
-  return (sendMock.mock.calls[call]![0] as { input: SentCommandInput }).input
+  return unsafeCast<{ input: SentCommandInput }>(sendMock.mock.calls[call]![0]).input
 }
 
 const { archiveExpiredAuditLogs, cleanupExpiredArchives, deleteArchivedRows } =
@@ -147,7 +148,8 @@ describe('audit/archive', () => {
       for (let i = 0; i < 5; i++) {
         await seedAuditRow()
       }
-      const ids = (await sqliteOf(db).select({ id: auditLog.id }).from(auditLog)).map((row) => row.id)
+      const awaited1 = await sqliteOf(db).select({ id: auditLog.id }).from(auditLog)
+      const ids = awaited1.map((row) => row.id)
       expect(ids).toHaveLength(5)
       const deleteSpy = vi.spyOn(sqliteOf(db), 'delete')
 

@@ -12,7 +12,7 @@ describe('ToggleNode', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+    editor = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
   })
 
   it('matches node with $isToggleNode', async () => {
@@ -46,7 +46,7 @@ describe('ToggleNode', () => {
       const node = $createToggleNode()
 
       const makeEditor = () => {
-        const nested = createHeadlessEditor({ nodes: editorNodes, onError: () => {} })
+        const nested = createHeadlessEditor({ nodes: editorNodes, onError: () => undefined })
         nested.update(
           () => {
             const root = $getRoot()

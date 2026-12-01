@@ -6,11 +6,11 @@ import { orpcQuery } from '@kobato/api/browser/orpc-query'
 import { formatLocalDate } from '@kobato/base/utils/site-date'
 import { ConfirmDialog, type ConfirmState } from '@kobato/ui/components/ConfirmDialog'
 import { Image } from '@kobato/ui/components/Image'
-import { LazyMotionDiv, LazyMotionH1, LazyMotionP, LazyMotionSpan } from '@kobato/ui/components/lazy-motion'
 import { useSiteIdentity } from '@kobato/ui/lib/blog-settings-context'
 import { cn } from '@kobato/ui/lib/cn'
 import { useI18n } from '@kobato/ui/lib/I18nProvider'
 import { transitions } from '@kobato/ui/lib/motion'
+import { EagerMotionDiv, EagerMotionH1, EagerMotionP, EagerMotionSpan } from '@kobato/ui/lib/motion-elements'
 import { onMutationError } from '@kobato/ui/lib/toast-api-error'
 import { type InfiniteData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Play, Pause, Trash2, X, Copy, Pencil, Check, RotateCcw } from 'lucide-react'
@@ -202,7 +202,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
   }
 
   return (
-    <LazyMotionDiv
+    <EagerMotionDiv
       className="relative min-h-full"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
@@ -219,46 +219,48 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
       <div
         className={cn(
-          '-mx-8 -mt-8 mb-8 px-8 pt-8 pb-8',
+          '-mx-8 -mt-8 mb-8 bg-linear-to-b from-surface-dim/70 to-transparent p-8',
           'md:-mx-10 md:-mt-10 md:px-10',
-          'lg:-mx-12 lg:-mt-12 lg:px-12 lg:pt-12 lg:pb-12',
+          'lg:-mx-12 lg:-mt-12 lg:p-12',
         )}
-        style={{
-          background: `linear-gradient(180deg, color-mix(in oklab, var(--surface-dim) 70%, transparent) 0%, transparent 100%)`,
-        }}
       >
         <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-end">
-          <LazyMotionDiv
+          <EagerMotionDiv
             className="shrink-0"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ ...transitions.detailFade, delay: 0.05 }}
           >
             {music.coverUrl ? (
-              <Image
-                src={music.coverUrl}
-                alt={music.name}
-                width={224}
-                height={224}
-                className="size-56 rounded-lg object-cover shadow-2xl"
-              />
+              <div className="size-56">
+                <Image
+                  src={music.coverUrl}
+                  alt={music.name}
+                  width={224}
+                  height={224}
+                  fill
+                  radius="lg"
+                  fit="cover"
+                  shadow="2xl"
+                />
+              </div>
             ) : (
               <div className="size-56 rounded-lg bg-surface-dim shadow-2xl" />
             )}
-          </LazyMotionDiv>
+          </EagerMotionDiv>
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <LazyMotionSpan
+            <EagerMotionSpan
               className="text-xs font-medium tracking-wider text-ink-4 uppercase"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...transitions.detailFade, delay: 0.1 }}
             >
               {t('admin.musics.detail.single')}
-            </LazyMotionSpan>
+            </EagerMotionSpan>
 
             {editing ? (
-              <LazyMotionDiv
+              <EagerMotionDiv
                 className="flex flex-col gap-3"
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -291,40 +293,40 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
                     className="min-w-0 flex-1 border-b-2 border-line-muted bg-transparent pb-1 transition-colors outline-none placeholder:text-ink-4/40 focus:border-primary"
                   />
                 </div>
-              </LazyMotionDiv>
+              </EagerMotionDiv>
             ) : (
               <>
-                <LazyMotionH1
+                <EagerMotionH1
                   className="text-4xl font-bold tracking-tight text-ink-1 sm:text-5xl lg:text-6xl"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...transitions.detailFade, delay: 0.15 }}
                 >
                   {music.name}
-                </LazyMotionH1>
-                <LazyMotionP
+                </EagerMotionH1>
+                <EagerMotionP
                   className="text-base text-ink-2"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...transitions.detailFade, delay: 0.2 }}
                 >
                   {music.artist.join(' / ')} · {music.album}
-                </LazyMotionP>
+                </EagerMotionP>
               </>
             )}
-            <LazyMotionP
+            <EagerMotionP
               className="text-sm text-ink-4"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...transitions.detailFade, delay: 0.25 }}
             >
               {music.source} · {music.uploaderName ?? '—'} · {formatLocalDate(music.createdAt, DATE_FORMAT, config)}
-            </LazyMotionP>
+            </EagerMotionP>
           </div>
         </div>
       </div>
 
-      <LazyMotionDiv
+      <EagerMotionDiv
         className="mb-8 flex items-center gap-3"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -362,7 +364,7 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             <button
               type="button"
               onClick={handleDelete}
-              className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-4 transition-colors hover:bg-surface-dim hover:text-red-400"
+              className="flex items-center gap-2 rounded-full px-4 py-2 text-sm text-ink-4 transition-colors hover:bg-surface-dim hover:text-destructive"
             >
               <Trash2 className="size-4" />
               {t('common.action.delete')}
@@ -392,10 +394,10 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             </button>
           </>
         )}
-      </LazyMotionDiv>
+      </EagerMotionDiv>
 
       {!editing && (
-        <LazyMotionDiv
+        <EagerMotionDiv
           className="mb-8 grid grid-cols-2 gap-4 text-sm text-ink-4 sm:grid-cols-4"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -417,10 +419,10 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
             <span className="block text-xs text-ink-4/70">{t('admin.musics.detail.updated')}</span>
             <span>{formatLocalDate(music.updatedAt, DATE_FORMAT, config)}</span>
           </div>
-        </LazyMotionDiv>
+        </EagerMotionDiv>
       )}
 
-      <LazyMotionDiv
+      <EagerMotionDiv
         className="border-t border-line pt-8"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -438,10 +440,10 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
         ) : (
           <LyricsDisplay lrcText={music.lyric} currentTime={isCurrent ? currentTime : 0} />
         )}
-      </LazyMotionDiv>
+      </EagerMotionDiv>
 
       <ConfirmDialog state={confirm} onClose={() => setConfirm(null)} />
-    </LazyMotionDiv>
+    </EagerMotionDiv>
   )
 }
 

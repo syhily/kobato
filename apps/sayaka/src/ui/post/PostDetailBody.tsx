@@ -63,7 +63,7 @@ function PostDetailBodyContent({
   useFootnotePreviews(postContentRef, bodyHtml)
 
   return (
-    <div className="py-4 md:py-6 lg:px-2 2xl:px-12 2xl:py-12">
+    <div className="py-4 md:py-6 lg:px-2 2xl:p-12">
       <div className="mx-auto w-full px-3 sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl">
         <div className="-mx-3 flex flex-wrap">
           <div className="box-border w-full max-w-full min-w-0 shrink-0 px-3 xl:w-content-main">

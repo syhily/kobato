@@ -9,6 +9,10 @@ export function fail(message: string): never {
   process.exit(1)
 }
 
+export function writeLine(message: string): void {
+  process.stdout.write(`${message}\n`)
+}
+
 export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }

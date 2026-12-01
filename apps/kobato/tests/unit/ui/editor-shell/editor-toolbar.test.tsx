@@ -13,7 +13,7 @@ import { EditorToolbar } from '@/ui/editor-shell/EditorToolbar'
 function makeState(overrides: Partial<EditorToolbarState> = {}): EditorToolbarState {
   return {
     metaOpen: false,
-    setMetaOpen: () => {},
+    setMetaOpen: () => undefined,
     published: true,
     isPending: false,
     isSavingDraft: false,
@@ -23,10 +23,10 @@ function makeState(overrides: Partial<EditorToolbarState> = {}): EditorToolbarSt
     canPersistMeta: true,
     canPublish: true,
     publishStatus: 'live',
-    persistCreate: async () => {},
-    persistSave: () => {},
-    persistPublish: () => {},
-    persistUnpublish: () => {},
+    persistCreate: async () => undefined,
+    persistSave: () => undefined,
+    persistPublish: () => undefined,
+    persistUnpublish: () => undefined,
     ...overrides,
   }
 }

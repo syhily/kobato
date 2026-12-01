@@ -1,6 +1,10 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
-import { useEditorSurface } from '@kobato/inkling'
+import '@kobato/inkling/register-card-decorate-adapter'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/inkling/tests/utils/lexical'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -35,7 +39,7 @@ describe('useEditorSurface', () => {
     expect(result.current.editorInstance).toBeNull()
 
     const editorInstance = { fake: true }
-    act(() => result.current.registerAPI({ editorInstance } as never))
+    act(() => result.current.registerAPI(unsafeCast<ExternalControlAPI>({ editorInstance })))
     expect(result.current.editorInstance).toBe(editorInstance)
 
     act(() => result.current.registerAPI(null))

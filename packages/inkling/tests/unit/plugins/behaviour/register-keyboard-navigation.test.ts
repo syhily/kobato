@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/inkling/nodes/CodeBlockNode'
 import { $createImageNode, ImageNode } from '@kobato/inkling/nodes/ImageNode'
 import {
@@ -49,7 +50,7 @@ function createTestEditor(nodes: LexicalNodeConfig[] = KEYBOARD_TEST_NODES) {
   return createEditor({
     namespace: 'test',
     nodes,
-    onError: () => {},
+    onError: () => undefined,
   })
 }
 
@@ -128,11 +129,11 @@ function createNativeSelectionMock(opts: { anchorNode: Node; rangeTop: number })
     getClientRects: () => [rect],
     getBoundingClientRect: () => rect,
   }
-  return {
+  return unsafeCast<Selection>({
     anchorNode,
     getRangeAt: () => range,
-    setBaseAndExtent: () => {},
-  } as unknown as Selection
+    setBaseAndExtent: () => undefined,
+  })
 }
 
 async function setSelectionAt(
@@ -202,16 +203,16 @@ describe('registerKeyboardNavigation', () => {
 
   it('cleans up registered command listeners', () => {
     const command = KEY_ENTER_COMMAND
-    const beforeSize = (editor as unknown as { _commands: Map<unknown, unknown[]> })._commands.get(command)?.length ?? 0
+    const beforeSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
 
     const cleanup = registerWithCardKey()
 
-    const duringSize = (editor as unknown as { _commands: Map<unknown, unknown[]> })._commands.get(command)?.length ?? 0
+    const duringSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
     expect(duringSize).toBeGreaterThan(beforeSize)
 
     cleanup()
 
-    const afterSize = (editor as unknown as { _commands: Map<unknown, unknown[]> })._commands.get(command)?.length ?? 0
+    const afterSize = unsafeCast<{ _commands: Map<unknown, unknown[]> }>(editor)._commands.get(command)?.length ?? 0
     expect(afterSize).toBe(beforeSize)
   })
 
@@ -531,7 +532,7 @@ describe('registerKeyboardNavigation', () => {
       namespace: 'nested',
       nodes: KEYBOARD_TEST_NODES,
       parentEditor,
-      onError: () => {},
+      onError: () => undefined,
     })
     mounted = mountEditor(nestedEditor)
     const cleanup = registerKeyboardNavigation(nestedEditor, { store })

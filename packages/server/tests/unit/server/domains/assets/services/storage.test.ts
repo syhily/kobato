@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   deleteBrandingObject,
   ensureMatchesSlot,
@@ -21,7 +22,7 @@ function descriptorKey(fn: () => unknown): string | undefined {
     fn()
     return undefined
   } catch (error) {
-    return (error as { descriptor?: { messageKey?: string } }).descriptor?.messageKey
+    return unsafeCast<{ descriptor?: { messageKey?: string } }>(error).descriptor?.messageKey
   }
 }
 

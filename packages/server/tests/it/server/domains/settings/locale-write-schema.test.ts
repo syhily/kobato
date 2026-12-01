@@ -6,6 +6,7 @@ import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { DomainError } from '@kobato/server/infra/http/errors'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -46,8 +47,8 @@ describe('general section — locale write/read schema split', () => {
     )
 
     expect(error).toBeInstanceOf(DomainError)
-    expect((error as InstanceType<typeof DomainError>).code).toBe('BAD_REQUEST')
-    expect((error as InstanceType<typeof DomainError>).issues).toEqual([
+    expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
+    expect(assertInstance(error, DomainError).issues).toEqual([
       {
         messageKey: 'admin.settings.general.localeInvalid',
         fallbackMessage: 'Choose a supported site language',
@@ -66,7 +67,7 @@ describe('general section — locale write/read schema split', () => {
       const error = await updateBlogSettingsSection(db, 'general', patch, null).catch((e: unknown) => e)
 
       expect(error, JSON.stringify(patch)).toBeInstanceOf(DomainError)
-      expect((error as InstanceType<typeof DomainError>).code).toBe('BAD_REQUEST')
+      expect(assertInstance(error, DomainError).code).toBe('BAD_REQUEST')
     }
   })
 

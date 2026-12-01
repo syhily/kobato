@@ -1,5 +1,6 @@
 import type { AnalyticsHandle } from '@kobato/db/duckdb/connection'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const migrateMock = vi.fn()
@@ -23,7 +24,7 @@ describe('analytics migrations', () => {
 
   it('runs the writer connection through drizzle-duckdb', async () => {
     const writer = { run: vi.fn() }
-    const handle = { writer } as unknown as AnalyticsHandle
+    const handle = unsafeCast<AnalyticsHandle>({ writer })
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 
     await migrateAnalyticsDatabase(handle, { migrationsRoot: '/vfs/drizzle', embedded: true, logger })

@@ -22,17 +22,16 @@ export function LinkInputSearchItem({
 }) {
   return (
     <InputListItem
-      className="my-[.2rem] flex cursor-pointer items-center justify-between gap-3 rounded-md px-4 py-2 text-left text-black dark:text-white"
+      variant="search"
       dataTestId={dataTestId}
       item={item}
       scrollIntoView={scrollIntoView}
       selected={selected}
-      selectedClassName="bg-grey-100 dark:bg-grey-900"
       onClick={onClick}
       onMouseOver={onMouseOver}
     >
-      <span className="line-clamp-1 flex items-center gap-[.6rem]">
-        {item.Icon && <item.Icon className="size-[1.4rem] stroke-[0.15rem]" />}
+      <span className="flex items-center gap-1.5 overflow-hidden">
+        {item.Icon && <item.Icon className="size-3.5 stroke-hairline" />}
         <span
           className="block truncate text-sm leading-snug font-medium"
           data-testid={`${dataTestId}-listOption-label`}
@@ -42,10 +41,10 @@ export function LinkInputSearchItem({
       </span>
       {selected && (item.metaText || item.MetaIcon) && (
         <span
-          className="text-grey-600 dark:text-grey-500 flex shrink-0 items-center gap-[.6rem] text-[1.3rem] leading-snug tracking-tight"
+          className="flex shrink-0 items-center gap-1.5 text-ui-sm leading-snug tracking-tight text-grey-600 dark:text-grey-500"
           data-testid={`${dataTestId}-listOption-meta`}
         >
-          <span title={item.metaIconTitle}>{item.MetaIcon && <item.MetaIcon className="size-[1.4rem]" />}</span>
+          <span title={item.metaIconTitle}>{item.MetaIcon && <item.MetaIcon className="size-3.5" />}</span>
           {item.metaText && <span>{item.metaText}</span>}
         </span>
       )}

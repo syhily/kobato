@@ -8,6 +8,7 @@ import {
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { closeTestAnalyticsDb, createTestAnalyticsDb, seedAccessEvents } from '@kobato/server/tests/utils/analytics-db'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -50,7 +51,7 @@ afterAll(async () => {
 
 describe('backup and restore integration', () => {
   it('creates a two-file tar.gz archive (content + analytics) that round-trips through the storage backend', async () => {
-    await sqlite(db)
+    sqlite(db)
       .insert(category)
       .values({ name: 'BackupCat', slug: 'backup-cat', cover: '', description: '', sortOrder: 0 })
       .run()
@@ -58,7 +59,7 @@ describe('backup and restore integration', () => {
       { ts: new Date(), path: '/one', visitorHash: 'v1' },
       { ts: new Date(), path: '/two', visitorHash: 'v2' },
     ])
-    await sqlite(db)
+    sqlite(db)
       .insert(post)
       .values({
         slug: 'backup-post',
@@ -223,7 +224,7 @@ describe('encrypted backups', () => {
 
     const noPassword: unknown = await stageBackup(buffer!).catch((caught: unknown) => caught)
     expect(noPassword).toBeInstanceOf(EncryptedBackupPasswordRequired)
-    rmSync((noPassword as InstanceType<typeof EncryptedBackupPasswordRequired>).dir, {
+    rmSync(assertInstance(noPassword, EncryptedBackupPasswordRequired).dir, {
       recursive: true,
       force: true,
     })

@@ -67,7 +67,25 @@ const options = (root: string, skip: readonly Stage[] = []): SuiteOptions => ({
   deployedPackage: null,
 })
 
-const saved = (deps: SuiteDependencies): Record<string, unknown> => JSON.parse(readFileSync(deps.resultsFile, 'utf8'))
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+const saved = (deps: SuiteDependencies): Record<string, unknown> => {
+  const parsed: unknown = JSON.parse(readFileSync(deps.resultsFile, 'utf8'))
+  if (!isRecord(parsed)) {
+    throw new Error('results.json did not parse into a JSON record')
+  }
+  return parsed
+}
+
+function stagesOf(results: Record<string, unknown>): Record<string, unknown> {
+  const stages: unknown = results.stages
+  if (!isRecord(stages)) {
+    throw new Error('results.stages is not a JSON record')
+  }
+  return stages
+}
 
 describe('the fonts benchmark suite', () => {
   afterEach(() => {
@@ -89,13 +107,14 @@ describe('the fonts benchmark suite', () => {
       'loading-time': results.startedAt,
       'slicing-time': results.startedAt,
     })
+    const sha256Matcher: unknown = expect.stringMatching(/^[0-9a-f]{64}$/)
     expect(results.fonts).toEqual([
       {
         key: 'calendar',
         label: 'OPPOSerif',
         file: 'calendar.ttf',
         bytes: 10,
-        sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+        sha256: sha256Matcher,
       },
     ])
     expect(renders).toHaveLength(1)
@@ -117,9 +136,10 @@ describe('the fonts benchmark suite', () => {
 
     const finishing = harness(root)
     await runFontSplitBenchmark(options(root, ['page-cost', 'shaping', 'rendering', 'loading-time']), finishing.deps)
-    const results = saved(finishing.deps) as { slicingTime: unknown; stages: Record<string, string> }
+    const results = saved(finishing.deps)
+    const stages = stagesOf(results)
     expect(results.slicingTime).toEqual(syntheticResults().slicingTime)
-    expect(results.stages['slicing-time']).not.toBe(results.stages['page-cost'])
+    expect(stages['slicing-time']).not.toBe(stages['page-cost'])
     expect(finishing.renders).toHaveLength(1)
   })
 

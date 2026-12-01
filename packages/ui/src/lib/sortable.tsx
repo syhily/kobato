@@ -1,5 +1,3 @@
-import type { CSSProperties } from 'react'
-
 import {
   type DraggableAttributes,
   type DraggableSyntheticListeners,
@@ -53,7 +51,8 @@ export interface SortableDragHandleProps {
 
 export interface SortableRowChrome {
   setNodeRef: (element: HTMLElement | null) => void
-  style: CSSProperties
+  motion: { transform: string | undefined; transition: string | undefined }
+  motionProps: { 'data-sortable-motion'?: '' }
   isDragging: boolean
   dragHandleProps: SortableDragHandleProps
 }
@@ -67,7 +66,8 @@ export function useSortableRow(options: {
   const { 'aria-describedby': _removed, ...dragAttributes } = attributes
   return {
     setNodeRef,
-    style: { transform: CSS.Transform.toString(transform), transition },
+    motion: { transform: CSS.Transform.toString(transform), transition },
+    motionProps: transform !== null || transition !== undefined ? { 'data-sortable-motion': '' } : {},
     isDragging,
     dragHandleProps: { attributes: dragAttributes, listeners },
   }

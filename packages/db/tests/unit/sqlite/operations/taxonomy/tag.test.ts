@@ -1,5 +1,7 @@
 import type { Database } from '@kobato/db/sqlite/database'
+import type { NewTag } from '@kobato/db/sqlite/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
 type ResultRow = Record<string, unknown>
@@ -15,6 +17,9 @@ function createMockDb(rows: ResultRow[] = []) {
         }
         if (prop === 'catch' || prop === 'finally') {
           return undefined
+        }
+        if (prop === 'all') {
+          return () => finalResult
         }
         return () => builder
       },
@@ -33,7 +38,7 @@ function createMockDb(rows: ResultRow[] = []) {
     },
   )
 
-  return dbProxy as unknown as Database
+  return unsafeCast<Database>(dbProxy)
 }
 
 describe('infra/db/operations/tag — listAdminTagRows', () => {
@@ -110,29 +115,31 @@ describe('infra/db/operations/tag — single-row lookups', () => {
 describe('infra/db/operations/tag — findTagsByNames', () => {
   it('short-circuits on empty input', async () => {
     const { findTagsByNames } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await findTagsByNames(createMockDb([{ id: 1 }]), [])).toEqual([])
+    expect(findTagsByNames(createMockDb([{ id: 1 }]), [])).toEqual([])
   })
 
   it('queries for non-empty names', async () => {
     const { findTagsByNames } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await findTagsByNames(createMockDb([{ id: 1 }]), ['a', 'b'])).toEqual([{ id: 1 }])
+    expect(findTagsByNames(createMockDb([{ id: 1 }]), ['a', 'b'])).toEqual([{ id: 1 }])
   })
 })
 
 describe('infra/db/operations/tag — insertTag / updateTag / deleteTag', () => {
   it('inserts and returns the row', async () => {
     const { insertTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await insertTag(createMockDb([{ id: 1 }]), { name: 'react', slug: 'react' } as never)).toEqual({ id: 1 })
+    expect(await insertTag(createMockDb([{ id: 1 }]), unsafeCast<NewTag>({ name: 'react', slug: 'react' }))).toEqual({
+      id: 1,
+    })
   })
 
   it('updateTag returns the row when present', async () => {
     const { updateTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await updateTag(createMockDb([{ id: 1 }]), 1, { name: 'x' } as never)).toEqual({ id: 1 })
+    expect(await updateTag(createMockDb([{ id: 1 }]), 1, unsafeCast<Partial<NewTag>>({ name: 'x' }))).toEqual({ id: 1 })
   })
 
   it('updateTag returns null when absent', async () => {
     const { updateTag } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
-    expect(await updateTag(createMockDb([]), 1, { name: 'x' } as never)).toBeNull()
+    expect(await updateTag(createMockDb([]), 1, unsafeCast<Partial<NewTag>>({ name: 'x' }))).toBeNull()
   })
 
   it('deleteTag returns true when a row was deleted', async () => {
@@ -155,7 +162,10 @@ describe('infra/db/operations/tag — seedTagsIfMissing', () => {
   it('seedTagsIfMissing inserts non-empty input', async () => {
     const { seedTagsIfMissing } = await import('@kobato/db/sqlite/operations/taxonomy/tag')
     expect(() =>
-      seedTagsIfMissing(createMockDb([]), [{ name: 'a', slug: 'a' } as never, { name: 'b', slug: 'b' } as never]),
+      seedTagsIfMissing(createMockDb([]), [
+        unsafeCast<NewTag>({ name: 'a', slug: 'a' }),
+        unsafeCast<NewTag>({ name: 'b', slug: 'b' }),
+      ]),
     ).not.toThrow()
   })
 })

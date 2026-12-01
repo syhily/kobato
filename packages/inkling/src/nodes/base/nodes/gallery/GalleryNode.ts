@@ -1,10 +1,6 @@
-import type {
-  CardSpecFieldMapFor,
-  DecoratorNodeProperty,
-  NestedEditorSpec,
-  TransientPropSpec,
-} from '@kobato/inkling/nodes/base/card-specs'
+import type { DecoratorNodeProperty, NestedEditorSpec, TransientPropSpec } from '@kobato/inkling/nodes/base/card-specs'
 import type { GalleryImage } from '@kobato/inkling/types/gallery'
+import type { EditorState, LexicalEditor } from 'lexical'
 
 import { transientTriggerFileDialogProp } from '@kobato/inkling/nodes/base/card-specs'
 import {
@@ -57,15 +53,17 @@ export function recalculateImageRows(images: GalleryImage[]) {
   })
 }
 
-export interface BaseGalleryNode
-  // oxlint-disable-next-line typescript/no-empty-object-type
-  extends CardSpecFieldMapFor<typeof galleryTransientProps, typeof galleryNestedEditors> {}
 export class BaseGalleryNode extends generateDecoratorNode({
   nodeType: 'gallery',
   properties: galleryProperties,
   defaultRenderFn: renderGalleryNode,
   hasEditMode: false,
 }) {
+  declare __triggerFileDialog: boolean
+  declare triggerFileDialog: boolean
+  declare __captionEditor: LexicalEditor | null
+  declare __captionEditorInitialState: EditorState | undefined
+
   static get urlTransformMap() {
     return {
       caption: 'html',

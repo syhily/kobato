@@ -1,24 +1,33 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { image } from '@kobato/db/sqlite/schema/media'
 import { SQL, isNull } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 
 function createFakeQuery(rows: unknown[]) {
   const calls: Array<[string, number]> = []
-  const query = {
-    limit(count: number) {
+  class FakePageQuery extends Promise<unknown[]> {
+    static get [Symbol.species]() {
+      return Promise
+    }
+
+    constructor() {
+      super((resolve) => {
+        queueMicrotask(() => resolve(rows))
+      })
+    }
+    limit(count: number): this {
       calls.push(['limit', count])
-      return query
-    },
-    offset(count: number) {
+      return this
+    }
+    offset(count: number): this {
       calls.push(['offset', count])
-      return query
-    },
-    then(onFulfilled?: (v: unknown[]) => unknown) {
-      return Promise.resolve(rows).then(onFulfilled)
-    },
+      return this
+    }
   }
   return {
-    query: query as unknown as Parameters<typeof import('@kobato/db/sqlite/operations/system/list').applyPage>[0],
+    query: unsafeCast<Parameters<typeof import('@kobato/db/sqlite/operations/system/list').applyPage>[0]>(
+      new FakePageQuery(),
+    ),
     calls,
   }
 }

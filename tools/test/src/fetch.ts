@@ -28,7 +28,7 @@ export function installFetch(): MockFetchHandle {
     return typeof response === 'function' ? response() : response
   }
 
-  globalThis.fetch = fetch as unknown as typeof globalThis.fetch
+  globalThis.fetch = fetch
 
   afterEach(() => {
     globalThis.fetch = original

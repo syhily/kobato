@@ -1,11 +1,8 @@
+import type { ExportDOMOptions } from '@kobato/inkling/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
-import {
-  BaseAudioNode,
-  $createBaseAudioNode,
-  $isAudioNode,
-  type ExportDOMOptions,
-} from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { BaseAudioNode, $createBaseAudioNode, $isAudioNode } from '@kobato/inkling/nodes/base/nodes/audio/AudioNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -20,7 +17,7 @@ function getHTMLElement(element: HTMLElement | DocumentFragment | Text | null): 
     if (!element.firstElementChild) {
       throw new Error('Expected exportDOM DocumentFragment to contain an HTMLElement')
     }
-    return element.firstElementChild as HTMLElement
+    return unsafeCast<HTMLElement>(element.firstElementChild)
   }
   if (!element || !('outerHTML' in element)) {
     throw new Error('Expected exportDOM to return an HTMLElement')
@@ -245,7 +242,7 @@ describe('BaseAudioNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [audioNode] = $getRoot().getChildren() as BaseAudioNode[]
+            const [audioNode] = unsafeCast<BaseAudioNode[]>($getRoot().getChildren())
 
             expect(audioNode.src).toBe(dataset.src)
             expect(audioNode.title).toBe(dataset.title)
@@ -352,7 +349,7 @@ describe('BaseAudioNode', function () {
           expect(card.querySelector('.inkling-audio-duration')!.textContent).toBe('2:05')
 
           const document = createDocument(card.outerHTML)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseAudioNode[]
+          const nodes = unsafeCast<BaseAudioNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].duration).toBe(125)
@@ -502,7 +499,7 @@ describe('BaseAudioNode', function () {
               </div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseAudioNode[]
+          const nodes = unsafeCast<BaseAudioNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].src).toBe('/content/audio/2022/11/inkling-lexical.mp3')
           expect(nodes[0].thumbnailSrc).toBe('/content/images/2022/11/inkling-audio-lexical.jpg')
@@ -529,7 +526,7 @@ describe('BaseAudioNode', function () {
               </div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseAudioNode[]
+          const nodes = unsafeCast<BaseAudioNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].duration).toBe(0)
@@ -553,7 +550,7 @@ describe('BaseAudioNode', function () {
               </div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseAudioNode[]
+          const nodes = unsafeCast<BaseAudioNode[]>($generateNodesFromDOM(editor, document))
 
           expect(nodes.length).toBe(1)
           expect(nodes[0].duration).toBe(62)

@@ -9,9 +9,9 @@ describe('FileCard', function () {
 
   const baseProps = {
     fileDragHandler: createDragHandler(),
-    handleFileTitle: () => {},
-    handleFileDesc: () => {},
-    onFileChange: () => {},
+    handleFileTitle: () => undefined,
+    handleFileDesc: () => undefined,
+    onFileChange: () => undefined,
   }
 
   it('renders the empty upload placeholder when not populated', function () {
@@ -60,7 +60,7 @@ describe('FileCard', function () {
     const onFileChange = vi.fn()
     const { container } = render(<FileCard {...baseProps} onFileChange={onFileChange} />)
 
-    const input = container.querySelector('input[name="file-input"]') as HTMLInputElement
+    const input = container.querySelector<HTMLInputElement>('input[name="file-input"]')!
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(onFileChange).toHaveBeenCalledTimes(1)

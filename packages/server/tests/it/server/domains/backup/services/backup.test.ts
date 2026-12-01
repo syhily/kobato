@@ -11,6 +11,7 @@ import {
 } from '@kobato/server/domains/backup/services/backup'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { rmSync, writeFileSync } from 'node:fs'
@@ -62,7 +63,7 @@ describe('createBackup — single-flight guard', () => {
       (error: unknown) => error,
     )
     expect(conflict).toBeInstanceOf(DomainError)
-    expect((conflict as DomainError).code).toBe('CONFLICT')
+    expect(assertInstance(conflict, DomainError).code).toBe('CONFLICT')
 
     releaseUpload()
     const result = await first

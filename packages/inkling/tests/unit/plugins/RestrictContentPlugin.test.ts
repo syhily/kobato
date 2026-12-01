@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { loadPasteDialect } from '@kobato/inkling/markdown/lazy-paste-dialect'
 import {
   MIME_TEXT_HTML,
@@ -63,9 +64,9 @@ describe('RestrictContentPlugin', () => {
     vi.stubGlobal('ClipboardEvent', class extends Event {})
 
     const preventDefault = vi.fn()
-    const clipboardData = {
+    const clipboardData = unsafeCast<DataTransfer>({
       getData: (mime: string) => (mime === MIME_TEXT_PLAIN ? 'hello world' : mime === MIME_TEXT_HTML ? '' : ''),
-    } as DataTransfer
+    })
 
     const event = new ClipboardEvent('paste')
     Object.defineProperty(event, 'clipboardData', { value: clipboardData })

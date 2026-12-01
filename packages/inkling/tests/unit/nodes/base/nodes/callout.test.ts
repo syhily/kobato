@@ -1,7 +1,13 @@
 import type { LexicalEditor } from 'lexical'
 
-import { BaseCalloutNode, $createBaseCalloutNode, $isCalloutNode } from '@kobato/inkling/nodes/base/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  BaseCalloutNode,
+  $createBaseCalloutNode,
+  $isCalloutNode,
+} from '@kobato/inkling/nodes/base/nodes/callout/CalloutNode'
 import { createDocument, dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
+import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { $generateNodesFromDOM } from '@lexical/html'
@@ -178,7 +184,7 @@ describe('BaseCalloutNode', function () {
         async function () {
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
           await expectHtml(
             element.outerHTML,
             `
@@ -209,7 +215,7 @@ describe('BaseCalloutNode', function () {
           }
           const node = $createBaseCalloutNode(dataset2)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
           await expectHtml(
             element.outerHTML,
             `
@@ -235,7 +241,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -264,7 +270,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -290,7 +296,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -314,7 +320,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -338,7 +344,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -362,7 +368,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -386,7 +392,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -412,7 +418,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -436,7 +442,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -460,7 +466,7 @@ describe('BaseCalloutNode', function () {
 
           const node = $createBaseCalloutNode(dataset)
           const result = node.exportDOM(editor, exportOptions)
-          const element = result.element as HTMLElement
+          const element = htmlElement(result.element)
 
           await expectHtml(
             element.outerHTML,
@@ -488,7 +494,7 @@ describe('BaseCalloutNode', function () {
               <div class="inkling-callout-text">This is a callout</div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseCalloutNode[]
+          const nodes = unsafeCast<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].backgroundColor).toBe('red')
           expect(nodes[0].calloutText).toBe('This is a callout')
@@ -507,7 +513,7 @@ describe('BaseCalloutNode', function () {
               <div class="inkling-callout-text">This is a callout</div>
             </div>
           `)
-          const nodes = $generateNodesFromDOM(editor, document) as BaseCalloutNode[]
+          const nodes = unsafeCast<BaseCalloutNode[]>($generateNodesFromDOM(editor, document))
           expect(nodes.length).toBe(1)
           expect(nodes[0].backgroundColor).toBe('red')
           expect(nodes[0].calloutText).toBe('This is a callout')
@@ -541,7 +547,7 @@ describe('BaseCalloutNode', function () {
 
         editor.getEditorState().read(() => {
           try {
-            const [calloutNode] = $getRoot().getChildren() as BaseCalloutNode[]
+            const [calloutNode] = unsafeCast<BaseCalloutNode[]>($getRoot().getChildren())
             expect(calloutNode.calloutText).toBe(dataset.calloutText)
             expect(calloutNode.calloutEmoji).toBe(dataset.calloutEmoji)
             expect(calloutNode.backgroundColor).toBe(dataset.backgroundColor)

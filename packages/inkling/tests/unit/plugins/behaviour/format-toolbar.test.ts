@@ -27,7 +27,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 const TEST_NODES = [ListNode, ListItemNode, HeadingNode, QuoteNode, AsideNode]
 
 function createTestEditor(nodes = TEST_NODES): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes, onError: () => {} })
+  return createEditor({ namespace: 'test', nodes, onError: () => undefined })
 }
 
 async function buildParagraphWithSelection(editor: LexicalEditor, text = 'hello') {
@@ -231,7 +231,7 @@ describe('resolveFormatToolbarVisibility', () => {
   })
 
   it('hides headings and quotes when their nodes are not composed', () => {
-    const editor = createEditor({ namespace: 'test', nodes: [], onError: () => {} })
+    const editor = createEditor({ namespace: 'test', nodes: [], onError: () => undefined })
     const visibility = resolveFormatToolbarVisibility(editor, { isSnippetsEnabled: true, canCreateSnippet: true })
     expect(visibility.hideHeading).toBe(true)
     expect(visibility.hideQuotes).toBe(true)

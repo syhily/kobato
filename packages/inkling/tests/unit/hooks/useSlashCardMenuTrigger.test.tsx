@@ -1,6 +1,7 @@
 import type { SlashMenuVerdict } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
 import type { LexicalEditor } from 'lexical'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useCardMenuSession, type CardMenuSessionSelection } from '@kobato/inkling/hooks/useCardMenuSession'
 import { useSlashCardMenuTrigger } from '@kobato/inkling/hooks/useSlashCardMenuTrigger'
 import { registerSlashCardMenuTrigger } from '@kobato/inkling/plugins/behaviour/card-menu-trigger'
@@ -10,14 +11,14 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const passthrough_card_menu_trigger = await import('@kobato/inkling/plugins/behaviour/card-menu-trigger')
 vi.spyOn(passthrough_card_menu_trigger, 'registerSlashCardMenuTrigger').mockImplementation(
-  vi.fn(() => () => {}) as never,
+  unsafeCast<typeof passthrough_card_menu_trigger.registerSlashCardMenuTrigger>(vi.fn(() => () => undefined)),
 )
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
-const editor = {} as LexicalEditor
+const editor = unsafeCast<LexicalEditor>({})
 
 function emitVerdict(verdict: SlashMenuVerdict) {
   const handlers = vi.mocked(registerSlashCardMenuTrigger).mock.calls.at(-1)?.[1]
@@ -56,7 +57,7 @@ function Harness({
       <output data-testid="is-open">{String(session.isOpen)}</output>
       <output data-testid="query">{query}</output>
       <output data-testid="params">{commandParams.join(',')}</output>
-      <button type="button" data-testid="open" onClick={() => session.openMenu()} />
+      <button type="button" data-testid="open" aria-label="Open menu" onClick={() => session.openMenu()} />
       <div ref={session.containerRef} data-testid="menu" />
     </div>
   )

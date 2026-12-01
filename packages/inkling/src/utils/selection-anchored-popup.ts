@@ -4,7 +4,6 @@ import { $getSelection, type LexicalEditor } from 'lexical'
 
 export const POPUP_VERTICAL_GAP = ANCHOR_POPUP_GAP
 export const POPUP_LIST_MAX_HEIGHT_VH = 30
-export const POPUP_LIST_MAX_HEIGHT = `${POPUP_LIST_MAX_HEIGHT_VH}vh`
 
 export const POPUP_TOOLBAR_HEIGHT_PX = 54
 

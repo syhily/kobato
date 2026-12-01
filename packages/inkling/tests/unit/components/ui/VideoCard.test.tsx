@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { VideoCard } from '@kobato/inkling/components/ui/cards/VideoCard'
 import { createDragHandler, createUploader } from '@kobato/inkling/tests/utils/mock-file-factories'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -6,16 +7,18 @@ import { type ComponentProps, createRef } from 'react'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ink_components_ui_CardCaptionEditor = await import('@kobato/inkling/components/ui/CardCaptionEditor')
-vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation((() => (
-  <div data-testid="card-caption-editor" />
-)) as never)
+vi.spyOn(ink_components_ui_CardCaptionEditor, 'CardCaptionEditor').mockImplementation(
+  unsafeCast<typeof ink_components_ui_CardCaptionEditor.CardCaptionEditor>(() => (
+    <div data-testid="card-caption-editor" />
+  )),
+)
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
 function createCaptionEditor() {
-  return createEditor({ namespace: 'test', onError: () => {} })
+  return createEditor({ namespace: 'test', onError: () => undefined })
 }
 
 describe('VideoCard', () => {
@@ -110,7 +113,7 @@ describe('VideoCard', () => {
     render(<VideoCard {...defaultProps} />)
 
     const file = new File(['video'], 'test.mp4', { type: 'video/mp4' })
-    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(defaultProps.onVideoFileChange).toHaveBeenCalled()

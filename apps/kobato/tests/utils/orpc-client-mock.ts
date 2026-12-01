@@ -1,6 +1,7 @@
 import type { RequestContext } from '@kobato/server/http/request-context'
 import type { MakeRequestContextOptions } from '@kobato/server/tests/utils/request-context'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { type HandlerContext, orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
@@ -21,7 +22,7 @@ interface StubCall {
 }
 
 function makeStubNode(path: string[]): StubCall {
-  const call = ((args?: unknown) => {
+  const call = unsafeCast<StubCall>((args?: unknown) => {
     const context = state.context
     if (context === null) {
       throw new Error('orpc stub context is not set — call stubRouteRequestContext() first')
@@ -31,10 +32,10 @@ function makeStubNode(path: string[]): StubCall {
       interceptors: [orpcInputValidationInterceptor],
     })
     for (const key of path) {
-      node = (node as AnyRecord)[key]
+      node = unsafeCast<AnyRecord>(node)[key]
     }
-    return (node as (args?: unknown) => unknown)(args)
-  }) as StubCall
+    return unsafeCast<(args?: unknown) => unknown>(node)(args)
+  })
   call.path = path
   return new Proxy(call, {
     get(_target, prop) {
@@ -57,7 +58,7 @@ export function stubRouteRequestContext(options: MakeRequestContextOptions = {})
     viewer: requestContext.viewer,
     clientAddress: requestContext.clientAddress,
     responseHeaders: new Headers(),
-    markSessionDirty: requestContext.markSessionDirty,
+    markSessionDirty: () => requestContext.markSessionDirty(),
     db: requestContext.db,
     settings: requestContext.settings,
     localization: requestContext.localization,

@@ -44,7 +44,7 @@ describe('snapshot: AdminListPage', () => {
     const html = stableHtml(
       renderToHtml(
         <AdminListPage>
-          <AdminListPage.PageNavigation totalPages={5} currentPage={2} onChange={() => {}} />
+          <AdminListPage.PageNavigation totalPages={5} currentPage={2} onChange={() => undefined} />
         </AdminListPage>,
       ),
     )
@@ -55,7 +55,7 @@ describe('snapshot: AdminListPage', () => {
 
 describe('snapshot: AdminPagination', () => {
   it('renders a dense page ladder', () => {
-    const html = stableHtml(renderToHtml(<AdminPagination totalPages={5} currentPage={1} onChange={() => {}} />))
+    const html = stableHtml(renderToHtml(<AdminPagination totalPages={5} currentPage={1} onChange={() => undefined} />))
     expect(html).toContain('1')
     expect(html).toContain('2')
     expect(html).toContain('5')
@@ -63,21 +63,23 @@ describe('snapshot: AdminPagination', () => {
   })
 
   it('renders an ellipsis window for many pages', () => {
-    const html = stableHtml(renderToHtml(<AdminPagination totalPages={20} currentPage={9} onChange={() => {}} />))
+    const html = stableHtml(
+      renderToHtml(<AdminPagination totalPages={20} currentPage={9} onChange={() => undefined} />),
+    )
     expect(html).toContain('1')
     expect(html).toContain('10')
     expect(html).toContain('20')
   })
 
   it('renders nothing for a single page', () => {
-    const html = stableHtml(renderToHtml(<AdminPagination totalPages={1} currentPage={0} onChange={() => {}} />))
+    const html = stableHtml(renderToHtml(<AdminPagination totalPages={1} currentPage={0} onChange={() => undefined} />))
     expect(html).toBe('')
   })
 })
 
 describe('snapshot: ConfirmDialog', () => {
   it('renders closed state without state', () => {
-    const html = stableHtml(renderToHtml(<ConfirmDialog state={null} onClose={() => {}} />))
+    const html = stableHtml(renderToHtml(<ConfirmDialog state={null} onClose={() => undefined} />))
     expect(html).toBe('')
   })
 })

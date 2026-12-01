@@ -23,9 +23,9 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-afterEach(() => {
+afterEach(async () => {
   resetLikeTokenSweep()
-  resetAllBatchers()
+  await resetAllBatchers()
 })
 
 const POST_A = { type: 'post' as const, ownerId: 1 }
@@ -194,7 +194,8 @@ describe('services/comments/likes — purgeStaleLikeTokens', () => {
 
     await purgeStaleLikeTokens(db)
 
-    const remaining = (await likeRows()).map((r) => r.token)
+    const awaited1 = await likeRows()
+    const remaining = awaited1.map((r) => r.token)
     expect(remaining).toEqual(expect.arrayContaining(['fresh-deleted', 'active']))
     expect(remaining).not.toContain('old-deleted')
   })
@@ -214,12 +215,14 @@ describe('services/comments/likes — sweep timer', () => {
       startLikeTokenSweep(db)
 
       await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-      expect((await likeRows()).map((r) => r.token)).not.toContain('sweep-me')
+      const awaited2 = await likeRows()
+      expect(awaited2.map((r) => r.token)).not.toContain('sweep-me')
 
       resetLikeTokenSweep()
       await seedStaleToken('after-reset')
       await vi.advanceTimersByTimeAsync(60 * 60 * 1000)
-      expect((await likeRows()).map((r) => r.token)).toContain('after-reset')
+      const awaited3 = await likeRows()
+      expect(awaited3.map((r) => r.token)).toContain('after-reset')
     } finally {
       vi.useRealTimers()
     }

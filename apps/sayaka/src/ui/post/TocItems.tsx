@@ -13,7 +13,7 @@ const MENU_CONTENT_INDENT = ['', 'pl-8', 'pl-16'] as const
 function TocItemsImpl({ items, depth = 0, tabIndex }: TocItemsProps) {
   const indent = MENU_CONTENT_INDENT[Math.min(depth, MENU_CONTENT_INDENT.length - 1)]
   return (
-    <ul className="list-none p-0 leading-[1.8em]">
+    <ul className="list-none p-0 leading-toc">
       {items.map((item) => (
         <li key={item.slug} className="overflow-hidden text-ellipsis">
           <a

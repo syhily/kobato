@@ -1,16 +1,23 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
 import { makeAdminTag } from '@kobato/api/tests/utils/catalog'
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { renderToHtml, stableHtml } from '@kobato/ui/tests/utils/render'
+import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { EditTagDialog } from '@/ui/tags/EditTagDialog'
 
-const queryMocks = mockTanstackQuery()
+const queryMocks = typedQueryMocks()
 
-queryMocks.mutation = { mutate: vi.fn(), isPending: false }
+queryMocks.mutation = {
+  mutate: vi.fn(),
+  mutateAsync: vi.fn(),
+  isPending: false,
+  isError: false,
+  isSuccess: false,
+  error: null,
+}
 
 vi.mock('@kobato/ui/components/dialog', () => import('@tests/utils/dialog'))
 

@@ -1,38 +1,34 @@
+import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
+import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposer'
+import type { InklingInitialEditorState } from '@kobato/inkling/components/InklingComposerBase'
+import type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
+import type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
+import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
+import type {
+  CardConfig,
+  FileUploader,
+  FileUploaderInput,
+  GifSettings,
+  LinkingSettings,
+  SnippetItem,
+  SnippetSettings,
+  UploadSettings,
+} from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { ListOptionItem, SearchResult } from '@kobato/inkling/hooks/useSearchLinks'
+import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { LexicalEditor, SerializedEditorState } from 'lexical'
 
-import {
-  BASIC_NODES,
-  BASIC_TRANSFORMERS,
-  type CardConfig,
-  CORE_PLUGINS,
-  // @ts-expect-error - DesignSandbox is not exported from the public barrel
-  DesignSandbox as _DesignSandbox,
-  DefaultFeaturePlugins,
-  type ExternalControlAPI,
-  type FileUploader,
-  type FileUploaderInput,
-  type GifSettings,
-  // @ts-expect-error - InklingCardWrapper is not exported from the public barrel
-  InklingCardWrapper as _InklingCardWrapper,
-  InklingComposableEditor,
-  type InklingComposableEditorProps,
-  InklingComposer,
-  type InklingComposerProps,
-  InklingEditor,
-  type InklingEditorProps,
-  type InklingInitialEditorState,
-  InklingNestedComposer,
-  type InklingNestedComposerProps,
-  InklingSurface,
-  type InklingSurfaceProps,
-  type LinkingSettings,
-  type ListOptionItem,
-  type SearchResult,
-  type SnippetItem,
-  type SnippetSettings,
-  type UploadSettings,
-} from '@kobato/inkling/index'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
+import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import InklingSurface from '@kobato/inkling/components/InklingSurface'
+import { BASIC_TRANSFORMERS } from '@kobato/inkling/markdown/transformers-core'
+import BASIC_NODES from '@kobato/inkling/nodes/BasicNodes'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import DefaultFeaturePlugins from '@kobato/inkling/plugins/DefaultFeaturePlugins'
 import { ORDERED_LIST } from '@lexical/markdown'
 
 declare const nestedEditor: LexicalEditor
@@ -46,7 +42,7 @@ const _stateFromString: InklingInitialEditorState =
   '{"root":{"children":[],"direction":null,"format":"","indent":0,"type":"root","version":1}}'
 const _stateFromObject: InklingInitialEditorState = serializedState
 const _stateFromNull: InklingInitialEditorState = null
-const _stateFromInitializer: InklingInitialEditorState = () => {}
+const _stateFromInitializer: InklingInitialEditorState = () => undefined
 
 const _composerProps: InklingComposerProps = {
   darkMode: true,
@@ -55,7 +51,7 @@ const _composerProps: InklingComposerProps = {
 }
 
 const _composer = (
-  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => {}}>
+  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
     {null}
   </InklingComposer>
 )
@@ -81,14 +77,16 @@ const _editorProps: InklingEditorProps = { onChange: handleChange, readOnly: tru
 
 const _editor = <InklingEditor onChange={handleChange} registerAPI={handleApi} />
 
-const _nestedComposerProps: InklingNestedComposerProps = {
+const nestedComposerPropsLiteral = {
   initialEditor: nestedEditor,
   initialNodes: BASIC_NODES,
   skipEditableListener: true,
 }
+const _nestedComposerProps: InklingNestedComposerProps =
+  unsafeCast<InklingNestedComposerProps>(nestedComposerPropsLiteral)
 
 const _nestedComposer = (
-  <InklingNestedComposer initialEditor={nestedEditor} initialNodes={BASIC_NODES} skipEditableListener={true}>
+  <InklingNestedComposer {...unsafeCast<InklingNestedComposerProps>(nestedComposerPropsLiteral)}>
     {null}
   </InklingNestedComposer>
 )
@@ -96,7 +94,7 @@ const _nestedComposer = (
 const _surfaceProps: InklingSurfaceProps = { corePlugins: CORE_PLUGINS, onChange: handleChange, readOnly: true }
 
 const _customSurface = (
-  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => {}}>
+  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
     <InklingSurface corePlugins={CORE_PLUGINS} onChange={handleChange} placeholderText="Start writing">
       <DefaultFeaturePlugins />
     </InklingSurface>
@@ -110,10 +108,10 @@ const _invalidNodes = <InklingComposer nodes={[42]} />
 const _invalidTransformer = <InklingComposableEditor markdownTransformers={[{ notATransformer: true }]} />
 
 // @ts-expect-error - onChange receives a SerializedEditorState, not a string
-const _wrongCallback = <InklingEditor onChange={(_state: string) => {}} />
+const _wrongCallback = <InklingEditor onChange={(_state: string) => undefined} />
 
 // @ts-expect-error - InklingSurface onChange receives a SerializedEditorState, not a string
-const _wrongSurfaceCallback = <InklingSurface onChange={(_state: string) => {}} />
+const _wrongSurfaceCallback = <InklingSurface onChange={(_state: string) => undefined} />
 
 const gifSettings: GifSettings = {
   klipy: { apiKey: 'key', contentFilter: 'high' },
@@ -122,8 +120,8 @@ const gifSettings: GifSettings = {
 const snippetItems: SnippetItem[] = [{ name: 'welcome', value: '{"root":{}}' }]
 const snippetSettings: SnippetSettings = {
   snippets: snippetItems,
-  createSnippet: ({ name: _name, value: _value }) => {},
-  deleteSnippet: async ({ name: _name }) => {},
+  createSnippet: ({ name: _name, value: _value }) => undefined,
+  deleteSnippet: async ({ name: _name }) => undefined,
 }
 const linkingSettings: LinkingSettings = {
   fetchAutocompleteLinks: () => Promise.resolve(undefined),

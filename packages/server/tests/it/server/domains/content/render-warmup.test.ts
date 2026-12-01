@@ -24,11 +24,10 @@ const db = getTestDb()
 const VALID_BODY = lexicalBodyWith([lexicalParagraph('hi')])
 const NO_MUSIC = stubMusicResolver()
 
-const coverDataUri = `data:image/png;base64,${(
-  await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
-    .png()
-    .toBuffer()
-).toString('base64')}`
+const coverPng = await sharp({ create: { width: 200, height: 200, channels: 3, background: { r: 32, g: 64, b: 128 } } })
+  .png()
+  .toBuffer()
+const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
 beforeEach(async () => {
   warmMock.mockClear()

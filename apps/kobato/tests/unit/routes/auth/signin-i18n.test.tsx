@@ -7,6 +7,7 @@ vi.mock('@simplewebauthn/browser', () => ({
 
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { renderInRouter } from '@kobato/ui/tests/utils/render'
 
@@ -17,10 +18,10 @@ const LoginRoute = asRoute(LoginRouteRaw)
 const baseLoader = {
   redirectTo: '/',
   action: 'login' as const,
-  tokenError: null as string | null,
-  resetToken: null as string | null,
-  magicToken: null as string | null,
-  authError: null as string | null,
+  tokenError: unsafeCast<string | null>(null),
+  resetToken: unsafeCast<string | null>(null),
+  magicToken: unsafeCast<string | null>(null),
+  authError: unsafeCast<string | null>(null),
   csrfToken: 'csrf-test',
 }
 

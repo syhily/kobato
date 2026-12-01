@@ -16,7 +16,7 @@ const LazyEmojiPickerPlugin = lazy(() => import('@kobato/inkling/plugins/EmojiPi
 const Placeholder = ({ text = 'Type here', className = '' }) => {
   return (
     <div className={`placeholder not-inkling-prose pointer-events-none h-0 cursor-text overflow-visible`}>
-      <div className={`xs:overflow-visible line-clamp-1 translate-y-[-100%] ${className}`}>{text}</div>
+      <div className={`line-clamp-1 -translate-y-full xs:overflow-visible ${className}`}>{text}</div>
     </div>
   )
 }
@@ -29,7 +29,7 @@ interface InklingNestedEditorProps {
   placeholderText?: string
   textClassName?: string
   placeholderClassName?: string
-  autoFocus?: boolean
+  focusOnMount?: boolean
   focusNext?: FocusNextTarget | null
   singleParagraph?: boolean
   hasSettingsPanel?: boolean
@@ -48,7 +48,7 @@ const InklingNestedEditor = ({
   placeholderText = '',
   textClassName = '',
   placeholderClassName = '',
-  autoFocus = false,
+  focusOnMount = false,
   focusNext = null,
   singleParagraph = false,
   hasSettingsPanel = false,
@@ -86,7 +86,7 @@ const InklingNestedEditor = ({
         {children}
 
         <InklingNestedEditorPlugin
-          autoFocus={autoFocus}
+          focusOnEdit={focusOnMount}
           defaultInklingEnterBehaviour={defaultInklingEnterBehaviour}
           focusNext={focusNext}
           hasSettingsPanel={hasSettingsPanel}
