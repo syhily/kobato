@@ -18,7 +18,7 @@
   "scripts": {
     "build": "react-router build",
     "dev": "cd ../.. && react-router dev apps/inkling-demo",
-    "generate:content": "vite-node --config vite.node.config.ts src/generate-content.ts",
+    "generate:content": "vite-node src/generate-content.ts",
     "typegen": "cd ../.. && react-router typegen apps/inkling-demo"
   },
   "devDependencies": {

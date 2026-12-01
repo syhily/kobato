@@ -11,8 +11,8 @@ token and typeset sheets. Nothing the demo renders calls a procedure.
   — the music-player card's `useInklingI18n()` requires it. `src/routes.ts` holds the playground routes under
   `src/routes/`, each its own lazy chunk; path URLs (`/basic`), not hash URLs — that change is intended.
 - `vite.config.ts` is one call to `frontEndConfig` (`@kobato/pack/vite/front-end-config`): port 4323, the demo's own
-  `__APP_*__` identity, `svgr`, `allowedHosts` on the dev server and preview. `vite.node.config.ts` is the
-  `generate:content` runner's config — the front-end config's React Router plugin cannot host vite-node.
+  `__APP_*__` identity, `svgr`, `allowedHosts` on the dev server and preview. It is the only config: `generate:content`
+  runs `src/generate-content.ts` through vite-node under the same file, React Router plugin included.
 - `src/styles/public.css` is the demo's single Tailwind compile: it takes the token sheet copied beside it, declares
   Inkling's theme tokens in its `@theme`, and composes the two card partials (`@kobato/sdk/styles/cards.css` and
   `@kobato/inkling/styles/cards.css`) like the workspace does.
