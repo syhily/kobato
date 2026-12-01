@@ -1,6 +1,6 @@
 {
   "name": "@kobato/sdk",
-  "version": "8.2.2-dev",
+  "version": "1.0.0-dev",
   "private": true,
   "description": "The sdk for an application standing in front of a kobato backend",
   "files": [

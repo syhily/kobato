@@ -1,6 +1,6 @@
 {
   "name": "@kobato/api",
-  "version": "8.2.2-dev",
+  "version": "1.0.0-dev",
   "private": true,
   "description": "The kobato contract: the procedures, the client transport, and the wire vocabulary",
   "files": [

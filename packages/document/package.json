@@ -1,6 +1,6 @@
 {
   "name": "@kobato/document",
-  "version": "8.2.2-dev",
+  "version": "1.0.0-dev",
   "private": true,
   "description": "The stored document model: React-free nodes, serialization, and projection readers",
   "type": "module",
