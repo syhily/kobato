@@ -72,6 +72,12 @@ function backendBundle(): UserConfig {
               entryFileNames: '[name].js',
               chunkFileNames: 'assets/[name]-[hash].js',
             },
+            onLog(level, log, defaultHandler) {
+              if (log.code === 'MODULE_LEVEL_DIRECTIVE') {
+                return
+              }
+              defaultHandler(level, log)
+            },
           },
         },
       },
