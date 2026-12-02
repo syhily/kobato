@@ -21,18 +21,22 @@ metadata of their own.
   never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or `src/client/`
   (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - `src/rpc/` — one module per RPC domain grouped by audience, mirroring the contract tree. Procedures are declared only
-  with `defineProcedure({ method, path })` — the single `oc.route` call site; a plain `oc.route` procedure fails closed
-  and cannot compile into the product tree. Its type parameters are `const`: a factory building paths from a generic
-  base must type that base as `` `/${TBase}` ``. `{ publicRead: true }` is the per-procedure anonymous-read declaration,
-  written onto `~orpc.meta` and pinned at the type level — an explicit opt-in, never inferred from the HTTP method, and
-  frozen by `tests/unit/public-read-meta.test.ts` (twenty-six public reads). A separate `csrfExempt` meta is frozen to
-  the anonymous device beacon, the backup download, the two author music media GETs, and the two inbound protocols; it
-  never implies anonymous access. `requestTimeoutMs`, `requestBodyLimit`, `installGateExempt`, and `telemetryExempt`
-  compose on one procedure; the server derives its policy sets from this metadata instead of parallel path tables.
+  with `defineProcedure({ method, path })` — the single `oc.meta(routeMeta(...), kobatoMeta(...))` call site; a plain
+  `oc` procedure carries no route brand, so the composition root's `ContractRouteDeclarations` check in
+  `src/contract.ts` fails closed and it cannot compile into the product tree. Its type parameters are `const`: a factory
+  building paths from a generic base must type that base as `` `/${TBase}` ``. `{ publicRead: true }` is the
+  per-procedure anonymous-read declaration, written onto `~orpc.meta.kobato` through the `kobatoMeta` plugin and pinned
+  at the type level — an explicit opt-in, never inferred from the HTTP method, and frozen by
+  `tests/unit/public-read-meta.test.ts` (twenty-six public reads). A separate `csrfExempt` meta is frozen to the
+  anonymous device beacon, the backup download, the two author music media GETs, and the two inbound protocols; it never
+  implies anonymous access. `requestTimeoutMs`, `requestBodyLimit`, `installGateExempt`, and `telemetryExempt` compose
+  on one procedure; the server derives its policy sets from this metadata instead of parallel path tables.
 - Two URL surfaces, never conflated: the route `method`/`path` metadata is a REST-style compatibility record of deployed
   historical URLs — it must never drift and no REST surface is mounted from it; the `/rpc/*` transport URLs derive from
   the ROUTER TREE KEYS (`apiContract.public.content.home` answers at `/rpc/public/content/home`), so tree keys ARE
-  transport URLs.
+  transport URLs. oRPC v2's nested client nodes are functions, so a tree key that names a `Function.prototype` member
+  (`apply`, `call`, `bind`, …) is shadowed on every client — `friends.apply` became `friends.submit` and
+  `admin.update.apply` became `admin.update.start` for exactly this reason; a new key must never be one of those names.
 - `src/{public,account,admin}-contract.ts` and `src/contract.ts` are the composition roots — they compose domains and
   never declare or re-export procedures. `account` carries only authentication, install, self, passkey, and the
   my-comments reads; `createKobatoPublicClient` exposes none of it. `public.content.bootstrap` carries the viewer's
@@ -81,7 +85,7 @@ metadata of their own.
 - External deps are exactly the manifest's (`apps/kobato/tests/arch/public-packages-manifest.test.ts`): `zod`,
   `dompurify` + `jsdom`, `date-fns` and `@date-fns/tz`, `@formatjs/icu-messageformat-parser` as dependencies;
   `@orpc/contract` and `@orpc/client` as peers — the wire library a consumer and the server must hold in one copy. No
-  module under `src/` imports `react`, `@orpc/react-query`, or `@tanstack/react-query`, no browser-only globals, no
+  module under `src/` imports `react`, `@orpc/tanstack-query`, or `@tanstack/react-query`, no browser-only globals, no
   logger, and no ambient mutable state; `globalThis.fetch` is only the default fetch adapter. A published package reads
   no compile-time global.
 - No barrel `index.ts`, no re-exports; `exports` maps `./*` onto `src/` and `./tests/*` onto `tests/` with explicit

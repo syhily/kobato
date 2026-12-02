@@ -44,9 +44,7 @@ export function VersionDialog({ open, onOpenChange }: VersionDialogProps) {
   const [jobStarted, setJobStarted] = useState(false)
   const [applyError, setApplyError] = useState<string | null>(null)
 
-  const { data: avatarData } = useQuery(
-    orpcQuery.public.github.avatar.queryOptions({ input: {}, staleTime: 1000 * 60 * 60 }),
-  )
+  const { data: avatarData } = useQuery(orpcQuery.public.github.avatar.queryOptions({ staleTime: 1000 * 60 * 60 }))
 
   const { data: jobStatus } = useQuery(
     orpcQuery.admin.update.status.queryOptions({
@@ -86,7 +84,7 @@ export function VersionDialog({ open, onOpenChange }: VersionDialogProps) {
   const handleApplyUpdate = useCallback(async () => {
     setApplyError(null)
     try {
-      await orpc.admin.update.apply({})
+      await orpc.admin.update.start({})
       setJobStarted(true)
     } catch (err) {
       setApplyError(err instanceof Error ? err.message : t('admin.shell.version.applyFailedFallback'))

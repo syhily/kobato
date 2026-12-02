@@ -1,7 +1,7 @@
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { apiRouter } from '@kobato/server/http/api-router'
-import { isContractProcedure } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
 interface ProcedureDef {
@@ -17,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function contractEntries(value: unknown, prefix = '', out: Entry[] = []): Entry[] {
-  if (isContractProcedure(value)) {
+  if (value instanceof ProcedureContract) {
     out.push([prefix, unsafeCast<object>(value)])
     return out
   }
@@ -33,7 +33,7 @@ function implementedEntries(value: unknown, prefix = '', out: Entry[] = []): Ent
   if (!isRecord(value)) {
     return out
   }
-  if ('~orpc' in value && isRecord(value['~orpc']) && 'route' in value['~orpc']) {
+  if ('~orpc' in value && isRecord(value['~orpc']) && isRecord(value['~orpc'].meta) && 'route' in value['~orpc'].meta) {
     out.push([prefix, value])
     return out
   }

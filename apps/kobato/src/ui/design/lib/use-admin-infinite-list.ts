@@ -1,12 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { InfiniteOptionsOut } from '@orpc/tanstack-query'
 
-import {
-  type InfiniteData,
-  type QueryKey,
-  useInfiniteQuery,
-  useQueryClient,
-  type UseInfiniteQueryOptions,
-} from '@tanstack/react-query'
+import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef } from 'react'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -18,7 +13,7 @@ interface AdminListPageShape {
   total?: number
 }
 
-interface AdminInfiniteListSource<TInput, TPage extends AdminListPageShape> {
+export interface AdminInfiniteListSource<TInput, TPage extends AdminListPageShape> {
   key(): QueryKey
   infiniteOptions(options: {
     input: (pageParam: number) => TInput
@@ -26,7 +21,7 @@ interface AdminInfiniteListSource<TInput, TPage extends AdminListPageShape> {
     getNextPageParam: (lastPage: TPage, allPages: TPage[], lastPageParam: number) => number | undefined
     enabled?: boolean
     refetchInterval?: number
-  }): UseInfiniteQueryOptions<TPage, Error, InfiniteData<TPage, number>, QueryKey, number> & { queryKey: QueryKey }
+  }): InfiniteOptionsOut<TPage, Error, InfiniteData<TPage, number>, number, undefined>
 }
 
 export function useAdminInfiniteList<TInput, TPage extends AdminListPageShape, TRow>({

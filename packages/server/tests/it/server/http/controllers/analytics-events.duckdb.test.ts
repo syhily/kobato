@@ -69,7 +69,7 @@ describe('admin.analytics.events connection cap', () => {
   it('rejects a third connection with 429', async () => {
     const first = await openStream('session-b')
     const second = await openStream('session-b')
-    await expect(openStream('session-b')).rejects.toMatchObject({ status: 429 })
+    await expect(openStream('session-b')).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     await closeStream(first)
     await closeStream(second)
   })

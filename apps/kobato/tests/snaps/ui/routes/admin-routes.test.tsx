@@ -72,6 +72,10 @@ const testQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
 })
 
+function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
+  testQueryClient.setQueryData(key, unsafeCast<never>(value))
+}
+
 function renderInRouterWithOutlet(node: ReactNode, initialPath: string, context: Record<string, unknown>): string {
   return renderNested(initialPath, { parent: context, middle: <>{node}</> })
 }
@@ -224,7 +228,7 @@ describe('admin routes — Component SSR renders', () => {
     })
 
     it('library/music/detail renders the MusicDetailView with the seeded music', () => {
-      testQueryClient.setQueryData(orpcQuery.admin.music.get.queryOptions({ input: { id: 'abc' } }).queryKey, {
+      seedQueryData(orpcQuery.admin.music.get.queryOptions({ input: { id: 'abc' } }).queryKey, {
         music: {
           id: 'abc',
           source: 'netease',
@@ -294,7 +298,7 @@ describe('admin routes — Component SSR renders', () => {
     })
 
     it('security/users/detail renders the UserDetailView with the seeded user', () => {
-      testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: '42' } }).queryKey, {
+      seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: '42' } }).queryKey, {
         user: {
           id: '42',
           name: 'Bob',
@@ -313,7 +317,7 @@ describe('admin routes — Component SSR renders', () => {
           passkeyCount: 0,
         },
       })
-      testQueryClient.setQueryData(
+      seedQueryData(
         orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: '42' } }).queryKey,
         { comments: [] },
       )

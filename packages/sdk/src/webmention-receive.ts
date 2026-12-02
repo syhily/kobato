@@ -2,7 +2,7 @@ import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError, ResponseError } from '@orpc/client'
 import { createMiddleware } from 'hono/factory'
 
 type WebmentionOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
@@ -34,7 +34,10 @@ function translatedError(error: unknown): Response {
   }
   const code = typeof error.code === 'string' ? error.code : 'UNKNOWN'
   const message = typeof error.message === 'string' ? error.message : 'Request failed'
-  const wireStatus = typeof error.status === 'number' ? error.status : 500
+  const wireStatus =
+    error.cause instanceof ResponseError && typeof error.cause.response.status === 'number'
+      ? error.cause.response.status
+      : 500
   const status = ERROR_STATUS_BY_CODE[code] ?? wireStatus
   const errorBody: Record<string, unknown> = { code, message }
   const data: unknown = error.data

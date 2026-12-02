@@ -38,7 +38,7 @@ describe('install-gate and telemetry metadata', () => {
   })
 
   it('composes independent metadata on RUM status instead of splitting declarations', () => {
-    expect(apiContract.public.observability.rumStatus['~orpc'].meta).toEqual({
+    expect(apiContract.public.observability.rumStatus['~orpc'].meta.kobato).toEqual({
       publicRead: true,
       installGateExempt: true,
       telemetryExcluded: true,

@@ -39,7 +39,7 @@ const OPTIMIZE_INCLUDE_ENTRIES = [
   '@number-flow/react',
   '@orpc/client',
   '@orpc/client/fetch',
-  '@orpc/react-query',
+  '@orpc/tanstack-query',
   '@simplewebauthn/browser',
   '@tanstack/react-query',
   'cn',

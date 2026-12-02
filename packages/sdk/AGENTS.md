@@ -68,11 +68,11 @@ sayaka's resource/protocol pins are the reference users.
   body streams, every forwarded bodied request reaches kobato chunked — the backend's body limits must accept chunked
   bodies. The trust gate is shared: a loopback peer is trusted, otherwise the peer must match `trustedProxies`.
 - External deps are exactly the manifest's (`apps/kobato/tests/arch/public-packages-manifest.test.ts`): `@kobato/api`,
-  `lucide-react`, and `cn` as dependencies; `hono`, `@orpc/contract`, `@orpc/react-query`, `@tanstack/react-query`,
-  `react`, `react-dom`, and `@orpc/server` (the testing kit's stub) as peers — the frameworks a consumer and the sdk
-  must hold in one copy. The sdk declares no other kobato package, never `packages/server`, `packages/db`, or
-  `packages/fonts`, never an app. `files` is `["src"]`; the `components.json` at the package root is a lint hint naming
-  the kobato workspace's design system and `admin.css`, and never ships.
+  `lucide-react`, and `cn` as dependencies; `hono`, `@orpc/client`, `@orpc/contract`, `@orpc/tanstack-query`,
+  `@tanstack/react-query`, `react`, `react-dom`, and `@orpc/server` (the testing kit's stub) as peers — the frameworks a
+  consumer and the sdk must hold in one copy. The sdk declares no other kobato package, never `packages/server`,
+  `packages/db`, or `packages/fonts`, never an app. `files` is `["src"]`; the `components.json` at the package root is a
+  lint hint naming the kobato workspace's design system and `admin.css`, and never ships.
 
 ## Tests
 

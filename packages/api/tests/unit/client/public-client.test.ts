@@ -1,5 +1,5 @@
 import type { publicContract } from '@kobato/api/public-contract'
-import type { ContractRouterClient } from '@orpc/contract'
+import type { RouterContractClient } from '@orpc/contract'
 
 import { createKobatoPublicClient } from '@kobato/api/client/create-client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
@@ -10,9 +10,13 @@ interface CapturedCall {
   headers: Headers
 }
 
-function makeCapturingFetch(calls: CapturedCall[]): (request: Request) => Promise<Response> {
-  return async (request: Request) => {
-    calls.push({ url: request.url, method: request.method, headers: request.headers })
+function makeCapturingFetch(calls: CapturedCall[]): (url: string, init: RequestInit) => Promise<Response> {
+  return async (url: string, init: RequestInit) => {
+    calls.push({
+      url,
+      method: init.method ?? 'GET',
+      headers: new Headers(init.headers),
+    })
     return new Response(JSON.stringify({ json: { key: 'post:1', likes: 2 } }), {
       status: 200,
       headers: { 'content-type': 'application/json' },
@@ -38,7 +42,7 @@ describe('api/client/create-client — public headless client', () => {
   it('exposes only the public group — no account or admin surface (type-level)', () => {
     const client = createKobatoPublicClient({ url: 'https://headless.example.com/rpc', fetch: makeCapturingFetch([]) })
 
-    expectTypeOf(client).toEqualTypeOf<ContractRouterClient<typeof publicContract>>()
+    expectTypeOf(client).toEqualTypeOf<RouterContractClient<typeof publicContract>>()
     expectTypeOf(client).not.toHaveProperty('account')
     expectTypeOf(client).not.toHaveProperty('admin')
   })
@@ -49,7 +53,7 @@ describe('api/client/create-client — public headless client', () => {
     expectTypeOf(client.likes.increase).toBeFunction()
     expectTypeOf(client.likes.decrease).toBeFunction()
     expectTypeOf(client.likes.validate).toBeFunction()
-    expectTypeOf(client.friends.apply).toBeFunction()
+    expectTypeOf(client.friends.submit).toBeFunction()
     expectTypeOf(client.notifications.list).toBeFunction()
     expectTypeOf(client.notifications.unreadCount).toBeFunction()
     expectTypeOf(client.notifications.markRead).toBeFunction()

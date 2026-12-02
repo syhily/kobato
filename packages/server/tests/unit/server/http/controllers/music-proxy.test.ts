@@ -77,7 +77,7 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
     resolveUrl.mockResolvedValueOnce(unsafeCast<never>('http://169.254.169.254/latest/meta-data'))
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
-    await expect(proxy(route)).rejects.toMatchObject({ status: 502 })
+    await expect(proxy(route)).rejects.toMatchObject({ code: 'BAD_GATEWAY' })
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
@@ -106,17 +106,17 @@ describe.each(ROUTES)('admin.music.$route', ({ route, contentType }) => {
         { source: unsafeCast<never>('spotify'), sourceId: '123' },
         { context: makeAuthedCtx() },
       ),
-    ).rejects.toMatchObject({ status: 400 })
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     expect(getTrack).not.toHaveBeenCalled()
   })
 
   it('rejects anonymous callers with 401', async () => {
-    await expect(proxy(route, makePublicCtx())).rejects.toMatchObject({ status: 401 })
+    await expect(proxy(route, makePublicCtx())).rejects.toMatchObject({ code: 'UNAUTHORIZED' })
     expect(getTrack).not.toHaveBeenCalled()
   })
 
   it('rejects under-privileged callers with 403', async () => {
-    await expect(proxy(route, makeAuthedCtx({ role: 'visitor' }))).rejects.toMatchObject({ status: 403 })
+    await expect(proxy(route, makeAuthedCtx({ role: 'visitor' }))).rejects.toMatchObject({ code: 'FORBIDDEN' })
     expect(getTrack).not.toHaveBeenCalled()
   })
 })

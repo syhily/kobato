@@ -163,7 +163,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     it.each([
       '/rpc/account/likes/increase',
       '/rpc/account/likes/validate',
-      '/rpc/account/friends/apply',
+      '/rpc/account/friends/submit',
       '/rpc/account/notifications/list',
       '/rpc/account/notifications/unreadCount',
       '/rpc/account/newsletter/subscribe',
@@ -181,7 +181,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     it.each([
       '/rpc/public/likes/increase',
       '/rpc/public/likes/decrease',
-      '/rpc/public/friends/apply',
+      '/rpc/public/friends/submit',
       '/rpc/public/newsletter/subscribe',
     ])('answers the anonymous+CSRF procedure %s with schema validation behind a valid CSRF token', async (path) => {
       const app = makeApiApp()
@@ -194,7 +194,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     it.each([
       '/rpc/public/likes/increase',
       '/rpc/public/likes/decrease',
-      '/rpc/public/friends/apply',
+      '/rpc/public/friends/submit',
       '/rpc/public/newsletter/subscribe',
     ])('still rejects the anonymous+CSRF procedure %s without a CSRF token', async (path) => {
       const app = makeApiApp()

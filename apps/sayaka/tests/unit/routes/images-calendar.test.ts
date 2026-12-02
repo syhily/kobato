@@ -91,7 +91,7 @@ describe('calendar image resource routes — theme from the dark/ path segment',
   })
 
   it('answers 404 for a malformed filename or a procedure NOT_FOUND', async () => {
-    const { ORPCError } = await import('@orpc/contract')
+    const { ORPCError } = await import('@orpc/client')
     const stub = stubWith(() => {
       throw new ORPCError('NOT_FOUND', { message: 'Not Found' })
     })

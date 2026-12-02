@@ -1,10 +1,8 @@
 import type { apiContract } from '@kobato/api/contract'
-import type { ClientContext } from '@orpc/client'
-import type { RPCLinkOptions } from '@orpc/client/fetch'
-import type { ContractRouterClient } from '@orpc/contract'
+import type { RouterContractClient } from '@orpc/contract'
 
 import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/analytics-event'
-import { createKobatoClient } from '@kobato/api/client/create-client'
+import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from '@kobato/api/client/create-client'
 import {
   boundedUpstreamSignal,
   DEFAULT_REQUEST_TIMEOUT_MS,
@@ -16,19 +14,17 @@ import {
   resourceStreamKey,
 } from '@kobato/api/client/resource-stream'
 
-type RpcLinkOptions = RPCLinkOptions<ClientContext>
-
 export interface KobatoServerClientOptions {
-  url: RpcLinkOptions['url']
+  url: KobatoRpcUrl
   request: Request
   clientAddress?: string
   analyticsEventId?: string
   requestTimeoutMs?: number
-  fetch?: RpcLinkOptions['fetch']
+  fetch?: KobatoFetch
 }
 
 export interface KobatoServerClient {
-  client: ContractRouterClient<typeof apiContract>
+  client: RouterContractClient<typeof apiContract>
   responseHeaders: Headers
   takeResourceStream: (procedure: string) => KobatoResourceStream | null
 }
@@ -89,7 +85,7 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
   const requestHeaders = forwardedHeaders(options.request, options.clientAddress, options.analyticsEventId)
   const client = createKobatoClient({
     url: options.url,
-    fetch: async (request, init, fetchOptions, path, input) => {
+    fetch: async (requestUrl, init, fetchOptions, path) => {
       const bounded = boundedUpstreamSignal(
         composeSignals(options.request.signal, fetchOptions.signal),
         requestTimeoutMsForProcedure(path, options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
@@ -101,8 +97,8 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
       try {
         response =
           options.fetch !== undefined
-            ? await options.fetch(request, initWithSignal, fetchOptions, path, input)
-            : await globalThis.fetch(request, initWithSignal)
+            ? await options.fetch(requestUrl, initWithSignal, fetchOptions, path)
+            : await globalThis.fetch(requestUrl, initWithSignal)
       } finally {
         bounded.release()
       }

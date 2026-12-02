@@ -116,7 +116,7 @@ describe('auditLogRouter.actors', () => {
     await seedAuditRows(1, { actorId: bob })
     await seedAuditRows(2, { actorId: alice })
 
-    const result = await call(auditLogRouter.actors, {}, { context: ctx })
+    const result = await call(auditLogRouter.actors, undefined, { context: ctx })
     const actors = assertArray(result)
     expect(actors).toHaveLength(2)
     expect(actors[0]).toMatchObject({ actorId: String(alice), actorName: 'Alice' })

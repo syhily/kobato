@@ -3,7 +3,6 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -19,7 +18,7 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError, ResponseError } from '@orpc/client'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
@@ -68,13 +67,20 @@ function inboundRequest(headers: Record<string, string> = {}): Request {
   return new Request('http://127.0.0.1/', { headers })
 }
 
-async function catchOrpcError(promise: Promise<unknown>): Promise<ORPCError<string, unknown>> {
+function rpcErrorStatus(error: unknown): number {
+  if (error instanceof ResponseError) {
+    return error.response.status
+  }
+  return error instanceof ORPCError && error.cause instanceof ResponseError ? error.cause.response.status : 500
+}
+
+async function catchRpcError(promise: Promise<unknown>): Promise<unknown> {
   const error = await promise.then(
     () => null,
     (caught: unknown) => caught,
   )
-  expect(error).toBeInstanceOf(ORPCError)
-  return unsafeCast<ORPCError<string, unknown>>(error)
+  expect(error instanceof ORPCError || error instanceof ResponseError).toBe(true)
+  return error
 }
 
 async function seedAdminSession(): Promise<{ cookie: string; userId: number }> {
@@ -131,8 +137,8 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     await expect(first.client.public.content.archives({})).resolves.toMatchObject({ kind: 'ok' })
 
     const repeated = assemblyClient(inboundRequest(), '203.0.113.7')
-    const throttled = await catchOrpcError(repeated.client.public.content.archives({}))
-    expect(throttled.status).toBe(429)
+    const throttled = await catchRpcError(repeated.client.public.content.archives({}))
+    expect(rpcErrorStatus(throttled)).toBe(429)
 
     const freshAddress = assemblyClient(inboundRequest(), '203.0.113.8')
     await expect(freshAddress.client.public.content.archives({})).resolves.toMatchObject({ kind: 'ok' })
@@ -142,8 +148,8 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
     const { cookie, userId } = await seedAdminSession()
     const { client } = assemblyClient(inboundRequest({ cookie }))
 
-    const rejected = await catchOrpcError(client.account.auth.logout({ redirectTo: '/' }))
-    expect(rejected.status).toBe(403)
+    const rejected = await catchRpcError(client.account.auth.logout({ redirectTo: '/' }))
+    expect(rpcErrorStatus(rejected)).toBe(403)
 
     const probe = assemblyClient(inboundRequest({ cookie }))
     const boot = await probe.client.public.content.bootstrap()

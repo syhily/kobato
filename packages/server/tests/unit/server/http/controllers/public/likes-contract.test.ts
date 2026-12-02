@@ -5,15 +5,14 @@ import { likesContract } from '@kobato/api/rpc/public/likes'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
-import { getHiddenRouterContract } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
 
 interface ImplementedDef {
-  route: { method?: string; path?: string }
-  inputSchema: unknown
-  outputSchema: unknown
-  middlewares: readonly unknown[]
+  meta: { route?: { method?: string; path?: string } }
+  inputSchemas: readonly unknown[]
+  outputSchemas: readonly unknown[]
+  orderedMiddlewares: readonly unknown[]
 }
 
 const LIKE_KEYS = ['increase', 'decrease', 'validate'] as const
@@ -23,26 +22,22 @@ function def(procedure: unknown): ImplementedDef {
 }
 
 describe('likesRouter ⇄ likesContract parity', () => {
-  it('exports the router under the hidden contract it implements', () => {
-    expect(getHiddenRouterContract(likesRouter)).toBe(likesContract)
-  })
-
   it('implements exactly the contract keys', () => {
     expect(Object.keys(likesRouter).sort()).toEqual(Object.keys(likesContract).sort())
   })
 
   it.each(LIKE_KEYS)('%s keeps the contract route method and path', (key) => {
-    expect(def(likesRouter[key]).route).toEqual(likesContract[key]['~orpc'].route)
+    expect(def(likesRouter[key]).meta.route).toEqual(likesContract[key]['~orpc'].meta.route)
   })
 
   it.each(LIKE_KEYS)('%s validates through the contract schemas by reference', (key) => {
-    expect(def(likesRouter[key]).inputSchema).toBe(likesContract[key]['~orpc'].inputSchema)
-    expect(def(likesRouter[key]).outputSchema).toBe(likesContract[key]['~orpc'].outputSchema)
+    expect(def(likesRouter[key]).inputSchemas[0]).toBe(likesContract[key]['~orpc'].inputSchemas![0])
+    expect(def(likesRouter[key]).outputSchemas[0]).toBe(likesContract[key]['~orpc'].outputSchemas![0])
   })
 
   it('mounts the public base middleware exactly once per procedure', () => {
     for (const procedure of Object.values(likesRouter)) {
-      expect(def(procedure).middlewares).toHaveLength(1)
+      expect(def(procedure).orderedMiddlewares).toHaveLength(1)
     }
   })
 })

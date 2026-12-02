@@ -39,7 +39,6 @@ export function StorageMigrationCard() {
   const { locale, t } = useI18n()
   const { data: status } = useQuery(
     orpcQuery.admin.storage.migrationStatus.queryOptions({
-      input: {},
       refetchInterval: (query) => {
         const phase = query.state.data?.phase
         return phase !== undefined && isStorageMigrationInFlightPhase(phase) ? 1500 : false
@@ -79,7 +78,7 @@ export function StorageMigrationCard() {
 
   const handleCancel = async () => {
     try {
-      await orpc.admin.storage.cancelMigration({})
+      await orpc.admin.storage.cancelMigration()
       await invalidateStatus()
     } catch (error) {
       toastApiError(error, 'admin.toast.migrationCancelFailed', t)
@@ -88,7 +87,7 @@ export function StorageMigrationCard() {
 
   const handleResume = async () => {
     try {
-      await orpc.admin.storage.resumeMigration({})
+      await orpc.admin.storage.resumeMigration()
       await invalidateStatus()
     } catch (error) {
       toastApiError(error, 'admin.toast.migrationResumeFailed', t)

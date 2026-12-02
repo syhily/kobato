@@ -6,10 +6,12 @@ import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/sessi
 import type { CommentTokenCookie } from '@kobato/server/domains/comments/services/comment-token'
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
-import type { AnyContractRouter } from '@orpc/contract'
+import type { Meta, RouterContract } from '@orpc/contract'
 import type { z } from 'zod'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { getProcedureRoute } from '@kobato/api/rpc/define-procedure'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   parseCommentTokensCookie,
@@ -18,6 +20,7 @@ import {
 import { contractImplementer, type ContractImplementer } from '@kobato/server/http/contract-implementation'
 import {
   apiErrorData,
+  codeForStatus,
   summarizeApiError,
   translateApiError,
   translateDomainError,
@@ -32,7 +35,8 @@ import {
   tryNotificationReplyRateLimit,
   tryResourceRateLimit,
 } from '@kobato/server/infra/rate-limit'
-import { ORPCError, os } from '@orpc/server'
+import { COMMON_ERROR_STATUSES, ORPCError, os } from '@orpc/server'
+import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 export interface HandlerContext {
   request: Request
@@ -52,6 +56,19 @@ export interface AuthedHandlerContext extends Omit<HandlerContext, 'viewer'> {
 }
 
 const root = os.$context<HandlerContext>()
+
+export const KOBATO_RPC_ERROR_STATUSES: Record<string, number> = {
+  ...COMMON_ERROR_STATUSES,
+  RATE_LIMITED: 429,
+  INTERNAL: 500,
+}
+
+export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': { meta: Meta } }): boolean {
+  if (method === 'GET') {
+    return getProcedureRoute(procedure)?.method === 'GET'
+  }
+  return RPC_DEFAULT_ALLOW_METHODS.includes(unsafeCast(method))
+}
 
 export type OrpcErrorCode =
   | 'UNAUTHORIZED'
@@ -98,8 +115,7 @@ const domainErrorGuard = root.middleware(async ({ context, next }) => {
           context.responseHeaders.append(key, value)
         })
       }
-      throw new ORPCError(error instanceof DomainError ? error.code : 'INTERNAL_SERVER_ERROR', {
-        status: translated.status,
+      throw new ORPCError(error instanceof DomainError ? error.code : codeForStatus(translated.status), {
         message: summarizeApiError(translated, translator),
         data: apiErrorData(translated),
       })
@@ -139,7 +155,6 @@ export async function orpcInputValidationInterceptor<TOutput>(options: {
       translator,
     )
     throw new ORPCError('BAD_REQUEST', {
-      status: translated.status,
       message: summarizeApiError(translated, translator),
       data: apiErrorData(translated),
     })
@@ -251,19 +266,19 @@ export const authedProc = root.use(requireAuth).use(domainErrorGuard)
 export const adminProc = root.use(requireRole('admin')).use(domainErrorGuard)
 export const authorProc = root.use(requireRole('author')).use(domainErrorGuard)
 
-export function implementPublic<T extends AnyContractRouter>(
+export function implementPublic<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, HandlerContext> {
   return contractImplementer<T, HandlerContext, HandlerContext>(contract, [domainErrorGuard])
 }
 
-export function implementAuthed<T extends AnyContractRouter>(
+export function implementAuthed<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
   return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [requireAuth, domainErrorGuard])
 }
 
-export function implementAuthor<T extends AnyContractRouter>(
+export function implementAuthor<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
   return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [
@@ -272,7 +287,7 @@ export function implementAuthor<T extends AnyContractRouter>(
   ])
 }
 
-export function implementAdmin<T extends AnyContractRouter>(
+export function implementAdmin<T extends RouterContract>(
   contract: T,
 ): ContractImplementer<T, HandlerContext, AuthedHandlerContext> {
   return contractImplementer<T, HandlerContext, AuthedHandlerContext>(contract, [

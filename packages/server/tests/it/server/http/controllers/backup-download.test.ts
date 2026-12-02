@@ -34,7 +34,7 @@ describe('admin.backup.download', () => {
   it('rejects an invalid backup key', async () => {
     const context = makeAuthedCtx({ db })
     await expect(call(adminBackupRouter.download, { key: 'not-a-timestamp' }, { context })).rejects.toMatchObject({
-      status: 400,
+      code: 'BAD_REQUEST',
     })
   })
 
@@ -66,7 +66,7 @@ describe('admin.backup.download', () => {
 
     const context = makeAuthedCtx({ db })
     await expect(call(adminBackupRouter.download, { key: TIMESTAMP }, { context })).rejects.toMatchObject({
-      status: 400,
+      code: 'BAD_REQUEST',
     })
     expect(mem.store.has(assetKey)).toBe(true)
   })

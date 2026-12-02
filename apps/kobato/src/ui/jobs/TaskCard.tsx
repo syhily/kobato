@@ -105,7 +105,7 @@ function MigrationActions({ migration }: { migration: StorageMigrationStatus }) 
           size="sm"
           type="button"
           disabled={cancelMutation.isPending}
-          onClick={() => cancelMutation.mutate({})}
+          onClick={() => cancelMutation.mutate()}
         >
           {t('admin.settings.storage.migration.cancel')}
         </Button>
@@ -116,7 +116,7 @@ function MigrationActions({ migration }: { migration: StorageMigrationStatus }) 
           size="sm"
           type="button"
           disabled={resumeMutation.isPending}
-          onClick={() => resumeMutation.mutate({})}
+          onClick={() => resumeMutation.mutate()}
         >
           {t('admin.settings.storage.migration.resume')}
         </Button>

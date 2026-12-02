@@ -8,7 +8,7 @@ const impl = implementAdmin(adminUpdateContract)
 
 const check = impl.check.handler(() => checkForUpdate())
 
-const apply = impl.apply.handler(async ({ context }) => {
+const start = impl.start.handler(async ({ context }) => {
   const result = await applyUpdate()
   recordAuditEventFromContext(context, {
     action: 'system_updated',
@@ -20,4 +20,4 @@ const apply = impl.apply.handler(async ({ context }) => {
 
 const status = impl.status.handler(({ context }) => getUpdateJobStatus(context.localization.locale))
 
-export const adminUpdateRouter = impl.router({ check, apply, status })
+export const adminUpdateRouter = impl.router({ check, start, status })

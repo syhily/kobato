@@ -1,8 +1,9 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { QueryOptionsOut } from '@orpc/tanstack-query'
 import type { ComponentType } from 'react'
 import type { NavigateFunction } from 'react-router'
 
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 
 import { EditorRouteError } from '@/ui/editor-shell/EditorRouteError'
 import { EditorRouteSkeleton } from '@/ui/editor-shell/EditorRouteSkeleton'
@@ -16,7 +17,7 @@ type EditorShellComponent<TDetail> = ComponentType<{
 export interface EditorRouteLoaderProps<TDetail, TError extends Error = Error> {
   entityLabelId: UiMessageId
   listPath: string
-  queryOptions: UseQueryOptions<TDetail, TError>
+  queryOptions: QueryOptionsOut<TDetail, TError, TDetail, undefined>
   shell: EditorShellComponent<TDetail>
   navigate: NavigateFunction
 }

@@ -1,23 +1,27 @@
-import { createORPCErrorFromJson, isORPCErrorJson, isORPCErrorStatus, ORPCError } from '@orpc/client'
-import { StandardRPCJsonSerializer, StandardRPCSerializer } from '@orpc/client/standard'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createORPCErrorFromJson, isORPCErrorJson, ORPCError, RPCSerializer } from '@orpc/client'
 
-function serializer(): StandardRPCSerializer {
-  return new StandardRPCSerializer(new StandardRPCJsonSerializer())
+function serializer(): RPCSerializer {
+  return new RPCSerializer()
 }
 
 export function serializeKobatoRpcInput(input: unknown): object {
-  return serializer().serialize(input)
+  return unsafeCast<object>(serializer().serialize(input))
 }
 
 export function serializeKobatoRpcQueryInput(input: unknown): string {
   return JSON.stringify(serializeKobatoRpcInput(input))
 }
 
+function isRpcErrorStatus(status: number): boolean {
+  return status < 200 || status >= 400
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function perimeterError(decoded: unknown, status: number): ORPCError<string, unknown> | null {
+function perimeterError(decoded: unknown): ORPCError<string, unknown> | null {
   if (!isRecord(decoded) || !isRecord(decoded.error)) {
     return null
   }
@@ -30,7 +34,6 @@ function perimeterError(decoded: unknown, status: number): ORPCError<string, unk
   return createORPCErrorFromJson({
     defined: false,
     code: error.code,
-    status,
     message: error.message,
     data: {
       ...(isRecord(descriptor) ? { descriptor } : {}),
@@ -40,18 +43,18 @@ function perimeterError(decoded: unknown, status: number): ORPCError<string, unk
 }
 
 export function decodeKobatoRpcResponse(payload: unknown, status: number): unknown {
-  if (isORPCErrorStatus(status)) {
-    const perimeter = perimeterError(payload, status)
+  if (isRpcErrorStatus(status)) {
+    const perimeter = perimeterError(payload)
     if (perimeter !== null) {
       throw perimeter
     }
   }
   const decoded = serializer().deserialize(payload)
-  if (!isORPCErrorStatus(status)) {
+  if (!isRpcErrorStatus(status)) {
     return decoded
   }
   if (isORPCErrorJson(decoded)) {
     throw createORPCErrorFromJson(decoded)
   }
-  throw new ORPCError('MALFORMED_ORPC_ERROR_RESPONSE', { status, data: decoded })
+  throw new ORPCError('MALFORMED_ORPC_ERROR_RESPONSE', { data: decoded })
 }

@@ -81,7 +81,15 @@ middleware; there is no per-request dynamic CSP — kobato renders no documents.
   call.
 - Two URL surfaces, never conflated: the route `method`/`path` metadata is a REST-style compatibility record that must
   never drift and is never served; the `/rpc/{public,account,admin}/*` transport URLs derive from the router tree keys
-  and are the only transport.
+  and are the only transport. oRPC v2's nested client nodes are functions, so a tree key naming a `Function.prototype`
+  member (`apply`, `call`, `bind`, …) is shadowed on every client — `friends.apply` → `friends.submit` and
+  `admin.update.apply` → `admin.update.start` are the two renames the upgrade forced. oRPC v2 rejects GET by default:
+  `isAllowedKobatoRpcMethod` opens GET only for procedures whose route record declares it (the download link and
+  music-proxy `?data=` transports), `GetMethodCsrfProtectionHandlerPlugin` rejects cross-site top-level navigations,
+  `SignalSyncHandlerPlugin` aborts the request signal when a client stops reading a streamed response (and ends the body
+  when the signal aborts), `TimeoutHandlerPlugin` owns the RPC deadline, and `RateLimitHandlerPlugin` stamps
+  `RateLimit-*`/`Retry-After` from the checks the rate-limit middlewares report — the wire format (`{ json, meta }`
+  bodies, `?data=` query envelope) is v2's.
 - Sign-in and install are anonymous ceremonies with their own rate limits: controllers adapt permissive wire inputs to
   the domain schemas, re-validate every `redirectTo` with `safeRedirectPath`, and move flow cookies onto
   `context.responseHeaders` — never the wire output. CSRF failures surface as FORBIDDEN with `error.api.csrfFailed`.
@@ -103,16 +111,20 @@ middleware; there is no per-request dynamic CSP — kobato renders no documents.
 
 `csrfGuard` runs on every `/rpc/*` request, safe methods included (the transport POSTs reads too); anonymous sessions
 validate against the stateless `__csrf` double-submit token. Anonymous public reads are exempt only when
-`~orpc.meta.publicRead === true` (declared in `@kobato/api`, derived by `request/public-read-rpc-path.ts`); a separate
-`csrfExempt` meta preserves exactly six legacy no-CSRF transports with their role guards intact. Both sets are frozen
-and exact; eligibility is never inferred from the HTTP method.
+`~orpc.meta.kobato.publicRead === true` (declared in `@kobato/api`, derived by `request/public-read-rpc-path.ts`); a
+separate `csrfExempt` meta preserves exactly six legacy no-CSRF transports with their role guards intact. Both sets are
+frozen and exact; eligibility is never inferred from the HTTP method.
 
 ### Contract-first procedures
 
 - A procedure is declared once in `@kobato/api` and implemented through the `implement{Public,Authed,Author,Admin}`
-  factories in `orpc-base.ts`. `contract-implementation.ts` fails closed: `.router()` accepts only a tree matching
-  `ContractImplementation<typeof contract>`, and `apiRouter` satisfies it. A limiter that must run before input parsing
-  rides the implementer; `impl.router({...})` dedupes the shared leading guard.
+  factories in `orpc-base.ts`, built on oRPC v2's public `implement(contract)` chain. `.router()` accepts only a tree
+  matching the contract (shape, schemas, completeness), and `apiRouter` satisfies
+  `ContractImplementation<typeof apiContract>`; the route-brand fail-closed (every leaf declared through
+  `defineProcedure`) lives in `@kobato/api`'s composition root (`apiContract satisfies ContractRouteDeclarations<...>`).
+  A limiter that must run before input parsing rides the implementer; oRPC v2 re-mounts the implementer's middlewares at
+  `.router()`, so `contract-implementation.ts` strips the duplicated leading mount and every shared guard runs exactly
+  once per call.
 - Adding an endpoint: schema in `@kobato/api/contracts/<group>/<domain>.ts` (never inline; vocabulary a second audience
   needs lives in the lower audience layer) → declare in `@kobato/api/rpc/<group>/` → implement on the right base →
   register in `apiRouter` and the group composition root in `@kobato/api`.
@@ -124,11 +136,12 @@ and exact; eligibility is never inferred from the HTTP method.
 - A multi-column field-update procedure uses `mergePatchInput` from `@kobato/api/contracts/primitives` (`clearable(...)`
   for nullable columns, `splitMergePatch(input)` in the handler) —
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
-- No business logic in handlers: throw `ORPCError('CODE', { message })`; services never throw `HTTPException`. Error
-  copy is a typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an
-  `ErrorMessageDescriptor`, and `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono command, query, upload, or
-  download route bypasses `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are
-  procedures.
+- No business logic in handlers: throw `ORPCError('CODE', { message })`; services never throw `HTTPException`. v2 errors
+  carry no per-instance status — codes map to HTTP statuses through `KOBATO_RPC_ERROR_STATUSES` (`errorStatuses` on the
+  `/rpc/*` handler), and the guard derives an `ActionFailure`'s code from its status via `codeForStatus`. Error copy is
+  a typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an `ErrorMessageDescriptor`, and
+  `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono command, query, upload, or download route bypasses
+  `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are procedures.
 
 ## render/, sessions, databases
 

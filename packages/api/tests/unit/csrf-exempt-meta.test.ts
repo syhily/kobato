@@ -2,7 +2,7 @@ import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { isContractProcedure } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 const EXPECTED_KEYS = [
@@ -18,7 +18,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
   const leaves = new Map<string, unknown>()
   for (const [key, value] of Object.entries(tree)) {
     const path = prefix === '' ? key : `${prefix}.${key}`
-    if (isContractProcedure(value)) {
+    if (value instanceof ProcedureContract) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
       for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
@@ -30,7 +30,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 }
 
 function csrfExemptMetaOf(leaf: unknown): unknown {
-  return unsafeCast<{ '~orpc': { meta: { csrfExempt?: unknown } } }>(leaf)['~orpc'].meta.csrfExempt
+  return unsafeCast<{ '~orpc': { meta: { kobato?: { csrfExempt?: unknown } } } }>(leaf)['~orpc'].meta.kobato?.csrfExempt
 }
 
 describe('csrfExempt metadata', () => {
@@ -43,11 +43,11 @@ describe('csrfExempt metadata', () => {
   })
 
   it('pins the literal type and keeps it independent from publicRead', () => {
-    expectTypeOf(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toExtend<RpcProcedureMeta>()
-    expectTypeOf(apiContract.admin.backup.download['~orpc'].meta.csrfExempt).toEqualTypeOf<true>()
-    expect(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toMatchObject({ csrfExempt: true })
+    expectTypeOf(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta.kobato).toExtend<RpcProcedureMeta>()
+    expectTypeOf(apiContract.admin.backup.download['~orpc'].meta.kobato.csrfExempt).toEqualTypeOf<true>()
+    expect(apiContract.public.analytics.recordDeviceEnv['~orpc'].meta.kobato).toMatchObject({ csrfExempt: true })
     expect('publicRead' in apiContract.public.analytics.recordDeviceEnv['~orpc'].meta).toBe(false)
     // @ts-expect-error — eligibility is the literal true, not a widened boolean
-    expectTypeOf(apiContract.admin.backup.download['~orpc'].meta.csrfExempt).toEqualTypeOf<boolean>()
+    expectTypeOf(apiContract.admin.backup.download['~orpc'].meta.kobato.csrfExempt).toEqualTypeOf<boolean>()
   })
 })

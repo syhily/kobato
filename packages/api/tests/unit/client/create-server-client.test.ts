@@ -1,6 +1,6 @@
 import type { KobatoServerClientOptions } from '@kobato/api/client/create-server-client'
 import type { apiContract } from '@kobato/api/contract'
-import type { ContractRouterClient } from '@orpc/contract'
+import type { RouterContractClient } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
@@ -13,9 +13,12 @@ interface CapturedCall {
   headers: Headers
 }
 
-function makeCapturingFetch(calls: CapturedCall[], setCookies: string[] = []): (request: Request) => Promise<Response> {
-  return async (request: Request) => {
-    calls.push({ url: request.url, method: request.method, headers: request.headers })
+function makeCapturingFetch(
+  calls: CapturedCall[],
+  setCookies: string[] = [],
+): (url: string, init: RequestInit) => Promise<Response> {
+  return async (url: string, init: RequestInit) => {
+    calls.push({ url, method: init.method ?? 'GET', headers: new Headers(init.headers) })
     return new Response(JSON.stringify({ json: null }), {
       status: 200,
       headers: [
@@ -199,7 +202,7 @@ describe('api/client/create-server-client — transport', () => {
       fetch: makeCapturingFetch([]),
     })
 
-    expectTypeOf(client).toEqualTypeOf<ContractRouterClient<typeof apiContract>>()
+    expectTypeOf(client).toEqualTypeOf<RouterContractClient<typeof apiContract>>()
     expectTypeOf(client.public.content.bootstrap).toBeFunction()
     expectTypeOf(client.account.auth.logout).toBeFunction()
     expectTypeOf(client.admin.users.list).toBeFunction()
@@ -210,7 +213,7 @@ describe('api/client/create-server-client — abort signal composition', () => {
   function makeSignalCapture() {
     const signals: (AbortSignal | undefined)[] = []
     const fetch = async (
-      _request: Request,
+      _url: string,
       init: { redirect?: RequestRedirect | undefined; signal?: AbortSignal },
     ): Promise<Response> => {
       signals.push(init.signal)

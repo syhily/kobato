@@ -4,8 +4,8 @@ import { sanitizeResourceUrl } from '@/rum/rum-url-policy'
 
 const captured: string[] = []
 
-const captureFetch = vi.fn(async (request: Request) => {
-  captured.push(request.url)
+const captureFetch = vi.fn(async (input: RequestInfo | URL) => {
+  captured.push(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url)
   throw new Error('request captured')
 })
 
@@ -24,7 +24,7 @@ describe('rum-url-policy RPC template', () => {
 
     await expect(orpc.public.content.home({})).rejects.toThrow()
     await expect(orpc.public.content.posts.bySlug({ slug: 'secret-slug' })).rejects.toThrow()
-    await expect(orpc.admin.posts.mySummary({})).rejects.toThrow()
+    await expect(orpc.admin.posts.mySummary()).rejects.toThrow()
 
     const pathnames = captured.map((url) => new URL(url).pathname)
     expect(pathnames).toEqual([

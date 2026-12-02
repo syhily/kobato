@@ -55,6 +55,42 @@ function relativePath(absolutePath: string): string {
   return relative(PROJECT_ROOT, absolutePath).replace(/\\/g, '/')
 }
 
+function isTypeOnlyImportClause(clause: string): boolean {
+  const trimmed = clause.trim()
+  if (trimmed.startsWith('type ') || trimmed.startsWith('type{')) {
+    return true
+  }
+  const braceMatch = /^\{([^}]*)\}$/.exec(trimmed)
+  if (braceMatch === null) {
+    return false
+  }
+  const bindings = braceMatch[1]!
+    .split(',')
+    .map((binding) => binding.trim())
+    .filter((binding) => binding !== '')
+  return bindings.length > 0 && bindings.every((binding) => binding.startsWith('type '))
+}
+
+function collectRuntimeImportSpecifiers(source: string): string[] {
+  const specifiers: string[] = []
+  const fromRegex = /import\s+([^'"]*?)\s+from\s+['"]([^'"]+)['"]/g
+  let match: RegExpExecArray | null
+  while ((match = fromRegex.exec(source)) !== null) {
+    if (!isTypeOnlyImportClause(match[1] ?? '')) {
+      specifiers.push(match[2]!)
+    }
+  }
+  const sideEffectRegex = /import\s+['"]([^'"]+)['"]/g
+  while ((match = sideEffectRegex.exec(source)) !== null) {
+    specifiers.push(match[1]!)
+  }
+  const dynamicRegex = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
+  while ((match = dynamicRegex.exec(source)) !== null) {
+    specifiers.push(match[1]!)
+  }
+  return specifiers
+}
+
 function collectImportSpecifiers(source: string): string[] {
   const specifiers: string[] = []
   let match: RegExpExecArray | null
@@ -128,8 +164,8 @@ function isBrowserAssemblySpecifier(specifier: string): boolean {
   return isPackageOrSubpath(specifier, '@kobato/sdk/browser')
 }
 
-function isOrpcReactQueryBinding(specifier: string): boolean {
-  return isPackageOrSubpath(specifier, '@orpc/react-query')
+function isOrpcTanstackQueryBinding(specifier: string): boolean {
+  return isPackageOrSubpath(specifier, '@orpc/tanstack-query')
 }
 
 function isTanStackReactQueryBinding(specifier: string): boolean {
@@ -299,10 +335,10 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
     expect(existsSync(join(API_SRC_ROOT, 'browser')), 'the api SDK keeps no browser assembly').toBe(false)
   })
 
-  it('imports no @orpc/react-query outside the browser assembly', () => {
+  it('imports no @orpc/tanstack-query outside the browser assembly', () => {
     expect(
-      importViolations([...apiUiRuntimeFreeFiles, ...sdkNonBrowserFiles], isOrpcReactQueryBinding),
-      'the oRPC React binding belongs in packages/sdk/src/browser only',
+      importViolations([...apiUiRuntimeFreeFiles, ...sdkNonBrowserFiles], isOrpcTanstackQueryBinding),
+      'the oRPC TanStack Query binding belongs in packages/sdk/src/browser only',
     ).toEqual([])
   })
 
@@ -381,16 +417,16 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
     ).toEqual([])
   })
 
-  it('keeps @orpc/react-query at exactly one import site in workspace source', () => {
+  it('keeps @orpc/tanstack-query at exactly one runtime import site in workspace source', () => {
     const importSites = WORKSPACE_SRC_ROOTS.flatMap((root) => listSourceFiles(root))
       .filter((filePath) =>
-        collectImportSpecifiers(readFileSync(filePath, 'utf8')).some((specifier) =>
-          isPackageOrSubpath(specifier, '@orpc/react-query'),
+        collectRuntimeImportSpecifiers(readFileSync(filePath, 'utf8')).some((specifier) =>
+          isPackageOrSubpath(specifier, '@orpc/tanstack-query'),
         ),
       )
       .map(relativePath)
       .sort()
-    expect(importSites, 'the TanStack Query binding of the oRPC client lives in one module').toEqual([
+    expect(importSites, 'the TanStack Query binding of the oRPC client runs in one module').toEqual([
       'packages/sdk/src/browser/orpc-query.ts',
     ])
   })

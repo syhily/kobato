@@ -78,7 +78,7 @@ describe('adminBrandingRouter.clear', () => {
     await expect(
       call(adminBrandingRouter.clear, { slot: 'nope' }, { context: makeAuthedCtx({ db }) }),
     ).rejects.toMatchObject({
-      status: 400,
+      code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'branding.error.unknownSlot' } },
     })
 

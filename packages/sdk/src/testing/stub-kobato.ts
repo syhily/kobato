@@ -62,8 +62,8 @@ export function createStubKobato(handlers: Record<string, StubHandler>): StubKob
   const { client, takeResourceStream } = createKobatoServerClient({
     url: 'http://kobato.test/rpc',
     request: new Request('http://sayaka.test/'),
-    fetch: async (request) => {
-      const result = await rpcHandler.handle(request, { prefix: '/rpc' })
+    fetch: async (requestUrl, init) => {
+      const result = await rpcHandler.handle(new Request(requestUrl, init), { prefix: '/rpc' })
       return result.response ?? new Response('no matching stub procedure', { status: 404 })
     },
   })

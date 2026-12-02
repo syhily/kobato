@@ -322,8 +322,7 @@ describe('adminBackupRouter.restore', () => {
         { context: adminCtx(admin) },
       ),
     ).rejects.toMatchObject({
-      code: 'INTERNAL_SERVER_ERROR',
-      status: 400,
+      code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'backup.error.passwordWrong' } },
     })
   })
@@ -346,7 +345,7 @@ describe('adminBackupRouter.restore', () => {
 
     await expect(
       call(adminBackupRouter.restore, { key: created.timestamp, password: 'guess-11' }, { context: adminCtx(admin) }),
-    ).rejects.toMatchObject({ status: 429 })
+    ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     expect(getBackupStream).toHaveBeenCalledTimes(10)
   })
 
@@ -410,7 +409,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       { token: 'some-token', password: '' },
     ]) {
       await expect(call(adminBackupRouter.uploadRestoreDecrypt, input, { context: ctx })).rejects.toMatchObject({
-        status: 400,
+        code: 'BAD_REQUEST',
         data: { descriptor: { messageKey: 'backup.error.passwordMissing' } },
       })
     }
@@ -427,7 +426,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
         },
       ),
     ).rejects.toMatchObject({
-      status: 400,
+      code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'backup.error.passwordTooLong' } },
     })
   })
@@ -442,10 +441,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
           context: adminCtx(admin),
         },
       ),
-    ).rejects.toMatchObject({
-      status: 410,
-      data: { descriptor: { messageKey: 'backup.error.uploadExpired' } },
-    })
+    ).rejects.toMatchObject({ code: 'GONE', data: { descriptor: { messageKey: 'backup.error.uploadExpired' } } })
   })
 
   it('rejects a token expired past the 10-minute TTL as 410', async () => {
@@ -462,7 +458,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
             context: adminCtx(admin),
           },
         ),
-      ).rejects.toMatchObject({ status: 410 })
+      ).rejects.toMatchObject({ code: 'GONE' })
     } finally {
       vi.useRealTimers()
       rmSync(dir, { recursive: true, force: true })
@@ -483,7 +479,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
           },
         ),
       ).rejects.toMatchObject({
-        status: 409,
+        code: 'CONFLICT',
         data: { descriptor: { messageKey: 'backup.error.decryptInProgress' } },
       })
     } finally {
@@ -508,7 +504,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
           },
         ),
       ).rejects.toMatchObject({
-        status: 400,
+        code: 'BAD_REQUEST',
         data: { descriptor: { messageKey: 'backup.error.passwordWrong' } },
       })
       expect(peekEncryptedUpload(token)).not.toBeNull()
@@ -535,7 +531,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
             context: adminCtx(admin),
           },
         ),
-      ).rejects.toMatchObject({ status: 410, message: '备份归档中缺少内容数据库 kobato.db' })
+      ).rejects.toMatchObject({ code: 'GONE', message: '备份归档中缺少内容数据库 kobato.db' })
       expect(peekEncryptedUpload(token)).toBeNull()
     } finally {
       rmSync(dir, { recursive: true, force: true })
@@ -559,7 +555,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
           },
         ),
       ).rejects.toMatchObject({
-        status: 410,
+        code: 'GONE',
         data: { descriptor: { messageKey: 'backup.error.invalidFileReupload' } },
       })
       expect(peekEncryptedUpload(token)).toBeNull()
@@ -587,7 +583,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
           },
         ),
       ).rejects.toMatchObject({
-        status: 410,
+        code: 'GONE',
         data: { descriptor: { messageKey: 'backup.error.invalidFileNoAdminReupload' } },
       })
       expect(peekEncryptedUpload(token)).toBeNull()
@@ -616,10 +612,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
             context: adminCtx(admin),
           },
         ),
-      ).rejects.toMatchObject({
-        status: 409,
-        data: { descriptor: { messageKey: 'backup.error.restoreRunning' } },
-      })
+      ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
       const parked = peekEncryptedUpload(token)
       expect(parked).not.toBeNull()
       expect(parked!.inFlight).toBe(false)
@@ -678,7 +671,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
         call(adminBackupRouter.uploadRestoreDecrypt, unsafeCast<never>({ token: `unknown-${i}` }), {
           context: ctx,
         }),
-      ).rejects.toMatchObject({ status: 400 })
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     }
     await expect(
       call(
@@ -690,7 +683,6 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
       ),
     ).rejects.toMatchObject({
       code: 'TOO_MANY_REQUESTS',
-      status: 429,
       data: { descriptor: { messageKey: 'error.api.rateLimited' } },
     })
   })

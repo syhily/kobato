@@ -50,7 +50,7 @@ reaches nothing of kobato besides `@kobato/sdk`, `@kobato/api`, and the shared `
 ## Invariants
 
 - The public site's viewer interactions ride the promoted `publicContract` procedures only (`public.likes.*`,
-  `public.friends.apply`, `public.notifications.*`, `public.newsletter.*`, and the signed-in own-comment writes). For
+  `public.friends.submit`, `public.notifications.*`, `public.newsletter.*`, and the signed-in own-comment writes). For
   signed-in workspace affordances rendered inside the public page — in-place comment moderation and the notifications
   drawer's compose/recall — sayaka reaches a FROZEN set of `admin` procedures (`admin.comments.{approve,edit,delete}`,
   `admin.notifications.{sendDirect,sendBroadcast,recall}`, `admin.users.list`): it carries no external guarantee and

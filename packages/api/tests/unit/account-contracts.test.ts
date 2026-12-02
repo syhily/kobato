@@ -59,7 +59,7 @@ import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
 import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
-import { type AnyContractProcedure, isContractProcedure } from '@orpc/contract'
+import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
 interface RouteSpec {
@@ -232,22 +232,22 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
   },
 }
 
-function procedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return unsafeCast<Record<string, AnyContractProcedure>>(router)
+function procedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
+  return unsafeCast<Record<string, AnyProcedureContract>>(router)
 }
 
 describe('account contract shapes', () => {
   it.each(Object.entries(CONTRACT_SPECS))('%s exposes exactly its deployed procedures', (_name, spec) => {
     expect(Object.keys(spec.contract)).toEqual(Object.keys(spec.routes))
     for (const procedure of Object.values(spec.contract)) {
-      expect(isContractProcedure(procedure)).toBe(true)
+      expect(procedure instanceof ProcedureContract).toBe(true)
     }
   })
 
   it.each(Object.entries(CONTRACT_SPECS))('%s pins every method and path', (_name, spec) => {
     const procs = procedures(spec.contract)
     for (const [key, route] of Object.entries(spec.routes)) {
-      expect(procs[key]['~orpc'].route, `${key} route`).toEqual({ method: route.method, path: route.path })
+      expect(procs[key]['~orpc'].meta.route, `${key} route`).toEqual({ method: route.method, path: route.path })
     }
   })
 
@@ -255,11 +255,11 @@ describe('account contract shapes', () => {
     const procs = procedures(spec.contract)
     for (const [key, route] of Object.entries(spec.routes)) {
       if (route.input !== undefined) {
-        expect(procs[key]['~orpc'].inputSchema, `${key} input`).toBe(route.input)
+        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} input`).toBe(route.input)
       } else {
-        expect(procs[key]['~orpc'].inputSchema, `${key} has no input schema`).toBeUndefined()
+        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} has no input schema`).toBeUndefined()
       }
-      expect(procs[key]['~orpc'].outputSchema, `${key} output`).toBe(route.output)
+      expect(procs[key]['~orpc'].outputSchemas?.[0], `${key} output`).toBe(route.output)
     }
   })
 })

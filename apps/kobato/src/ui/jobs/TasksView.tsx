@@ -28,7 +28,7 @@ function TasksSkeleton() {
 
 export function TasksView() {
   const { t } = useI18n()
-  const jobsQuery = useQuery(orpcQuery.admin.jobs.list.queryOptions({ input: {}, refetchInterval: 10_000 }))
+  const jobsQuery = useQuery(orpcQuery.admin.jobs.list.queryOptions({ refetchInterval: 10_000 }))
   const data = jobsQuery.data
 
   return (

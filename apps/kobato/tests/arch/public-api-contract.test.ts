@@ -26,7 +26,7 @@ const PUBLIC_ROUTE_MANIFEST: Record<string, string> = {
   'likes.increase': 'POST /likes/increase',
   'likes.decrease': 'POST /likes/decrease',
   'likes.validate': 'GET /likes/validate',
-  'friends.apply': 'POST /friends/apply',
+  'friends.submit': 'POST /friends/submit',
   'notifications.list': 'GET /notifications/list',
   'notifications.unreadCount': 'GET /notifications/unread-count',
   'notifications.markRead': 'POST /notifications/mark-read',
@@ -67,7 +67,7 @@ const PUBLIC_POST_PROCEDURES: readonly string[] = [
   'comments.revokeToken',
   'likes.increase',
   'likes.decrease',
-  'friends.apply',
+  'friends.submit',
   'notifications.markRead',
   'notifications.markUnread',
   'notifications.reply',
@@ -80,14 +80,14 @@ const PUBLIC_POST_PROCEDURES: readonly string[] = [
 ]
 
 interface ContractProcedure {
-  '~orpc': { route: { method: string; path: string }; meta?: Record<string, unknown> }
+  '~orpc': { meta: { route: { method: string; path: string }; kobato?: Record<string, unknown> } }
 }
 
 function isContractProcedure(value: unknown): value is ContractProcedure {
   if (typeof value !== 'object' || value === null || !('~orpc' in value)) {
     return false
   }
-  const meta = unsafeCast<{ '~orpc': unknown }>(value)['~orpc']
+  const meta = unsafeCast<{ '~orpc': { meta?: { route?: unknown } } }>(value)['~orpc'].meta
   return typeof meta === 'object' && meta !== null && 'route' in meta
 }
 
@@ -105,7 +105,7 @@ function flatten(value: unknown, prefix = '', out: Map<string, ContractProcedure
 }
 
 function routeOf(procedure: ContractProcedure): string {
-  return `${procedure['~orpc'].route.method} ${procedure['~orpc'].route.path}`
+  return `${procedure['~orpc'].meta.route.method} ${procedure['~orpc'].meta.route.path}`
 }
 
 describe('public API contract seam', () => {
@@ -170,7 +170,7 @@ describe('public API contract seam', () => {
       '/rpc/public/feeds/atom',
       '/rpc/public/feeds/rss',
       '/rpc/public/fonts/embedded',
-      '/rpc/public/friends/apply',
+      '/rpc/public/friends/submit',
       '/rpc/public/github/avatar',
       '/rpc/public/github/release',
       '/rpc/public/images/calendar',
@@ -228,7 +228,7 @@ describe('public API contract seam', () => {
     expect(publicProcedures.has('webmentions.receive')).toBe(true)
     expect(publicProcedures.has('observability.rumIntake')).toBe(true)
     for (const key of ['webmentions.receive', 'observability.rumIntake']) {
-      const meta = publicProcedures.get(key)?.['~orpc'].meta
+      const meta = publicProcedures.get(key)?.['~orpc'].meta.kobato
       expect(meta?.publicRead, key).toBeUndefined()
       expect(meta?.csrfExempt, key).toBe(true)
     }

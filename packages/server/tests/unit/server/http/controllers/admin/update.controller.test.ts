@@ -71,7 +71,7 @@ describe('admin update controller', () => {
   })
 
   it('apply returns the versions and records a system_updated audit event', async () => {
-    const response = await call('/apply', {})
+    const response = await call('/start', {})
     expect(response.status).toBe(200)
     const body = await parseRpcJson<{ fromVersion: string; toVersion: string }>(response)
     expect(body).toEqual({ fromVersion: '6.4.0', toVersion: '6.5.0' })
@@ -87,14 +87,14 @@ describe('admin update controller', () => {
 
   it('apply translates a CONFLICT DomainError to 409', async () => {
     serviceMocks.applyUpdate.mockRejectedValue(new DomainError('CONFLICT', '已有更新任务正在进行中'))
-    const response = await call('/apply', {})
+    const response = await call('/start', {})
     expect(response.status).toBe(409)
     expect(recordAuditSpy).not.toHaveBeenCalled()
   })
 
   it('apply translates a gate refusal to 403', async () => {
     serviceMocks.applyUpdate.mockRejectedValue(new DomainError('FORBIDDEN', 'Docker 部署请拉取新镜像升级'))
-    const response = await call('/apply', {})
+    const response = await call('/start', {})
     expect(response.status).toBe(403)
   })
 
@@ -102,7 +102,7 @@ describe('admin update controller', () => {
     const authorCtx = makeAuthedCtx({ role: 'author' })
     const awaited1 = await call('/check', {}, authorCtx)
     expect(awaited1.status).toBe(403)
-    const awaited2 = await call('/apply', {}, authorCtx)
+    const awaited2 = await call('/start', {}, authorCtx)
     expect(awaited2.status).toBe(403)
     const awaited3 = await call('/status', {}, authorCtx)
     expect(awaited3.status).toBe(403)

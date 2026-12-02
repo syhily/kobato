@@ -16,6 +16,10 @@ export default defineConfig({
   },
   packageMode: {
     '@duckdbfan/drizzle-duckdb': 'next',
+    '@orpc/client': 'next',
+    '@orpc/contract': 'next',
+    '@orpc/server': 'next',
+    '@orpc/tanstack-query': 'next',
     '@types/node': 'minor',
     'drizzle-kit': 'next',
     'drizzle-orm': 'next',

@@ -232,12 +232,11 @@ export function projectError(error: unknown): ErrorProjection {
 
   const code = safeCode(readField(error, 'code'))
   const status = safeStatus(readField(error, 'status'))
-
-  if (code !== null && status !== null) {
-    return { type: 'ORPCError', category: `orpc_${code}` }
-  }
-
   const type = safeErrorName(error)
+
+  if (type === 'ORPCError' && code !== null) {
+    return { type, category: `orpc_${code}` }
+  }
 
   if (type === 'AbortError') {
     return { type, category: 'aborted' }

@@ -2,7 +2,7 @@ import type { KobatoResourceStream } from '@kobato/api/client/resource-stream'
 import type { MediaResourceOutput } from '@kobato/api/contracts/primitives'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError } from '@orpc/client'
 import { describe, expect, it, vi } from 'vitest'
 
 import { unwrapResource } from '@/server/unwrap'

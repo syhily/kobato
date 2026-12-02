@@ -33,7 +33,6 @@ function seedSingleAttemptResourceBucket() {
 
 const router = {
   ping: publicProc
-    .route({ method: 'POST', path: '/ping' })
     .input(z.object({ msg: z.string().min(1).max(20) }))
     .output(z.object({ echoed: z.string() }))
     .use(resourceRateLimit)
@@ -98,7 +97,6 @@ describe('resourceRateLimit oRPC middleware', () => {
 
 const passkeyRouter = {
   passkeyPing: publicProc
-    .route({ method: 'POST', path: '/passkey-ping' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .use(passkeyGuard)
@@ -154,28 +152,24 @@ describe('passkeyGuard oRPC middleware', () => {
 
 const failingRouter = {
   actionFailure: publicProc
-    .route({ method: 'POST', path: '/fail/action' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .handler(() => {
       throw new ActionFailure(429, 'slow down', [{ message: 'dup' }], { 'Retry-After': '30' })
     }),
   domainError: publicProc
-    .route({ method: 'POST', path: '/fail/domain' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .handler(() => {
       throw new DomainError('BAD_REQUEST', 'bad patch', [{ message: 'unknown key', path: ['seo'] }])
     }),
   descriptorDomainError: publicProc
-    .route({ method: 'POST', path: '/fail/descriptor' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .handler(() => {
       throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
     }),
   descriptorIssueDomainError: publicProc
-    .route({ method: 'POST', path: '/fail/descriptor-issue' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .handler(() => {
@@ -210,8 +204,7 @@ describe('domainErrorGuard translation', () => {
   it('forwards ActionFailure status, summarized message, and the descriptor data', async () => {
     const ctx = makePublicCtx()
     await expect(call(failingRouter.actionFailure, {}, { context: ctx })).rejects.toMatchObject({
-      code: 'INTERNAL_SERVER_ERROR',
-      status: 429,
+      code: 'TOO_MANY_REQUESTS',
       message: 'slow down：dup',
       data: {
         descriptor: {
@@ -236,7 +229,6 @@ describe('domainErrorGuard translation', () => {
     const ctx = makePublicCtx()
     await expect(call(failingRouter.domainError, {}, { context: ctx })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
-      status: 400,
       message: 'bad patch：seo：unknown key',
       data: {
         descriptor: { messageKey: 'error.api.rawMessage', fallbackMessage: 'bad patch' },
@@ -256,7 +248,6 @@ describe('domainErrorGuard translation', () => {
       const ctx = makePublicCtx()
       await expect(call(failingRouter.descriptorDomainError, {}, { context: ctx })).rejects.toMatchObject({
         code: 'NOT_FOUND',
-        status: 404,
         message: 'Resource not found.',
         data: { descriptor: { messageKey: 'error.api.notFound' } },
       })
@@ -269,7 +260,6 @@ describe('domainErrorGuard translation', () => {
     const ctx = makePublicCtx()
     await expect(call(failingRouter.descriptorIssueDomainError, {}, { context: ctx })).rejects.toMatchObject({
       code: 'BAD_REQUEST',
-      status: 400,
       message: '设置数据无效：signIn.windowSeconds：时间窗口不能小于 60 秒',
       data: {
         descriptor: { messageKey: 'admin.settings.errors.invalid' },
@@ -288,10 +278,7 @@ describe('domainErrorGuard translation', () => {
 })
 
 const gateRouter = {
-  whoami: authedProc
-    .route({ method: 'POST', path: '/whoami' })
-    .input(z.object({}))
-    .handler(({ context }) => ({ id: context.viewer.id })),
+  whoami: authedProc.input(z.object({})).handler(({ context }) => ({ id: context.viewer.id })),
 }
 
 describe('localized middleware gates', () => {
@@ -309,13 +296,11 @@ const REFRESH_VALUE = { 'pk-1': [{ token: 'tok-1', expiresAt: 123 }] }
 
 const tokenRouter = {
   read: publicProc
-    .route({ method: 'GET', path: '/ct/read' })
     .input(z.object({}))
     .output(z.object({ pages: z.array(z.string()) }))
     .use(commentTokenCookie)
     .handler(({ context }) => ({ pages: Object.keys(context.commentTokens.cookie) })),
   refresh: publicProc
-    .route({ method: 'POST', path: '/ct/refresh' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .use(commentTokenCookie)
@@ -324,7 +309,6 @@ const tokenRouter = {
       return { ok: true }
     }),
   refreshThenThrow: publicProc
-    .route({ method: 'POST', path: '/ct/refresh-then-throw' })
     .input(z.object({}))
     .output(z.object({ ok: z.boolean() }))
     .use(commentTokenCookie)
@@ -418,7 +402,7 @@ describe('contract implementer bases', () => {
 
   it('mounts the base middleware exactly once per procedure', () => {
     for (const procedure of [publicImplRouter.ping, publicImplRouter.boom]) {
-      expect(procedure['~orpc'].middlewares).toHaveLength(1)
+      expect(procedure['~orpc'].orderedMiddlewares).toHaveLength(1)
     }
   })
 

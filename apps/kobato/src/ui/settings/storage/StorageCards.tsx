@@ -32,7 +32,7 @@ const SCHEME_OPTIONS: { value: 'http' | 'https'; label: string }[] = [
 
 export function StorageCards({ assets }: StorageCardsProps) {
   const [wizardOpen, setWizardOpen] = useState(false)
-  const { data: stats } = useQuery(orpcQuery.admin.storage.stats.queryOptions({ input: {} }))
+  const { data: stats } = useQuery(orpcQuery.admin.storage.stats.queryOptions())
   const s3Primary = stats?.s3Primary ?? assets.storage.enabled
 
   return (
@@ -56,7 +56,7 @@ function StorageStatusCard({
   onOpenWizard: () => void
 }) {
   const { t } = useI18n()
-  const { data: stats } = useQuery(orpcQuery.admin.storage.stats.queryOptions({ input: {} }))
+  const { data: stats } = useQuery(orpcQuery.admin.storage.stats.queryOptions())
   const localTotal = stats == null ? null : stats.images + stats.music + stats.branding + stats.backups
 
   return (

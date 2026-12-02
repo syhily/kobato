@@ -43,6 +43,7 @@
     "@napi-rs/canvas": "catalog:",
     "@number-flow/react": "catalog:",
     "@openobserve/browser-rum-slim": "catalog:",
+    "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
     "@playwright/test": "catalog:",
     "@react-router/dev": "catalog:",

@@ -13,7 +13,7 @@ import {
   viewsDto,
 } from '@kobato/api/contracts/admin/analytics'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
-import { eventIterator } from '@orpc/contract'
+import { asyncIteratorObject } from '@orpc/contract'
 import { z } from 'zod'
 
 export const analyticsContract = {
@@ -38,5 +38,5 @@ export const analyticsContract = {
     .output(adminAnalyticsMentionsOutputSchema),
   events: defineProcedure({ method: 'GET', path: '/analytics/events' }, { telemetryExcluded: true })
     .input(adminAnalyticsEventsInputSchema)
-    .output(eventIterator(z.array(realtimeEventDto))),
+    .output(asyncIteratorObject(z.array(realtimeEventDto))),
 }

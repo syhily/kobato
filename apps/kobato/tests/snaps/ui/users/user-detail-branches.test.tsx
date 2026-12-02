@@ -1,8 +1,14 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeCommentBody } from '@kobato/api/tests/utils/catalog'
 import { renderInRouter, stableHtml, testQueryClient } from '@tests/utils/render'
+
+function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
+  testQueryClient.setQueryData(key, unsafeCast<never>(value))
+}
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'
@@ -90,11 +96,8 @@ describe('snapshot: UserDetailView branches', () => {
       commentCount: 2,
       lastCommentAt: '2024-05-01T10:00:00.000Z',
     })
-    testQueryClient.setQueryData(
-      orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-comments' } }).queryKey,
-      { user: user },
-    )
-    testQueryClient.setQueryData(
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-comments' } }).queryKey, { user: user })
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'detail-comments' } })
         .queryKey,
       {
@@ -130,10 +133,10 @@ describe('snapshot: UserDetailView branches', () => {
       name: 'Ada',
       role: 'admin',
     })
-    testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-admin' } }).queryKey, {
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-admin' } }).queryKey, {
       user: user,
     })
-    testQueryClient.setQueryData(
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'detail-admin' } })
         .queryKey,
       { comments: [] },

@@ -4,7 +4,7 @@ import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-bas
 
 const impl = implementPublic(friendsContract).use(resourceRateLimit)
 
-const apply = impl.apply.handler(async ({ input, context }) => {
+const submit = impl.submit.handler(async ({ input, context }) => {
   await applyFriend(context.db, {
     website: input.website,
     homepage: input.homepage,
@@ -16,5 +16,5 @@ const apply = impl.apply.handler(async ({ input, context }) => {
 })
 
 export const friendsRouter = impl.router({
-  apply,
+  submit,
 })

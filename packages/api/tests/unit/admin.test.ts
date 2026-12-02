@@ -263,11 +263,11 @@ import {
 } from '@kobato/api/rpc/admin/users'
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 import {
-  type AnyContractProcedure,
+  type AnyProcedureContract,
   type InferContractRouterInputs,
   type InferContractRouterOutputs,
-  getEventIteratorSchemaDetails,
-  isContractProcedure,
+  getAsyncIteratorObjectSchemasDetails,
+  ProcedureContract,
 } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
@@ -440,7 +440,7 @@ const ADMIN_ROUTES = {
   },
   update: {
     check: { method: 'GET', path: '/admin/update/check' },
-    apply: { method: 'POST', path: '/admin/update/apply' },
+    start: { method: 'POST', path: '/admin/update/start' },
     status: { method: 'GET', path: '/admin/update/status' },
   },
   analytics: {
@@ -627,7 +627,7 @@ const ADMIN_SCHEMAS = {
   },
   update: {
     check: { input: adminUpdateCheckInput, output: updateCheckResultDto },
-    apply: { input: adminUpdateApplyInput, output: adminUpdateApplyOutputDto },
+    start: { input: adminUpdateApplyInput, output: adminUpdateApplyOutputDto },
     status: { input: adminUpdateStatusInput, output: updateJobStatusDto },
   },
   analytics: {
@@ -669,15 +669,15 @@ const ADMIN_CONTRACTS = {
   analytics: analyticsContract,
 } as const
 
-function procedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return unsafeCast<Record<string, AnyContractProcedure>>(router)
+function procedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
+  return unsafeCast<Record<string, AnyProcedureContract>>(router)
 }
 
 describe('admin contracts shape', () => {
   it.each(Object.entries(ADMIN_CONTRACTS))('%s exposes exactly its deployed procedures', (domain, contract) => {
     expect(Object.keys(contract)).toEqual(Object.keys(ADMIN_ROUTES[unsafeCast<keyof typeof ADMIN_ROUTES>(domain)]))
     for (const procedure of Object.values(contract)) {
-      expect(isContractProcedure(procedure)).toBe(true)
+      expect(procedure instanceof ProcedureContract).toBe(true)
     }
   })
 
@@ -686,10 +686,10 @@ describe('admin contracts shape', () => {
       Object.entries(routes).map(([key, route]) => [`${domain}.${key}`, domain, key, route] as const),
     ),
   )('%s pins the deployed method and path', (_label, domain, key, route) => {
-    const contract = unsafeCast<Record<string, AnyContractProcedure>>(
+    const contract = unsafeCast<Record<string, AnyProcedureContract>>(
       ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
     )
-    expect(contract[key]['~orpc'].route).toEqual(route)
+    expect(contract[key]['~orpc'].meta.route).toEqual(route)
   })
 
   it.each(
@@ -697,21 +697,22 @@ describe('admin contracts shape', () => {
       Object.entries(schemas).map(([key, pinned]) => [`${domain}.${key}`, domain, key, pinned] as const),
     ),
   )('%s composes the @kobato/api/contracts schemas by reference', (_label, domain, key, pinned) => {
-    const contract = unsafeCast<Record<string, AnyContractProcedure>>(
+    const contract = unsafeCast<Record<string, AnyProcedureContract>>(
       ADMIN_CONTRACTS[unsafeCast<keyof typeof ADMIN_CONTRACTS>(domain)],
     )
-    const proc = unsafeCast<{ inputSchema: unknown; outputSchema: unknown }>(contract[key]['~orpc'])
+    const proc = unsafeCast<{ inputSchemas?: unknown[]; outputSchemas?: unknown[] }>(contract[key]['~orpc'])
     const schemas = unsafeCast<{ input: unknown; output: unknown }>(pinned)
-    expect(proc.inputSchema).toBe(schemas.input)
-    expect(proc.outputSchema).toBe(schemas.output)
+    expect(proc.inputSchemas?.[0]).toBe(schemas.input)
+    expect(proc.outputSchemas?.[0]).toBe(schemas.output)
   })
 })
 
 describe('admin realtime event iterator contract', () => {
   it('composes its input and validates every yielded batch', async () => {
-    expect(analyticsContract.events['~orpc'].inputSchema).toBe(adminAnalyticsEventsInputSchema)
-    const details = getEventIteratorSchemaDetails(analyticsContract.events['~orpc'].outputSchema)
+    expect(analyticsContract.events['~orpc'].inputSchemas![0]).toBe(adminAnalyticsEventsInputSchema)
+    const details = getAsyncIteratorObjectSchemasDetails(analyticsContract.events['~orpc'].outputSchemas)
     expect(details).toBeDefined()
+    const yields = unsafeCast<z.ZodType>(details!.yieldSchemas[0])
     const event = realtimeEventDto.parse({
       ts: '2026-01-01T00:00:00.000Z',
       path: '/',
@@ -722,9 +723,9 @@ describe('admin realtime event iterator contract', () => {
       deviceType: null,
       isBot: false,
     })
-    const valid = await details!.yields['~standard'].validate([event])
+    const valid = await yields['~standard'].validate([event])
     expect(valid.issues).toBeUndefined()
-    const invalid = await details!.yields['~standard'].validate([{ ...event, isBot: 'no' }])
+    const invalid = await yields['~standard'].validate([{ ...event, isBot: 'no' }])
     expect(invalid.issues).toBeDefined()
   })
 })
@@ -733,19 +734,19 @@ describe('revisionContract factory', () => {
   it('mounts the shared save pair under the posts and pages base paths', () => {
     const posts = revisionContract('/admin/posts')
     const pages = revisionContract('/admin/pages')
-    expect(posts.saveDraft['~orpc'].route).toEqual({ method: 'POST', path: '/admin/posts/save-draft' })
-    expect(posts.publishLatest['~orpc'].route).toEqual({ method: 'POST', path: '/admin/posts/publish-latest' })
-    expect(pages.saveDraft['~orpc'].route).toEqual({ method: 'POST', path: '/admin/pages/save-draft' })
-    expect(pages.publishLatest['~orpc'].route).toEqual({ method: 'POST', path: '/admin/pages/publish-latest' })
+    expect(posts.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/save-draft' })
+    expect(posts.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/publish-latest' })
+    expect(pages.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/save-draft' })
+    expect(pages.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/publish-latest' })
     for (const proc of [posts.saveDraft, posts.publishLatest, pages.saveDraft, pages.publishLatest]) {
-      expect(proc['~orpc'].inputSchema).toBe(saveBodyInput)
-      expect(proc['~orpc'].outputSchema).toBe(saveResultOutput)
+      expect(proc['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
+      expect(proc['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
     }
   })
 
   it('feeds the very same procedure objects into the domain contracts', () => {
-    expect(adminPostsContract.saveDraft['~orpc'].inputSchema).toBe(saveBodyInput)
-    expect(adminPagesContract.saveDraft['~orpc'].outputSchema).toBe(saveResultOutput)
+    expect(adminPostsContract.saveDraft['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
+    expect(adminPagesContract.saveDraft['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
   })
 
   it('brands the mounted posts and pages procedures with their exact routes', () => {
@@ -753,21 +754,25 @@ describe('revisionContract factory', () => {
       [adminPostsContract, '/admin/posts'],
       [adminPagesContract, '/admin/pages'],
     ] as const) {
-      expect(contract.saveDraft['~orpc'].route).toEqual({ method: 'POST', path: `${base}/save-draft` })
-      expect(contract.publishLatest['~orpc'].route).toEqual({ method: 'POST', path: `${base}/publish-latest` })
-      expect(contract.saveDraft['~orpc'].inputSchema).toBe(saveBodyInput)
-      expect(contract.saveDraft['~orpc'].outputSchema).toBe(saveResultOutput)
+      expect(contract.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: `${base}/save-draft` })
+      expect(contract.publishLatest['~orpc'].meta.route).toEqual({ method: 'POST', path: `${base}/publish-latest` })
+      expect(contract.saveDraft['~orpc'].inputSchemas![0]).toBe(saveBodyInput)
+      expect(contract.saveDraft['~orpc'].outputSchemas![0]).toBe(saveResultOutput)
     }
   })
 
   it('keeps the base path literal in the type brand instead of widening it to a template', () => {
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].route.method).toEqualTypeOf<'POST'>()
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].route.path).toEqualTypeOf<'/admin/posts/save-draft'>()
-    expectTypeOf(adminPostsContract.publishLatest['~orpc'].route.path).toEqualTypeOf<'/admin/posts/publish-latest'>()
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].route.method).toEqualTypeOf<'POST'>()
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
-    expectTypeOf(adminPagesContract.publishLatest['~orpc'].route.path).toEqualTypeOf<'/admin/pages/publish-latest'>()
-    type PostsLatestPath = RevisionContract<'admin/posts'>['publishLatest']['~orpc']['route']['path']
+    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
+    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/save-draft'>()
+    expectTypeOf(
+      adminPostsContract.publishLatest['~orpc'].meta.route.path,
+    ).toEqualTypeOf<'/admin/posts/publish-latest'>()
+    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
+    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
+    expectTypeOf(
+      adminPagesContract.publishLatest['~orpc'].meta.route.path,
+    ).toEqualTypeOf<'/admin/pages/publish-latest'>()
+    type PostsLatestPath = RevisionContract<'admin/posts'>['publishLatest']['~orpc']['meta']['route']['path']
     expectTypeOf<PostsLatestPath>().toEqualTypeOf<'/admin/posts/publish-latest'>()
     expectTypeOf<InferContractRouterInputs<typeof adminPostsContract.saveDraft>>().toEqualTypeOf<
       z.input<typeof saveBodyInput>
@@ -779,13 +784,13 @@ describe('revisionContract factory', () => {
       z.input<typeof saveBodyInput>
     >()
     // @ts-expect-error — the posts draft path is not the pages draft path
-    expectTypeOf(adminPostsContract.saveDraft['~orpc'].route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
+    expectTypeOf(adminPostsContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/save-draft'>()
     // @ts-expect-error — the brand is the exact literal, not `/${string}/save-draft`
-    expectTypeOf(adminPagesContract.saveDraft['~orpc'].route.path).toEqualTypeOf<`/${string}/save-draft`>()
+    expectTypeOf(adminPagesContract.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<`/${string}/save-draft`>()
     // @ts-expect-error — publish-latest is a different path than save-draft
-    const _crossProcedure: '/admin/pages/save-draft' = adminPagesContract.publishLatest['~orpc'].route.path
+    const _crossProcedure: '/admin/pages/save-draft' = adminPagesContract.publishLatest['~orpc'].meta.route.path
     // @ts-expect-error — the method stays pinned to POST
-    const _crossMethod: 'GET' = adminPostsContract.saveDraft['~orpc'].route.method
+    const _crossMethod: 'GET' = adminPostsContract.saveDraft['~orpc'].meta.route.method
   })
 
   it('propagates the base path literal through a generic caller', () => {
@@ -793,10 +798,10 @@ describe('revisionContract factory', () => {
       return revisionContract(base)
     }
     const tags = family('/admin/tags')
-    expectTypeOf(tags.saveDraft['~orpc'].route.path).toEqualTypeOf<'/admin/tags/save-draft'>()
-    expect(tags.saveDraft['~orpc'].route).toEqual({ method: 'POST', path: '/admin/tags/save-draft' })
+    expectTypeOf(tags.saveDraft['~orpc'].meta.route.path).toEqualTypeOf<'/admin/tags/save-draft'>()
+    expect(tags.saveDraft['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/tags/save-draft' })
     expectTypeOf(
-      revisionContract('/admin/posts').saveDraft['~orpc'].route.path,
+      revisionContract('/admin/posts').saveDraft['~orpc'].meta.route.path,
     ).toEqualTypeOf<'/admin/posts/save-draft'>()
   })
 })

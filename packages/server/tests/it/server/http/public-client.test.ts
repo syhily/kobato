@@ -33,7 +33,7 @@ describe('createKobatoPublicClient against the real Hono app (external headless 
     const app = makeApiApp()
     const client = createKobatoPublicClient({
       url: 'http://localhost/rpc',
-      fetch: async (request) => app.request(request),
+      fetch: async (requestUrl, init) => app.request(requestUrl, init),
     })
 
     const boot = await client.content.bootstrap()
@@ -47,7 +47,7 @@ describe('createKobatoPublicClient against the real Hono app (external headless 
     const app = makeApiApp()
     const client = createKobatoPublicClient({
       url: 'http://localhost/rpc',
-      fetch: async (request) => app.request(request),
+      fetch: async (requestUrl, init) => app.request(requestUrl, init),
     })
 
     const home = await client.content.home({})

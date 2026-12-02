@@ -2,7 +2,7 @@ import type { PublicListingLoaderData } from '@kobato/api/floor/catalog/listing'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, loaderData, loaderHeaders, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 

@@ -143,7 +143,10 @@ describe('admin.backup.uploadRestore', () => {
     mockAssertStagedBackupContainsAdmin.mockRejectedValueOnce(new Error('file is not a database'))
     await expect(
       call(adminBackupRouter.uploadRestore, { file: new File(['content'], 'test.db') }, { context: adminContext() }),
-    ).rejects.toMatchObject({ status: 400, data: { descriptor: { messageKey: 'backup.error.invalidFileNoAdmin' } } })
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      data: { descriptor: { messageKey: 'backup.error.invalidFileNoAdmin' } },
+    })
     expect(mockWithRestoreClaim).not.toHaveBeenCalled()
     expect(mockStartRestoreJob).not.toHaveBeenCalled()
   })
@@ -168,7 +171,7 @@ describe('admin.backup.uploadRestore', () => {
     mockWithRestoreClaim.mockResolvedValueOnce('busy')
     await expect(
       call(adminBackupRouter.uploadRestore, { file: new File(['content'], 'test.sql') }, { context: adminContext() }),
-    ).rejects.toMatchObject({ status: 409, data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
   })
 
   it('parks an encrypted upload and never claims the restore slot', async () => {
@@ -199,7 +202,10 @@ describe('account.setup.restore', () => {
   it('returns 403 when session is not verified', async () => {
     await expect(
       call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(makeSession()) }),
-    ).rejects.toMatchObject({ status: 403, data: { descriptor: { messageKey: 'backup.error.setupTokenIncomplete' } } })
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      data: { descriptor: { messageKey: 'backup.error.setupTokenIncomplete' } },
+    })
   })
 
   it('returns 403 when the setup token is no longer live, clearing the stale flag', async () => {
@@ -207,7 +213,10 @@ describe('account.setup.restore', () => {
     const session = makeSession({ setupTokenVerified: true, setupTokenVerifiedFor: 'stale', csrfToken: 'valid-csrf' })
     await expect(
       call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(session) }),
-    ).rejects.toMatchObject({ status: 403, data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } } })
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } },
+    })
     expect(session.data.setupTokenVerified).toBeUndefined()
   })
 
@@ -220,7 +229,10 @@ describe('account.setup.restore', () => {
     })
     await expect(
       call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(session) }),
-    ).rejects.toMatchObject({ status: 403, data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } } })
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } },
+    })
     expect(session.data.setupTokenVerified).toBeUndefined()
   })
 
@@ -232,7 +244,7 @@ describe('account.setup.restore', () => {
         { file: new File(['content'], 'test.sql') },
         { context: setupContext(verifiedSession()) },
       ),
-    ).rejects.toMatchObject({ status: 409, data: { descriptor: { messageKey: 'backup.error.siteInstalled' } } })
+    ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.siteInstalled' } } })
   })
 
   it('accepts restore and applies content only', async () => {
@@ -283,7 +295,7 @@ describe('account.setup.restore', () => {
         { file: new File(['content'], 'test.sql') },
         { context: setupContext(verifiedSession()) },
       ),
-    ).rejects.toMatchObject({ status: 409, data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
   })
 
   it('rejects encrypted upload without password and sweeps the staged dir', async () => {
@@ -295,7 +307,10 @@ describe('account.setup.restore', () => {
         { file: new File(['encrypted-bytes'], 'backup.db.tar.gz.enc') },
         { context: setupContext(verifiedSession()) },
       ),
-    ).rejects.toMatchObject({ status: 400, data: { descriptor: { messageKey: 'backup.error.passwordMissingUpload' } } })
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      data: { descriptor: { messageKey: 'backup.error.passwordMissingUpload' } },
+    })
     expect(existsSync(stagedDir)).toBe(false)
   })
 

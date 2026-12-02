@@ -1,7 +1,7 @@
 import { apiContract } from '@kobato/api/contract'
 import { isCsrfExemptRpcPath } from '@kobato/server/http/request/csrf-exempt-rpc-path'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { isContractProcedure } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
 const EXPECTED_PATHS = [
@@ -16,7 +16,7 @@ const EXPECTED_PATHS = [
 function procedurePaths(tree: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([key, value]) => {
     const path = prefix === '' ? key : `${prefix}/${key}`
-    if (isContractProcedure(value)) {
+    if (value instanceof ProcedureContract) {
       return [`/rpc/${path}`]
     }
     return typeof value === 'object' && value !== null ? procedurePaths(assertRecord(value), path) : []

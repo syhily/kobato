@@ -52,6 +52,7 @@
     "@number-flow/react": "catalog:",
     "@orpc/client": "catalog:",
     "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
     "@playwright/test": "catalog:",
     "@react-router/dev": "catalog:",
     "@react-router/node": "catalog:",

@@ -108,12 +108,18 @@ export function codeForStatus(status: number): string {
       return 'NOT_FOUND'
     case 409:
       return 'CONFLICT'
+    case 410:
+      return 'GONE'
     case 413:
       return 'PAYLOAD_TOO_LARGE'
     case 422:
       return 'UNPROCESSABLE_CONTENT'
     case 429:
       return 'TOO_MANY_REQUESTS'
+    case 502:
+      return 'BAD_GATEWAY'
+    case 503:
+      return 'SERVICE_UNAVAILABLE'
     default:
       return status >= 500 ? 'INTERNAL_SERVER_ERROR' : 'BAD_REQUEST'
   }

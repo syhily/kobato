@@ -1,4 +1,4 @@
-import type { AnyContractProcedure } from '@orpc/contract'
+import type { AnyProcedureContract } from '@orpc/contract'
 
 import { apiContract } from '@kobato/api/contract'
 import {
@@ -9,7 +9,7 @@ import {
 } from '@kobato/api/contracts/public/likes'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { likesContract } from '@kobato/api/rpc/public/likes'
-import { isContractProcedure } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, it } from 'vitest'
 
 const LIKES_ROUTES = {
@@ -18,27 +18,27 @@ const LIKES_ROUTES = {
   validate: { method: 'GET', path: '/likes/validate' },
 } as const
 
-function contractProcedures(router: Record<string, unknown>): Record<string, AnyContractProcedure> {
-  return unsafeCast<Record<string, AnyContractProcedure>>(router)
+function contractProcedures(router: Record<string, unknown>): Record<string, AnyProcedureContract> {
+  return unsafeCast<Record<string, AnyProcedureContract>>(router)
 }
 
 describe('likesContract shape', () => {
   it('exposes exactly the three procedures under their stable keys', () => {
     expect(Object.keys(likesContract)).toEqual(['increase', 'decrease', 'validate'])
     for (const procedure of Object.values(likesContract)) {
-      expect(isContractProcedure(procedure)).toBe(true)
+      expect(procedure instanceof ProcedureContract).toBe(true)
     }
   })
 
   it.each(Object.entries(LIKES_ROUTES))('%s pins the deployed method and path', (key, route) => {
-    expect(likesContract[unsafeCast<keyof typeof likesContract>(key)]['~orpc'].route).toEqual(route)
+    expect(likesContract[unsafeCast<keyof typeof likesContract>(key)]['~orpc'].meta.route).toEqual(route)
   })
 
   it('composes the @kobato/api/contracts schemas by reference, never a copy', () => {
-    expect(likesContract.increase['~orpc'].inputSchema).toBe(likeIncreaseInput)
-    expect(likesContract.increase['~orpc'].outputSchema).toBe(likeIncreaseOutput)
-    expect(likesContract.decrease['~orpc'].inputSchema).toBe(likeDecreaseInput)
-    expect(likesContract.validate['~orpc'].inputSchema).toBe(likeValidateInput)
+    expect(likesContract.increase['~orpc'].inputSchemas![0]).toBe(likeIncreaseInput)
+    expect(likesContract.increase['~orpc'].outputSchemas![0]).toBe(likeIncreaseOutput)
+    expect(likesContract.decrease['~orpc'].inputSchemas![0]).toBe(likeDecreaseInput)
+    expect(likesContract.validate['~orpc'].inputSchemas![0]).toBe(likeValidateInput)
   })
 
   it('keeps the contracts schemas behaviorally intact', () => {

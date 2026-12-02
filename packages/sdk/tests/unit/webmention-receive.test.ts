@@ -2,7 +2,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { installStubKobatoFetch, type InstalledStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError } from '@orpc/client'
 import { Hono } from 'hono'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -49,7 +49,6 @@ function postWebmention(form: Record<string, string>, init: RequestInit = {}) {
 
 const NOT_FOUND_ERROR = () => {
   throw new ORPCError('NOT_FOUND', {
-    status: 404,
     message: 'target is not a resource on this site',
     data: {
       descriptor: {
@@ -131,7 +130,6 @@ describe('Webmention receive Hono layer handler', () => {
   it('re-emits the captured TOO_MANY_REQUESTS error body for an exhausted bucket', async () => {
     stubReceive(() => {
       throw new ORPCError('TOO_MANY_REQUESTS', {
-        status: 429,
         message: 'Too many requests. Please try again later.',
         data: {
           descriptor: {
@@ -152,7 +150,6 @@ describe('Webmention receive Hono layer handler', () => {
   it('maps the RATE_LIMITED queue-full error onto 429', async () => {
     stubReceive(() => {
       throw new ORPCError('RATE_LIMITED', {
-        status: 429,
         message: 'webmention queue is full',
         data: {
           descriptor: { messageKey: 'webmentions.error.queueFull', fallbackMessage: 'webmention queue is full' },

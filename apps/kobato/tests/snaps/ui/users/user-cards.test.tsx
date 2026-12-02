@@ -2,6 +2,11 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderInRouter, renderToHtml, stableHtml, testQueryClient } from '@tests/utils/render'
+
+function seedQueryData(key: Parameters<typeof testQueryClient.setQueryData>[0], value: unknown): void {
+  testQueryClient.setQueryData(key, unsafeCast<never>(value))
+}
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { UserDetailView } from '@/ui/users/UserDetailView'
@@ -160,10 +165,10 @@ describe('snapshot: UserDetailView', () => {
       badgeName: 'VIP',
       badgeColor: '#ff0000',
     })
-    testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-1' } }).queryKey, {
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'detail-1' } }).queryKey, {
       user,
     })
-    testQueryClient.setQueryData(
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'detail-1' } }).queryKey,
       { comments: [] },
     )
@@ -195,8 +200,8 @@ describe('snapshot: UserDetailView', () => {
       name: 'Self Admin',
       role: 'admin',
     })
-    testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'self-1' } }).queryKey, { user })
-    testQueryClient.setQueryData(
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'self-1' } }).queryKey, { user })
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'self-1' } }).queryKey,
       { comments: [] },
     )
@@ -218,8 +223,8 @@ describe('snapshot: UserDetailView', () => {
       isMuted: true,
       deletedAt: '2024-04-01T00:00:00.000Z',
     })
-    testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'dm-1' } }).queryKey, { user })
-    testQueryClient.setQueryData(
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'dm-1' } }).queryKey, { user })
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'dm-1' } }).queryKey,
       { comments: [] },
     )
@@ -241,10 +246,10 @@ describe('snapshot: UserDetailView', () => {
       role: null,
       passkeyCount: 4,
     })
-    testQueryClient.setQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'anon-det-1' } }).queryKey, {
+    seedQueryData(orpcQuery.admin.users.get.queryOptions({ input: { id: 'anon-det-1' } }).queryKey, {
       user,
     })
-    testQueryClient.setQueryData(
+    seedQueryData(
       orpcQuery.admin.comments.loadAll.queryOptions({ input: { offset: 0, limit: 10, userId: 'anon-det-1' } }).queryKey,
       { comments: [] },
     )

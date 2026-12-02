@@ -1,7 +1,8 @@
-import { isContractProcedure } from '@orpc/contract'
+import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { ProcedureContract } from '@orpc/contract'
 
 function isContractTree(node: unknown): node is Record<string, unknown> {
-  return typeof node === 'object' && node !== null && !isContractProcedure(node)
+  return typeof node === 'object' && node !== null && !(node instanceof ProcedureContract)
 }
 
 export function collectRpcMetadataFromContracts<T>(
@@ -12,8 +13,8 @@ export function collectRpcMetadataFromContracts<T>(
   function walk(tree: Record<string, unknown>, prefix: string): void {
     for (const [key, node] of Object.entries(tree)) {
       const treePath = prefix === '' ? key : `${prefix}/${key}`
-      if (isContractProcedure(node)) {
-        const value = select(node['~orpc'].meta, `/rpc/${treePath}`)
+      if (node instanceof ProcedureContract) {
+        const value = select(getKobatoMeta(node), `/rpc/${treePath}`)
         if (value !== undefined) {
           selected.push(value)
         }

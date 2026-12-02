@@ -54,7 +54,10 @@ describe('ui/admin/shell/VersionDialog', () => {
       return mockFetch.fetch(input, init)
     })
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
-    queryClient.setQueryData(orpcQuery.public.github.avatar.queryOptions({ input: {} }).queryKey, { avatar: null })
+    queryClient.setQueryData(
+      orpcQuery.public.github.avatar.queryOptions().queryKey,
+      unsafeCast<never>({ avatar: null }),
+    )
   })
 
   function renderDialog() {
@@ -125,7 +128,7 @@ describe('ui/admin/shell/VersionDialog', () => {
   it('runs the apply flow and renders every job state', async () => {
     enqueueCheck(checkResult())
     mockFetch.enqueue(
-      /\/rpc\/admin\/update\/apply$/,
+      /\/rpc\/admin\/update\/start$/,
       jsonResponse({ json: { fromVersion: '6.4.0', toVersion: '6.5.0' } }),
     )
     const view = renderDialog()
@@ -134,7 +137,7 @@ describe('ui/admin/shell/VersionDialog', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /立即更新/ })).toBeInTheDocument())
 
     fireEvent.click(screen.getByRole('button', { name: /立即更新/ }))
-    await waitFor(() => expect(mockFetch.calls.some(({ url }) => url.endsWith('/rpc/admin/update/apply'))).toBe(true))
+    await waitFor(() => expect(mockFetch.calls.some(({ url }) => url.endsWith('/rpc/admin/update/start'))).toBe(true))
 
     await waitFor(() => expect(screen.getByText('正在下载更新包…')).toBeInTheDocument())
 
@@ -166,7 +169,7 @@ describe('ui/admin/shell/VersionDialog', () => {
 
   it('shows an apply error when the job cannot start', async () => {
     enqueueCheck(checkResult())
-    mockFetch.enqueue(/\/rpc\/admin\/update\/apply$/, () => new Response('conflict', { status: 409 }))
+    mockFetch.enqueue(/\/rpc\/admin\/update\/start$/, () => new Response('conflict', { status: 409 }))
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))

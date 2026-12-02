@@ -110,7 +110,7 @@ describe('public.analytics.recordDeviceEnv', () => {
     { eventId: EVENT_ID, hasStatic: true, dpr: 11 },
     { eventId: EVENT_ID, hasStatic: true, pointer: 'any' },
   ])('rejects schema-invalid payload %#', async (input) => {
-    await expect(record(input)).rejects.toMatchObject({ status: 400 })
+    await expect(record(input)).rejects.toMatchObject({ code: 'BAD_REQUEST' })
     expect(await deviceEnvRows()).toEqual([])
   })
 
@@ -119,7 +119,7 @@ describe('public.analytics.recordDeviceEnv', () => {
       const eventId = `00000000-0000-4000-8000-${i.toString(16).padStart(12, '0')}`
       await record({ eventId, hasStatic: false })
     }
-    await expect(record({ eventId: EVENT_ID, hasStatic: false })).rejects.toMatchObject({ status: 429 })
+    await expect(record({ eventId: EVENT_ID, hasStatic: false })).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' })
     expect(await record({ eventId: EVENT_ID, hasStatic: false }, '10.0.0.2')).toEqual({ accepted: true })
   })
 

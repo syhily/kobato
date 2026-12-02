@@ -15,7 +15,7 @@ export function FriendApplyForm() {
   const formRef = useRef<HTMLFormElement | null>(null)
 
   const apply = useMutation({
-    ...orpcQuery.public.friends.apply.mutationOptions(),
+    ...orpcQuery.public.friends.submit.mutationOptions(),
     onSuccess: () => {
       setSubmitError(null)
       setSubmitted(true)

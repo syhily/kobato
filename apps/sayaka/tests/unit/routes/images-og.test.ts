@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createStubKobato, stubCallsFor } from '@kobato/sdk/testing/stub-kobato'
-import { ORPCError } from '@orpc/contract'
+import { ORPCError } from '@orpc/client'
 import { makeSayakaLoaderArgs } from '@tests/utils/stub-kobato'
 import { describe, expect, it } from 'vitest'
 

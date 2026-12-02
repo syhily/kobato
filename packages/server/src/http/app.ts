@@ -10,14 +10,22 @@ import { errorJsonResponse } from '@kobato/server/http/errors'
 import { csrfGuard } from '@kobato/server/http/middlewares/csrf'
 import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
 import { fixedBodyLimit } from '@kobato/server/http/middlewares/fixed-body-limit'
-import { orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
+import {
+  isAllowedKobatoRpcMethod,
+  KOBATO_RPC_ERROR_STATUSES,
+  orpcInputValidationInterceptor,
+} from '@kobato/server/http/orpc-base'
 import { createOrpcTraceInterceptor } from '@kobato/server/http/orpc-trace'
 import { RPC_BODY_LIMITS } from '@kobato/server/http/request/rpc-body-limits'
 import { RPCHandler } from '@orpc/server/fetch'
+import { GetMethodCsrfProtectionHandlerPlugin } from '@orpc/server/plugins'
 import { Hono, type Context } from 'hono'
 
 const handler = new RPCHandler(apiRouter, {
+  allowMethods: isAllowedKobatoRpcMethod,
   clientInterceptors: [createOrpcTraceInterceptor('http'), orpcInputValidationInterceptor],
+  errorStatuses: KOBATO_RPC_ERROR_STATUSES,
+  plugins: [new GetMethodCsrfProtectionHandlerPlugin()],
 })
 
 const DEFAULT_MAX_BODY_SIZE = 10 * 1024 * 1024

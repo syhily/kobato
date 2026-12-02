@@ -3,7 +3,7 @@ import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
-import { isContractProcedure } from '@orpc/contract'
+import { ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 const EXPECTED = new Map([
@@ -22,7 +22,7 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
   const leaves = new Map<string, unknown>()
   for (const [key, value] of Object.entries(tree)) {
     const path = prefix === '' ? key : `${prefix}.${key}`
-    if (isContractProcedure(value)) {
+    if (value instanceof ProcedureContract) {
       leaves.set(path, value)
     } else if (typeof value === 'object' && value !== null) {
       for (const [nestedPath, nestedLeaf] of leavesOf(unsafeCast<Record<string, unknown>>(value), path)) {
@@ -36,18 +36,21 @@ function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unkno
 describe('requestTimeoutMs metadata', () => {
   it('marks exactly the in-request long jobs and the interactive admin uploads with a 30-minute budget', () => {
     const marked = [...leavesOf(unsafeCast<Record<string, unknown>>(apiContract)).entries()]
-      .filter(([, leaf]) => 'requestTimeoutMs' in unsafeCast<{ '~orpc': { meta: object } }>(leaf)['~orpc'].meta)
+      .filter(([, leaf]) => {
+        const kobato = unsafeCast<{ '~orpc': { meta: { kobato?: object } } }>(leaf)['~orpc'].meta.kobato
+        return kobato !== undefined && 'requestTimeoutMs' in kobato
+      })
       .map(([key, leaf]) => {
-        const proc = unsafeCast<{ '~orpc': { meta: { requestTimeoutMs: number } } }>(leaf)
-        return [key, proc['~orpc'].meta.requestTimeoutMs] as const
+        const proc = unsafeCast<{ '~orpc': { meta: { kobato?: { requestTimeoutMs?: number } } } }>(leaf)
+        return [key, proc['~orpc'].meta.kobato?.requestTimeoutMs] as const
       })
     expect(new Map(marked)).toEqual(EXPECTED)
   })
 
   it('pins the literal meta type and validates the declaration', () => {
-    expectTypeOf(apiContract.admin.backup.uploadRestore['~orpc'].meta).toExtend<RpcProcedureMeta>()
-    expectTypeOf(apiContract.account.setup.restore['~orpc'].meta.requestTimeoutMs).toEqualTypeOf<number>()
-    expect('requestTimeoutMs' in apiContract.public.observability.rumIntake['~orpc'].meta).toBe(false)
+    expectTypeOf(apiContract.admin.backup.uploadRestore['~orpc'].meta.kobato).toExtend<RpcProcedureMeta>()
+    expectTypeOf(apiContract.account.setup.restore['~orpc'].meta.kobato.requestTimeoutMs).toEqualTypeOf<number>()
+    expect('requestTimeoutMs' in apiContract.public.observability.rumIntake['~orpc'].meta.kobato).toBe(false)
     expect(() => defineProcedure({ method: 'POST', path: '/setup/other' }, { requestTimeoutMs: 0 })).toThrow(RangeError)
     expect(() => defineProcedure({ method: 'POST', path: '/setup/other' }, { requestTimeoutMs: 1.5 })).toThrow(
       RangeError,

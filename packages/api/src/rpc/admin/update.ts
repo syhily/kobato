@@ -12,7 +12,7 @@ export const adminUpdateContract = {
   check: defineProcedure({ method: 'GET', path: '/admin/update/check' })
     .input(adminUpdateCheckInput)
     .output(updateCheckResultDto),
-  apply: defineProcedure({ method: 'POST', path: '/admin/update/apply' })
+  start: defineProcedure({ method: 'POST', path: '/admin/update/start' })
     .input(adminUpdateApplyInput)
     .output(adminUpdateApplyOutputDto),
   status: defineProcedure({ method: 'GET', path: '/admin/update/status' })

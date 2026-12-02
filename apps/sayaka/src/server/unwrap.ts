@@ -14,7 +14,7 @@ import type {
 } from '@kobato/api/contracts/public/content'
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
-import { ORPCError } from '@orpc/contract'
+import { ORPCError } from '@orpc/client'
 import { redirect } from 'react-router'
 
 import { CACHE_PROFILES } from '@/server/headers'

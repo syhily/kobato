@@ -39,32 +39,42 @@ describe('api/client/create-client', () => {
     expect(linkOptions.current).not.toBeNull()
   })
 
-  it('passes a static full RPC URL through to the link', async () => {
+  it('splits a static full RPC URL into the link origin and url', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
-    expect(linkOptions.current!.url).toBe('https://example.com/rpc')
+    const options = unsafeCast<{ origin: () => string; url: () => string }>(linkOptions.current)
+    expect(options.origin()).toBe('https://example.com')
+    expect(options.url()).toBe('/rpc')
   })
 
-  it('forwards a dynamic url function untouched (no eager evaluation)', async () => {
+  it('resolves a dynamic url function lazily, once per option read', async () => {
     const { createKobatoClient } = await loadFactory()
-    const url = () => `${globalThis.location?.origin ?? 'http://localhost'}/rpc`
+    let evaluations = 0
+    const url = () => {
+      evaluations += 1
+      return `${globalThis.location?.origin ?? 'http://localhost'}/rpc`
+    }
     createKobatoClient({ url })
-    expect(linkOptions.current!.url).toBe(url)
+    expect(evaluations).toBe(0)
+    const options = unsafeCast<{ origin: () => string; url: () => string }>(linkOptions.current)
+    expect(options.origin()).toBe(globalThis.location?.origin ?? 'http://localhost')
+    expect(options.url()).toBe('/rpc')
+    expect(evaluations).toBe(2)
   })
 
   it('delegates to globalThis.fetch by default, resolved at call time', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
-    const fetchImpl = unsafeCast<(request: Request, init: unknown) => Promise<Response>>(linkOptions.current!.fetch)
+    const fetchImpl = unsafeCast<(requestUrl: string, init: unknown) => Promise<Response>>(linkOptions.current!.fetch)
 
     const fetchMock = vi.fn(() => Promise.resolve(unsafeCast<Response>({ ok: true })))
     vi.stubGlobal('fetch', fetchMock)
     try {
-      const request = unsafeCast<Request>({})
+      const requestUrl = 'https://example.com/rpc/public/content/home'
       const init = { redirect: 'error' as const }
-      await fetchImpl(request, init)
+      await fetchImpl(requestUrl, init)
       expect(fetchMock).toHaveBeenCalledTimes(1)
-      expect(fetchMock).toHaveBeenCalledWith(request, init)
+      expect(fetchMock).toHaveBeenCalledWith(requestUrl, init)
     } finally {
       vi.unstubAllGlobals()
     }

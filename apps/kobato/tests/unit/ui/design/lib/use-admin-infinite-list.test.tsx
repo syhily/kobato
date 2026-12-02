@@ -4,13 +4,14 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { toast } from 'sonner'
 import { describe, expect, it, vi } from 'vitest'
 
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
+import { type AdminInfiniteListSource, useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 const toastMock = vi.mocked(toast)
 interface TestRow {
   id: string
@@ -27,8 +28,10 @@ interface TestInput {
   limit: number
 }
 
-function makeNamespace<TPage>(fetchPage: (input: TestInput) => Promise<TPage>) {
-  return {
+function makeNamespace<TPage extends { hasMore: boolean; total?: number }>(
+  fetchPage: (input: TestInput) => Promise<TPage>,
+) {
+  const namespace = {
     key: () => ['test', 'admin-infinite-list'],
     infiniteOptions(options: {
       input: (pageParam: number) => TestInput
@@ -45,6 +48,7 @@ function makeNamespace<TPage>(fetchPage: (input: TestInput) => Promise<TPage>) {
       }
     },
   }
+  return unsafeCast<AdminInfiniteListSource<TestInput, TPage>>(namespace)
 }
 
 function makeWrapper(locale: AppLocale = 'zh-CN') {
