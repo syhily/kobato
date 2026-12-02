@@ -184,6 +184,7 @@ describe('public.feeds — conditional requests and caching', () => {
 
   it('weak-comparable ifNoneMatch (the compressed 200 header) still matches', async () => {
     const first = await parseRpcJson<FeedAnswer>(await callFeed('/public/feeds/rss', {}))
+    await waitForCachedFeed('all')
     const weak = `W/${first.etag}`
     const second = await parseRpcJson<FeedNotModified>(await callFeed('/public/feeds/rss', { ifNoneMatch: weak }))
     expect(second.kind).toBe('not-modified')
