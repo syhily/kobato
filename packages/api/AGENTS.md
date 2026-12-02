@@ -58,11 +58,15 @@ metadata of their own.
     request-scoped server assembly returning `{ client, responseHeaders }`: it forwards only an allowlisted header set
     from the inbound `Request` (cookies, user-agent, accept-language, referer, purpose and sec-purpose, trace and
     `sec-ch-ua*` — never `x-csrf-token`, `host`, or inbound proxy-address headers), sends `X-Forwarded-For` only from
-    the caller-derived `clientAddress`, composes the abort signal from the inbound request and the per-call option,
-    bounds it with a response-header timeout (30 s by default, a procedure's declared `requestTimeoutMs` when larger,
-    released once kobato's headers arrive so streamed bodies are never cut), and accumulates every `Set-Cookie` into
-    `responseHeaders` in order. The optional `analyticsEventId` travels as `X-Kobato-Analytics-Event`
-    (`client/analytics-event.ts`). `client-address.ts` is the visitor-address derivation both perimeters share.
+    the caller-derived `clientAddress`, composes the abort signal from the inbound request and the per-call option, and
+    accumulates every `Set-Cookie` into `responseHeaders` in order. Its deadline is the `TimeoutLinkPlugin` it passes
+    through `createKobatoClient`'s `plugins`: one timer per call, sized by `requestTimeoutMsForProcedure(path)`
+    (`client/request-timeout.ts` — 30 s by default, a procedure's declared `requestTimeoutMs` when larger, derived from
+    the contract meta), held until the call returns — a body that stalls after the headers is cut off, while the
+    captured resource stream, taken once the call has returned, is never cut. `boundedUpstreamSignal` in the same module
+    is the Hono forwarder's twin (the sdk's `forward.ts`, a raw fetch with no link to time it), not the RPC client's.
+    The optional `analyticsEventId` travels as `X-Kobato-Analytics-Event` (`client/analytics-event.ts`).
+    `client-address.ts` is the visitor-address derivation both perimeters share.
   - `resource-stream.ts`: a streaming answer is a top-level `ReadableStream` marked by `x-kobato-resource-stream` —
     oRPC's serializer silently drops a stream nested in an envelope, and the standard RPCLink buffers every non-event
     body, so `createKobatoServerClient` captures such responses per procedure path (status, headers minus the marker,

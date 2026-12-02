@@ -1,8 +1,10 @@
 import type { ServerType } from '@hono/node-server'
 import type { Env } from '@kobato/server/http/hono-env'
+import type { AddressInfo } from 'node:net'
 
 import { serve } from '@hono/node-server'
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -22,6 +24,7 @@ import { ORPCError, ResponseError } from '@orpc/client'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { requestId } from 'hono/request-id'
+import { createServer } from 'node:http'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
@@ -157,5 +160,30 @@ describe('createKobatoServerClient over a real loopback perimeter', () => {
 
     await flushAuditLog()
     expect(await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'logout'))).toHaveLength(0)
+  })
+})
+
+describe('createKobatoServerClient — the TimeoutLinkPlugin deadline over a real socket', () => {
+  it('cuts off a response whose body stalls after the headers arrived', async () => {
+    const stalled = createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      res.write('{"json":')
+    })
+    const port = await new Promise<number>((resolve) =>
+      stalled.listen(0, '127.0.0.1', () => resolve(unsafeCast<AddressInfo>(stalled.address()).port)),
+    )
+    try {
+      const { client } = createKobatoServerClient({
+        url: `http://127.0.0.1:${port}/rpc`,
+        request: new Request('https://sayaka.example/'),
+        requestTimeoutMs: 40,
+      })
+      const started = Date.now()
+      await expect(client.public.content.bootstrap()).rejects.toMatchObject({ name: 'TimeoutError' })
+      expect(Date.now() - started).toBeLessThan(2_000)
+    } finally {
+      stalled.closeAllConnections()
+      await new Promise<void>((resolve) => stalled.close(() => resolve()))
+    }
   })
 })

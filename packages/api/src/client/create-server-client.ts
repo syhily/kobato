@@ -3,16 +3,13 @@ import type { RouterContractClient } from '@orpc/contract'
 
 import { ANALYTICS_EVENT_HEADER } from '@kobato/api/client/analytics-event'
 import { createKobatoClient, type KobatoFetch, type KobatoRpcUrl } from '@kobato/api/client/create-client'
-import {
-  boundedUpstreamSignal,
-  DEFAULT_REQUEST_TIMEOUT_MS,
-  requestTimeoutMsForProcedure,
-} from '@kobato/api/client/request-timeout'
+import { DEFAULT_REQUEST_TIMEOUT_MS, requestTimeoutMsForProcedure } from '@kobato/api/client/request-timeout'
 import {
   type KobatoResourceStream,
   RESOURCE_STREAM_HEADER,
   resourceStreamKey,
 } from '@kobato/api/client/resource-stream'
+import { TimeoutLinkPlugin } from '@orpc/client/plugins'
 
 export interface KobatoServerClientOptions {
   url: KobatoRpcUrl
@@ -83,25 +80,18 @@ export function createKobatoServerClient(options: KobatoServerClientOptions): Ko
   const responseHeaders = new Headers()
   const resourceStreams = new Map<string, KobatoResourceStream>()
   const requestHeaders = forwardedHeaders(options.request, options.clientAddress, options.analyticsEventId)
+  const requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
   const client = createKobatoClient({
     url: options.url,
+    plugins: [new TimeoutLinkPlugin({ timeout: ({ path }) => requestTimeoutMsForProcedure(path, requestTimeoutMs) })],
     fetch: async (requestUrl, init, fetchOptions, path) => {
-      const bounded = boundedUpstreamSignal(
-        composeSignals(options.request.signal, fetchOptions.signal),
-        requestTimeoutMsForProcedure(path, options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
-      )
       const initWithSignal = Object.assign({}, init, {
-        signal: bounded.signal,
+        signal: composeSignals(options.request.signal, fetchOptions.signal),
       })
-      let response: Response
-      try {
-        response =
-          options.fetch !== undefined
-            ? await options.fetch(requestUrl, initWithSignal, fetchOptions, path)
-            : await globalThis.fetch(requestUrl, initWithSignal)
-      } finally {
-        bounded.release()
-      }
+      const response =
+        options.fetch !== undefined
+          ? await options.fetch(requestUrl, initWithSignal, fetchOptions, path)
+          : await globalThis.fetch(requestUrl, initWithSignal)
       for (const cookie of response.headers.getSetCookie()) {
         responseHeaders.append('Set-Cookie', cookie)
       }

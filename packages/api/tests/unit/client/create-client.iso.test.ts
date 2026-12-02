@@ -39,6 +39,14 @@ describe('api/client/create-client', () => {
     expect(linkOptions.current).not.toBeNull()
   })
 
+  it('hands caller-supplied link plugins to the RPCLink untouched', async () => {
+    const { createKobatoClient } = await loadFactory()
+    const plugin = { name: '~probe', init: (options: Record<string, unknown>) => options }
+    createKobatoClient({ url: 'https://example.com/rpc', plugins: [unsafeCast<never>(plugin)] })
+    const options = unsafeCast<{ plugins?: unknown[] }>(linkOptions.current)
+    expect(options.plugins).toEqual([plugin])
+  })
+
   it('splits a static full RPC URL into the link origin and url', async () => {
     const { createKobatoClient } = await loadFactory()
     createKobatoClient({ url: 'https://example.com/rpc' })
