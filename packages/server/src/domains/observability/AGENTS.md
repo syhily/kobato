@@ -47,12 +47,15 @@ server, never in the release bundle.
 ## Instrumentation (`infra/trace/`)
 
 - The facade is the no-op seam; only `runtime.ts` and `logs-runtime.ts` import the OTel SDK
-  (`apps/kobato/tests/arch/trace-sdk-boundary.test.ts`). The span vocabulary is closed: `http.server` (the middleware;
-  `/health` and `/ready` excluded, W3C context only), `orpc.<procedure>` (`http/orpc-trace.ts`), `db.sqlite.query`,
-  `db.duckdb.query` (the closed operation set of `runAnalyticsQuery`), `cache.lookup`, `http.client` (`safeFetch`),
-  `image.worker`, and `job.run` (the scheduler task key). Route templates come from `route-registry.ts`; `sanitize.ts`
-  is the closed attribute grammar — an undeclared key drops the attribute, and paths, queries, hosts, URLs, file paths,
-  entity IDs, expanded SQL, and bound values are never attributes.
+  (`apps/kobato/tests/arch/trace-sdk-boundary.test.ts`); `orpc-instrumentation.ts` reaches it solely through
+  `@orpc/opentelemetry`, which the runtime enables beside the provider (oRPC's built-in `~tracing` plugin then emits
+  `orpc.<group>/<domain>/<procedure>` with `find_procedure`, `decode_input`, `validate_input.N`, `middleware.N`, and
+  `handler` children, the inbound W3C context as parent). The span vocabulary is closed: `http.server` (the middleware;
+  `/health` and `/ready` excluded, W3C context only), the oRPC request span, `db.sqlite.query`, `db.duckdb.query` (the
+  closed operation set of `runAnalyticsQuery`), `cache.lookup`, `http.client` (`safeFetch`), `image.worker`, and
+  `job.run` (the scheduler task key). Route templates come from `route-registry.ts`; `sanitize.ts` is the closed
+  attribute grammar — an undeclared key drops the attribute, and paths, queries, hosts, URLs, file paths, entity IDs,
+  expanded SQL, and bound values are never attributes.
 - The metric catalog is closed: names in `floor/settings/telemetry/metrics.ts`, kinds and attribute sets in
   `infra/trace/metrics.ts`; an undeclared metric name, an undeclared attribute key, or a declared key with an invalid
   value drops the measurement, and non-finite values never reach the SDK. DELTA temporality (counters and histograms

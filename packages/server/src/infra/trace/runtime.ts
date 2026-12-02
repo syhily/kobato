@@ -41,6 +41,7 @@ import {
   sanitizeMetricAttributes,
   sanitizeMetricValue,
 } from '@kobato/server/infra/trace/metrics'
+import { startOrpcInstrumentation } from '@kobato/server/infra/trace/orpc-instrumentation'
 import {
   RUM_PRIVACY_VERIFY_TIMEOUT_MS,
   type FrontendPipelineVerifier,
@@ -49,7 +50,7 @@ import {
 import { traceResourceAttributes } from '@kobato/server/infra/trace/resource'
 import { projectError, sanitizeSpanAttribute, sanitizeSpanAttributes } from '@kobato/server/infra/trace/sanitize'
 import { startSqliteQueryTrace, stopSqliteQueryTrace } from '@kobato/server/infra/trace/sqlite'
-import { context, SpanKind as OtelSpanKind, SpanStatusCode, trace } from '@opentelemetry/api'
+import { context, propagation, SpanKind as OtelSpanKind, SpanStatusCode, trace } from '@opentelemetry/api'
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks'
 import { W3CTraceContextPropagator } from '@opentelemetry/core'
 import { AggregationTemporalityPreference, OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http'
@@ -104,6 +105,7 @@ export interface MetricObserverHooks {
 }
 
 export interface TraceLifecycleHooks {
+  startOrpcInstrumentation?: (provider: TracerProvider) => () => void
   startSqliteQueryTrace?: (options: { includeRedactedSql: boolean }) => void
   registerShutdownHook?: (hook: () => Promise<void>, priority: number) => void
   uninstallTraceDelegate?: (delegate: TraceDelegate) => void
@@ -482,6 +484,7 @@ function ensureContextManager(): void {
     const manager = new AsyncLocalStorageContextManager()
     manager.enable()
     context.setGlobalContextManager(manager)
+    propagation.setGlobalPropagator(new W3CTraceContextPropagator())
   } catch (error) {
     log.warn('Trace async context manager unavailable; span parentage may degrade', {
       error: error instanceof Error ? error.name : typeof error,
@@ -567,6 +570,7 @@ export async function startTraceRuntime(options: TraceRuntimeStartOptions): Prom
     return INERT_HANDLE
   }
 
+  const startOrpc = options.lifecycle?.startOrpcInstrumentation ?? startOrpcInstrumentation
   const startSqlite = options.lifecycle?.startSqliteQueryTrace ?? startSqliteQueryTrace
   const registerHook = options.lifecycle?.registerShutdownHook ?? registerShutdownHook
   const uninstallDelegate = options.lifecycle?.uninstallTraceDelegate ?? uninstallTraceDelegate
@@ -579,6 +583,7 @@ export async function startTraceRuntime(options: TraceRuntimeStartOptions): Prom
   let logPipeline: LogPipeline | null = null
   let delegate: TraceDelegate | null = null
   let delegateInstalled = false
+  let stopOrpcInstrumentation: (() => void) | null = null
   let sqliteAttempted = false
   let shutdownHook: (() => Promise<void>) | null = null
   let rolledBack = false
@@ -588,6 +593,11 @@ export async function startTraceRuntime(options: TraceRuntimeStartOptions): Prom
       () => {
         if (logPipeline !== null) {
           clearLogSink(logPipeline.sink)
+        }
+      },
+      () => {
+        if (stopOrpcInstrumentation !== null) {
+          stopOrpcInstrumentation()
         }
       },
       () => {
@@ -662,6 +672,7 @@ export async function startTraceRuntime(options: TraceRuntimeStartOptions): Prom
       await rollback()
       return INERT_HANDLE
     }
+    stopOrpcInstrumentation = startOrpc(provider)
 
     if (logPipeline !== null) {
       let installed = false

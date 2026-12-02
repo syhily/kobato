@@ -179,6 +179,8 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
       value?.disable()
       throw new Error('monitor disable failed')
     })
+    const stopOrpc = vi.fn()
+    const startOrpc = vi.fn(() => stopOrpc)
     const hookBaseline = __getLifecycleContainer().hooks.length
 
     const handle = await startTraceRuntime({
@@ -190,6 +192,7 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
         createGauge: () => fakeGauge(),
       },
       lifecycle: {
+        startOrpcInstrumentation: startOrpc,
         uninstallTraceDelegate: uninstall,
         unregisterShutdownHook: unregister,
         stopSqliteQueryTrace: stopSqlite,
@@ -198,10 +201,12 @@ describe('trace runtime lifecycle — stop cleanup isolation', () => {
     })
 
     expect(handle.started).toBe(true)
+    expect(startOrpc).toHaveBeenCalledTimes(1)
     expect(__getLifecycleContainer().hooks).toHaveLength(hookBaseline + 1)
 
     await expect(stopTraceRuntime()).resolves.toBeUndefined()
 
+    expect(stopOrpc).toHaveBeenCalledTimes(1)
     expect(uninstall).toHaveBeenCalledTimes(1)
     expect(unregister).toHaveBeenCalledTimes(1)
     expect(stopSqlite).toHaveBeenCalledTimes(1)
