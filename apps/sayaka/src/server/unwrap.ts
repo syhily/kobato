@@ -118,6 +118,7 @@ function resourceHeaders(
     cacheControl: string
     contentLanguage: string | null
     etag?: string
+    vary?: string
   },
   profile: ResourceProfile | undefined,
 ): Headers {
@@ -129,6 +130,9 @@ function resourceHeaders(
   }
   if (answer.etag !== undefined) {
     headers.set('ETag', answer.etag)
+  }
+  if (answer.vary !== undefined) {
+    headers.set('Vary', answer.vary)
   }
   if (profile !== undefined) {
     headers.set('X-Content-Type-Options', 'nosniff')

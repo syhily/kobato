@@ -1,3 +1,4 @@
+import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { Database } from '@kobato/db/sqlite/database'
 
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
@@ -11,6 +12,10 @@ const log = getLogger('kv.maintenance')
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
+const SWEEP_BYTE_CAPS: Partial<Record<CacheBucketId, number>> = {
+  imageVariant: 512 * 1024 * 1024,
+}
+
 export async function sweepExpiredKvEntries(db: Database): Promise<void> {
   const now = new Date()
   await purgeExpiredOneTimeTokens(db, now)
@@ -21,7 +26,7 @@ export async function sweepExpiredKvEntries(db: Database): Promise<void> {
 export async function sweepFileCache(now: number = Date.now()): Promise<void> {
   for (const declaration of CACHE_DECLARATIONS) {
     try {
-      await sweepBucket(declaration.id, now)
+      await sweepBucket(declaration.id, now, SWEEP_BYTE_CAPS[declaration.id])
     } catch (error) {
       log.warn('cache file sweep failed', { bucket: declaration.id, error })
     }

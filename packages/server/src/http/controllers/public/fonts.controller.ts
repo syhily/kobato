@@ -1,13 +1,12 @@
 import type { EmbeddedFontOutput } from '@kobato/api/contracts/public/fonts'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { EMBEDDED_FONT_ROUTE_PREFIX, parseAssetUrlPath } from '@kobato/api/floor/assets/asset-url'
 import { fontsContract } from '@kobato/api/rpc/public/fonts'
 import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
 import { s3StorageRedirect } from '@kobato/server/domains/storage/redirect'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { mediaFileAnswer } from '@kobato/server/http/media-resource'
+import { mediaAnswerOutput, mediaFileAnswer } from '@kobato/server/http/media-resource'
 import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
@@ -47,19 +46,17 @@ const embedded = impl.embedded.handler(async ({ input, context }): Promise<Embed
     contentNotFound()
   }
 
-  const answer = mediaFileAnswer(
-    lookup,
-    { ifNoneMatch: input.ifNoneMatch, range: input.range },
-    { contentType: contentTypeForKey(storageKey), cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL },
+  return mediaAnswerOutput(
+    context,
+    mediaFileAnswer(
+      lookup,
+      { ifNoneMatch: input.ifNoneMatch, range: input.range },
+      {
+        contentType: contentTypeForKey(storageKey),
+        cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL,
+      },
+    ),
   )
-  if (answer.kind === 'stream') {
-    context.responseHeaders.set(RESOURCE_STREAM_HEADER, String(answer.status))
-    for (const [name, value] of Object.entries(answer.headers)) {
-      context.responseHeaders.set(name, value)
-    }
-    return answer.output
-  }
-  return answer.answer
 })
 
 export const fontsRouter = impl.router({

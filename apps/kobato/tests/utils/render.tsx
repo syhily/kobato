@@ -1,4 +1,5 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ReactElement, ReactNode } from 'react'
 
 import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
@@ -23,11 +24,11 @@ export const testQueryClient = new QueryClient({
   },
 })
 
-export function renderToHtml(element: ReactElement): string {
+export function renderToHtml(element: ReactElement, options: { settings?: BlogSettingsBundle } = {}): string {
   return renderToString(
     <QueryClientProvider client={testQueryClient}>
       <ThemeProvider>
-        <BlogSettingsProvider value={TEST_BLOG_SETTINGS_BUNDLE}>
+        <BlogSettingsProvider value={options.settings ?? TEST_BLOG_SETTINGS_BUNDLE}>
           <DocumentFactsProvider value={TEST_DOCUMENT_FACTS}>
             <I18nProvider locale="zh-CN" messages={uiMessagesZhCN}>
               {element}

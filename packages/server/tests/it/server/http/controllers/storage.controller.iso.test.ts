@@ -2,18 +2,44 @@ import type { StorageObjectInput } from '@kobato/api/contracts/public/storage'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const { storageRouter } = await import('@kobato/server/http/controllers/public/storage.controller')
 const { __setStorageDirForTests } = await import('@kobato/server/infra/data-paths')
 const { RESOURCE_STREAM_HEADER } = await import('@kobato/api/client/resource-stream')
+
+const PHOTO_WIDTH = 96
+const PHOTO_HEIGHT = 48
+const PHOTO_JPEG = await sharp({
+  create: { width: PHOTO_WIDTH, height: PHOTO_HEIGHT, channels: 3, background: { r: 200, g: 120, b: 40 } },
+})
+  .jpeg({ quality: 90 })
+  .toBuffer()
+const ANIMATION_FRAMES = 3
+const ANIMATION_RAW = Buffer.alloc(PHOTO_WIDTH * PHOTO_HEIGHT * ANIMATION_FRAMES * 4)
+for (let frame = 0; frame < ANIMATION_FRAMES; frame += 1) {
+  for (let pixel = 0; pixel < PHOTO_WIDTH * PHOTO_HEIGHT; pixel += 1) {
+    const offset = (frame * PHOTO_WIDTH * PHOTO_HEIGHT + pixel) * 4
+    ANIMATION_RAW[offset] = (frame * 80) & 0xff
+    ANIMATION_RAW[offset + 1] = 120
+    ANIMATION_RAW[offset + 2] = 40
+    ANIMATION_RAW[offset + 3] = 255
+  }
+}
+const ANIMATED_WEBP = await sharp(ANIMATION_RAW, {
+  raw: { width: PHOTO_WIDTH, height: PHOTO_HEIGHT * ANIMATION_FRAMES, channels: 4, pageHeight: PHOTO_HEIGHT },
+})
+  .webp({ loop: 0, delay: 100 })
+  .toBuffer()
 
 const db = getTestDb()
 
@@ -34,6 +60,8 @@ beforeAll(() => {
   writeFileSync(`${root}/private/secret.txt`, 'shh')
   writeFileSync(`${root}/.env`, 'SECRET=1')
   writeFileSync(`${root}/images/.hidden`, 'hid')
+  writeFileSync(`${root}/images/photo.jpg`, PHOTO_JPEG)
+  writeFileSync(`${root}/images/banner.webp`, ANIMATED_WEBP)
 })
 
 afterAll(() => {
@@ -209,3 +237,158 @@ function unsafeCtxHeader(ctx: unknown, name: string): string | null {
   const headers = unsafeCast<{ responseHeaders: Headers }>(ctx).responseHeaders
   return headers.get(name)
 }
+
+const BROWSER_ACCEPT = 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8'
+
+async function readStream(stream: ReadableStream<Uint8Array>): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  for await (const chunk of stream) {
+    chunks.push(Buffer.from(chunk))
+  }
+  return Buffer.concat(chunks)
+}
+
+async function callTransform(input: StorageObjectInput) {
+  const ctx = makePublicCtx({ db })
+  const answer = await call(storageRouter.object, input, { context: ctx })
+  return { answer, ctx, header: (name: string) => unsafeCtxHeader(ctx, name) }
+}
+
+describe('storageRouter.object (local driver, w/h/q transforms)', () => {
+  beforeEach(() => {
+    seedStorageEnabled(false)
+  })
+
+  it('resizes and re-encodes a stored raster in the negotiated modern format with an Accept-varying answer', async () => {
+    const { answer, header } = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: '?w=24&h=12&q=70',
+      accept: BROWSER_ACCEPT,
+    })
+    expect(answer).toBeInstanceOf(ReadableStream)
+    expect(header(RESOURCE_STREAM_HEADER)).toBe('200')
+    expect(header('Content-Type')).toBe('image/avif')
+    expect(header('Vary')).toBe('Accept')
+    expect(header('ETag')).toMatch(/^"[0-9a-f]{32}"$/)
+    expect(header('Cache-Control')).toBe('public, max-age=31536000, immutable, no-transform')
+    expect(header('Accept-Ranges')).toBe('bytes')
+    expect(header('X-Content-Type-Options')).toBe('nosniff')
+    const meta = await sharp(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).metadata()
+    expect(meta.format).toBe('heif')
+    expect(meta.compression).toBe('av1')
+    expect(meta.width).toBe(24)
+    expect(meta.height).toBe(12)
+  })
+
+  it('keeps the source container for a client that accepts neither avif nor webp', async () => {
+    const { answer, header } = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: '?w=24&h=12',
+      accept: 'image/png,image/jpeg;q=0.9,*/*;q=0.8',
+    })
+    expect(header('Content-Type')).toBe('image/jpeg')
+    const meta = await sharp(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).metadata()
+    expect(meta.format).toBe('jpeg')
+    expect(meta.width).toBe(24)
+    expect(meta.height).toBe(12)
+  })
+
+  it('never enlarges a source smaller than the requested box', async () => {
+    const { answer } = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: `?w=1024&h=512`,
+      accept: 'image/webp',
+    })
+    const meta = await sharp(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).metadata()
+    expect(meta.width).toBe(PHOTO_WIDTH)
+    expect(meta.height).toBe(PHOTO_HEIGHT)
+  })
+
+  it('answers not-modified on a matching ETag and a byte range on the variant, both carrying Vary', async () => {
+    const first = await callTransform({ path: '/storage/images/photo.jpg', search: '?w=24&h=12', accept: 'image/webp' })
+    const etag = first.header('ETag')!
+    const cached = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: '?w=24&h=12',
+      accept: 'image/webp',
+      ifNoneMatch: etag,
+    })
+    expect(cached.answer).toEqual({
+      kind: 'not-modified',
+      etag,
+      contentType: 'image/webp',
+      cacheControl: 'public, max-age=31536000, immutable, no-transform',
+      contentLanguage: null,
+      vary: 'Accept',
+    })
+
+    const slice = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: '?w=24&h=12',
+      accept: 'image/webp',
+      range: 'bytes=0-3',
+    })
+    expect(slice.header(RESOURCE_STREAM_HEADER)).toBe('206')
+    expect(slice.header('Content-Length')).toBe('4')
+    const variantBytes = await readStream(unsafeCast<ReadableStream<Uint8Array>>(first.answer))
+    expect(slice.header('Content-Range')).toBe(`bytes 0-3/${variantBytes.length}`)
+    expect(slice.header('Vary')).toBe('Accept')
+
+    const unsatisfiable = await callTransform({
+      path: '/storage/images/photo.jpg',
+      search: '?w=24&h=12',
+      accept: 'image/webp',
+      range: 'bytes=999999-',
+    })
+    expect(unsatisfiable.answer).toMatchObject({ kind: 'range-not-satisfiable', etag, vary: 'Accept' })
+  })
+
+  it('serves the original bytes when the key is not a transformable raster or no complete w/h pair is present', async () => {
+    for (const input of [
+      { path: '/storage/branding/c.svg', search: '?w=8&h=8' },
+      { path: '/storage/images/photo.jpg', search: '?w=24' },
+      { path: '/storage/images/photo.jpg', search: '?w=99999&h=8' },
+      { path: '/storage/images/photo.jpg', search: '?w=8&h=8.5' },
+    ] as const) {
+      const { answer, header } = await callTransform({ ...input, accept: BROWSER_ACCEPT })
+      expect(header('Content-Type')).toBe(contentTypeForKey(input.path))
+      expect(header('Vary')).toBeNull()
+      expect(header('ETag')).toMatch(/^"\d+-\d+"$/)
+      expect(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).toEqual(
+        readFileSync(`${root}/${input.path.slice('/storage/'.length)}`),
+      )
+    }
+  })
+
+  it('answers a failed transform with the original bytes under a short freshness that still varies by Accept', async () => {
+    const { answer, header } = await callTransform({
+      path: '/storage/images/a.jpg',
+      search: '?w=8&h=8',
+      accept: BROWSER_ACCEPT,
+    })
+    expect(header(RESOURCE_STREAM_HEADER)).toBe('200')
+    expect(header('Content-Type')).toBe('image/jpeg')
+    expect(header('Cache-Control')).toBe('public, max-age=300, no-transform')
+    expect(header('Vary')).toBe('Accept')
+    expect(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).toEqual(Buffer.from('img'))
+  })
+
+  it('serves an animated source untouched rather than flattening it to its first frame', async () => {
+    const { answer, header } = await callTransform({
+      path: '/storage/images/banner.webp',
+      search: '?w=24&h=12',
+      accept: BROWSER_ACCEPT,
+    })
+    expect(header(RESOURCE_STREAM_HEADER)).toBe('200')
+    expect(header('Content-Type')).toBe('image/webp')
+    expect(header('Cache-Control')).toBe('public, max-age=31536000, immutable, no-transform')
+    expect(header('Vary')).toBeNull()
+    expect(await readStream(unsafeCast<ReadableStream<Uint8Array>>(answer))).toEqual(ANIMATED_WEBP)
+  })
+
+  it('keeps the namespace allowlist ahead of the transform', async () => {
+    await expect(
+      callTransform({ path: '/storage/private/secret.txt', search: '?w=8&h=8', accept: BROWSER_ACCEPT }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+})

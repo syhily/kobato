@@ -1,14 +1,21 @@
 import type { StorageObjectOutput } from '@kobato/api/contracts/public/storage'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
-import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { storageContract } from '@kobato/api/rpc/public/storage'
+import { resolveImageVariant } from '@kobato/server/domains/storage/image-variant'
 import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
 import { s3StorageRedirect } from '@kobato/server/domains/storage/redirect'
+import { parseTransformRequest } from '@kobato/server/domains/storage/transform-request'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { mediaFileAnswer } from '@kobato/server/http/media-resource'
+import {
+  mediaAnswerOutput,
+  mediaBodyAnswer,
+  mediaBufferBody,
+  mediaFileAnswer,
+} from '@kobato/server/http/media-resource'
 import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
+import { contentEtag } from '@kobato/server/infra/http/etag'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 
 const impl = implementPublic(storageContract)
@@ -16,6 +23,8 @@ const impl = implementPublic(storageContract)
 const STORAGE_ROUTE_PREFIX = '/storage/'
 
 const PUBLIC_STORAGE_PREFIXES = ['images/', 'musics/', 'branding/']
+
+const TRANSFORM_FAILURE_CACHE_CONTROL = 'public, max-age=300'
 
 function isPublicStorageKey(key: string): boolean {
   if (key === '') {
@@ -63,19 +72,31 @@ const object = impl.object.handler(async ({ input, context }): Promise<StorageOb
     contentNotFound()
   }
 
-  const answer = mediaFileAnswer(
-    lookup,
-    { ifNoneMatch: input.ifNoneMatch, range: input.range },
-    { contentType: contentTypeForKey(key), cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL },
-  )
-  if (answer.kind === 'stream') {
-    context.responseHeaders.set(RESOURCE_STREAM_HEADER, String(answer.status))
-    for (const [name, value] of Object.entries(answer.headers)) {
-      context.responseHeaders.set(name, value)
-    }
-    return answer.output
+  const headers = { ifNoneMatch: input.ifNoneMatch, range: input.range }
+  const original = { contentType: contentTypeForKey(key), cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL }
+  const transform = parseTransformRequest(input.search ?? '')
+  if (transform === null) {
+    return mediaAnswerOutput(context, mediaFileAnswer(lookup, headers, original))
   }
-  return answer.answer
+
+  const resolution = await resolveImageVariant(lookup, key, transform, input.accept)
+  if (resolution.kind === 'failed') {
+    return mediaAnswerOutput(
+      context,
+      mediaFileAnswer(lookup, headers, { ...original, cacheControl: TRANSFORM_FAILURE_CACHE_CONTROL, vary: 'Accept' }),
+    )
+  }
+  if (resolution.kind === 'passthrough') {
+    return mediaAnswerOutput(context, mediaFileAnswer(lookup, headers, original))
+  }
+  return mediaAnswerOutput(
+    context,
+    mediaBodyAnswer(mediaBufferBody(resolution.buffer, contentEtag(resolution.buffer)), headers, {
+      contentType: resolution.contentType,
+      cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL,
+      vary: 'Accept',
+    }),
+  )
 })
 
 export const storageRouter = impl.router({

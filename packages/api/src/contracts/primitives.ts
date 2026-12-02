@@ -19,6 +19,7 @@ export const resourceRepresentationSchema = z.object({
   contentType: z.string(),
   cacheControl: z.string(),
   contentLanguage: z.string().nullable(),
+  vary: z.string().optional(),
 })
 export type ResourceRepresentation = z.infer<typeof resourceRepresentationSchema>
 

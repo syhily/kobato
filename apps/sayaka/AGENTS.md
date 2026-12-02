@@ -88,8 +88,10 @@ reaches nothing of kobato besides `@kobato/sdk`, `@kobato/api`, and the shared `
   signal → 200 with body/content type/ETag/Cache-Control/Content-Language, `not-modified` → 304 with the same header
   profile, `redirect` → 302 + Location, `range-not-satisfiable` → 416, `ORPCError('NOT_FOUND')` → 404, `BAD_REQUEST` →
   empty 400, `TOO_MANY_REQUESTS`/`SERVICE_UNAVAILABLE` → 429/503) — never a per-route copy. The `profile` option carries
-  the family header constants: `'binary'` sets `X-Content-Type-Options: nosniff`, `'media'` adds `Accept-Ranges: bytes`.
-  A streaming answer never buffers: the media routes read the transport capture (`takeResourceStream(procedure)`) and
+  the family header constants: `'binary'` sets `X-Content-Type-Options: nosniff`, `'media'` adds `Accept-Ranges: bytes`;
+  a representation's `vary` is relayed as the `Vary` header (the local-driver image variants are negotiated by `Accept`,
+  so the storage route forwards the inbound `Accept` as the `accept` input beside the validators and the query). A
+  streaming answer never buffers: the media routes read the transport capture (`takeResourceStream(procedure)`) and
   build the browser `Response` from it directly, aborted with the inbound signal. Every leaf procedure promise still
   goes through `sinkUnhandledRejection`. The `ok` ETag is the strong procedure tag; sayaka's `compress()` weakens it on
   gzipped 200s exactly as kobato's perimeter did. A known change of the split: every resource request also runs the root

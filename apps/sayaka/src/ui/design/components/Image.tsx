@@ -22,6 +22,7 @@ export interface RawImageProps extends Omit<
   assetHost?: string
   urlTemplate?: string
   siteOrigin?: string
+  localTransforms?: boolean
   fit?: 'cover'
   fill?: boolean
   radius?: 'base' | 'sm' | 'md' | 'lg' | 'full' | 'none'
@@ -43,6 +44,7 @@ export function RawImage({
   assetHost,
   urlTemplate,
   siteOrigin,
+  localTransforms,
   loading = 'lazy',
   decoding = 'async',
   className,
@@ -60,7 +62,16 @@ export function RawImage({
   const thumbhashUrl = useThumbhashBackground(thumbhash, loaded)
   const srcset =
     sizes !== undefined && sizes !== ''
-      ? getImageSrcset({ src, width, height, quality, assetHost: assetHost ?? '', urlTemplate, siteOrigin })
+      ? getImageSrcset({
+          src,
+          width,
+          height,
+          quality,
+          assetHost: assetHost ?? '',
+          urlTemplate,
+          siteOrigin,
+          localTransforms,
+        })
       : undefined
   const thumbhashStyle: { [key: `--${string}`]: string | undefined } = {
     '--thumbhash-bg': thumbhashUrl === undefined ? undefined : `url("${thumbhashUrl}")`,
@@ -70,7 +81,16 @@ export function RawImage({
     <img
       {...rest}
       ref={ref}
-      src={getImageUrl({ src, width, height, quality, assetHost: assetHost ?? '', urlTemplate, siteOrigin })}
+      src={getImageUrl({
+        src,
+        width,
+        height,
+        quality,
+        assetHost: assetHost ?? '',
+        urlTemplate,
+        siteOrigin,
+        localTransforms,
+      })}
       alt={alt}
       width={width}
       height={height}
@@ -101,8 +121,16 @@ export function RawImage({
   )
 }
 
-export function Image(props: Omit<RawImageProps, 'assetHost' | 'urlTemplate' | 'siteOrigin'>) {
+export function Image(props: Omit<RawImageProps, 'assetHost' | 'urlTemplate' | 'localTransforms' | 'siteOrigin'>) {
   const { asset, storage } = useAssetsSettings()
   const { website } = useSiteIdentity()
-  return <RawImage {...props} assetHost={asset.host} urlTemplate={storage.urlTemplate} siteOrigin={website} />
+  return (
+    <RawImage
+      {...props}
+      assetHost={asset.host}
+      urlTemplate={storage.urlTemplate}
+      localTransforms={!storage.enabled}
+      siteOrigin={website}
+    />
+  )
 }

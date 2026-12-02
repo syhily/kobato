@@ -28,5 +28,16 @@ S3 is configured on the assets settings section; first-time saves of `assets.sto
   `SERVICE_UNAVAILABLE`); the CDN transform template is applied AT THAT BOUNDARY — clients signal transform intent with
   `w`/`h`/`q` params on the site-owned URL and the redirect substitutes them. Local-driver reads go through
   `domains/storage/local-object.ts` and the shared answer builder `http/media-resource.ts`.
+- Both drivers read the transform intent through the one parser, `domains/storage/transform-request.ts` (a `w`/`h` pair
+  within 4096 px; `q` optional). On the local driver the pair is answered by sharp instead of a redirect:
+  `domains/storage/image-variant.ts` resizes to cover without enlarging, negotiates the container from the forwarded
+  `Accept` by quality weight (avif, then webp, then the source container; the request's `q` defaults to 80), runs in the
+  image worker pool as `storage.variant`, and caches the bytes in the fixed `imageVariant` cache bucket keyed on the
+  source key and etag plus the size, quality, and container (30-day TTL; the hourly sweep evicts the oldest entries past
+  the byte cap declared in `infra/cache/kv-maintenance.ts`). Only single-frame jpeg/png/webp/avif keys transform — gif,
+  svg, animated sources, and an incomplete pair answer the original bytes with their immutable profile, while a
+  transform that FAILS answers the original bytes under a five-minute freshness, still `Vary: Accept`, so a transient
+  worker outage is never baked into a cache. The front-ends emit the params for site-owned srcs whenever the template is
+  set or the local driver is primary (`localTransforms` in `@kobato/api/floor/assets/images`).
 - Boundaries that must be absolute (feeds, OG meta) absolutize srcs while computing `bodyHtmlFeed`.
   `asset-url-backfill.ts` rewrites legacy references once at boot and after each completed storage migration.

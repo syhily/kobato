@@ -8,6 +8,9 @@ import sharp from 'sharp'
 
 const THUMBHASH_MAX_DIMENSION = 100
 const MAX_INPUT_PIXELS = 50_000_000
+const AVIF_QUALITY_SCALE = 0.75
+const AVIF_EFFORT = 2
+const WEBP_EFFORT = 4
 
 export interface ProcessImageResize {
   width: number
@@ -29,17 +32,29 @@ export interface ProcessedImage {
   thumbhash: string
 }
 
-export interface WorkerRequest {
-  type: 'process'
-  id: number
-  input: ProcessImageInput
+export type TransformImageFormat = 'jpeg' | 'png' | 'webp' | 'avif'
+
+export interface TransformImageInput {
+  buffer: Buffer
+  width: number
+  height: number
+  quality: number
+  format: TransformImageFormat
 }
+
+export type TransformedImage = { kind: 'image'; buffer: Buffer } | { kind: 'passthrough' }
+
+export type WorkerJob =
+  | { type: 'process'; input: ProcessImageInput }
+  | { type: 'transform'; input: TransformImageInput }
+
+export type WorkerRequest = WorkerJob & { id: number }
 
 export interface WorkerOkResponse {
   type: 'process:result'
   id: number
   ok: true
-  result: ProcessedImage
+  result: ProcessedImage | TransformedImage
 }
 
 export interface WorkerErrResponse {
@@ -90,17 +105,37 @@ const REENCODE_FAILED = {
   fallbackMessage: 'Re-encoding the image failed',
 } as const
 
-export async function processImageInWorker(input: ProcessImageInput): Promise<ProcessedImage> {
+export const TRANSFORM_CONTENT_TYPE: Record<TransformImageFormat, string> = {
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  avif: 'image/avif',
+}
+
+function unreadableError(error: unknown): WorkerDomainError {
+  return new WorkerDomainError(
+    'BAD_REQUEST',
+    UNREADABLE.fallbackMessage,
+    [{ message: error instanceof Error ? error.message : String(error) }],
+    UNREADABLE,
+  )
+}
+
+function reencodeFailedError(error: unknown): WorkerDomainError {
+  return new WorkerDomainError(
+    'BAD_REQUEST',
+    REENCODE_FAILED.fallbackMessage,
+    [{ message: error instanceof Error ? error.message : String(error) }],
+    REENCODE_FAILED,
+  )
+}
+
+async function decodeImage(buffer: Buffer): Promise<{ pipeline: Sharp; pages: number }> {
   let inputMeta: Metadata
   try {
-    inputMeta = await sharp(input.buffer, { failOn: 'error' }).metadata()
+    inputMeta = await sharp(buffer, { failOn: 'error' }).metadata()
   } catch (error) {
-    throw new WorkerDomainError(
-      'BAD_REQUEST',
-      UNREADABLE.fallbackMessage,
-      [{ message: error instanceof Error ? error.message : String(error) }],
-      UNREADABLE,
-    )
+    throw unreadableError(error)
   }
   const inputWidth = inputMeta.width ?? 0
   const inputHeight = inputMeta.height ?? 0
@@ -111,21 +146,22 @@ export async function processImageInWorker(input: ProcessImageInput): Promise<Pr
     throw new WorkerDomainError('BAD_REQUEST', TOO_LARGE.fallbackMessage, undefined, TOO_LARGE)
   }
 
-  let pipeline: Sharp
   try {
-    pipeline = sharp(input.buffer, {
-      failOn: 'error',
-      limitInputPixels: MAX_INPUT_PIXELS,
-      sequentialRead: true,
-    }).rotate()
+    return {
+      pipeline: sharp(buffer, {
+        failOn: 'error',
+        limitInputPixels: MAX_INPUT_PIXELS,
+        sequentialRead: true,
+      }).rotate(),
+      pages: inputMeta.pages ?? 1,
+    }
   } catch (error) {
-    throw new WorkerDomainError(
-      'BAD_REQUEST',
-      UNREADABLE.fallbackMessage,
-      [{ message: error instanceof Error ? error.message : String(error) }],
-      UNREADABLE,
-    )
+    throw unreadableError(error)
   }
+}
+
+export async function processImageInWorker(input: ProcessImageInput): Promise<ProcessedImage> {
+  const { pipeline } = await decodeImage(input.buffer)
 
   let normalisedBuffer: Buffer
   try {
@@ -140,12 +176,7 @@ export async function processImageInWorker(input: ProcessImageInput): Promise<Pr
     }
     normalisedBuffer = await staged.jpeg({ quality: input.jpegQuality, mozjpeg: true, progressive: true }).toBuffer()
   } catch (error) {
-    throw new WorkerDomainError(
-      'BAD_REQUEST',
-      REENCODE_FAILED.fallbackMessage,
-      [{ message: error instanceof Error ? error.message : String(error) }],
-      REENCODE_FAILED,
-    )
+    throw reencodeFailedError(error)
   }
 
   const normalisedMeta = await sharp(normalisedBuffer, { failOn: 'error' }).metadata()
@@ -163,6 +194,38 @@ export async function processImageInWorker(input: ProcessImageInput): Promise<Pr
     height,
     byteSize: normalisedBuffer.byteLength,
     thumbhash,
+  }
+}
+
+export async function transformImageInWorker(input: TransformImageInput): Promise<TransformedImage> {
+  const { pipeline, pages } = await decodeImage(input.buffer)
+  if (pages > 1) {
+    return { kind: 'passthrough' }
+  }
+
+  try {
+    const staged = pipeline.resize({
+      width: input.width,
+      height: input.height,
+      fit: 'cover',
+      withoutEnlargement: true,
+    })
+    return { kind: 'image', buffer: await encodeTransform(staged, input.format, input.quality).toBuffer() }
+  } catch (error) {
+    throw reencodeFailedError(error)
+  }
+}
+
+function encodeTransform(pipeline: Sharp, format: TransformImageFormat, quality: number): Sharp {
+  switch (format) {
+    case 'jpeg':
+      return pipeline.jpeg({ quality, mozjpeg: true, progressive: true })
+    case 'png':
+      return pipeline.png({ compressionLevel: 9, ...(quality < 100 ? { palette: true, quality } : {}) })
+    case 'webp':
+      return pipeline.webp({ quality, effort: WEBP_EFFORT })
+    case 'avif':
+      return pipeline.avif({ quality: Math.round(quality * AVIF_QUALITY_SCALE), effort: AVIF_EFFORT })
   }
 }
 
@@ -200,7 +263,7 @@ if (parentPort !== null) {
   const port = parentPort
 
   port.on('message', (msg: WorkerRequest) => {
-    if (msg?.type !== 'process') {
+    if (msg?.type !== 'process' && msg?.type !== 'transform') {
       return
     }
     void handle(msg)
@@ -221,7 +284,8 @@ if (parentPort !== null) {
 
 async function handle(req: WorkerRequest): Promise<WorkerResponse> {
   try {
-    const result = await processImageInWorker(req.input)
+    const result =
+      req.type === 'transform' ? await transformImageInWorker(req.input) : await processImageInWorker(req.input)
     return {
       type: 'process:result',
       id: req.id,

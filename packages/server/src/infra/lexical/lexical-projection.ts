@@ -85,6 +85,7 @@ function imageRenderEnv(): KobatoImageRenderEnv {
   return {
     assetHost: assets.asset.host,
     urlTemplate: assets.storage.urlTemplate,
+    localTransforms: !assets.storage.enabled,
     siteOrigin: requireSettingsSection('siteIdentity').website,
   }
 }

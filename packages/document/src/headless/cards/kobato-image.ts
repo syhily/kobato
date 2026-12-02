@@ -52,6 +52,7 @@ export const IMAGE_RENDER_ENV_META_KIND = 'kobato:image-render-env'
 export interface KobatoImageRenderEnv {
   assetHost: string
   urlTemplate?: string | undefined
+  localTransforms?: boolean | undefined
   siteOrigin?: string | undefined
 }
 
@@ -127,6 +128,7 @@ export function renderKobatoImageNode(node: KobatoImageDataset, context: CardRen
       height,
       assetHost: env.assetHost,
       urlTemplate: env.urlTemplate,
+      localTransforms: env.localTransforms,
       siteOrigin: env.siteOrigin,
       breakpoints: [...KOBATO_IMAGE_SRCSET_BREAKPOINTS],
     })

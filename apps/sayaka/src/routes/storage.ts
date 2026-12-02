@@ -12,6 +12,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         path: url.pathname,
         ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
         range: request.headers.get('range') ?? undefined,
+        accept: request.headers.get('accept') ?? undefined,
         search: url.search,
       }),
     ),

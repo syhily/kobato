@@ -74,6 +74,14 @@ export const CACHE_DECLARATIONS = [
     defaultTtlSeconds: 15 * 60,
     tunable: false,
   },
+  {
+    id: 'imageVariant',
+    labelId: 'admin.cache.imageVariant.label',
+    descriptionId: 'admin.cache.imageVariant.description',
+    defaultPrefix: 'image-variant:',
+    defaultTtlSeconds: 60 * 60 * 24 * 30,
+    tunable: false,
+  },
 ] as const satisfies readonly CacheDeclaration[]
 
 export const FIXED_CACHE_PREFIXES: readonly string[] = CACHE_DECLARATIONS.filter((entry) => !entry.tunable).map(

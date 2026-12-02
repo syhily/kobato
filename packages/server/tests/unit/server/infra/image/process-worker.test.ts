@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 type SharpInstance = {
   rotate: () => SharpInstance
@@ -81,8 +81,10 @@ vi.mock('@kobato/api/floor/assets/thumbhash', () => ({
 
 import {
   processImageInWorker,
+  transformImageInWorker,
   WorkerDomainError,
   type ProcessImageInput,
+  type TransformImageInput,
 } from '@kobato/server/infra/image/process-worker'
 
 async function run(input: Partial<ProcessImageInput> = {}) {
@@ -162,5 +164,104 @@ describe('infra/image/process-worker — processImageInWorker', () => {
     expect(err.message).toBe('boom')
     expect(err.issues).toEqual([{ message: 'x' }])
     expect(err.name).toBe('DomainError')
+  })
+})
+
+interface TransformCalls {
+  resize?: unknown
+  encoder?: string
+  encodeOptions?: unknown
+}
+
+function mockTransformSharp(
+  calls: TransformCalls,
+  opts: { width?: number; height?: number; pages?: number; failEncode?: boolean } = {},
+) {
+  const encode = (name: string, options: unknown) => {
+    calls.encoder = name
+    calls.encodeOptions = options
+    return {
+      toBuffer: async () => {
+        if (opts.failEncode) {
+          throw new Error('encode fail')
+        }
+        return Buffer.from([1, 2, 3])
+      },
+    }
+  }
+  const staged = {
+    rotate: () => staged,
+    resize: (resizeOptions: unknown) => {
+      calls.resize = resizeOptions
+      return staged
+    },
+    jpeg: (options: unknown) => encode('jpeg', options),
+    png: (options: unknown) => encode('png', options),
+    webp: (options: unknown) => encode('webp', options),
+    avif: (options: unknown) => encode('avif', options),
+    metadata: async () => ({ width: opts.width ?? 320, height: opts.height ?? 240, pages: opts.pages }),
+  }
+  return () => staged
+}
+
+const transformCalls: TransformCalls = {}
+
+async function runTransform(overrides: Partial<TransformImageInput> = {}) {
+  return transformImageInWorker({
+    buffer: Buffer.from('img'),
+    width: 160,
+    height: 120,
+    quality: 80,
+    format: 'jpeg',
+    ...overrides,
+  })
+}
+
+describe('infra/image/process-worker — transformImageInWorker', () => {
+  beforeEach(() => {
+    transformCalls.resize = undefined
+    transformCalls.encoder = undefined
+    transformCalls.encodeOptions = undefined
+  })
+
+  it('resizes to cover without enlarging and returns the encoded bytes', async () => {
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls))
+    const result = await runTransform()
+    expect(transformCalls.resize).toEqual({ width: 160, height: 120, fit: 'cover', withoutEnlargement: true })
+    expect(transformCalls.encoder).toBe('jpeg')
+    expect(transformCalls.encodeOptions).toEqual({ quality: 80, mozjpeg: true, progressive: true })
+    expect(result).toEqual({ kind: 'image', buffer: Buffer.from([1, 2, 3]) })
+  })
+
+  it('encodes webp at the requested quality and avif on its own quality scale', async () => {
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls))
+    await runTransform({ format: 'webp' })
+    expect(transformCalls.encodeOptions).toEqual({ quality: 80, effort: 4 })
+    await runTransform({ format: 'avif' })
+    expect(transformCalls.encodeOptions).toEqual({ quality: 60, effort: 2 })
+  })
+
+  it('keeps png lossless at quality 100 and quantises below it', async () => {
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls))
+    await runTransform({ format: 'png', quality: 100 })
+    expect(transformCalls.encodeOptions).toEqual({ compressionLevel: 9 })
+    await runTransform({ format: 'png', quality: 80 })
+    expect(transformCalls.encodeOptions).toEqual({ compressionLevel: 9, palette: true, quality: 80 })
+  })
+
+  it('passes a multi-frame source through untouched instead of flattening it to one frame', async () => {
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls, { pages: 3 }))
+    expect(await runTransform()).toEqual({ kind: 'passthrough' })
+    expect(transformCalls.resize).toBeUndefined()
+    expect(transformCalls.encoder).toBeUndefined()
+  })
+
+  it('rejects oversized inputs through the shared decode guard and failed encodes with the re-encode descriptor', async () => {
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls, { width: 10_000, height: 10_000 }))
+    await expect(runTransform()).rejects.toMatchObject({ descriptor: { messageKey: 'images.error.worker.tooLarge' } })
+    sharpMock.fn.__setMock(mockTransformSharp(transformCalls, { failEncode: true }))
+    await expect(runTransform()).rejects.toMatchObject({
+      descriptor: { messageKey: 'images.error.worker.reencodeFailed' },
+    })
   })
 })

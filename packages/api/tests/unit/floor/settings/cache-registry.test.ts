@@ -14,6 +14,18 @@ describe('settings/cache-registry — neutral metadata', () => {
     expect(FIXED_CACHE_PREFIXES).toContain('feed:xml:')
   })
 
+  it('declares the local image variant bucket as a fixed thirty-day bucket', () => {
+    const variants = CACHE_DECLARATIONS.find((entry) => entry.id === 'imageVariant')
+    expect(variants).toMatchObject({
+      defaultPrefix: 'image-variant:',
+      defaultTtlSeconds: 60 * 60 * 24 * 30,
+      tunable: false,
+    })
+    expect(FIXED_CACHE_PREFIXES).toContain('image-variant:')
+    expect(tZhCN(variants!.labelId)).toBe('本地图片变体缓存')
+    expect(tEnUS(variants!.descriptionId, { prefix: 'image-variant:' })).toContain('image-variant:<key>:<source etag>')
+  })
+
   it('resolves each label per locale', () => {
     const og = CACHE_DECLARATIONS.find((entry) => entry.id === 'og')
     expect(og).toBeDefined()

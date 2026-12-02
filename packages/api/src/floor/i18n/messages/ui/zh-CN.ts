@@ -370,6 +370,9 @@ export const uiMessagesZhCN = {
   'admin.cache.githubRelease.description':
     "GitHub Releases API 的查询结果，键形如 {prefix}'<owner>'/'<repo>'/'<endpoint>'。短 TTL 仅用于削减重复外呼，到期后自动重新请求。",
   'admin.cache.githubRelease.label': 'GitHub 版本缓存',
+  'admin.cache.imageVariant.description':
+    "本地存储下 `/storage/…?w=&h=` 缩放并转码后的图片，键形如 {prefix}'<key>':'<源文件 etag>':'<尺寸>':'<质量>':'<格式>'。30 天后自动失效；桶体积超过上限时淘汰最旧的条目。",
+  'admin.cache.imageVariant.label': '本地图片变体缓存',
   'admin.cache.og.description':
     "/images/og/:slug.png 的渲染结果，键形如 {prefix}'<slug>'-'<hash>'。修改 OG 尺寸或文章封面 / 摘要后清理。",
   'admin.cache.og.label': 'OG 图缓存',

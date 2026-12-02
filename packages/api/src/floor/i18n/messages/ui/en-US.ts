@@ -376,6 +376,9 @@ export const uiMessagesEnUS = {
   'admin.cache.githubRelease.description':
     "GitHub Releases API responses, keyed like {prefix}'<owner>'/'<repo>'/'<endpoint>'. The short TTL only trims repeated outbound calls; expired entries refetch automatically.",
   'admin.cache.githubRelease.label': 'GitHub release cache',
+  'admin.cache.imageVariant.description':
+    "Resized and re-encoded answers of `/storage/…?w=&h=` on local storage, keyed like {prefix}'<key>':'<source etag>':'<size>':'<quality>':'<format>'. Entries expire after 30 days and the oldest are evicted once the bucket exceeds its size cap.",
+  'admin.cache.imageVariant.label': 'Local image variant cache',
   'admin.cache.og.description':
     "Rendered output of `/images/og/:slug.png`, keyed like {prefix}'<slug>'-'<hash>'. Clear after changing the OG size, cover or excerpt.",
   'admin.cache.og.label': 'OG image cache',

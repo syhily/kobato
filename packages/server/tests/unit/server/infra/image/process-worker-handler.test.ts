@@ -122,3 +122,42 @@ describe('infra/image/process-worker — worker message handler', () => {
     expect(postMessage).not.toHaveBeenCalled()
   })
 })
+
+describe('infra/image/process-worker — transform message handler', () => {
+  it('posts an ok response for a valid transform request', async () => {
+    const staged = {
+      rotate: () => staged,
+      resize: () => staged,
+      metadata: async () => ({ width: 320, height: 240 }),
+      jpeg: () => ({ toBuffer: async () => Buffer.from([9, 8]) }),
+    }
+    sharpMock.fn.__setMock(() => staged)
+    await importWorker()
+    port.emit('message', {
+      type: 'transform',
+      id: 11,
+      input: { buffer: Buffer.from('img'), width: 160, height: 120, quality: 80, format: 'jpeg' },
+    })
+    await new Promise((r) => setImmediate(r))
+    expect(postMessage).toHaveBeenCalledTimes(1)
+    expect(postMessage.mock.calls[0]![0]).toMatchObject({
+      type: 'process:result',
+      id: 11,
+      ok: true,
+      result: { kind: 'image', buffer: Buffer.from([9, 8]) },
+    })
+  })
+
+  it('posts an error response for a transform request the decoder rejects', async () => {
+    sharpMock.fn.__setMock(mockSharp({ width: 0, height: 0 }))
+    await importWorker()
+    port.emit('message', {
+      type: 'transform',
+      id: 12,
+      input: { buffer: Buffer.from('bad'), width: 160, height: 120, quality: 80, format: 'webp' },
+    })
+    await new Promise((r) => setImmediate(r))
+    expect(postMessage).toHaveBeenCalledTimes(1)
+    expect(postMessage.mock.calls[0]![0]).toMatchObject({ id: 12, ok: false, error: { code: 'BAD_REQUEST' } })
+  })
+})

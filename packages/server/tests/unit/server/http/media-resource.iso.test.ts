@@ -1,6 +1,7 @@
 import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
-import { mediaFileAnswer, parseByteRange } from '@kobato/server/http/media-resource'
+import { mediaBodyAnswer, mediaBufferBody, mediaFileAnswer, parseByteRange } from '@kobato/server/http/media-resource'
 import { __setStorageDirForTests } from '@kobato/server/infra/data-paths'
+import { Buffer } from 'node:buffer'
 import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -201,3 +202,80 @@ async function readBody(answer: ReturnType<typeof mediaFileAnswer>): Promise<str
   }
   return chunks.join('')
 }
+
+describe('mediaBodyAnswer', () => {
+  const BODY = Buffer.from('hello world')
+  const REPRESENTATION = {
+    contentType: 'image/webp',
+    cacheControl: 'public, max-age=31536000, immutable',
+    vary: 'Accept',
+  }
+  const answer = (overrides: { ifNoneMatch?: string; range?: string } = {}) =>
+    mediaBodyAnswer(
+      mediaBufferBody(BODY, '"tag"'),
+      { ifNoneMatch: undefined, range: undefined, ...overrides },
+      REPRESENTATION,
+    )
+
+  it('streams the whole buffer with the representation headers and Vary', async () => {
+    const result = answer()
+    if (result.kind !== 'stream') {
+      throw new Error(`expected a stream answer, got ${result.kind}`)
+    }
+    expect(result.status).toBe(200)
+    expect(result.headers).toEqual({
+      'Content-Type': 'image/webp',
+      'Cache-Control': 'public, max-age=31536000, immutable, no-transform',
+      ETag: '"tag"',
+      'Accept-Ranges': 'bytes',
+      'X-Content-Type-Options': 'nosniff',
+      Vary: 'Accept',
+      'Content-Length': '11',
+    })
+    expect(await readBody(result)).toBe('hello world')
+  })
+
+  it('slices a range out of the buffer and reports the full length', async () => {
+    const result = answer({ range: 'bytes=6-10' })
+    if (result.kind !== 'stream') {
+      throw new Error(`expected a stream answer, got ${result.kind}`)
+    }
+    expect(result.status).toBe(206)
+    expect(result.headers['Content-Range']).toBe('bytes 6-10/11')
+    expect(result.headers['Content-Length']).toBe('5')
+    expect(await readBody(result)).toBe('world')
+  })
+
+  it('carries Vary on the not-modified and range-not-satisfiable envelopes', () => {
+    expect(answer({ ifNoneMatch: '"tag"' })).toEqual({
+      kind: 'not-modified',
+      answer: {
+        kind: 'not-modified',
+        etag: '"tag"',
+        contentType: 'image/webp',
+        cacheControl: 'public, max-age=31536000, immutable, no-transform',
+        contentLanguage: null,
+        vary: 'Accept',
+      },
+    })
+    expect(answer({ range: 'bytes=50-60' })).toMatchObject({
+      kind: 'range-not-satisfiable',
+      answer: { contentRange: 'bytes */11', vary: 'Accept' },
+    })
+  })
+
+  it('omits Vary entirely when the representation does not vary', () => {
+    const result = mediaBodyAnswer(
+      mediaBufferBody(BODY, '"tag"'),
+      { ifNoneMatch: undefined, range: undefined },
+      {
+        contentType: 'image/jpeg',
+        cacheControl: 'public, max-age=31536000, immutable',
+      },
+    )
+    if (result.kind !== 'stream') {
+      throw new Error(`expected a stream answer, got ${result.kind}`)
+    }
+    expect(result.headers).not.toHaveProperty('Vary')
+  })
+})

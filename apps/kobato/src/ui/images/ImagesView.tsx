@@ -203,6 +203,7 @@ export function ImagesView() {
                 images={allImages}
                 assetHost={asset.host}
                 urlTemplate={storage.urlTemplate}
+                localTransforms={!storage.enabled}
                 siteOrigin={website}
                 onSelect={setSelectedImage}
                 sentinelRef={sentinelRef}

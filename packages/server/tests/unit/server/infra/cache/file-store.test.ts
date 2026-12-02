@@ -10,11 +10,12 @@ import {
   setItem,
   setItemRaw,
   statBucket,
+  sweepBucket,
   wipeCache,
 } from '@kobato/server/infra/cache/file-store'
 import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
-import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -228,6 +229,55 @@ describe('generation counter and counter-bucket clear', () => {
     expect(await clearBucketEntries('githubRelease')).toBe(2)
     await expect(countEntryFiles('githubRelease')).resolves.toBe(0)
     await expect(readGeneration('githubRelease')).resolves.toBe(1)
+  })
+})
+
+describe('sweepBucket', () => {
+  const bucket = 'imageVariant'
+  const BASE_MS = Date.now() - 3 * 60 * 60 * 1000
+
+  beforeEach(async () => {
+    await rm(bucketPath(bucket), { recursive: true, force: true })
+  })
+
+  afterAll(async () => {
+    await rm(bucketPath(bucket), { recursive: true, force: true })
+  })
+
+  async function seedOrderedEntries(): Promise<void> {
+    await setItemRaw(bucket, 'probe:oldest', Buffer.alloc(600), { ttlSeconds: 3600 })
+    await setItemRaw(bucket, 'probe:middle', Buffer.alloc(600), { ttlSeconds: 3600 })
+    await setItemRaw(bucket, 'probe:newest', Buffer.alloc(600), { ttlSeconds: 3600 })
+    for (const [index, key] of ['probe:oldest', 'probe:middle', 'probe:newest'].entries()) {
+      const at = new Date(BASE_MS + index * 60_000)
+      await utimes(expectedEntryPath(bucket, key), at, at)
+    }
+  }
+
+  it('leaves every live entry alone while the bucket stays under its byte cap', async () => {
+    await seedOrderedEntries()
+    await sweepBucket(bucket, Date.now(), 4096)
+    expect(await statBucket(bucket)).toMatchObject({ keyCount: 3 })
+  })
+
+  it('evicts the oldest entries first until the bucket fits the cap', async () => {
+    await seedOrderedEntries()
+    await sweepBucket(bucket, Date.now(), 1_300)
+    expect(await getItemRawWithExpiry(bucket, 'probe:oldest')).toBeNull()
+    expect(await getItemRawWithExpiry(bucket, 'probe:middle')).not.toBeNull()
+    expect(await getItemRawWithExpiry(bucket, 'probe:newest')).not.toBeNull()
+
+    await sweepBucket(bucket, Date.now(), 700)
+    expect(await getItemRawWithExpiry(bucket, 'probe:middle')).toBeNull()
+    expect(await getItemRawWithExpiry(bucket, 'probe:newest')).not.toBeNull()
+  })
+
+  it('expires stale entries before sizing the bucket, so they never trigger eviction', async () => {
+    await setItemRaw(bucket, 'probe:stale', Buffer.alloc(600), { ttlSeconds: -1 })
+    await setItemRaw(bucket, 'probe:live', Buffer.alloc(600), { ttlSeconds: 3600 })
+    await sweepBucket(bucket, Date.now(), 700)
+    expect(await getItemRawWithExpiry(bucket, 'probe:stale')).toBeNull()
+    expect(await getItemRawWithExpiry(bucket, 'probe:live')).not.toBeNull()
   })
 })
 

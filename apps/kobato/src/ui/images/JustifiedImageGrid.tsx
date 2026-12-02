@@ -18,6 +18,7 @@ export interface JustifiedImageGridProps {
   assetHost: string
   urlTemplate?: string
   siteOrigin?: string
+  localTransforms?: boolean
   targetRowHeight?: number
   gap?: number
   onSelect: (image: AdminImageDto) => void
@@ -147,6 +148,7 @@ export function JustifiedImageGrid({
   assetHost,
   urlTemplate,
   siteOrigin,
+  localTransforms,
   targetRowHeight,
   gap = 12,
   onSelect,
@@ -179,6 +181,7 @@ export function JustifiedImageGrid({
                   assetHost,
                   urlTemplate,
                   siteOrigin,
+                  localTransforms,
                 })
 
                 const itemStyle: { [key: `--${string}`]: string } = {

@@ -187,3 +187,59 @@ describe('fonts/storage media resource routes — error translation', () => {
     await expect(response.text()).resolves.toBe('请求过于频繁，请稍后再试。')
   })
 })
+
+describe('storage media resource route — negotiated image variants', () => {
+  it('forwards the inbound Accept header beside w/h so kobato can negotiate the variant format', async () => {
+    const stub = createStubKobato({
+      'public.storage.object': () => ({
+        kind: 'not-modified',
+        etag: '"0123456789abcdef0123456789abcdef"',
+        contentType: 'image/avif',
+        cacheControl: 'public, max-age=31536000, immutable, no-transform',
+        contentLanguage: null,
+        vary: 'Accept',
+      }),
+    })
+    const accept = 'image/avif,image/webp,image/*,*/*'
+    const { args } = makeSayakaLoaderArgs({
+      stub,
+      request: new Request('http://localhost/storage/images/a.jpg?w=320&h=240&q=80', { headers: { Accept: accept } }),
+      params: {},
+    })
+    const response = await storageLoader(unsafeCast<never>(args))
+    expect(stubCallsFor(stub, 'public.storage.object')).toEqual([
+      {
+        path: 'public.storage.object',
+        input: {
+          path: '/storage/images/a.jpg',
+          ifNoneMatch: undefined,
+          range: undefined,
+          accept,
+          search: '?w=320&h=240&q=80',
+        },
+      },
+    ])
+    expect(response.status).toBe(304)
+    expect(response.headers.get('ETag')).toBe('"0123456789abcdef0123456789abcdef"')
+    expect(response.headers.get('Vary')).toBe('Accept')
+    expect(response.headers.get('Content-Type')).toBe('image/avif')
+    await expect(response.text()).resolves.toBe('')
+  })
+
+  it('leaves accept undefined when the inbound request carries no Accept header', async () => {
+    const stub = createStubKobato({
+      'public.storage.object': () => ({
+        kind: 'redirect',
+        location: 'https://assets.example.com/images/a.jpg',
+        cacheControl: 'public, max-age=300',
+      }),
+    })
+    const { args } = makeSayakaLoaderArgs({
+      stub,
+      request: new Request('http://localhost/storage/images/a.jpg'),
+      params: {},
+    })
+    await storageLoader(unsafeCast<never>(args))
+    expect(stubCallsFor(stub, 'public.storage.object')[0]?.input).not.toHaveProperty('accept')
+  })
+})

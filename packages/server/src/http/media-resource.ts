@@ -1,16 +1,25 @@
-import type { RangeNotSatisfiable, ResourceNotModified } from '@kobato/api/contracts/primitives'
+import type { MediaResourceOutput, RangeNotSatisfiable, ResourceNotModified } from '@kobato/api/contracts/primitives'
 import type { StoredLocalObject } from '@kobato/server/domains/storage/local-object'
+import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
 import { openStoredLocalObject } from '@kobato/server/domains/storage/local-object'
 
 export interface MediaRepresentation {
   contentType: string
   cacheControl: string
+  vary?: string
 }
 
 export interface MediaFileHeadersInput {
   ifNoneMatch: string | undefined
   range: string | undefined
+}
+
+export interface MediaBody {
+  size: number
+  etag: string
+  open(start?: number, end?: number): ReadableStream<Uint8Array>
 }
 
 export function parseByteRange(
@@ -56,42 +65,47 @@ export type MediaFileAnswer =
   | { kind: 'range-not-satisfiable'; answer: RangeNotSatisfiable }
   | { kind: 'stream'; output: ReadableStream<Uint8Array>; status: number; headers: Record<string, string> }
 
-export function mediaFileAnswer(
-  object: StoredLocalObject,
+export function mediaBodyAnswer(
+  body: MediaBody,
   input: MediaFileHeadersInput,
   representation: MediaRepresentation,
 ): MediaFileAnswer {
   const cacheControl = `${representation.cacheControl}, no-transform`
-  if (mediaMatchesValidator(input.ifNoneMatch, object.etag)) {
+  const varyFields: { vary?: string } = representation.vary === undefined ? {} : { vary: representation.vary }
+  const varyHeader: Record<string, string> = representation.vary === undefined ? {} : { Vary: representation.vary }
+  if (mediaMatchesValidator(input.ifNoneMatch, body.etag)) {
     return {
       kind: 'not-modified',
       answer: {
         kind: 'not-modified',
-        etag: object.etag,
+        etag: body.etag,
         contentType: representation.contentType,
         cacheControl,
         contentLanguage: null,
+        ...varyFields,
       },
     }
   }
   const baseHeaders: Record<string, string> = {
     'Content-Type': representation.contentType,
     'Cache-Control': cacheControl,
-    ETag: object.etag,
+    ETag: body.etag,
     'Accept-Ranges': 'bytes',
     'X-Content-Type-Options': 'nosniff',
+    ...varyHeader,
   }
-  const range = parseByteRange(input.range, object.size)
+  const range = parseByteRange(input.range, body.size)
   if (range === 'unsatisfiable') {
     return {
       kind: 'range-not-satisfiable',
       answer: {
         kind: 'range-not-satisfiable',
-        etag: object.etag,
-        contentRange: `bytes */${object.size}`,
+        etag: body.etag,
+        contentRange: `bytes */${body.size}`,
         contentType: representation.contentType,
         cacheControl,
         contentLanguage: null,
+        ...varyFields,
       },
     }
   }
@@ -99,19 +113,58 @@ export function mediaFileAnswer(
     const { start, end } = range
     return {
       kind: 'stream',
-      output: openStoredLocalObject(object.absPath, start, end),
+      output: body.open(start, end),
       status: 206,
       headers: {
         ...baseHeaders,
         'Content-Length': String(end - start + 1),
-        'Content-Range': `bytes ${start}-${end}/${object.size}`,
+        'Content-Range': `bytes ${start}-${end}/${body.size}`,
       },
     }
   }
   return {
     kind: 'stream',
-    output: openStoredLocalObject(object.absPath),
+    output: body.open(),
     status: 200,
-    headers: { ...baseHeaders, 'Content-Length': String(object.size) },
+    headers: { ...baseHeaders, 'Content-Length': String(body.size) },
   }
+}
+
+export function mediaFileAnswer(
+  object: StoredLocalObject,
+  input: MediaFileHeadersInput,
+  representation: MediaRepresentation,
+): MediaFileAnswer {
+  return mediaBodyAnswer(
+    { size: object.size, etag: object.etag, open: (start, end) => openStoredLocalObject(object.absPath, start, end) },
+    input,
+    representation,
+  )
+}
+
+export function mediaBufferBody(buffer: Buffer, etag: string): MediaBody {
+  return {
+    size: buffer.byteLength,
+    etag,
+    open(start, end) {
+      const slice = start === undefined ? buffer : buffer.subarray(start, (end ?? buffer.byteLength - 1) + 1)
+      return new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(slice))
+          controller.close()
+        },
+      })
+    },
+  }
+}
+
+export function mediaAnswerOutput(context: HandlerContext, answer: MediaFileAnswer): MediaResourceOutput {
+  if (answer.kind === 'stream') {
+    context.responseHeaders.set(RESOURCE_STREAM_HEADER, String(answer.status))
+    for (const [name, value] of Object.entries(answer.headers)) {
+      context.responseHeaders.set(name, value)
+    }
+    return answer.output
+  }
+  return answer.answer
 }

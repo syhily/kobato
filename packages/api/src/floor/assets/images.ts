@@ -101,6 +101,7 @@ export interface ImageUrlOptions {
   assetHost: string
   urlTemplate?: string
   siteOrigin?: string
+  localTransforms?: boolean
 }
 
 const DEFAULT_SRCSET_BREAKPOINTS = [256, 512, 768, 1024, 1280, 1536]
@@ -153,6 +154,10 @@ function renderSrcset(
   return entries.map(({ url, width }) => `${url} ${width}w`).join(', ')
 }
 
+function siteStorageSizingEnabled(template: string, localTransforms: boolean | undefined): boolean {
+  return template !== '' || localTransforms === true
+}
+
 export function getImageUrl({
   src,
   width,
@@ -161,10 +166,13 @@ export function getImageUrl({
   assetHost,
   urlTemplate,
   siteOrigin,
+  localTransforms,
 }: ImageUrlOptions): string {
   const template = (urlTemplate ?? '').trim()
   if (siteOwnedStorageSrc(src, siteOrigin) !== null) {
-    return template === '' ? src : appendTransformParams(src, width, height, quality)
+    return siteStorageSizingEnabled(template, localTransforms)
+      ? appendTransformParams(src, width, height, quality)
+      : src
   }
 
   if (!isTransformableRemoteImage(src, assetHost)) {
@@ -210,11 +218,12 @@ export function getImageSrcset({
   assetHost,
   urlTemplate,
   siteOrigin,
+  localTransforms,
   breakpoints,
 }: ImageSrcsetOptions): string {
   const template = (urlTemplate ?? '').trim()
   if (siteOwnedStorageSrc(src, siteOrigin) !== null) {
-    if (template === '') {
+    if (!siteStorageSizingEnabled(template, localTransforms)) {
       return ''
     }
     return renderSrcset({ width, height }, breakpoints, (w, h) => appendTransformParams(src, w, h, quality))

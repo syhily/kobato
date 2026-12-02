@@ -437,7 +437,72 @@ function isSkippableSweepError(error: unknown): boolean {
   return isErrnoCode(error, 'ENOENT') || isErrnoCode(error, 'EPERM') || isErrnoCode(error, 'EBUSY')
 }
 
-export async function sweepBucket(bucket: string, now: number = Date.now()): Promise<void> {
+interface SizedEntry {
+  file: string
+  size: number
+  mtimeMs: number
+}
+
+async function statIfPresent(file: string): Promise<SizedEntry | null> {
+  try {
+    const info = await stat(file)
+    return { file, size: info.size, mtimeMs: info.mtimeMs }
+  } catch (error) {
+    if (isErrnoCode(error, 'ENOENT')) {
+      return null
+    }
+    throw error
+  }
+}
+
+async function unlinkIfPresent(file: string): Promise<void> {
+  try {
+    await unlink(file)
+  } catch (error) {
+    if (!isErrnoCode(error, 'ENOENT')) {
+      throw error
+    }
+  }
+}
+
+async function evictOverflow(bucket: string, maxBytes: number): Promise<void> {
+  const entries: SizedEntry[] = []
+  let total = 0
+  for (const shardDir of await listShardDirs(bucket)) {
+    let files
+    try {
+      files = await readdir(shardDir, { withFileTypes: true })
+    } catch (error) {
+      if (isErrnoCode(error, 'ENOENT')) {
+        continue
+      }
+      throw error
+    }
+    for (const file of files) {
+      if (!file.isFile()) {
+        continue
+      }
+      const entry = await statIfPresent(path.join(shardDir, file.name))
+      if (entry !== null) {
+        entries.push(entry)
+        total += entry.size
+      }
+    }
+  }
+  if (total <= maxBytes) {
+    return
+  }
+  entries.sort((left, right) => left.mtimeMs - right.mtimeMs)
+  for (const entry of entries) {
+    if (total <= maxBytes) {
+      return
+    }
+    await unlinkIfPresent(entry.file)
+    total -= entry.size
+  }
+}
+
+export async function sweepBucket(bucket: string, now: number = Date.now(), maxBytes?: number): Promise<void> {
   const dir = bucketDir(bucket)
   let failure: unknown
   const record = (error: unknown) => {
@@ -516,6 +581,14 @@ export async function sweepBucket(bucket: string, now: number = Date.now()): Pro
       if (info.mtimeMs < now - SWEEP_AGE_MS) {
         await rm(trashDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 })
       }
+    } catch (error) {
+      record(error)
+    }
+  }
+
+  if (maxBytes !== undefined) {
+    try {
+      await evictOverflow(bucket, maxBytes)
     } catch (error) {
       record(error)
     }

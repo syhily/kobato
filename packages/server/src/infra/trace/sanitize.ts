@@ -47,7 +47,13 @@ export const SAFE_FETCH_OPERATIONS = [
 ] as const
 export type SafeFetchOperation = (typeof SAFE_FETCH_OPERATIONS)[number]
 
-export const IMAGE_OPERATIONS = ['unspecified', 'images.upload', 'images.mutate', 'music.cover'] as const
+export const IMAGE_OPERATIONS = [
+  'unspecified',
+  'images.upload',
+  'images.mutate',
+  'music.cover',
+  'storage.variant',
+] as const
 export type ImageOperation = (typeof IMAGE_OPERATIONS)[number]
 
 export const IMAGE_SIZE_BUCKETS = ['unknown', 'lt_64kb', 'lt_256kb', 'lt_1mb', 'lt_4mb', 'gte_4mb'] as const

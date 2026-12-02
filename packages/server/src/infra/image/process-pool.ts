@@ -1,7 +1,10 @@
 import type {
   ProcessImageInput,
   ProcessedImage,
+  TransformImageInput,
+  TransformedImage,
   WorkerErrResponse,
+  WorkerJob,
   WorkerOkResponse,
   WorkerRequest,
   WorkerResponse,
@@ -9,6 +12,7 @@ import type {
 import type { Span } from '@kobato/server/infra/trace/facade'
 import type { ImageOperation, ImageSizeBucket } from '@kobato/server/infra/trace/sanitize'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { RELEASE_LAYOUT, releaseResource } from '@kobato/server/infra/distribution/layout'
 import { domainErrorFromWire } from '@kobato/server/infra/http/errors'
@@ -36,8 +40,8 @@ export interface ProcessPoolStats {
 
 interface PendingJob {
   id: number
-  input: ProcessImageInput
-  resolve: (value: ProcessedImage) => void
+  request: WorkerJob
+  resolve: (value: ProcessedImage | TransformedImage) => void
   reject: (error: unknown) => void
   operation: ImageOperation
   sizeBucket: ImageSizeBucket
@@ -102,32 +106,43 @@ export class WorkerPool {
   }
 
   async process(input: ProcessImageInput, operation: ImageOperation = 'unspecified'): Promise<ProcessedImage> {
+    return this.submit({ type: 'process', input }, operation)
+  }
+
+  async transform(input: TransformImageInput, operation: ImageOperation): Promise<TransformedImage> {
+    return this.submit({ type: 'transform', input }, operation)
+  }
+
+  private async submit<T extends ProcessedImage | TransformedImage>(
+    job: WorkerJob,
+    operation: ImageOperation,
+  ): Promise<T> {
     if (this.stopped) {
       throw new Error('process pool has been stopped')
     }
     if (!this.started) {
       await this.start()
     }
-    return new Promise<ProcessedImage>((resolve, reject) => {
-      this.enqueueJob(input, operation, resolve, reject)
+    return new Promise<T>((resolve, reject) => {
+      this.enqueueJob(job, operation, (value) => resolve(unsafeCast<T>(value)), reject)
       this.drain()
     })
   }
 
   private enqueueJob(
-    input: ProcessImageInput,
+    request: WorkerJob,
     operation: ImageOperation,
-    resolve: (value: ProcessedImage) => void,
+    resolve: (value: ProcessedImage | TransformedImage) => void,
     reject: (error: unknown) => void,
   ): void {
     const id = ++this.idCounter
-    const sizeBucket = imageSizeBucket(input.buffer.byteLength)
+    const sizeBucket = imageSizeBucket(request.input.buffer.byteLength)
     const span = startSpan('image.worker', {
       attributes: { 'image.operation': operation, 'image.size_bucket': sizeBucket },
     })
     const job: PendingJob = {
       id,
-      input,
+      request,
       resolve,
       reject,
       operation,
@@ -186,7 +201,7 @@ export class WorkerPool {
     worker.jobTimer = setTimeout(() => this.onJobTimeout(worker, job.id), this.jobTimeoutMs)
     worker.jobTimer.unref()
 
-    const request: WorkerRequest = { type: 'process', id: job.id, input: job.input }
+    const request: WorkerRequest = { ...job.request, id: job.id }
     worker.worker.postMessage(request)
   }
 
@@ -212,12 +227,13 @@ export class WorkerPool {
 
     if (msg.ok) {
       const ok = msg as WorkerOkResponse
-      const result = {
-        ...ok.result,
-        buffer: Buffer.isBuffer(ok.result.buffer) ? ok.result.buffer : Buffer.from(ok.result.buffer),
-      }
+      const result = ok.result
+      const normalized =
+        'kind' in result && result.kind === 'passthrough'
+          ? result
+          : { ...result, buffer: Buffer.isBuffer(result.buffer) ? result.buffer : Buffer.from(result.buffer) }
       this.settleTelemetry(entry, 'success')
-      entry.resolve(result)
+      entry.resolve(normalized)
     } else {
       this.settleTelemetry(entry, 'error')
       entry.reject(rehydrateError(msg as WorkerErrResponse))

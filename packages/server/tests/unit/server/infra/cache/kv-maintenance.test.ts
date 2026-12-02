@@ -3,7 +3,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const fileStoreMock = vi.hoisted(() => ({
-  sweepBucket: vi.fn<(bucket: string, now?: number) => Promise<void>>(),
+  sweepBucket: vi.fn<(bucket: string, now?: number, maxBytes?: number) => Promise<void>>(),
 }))
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
@@ -101,6 +101,19 @@ describe('sweepExpiredKvEntries', () => {
     expect(fileStoreMock.sweepBucket.mock.calls.map(([bucket]) => bucket)).toEqual(
       CACHE_DECLARATIONS.map((entry) => entry.id),
     )
+  })
+
+  it('bounds only the image variant bucket with a byte cap', async () => {
+    const localDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
+    await sweepExpiredKvEntries(unsafeCast<Database>(localDb))
+    const capsByBucket = new Map(fileStoreMock.sweepBucket.mock.calls.map(([bucket, , maxBytes]) => [bucket, maxBytes]))
+    expect(capsByBucket.get('imageVariant')).toBe(512 * 1024 * 1024)
+    for (const declaration of CACHE_DECLARATIONS) {
+      if (declaration.id !== 'imageVariant') {
+        expect(capsByBucket.has(declaration.id)).toBe(true)
+        expect(capsByBucket.get(declaration.id)).toBeUndefined()
+      }
+    }
   })
 
   it('isolates one failing bucket and still sweeps the rest', async () => {

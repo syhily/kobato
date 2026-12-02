@@ -49,6 +49,7 @@ interface CacheParamsMap {
   sitemap: { settingsRevision: string }
   githubRelease: { owner: string; repo: string; endpoint: string }
   githubAvatar: Record<string, never>
+  imageVariant: { source: string; variant: string }
 }
 
 interface CacheBehavior<P> {
@@ -139,6 +140,10 @@ const BEHAVIORS: { [K in CacheBucketId]: CacheBehavior<CacheParamsMap[K]> } = {
     kind: 'json',
     key: () => '',
     ttlFor: (value) => (value === '' ? 300 : undefined),
+  },
+  imageVariant: {
+    kind: 'binary',
+    key: ({ source, variant }) => `${source}:${variant}`,
   },
 }
 

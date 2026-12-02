@@ -16,6 +16,7 @@ const BUCKET_BUDGETS: Record<CacheBucketId, MemoryBudget> = {
   og: { maxEntries: 0, maxBytes: 0 },
   calendar: { maxEntries: 0, maxBytes: 0 },
   avatar: { maxEntries: 512, maxBytes: 4 * 1024 * 1024 },
+  imageVariant: { maxEntries: 128, maxBytes: 8 * 1024 * 1024 },
 }
 
 const MAX_ENTRY_BYTES = 64 * 1024

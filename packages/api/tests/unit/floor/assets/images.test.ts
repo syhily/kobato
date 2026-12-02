@@ -186,6 +186,59 @@ describe('assets/images — site-owned transform intent (w/h/q params)', () => {
   })
 })
 
+describe('assets/images — site-owned local transforms', () => {
+  const assetHost = 'assets.example.com'
+  const siteOrigin = 'https://blog.example.com'
+
+  it('appends w/h to a site-owned src without a template when local transforms are on', () => {
+    expect(
+      getImageUrl({
+        src: '/storage/images/a.jpg',
+        width: 300,
+        height: 150,
+        assetHost,
+        urlTemplate: '',
+        siteOrigin,
+        localTransforms: true,
+      }),
+    ).toBe('/storage/images/a.jpg?w=300&h=150')
+  })
+
+  it('emits per-breakpoint srcset entries without a template when local transforms are on', () => {
+    expect(
+      getImageSrcset({
+        src: '/storage/images/a.jpg',
+        width: 800,
+        height: 400,
+        assetHost,
+        urlTemplate: '',
+        siteOrigin,
+        localTransforms: true,
+        breakpoints: [256, 512],
+      }),
+    ).toBe('/storage/images/a.jpg?w=256&h=128 256w, /storage/images/a.jpg?w=512&h=256 512w')
+  })
+
+  it('keeps remote asset-host srcs untouched by the local transforms flag', () => {
+    const src = 'https://assets.example.com/image.jpg'
+    expect(getImageUrl({ src, width: 300, height: 150, assetHost, urlTemplate: '', localTransforms: true })).toBe(src)
+  })
+
+  it('treats a false flag like an absent one', () => {
+    expect(
+      getImageUrl({
+        src: '/storage/images/a.jpg',
+        width: 300,
+        height: 150,
+        assetHost,
+        urlTemplate: '',
+        siteOrigin,
+        localTransforms: false,
+      }),
+    ).toBe('/storage/images/a.jpg')
+  })
+})
+
 describe('assets/images — siteOwnedStorageSrc', () => {
   it('accepts the origin-relative form regardless of siteOrigin', () => {
     expect(siteOwnedStorageSrc('/storage/images/a.jpg', undefined)).toBe('/storage/images/a.jpg')

@@ -75,6 +75,7 @@ describe('service: cache admin', () => {
       sitemap: 0,
       githubAvatar: 0,
       githubRelease: 0,
+      imageVariant: 0,
     })
     expect(stats.total).toBe(5)
   })
@@ -151,6 +152,7 @@ describe('service: cache admin', () => {
       sitemap: 0,
       githubAvatar: 0,
       githubRelease: 0,
+      imageVariant: 0,
     })
     expect(await countEntryFiles('og')).toBe(0)
     expect(await countEntryFiles('avatar')).toBe(0)

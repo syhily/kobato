@@ -370,6 +370,9 @@ export const uiMessagesZhTW = {
   'admin.cache.githubRelease.description':
     "GitHub Releases API 的查詢結果，鍵形如 {prefix}'<owner>'/'<repo>'/'<endpoint>'。短 TTL 僅用於削減重複外呼，到期後自動重新請求。",
   'admin.cache.githubRelease.label': 'GitHub 版本快取',
+  'admin.cache.imageVariant.description':
+    "本機儲存下 `/storage/…?w=&h=` 縮放並轉碼後的圖片，鍵形如 {prefix}'<key>':'<來源檔 etag>':'<尺寸>':'<品質>':'<格式>'。30 天後自動失效；桶體積超過上限時淘汰最舊的條目。",
+  'admin.cache.imageVariant.label': '本機圖片變體快取',
   'admin.cache.og.description':
     "/images/og/:slug.png 的渲染結果，鍵形如 {prefix}'<slug>'-'<hash>'。修改 OG 尺寸或文章封面 / 摘要後清理。",
   'admin.cache.og.label': 'OG 圖快取',

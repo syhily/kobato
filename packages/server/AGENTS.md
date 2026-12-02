@@ -75,12 +75,13 @@ static-asset `cache` middleware; there is no per-request dynamic CSP — kobato 
   keep their keyed `resource` rate limits, `through()` caching, and ETag fingerprints. The streaming families answer a
   200/206 as a bare `ReadableStream` (status and header profile on `context.responseHeaders`, marked with
   `RESOURCE_STREAM_HEADER`) while 304/302/416 ride the media envelope; `http/media-resource.ts` is the shared
-  byte-range/conditional builder with exact ETag equality. Public-key invariants are load-bearing: a storage procedure
-  serves only keys under `images/`, `musics/`, `branding/` with no dot segments; a font procedure only keys that survive
-  `parseAssetUrlPath` with the embedded-font prefix; a branding procedure only the exact `ASSET_ROUTES`. The inbound
-  protocols are procedures too — `webmentions.receive` keeps its IP rate limit and validates the domain schema inside
-  the handler; `observability.rumIntake` keeps the relay gate, track validation, caps, token injection, and the upstream
-  call.
+  byte-range/conditional builder with exact ETag equality — over a stored file (`mediaFileAnswer`) or an in-memory body
+  such as a cached image variant (`mediaBodyAnswer`) — and `mediaAnswerOutput` is the one stream-to-wire emit.
+  Public-key invariants are load-bearing: a storage procedure serves only keys under `images/`, `musics/`, `branding/`
+  with no dot segments; a font procedure only keys that survive `parseAssetUrlPath` with the embedded-font prefix; a
+  branding procedure only the exact `ASSET_ROUTES`. The inbound protocols are procedures too — `webmentions.receive`
+  keeps its IP rate limit and validates the domain schema inside the handler; `observability.rumIntake` keeps the relay
+  gate, track validation, caps, token injection, and the upstream call.
 - Two URL surfaces, never conflated: the route `method`/`path` metadata is a REST-style compatibility record that must
   never drift and is never served; the `/rpc/{public,account,admin}/*` transport URLs derive from the router tree keys
   and are the only transport. oRPC v2's nested client nodes are functions, so a tree key naming a `Function.prototype`

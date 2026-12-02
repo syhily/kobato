@@ -54,7 +54,11 @@ function withNode<T>(dataset: Record<string, unknown>, fn: (node: KobatoImageNod
   return result
 }
 
-function exportHtmlFor(dataset: Record<string, unknown>, feed: boolean, urlTemplate = ''): string {
+function exportHtmlFor(
+  dataset: Record<string, unknown>,
+  feed: boolean,
+  env: { urlTemplate?: string; localTransforms?: boolean } = {},
+): string {
   return withNode(dataset, (node) => {
     const output = node.exportDOM(editor, {
       createDocument: () => dom.window.document,
@@ -63,7 +67,12 @@ function exportHtmlFor(dataset: Record<string, unknown>, feed: boolean, urlTempl
           return feed ? true : undefined
         }
         if (kind === IMAGE_RENDER_ENV_META_KIND) {
-          return { assetHost: 'assets.example.com', urlTemplate, siteOrigin: 'https://example.com' }
+          return {
+            assetHost: 'assets.example.com',
+            urlTemplate: env.urlTemplate ?? '',
+            localTransforms: env.localTransforms,
+            siteOrigin: 'https://example.com',
+          }
         }
         return undefined
       },
@@ -180,13 +189,24 @@ describe('KobatoImageNode — exportDOM markup', () => {
   })
 
   it('points data-zoom-src at the untransformed original when a responsive srcset rides along', () => {
-    const html = exportHtmlFor(FULL_DATASET, false, 'https://cdn.example.com/{src}?w={width}&h={height}')
+    const html = exportHtmlFor(FULL_DATASET, false, {
+      urlTemplate: 'https://cdn.example.com/{src}?w={width}&h={height}',
+    })
     expect(html).toContain('srcset="')
     expect(html).toContain('data-zoom-src="/storage/posts/cover.png"')
 
     const plain = exportHtmlFor(FULL_DATASET, false)
     expect(plain).not.toContain('srcset=')
     expect(plain).not.toContain('data-zoom-src')
+  })
+
+  it('emits the w/h srcset for local-driver variants when no CDN template is configured', () => {
+    const html = exportHtmlFor(FULL_DATASET, false, { localTransforms: true })
+    expect(html).toContain(
+      'srcset="/storage/posts/cover.png?w=256&amp;h=192 256w, /storage/posts/cover.png?w=512&amp;h=384 512w',
+    )
+    expect(html).toContain('src="/storage/posts/cover.png"')
+    expect(html).toContain('data-zoom-src="/storage/posts/cover.png"')
   })
 
   it('exports the bare rssMode figure for the feed variant', () => {
