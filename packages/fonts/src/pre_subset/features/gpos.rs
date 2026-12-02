@@ -3,10 +3,7 @@ use opentype::tables::GlyphPositioning;
 use opentype::tables::glyph_positioning::{self, Type};
 use std::io::Cursor;
 
-use super::opentype::{
-    TableError, collect_glyph_id_from_class, collect_glyph_id_from_format_1_and_2, expand_extension,
-    subtables_with_positions,
-};
+use super::opentype::{TableError, collect_glyph_id_from_class, collect_glyph_id_from_format_1_and_2, subtables};
 
 pub fn analyze_gpos(font: &Font, font_file: &mut Cursor<&[u8]>) -> Result<Vec<Vec<u16>>, TableError> {
     let data: GlyphPositioning = match font.take(font_file) {
@@ -15,19 +12,13 @@ pub fn analyze_gpos(font: &Font, font_file: &mut Cursor<&[u8]>) -> Result<Vec<Ve
         Err(e) => return Err(TableError::read(font, b"GPOS", "GPOS", e.to_string())),
     };
     let mut relation_list: Vec<Vec<u16>> = vec![];
-    for (table, position) in subtables_with_positions(font, b"GPOS", data.lookup_offset, &data.lookups) {
-        collect_gpos_relations(table, position, font_file, &mut relation_list, 0);
+    for table in subtables(&data.lookups) {
+        collect_gpos_relations(table, &mut relation_list);
     }
     Ok(relation_list)
 }
 
-pub fn collect_gpos_relations(
-    table: &Type,
-    position: Option<u64>,
-    font_file: &mut Cursor<&[u8]>,
-    relation_list: &mut Vec<Vec<u16>>,
-    depth: usize,
-) {
+pub fn collect_gpos_relations(table: &Type, relation_list: &mut Vec<Vec<u16>>) {
     match table {
         Type::SingleAdjustment(_single_adjustment) => (),
         Type::PairAdjustment(pair_adjustment) => {
@@ -70,18 +61,7 @@ pub fn collect_gpos_relations(
         Type::ContextualPositioning(_) => (),
         Type::ChainedContextualPositioning(_) => (),
         Type::ExtensionPositioning(extension_positioning) => {
-            let inner = expand_extension::<Type>(
-                font_file,
-                position,
-                extension_positioning.offset,
-                extension_positioning.r#type,
-                depth,
-                "GPOS",
-                "extension positioning",
-            );
-            if let Some((inner, inner_position)) = inner {
-                collect_gpos_relations(&inner, Some(inner_position), font_file, relation_list, depth + 1);
-            }
+            collect_gpos_relations(&extension_positioning.table, relation_list);
         }
     }
 }

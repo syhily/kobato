@@ -19,8 +19,7 @@ use kobato_fonts::pre_subset::features::cmap::inject_unicode_glyph_id_map;
 use kobato_fonts::pre_subset::features::gpos::{collect_gpos_relations, collect_pair_adjustment_glyphs};
 use kobato_fonts::pre_subset::features::gsub::{collect_gsub_relations, collect_ligature_glyph_sets};
 use kobato_fonts::pre_subset::features::opentype::{
-    MAX_EXTENSION_DEPTH, TableError, collect_glyph_id_from_class, collect_glyph_id_from_format_1_and_2,
-    expand_extension, subtables_with_positions,
+    TableError, collect_glyph_id_from_class, collect_glyph_id_from_format_1_and_2,
 };
 use kobato_fonts::pre_subset::features::{move_feature_set_to_front, turn_indices_to_unicode_set};
 
@@ -156,107 +155,73 @@ fn ligature_relations_include_first_component() {
     assert_eq!(collect_ligature_glyph_sets(&sub), vec![vec![5, 7], vec![6, 8, 9]]);
 }
 
-#[test]
-fn gsub_extension_substitution_expands_ligature() {
-    let inner: [u16; 12] = [1, 8, 1, 14, 1, 1, 5, 1, 4, 100, 2, 7];
-    let mut bytes = vec![0_u8; 16];
-    for value in inner {
-        bytes.extend_from_slice(&value.to_be_bytes());
-    }
-    assert_eq!(bytes.len(), 40);
-
-    let mut font_file = Cursor::new(&bytes[..]);
-    let extension = SubstitutionType::ExtensionSubstitution(ExtensionSubstitution { format: 1, r#type: 4, offset: 16 });
-    assert_eq!(collect_gsub_relations(&extension, Some(0), &mut font_file, 0), vec![vec![5, 7]]);
+fn ligature_table_with_relations() -> SubstitutionType {
+    SubstitutionType::LigatureSubstitution(LigatureSubstitution {
+        format: 1,
+        coverage_offset: 8,
+        record_count: 1,
+        record_offsets: vec![14],
+        coverage: Coverage::Format1(Coverage1 { format: 1, glyph_count: 1, glyph_ids: vec![5] }),
+        records: vec![Ligatures {
+            count: 1,
+            offsets: vec![4],
+            records: vec![Ligature { glyph_id: 100, glyph_count: 2, glyph_ids: vec![7] }],
+        }],
+    })
 }
 
 #[test]
-fn gsub_extension_substitution_depth_limit() {
-    let mut bytes = [0_u8; 8];
-    bytes[0..2].copy_from_slice(&1_u16.to_be_bytes());
-    bytes[2..4].copy_from_slice(&7_u16.to_be_bytes());
+fn gsub_extension_substitution_expands_ligature() {
+    let extension = SubstitutionType::ExtensionSubstitution(ExtensionSubstitution {
+        format: 1,
+        r#type: 4,
+        offset: 16,
+        table: Box::new(ligature_table_with_relations()),
+    });
 
-    let mut font_file = Cursor::new(&bytes[..]);
-    let extension = SubstitutionType::ExtensionSubstitution(ExtensionSubstitution { format: 1, r#type: 7, offset: 0 });
-    assert_eq!(collect_gsub_relations(&extension, Some(0), &mut font_file, 0), vec![Vec::<u16>::new()]);
+    assert_eq!(collect_gsub_relations(&extension), vec![vec![5, 7]]);
+}
+
+#[test]
+fn gsub_nested_extension_substitution_resolves_through_the_inner_table() {
+    let nested = SubstitutionType::ExtensionSubstitution(ExtensionSubstitution {
+        format: 1,
+        r#type: 4,
+        offset: 16,
+        table: Box::new(ligature_table_with_relations()),
+    });
+    let outer = SubstitutionType::ExtensionSubstitution(ExtensionSubstitution {
+        format: 1,
+        r#type: 7,
+        offset: 0,
+        table: Box::new(nested),
+    });
+
+    assert_eq!(collect_gsub_relations(&outer), vec![vec![5, 7]]);
 }
 
 #[test]
 fn gpos_extension_positioning_expands_pair_adjustment() {
-    let inner: [u16; 13] = [1, 14, 4, 0, 1, 20, 0, 1, 1, 10, 1, 20, (-50_i16) as u16];
-    let mut bytes = vec![0_u8; 32];
-    for value in inner {
-        bytes.extend_from_slice(&value.to_be_bytes());
-    }
+    let extension = PositioningType::ExtensionPositioning(ExtensionPositioning {
+        format: 1,
+        r#type: 2,
+        offset: 32,
+        table: Box::new(PositioningType::PairAdjustment(glyph_positioning::PairAdjustment::Format1(PairAdjustment1 {
+            format: 1,
+            coverage_offset: 14,
+            value1_flags: Flags(0),
+            value2_flags: Flags(0),
+            record_count: 1,
+            record_offsets: vec![20],
+            coverage: Coverage::Format1(Coverage1 { format: 1, glyph_count: 1, glyph_ids: vec![10] }),
+            records: vec![Pair1s { count: 1, records: vec![Pair1 { glyph2_id: 20, value1: None, value2: None }] }],
+        }))),
+    });
 
-    let mut font_file = Cursor::new(&bytes[..]);
     let mut relations = vec![];
-    collect_gpos_relations(
-        &PositioningType::ExtensionPositioning(ExtensionPositioning { format: 1, r#type: 2, offset: 32 }),
-        Some(0),
-        &mut font_file,
-        &mut relations,
-        0,
-    );
+    collect_gpos_relations(&extension, &mut relations);
+
     assert_eq!(relations, vec![vec![10, 20]]);
-}
-
-#[test]
-fn gpos_extension_positioning_without_a_position_is_skipped() {
-    let mut font_file = Cursor::new(&[][..]);
-    let mut relations = vec![];
-    collect_gpos_relations(
-        &PositioningType::ExtensionPositioning(ExtensionPositioning { format: 1, r#type: 2, offset: 0 }),
-        None,
-        &mut font_file,
-        &mut relations,
-        0,
-    );
-    assert!(relations.is_empty());
-    assert_eq!(font_file.position(), 0);
-}
-
-#[test]
-fn extension_rejects_at_depth_limit() {
-    let bytes = [0_u8; 8];
-    let mut font_file = Cursor::new(&bytes[..]);
-    let rejected = expand_extension::<SubstitutionType>(
-        &mut font_file,
-        Some(0),
-        0,
-        4,
-        MAX_EXTENSION_DEPTH,
-        "GSUB",
-        "extension substitution",
-    );
-    assert!(rejected.is_none());
-    assert_eq!(font_file.position(), 0);
-}
-
-#[test]
-fn extension_requires_position() {
-    let bytes = [0_u8; 8];
-    let mut font_file = Cursor::new(&bytes[..]);
-    let rejected =
-        expand_extension::<SubstitutionType>(&mut font_file, None, 0, 4, 0, "GSUB", "extension substitution");
-    assert!(rejected.is_none());
-    assert_eq!(font_file.position(), 0);
-}
-
-#[test]
-fn subtable_positions_stay_inside_the_font() {
-    let sfnt = decompress(FONT_FIXTURE).expect("fixture decodes");
-    let mut font_file = Cursor::new(&sfnt[..]);
-    let font = opentype::Font::read(&mut font_file).expect("fixture reads");
-    let gsub: opentype::tables::GlyphSubstitution = font.take(&mut font_file).unwrap().unwrap();
-
-    let tables: Vec<_> = subtables_with_positions(&font, b"GSUB", gsub.lookup_offset, &gsub.lookups).collect();
-
-    assert_eq!(tables.len(), gsub.lookups.records.iter().map(|record| record.tables.len()).sum::<usize>());
-    for (_, position) in tables {
-        let position = position.expect("GSUB is present in the table directory");
-        assert!(position < sfnt.len() as u64);
-    }
 }
 
 #[test]

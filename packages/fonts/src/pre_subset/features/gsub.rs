@@ -4,7 +4,7 @@ use opentype::tables::GlyphSubstitution;
 use opentype::tables::glyph_substitution::{LigatureSubstitution, Type};
 use std::io::Cursor;
 
-use super::opentype::{TableError, collect_glyph_id_from_format_1_and_2, expand_extension, subtables_with_positions};
+use super::opentype::{TableError, collect_glyph_id_from_format_1_and_2, subtables};
 
 pub fn analyze_gsub(font: &Font, font_file: &mut Cursor<&[u8]>) -> Result<Vec<Vec<u16>>, TableError> {
     let data: GlyphSubstitution = match font.take(font_file) {
@@ -13,18 +13,13 @@ pub fn analyze_gsub(font: &Font, font_file: &mut Cursor<&[u8]>) -> Result<Vec<Ve
         Err(e) => return Err(TableError::read(font, b"GSUB", "GSUB", e.to_string())),
     };
     let mut relations: Vec<Vec<u16>> = vec![];
-    for (table, position) in subtables_with_positions(font, b"GSUB", data.lookup_offset, &data.lookups) {
-        relations.extend(collect_gsub_relations(table, position, font_file, 0).into_iter().filter(|i| !i.is_empty()));
+    for table in subtables(&data.lookups) {
+        relations.extend(collect_gsub_relations(table).into_iter().filter(|i| !i.is_empty()));
     }
     Ok(relations)
 }
 
-pub fn collect_gsub_relations(
-    table: &Type,
-    position: Option<u64>,
-    font_file: &mut Cursor<&[u8]>,
-    depth: usize,
-) -> Vec<Vec<u16>> {
+pub fn collect_gsub_relations(table: &Type) -> Vec<Vec<u16>> {
     match table {
         Type::LigatureSubstitution(sub) => collect_ligature_glyph_sets(sub),
         Type::ContextualSubstitution(_) => vec![vec![]],
@@ -51,23 +46,8 @@ pub fn collect_gsub_relations(
                 .collect(),
             ChainedContext::Format3(_) => vec![vec![]],
         },
-        Type::ExtensionSubstitution(extension_substitution) => {
-            match expand_extension::<Type>(
-                font_file,
-                position,
-                extension_substitution.offset,
-                extension_substitution.r#type,
-                depth,
-                "GSUB",
-                "extension substitution",
-            ) {
-                Some((inner, inner_position)) => {
-                    collect_gsub_relations(&inner, Some(inner_position), font_file, depth + 1)
-                }
-                None => vec![vec![]],
-            }
-        }
-        Type::ReverseChainedContextualSubstibution(context) => {
+        Type::ExtensionSubstitution(extension_substitution) => collect_gsub_relations(&extension_substitution.table),
+        Type::ReverseChainedContextualSubstitution(context) => {
             let mut result: Vec<u16> = vec![];
             collect_glyph_id_from_format_1_and_2(std::slice::from_ref(&context.coverage), &mut result);
             collect_glyph_id_from_format_1_and_2(&context.forward_coverages, &mut result);

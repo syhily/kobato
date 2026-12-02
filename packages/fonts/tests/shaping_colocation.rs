@@ -3,9 +3,7 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 
 use harfbuzz_rs_now::Face;
-use kobato_fonts::pre_subset::features::opentype::{
-    collect_glyph_id_from_format_1_and_2, expand_extension, subtables_with_positions,
-};
+use kobato_fonts::pre_subset::features::opentype::{collect_glyph_id_from_format_1_and_2, subtables};
 use kobato_fonts::unicode::range::UnicodeRange;
 use opentype::Font;
 use opentype::layout::{Class, Coverage};
@@ -235,20 +233,10 @@ fn shaping_colocation_report() {
             _ => {}
         };
         let lookups = &positioning.lookups;
-        for (subtable, position) in subtables_with_positions(&tables, b"GPOS", positioning.lookup_offset, lookups) {
+        for subtable in subtables(lookups) {
             if let Positioning::ExtensionPositioning(extension) = subtable {
                 extension_subtables += 1;
-                if let Some((inner, _)) = expand_extension::<Positioning>(
-                    &mut cursor,
-                    position,
-                    extension.offset,
-                    extension.r#type,
-                    0,
-                    "GPOS",
-                    "extension positioning",
-                ) {
-                    apply(&inner);
-                }
+                apply(&extension.table);
             } else {
                 apply(subtable);
             }
@@ -259,25 +247,16 @@ fn shaping_colocation_report() {
     let substitution: Option<GlyphSubstitution> = tables.take(&mut cursor).ok().and_then(|nested| nested);
     if let Some(substitution) = substitution {
         let lookups = &substitution.lookups;
-        for (subtable, position) in subtables_with_positions(&tables, b"GSUB", substitution.lookup_offset, lookups) {
-            let resolved = match subtable {
+        for subtable in subtables(lookups) {
+            let resolved: &Substitution = match subtable {
                 Substitution::ExtensionSubstitution(extension) => {
                     extension_subtables += 1;
-                    expand_extension::<Substitution>(
-                        &mut cursor,
-                        position,
-                        extension.offset,
-                        extension.r#type,
-                        0,
-                        "GSUB",
-                        "extension substitution",
-                    )
-                    .map(|(inner, _)| inner)
+                    &extension.table
                 }
-                other => Some(other.clone()),
+                other => other,
             };
-            if let Some(Substitution::LigatureSubstitution(ligature)) = resolved {
-                collect_ligatures(&ligature, &mut ligatures);
+            if let Substitution::LigatureSubstitution(ligature) = resolved {
+                collect_ligatures(ligature, &mut ligatures);
             }
         }
     }
