@@ -14,7 +14,11 @@ import { apiRouter } from '@kobato/server/http/api-router'
 import { adminPostsRouter } from '@kobato/server/http/controllers/admin/posts.controller'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { implementAuthed, implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { DomainError } from '@kobato/server/infra/http/errors'
+import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { oc } from '@orpc/contract'
+import { ORPCError } from '@orpc/server'
+import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { z } from 'zod'
 
@@ -156,5 +160,54 @@ describe('template-path contracts (revision factory)', () => {
     )
     expect(mounted.saveDraft['~orpc'].meta.route).toEqual(adminPostsContract.saveDraft['~orpc'].meta.route)
     expect(mounted.publishLatest['~orpc'].meta.route).toEqual(adminPostsContract.publishLatest['~orpc'].meta.route)
+  })
+})
+
+describe('declared procedure errors over the RPC handler', () => {
+  const impl = implementPublic(likesContract)
+  const router = impl.router({
+    increase: impl.increase.handler(() => {
+      throw new ORPCError('TOO_MANY_REQUESTS', {
+        message: 'bare throw',
+        data: { descriptor: { messageKey: 'error.api.rateLimited', fallbackMessage: 'Too many requests.' } },
+      })
+    }),
+    decrease: impl.decrease.handler(() => {
+      throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+    }),
+    validate: impl.validate.handler(({ input }) => ({ key: input.key, valid: true })),
+  })
+  const handler = new RPCHandler(router)
+
+  async function rpcError(
+    path: string,
+    input: Record<string, unknown>,
+  ): Promise<{ defined: unknown; code: unknown; data: unknown }> {
+    const result = await handler.handle(
+      new Request(`http://localhost/rpc/${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ json: input }),
+      }),
+      { prefix: '/rpc', context: makePublicCtx() },
+    )
+    if (!result.matched) {
+      throw new Error(`no route matched for ${path}`)
+    }
+    const body = unsafeCast<{ json: { defined: unknown; code: unknown; data: unknown } }>(await result.response.json())
+    return body.json
+  }
+
+  it('reconciles a bare ORPCError with a matching code and data into a defined error', async () => {
+    const error = await rpcError('increase', { key: 'post:1' })
+    expect(error.defined).toBe(true)
+    expect(error.code).toBe('TOO_MANY_REQUESTS')
+    expect(error.data).toMatchObject({ descriptor: { messageKey: 'error.api.rateLimited' } })
+  })
+
+  it('reconciles the domain guard translation into a defined error', async () => {
+    const error = await rpcError('decrease', { key: 'post:1', token: 't' })
+    expect(error.defined).toBe(true)
+    expect(error.code).toBe('NOT_FOUND')
   })
 })

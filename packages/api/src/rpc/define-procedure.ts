@@ -14,6 +14,7 @@ import type {
   RouterContract,
 } from '@orpc/contract'
 
+import { KOBATO_PROCEDURE_ERRORS, type KobatoProcedureErrors } from '@kobato/api/rpc/error-map'
 import { defineMeta, oc } from '@orpc/contract'
 
 export type HTTPMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS'
@@ -72,7 +73,7 @@ export const [routeMeta, getProcedureRoute] = defineMeta('route', (incoming: Pro
 
 export const [kobatoMeta, getKobatoMeta] = defineMeta('kobato', (incoming: RpcProcedureMeta) => incoming)
 
-type NoErrors = (typeof oc)['~orpc']['errorMap']
+type NoErrors = KobatoProcedureErrors
 
 export type NoMeta = RpcProcedureMeta
 
@@ -156,7 +157,7 @@ export function defineProcedure<const M extends HTTPMethod, const P extends HTTP
   ) {
     throw new RangeError('requestBodyLimit.maxBytes must be a positive integer')
   }
-  const builder = oc.meta(routeMeta(route), kobatoMeta(options ?? {}))
+  const builder = oc.meta(routeMeta(route), kobatoMeta(options ?? {})).errors(KOBATO_PROCEDURE_ERRORS)
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return builder as ProcedureDefinition<M, P>
 }

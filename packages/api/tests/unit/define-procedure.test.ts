@@ -4,6 +4,7 @@ import type { InferContractRouterInputs, InferContractRouterOutputs } from '@orp
 import { likeDecreaseOutput, likeIncreaseInput, likeIncreaseOutput } from '@kobato/api/contracts/public/likes'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineProcedure, kobatoMeta, routeMeta } from '@kobato/api/rpc/define-procedure'
+import { KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { oc, ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { z } from 'zod'
@@ -42,13 +43,14 @@ describe('defineProcedure runtime', () => {
     expect(count['~orpc'].outputSchemas).toEqual([countOutput])
     expect(noop['~orpc'].inputSchemas).toBeUndefined()
     expect(noop['~orpc'].outputSchemas).toBeUndefined()
-    expect(increase['~orpc'].errorMap).toEqual({})
+    expect(increase['~orpc'].errorMap).toEqual(KOBATO_PROCEDURE_ERRORS)
     expect(increase['~orpc'].meta.kobato).toEqual({})
   })
 
   it('matches what the plain oc.meta chain produces for the same declaration', () => {
     const plain = oc
       .meta(routeMeta({ method: 'POST', path: '/likes/increase' }), kobatoMeta({}))
+      .errors(KOBATO_PROCEDURE_ERRORS)
       .input(likeIncreaseInput)
       .output(likeIncreaseOutput)
     expect(increase['~orpc'].meta).toEqual(plain['~orpc'].meta)
@@ -88,6 +90,7 @@ describe('defineProcedure types', () => {
 
   it('keeps the input and output schema types flowing into oRPC inference', () => {
     type CountInputs = InferContractRouterInputs<typeof count>
+    // oxlint-disable-next-line typescript/no-invalid-void-type
     expectTypeOf<CountInputs>().toEqualTypeOf<void>()
     expectTypeOf<InferContractRouterInputs<typeof increase>>().toEqualTypeOf<{ key: string }>()
     expectTypeOf<InferContractRouterOutputs<typeof increase>>().toEqualTypeOf<{

@@ -24,13 +24,17 @@ metadata of their own.
   with `defineProcedure({ method, path })` — the single `oc.meta(routeMeta(...), kobatoMeta(...))` call site; a plain
   `oc` procedure carries no route brand, so the composition root's `ContractRouteDeclarations` check in
   `src/contract.ts` fails closed and it cannot compile into the product tree. Its type parameters are `const`: a factory
-  building paths from a generic base must type that base as `` `/${TBase}` ``. `{ publicRead: true }` is the
-  per-procedure anonymous-read declaration, written onto `~orpc.meta.kobato` through the `kobatoMeta` plugin and pinned
-  at the type level — an explicit opt-in, never inferred from the HTTP method, and frozen by
-  `tests/unit/public-read-meta.test.ts` (twenty-six public reads). A separate `csrfExempt` meta is frozen to the
-  anonymous device beacon, the backup download, the two author music media GETs, and the two inbound protocols; it never
-  implies anonymous access. `requestTimeoutMs`, `requestBodyLimit`, `installGateExempt`, and `telemetryExempt` compose
-  on one procedure; the server derives its policy sets from this metadata instead of parallel path tables.
+  building paths from a generic base must type that base as `` `/${TBase}` ``. Every procedure also declares the shared
+  error map (`error-map.ts` — one error per `COMMON_ERROR_STATUSES` code over the loose `{ descriptor, issues }` wire
+  data shape), so a thrown `ORPCError` or translated `DomainError` with a matching code is reconciled into a defined
+  error (`defined: true` on the wire) and the client's error union narrows to the declared codes with typed data; an
+  undeclared code stays undefined and answers 400. `{ publicRead: true }` is the per-procedure anonymous-read
+  declaration, written onto `~orpc.meta.kobato` through the `kobatoMeta` plugin and pinned at the type level — an
+  explicit opt-in, never inferred from the HTTP method, and frozen by `tests/unit/public-read-meta.test.ts` (twenty-six
+  public reads). A separate `csrfExempt` meta is frozen to the anonymous device beacon, the backup download, the two
+  author music media GETs, and the two inbound protocols; it never implies anonymous access. `requestTimeoutMs`,
+  `requestBodyLimit`, `installGateExempt`, and `telemetryExempt` compose on one procedure; the server derives its policy
+  sets from this metadata instead of parallel path tables.
 - Two URL surfaces, never conflated: the route `method`/`path` metadata is a REST-style compatibility record of deployed
   historical URLs — it must never drift and no REST surface is mounted from it; the `/rpc/*` transport URLs derive from
   the ROUTER TREE KEYS (`apiContract.public.content.home` answers at `/rpc/public/content/home`), so tree keys ARE
