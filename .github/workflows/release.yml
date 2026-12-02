@@ -45,6 +45,10 @@ jobs:
         run: test "$(node -p 'process.platform + "-" + process.arch')" = "${{ matrix.target }}"
       - run: pnpm run dist:build
       - run: pnpm run dist:smoke
+      - name: Make the workflow Node the system Node (the install leg runs install.sh under sudo's secure_path)
+        run: |
+          sudo install -m 0755 "$(command -v node)" /usr/local/bin/node
+          echo /usr/local/bin >> "$GITHUB_PATH"
       - run: pnpm run dist:e2e
       - run: pnpm --filter @kobato/pack exec playwright install --with-deps chromium
       - run: pnpm run dist:browser
@@ -78,6 +82,10 @@ jobs:
       - run: pnpm --filter @kobato/fonts run build
       - run: pnpm run dist:build
       - run: pnpm run dist:smoke
+      - name: Make the workflow Node the system Node (the install leg runs install.sh under sudo's secure_path)
+        run: |
+          sudo install -m 0755 "$(command -v node)" /usr/local/bin/node
+          echo /usr/local/bin >> "$GITHUB_PATH"
       - run: pnpm run dist:e2e
       - run: pnpm --filter @kobato/pack exec playwright install --with-deps chromium
       - run: pnpm run dist:browser

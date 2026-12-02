@@ -5,9 +5,9 @@ import { fail, writeLine } from '@kobato/pack/instance/process'
 import { prepareRelease, type ReleaseSource } from '@kobato/pack/instance/release-instance'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
 import { spawnSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { cp, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const KOBATO_PORT = 4391
@@ -104,7 +104,8 @@ export async function runInstallLeg(sources: {
     writeLine(`==> install leg: skipped (${skip})`)
     return { skipped: skip }
   }
-  const root = await mkdtemp(join(tmpdir(), 'kobato-install-leg-'))
+  const root = join('/var/lib', `kobato-install-leg-${randomUUID()}`)
+  sudo(['install', '-d', '-o', run('id', ['-un']).trim(), '-g', run('id', ['-gn']).trim(), '-m', '755', root])
   const kobatoPrefix = join(root, 'kobato')
   const sayakaPrefix = join(root, 'sayaka')
   const kobatoConfig = join(root, 'etc-kobato')
@@ -230,6 +231,6 @@ export async function runInstallLeg(sources: {
   } finally {
     sudo(['systemctl', 'stop', 'kobato.service'], { allowFailure: true })
     sudo(['systemctl', 'stop', 'sayaka.service'], { allowFailure: true })
-    await rm(root, { recursive: true, force: true }).catch(() => undefined)
+    sudo(['rm', '-rf', root], { allowFailure: true })
   }
 }
