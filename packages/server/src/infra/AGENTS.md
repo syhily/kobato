@@ -44,10 +44,11 @@ are the inliner's contract; an unknown rule or dark name throws at render time.
 
 ## Config file
 
-- `kobato.config.json` is auto-created with defaults when missing. `CONFIG_TABLE` maps nested config paths to Zod
-  schemas; consumers read the validated `serverConfig` export. Env var names derive by convention (`__` join →
-  `storage__database`); precedence is schema defaults < config file < env vars, and `security.trustedProxies` rejects
-  `0.0.0.0/0`.
+- `kobato.config.json` is auto-created with defaults when missing; the file resolves as `--config`/`-c` >
+  `KOBATO_CONFIG_FILE` > `<cwd>/kobato.config.json` > `~/.config/kobato.config.json`. `CONFIG_TABLE` maps nested config
+  paths to Zod schemas; consumers read the validated `serverConfig` export. Env var names derive by convention (`__`
+  join → `storage__database`); precedence is schema defaults < config file < env vars, and `security.trustedProxies`
+  rejects `0.0.0.0/0`.
 - `VITEST=true` without `--config` → env-only, zero filesystem access. Tooling that spawns the binary MUST pass
   `--config <tempDir>/…`.
 - Adding a config value: `CONFIG_TABLE` row → `kobato.config.example.json` → coverage in

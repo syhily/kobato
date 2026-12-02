@@ -5,7 +5,7 @@ SSR app (`appDirectory: 'src'`) that serves every public route of the site — h
 categories, post and page details, the feed, sitemap, robots, manifest, legacy redirects, the storage and font resources
 — and owns the public document perimeter. It talks to a `kobato` backend **over oRPC only** (`createKobatoServerClient`
 from `@kobato/api/client`): no database, no settings store, no domain logic. It is on its way to its own repository and
-reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
+reaches nothing of kobato besides `@kobato/sdk`, `@kobato/api`, and the shared `@kobato/warmup`.
 
 ## Contract
 
@@ -56,11 +56,10 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
   `admin.notifications.{sendDirect,sendBroadcast,recall}`, `admin.users.list`): it carries no external guarantee and
   cannot grow without a deliberate edit to its pin (`tests/arch/frozen-admin-set.test.ts`).
 - Imports its own source as `@/...` and its test helpers as `@tests/...`; never imports anything from the kobato app,
-  `@kobato/server`, `@kobato/db`, `@kobato/inkling`, or `@kobato/document`; `src/` never imports `@kobato/pack` or
-  `@kobato/warmup`. The detail bodies' `useMusicPlayers` hydration is `@kobato/sdk/cards/use-music-players`, mounted
-  under sayaka's own `InklingHostBridge` in `src/ui/document/` over `@kobato/sdk/context/InklingHostContext`; the
-  rendered-body stylesheet is `@kobato/sdk/styles/cards.css` in `src/styles/public.css`. Pinned by
-  `tests/arch/import-boundary.test.ts`.
+  `@kobato/server`, `@kobato/db`, `@kobato/inkling`, or `@kobato/document`; `src/` never imports `@kobato/pack`. The
+  detail bodies' `useMusicPlayers` hydration is `@kobato/sdk/cards/use-music-players`, mounted under sayaka's own
+  `InklingHostBridge` in `src/ui/document/` over `@kobato/sdk/context/InklingHostContext`; the rendered-body stylesheet
+  is `@kobato/sdk/styles/cards.css` in `src/styles/public.css`. Pinned by `tests/arch/import-boundary.test.ts`.
 - Sayaka owns its entire UI layer in `src/ui/**` — the design-system fork (`src/ui/design`, free to diverge from the
   workspace's; `components.json` at the app root is `@shadcn/lint`'s view of it), the document runtime
   (`src/ui/document`), the notifications family, the comment editor (Markdown, `src/ui/comments`), and the product
@@ -105,16 +104,14 @@ reaches nothing of kobato besides `@kobato/sdk` and `@kobato/api`.
   `--version`/`--help` and runs `server/index.js`. The build-time dev plugin is
   `@kobato/pack/vite/react-router-hono-server`, which hands the Vite dev server to the app through a `globalThis` slot
   (`dev-server-ref.ts`, dev only).
-- Route warmup is split build tooling from run time. The tool is `@kobato/warmup/plugin` (`tools/warmup/AGENTS.md`) — a
-  self-contained, product-free Vite plugin fed sayaka's tiers and excluded chunk patterns from `vite.config.ts` as data
-  options: it parses the React Router client manifest itself, compiles its own idle script into
-  `virtual:kobato-route-warmup` (the compiled script and the sentinel, typed by
-  `src/route-warmup/compiled-script.d.ts`), and writes `warmup-manifest.json` v2 — entry chunks, the flat route tree
-  with pre-filtered chunks, tier1, tier2 — into the client assets. The run time is sayaka's: the manifest guard
-  (`src/route-warmup/warmup-manifest.ts`), the server reader beside the client build (`src/server/warmup-manifest.ts` —
-  `getWarmupManifest`, `getCriticalChunksForPathname` matching the artifact's route tree), the sentinel injection
-  (`inject.ts`), and `RouteWarmupScript` with the CSP nonce. The artifact file is the whole contract between the two;
-  `tests/it/vite/route-warmup.test.ts` runs the real plugin over a real client manifest and through the server reader. A
+- Route warmup is the shared `@kobato/warmup` product package (`packages/warmup/AGENTS.md`) — the Vite plugin and the
+  run-time half (the artifact guard, the manifest reader, `RouteWarmupScript`, the idle script) live together, so the
+  `warmup-manifest.json` contract is pinned inside that one package. Sayaka feeds the plugin its tiers and excluded
+  chunk patterns from `vite.config.ts` as data options and mounts the run time over what is app-shaped:
+  `src/server/warmup-manifest.ts` is the thin wrapper that resolves the client assets beside its own server bundle,
+  gates dev (`import.meta.env.DEV` answers null), and exposes `getWarmupManifest` / `getCriticalChunksForPathname` with
+  the test seam; the root loader turns those into the head's `modulepreload` links and the `tier2Chunks` the nonce'd
+  `RouteWarmupScript` carries into `bodyEnd`. `tests/arch/route-warmup-wiring.test.ts` pins the wiring. A
   `vite.config.ts` import chain may carry no runtime `@/` import: Vite bundles the config without tsconfig paths, so the
   chain stays loadable by Node's native loader, Vite's planned default config loader, which resolves no extensionless
   specifier — every module it reaches resolves through package specifiers.

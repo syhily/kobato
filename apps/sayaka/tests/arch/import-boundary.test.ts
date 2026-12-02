@@ -26,10 +26,10 @@ function importSpecifiers(source: string): string[] {
   return specifiers
 }
 
-const KOBATO_ALLOWED = ['@kobato/sdk', '@kobato/api'] as const
+const KOBATO_ALLOWED = ['@kobato/sdk', '@kobato/api', '@kobato/warmup'] as const
 
 describe('sayaka import boundary', () => {
-  it('never imports its own test tree, the kobato app, or anything of kobato but the sdk and the contract', () => {
+  it('never imports its own test tree, the kobato app, or anything of kobato but the sdk, the contract, and the warmup run time', () => {
     const offenders: string[] = []
     for (const file of sourceFiles(SRC_ROOT)) {
       const source = readFileSync(full(file), 'utf8')

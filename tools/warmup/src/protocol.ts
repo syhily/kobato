@@ -1,1 +1,0 @@
-export const CHUNKS_SENTINEL = '__ROUTE_WARMUP_CHUNKS__'

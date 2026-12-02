@@ -97,7 +97,7 @@ describe('web direction', () => {
     )
     expect(
       offenders,
-      'the design system imports @kobato/api, the contract floor included, and React Router — never a workspace feature, a route, the app lib, or a backend package (ADR-0009 §13)',
+      'the design system imports @kobato/api, the contract floor included, and React Router — never a workspace feature, a route, the app lib, or a backend package (ADR-0008 §13)',
     ).toEqual([])
   })
 
@@ -123,7 +123,7 @@ describe('web direction', () => {
 
     expect(
       offendersImporting([APP_SOURCE_ROOT], ['@kobato/server', '@kobato/db', '@/server'], isServerSideModule),
-      'client code ships to the browser — reach the backend over @kobato/api only (ADR-0009 §13)',
+      'client code ships to the browser — reach the backend over @kobato/api only (ADR-0008 §13)',
     ).toEqual([])
   })
 

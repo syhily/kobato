@@ -1,8 +1,7 @@
-# ADR-0005: Notification delivery, recall, and retention
+# ADR-0004: Notification delivery, recall, and retention
 
 - Status: accepted
 - Date: 2026-11-07
-- Supersedes: the former separate notification email, realtime-delivery, and retention ADRs
 
 ## Context
 
@@ -13,7 +12,7 @@ later-registered users never see historical broadcasts, and the author never rec
 
 Three gaps followed from that shape. An admin who published a wrong or premature announcement had no recall path at any
 layer, and fan-out meant the mistake already sat in every inbox. In-app delivery was the only delivery, so a direct
-message could sit unread for days on a single-admin blog. And nothing in `src/` deleted from either table, so the
+message could sit unread for days on a single-admin blog. And nothing in the server deleted from either table, so the
 content DB and every backup archive grew without bound while the unread badge's only freshness mechanism was a client
 poll.
 
@@ -21,7 +20,7 @@ poll.
 
 ### Recall — soft delete only
 
-`recallNotification` stamps a nullable `notification.recalled_at` (`src/server/infra/db/schema/notification.ts`); the
+`recallNotification` stamps a nullable `notification.recalled_at` (`packages/db/src/sqlite/schema/notification.ts`); the
 message and its recipient rows stay. Every read path filters `recalled_at IS NULL`:
 
 - `listNotificationsForUser` — recalled rows vanish from the inbox.
@@ -36,12 +35,12 @@ message and its recipient rows stay. Every read path filters `recalled_at IS NUL
 Reversal is the same UPDATE with NULL: a database-level escape hatch, not a UI feature, and the audit log records only
 recall.
 
-`recallMessage` (`src/server/domains/notifications/service.ts`) refuses `direct` messages so private threads between
-people stay honest. `admin`-kind system alerts (e.g. a stale job-failure alert) are recallable through the same gate as
-broadcasts. One admin procedure `admin.notifications.recall({ id })` covers both and is idempotent: a second call is a
-no-op returning the current state and writes no second audit row. The audit verb splits by the recalled row's kind —
-`notification_broadcast_recalled` (operator withdrawing an announcement) vs `notification_admin_recalled` (housekeeping
-on a system alert) — recorded via `recordAuditEventFromContext` only when the row was newly recalled.
+`recallMessage` (`packages/server/src/domains/notifications/service.ts`) refuses `direct` messages so private threads
+between people stay honest. `admin`-kind system alerts (e.g. a stale job-failure alert) are recallable through the same
+gate as broadcasts. One admin procedure `admin.notifications.recall({ id })` covers both and is idempotent: a second
+call is a no-op returning the current state and writes no second audit row. The audit verb splits by the recalled row's
+kind — `notification_broadcast_recalled` (operator withdrawing an announcement) vs `notification_admin_recalled`
+(housekeeping on a system alert) — recorded via `recordAuditEventFromContext` only when the row was newly recalled.
 
 **Creator self-row.** `sendBroadcast` inserts the author's own recipient row pre-marked read through the existing
 `readRecipientIds` mechanism, so the author can find and recall what they sent and the inbox stays the single surface. A
@@ -70,15 +69,15 @@ is the per-key dedupe window the job-failure notifier uses, not a digest. `job-r
 consumer until a revisit trigger fires.
 
 **Gate.** `mail.enabled === true` AND `mail.notificationEmails !== false`, read from the settings snapshot
-(`notificationEmails` defaults ON in `src/server/domains/settings/sections/mail.ts`). A missing snapshot or section
+(`notificationEmails` defaults ON in `packages/api/src/floor/settings/sections/mail.ts`). A missing snapshot or section
 reads as OFF, because boot-time producers can run before settings hydration. There is no per-user preference: that needs
 a `user` column or a `user_setting` table with no precedent in the repo, plus UI, for an audience of one admin and a
 handful of authors.
 
 **Wiring.** After `createAndFanOut` returns inside the notifications domain producers (`notifyAdmins`,
 `sendDirectMessage`, both `replyToThread` direct branches), `queueNotificationEmail`
-(`src/server/domains/notifications/email.ts`) resolves recipient emails with `findUserEmailsByIds`
-(`src/server/infra/db/operations/notification.ts`) and sends one message per recipient, sequentially.
+(`packages/server/src/domains/notifications/email.ts`) resolves recipient emails with `findUserEmailsByIds`
+(`packages/db/src/sqlite/operations/engagement/notification.ts`) and sends one message per recipient, sequentially.
 `fireAndForgetNotify` keeps the send off the transaction: an SMTP outage never delays, errors or rolls back the
 committed in-app fan-out, and the failure reaches the server log only. Producers keep their synchronous signatures, and
 Platform domains still receive `notifyAdmins` injected — the email side effect lives inside the notifications domain,
@@ -96,17 +95,17 @@ one notification, which fires at most one email.
 
 ### Realtime — tuned polling; SSE deferred
 
-The unread badge uses one shared TanStack Query entry (`src/client/hooks/use-notifications.ts`) with
+The unread badge uses one shared TanStack Query entry (`@kobato/sdk/browser/use-notifications`) with
 `refetchInterval: 120_000`, `refetchOnWindowFocus: true`, mutation-driven invalidation, and read-state patching from the
 mutation response. The polled count is a join over an index-narrowed set, and an async inbox tolerates a stale badge
 while the tab sits in the background; 120 s halves idle traffic to roughly 720 requests per day per session while the
 moments users care about (returning to the tab, opening the drawer, sending a reply) refetch on demand.
 
-**Exactly one observer per shell.** `AppSidebar` on admin, `BaseLayout` on public; the count is passed DOWN as a prop to
-`NotificationsDrawer`, nav items and user menus. `refetchInterval` runs one timer per observer with no freshness check,
-so an extra `useUnreadNotificationCount` call site silently multiplies the fetch cadence. The hook is tri-state on
-purpose: `null` means unknown (not loaded yet, or the query failed) — never fold it into `0`, which is a confirmed
-"nothing unread".
+**Exactly one observer per shell.** The workspace's `AppSidebar` and sayaka's `BaseLayout` each mount exactly one; the
+count is passed DOWN as a prop to `NotificationsDrawer`, nav items and user menus. `refetchInterval` runs one timer per
+observer with no freshness check, so an extra `useUnreadNotificationCount` call site silently multiplies the fetch
+cadence. The hook is tri-state on purpose: `null` means unknown (not loaded yet, or the query failed) — never fold it
+into `0`, which is a confirmed "nothing unread".
 
 **SSE is deferred, not scaffolded.** No stream endpoint, emitter or client `EventSource` lands until a revisit trigger
 fires: admin↔user messaging becomes a chat-like goal (sub-minute delivery is a feature), sustained concurrent logged-in
@@ -115,15 +114,15 @@ feature needing push (live job progress, collaborative editing) — the connecti
 then be shared. WebSockets were not considered; SSE is strictly sufficient for server→client pushes. When built, the
 known constraints are: `GET /api/notifications/stream` as a bare Hono resource route outside `/rpc` (same-origin session
 cookie; `csrfGuard` only runs on `/rpc/*`), a `requestTimeout(30_000, …)` exemption entry in
-`src/server/http/middleware-pipeline.ts`, an in-process emitter fed by `createNotificationWithRecipients` (single
-process, embedded SQLite — no broker), per-connection userId filtering, a `: heartbeat` comment every ~25 s (nginx
-default `proxy_read_timeout` 60 s, Cloudflare idles out ~100 s), and shutdown drain: `performShutdown` closes the HTTP
-server with an 8 s budget first and `server.close()` does not end streaming responses, so stream controllers must be
-tracked and ended on the `shutting-down` phase transition.
+`packages/server/src/http/middleware-pipeline.ts`, an in-process emitter fed by `createNotificationWithRecipients`
+(single process, embedded SQLite — no broker), per-connection userId filtering, a `: heartbeat` comment every ~25 s
+(nginx default `proxy_read_timeout` 60 s, Cloudflare idles out ~100 s), and shutdown drain: `performShutdown` closes the
+HTTP server with an 8 s budget first and `server.close()` does not end streaming responses, so stream controllers must
+be tracked and ended on the `shutting-down` phase transition.
 
 ### Retention — prune read rows after 180 days
 
-`pruneNotifications(db, now)` in `src/server/infra/db/operations/notification.ts`, with hardcoded
+`pruneNotifications(db, now)` in `packages/db/src/sqlite/operations/engagement/notification.ts`, with hardcoded
 `NOTIFICATION_RETENTION_DAYS = 180` (matching the analytics `ACCESS_EVENTS_RETENTION_DAYS` — the number this repo
 already treats as "how long user data lives"). Called from `runDbMaintenance` after `pruneJobRuns`, same shape (one sync
 transaction returning counts), counts `notificationRecipientsPruned` and `notificationsPruned` in the existing

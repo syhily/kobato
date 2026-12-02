@@ -11,6 +11,10 @@ function utf8(value: string): Buffer {
   return Buffer.concat([Buffer.from([ctrl(2, value.length)]), Buffer.from(value, 'utf8')])
 }
 
+function extendedCtrl(type: number, size: number): Buffer {
+  return Buffer.from([ctrl(0, size), type - 7])
+}
+
 function uint(type: number, value: number): Buffer {
   if (value === 0) {
     return Buffer.from([ctrl(type, 0)])
@@ -23,11 +27,14 @@ function uint(type: number, value: number): Buffer {
 }
 
 function uint64Zero(): Buffer {
-  return Buffer.from([0x00, 0x02])
+  return extendedCtrl(9, 0)
 }
 
 function array(items: Buffer[]): Buffer {
-  return Buffer.concat([Buffer.from([ctrl(11, items.length)]), ...items])
+  if (items.length >= 29) {
+    throw new Error('minimal mmdb arrays hold fewer than 29 items')
+  }
+  return Buffer.concat([extendedCtrl(11, items.length), ...items])
 }
 
 function map(entries: [Buffer, Buffer][]): Buffer {

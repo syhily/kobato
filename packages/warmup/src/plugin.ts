@@ -1,31 +1,14 @@
+import type { WarmupManifest, WarmupRouteEntry } from '@kobato/warmup/warmup-manifest'
 import type { Plugin } from 'vite'
 
 import { collectManifestChunks, readClientManifest, type RouteManifestRoute } from '@kobato/warmup/client-manifest'
-import { CHUNKS_SENTINEL } from '@kobato/warmup/protocol'
+import { CHUNKS_SENTINEL, WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 
-export interface WarmupRouteEntry {
-  id: string
-  parentId?: string
-  path?: string
-  index?: boolean
-  chunks: string[]
-}
-
-export interface WarmupManifest {
-  version: number
-  entry: string[]
-  routes: WarmupRouteEntry[]
-  tier1: string[]
-  tier2: string[]
-}
-
 export const DEFAULT_IDLE_SIZE_LIMIT = 100 * 1024
-
-export const WARMUP_MANIFEST_FILE_NAME = 'warmup-manifest.json'
 
 export const ROUTE_WARMUP_VIRTUAL_ID = 'virtual:kobato-route-warmup'
 

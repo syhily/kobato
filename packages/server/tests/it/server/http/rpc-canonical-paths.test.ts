@@ -159,7 +159,7 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     )
   })
 
-  describe('promoted interaction procedures (ADR-0009 §2 adoption step 6)', () => {
+  describe('promoted interaction procedures (ADR-0008 §2 adoption step 6)', () => {
     it.each([
       '/rpc/account/likes/increase',
       '/rpc/account/likes/validate',

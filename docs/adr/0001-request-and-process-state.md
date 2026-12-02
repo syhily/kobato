@@ -2,19 +2,13 @@
 
 - Status: accepted
 - Date: 2026-11-10
-- Supersedes: the former separate process-memo and request-context ADRs
-- Amended 2026-11-26 ([ADR-0009](0009-optional-headless-frontends.md)): `RequestContext` keeps TWO projections in
-  `kobato` — the Hono variable and the oRPC `HandlerContext`; the React Router projection left with the split (the
-  workspace is a SPA behind its Hono app), and sayaka derives its own per-request context from the inbound request and
-  `content.bootstrap`. The Decision below records the single-process design it was written against.
 
 ## Context
 
-Kobato ships as one Docker container or one SEA binary, so blog settings, process memos, and per-request facts are all
-process-scoped. Three decisions grew in that shape: a Redis-shared settings version counter that could never invalidate
-anything, a dozen hand-rolled memo sites with three different failure policies, and a request decoded three times (Hono
-middleware, oRPC bridge, React Router bridge) with two viewer dialects (`userId` vs `id`) and ~40 translation call
-sites.
+Kobato's backend is one process, so blog settings, process memos, and per-request facts are all process-scoped. Three
+decisions grew in that shape: a Redis-shared settings version counter that could never invalidate anything, a dozen
+hand-rolled memo sites with three different failure policies, and a request decoded three times (Hono middleware, oRPC
+bridge, React Router bridge) with two viewer dialects (`userId` vs `id`) and ~40 translation call sites.
 
 Multi-replica deployments are not a design target. This ADR records the rules for state that lives in the process or in
 one request.
@@ -29,18 +23,19 @@ The blog settings cache is `BLOG_SETTINGS_SNAPSHOT_SLOT`, an in-process snapshot
 
 ### Process memos: two primitives, three named failure policies
 
-`src/shared/utils/memo.ts` holds the two consolidated shapes:
+`packages/api/src/floor/utils/memo.ts` holds the two consolidated shapes:
 
 - `createPromiseMemo(loader)` — share-in-flight async memo; a rejected bootstrap is dropped so the next call retries.
-  Used by the Shiki highlighter singletons (`infra/lexical/prerender`, `domains/audit/highlight`).
+  Used by the Shiki highlighter singletons (`packages/server/src/infra/lexical/lexical-prerender.ts`,
+  `packages/server/src/domains/audit/highlight.ts`).
 - `createBoundedMap(cap)` — FIFO-evict map: an insert past the cap evicts the oldest key. Used by the
-  `Intl.DateTimeFormat` cache (`shared/utils/site-date`), the branding-byte cache (`domains/assets/services/storage`),
-  and the image-meta cache (`ui/pt/blocks/BlockImage`).
+  `Intl.DateTimeFormat` caches (`packages/api/src/floor/settings/format.ts`, `.../site-date.ts`) and the branding-byte
+  cache (`packages/server/src/domains/assets/services/storage.ts`).
 
 Three single-flights keep distinct, load-bearing failure semantics, each with a one-line comment in the shared
 vocabulary (share-in-flight; failure: retry / keep-stale / no-cache):
 
-- `infra/cache/inflight` — drops the entry in `.finally` (failure: retry).
+- `packages/server/src/infra/cache/inflight.ts` — drops the entry in `.finally` (failure: retry).
 - Settings hydration — keeps serving the last good snapshot when a reload fails (failure: keep-stale; settings must stay
   available through a DB outage).
 - Canvas-font registration — never memoizes a null result (failure: no-cache; otherwise an admin who configures a font
@@ -49,23 +44,23 @@ vocabulary (share-in-flight; failure: retry / keep-stale / no-cache):
 A parameterized `memoize({ onFailure })` absorbing all of them is rejected: the policy differences are deliberate
 contracts, and an option value would relocate each site's rationale from its comment into a knob without eliminating it.
 
-### One request context, three projections
+### One request context, two projections
 
-`requestContextMiddleware` (`src/server/http/middlewares/request-context.ts`) runs first in the Hono pipeline and
-derives the canonical `RequestContext` (`src/server/http/request-context.ts`) exactly once: session, viewer, proxy-aware
-client address, normalized document URL (`.data` / `_routes` / `index` stripped by `normalizeDocumentUrl`), request
-facts, db/pool handles, CSP nonce. It is the only Hono var besides `requestId`, and every surface projects from it:
+`requestContextMiddleware` (`packages/server/src/http/middlewares/request-context.ts`) runs first in the Hono pipeline
+and derives the canonical `RequestContext` (`packages/server/src/http/request-context.ts`) exactly once: session,
+viewer, proxy-aware client address, normalized document URL (`.data` / `_routes` / `index` stripped by
+`normalizeDocumentUrl`), request facts, db/pool handles, CSP nonce. It is the only Hono var besides `requestId`, and
+every surface projects from it:
 
 - Hono handlers and middlewares read `c.var.requestContext.*`.
 - The oRPC bridge copies explicit fields into `HandlerContext`, deliberately without `markSessionDirty` — procedures get
   a read-only session.
-- `buildLoadContext` sets the canonical key (`getRequestContext(args)`) as the single value on the
-  `RouterContextProvider`. The legacy five RR keys (`projectLegacyRouteContexts`), `getRouteRequestContext`, and
-  `getDbFromContext` are deleted.
+- The workspace is a SPA behind the Hono app, so there is no React Router projection; sayaka derives its own per-request
+  context from the inbound request and `content.bootstrap`.
 
-Viewer **is** the `SessionUser`: `ViewerContext` is deleted, `rbac.ts` predicates take the structural minimum
-`ViewerIdentity { id, role }` that a `SessionUser` satisfies, and the audit context reads the same shape, so
-`recordAuditEventFromContext(context, …)` works unchanged on every surface.
+Viewer **is** the `SessionUser`: `ViewerContext` is deleted, `packages/server/src/domains/auth/rbac.ts` predicates take
+the structural minimum `ViewerIdentity { id, role }` that a `SessionUser` satisfies, and the audit context reads the
+same shape, so `recordAuditEventFromContext(context, …)` works unchanged on every surface.
 
 ### Two-channel session contract
 

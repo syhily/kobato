@@ -136,7 +136,7 @@ called directly from mutation sites
 
 **RequestContext**: the per-request fact base (`packages/server/src/http/request-context.ts`), derived once by
 `requestContextMiddleware` and projected — never re-derived — onto TWO surfaces in kobato: the Hono
-`c.var.requestContext` and the oRPC `HandlerContext` copy (ADR-0009 removed the React Router projection; sayaka derives
+`c.var.requestContext` and the oRPC `HandlerContext` copy (ADR-0008 removed the React Router projection; sayaka derives
 its own per-request context). It carries the session, viewer, proxy-aware client address, request URL and facts, db
 handle, CSP nonce, and the PINNED settings bundle plus the `localization` projection (`locale`, site `timeZone`,
 `timeFormat`, snapshot `revision`). Both come from ONE lazy snapshot capture (`createLazyAppSnapshot`), so rendered

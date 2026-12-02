@@ -1,6 +1,6 @@
+import { injectWarmupChunks } from '@kobato/warmup/inject'
+/// <reference path="./compiled-script.d.ts" />
 import compiledScript, { CHUNKS_SENTINEL } from 'virtual:kobato-route-warmup'
-
-import { injectWarmupChunks } from '@/route-warmup/inject'
 
 interface RouteWarmupScriptProps {
   chunks: string[]

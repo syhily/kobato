@@ -43,7 +43,7 @@ describe('api/client/create-client — public headless client', () => {
     expectTypeOf(client).not.toHaveProperty('admin')
   })
 
-  it('reaches the promoted interaction procedures at the type level (ADR-0009 §2)', () => {
+  it('reaches the promoted interaction procedures at the type level (ADR-0008 §2)', () => {
     const client = createKobatoPublicClient({ url: 'https://headless.example.com/rpc', fetch: makeCapturingFetch([]) })
 
     expectTypeOf(client.likes.increase).toBeFunction()

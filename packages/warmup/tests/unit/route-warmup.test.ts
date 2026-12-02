@@ -1,3 +1,4 @@
+import type { WarmupManifest } from '@kobato/warmup/warmup-manifest'
 import type { Plugin } from 'vite'
 
 // @vitest-environment node
@@ -7,11 +8,9 @@ import {
   deriveTier2RouteIds,
   ROUTE_WARMUP_VIRTUAL_ID,
   routeWarmupPlugin,
-  WARMUP_MANIFEST_FILE_NAME,
   type RouteWarmupPluginOptions,
-  type WarmupManifest,
 } from '@kobato/warmup/plugin'
-import { CHUNKS_SENTINEL } from '@kobato/warmup/protocol'
+import { CHUNKS_SENTINEL, WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -4,7 +4,7 @@
 package itself, with no manifest and no test tree of its own (the packages' projects live in `tools/test/src/projects/`;
 cross-package contract pins in `apps/kobato/tests/arch`).
 
-Seven packages, by who may import what (every declared edge and every `src/` target is pinned by
+Eight packages, by who may import what (every declared edge and every `src/` target is pinned by
 `apps/kobato/tests/arch/package-dag.test.ts`):
 
 | Package    | Visibility    | Depends on               | Holds                                                                                                                                     |
@@ -16,6 +16,7 @@ Seven packages, by who may import what (every declared edge and every `src/` tar
 | `server`   | private       | `api`, `db`, `document`  | the API implementation and the boot sequence                                                                                              |
 | `inkling`  | private       | `api`, `sdk`, `document` | the editor over the document model                                                                                                        |
 | `fonts`    | private addon | none in `src/`           | the Rust font-slicing addon, reached only through `nativeRequire` with a specifier string                                                 |
+| `warmup`   | private       | `api`                    | the route-warmup Vite plugin and run time the React Router front-ends share                                                               |
 
 The two PUBLIC packages are the ones an external front-end imports and that will be published; every other package is
 kobato's own, never published. There is no floor package and no design-system package. One placement rule replaces the
@@ -43,5 +44,5 @@ package.
   published kit is exercised by every `pnpm test` and `pnpm run build`. `@kobato/server` and `@kobato/db` import neither
   the sdk nor the editor — the backend reaches the stored document model through `@kobato/document`.
 - **`packages/server`, `packages/db`, and `packages/fonts` are mounted only by `apps/kobato`, its tests, and the
-  tools.** `apps/sayaka` reaches `@kobato/api` and `@kobato/sdk` only; `apps/inkling-demo` reaches `inkling`,
-  `document`, `sdk`, and `api`.
+  tools.** `apps/sayaka` reaches `@kobato/api`, `@kobato/sdk`, and `@kobato/warmup`; `apps/inkling-demo` reaches
+  `inkling`, `document`, `sdk`, and `api`.

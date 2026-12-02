@@ -15,6 +15,7 @@ export default defineConfig({
     optionalDependencies: true,
   },
   packageMode: {
+    '@duckdbfan/drizzle-duckdb': 'next',
     '@types/node': 'minor',
     'drizzle-kit': 'next',
     'drizzle-orm': 'next',

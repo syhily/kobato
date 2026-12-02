@@ -1,4 +1,4 @@
-# ADR-0006: Four-locale i18n — one global UI locale, typed ICU catalogs, follow-the-locale dates
+# ADR-0005: Four-locale i18n — one global UI locale, typed ICU catalogs, follow-the-locale dates
 
 - Status: accepted
 - Date: 2026-11-08
@@ -14,17 +14,18 @@ nothing: UI copy, validation messages, errors, emails, feeds and dates were hard
   tag could brick an installed blog.
 - **`timeFormat` cannot distinguish "default" from "pinned".** Every stored row has a value (the install seed wrote
   `yyyy-LL-dd HH:mm`).
-- **Messages must ship inside the SEA binary.** Catalogs are TypeScript modules in the server bundle, never JSON read at
+- **Messages must ship inside the release.** Catalogs are TypeScript modules in the server bundle, never JSON read at
   runtime; the client receives only the current locale's catalog and labels.
 
 ## Decision
 
-**A closed locale set, canonicalized on every seam.** `en-US`, `zh-HK`, `zh-TW`, `zh-CN` (`src/shared/i18n/locales.ts`).
-Tags are used verbatim for HTML `lang`, `Content-Language`, RSS `language` and Atom `xml:lang`; only `og:locale` maps to
-the underscore spelling. The read schema canonicalizes documented aliases (`zh`, `zh-Hans-CN`, `zh-Hant-TW`,
-case-insensitive, `_` as `-`) and falls back to `zh-CN` for anything unknown, so a legacy value can never fail
-hydration. A one-time, idempotent boot pass (`src/server/domains/settings/services/locale-migration.ts`) rewrites the
-stored value before the snapshot is built; no `system.*` flag row, because a canonical value performs zero writes.
+**A closed locale set, canonicalized on every seam.** `en-US`, `zh-HK`, `zh-TW`, `zh-CN`
+(`packages/api/src/floor/i18n/locales.ts`). Tags are used verbatim for HTML `lang`, `Content-Language`, RSS `language`
+and Atom `xml:lang`; only `og:locale` maps to the underscore spelling. The read schema canonicalizes documented aliases
+(`zh`, `zh-Hans-CN`, `zh-Hant-TW`, case-insensitive, `_` as `-`) and falls back to `zh-CN` for anything unknown, so a
+legacy value can never fail hydration. A one-time, idempotent boot pass
+(`packages/server/src/domains/settings/services/locale-migration.ts`) rewrites the stored value before the snapshot is
+built; no `system.*` flag row, because a canonical value performs zero writes.
 
 **`zh-HK` and `zh-TW` are independent, hand-reviewed Traditional Chinese catalogs.** No Simplified ↔ Traditional
 conversion at build time, runtime, or in batch scripts — OpenCC and character-level mappings are forbidden — and no
@@ -34,25 +35,26 @@ differ. The one exception is the calendar's lunar/宜 terminology (below).
 
 **English is the catalog baseline; every locale is type-checked against it.** `messages/ui/en-US.ts` and
 `messages/server/en-US.ts` define `UiMessageId` / `ServerMessageId`; the other three use `satisfies`, so a missing or
-extra key fails `tsc`. `src/shared/i18n/catalog.ts` merges each locale over the English baseline per namespace and
-validates the ICU contract: identical argument names and kinds (plain/plural/select/number/date/time/rich-text tag);
-placeholders and skeletons (`{name}`, `{count, plural, …}`, `<tag>…</tag>`) verbatim, only branch text translated and
-keys never translated; plural categories legal for the locale's `Intl.PluralRules` (English one/other, Chinese
-other-only) with `other` present; select options covering the baseline's values. Violations throw; `shared/` has no
-logger, so the root-loader and server translator boundaries catch, log and degrade.
+extra key fails `tsc`. `packages/api/src/floor/i18n/catalog.ts` merges each locale over the English baseline per
+namespace and validates the ICU contract: identical argument names and kinds
+(plain/plural/select/number/date/time/rich-text tag); placeholders and skeletons (`{name}`, `{count, plural, …}`,
+`<tag>…</tag>`) verbatim, only branch text translated and keys never translated; plural categories legal for the
+locale's `Intl.PluralRules` (English one/other, Chinese other-only) with `other` present; select options covering the
+baseline's values. Violations throw; `shared/` has no logger, so the root-loader and server translator boundaries catch,
+log and degrade.
 
-**One ICU engine, two surfaces.** The server formats through react-intl's `createIntl` (`src/server/infra/i18n.ts`), the
-client through `IntlProvider` — no second implementation. Server translators are cached per immutable locale, never per
-request: no module-level "current locale" exists, so background jobs, emails and notifications resolve the locale
-explicitly.
+**One ICU engine, two surfaces.** The server formats through react-intl's `createIntl`
+(`packages/server/src/infra/i18n.ts`), the client through `IntlProvider` — no second implementation. Server translators
+are cached per immutable locale, never per request: no module-level "current locale" exists, so background jobs, emails
+and notifications resolve the locale explicitly.
 
 **Bundle boundary.** `messages/ui/**`, `messages/server/**`, `inkling-labels/**` and `catalog.ts` are server-side value
 imports. The client receives one locale's UI catalog AND its matching Inkling label overlay from the root loader
 (`content.bootstrap` → `i18n: { locale, messages, inklingLabels }`); the editor gets the overlay from loader data and
-never value-imports the label tables. `src/shared/i18n/fallback-messages.ts` is the single sanctioned exception:
-duplicated from the Simplified Chinese catalog (parity pinned by test), it holds the root ErrorBoundary copy plus the
-no-payload meta fallbacks (pre-install title, page `article:section`). It is the only language source when no `i18n`
-payload exists; meta never emits an empty section or its own literal.
+never value-imports the label tables. `packages/api/src/floor/i18n/fallback-messages.ts` is the single sanctioned
+exception: duplicated from the Simplified Chinese catalog (parity pinned by test), it holds the root ErrorBoundary copy
+plus the no-payload meta fallbacks (pre-install title, page `article:section`). It is the only language source when no
+`i18n` payload exists; meta never emits an empty section or its own literal.
 
 **One provider, meta reads matches.** The root `Layout` owns the only react-intl provider, fed from the loader payload
 (falling back to `fallback-messages` on root-loader failure, which renders the minimal `ErrorView`, never public
@@ -66,13 +68,13 @@ through `toOpenGraphLocale`; `article:section` is catalog copy.
 changes no site's display, while a fresh install follows the locale.
 
 **Content language is not a fifth locale.** A post/page may carry an optional `contentLanguage`: any well-formed BCP 47
-tag, canonicalized on write through `Intl.getCanonicalLocales`, `null` when unset (`src/shared/i18n/content-language.ts`
-owns the grammar; `resolveContentLanguage` in the content meta schema owns reject-with-descriptor). It is author
-metadata: the public detail body container stamps it as `lang`, an unset value emits no attribute so the body inherits
-the UI locale, and it never selects a catalog, changes a title/body/feed URL, or triggers detection/translation. The
-editor control is one optional text field with label/hint/error in all four catalogs; a malformed tag rejects with the
-`admin.editor.contentLanguage.error` descriptor plus the `contentLanguage` issue path, because oRPC input-schema
-failures never reach the descriptor channel.
+tag, canonicalized on write through `Intl.getCanonicalLocales`, `null` when unset
+(`packages/api/src/floor/i18n/content-language.ts` owns the grammar; `resolveContentLanguage` in the content meta schema
+owns reject-with-descriptor). It is author metadata: the public detail body container stamps it as `lang`, an unset
+value emits no attribute so the body inherits the UI locale, and it never selects a catalog, changes a title/body/feed
+URL, or triggers detection/translation. The editor control is one optional text field with label/hint/error in all four
+catalogs; a malformed tag rejects with the `admin.editor.contentLanguage.error` descriptor plus the `contentLanguage`
+issue path, because oRPC input-schema failures never reach the descriptor channel.
 
 **Errors are translated server-side.** Production code throws `DomainError` / `ActionFailure` with an
 `ErrorMessageDescriptor` (`{ messageKey, params, fallbackMessage }`); the Hono/oRPC boundaries translate the top-level
@@ -81,31 +83,31 @@ strings survive only as the documented passthrough for un-migrated technical out
 
 **Notifications persist a descriptor.** A system (`admin`-kind) notification stores its creation-time English fallback
 plus nullable `title_key`/`title_params` and `body_key`/`body_params`; inbox, thread and email resolve the message
-through `src/server/domains/notifications/message.ts` with the reader/send locale, falling back to the stored text (one
-logged warning per key) when a key disappears. `direct`/`broadcast` rows keep the user's text and no descriptor.
-`notification.*` keys are append-only. Params persist as plain-text JSON (`JSON.stringify`) validated for JSON semantics
-only (finite numbers, plain objects/arrays, no cycles) — never an HTML contract: `Unexpected token '<'` or a literal
-`<script>` is legitimate data, stored as-is, and every read path escapes it as text; nested objects are inert to ICU
-(only scalar params are formatted).
+through `packages/server/src/domains/notifications/message.ts` with the reader/send locale, falling back to the stored
+text (one logged warning per key) when a key disappears. `direct`/`broadcast` rows keep the user's text and no
+descriptor. `notification.*` keys are append-only. Params persist as plain-text JSON (`JSON.stringify`) validated for
+JSON semantics only (finite numbers, plain objects/arrays, no cycles) — never an HTML contract: `Unexpected token '<'`
+or a literal `<script>` is legitimate data, stored as-is, and every read path escapes it as text; nested objects are
+inert to ICU (only scalar params are formatted).
 
 **Settings-derived caches and representations.** `feed`/`calendar` entries key on
 `locale:APP_VERSION:settingsRevision:<content key>` (calendar keeps the theme variant); `og` on
 `settingsRevision:<slug>-<input hash>`; the manifest has NO server-side cache entry. Feed, calendar and manifest send
 `Cache-Control: public, no-cache` with an ETag over the exact served bytes (hand-built manifest JSON included) plus
 `Content-Language`; a conditional request gets a `304` carrying the current `Content-Language`/`ETag`, never a stale
-language. The process-unique `revision` (`<bootId>:<counter>`, `src/shared/config/snapshot.ts`) is only the
-request-identity / locale-sync token; cache keys use the SECTION-SCOPED `AppLocalization.revisions`
-(`src/shared/config/representation-scopes.ts`) — one content-addressed hash (stable serialization + pure FNV-1a,
-encrypted secrets excluded) per representation over exactly its sections: `feed` (identity/content/branding), `calendar`
-(identity/quote/fonts), `og` (identity/SEO/fonts), `manifest` (identity/branding), `sitemap` (site origin), `comments`
-(comment settings), and the shared `detail`/`listing` shell (identity, assets, navigation, socials, content, sidebar,
-comments, webmentions, SEO, fonts). A save orphans only its scope (security/backup/mail/limits moves nothing); the same
-settings reuse the same keys across restarts. The request context pins bundle and revisions in ONE lazy capture.
-`general`/`content`/`assets`/`sidebar`/`fonts`/`comments` saves also call the strict, synchronous
-`clearLocalizedOutputs(getDb())` purely to RECLAIM storage (`feed`, `calendar`, `og`, `comments`, `sitemap`);
-correctness never depends on the delete and there is no in-flight drain — a render started before the save writes only
-its own old-generation key. A delete failure propagates into `admin.settings.warnings.sectionChangeFailed`. No
-generation counters.
+language. The process-unique `revision` (`<bootId>:<counter>`, `packages/server/src/floor/settings/snapshot.ts`) is only
+the request-identity / locale-sync token; cache keys use the SECTION-SCOPED `AppLocalization.revisions`
+(`packages/server/src/floor/settings/representation-scopes.ts`) — one content-addressed hash (stable serialization +
+pure FNV-1a, encrypted secrets excluded) per representation over exactly its sections: `feed`
+(identity/content/branding), `calendar` (identity/quote/fonts), `og` (identity/SEO/fonts), `manifest`
+(identity/branding), `sitemap` (site origin), `comments` (comment settings), and the shared `detail`/`listing` shell
+(identity, assets, navigation, socials, content, sidebar, comments, webmentions, SEO, fonts). A save orphans only its
+scope (security/backup/mail/limits moves nothing); the same settings reuse the same keys across restarts. The request
+context pins bundle and revisions in ONE lazy capture. `general`/`content`/`assets`/`sidebar`/`fonts`/`comments` saves
+also call the strict, synchronous `clearLocalizedOutputs(getDb())` purely to RECLAIM storage (`feed`, `calendar`, `og`,
+`comments`, `sitemap`); correctness never depends on the delete and there is no in-flight drain — a render started
+before the save writes only its own old-generation key. A delete failure propagates into
+`admin.settings.warnings.sectionChangeFailed`. No generation counters.
 
 **Pure `/rpc/*` requests hydrate settings before the perimeter reads them.** The API mount hydrates the snapshot ahead
 of the dynamic body-limit resolver and the CSRF guard, because both read settings (the live request-size cap;
@@ -125,7 +127,7 @@ because the clicked option unmounts with its portal, falling back to the active 
 the provider runs but logs a warning — the workspace cannot be made inert.
 
 **Calendar and fonts follow the locale.** Month/weekday/lunar/宜 labels come from hand-reviewed static tables
-(`src/server/render/calendar/locale.ts`; en-US renders neither lunar nor 宜). `zh-HK` and `zh-TW` share ONE
+(`packages/server/src/render/calendar/locale.ts`; en-US renders neither lunar nor 宜). `zh-HK` and `zh-TW` share ONE
 hand-reviewed Traditional table for the calendar image (lunar names and the 宜 term map); no runtime
 Simplified→Traditional conversion and no fallback chain. This sharing is calendar-specific — the two locales' UI
 catalogs remain independent. Default font chains branch through CSS `:lang()` with the same map `root.tsx` prepends
@@ -135,19 +137,20 @@ custom families to.
 writes were always constrained to the closed set, so the switch is a UI exposure, not a data migration; changing the
 language reloads once every dirty settings card has been saved (see the flush flow above).
 
-**A scanner, not a grep.** `tests/_helpers/i18n-literals.ts` walks the AST for JSX text,
+**A scanner, not a grep.** `apps/kobato/tests/utils/i18n-literals.ts` walks the AST for JSX text,
 `aria-label`/`placeholder`/`title`/`alt`, `titleMeta()` arguments, toast and `DomainError` copy, locale-less
 `toLocale*()` calls, hardcoded locale literals, and plain/template literals containing Han characters (interpolated
-templates included — `第 ${n} 页` is still copy). Scope is the whole production tree (`src/**`). The allowlist is exact
-— file, rule and (where applicable) snippet, each with a written reason — and covers only non-copy data and protocol
-values (locale identity tables, the pinyin transliteration map, Inkling glyphs and the emoji-picker-react dataset ids,
+templates included — `第 ${n} 页` is still copy). Scope is the whole production tree. The allowlist is exact — file,
+rule and (where applicable) snippet, each with a written reason — and covers only non-copy data and protocol values
+(locale identity tables, the pinyin transliteration map, Inkling glyphs and the emoji-picker-react dataset ids,
 developer invariants, third-party/widget protocol parameters).
 
-**Release instrumentation.** `kobato --smoke-intl` (`src/server/infra/intl-probe.ts`) proves the executable's bundled
-ICU data: `supportedLocalesOf` on every Intl constructor used, plus real formatter output (`formatDuration` included)
-for all four locales — run by `sea:smoke` in both managed and service-free modes. The e2e suite adds a real-HTTP
-four-locale journey: switch the language through the admin RPC, assert HTML/feed/Atom/manifest/calendar representations,
-prove a stale `If-None-Match` never answers `304` in the old language, and restore `zh-CN`.
+**Release instrumentation.** `kobato --smoke-intl` (`packages/server/src/infra/distribution/intl-probe.ts`) proves the
+release's bundled ICU data: `supportedLocalesOf` on every Intl constructor used, plus real formatter output
+(`formatDuration` included) for all four locales — run by `dist:smoke` in both managed and service-free modes. The
+browser suite (`dist:browser`) adds a real-HTTP four-locale journey: switch the language through the admin RPC, assert
+HTML/feed/Atom/manifest/calendar representations, prove a stale `If-None-Match` never answers `304` in the old language,
+and restore `zh-CN`.
 
 ## Consequences
 
@@ -174,6 +177,6 @@ prove a stale `If-None-Match` never answers `304` in the old language, and resto
 Rejected: Simplified→Traditional conversion for `zh-HK`/`zh-TW` (wrong terminology and un-reviewed wording; both locales
 are hand-written, with the calendar table as the only shared artifact); `Accept-Language` negotiation or `/en/` URL
 prefixes (a single global UI locale keeps every public URL, feed URL and cache key stable); JSON catalogs read at
-runtime (the SEA binary has no runtime message files); a `system.*` migration flag (the rewrite is one row and
+runtime (the release ships no runtime message files); a `system.*` migration flag (the rewrite is one row and
 idempotent; a flag adds a second source of truth); a required `timeFormat` sentinel (indistinguishable from a real
 pattern).

@@ -89,7 +89,7 @@ describe('fonts benchmark document', () => {
     expect(blocks.decision).toContain(
       '**λ=55 KB, μ=0.5 KB.** From λ=45 KB to λ=55 KB the cold page moves by +1.9% and the next page by −3.9% for 3.6 fewer requests per cold page (64.9 vs 61.3) and 39 KB (+2.3%) more bytes.',
     )
-    expect(blocks.decision).toContain('The rationale and the rejected alternatives are recorded in ADR-0010.')
+    expect(blocks.decision).toContain('The rationale and the rejected alternatives are recorded in AGENTS.md.')
   })
 
   it('lists the costs and the slicing variants', () => {

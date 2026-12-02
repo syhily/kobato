@@ -1,9 +1,7 @@
-# ADR-0012: Node-runtime tarball distribution
+# ADR-0009: Node-runtime tarball distribution
 
 - Status: accepted
 - Date: 2026-12-01
-- Supersedes: [ADR-0002](0002-node-vfs-status-and-adoption.md) (the `useVfs` SEA mount and its patch layer)
-- Amends: [ADR-0009](0009-optional-headless-frontends.md) (two deliverables, two tarballs instead of two SEA binaries)
 
 ## Context
 
@@ -110,5 +108,5 @@ Facts that decided the shape:
   own installer). An ad-hoc unpacked release runs and reports `update.gate.notManaged`.
 - The glibc baseline of the prebuilt native libraries follows sharp and DuckDB; `fonts.node` is compiled on the CI
   runner (Ubuntu 24.04) and links its glibc.
-- Everything ADR-0002 introduced is gone: the VFS mount, the fs patches (both copies), `extractNatives`, the
+- Everything the SEA layer introduced is gone: the VFS mount, the fs patches (both copies), `extractNatives`, the
   native-require redirect, the SEA Vite configuration, `check-bundle`, the capability probe, and the SEA entry shims.

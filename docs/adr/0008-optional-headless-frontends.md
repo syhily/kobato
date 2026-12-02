@@ -1,20 +1,12 @@
-# ADR-0009: Headless as a delivery form — one contract, one kit, the front-ends above them
+# ADR-0008: Headless as a delivery form — one contract, one kit, the front-ends above them
 
-- Status: accepted and **implemented** — the split landed 2026-11-26, the package topology 2026-11-27, 2026-11-29, and
-  2026-12-01. One step remains, sayaka's exit (§19), which waits for its repository. See "Implementation notes" for
-  where the tree refined the Decision.
-- Amended 2026-12-01 ([ADR-0012](0012-node-runtime-tarball-distribution.md)): the two deliverables ship as two
-  Node-runtime tarballs with install scripts instead of two SEA binaries; every "SEA binary" below reads as "release
-  tarball", and the `useVfs` seams named here no longer exist.
-- Date: 2026-11-22. Consolidated 2026-11-23 with the first-party-JSON and canonical-transport records; rewritten
-  2026-11-25 for the `kobato`/`sayaka` split; consolidated again 2026-12-01 with the three package-topology records that
-  amended it in turn — front-end packages by what they may import (2026-11-27), five roots by who may import them
-  (2026-11-29), and sayaka's independence and package cohesion (2026-12-01). Those files are removed; the numbers
-  0011–0013 are free for reuse.
+- Status: accepted and **implemented** — one step remains, sayaka's exit (§19), which waits for its repository. See
+  "Implementation notes" for where the tree refined the Decision.
+- Date: 2026-11-22
 - Related: [ADR-0001](0001-request-and-process-state.md) (`RequestContext` keeps two projections in `kobato` — the Hono
   variable and the oRPC `HandlerContext`; sayaka derives its own per-request context),
-  [ADR-0004](0004-dual-track-device-environment-analytics.md) (the analytics event id both page views share),
-  [ADR-0007](0007-observability.md) (the route spans sayaka does not carry), and the consumer guide
+  [ADR-0003](0003-dual-track-device-environment-analytics.md) (the analytics event id both page views share),
+  [ADR-0006](0006-observability.md) (the route spans sayaka does not carry), and the consumer guide
   ([../manual/Headless.md](../manual/Headless.md)).
 
 ## Context
@@ -73,8 +65,8 @@ repository, so the only kobato code it can reach is what kobato publishes.
 
 ### 1. Two deliverables: `kobato` and `sayaka`
 
-Kobato ships as two deliverables (two SEA binaries when this was written; two Node-runtime release tarballs since
-[ADR-0012](0012-node-runtime-tarball-distribution.md)), built from two apps and released together under one version.
+Kobato ships as two deliverables (two Node-runtime release tarballs —
+[ADR-0009](0009-node-runtime-tarball-distribution.md)), built from two apps and released together under one version.
 
 **`kobato`** (`apps/kobato`) is the backend: the `/rpc/*` oRPC transport on the Hono perimeter, the operational probes,
 and — served by that same Hono app — the admin, editor, and auth screens as a React Router **SPA** (`ssr: false`: a
@@ -288,7 +280,7 @@ is `SameSite=Lax`; sign-in and sign-out are `/admin/signin`; the magic-link, pas
 to `${siteIdentity.website}/admin/signin`; and the WebAuthn relying party is that same origin. The public site leans on
 the shared session: its user menu links into the workspace, and notifications, own-comment writes, in-place moderation,
 and draft preview read the viewer. Forwarding both families through sayaka keeps all of it on one origin, with nothing
-outside the two binaries to deploy or configure.
+outside the two deliverables to deploy or configure.
 
 **Cross-origin read-only deployment** — an external frontend, not sayaka. Its server calls `kobato` directly
 (CORS-immune), so documents and every relayed resource work with no proxy at all. Browser-side interaction does not: it
@@ -329,7 +321,7 @@ the contract hands out (post links, feed scopes, image paths) are contract data 
 own document-request facts from the inbound request and from what `content.bootstrap` returns. React itself stays in
 `kobato` for email templates; the rule is about the router.
 
-### 12. The package graph: seven packages, by who may import what
+### 12. The package graph: eight packages, by who may import what
 
 | Package    | Visibility    | Depends on               | Holds                                                                                                                                     |
 | ---------- | ------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -340,9 +332,10 @@ own document-request facts from the inbound request and from what `content.boots
 | `server`   | private       | `api`, `db`, `document`  | the API implementation and the boot sequence                                                                                              |
 | `inkling`  | private       | `api`, `sdk`, `document` | the editor over the document model                                                                                                        |
 | `fonts`    | private addon | —                        | the Rust font-slicing addon, reached only through `nativeRequire`                                                                         |
+| `warmup`   | private       | `api`                    | the route-warmup Vite plugin and run time the React Router front-ends share                                                               |
 
 Beside them: `apps/kobato` (deployable; the backend entry and the workspace, the design system inside the app),
-`apps/sayaka` (leaving; `@kobato/sdk` and, as its peer, `@kobato/api` only), `apps/inkling-demo` (the playground:
+`apps/sayaka` (leaving; `@kobato/api`, `@kobato/sdk`, and `@kobato/warmup`), `apps/inkling-demo` (the playground:
 `inkling`, `sdk`, `document`, `api`), and `tools/` (§17). The graphs are pinned by
 `apps/kobato/tests/arch/package-dag.test.ts` — every declared edge, every `src/` target, and the workspace graph acyclic
 across every kind of dependency — and by `apps/kobato/tests/arch/public-packages-manifest.test.ts` for the two public
@@ -386,16 +379,17 @@ and with the backend bundle, so it lives in `@kobato/server/infra` and in each a
 
 - **The client tree stays browser-safe.** The SPA imports no `@kobato/server` and no `@kobato/db` module;
   `src/server.ts` and `src/server/*` are the package's only server-side modules.
-- **Two Vite projects, two outputs.** The workspace builds `build/workspace/client` (the static tree under the `/admin/`
-  base) and its prerender-only `build/workspace/server`; the backend bundle is `build/server/index.js`
-  (`vite.backend.config.ts`, which is also the backend's dev host). Neither build writes into the other's directory.
+- **One Vite config, two outputs.** The workspace builds `build/workspace/client` (the static tree under the `/admin/`
+  base) and its prerender-only `build/workspace/server`; the backend bundle is `build/server/index.js` from the same
+  `vite.config.ts`'s `--ssr` branch, which is also the backend's dev host. Neither build writes into the other's
+  directory.
 - **The build output is found beside the bundle.** `clientAssetsRoot()` resolves `build/workspace/client` relative to
-  `import.meta.url`, never through the working directory and never through a package name. The SEA asset collection
-  reads the same directory from the repository root.
-- **Three dev commands.** `pnpm dev` is the backend (4320), `pnpm dev:admin` the workspace (4321, proxying `/rpc`,
-  `/health`, `/ready` to the backend), `pnpm dev:public` sayaka (4322). React Router's typegen types a route outside the
-  app directory as `unknown`, so each React Router app is its own project and the single dev server that once served
-  both the workspace and the Hono app ends.
+  `import.meta.url`, never through the working directory and never through a package name. The release staging reads the
+  same directory from the repository root.
+- **Two dev commands.** `pnpm dev` is kobato (4321) — one Vite dev server serving the workspace SPA with hot reload and
+  the Hono API through `honoDevHost`, which passes only the SPA's own paths to Vite — and `pnpm dev:public` is sayaka
+  (4322, forwarding to kobato's origin). React Router's typegen types a route outside the app directory as `unknown`, so
+  each React Router app is its own project.
 
 The design system — tokens, primitives, the document shell, the comment surface, the wire features the workspace renders
 that call a procedure, the cross-domain reuse modules — is the workspace's own: `apps/kobato/src/ui/design/`. It is
@@ -434,8 +428,8 @@ What an application standing in front of kobato needs, in one package on the `ap
   an environment variable**: kobato's origin and RPC URL, the request timeout, the trusted proxies, a logger. Sayaka
   maps `SAYAKA_*` into those options and composes the middlewares in `configurePerimeter`; what stays in sayaka is its
   own: the document pipeline (request context, cookie relay, CSP and document headers, resource unwrapping), its URL
-  policy, the vendored Hono glue, lifecycle, logging, configuration, and the SEA seams. Extracting all of sayaka's
-  server tree was rejected: the document pipeline is sayaka's framework glue; only the kobato-facing pieces are
+  policy, the vendored Hono glue, lifecycle, logging, configuration, and its release geometry. Extracting all of
+  sayaka's server tree was rejected: the document pipeline is sayaka's framework glue; only the kobato-facing pieces are
   everyone's.
 - **The browser assembly** (`@kobato/sdk/browser/*`): the browser client, the TanStack Query binding, the `QueryClient`
   factory, and the contract's data hooks (`use-notifications`). It is the one React-bound part of the kit, and nothing
@@ -478,21 +472,20 @@ model is `commentBodySchema`.
 - `tools/test` is everything an in-process test needs — fixtures and doubles, the Vitest project table, `repo-root` —
   and imports no product package and declares none, so every product package may depend on it for its tests without
   forming a workspace cycle.
-- `tools/pack` holds the SEA pipeline, the build-time Vite plugins, and the release scripts, plus two internal layers:
-  `src/instance/` — everything that runs out of process (the live-instance driver, the process primitives, the
-  Playwright journey support with the package-root `playwright.config.ts`) — and `src/trace/` (the OpenObserve DEV
-  container tooling). Between the tooling packages the direction is `pack` → `test`, never the reverse, and the
-  workspace dependency graph has no cycle of any kind: the dev-only cycle a first cut produced (a settings leaf
-  dev-depending on `@kobato/test` while `tools/test` dev-depended on the leaf) is dissolved and pinned acyclic.
+- `tools/pack` holds the release pipeline (the distribution build, the release suites, release automation), the
+  build-time Vite plugins, and the front-end config factory, plus two internal layers: `src/instance/` — everything that
+  runs out of process (the live-instance driver, the process primitives, the Playwright journey support with the
+  package-root `playwright.config.ts`) — and `src/trace/` (the OpenObserve DEV container tooling). Between the tooling
+  packages the direction is `pack` → `test`, never the reverse, and the workspace dependency graph has no cycle of any
+  kind: the dev-only cycle a first cut produced (a settings leaf dev-depending on `@kobato/test` while `tools/test`
+  dev-depended on the leaf) is dissolved and pinned acyclic.
 - `tools/pack/src/vite/front-end-config.ts` is the one front-end config factory both React Router configs call — the
   shared plugin list with the application's own around it, the `__APP_*__` defines, the chunk-size limits, the tsconfig
-  path resolution, Vite's dev `server.warmup.clientFiles`, and the port — not two copies of the plugin list. The
-  route-warmup plugin is build tooling and lives in pack too (`tools/pack/src/vite/route-warmup.ts`), taking the app's
-  facts as options — the tiers, the chunk sentinel, the excluded chunk patterns, the idle-script entry, and the
-  client-manifest reader, because pack may import no app: the plugin knows no manifest format, the app hands in an index
-  built over the same reader its server uses at request time, and one reader means no drift to pin. Route warmup is a
-  public-site device (anonymous visitors, an empty cache, a first navigation); the workspace, which is cache-cold once
-  per session, mounts none.
+  path resolution, Vite's dev `server.warmup.clientFiles`, and the port — not two copies of the plugin list. Route
+  warmup is a public-site device (anonymous visitors, an empty cache, a first navigation); the workspace, which is
+  cache-cold once per session, mounts none. The plugin and the run time are one product package — `@kobato/warmup`
+  (`packages/warmup/AGENTS.md`) — not a pack module: the run-time half ships in every consuming front-end, so the tools
+  criterion ("nothing here ships in the product") never covered it.
 - Product `src/` never imports a tools package. Scripts anchor their output on the repository root, so reports and
   typegen stop landing under `tools/` when a script runs from a package directory.
 
@@ -509,14 +502,13 @@ for every app, instead of Vite's default `dist` — a third build layout for one
 
 ### 19. sayaka's exit
 
-When sayaka moves, the repository drops `apps/sayaka`, its Vitest projects, its SEA entry and bundle row, the sayaka
-legs of the pack scripts and `sea.yml`, and `dev:public`. The live-instance suites stop booting a pair:
+When sayaka moves, the repository drops `apps/sayaka`, its Vitest projects, its release entry and bundle row, the sayaka
+legs of the pack scripts, and `dev:public`. The live-instance suites stop booting a pair:
 `tools/pack/src/instance/reference-front.ts` composes a minimal Hono front from `createKobatoHono` alone — the one
 driver module that imports the sdk — and `pnpm run sdk:smoke` proves the perimeter against kobato through the sdk: the
 forwarded `/rpc`, the forwarded workspace shell, both relays, 502 and 504. The public site's browser journeys go with
-sayaka, and so does its route-warmup plugin — from pack into sayaka's repository, where the reader it takes as an option
-becomes a direct import. `docs/manual/Headless.md` becomes the sdk's guide, and the two card-zone lint hints that name
-sayaka's public entry repoint at the workspace's.
+sayaka; its route warmup goes with it as the `@kobato/warmup` dependency. `docs/manual/Headless.md` becomes the sdk's
+guide, and the two card-zone lint hints that name sayaka's public entry repoint at the workspace's.
 
 ## What the types guarantee — and what they do not
 
@@ -633,13 +625,13 @@ The package graph:
 - `@kobato/api` gains runtime dependencies (`dompurify`, `date-fns`, `@date-fns/tz`, `jsdom`) and holds the semantics
   both sides execute; a consumer pays for them only through the subpaths it imports. The sanitize engine swap
   (`engine.node` ⇄ `engine.browser`) must be reachable by an external consumer.
-- The kobato app grows by the design system and its tests; `packages/` holds six packages and an addon; the workspace
+- The kobato app grows by the design system and its tests; `packages/` holds seven packages and an addon; the workspace
   graph is acyclic over every declared edge.
-- Dev is three commands. A first navigation into each workspace section waits on its chunk with no pending state — a
+- Dev is two commands. A first navigation into each workspace section waits on its chunk with no pending state — a
   pending indicator is the fix if that ever reads as a dead click.
 - The residual type risk is concentrated in the two assertions plus the oRPC-internal type coupling, and all are named,
   tested failure modes rather than folklore.
-- ADR-0009's "sayaka is the parity reference" ends when sayaka leaves; until then a gap shows up first in the
+- ADR-0008's "sayaka is the parity reference" ends when sayaka leaves; until then a gap shows up first in the
   first-party frontend, during development, rather than in an external consumer's production.
 
 ## Adoption
@@ -654,13 +646,14 @@ perimeter, and forwards `/rpc/*`, `/admin/*`, and `/editor/*`; every public URL 
 family; the admin became a SPA; `likes`, `friends`, `notifications`, and `newsletter` were promoted and the first-party
 set frozen; two binaries were built and the documents followed.
 
-**The package topology (2026-11-27, 2026-11-29, 2026-12-01).** Front-end packages were sorted by what they may import —
-the document shell and document facts, the comment editor beside its model, the contract's data hooks, `startKobato` in
-`@kobato/server`, three dev commands, `tools/` by purpose, the front-end config factory; then the workspace moved home
-to `apps/kobato`, the perimeter left sayaka for a package, icons became SVG files, and the demo became a SPA; then
-`@kobato/ui` became `apps/kobato/src/ui/design`, `browser/*` and `cards/*` moved to the sdk, `base` was dissolved by the
-placement rule, the document model left the editor, the workspace shell moved behind `startKobato`'s `mount`, and
-sayaka's exit was prepared — the reference front, the published testing entry, the public packages' dependencies.
+**The package topology (2026-11-27, 2026-11-29, 2026-12-01, 2026-12-02).** Front-end packages were sorted by what they
+may import — the document shell and document facts, the comment editor beside its model, the contract's data hooks,
+`startKobato` in `@kobato/server`, three dev commands, `tools/` by purpose, the front-end config factory; then the
+workspace moved home to `apps/kobato`, the perimeter left sayaka for a package, icons became SVG files, and the demo
+became a SPA; then `@kobato/ui` became `apps/kobato/src/ui/design`, `browser/*` and `cards/*` moved to the sdk, `base`
+was dissolved by the placement rule, the document model left the editor, the workspace shell moved behind
+`startKobato`'s `mount`, and sayaka's exit was prepared — the reference front, the published testing entry, the public
+packages' dependencies; then route warmup left `tools/` for `packages/warmup`, plugin and run time together.
 
 **Remaining.** sayaka's exit (§19), when its repository exists.
 
@@ -679,7 +672,7 @@ The adoption landed as decided. This section records what the tree added on top 
   row is its own.
 - The analytics event id travels on the request header `x-kobato-analytics-event` (`ANALYTICS_EVENT_HEADER`); sayaka
   mints one UUID per document request so kobato's server-side page view and the browser beacon share one join key
-  ([ADR-0004](0004-dual-track-device-environment-analytics.md)).
+  ([ADR-0003](0003-dual-track-device-environment-analytics.md)).
 - The §8 resource answer unions live in `@kobato/api/contracts/primitives`: the text pair (`resourceOutputSchema`), the
   buffered-binary pair (`resourceBinaryOkSchema`), and the media union (`mediaResourceOutputSchema`).
 - `public.webmentions.receive` and `public.observability.rumIntake` are `csrfExempt` and `installGateExempt`: their
@@ -724,20 +717,21 @@ answers. The anonymous-read set is twenty-six leaves (`packages/api/tests/unit/p
   type-only imports included, and that the manifests name every runtime import). **The publishing format is undecided**:
   `private` stays `true` and the export targets stay `.ts` until it is; a TS-source distribution additionally needs
   `@types/jsdom` as a dependency for the node sanitize engine's types.
-- The reference front (`tools/pack/src/instance/reference-front.ts`) and `pnpm run sdk:smoke [--sea]` — ten checks over
-  kobato behind it: the front's own document, the forwarded bootstrap answering kobato's envelope alike beyond the
-  volatile `csrfToken`, the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded
-  asset miss answering kobato's 404, the webmention cap answering 413 before kobato is contacted, the RUM relay's cap
-  and compressed-batch veto, an in-range batch relayed `no-store`, and an unreachable upstream answering 502.
+- The reference front (`tools/pack/src/instance/reference-front.ts`) and `pnpm run sdk:smoke` — ten checks over kobato
+  behind it: the front's own document, the forwarded bootstrap answering kobato's envelope alike beyond the volatile
+  `csrfToken`, the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded asset miss
+  answering kobato's 404, the webmention cap answering 413 before kobato is contacted, the RUM relay's cap and
+  compressed-batch veto, an in-range batch relayed `no-store`, and an unreachable upstream answering 502.
 - `honoDevHost` strips Vite's own `--config` flag before the backend entry evaluates: the kobato server reads the same
   flag for `kobato.config.json`.
 
 **Builds.** `pnpm run build` builds the workspace (`react-router build` → `apps/kobato/build/workspace/client`, plus the
-prerender-only server build), then the backend bundle, then sayaka; `pnpm run sea:build` turns the two apps' outputs
-into `dist-sea/kobato` + `dist-sea/sayaka`; sayaka's runtime configuration is environment variables only (`SAYAKA_HOST`,
-`SAYAKA_PORT`, `SAYAKA_KOBATO_RPC_URL`, `SAYAKA_KOBATO_TIMEOUT_MS`, `SAYAKA_TRUSTED_PROXIES` in
-`apps/sayaka/src/server/config.ts`). Verification suites: `pnpm run split:smoke [--sea]`, `pnpm run sdk:smoke [--sea]`,
-`sea:smoke`, `sea:e2e`, `sea:browser` (local runs: `KOBATO_BROWSER_CHANNEL=chrome`), and `sea:package rename|archive`.
+prerender-only server build), then the backend bundle, then sayaka; `pnpm run dist:build` turns the two apps' outputs
+into the two release tarballs with their `.sha256` sidecars ([ADR-0009](0009-node-runtime-tarball-distribution.md) owns
+the layout). sayaka's runtime configuration is environment variables only (`SAYAKA_HOST`, `SAYAKA_PORT`,
+`SAYAKA_KOBATO_RPC_URL`, `SAYAKA_KOBATO_TIMEOUT_MS`, `SAYAKA_TRUSTED_PROXIES` in `apps/sayaka/src/server/config.ts`).
+Verification suites: `pnpm run split:smoke` and `pnpm run sdk:smoke` over the node builds under `apps/*/build/server`,
+and the release suites `dist:smoke`, `dist:e2e`, `dist:browser` over the unpacked tarballs (`tools/pack/AGENTS.md`).
 
 **Accepted behavior changes.**
 
@@ -756,11 +750,12 @@ into `dist-sea/kobato` + `dist-sea/sayaka`; sayaka's runtime configuration is en
   gzip-compressed on the kobato hop; a CDN honoring `no-transform` must deliver them as is.
 - The setup install is bound to the verified token's fingerprint in the server: an expired or re-minted token blocks
   install regardless of what the client calls.
-- Verified on the way (`2b4128cc1`): `@hono/node-server` builds inbound requests that fail undici's brand check, so
-  Hono's `bodyLimit` threw for every forwarded bodied POST and the request-timeout middleware had never enforced its
-  deadline. Both rebuild from the request's URL, the deadline is real, and the procedures whose legitimate client can
-  exceed thirty seconds declare theirs on the contract.
+- Verified during adoption: `@hono/node-server` builds inbound requests that fail undici's brand check, so Hono's
+  `bodyLimit` threw for every forwarded bodied POST and the request-timeout middleware had never enforced its deadline.
+  Both rebuild from the request's URL, the deadline is real, and the procedures whose legitimate client can exceed
+  thirty seconds declare theirs on the contract.
 
 **Known gaps.** sayaka has no server-side OpenTelemetry route tracing — the instrumentation that lived in the React
-Router glue ([ADR-0007](0007-observability.md)) does not exist there; sayaka logs with pino only. sayaka has no
-self-update surface: kobato self-updates from the admin console, sayaka is updated by replacing its binary.
+Router glue ([ADR-0006](0006-observability.md)) does not exist there; sayaka logs with pino only. sayaka has no
+self-update surface: kobato self-updates from the admin console, sayaka is upgraded by running the new release's install
+script.

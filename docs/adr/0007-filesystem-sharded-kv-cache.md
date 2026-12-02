@@ -1,32 +1,29 @@
-# ADR-0008: Filesystem sharded-directory cache replaces the `kv_cache` table
+# ADR-0007: Filesystem sharded-directory cache replaces the `kv_cache` table
 
 - Status: accepted
 - Date: 2026-11-09
-- Amended 2026-11-26 ([ADR-0009](0009-optional-headless-frontends.md)): the deployment is two processes, and the cache
-  stays process-local to `kobato` — the backend that owns the data; sayaka renders from the contract and keeps no cache
-  of its own. The Decision below records the single-process premise it was written against.
 
 ## Context
 
 The persistent cache lived in the `kv_cache` SQLite table and rode into every backup: `createBackupUnchecked` snapshots
-the whole content DB via `VACUUM INTO` (`src/server/domains/backup/services/backup.ts`), and the heavy buckets are
-already-compressed binaries (OG cards, calendar PNGs, avatars). The workload is blob-shaped — point lookup by exact key,
-whole-bucket delete, expiry sweep — so SQLite's strengths went unused while its costs (page bloat, WAL churn on blob
-rewrites) were fully paid.
+the whole content DB via `VACUUM INTO` (`packages/server/src/domains/backup/services/backup.ts`), and the heavy buckets
+are already-compressed binaries (OG cards, calendar PNGs, avatars). The workload is blob-shaped — point lookup by exact
+key, whole-bucket delete, expiry sweep — so SQLite's strengths went unused while its costs (page bloat, WAL churn on
+blob rewrites) were fully paid.
 
-Hard constraints: single-process SEA distribution with no separate components (Redis/Valkey/Memcached out by decree); no
-new native dependencies; `clear`/`bumpCounter` run synchronously inside entity transactions
-(`src/server/domains/content/invalidate.ts`; the comment-persist call sites in
-`src/server/domains/comments/repos/mutate.ts`), so invalidation stays synchronous.
+Hard constraints: single-process distribution with no separate components (Redis/Valkey/Memcached out by decree); no new
+native dependencies; `clear`/`bumpCounter` run synchronously inside entity transactions
+(`packages/server/src/domains/content/invalidate.ts`; the comment-persist call sites in
+`packages/server/src/domains/comments/services/mutate.ts`), so invalidation stays synchronous.
 
 ## Decision
 
-`src/server/infra/cache/file-store.ts` owns the on-disk plane, `memory-store.ts` the process-local L1, `registry.ts` the
-behavior plane — the ONLY module that reads or writes entries. Admin stats/clears live in `buckets.ts`/`admin-ops.ts`,
-the hourly filesystem leg in `kv-maintenance.ts`, coalescing in `inflight.ts`. Key construction, `BEHAVIORS`, inflight
-coalescing, `devBypass`, and best-effort degradation (failed read = miss, failed write = skipped warmth) are unchanged;
-file-store ENOENT/EPERM/EBUSY land in those handlers and loader errors propagate. The verbs take no `Database`. The file
-plane is storage placement, not a latency win — hot-read speed comes from L1.
+`packages/server/src/infra/cache/file-store.ts` owns the on-disk plane, `memory-store.ts` the process-local L1,
+`registry.ts` the behavior plane — the ONLY module that reads or writes entries. Admin stats/clears live in
+`buckets.ts`/`admin-ops.ts`, the hourly filesystem leg in `kv-maintenance.ts`, coalescing in `inflight.ts`. Key
+construction, `BEHAVIORS`, inflight coalescing, `devBypass`, and best-effort degradation (failed read = miss, failed
+write = skipped warmth) are unchanged; file-store ENOENT/EPERM/EBUSY land in those handlers and loader errors propagate.
+The verbs take no `Database`. The file plane is storage placement, not a latency win — hot-read speed comes from L1.
 
 ### On-disk layout
 
@@ -55,21 +52,19 @@ plane is storage placement, not a latency win — hot-read speed comes from L1.
 - **Directory races are absorbed best-effort.** A concurrent clear between `mkdir` and `rename` means recreating once
   and retrying on ENOENT (dropping the write is also acceptable; assuming the dir survives is not). A Windows `EPERM`
   from a reader holding the destination becomes a skipped write plus regeneration — do NOT add a retry.
-- **The cache root is `<storage.data>/cache`, never the SEA natives dir** (`resolveCacheDir()` in
-  `src/server/infra/sea.ts` resolves `KOBATO_CACHE_DIR` > `%LOCALAPPDATA%\kobato` > `$XDG_CACHE_HOME/kobato` >
-  `~/.cache/kobato`, holding `natives-<hash>/`). That dir is content-addressed and safely shared; cache keys carry no
-  instance identity, so sharing would let two sites on one machine read each other's `imageMeta`/`avatar`/`og` entries.
-  The lifecycles are independent too: the SEA bootstrap GCs only `natives-*` siblings, the sweep/restore wipe only walks
-  `cache/`. `KOBATO_CACHE_DIR` stays natives-only and no new config key is added (the path derives from `storage.data`);
-  Vitest `:memory:` DBs get a per-process `mkdtempSync` dir.
+- **The cache root is `<storage.data>/cache`, derived from config and no new config key.** Cache keys carry no instance
+  identity, so two sites on one machine must never share one root — each site's `storage.data` is its own, and sharing
+  would let them read each other's `imageMeta`/`avatar`/`og` entries. The natives a release ships under its
+  `node_modules/` are a different lifecycle entirely: the sweep/restore wipe only walks `cache/`. Vitest `:memory:` DBs
+  get a per-process `mkdtempSync` dir.
 
 ### Expiry
 
-- **TTL source.** Declarations in `src/shared/cache/registry.ts` own the defaults (og/calendar/avatar 24 h;
-  imageMeta/searchResult 1 h; feed, sitemap, categories, tags 300 s; comments 30 s; githubRelease/githubAvatar 15 min).
-  Tunable buckets (og/calendar/avatar/imageMeta/searchResult) accept admin overrides clamped to 1 h–30 d
-  (`src/server/domains/settings/sections/cache.ts`); per-value `ttlFor` wins where declared (githubAvatar caches
-  failures for 300 s).
+- **TTL source.** Declarations in `packages/api/src/floor/settings/cache-registry.ts` own the defaults
+  (og/calendar/avatar 24 h; imageMeta/searchResult 1 h; feed, sitemap, categories, tags 300 s; comments 30 s;
+  githubRelease/githubAvatar 15 min). Tunable buckets (og/calendar/avatar/imageMeta/searchResult) accept admin overrides
+  clamped to 1 h–30 d (`packages/api/src/floor/settings/sections/cache.ts`); per-value `ttlFor` wins where declared
+  (githubAvatar caches failures for 300 s).
 - **One deadline.** The write path computes `Date.now() + ttlSeconds * 1000` once and hands it to both the envelope and
   L1, so memory can never outlive disk.
 - **Lazy TTL on read.** The read path compares `expiresAtMs` with `Date.now()`, unlinks expired files best-effort, and
@@ -122,13 +117,14 @@ to single-digit unlinks inside transactions and O(1) renames for large reclamati
   `JSON.parse(JSON.stringify(value))` round-trip sized by the exact stored text, so a memory hit is observationally
   identical to a disk hit. L1 fills only after the disk write succeeds; a disk-hit backfill reuses the envelope's
   deadline.
-- **Process-local is sound** because the deployment is a single process — no cross-process coherence protocol exists or
-  is needed. L1 hits still count as `cache.lookup` hits (bucket/result/coalesced labels only — never keys/params).
+- **Process-local is sound** because the cache lives in the one process that owns the data — sayaka renders from the
+  contract and keeps no cache of its own — so no cross-process coherence protocol exists or is needed. L1 hits still
+  count as `cache.lookup` hits (bucket/result/coalesced labels only — never keys/params).
 
 Measured envelope: file reads cost tens of µs more per key, `imageMeta` MGET ×256 +1.2 ms, writes off the request path.
-MGET's only `throughMany` caller is `readManyMeta` (`src/server/domains/images/services/cache.ts`), fan-out bounded by
-the libuv thread pool (default 4); scale is bounded by bucket semantics to thousands–low tens of thousands of files per
-bucket.
+MGET's only `throughMany` caller is `readManyMeta` (`packages/server/src/domains/images/services/resolve.ts`), fan-out
+bounded by the libuv thread pool (default 4); scale is bounded by bucket semantics to thousands–low tens of thousands of
+files per bucket.
 
 **Rejected alternatives.** A separate SQLite cache file (`kobato-cache.db`) has zero semantic loss and cheap
 MGET/clears, but keeps a second SQL engine (pragma set, WAL checkpoints, restore bookkeeping) for a point-lookup blob
@@ -151,4 +147,4 @@ excluded by constraint.
 - Admin stats count live files per bucket in one shard walk: `keyCount` counts valid unexpired `KBC1` entries,
   `byteSize` sums every entry file (expired and malformed included). Backup needs no code change: the archive lists its
   payloads explicitly (`kobato.db`, `analytics.duckdb`, config) and `cache/` is not among them. Contract pinned by
-  `src/server/AGENTS.md` (the `cache/` paragraph) and `tests/unit/server/infra/cache/*`.
+  `packages/server/tests/unit/server/infra/cache/*`.

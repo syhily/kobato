@@ -9,19 +9,21 @@ pnpm monorepo with three top-level code roots (`docs/` holds prose, gitignored `
   the workspace is a React Router 8 SPA under `/admin/`, built as `build/workspace/client` by `vite.config.ts`, the
   backend bundle as `build/server/index.js` by the same file's `vite build --ssr` branch, neither build writing into the
   other's directory. `sayaka` is the public front-end (React Router 8 SSR) on its way to its own repository; it reaches
-  kobato only through `@kobato/sdk` and `@kobato/api`. `inkling-demo` is the editor playground (`pnpm demo`, port 4323).
+  kobato only through `@kobato/sdk`, `@kobato/api`, and the shared warmup package. `inkling-demo` is the editor
+  playground (`pnpm demo`, port 4323).
 - `packages/` — the product packages (`packages/AGENTS.md` is the umbrella). Two are public and will be published: `api`
   (the contract and the wire vocabulary — it depends on no kobato package and no framework, not even as a type) and
   `sdk` (the kit for an application standing in front of kobato: the perimeter, the browser assembly, the rendered
   cards, the testing kit — it depends on `api` alone). The rest are private: `document` (the stored document model the
-  backend and the editor both stand on), `server`, `db`, `inkling` (the editor), and `fonts` (the Rust addon, reached
-  only through `nativeRequire` with a specifier string, never an import). The workspace's design system is the app's own
-  (`apps/kobato/src/ui/design/`), not a package.
+  backend and the editor both stand on), `server`, `db`, `inkling` (the editor), `fonts` (the Rust addon, reached only
+  through `nativeRequire` with a specifier string, never an import), and `warmup` (the route-warmup plugin and run time
+  the React Router front-ends share). The workspace's design system is the app's own (`apps/kobato/src/ui/design/`), not
+  a package.
 - `tools/` — dev support that never ships: `test` (everything an in-process test needs; it depends on no product
   package), `pack` (the release pipeline, the Vite plugins, the release scripts, the out-of-process `instance/` layer,
-  and `trace/`), and `warmup` (the self-contained route-warmup Vite plugin for React Router front-ends). Product `src/`
-  never imports a tools package; the tools packages point at `@kobato/test` alone among themselves, and the workspace
-  dependency graph has no cycle of any kind (`apps/kobato/tests/arch/package-dag.test.ts`).
+  and `trace/`). Product `src/` never imports a tools package; the tools packages point at `@kobato/test` alone among
+  themselves, and the workspace dependency graph has no cycle of any kind
+  (`apps/kobato/tests/arch/package-dag.test.ts`).
 
 Package shape: `package.json`, `AGENTS.md` (required), `src/`, `tests/` mirroring `src/`, config files at the package
 root (`drizzle/` for db). Naming is pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`: `kebab-case.ts`
@@ -88,10 +90,10 @@ Dependency declarations are the enforcement; the graphs are pinned by the arch t
 (`package-dag.test.ts` for every declared edge and `src/` target, `public-packages-manifest.test.ts` for the two public
 manifests). Package composition rules live in each package's own `AGENTS.md`.
 
-- The direction graph (`packages/AGENTS.md` holds the table): `api` → no kobato package; `sdk`, `document` → `api`; `db`
-  → `api`, `document`; `server` → `api`, `db`, `document`; `inkling` → `api`, `sdk`, `document`; `apps/kobato` → all of
-  them; `apps/sayaka` → `api`, `sdk`; `apps/inkling-demo` → `inkling`, `sdk`, `document`, `api`. `server`, `db`, and
-  `fonts` are mounted only by `apps/kobato`, its tests, and the tools.
+- The direction graph (`packages/AGENTS.md` holds the table): `api` → no kobato package; `sdk`, `document`, `warmup` →
+  `api`; `db` → `api`, `document`; `server` → `api`, `db`, `document`; `inkling` → `api`, `sdk`, `document`;
+  `apps/kobato` → all of them; `apps/sayaka` → `api`, `sdk`, `warmup`; `apps/inkling-demo` → `inkling`, `sdk`,
+  `document`, `api`. `server`, `db`, and `fonts` are mounted only by `apps/kobato`, its tests, and the tools.
 - One placement rule: a module goes to `api` — beside the vocabulary it belongs to — when both sides of the wire execute
   it or it is a pure derivation over the wire's vocabulary; to `sdk` when only the front side needs it; to `server` when
   only the backend needs it (`db` for persistence); to the one application that needs it; and to the side that owns the

@@ -147,7 +147,6 @@ describe('Tailwind compile contract', () => {
       sayaka: [
         'apps/sayaka/src/document',
         'apps/sayaka/src/root.tsx',
-        'apps/sayaka/src/route-warmup',
         'apps/sayaka/src/routes',
         'apps/sayaka/src/rum',
         'apps/sayaka/src/ui',

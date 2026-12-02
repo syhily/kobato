@@ -8,7 +8,7 @@ human review / real-browser verification**. It is both a template and a snapshot
 > several slices in parallel; the "current state" in this document is a snapshot, not a permanent conclusion. Every
 > acceptance run **appends** a record at the end — never overwrite an older record.
 >
-> 2026-11-26: the `kobato`/`sayaka` split ([ADR-0009](../adr/0009-optional-headless-frontends.md)) moved the public HTTP
+> 2026-11-26: the `kobato`/`sayaka` split ([ADR-0008](../adr/0008-optional-headless-frontends.md)) moved the public HTTP
 > surfaces and their tests — the feed and calendar resource suites this matrix cites now live under
 > `apps/sayaka/tests/unit/routes/` and `packages/server/tests/unit/server/render/`. The recorded rows are evidence of
 > the round they ran in; follow the current trees when re-running.
@@ -140,7 +140,7 @@ in parallel (UI was 2796 at drafting time and later grew to 2800), so:
 
 Environment: **Google Chrome 156.0.8078.80** (local system Chrome channel, headless), **macOS 15.8.1 (24H32), x86_64**,
 viewport **1440×1000**. The instance is a built release (at the time `dist-sea/kobato`; releases are Node-runtime
-tarballs since ADR-0012). Worktree baseline `bcc0ccfe` plus uncommitted changes (commits are forbidden in this worktree,
+tarballs since ADR-0009). Worktree baseline `bcc0ccfe` plus uncommitted changes (commits are forbidden in this worktree,
 so there is no new SHA). UI locale baseline is zh-CN; each journey switches to en-US / zh-HK / zh-TW internally and
 returns to zh-CN.
 

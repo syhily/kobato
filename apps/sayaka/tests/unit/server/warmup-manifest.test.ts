@@ -1,9 +1,9 @@
+import type { WarmupManifest } from '@kobato/warmup/warmup-manifest'
+
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import type { WarmupManifest } from '@/route-warmup/warmup-manifest'
 
 import { __setWarmupAssetsDirForTests, getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup-manifest'
 

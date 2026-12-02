@@ -52,7 +52,7 @@ function adminTouches(file: string, content: string): AdminTouch[] {
   }))
 }
 
-describe('frozen first-party admin set (ADR-0009 §2)', () => {
+describe('frozen first-party admin set (ADR-0008 §2)', () => {
   const files = SCAN_ROOTS.flatMap((root) => sourceFiles(root))
   const publicSurfaceFiles = files.filter(
     (file) => !FROZEN_SET_EXEMPT_PREFIXES.some((prefix) => file.startsWith(prefix)),

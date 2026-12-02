@@ -1,10 +1,7 @@
-# ADR-0004: Dual-track device-environment analytics
+# ADR-0003: Dual-track device-environment analytics
 
 - Status: accepted
 - Date: 2026-11-07
-- Amended 2026-11-26 ([ADR-0009](0009-optional-headless-frontends.md)): loaders now publish `eid` through the
-  request-scoped server client (`createKobatoServerClient`), which sends it as `x-kobato-analytics-event` on every call
-  — sayaka mints one per document request; the in-process `createSsrCaller` seam is gone.
 
 ## Context
 
@@ -29,8 +26,10 @@ the full language list, and high-entropy UA Client Hints from `Accept-CH`.
 
 **Join key: one UUID per request, published as loader data.** `RequestFacts.analyticsEventId` mints it per request
 (document and `.data`). `trackPageView` gates synchronously and returns it or `null`; public loaders publish loader-data
-`eid` via `createSsrCaller`, and the client collector sends the deepest `useMatches` id. Not a `<meta>` tag: SPA
-navigations re-run loaders without re-rendering the document, so a static tag would pin later beacons to the first page.
+`eid` through the request-scoped server client (`createKobatoServerClient`, which sends `x-kobato-analytics-event` on
+every call — sayaka mints one per document request), and the client collector sends the deepest `useMatches` id. Not a
+`<meta>` tag: SPA navigations re-run loaders without re-rendering the document, so a static tag would pin later beacons
+to the first page.
 
 **Coverage is every public page** — archives, tags, search, all other public documents, not just home plus detail. All
 page types count in one page-view metric; content-only panels filter on existing path/entity dimensions.

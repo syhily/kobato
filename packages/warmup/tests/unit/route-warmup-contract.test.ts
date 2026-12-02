@@ -1,33 +1,29 @@
 // @vitest-environment node
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { ROUTE_WARMUP_VIRTUAL_ID, routeWarmupPlugin, WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/plugin'
-import { CHUNKS_SENTINEL } from '@kobato/warmup/protocol'
+import { createWarmupManifestReader } from '@kobato/warmup/manifest-reader'
+import { ROUTE_WARMUP_VIRTUAL_ID, routeWarmupPlugin, type RouteWarmupPluginOptions } from '@kobato/warmup/plugin'
+import { WARMUP_MANIFEST_FILE_NAME } from '@kobato/warmup/protocol'
+import { isWarmupManifest } from '@kobato/warmup/warmup-manifest'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { isWarmupManifest } from '@/route-warmup/warmup-manifest'
-import { __setWarmupAssetsDirForTests, getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup-manifest'
-
 const TIERING = { tier1Routes: ['root', 'routes/layout', 'routes/home'], tier2Prefixes: ['routes/'] }
 const EXCLUDED_CHUNK_PATTERNS = ['^canvas-', '^ImageEditorCanvas-', '^qrcode', '^music-player-']
-const RESOLVED_VIRTUAL_ID = `\0${ROUTE_WARMUP_VIRTUAL_ID}`
-const VITE_CONFIG = fileURLToPath(new URL('../../../vite.config.ts', import.meta.url))
-const COMPILED_SCRIPT_TYPES = fileURLToPath(new URL('../../../src/route-warmup/compiled-script.d.ts', import.meta.url))
+const COMPILED_SCRIPT_TYPES = fileURLToPath(new URL('../../src/compiled-script.d.ts', import.meta.url))
 
 let buildRoot: string
 let assetsDir: string
 
 beforeEach(() => {
-  buildRoot = mkdtempSync(join(tmpdir(), 'kobato-sayaka-route-warmup-'))
+  buildRoot = mkdtempSync(join(tmpdir(), 'kobato-warmup-contract-'))
   assetsDir = join(buildRoot, 'client', 'assets')
   mkdirSync(assetsDir, { recursive: true })
 })
 
 afterEach(() => {
-  __setWarmupAssetsDirForTests(null)
   rmSync(buildRoot, { recursive: true, force: true })
 })
 
@@ -94,17 +90,12 @@ function addChunks(): void {
   }
 }
 
-function appOptions() {
+function appOptions(): RouteWarmupPluginOptions {
   return {
     excludedChunkPatterns: EXCLUDED_CHUNK_PATTERNS,
     idleSizeLimit: 1024 * 1024,
     ...TIERING,
   }
-}
-
-interface WarmupHooks {
-  config?(config: unknown, env: { command: 'serve' | 'build'; mode: string }): void
-  load?(id: string): Promise<string | undefined>
 }
 
 async function writeBundleHandler(plugin: unknown): Promise<(this: unknown, ...args: unknown[]) => Promise<void>> {
@@ -119,8 +110,8 @@ async function writeBundleHandler(plugin: unknown): Promise<(this: unknown, ...a
   return unsafeCast<(this: unknown, ...args: unknown[]) => Promise<void>>(handler)
 }
 
-async function runPlugin(options: ReturnType<typeof appOptions> = appOptions()): Promise<void> {
-  const handler = await writeBundleHandler(routeWarmupPlugin(options))
+async function runPlugin(): Promise<void> {
+  const handler = await writeBundleHandler(routeWarmupPlugin(appOptions()))
   const ctx = { environment: undefined, options: { dir: join(buildRoot, 'server') } }
   await Reflect.apply(handler, ctx, [ctx.options, {}])
 }
@@ -131,8 +122,8 @@ function readWarmupManifest(): { version: number; tier1: string[]; tier2: string
   return unsafeCast<{ version: number; tier1: string[]; tier2: string[] }>(parsed)
 }
 
-describe('the warmup tool over sayaka own facts', () => {
-  it('writes a warmup manifest the server reader accepts, tiered over the client manifest', async () => {
+describe('the warmup artifact contract between the writer and the reader', () => {
+  it('writes a warmup manifest the reader accepts, tiered over the client manifest', async () => {
     writeClientManifest()
     addChunks()
 
@@ -161,14 +152,14 @@ describe('the warmup tool over sayaka own facts', () => {
     expect([...manifest.tier1, ...manifest.tier2]).not.toContain('/assets/canvas-hl.js')
   })
 
-  it('writes the route tree the request-time critical-chunk reader matches against', async () => {
+  it('writes the route tree the critical-chunk reader matches against', async () => {
     writeClientManifest()
     addChunks()
 
     await runPlugin()
-    __setWarmupAssetsDirForTests(assetsDir)
+    const instance = createWarmupManifestReader(() => assetsDir)
 
-    const manifest = getWarmupManifest()
+    const manifest = instance.getWarmupManifest()
     expect(manifest?.routes.map((route) => route.id)).toEqual([
       'root',
       'routes/layout',
@@ -177,7 +168,7 @@ describe('the warmup tool over sayaka own facts', () => {
       'routes/post/detail',
     ])
 
-    expect(getCriticalChunksForPathname('/')).toEqual([
+    expect(instance.getCriticalChunksForPathname('/')).toEqual([
       '/assets/entry.js',
       '/assets/runtime.js',
       '/assets/root.js',
@@ -188,7 +179,7 @@ describe('the warmup tool over sayaka own facts', () => {
       '/assets/home-loader.js',
     ])
 
-    expect(getCriticalChunksForPathname('/posts/hello')).toEqual([
+    expect(instance.getCriticalChunksForPathname('/posts/hello')).toEqual([
       '/assets/entry.js',
       '/assets/runtime.js',
       '/assets/root.js',
@@ -197,37 +188,13 @@ describe('the warmup tool over sayaka own facts', () => {
       '/assets/post-detail.js',
     ])
 
-    expect(getCriticalChunksForPathname('/no/such/route')).toBeNull()
+    expect(instance.getCriticalChunksForPathname('/no/such/route')).toBeNull()
   })
 
-  it('writes nothing when the React Router client manifest is missing', async () => {
-    addChunks()
-
-    await runPlugin()
-
-    expect(existsSync(join(assetsDir, WARMUP_MANIFEST_FILE_NAME))).toBe(false)
-  })
-
-  it('bundles the real idle-script entry and exports the sentinel the app consumes', async () => {
-    const hooks = unsafeCast<WarmupHooks>(routeWarmupPlugin(appOptions()))
-    hooks.config?.({}, { command: 'build', mode: 'production' })
-    const code = await hooks.load?.(RESOLVED_VIRTUAL_ID)
-    expect(code).toContain(`export const CHUNKS_SENTINEL = ${JSON.stringify(CHUNKS_SENTINEL)}`)
-    expect(code).toContain(CHUNKS_SENTINEL)
-  }, 60_000)
-
-  it('shares its virtual module id and sentinel export with the app compiled-script declaration', () => {
+  it('shares its virtual module id and sentinel export with the compiled-script declaration', () => {
     expect(ROUTE_WARMUP_VIRTUAL_ID).toBe('virtual:kobato-route-warmup')
     const types = readFileSync(COMPILED_SCRIPT_TYPES, 'utf8')
     expect(types).toContain(`module '${ROUTE_WARMUP_VIRTUAL_ID}'`)
     expect(types).toContain('CHUNKS_SENTINEL')
-  })
-
-  it('is wired in vite.config.ts with the app tiers and excluded patterns', () => {
-    const source = readFileSync(VITE_CONFIG, 'utf8')
-    expect(source).toContain("from '@kobato/warmup/plugin'")
-    expect(source).toContain('tier1Routes')
-    expect(source).toContain('excludedChunkPatterns')
-    expect(source).toContain("'^canvas-'")
   })
 })

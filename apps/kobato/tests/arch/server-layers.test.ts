@@ -273,7 +273,7 @@ describe('server layers', () => {
     )
     expect(
       bannedImports,
-      'domains, http/loaders, and http/controllers are framework-free (ADR-0009 §11) — loaders return the content signal union instead of throwing Response control flow',
+      'domains, http/loaders, and http/controllers are framework-free (ADR-0008 §11) — loaders return the content signal union instead of throwing Response control flow',
     ).toEqual([])
 
     const bannedPatterns = [/throw\s+redirect\(/, /throw\s+new\s+Response\(/, /\bnotFound\(/, /\bredirectPermanent\(/]
@@ -305,7 +305,7 @@ describe('server layers', () => {
     }
     expect(
       controlFlow,
-      'procedure control flow is wire-shaped: return a ContentRedirectSignal or throw ORPCError — never a Response (ADR-0009 §11)',
+      'procedure control flow is wire-shaped: return a ContentRedirectSignal or throw ORPCError — never a Response (ADR-0008 §11)',
     ).toEqual([])
   })
 })

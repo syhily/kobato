@@ -27,8 +27,8 @@ never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`
   through an injected parameter wired by the caller. A file belongs to exactly one root.
 - `drizzle-orm` is a test-only devDependency. No barrel `index.ts`, no `*.server.ts` suffix; `*.controller.ts` only for
   router-owning controllers; every `http/loaders/*.ts` exports a loader.
-- `infra/` conventions live in `src/infra/AGENTS.md`; `src/domains/{backup,storage,fonts}/AGENTS.md` cover their
-  domains.
+- `infra/` conventions live in `src/infra/AGENTS.md`; `src/domains/{backup,storage,fonts,observability}/AGENTS.md` cover
+  their domains.
 
 ## domains/
 

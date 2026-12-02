@@ -4,7 +4,7 @@ Kobato's headless mode is a **delivery form**, not a switch: the product ships a
 `kobato`, the backend, and `sayaka`, the public site — and `sayaka` is nothing but the reference consumer of the
 backend's public contract. Your frontend replaces it: render the public site by calling the contract over HTTP, exactly
 the way sayaka does. Public procedures are always mounted; there is no runtime toggle. The decision record is
-[ADR-0009](../adr/0009-optional-headless-frontends.md); the workspace conventions live in the root
+[ADR-0008](../adr/0008-optional-headless-frontends.md); the workspace conventions live in the root
 [AGENTS.md](../../AGENTS.md) and each package's own `AGENTS.md`.
 
 ## Topology
@@ -25,7 +25,7 @@ headers (`X-Forwarded-For` and friends) can carry. See [Deployment](Deployment.m
 
 ## Consuming the packages
 
-Two packages form the external surface (ADR-0009 §12): `@kobato/sdk`, the kit for an application standing in front of
+Two packages form the external surface (ADR-0008 §12): `@kobato/sdk`, the kit for an application standing in front of
 kobato, and `@kobato/api`, the contract it depends on — nothing else of kobato is reachable. They are not on npm yet:
 consume them as source — a pnpm workspace / git dependency on this repository — and pin the exact commit your backend
 runs, until the publishing format is decided. Every package carries the same version as the backend
@@ -38,7 +38,7 @@ reaches:
 - `@kobato/api` — the contract tree and the client transport (`contracts/`, `rpc/`, and `client/` are React-free and
   carry no ambient state; the package imports no framework, not even as a type).
 - `@kobato/sdk/browser` — the browser client and the contract's data hooks for the interactive side of a front-end
-  (ADR-0009 §15): the oRPC browser singleton (`browser/client`), the TanStack Query binding and `QueryClient` factory
+  (ADR-0008 §15): the oRPC browser singleton (`browser/client`), the TanStack Query binding and `QueryClient` factory
   (`browser/orpc-query`, `browser/query-client`), and `browser/use-notifications` over `public.notifications.*`; it
   needs React and TanStack Query.
 - `@kobato/sdk/cards/*` with `@kobato/sdk/styles/cards.css` — the rendered music-player runtime the projected bodies
@@ -56,7 +56,7 @@ reaches:
   preview tab, `CommentContentHtml` rendering a stored one, `comment-body-helpers` reading its plain text), the design
   system (the kobato app's own, `apps/kobato/src/ui/design`), and the editor (`@kobato/inkling`) are kobato's own
   front-end code, not part of the external surface.
-- `@kobato/sdk` — the Hono layer in front of kobato (ADR-0009 §15), for a front-end that stands in front of the backend
+- `@kobato/sdk` — the Hono layer in front of kobato (ADR-0008 §15), for a front-end that stands in front of the backend
   the way sayaka does: `createKobatoHono(options)` returns the middlewares that forward `/rpc/*`, `/admin/*`, and
   `/editor/*` (streamed bodies, hop-by-hop headers stripped both ways, spoofable proxy headers dropped and re-derived,
   the bounded upstream fetch, 502/504), answer the two inbound protocols (`POST /webmention`, `POST /api/rum/intake/*`),
@@ -234,7 +234,7 @@ kobato's design system and free to diverge); an external frontend likewise bring
 kobato app's `apps/kobato/src/ui/design`) is part of neither the contract nor the sdk. While sayaka lives in this
 repository, a gap shows up there first, during development, and public behavior is testable in one place
 (`pnpm run split:smoke`, the sayaka suites) however many external frontends exist; the sdk's own suites, the stub
-backend, and the reference front (`pnpm run sdk:smoke`) carry the same proof on their own once it leaves (ADR-0009 §19).
+backend, and the reference front (`pnpm run sdk:smoke`) carry the same proof on their own once it leaves (ADR-0008 §19).
 The wire's one framework-shaped vocabulary is structural, not coupled: listing DTOs carry `seo: SeoMetaDescriptor[]` —
 the contract's own document-head descriptors, a subset of React Router's meta descriptors — so map them onto your
 framework's meta mechanism or render them as tags directly.

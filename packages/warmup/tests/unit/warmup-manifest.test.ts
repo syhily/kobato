@@ -1,8 +1,7 @@
+import type { WarmupManifest } from '@kobato/warmup/warmup-manifest'
+
+import { isWarmupManifest } from '@kobato/warmup/warmup-manifest'
 import { describe, expect, it } from 'vitest'
-
-import type { WarmupManifest } from '@/route-warmup/warmup-manifest'
-
-import { isWarmupManifest } from '@/route-warmup/warmup-manifest'
 
 function writtenManifest(): WarmupManifest {
   return {

@@ -5,13 +5,17 @@
   "type": "module",
   "exports": {
     "./tests/*": "./tests/*.ts",
+    "./RouteWarmupScript": "./src/RouteWarmupScript.tsx",
     "./*": "./src/*.ts"
   },
   "devDependencies": {
     "@kobato/api": "workspace:*",
     "@kobato/test": "workspace:*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "happy-dom": "catalog:",
+    "react": "catalog:",
+    "react-router": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }
