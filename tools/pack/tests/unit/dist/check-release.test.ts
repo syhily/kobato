@@ -55,8 +55,12 @@ describe('dist/check-release — scanReleaseJs', () => {
     )
   })
 
-  it('keeps the known React Router string literal and the aws-sdk optional-require mentions allowed', () => {
-    const text = ["import('./MyComponent');", "require('@aws-sdk/signature-v4a');"].join('\n')
+  it('keeps the known string literals that merely look like imports allowed', () => {
+    const text = [
+      "import('./MyComponent');",
+      "require('@aws-sdk/signature-v4a');",
+      'debug("processing %s module require(\'%s\'): %s", core, id, filename);',
+    ].join('\n')
     expect(scanReleaseJs(text, { ...context, relativeExists: () => false })).toEqual([])
   })
 

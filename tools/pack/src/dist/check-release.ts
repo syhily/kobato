@@ -17,7 +17,7 @@ export const ALLOWED_EXTERNAL_SPECIFIERS = {
 export const FORBIDDEN_BROWSER_TELEMETRY_MARKERS = ['@openobserve/'] as const
 
 const BUILD_GLOBAL_PATTERN = /\b__(?:APP|SEA)_[A-Z0-9_]*__\b/g
-const KNOWN_NON_IMPORT_RELATIVE_LITERALS = new Set(['./MyComponent'])
+const KNOWN_NON_IMPORT_SPECIFIER_LITERALS = new Set(['./MyComponent', '%s'])
 
 function isAllowedSpecifier(specifier: string, allowedExternalSpecifiers: readonly string[]): boolean {
   return builtins.has(specifier) || specifier.startsWith('node:') || allowedExternalSpecifiers.includes(specifier)
@@ -30,9 +30,6 @@ export interface ScanContext {
 }
 
 function relativeIsShipped(specifier: string, context: ScanContext): boolean {
-  if (KNOWN_NON_IMPORT_RELATIVE_LITERALS.has(specifier)) {
-    return true
-  }
   return context.relativeExists === undefined ? false : context.relativeExists(specifier)
 }
 
@@ -65,6 +62,9 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
       ...line.matchAll(/(?<![.\w])import\(\s*["']([^"']+)["']\s*\)/g),
     ].map((match) => match[1]!)
     for (const specifier of specifiers) {
+      if (KNOWN_NON_IMPORT_SPECIFIER_LITERALS.has(specifier)) {
+        continue
+      }
       if (specifier.startsWith('.') || specifier.startsWith('/')) {
         if (relativeIsShipped(specifier, context)) {
           continue
@@ -80,6 +80,9 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
     if (line.startsWith('import ') || /^export\s+\*\s+from/.test(line)) {
       for (const match of line.matchAll(/\bfrom\s+["']([^"']+)["']/g)) {
         const specifier = match[1]!
+        if (KNOWN_NON_IMPORT_SPECIFIER_LITERALS.has(specifier)) {
+          continue
+        }
         if (specifier.startsWith('.') || specifier.startsWith('/')) {
           if (relativeIsShipped(specifier, context)) {
             continue
