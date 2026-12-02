@@ -1,6 +1,6 @@
 import type { LexicalEditor } from 'lexical'
 
-import { getLoadedPasteDialect, loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
+import { getLoadedPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   isPasteableLinkUrl,
   MIME_TEXT_HTML,
@@ -8,6 +8,7 @@ import {
   PASTE_MARKDOWN_COMMAND,
 } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { PASTE_LINK_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { $getSelection, $isRangeSelection } from 'lexical'
 
 interface PlainTextPasteOptions {
@@ -45,7 +46,7 @@ export function handlePlainTextPaste(
     if (getLoadedPasteDialect()) {
       editor.dispatchCommand(PASTE_MARKDOWN_COMMAND, { text, allowBr })
     } else {
-      void loadPasteDialect().then(() => {
+      void loadPasteDialectChunk().then(() => {
         editor.dispatchCommand(PASTE_MARKDOWN_COMMAND, { text, allowBr })
       })
     }

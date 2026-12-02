@@ -9,9 +9,7 @@ export type LoadPasteDialect = () => Promise<PasteDialectChunk>
 let loadedChunk: PasteDialectChunk | null = null
 let pendingChunk: Promise<PasteDialectChunk> | null = null
 
-export function loadPasteDialect(
-  load: LoadPasteDialect = () => import('@kobato/document/markdown/paste-dialect'),
-): Promise<PasteDialectChunk> {
+export function loadPasteDialect(load: LoadPasteDialect): Promise<PasteDialectChunk> {
   if (loadedChunk) {
     return Promise.resolve(loadedChunk)
   }

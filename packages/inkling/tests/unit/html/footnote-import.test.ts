@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { htmlToLexical as importWithDom } from '@kobato/inkling/tests/utils/html-to-lexical-with-dom'
 import { renderLive } from '@kobato/inkling/tests/utils/render-live'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -38,7 +38,7 @@ function collect(nodes: NodeJSON[], type: string): NodeJSON[] {
 
 const PASTE_MARKDOWN = 'note.[^1]\n\n[^1]: The **text**.'
 
-beforeAll(() => loadPasteDialect())
+beforeAll(() => loadPasteDialectChunk())
 
 describe('footnote import — the markdown paste lane', () => {
   it('imports a `[^1]` paste as a ref plus its definition, with a recast targetKey', () => {

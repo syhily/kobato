@@ -1,4 +1,3 @@
-import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   getModifierState,
   MIME_TEXT_HTML,
@@ -6,6 +5,7 @@ import {
   PASTE_MARKDOWN_COMMAND,
 } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { markdownToSanitizedHtml } from '@kobato/inkling/plugins/behaviour/markdown-paste'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { $insertDataTransferForRichText } from '@lexical/clipboard'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $getSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
@@ -16,10 +16,10 @@ export const MarkdownPastePlugin = () => {
 
   useEffect(() => {
     if (typeof requestIdleCallback === 'function') {
-      const handle = requestIdleCallback(() => void loadPasteDialect())
+      const handle = requestIdleCallback(() => void loadPasteDialectChunk())
       return () => cancelIdleCallback(handle)
     }
-    const timeout = setTimeout(() => void loadPasteDialect(), 0)
+    const timeout = setTimeout(() => void loadPasteDialectChunk(), 0)
     return () => clearTimeout(timeout)
   }, [])
 

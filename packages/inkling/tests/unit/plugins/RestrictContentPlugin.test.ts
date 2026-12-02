@@ -1,10 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   MIME_TEXT_HTML,
   MIME_TEXT_PLAIN,
   PASTE_MARKDOWN_COMMAND,
 } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { RestrictContentPlugin } from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
 import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -23,7 +23,7 @@ vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),
 }))
 
-beforeAll(() => loadPasteDialect())
+beforeAll(() => loadPasteDialectChunk())
 
 afterEach(() => {
   vi.unstubAllGlobals()

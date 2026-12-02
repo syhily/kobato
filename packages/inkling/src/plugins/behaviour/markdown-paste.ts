@@ -8,7 +8,7 @@ interface MarkdownPasteOptions {
 export function markdownToSanitizedHtml(text: string, { allowBr }: MarkdownPasteOptions): string {
   const dialect = getLoadedPasteDialect()
   if (!dialect) {
-    throw new Error('markdownToSanitizedHtml requires the paste dialect chunk — await loadPasteDialect() first')
+    throw new Error('markdownToSanitizedHtml requires the paste dialect chunk — await loadPasteDialectChunk() first')
   }
   const markdownHtml = dialect.render(text)
   const cleanedHtml = allowBr ? markdownHtml : markdownHtml.replace(/<br\s?\/?>/g, '')

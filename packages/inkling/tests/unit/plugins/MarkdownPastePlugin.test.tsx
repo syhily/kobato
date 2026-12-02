@@ -1,9 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { PASTE_MARKDOWN_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $isHeadingNode, HeadingNode, registerRichText } from '@lexical/rich-text'
@@ -67,7 +67,7 @@ describe('MarkdownPastePlugin', () => {
   beforeEach(async () => {
     globalThis.DataTransfer = unsafeCast<typeof DataTransfer>(MockDataTransfer)
 
-    await loadPasteDialect()
+    await loadPasteDialectChunk()
 
     editor = createTestEditor()
 

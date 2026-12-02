@@ -2,12 +2,12 @@ import type { ExportDOMOptions } from '@kobato/document/nodes/base/export-dom'
 import type { LexicalEditor } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { loadPasteDialect } from '@kobato/document/markdown/lazy-paste-dialect'
 import {
   MarkdownNode,
   $createMarkdownNode,
   $isMarkdownNode,
 } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
+import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { dom, expectHtml } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
 import { htmlElement } from '@kobato/inkling/tests/utils/html-element'
 import { editorTest } from '@kobato/inkling/tests/utils/test-editor'
@@ -17,7 +17,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const editorNodes = [MarkdownNode]
 
-beforeAll(() => loadPasteDialect())
+beforeAll(() => loadPasteDialectChunk())
 
 describe('MarkdownNode', function () {
   let editor: LexicalEditor
