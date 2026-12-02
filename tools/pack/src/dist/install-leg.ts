@@ -49,8 +49,8 @@ function run(command: string, args: string[], options: { allowFailure?: boolean 
   return `${result.stdout ?? ''}${result.stderr ?? ''}`
 }
 
-function commandPath(command: string): string {
-  return run('sh', ['-c', `command -v "${command}"`]).trim()
+function rootCommandPath(command: string): string {
+  return sudo(['sh', '-c', `command -v "${command}"`]).trim()
 }
 
 function sudo(args: string[], options: { allowFailure?: boolean } = {}): string {
@@ -163,7 +163,7 @@ export async function runInstallLeg(sources: {
 
     const currentLink = join(kobatoPrefix, RELEASE_STORE.currentLink)
     const firstTarget = run('readlink', [currentLink]).trim()
-    const systemctlBin = commandPath('systemctl')
+    const systemctlBin = rootCommandPath('systemctl')
     const sudoers = sudo(['cat', '/etc/sudoers.d/kobato']).trim()
     if (sudoers !== `${SERVICE_USER} ALL=(root) NOPASSWD: ${systemctlBin} restart kobato.service`) {
       fail(`unexpected sudoers rule: ${sudoers}`)
@@ -173,7 +173,7 @@ export async function runInstallLeg(sources: {
       fail(`/usr/local/bin/kobato --version printed ${launcher}`)
     }
     const rendered = sudo(['cat', '/etc/systemd/system/kobato.service'])
-    if (!rendered.includes(`ExecStart=${commandPath('node')} ${kobatoPrefix}/current/server/cli.js`)) {
+    if (!rendered.includes(`ExecStart=${rootCommandPath('node')} ${kobatoPrefix}/current/server/cli.js`)) {
       fail(`unexpected ExecStart in the rendered unit:\n${rendered}`)
     }
     writeLine('    sudoers rule, command symlink, and rendered unit verified')
@@ -193,7 +193,7 @@ export async function runInstallLeg(sources: {
     }
     writeLine(`    upgrade: current → ${secondTarget}, previous recorded`)
 
-    const nodeBin = commandPath('node')
+    const nodeBin = rootCommandPath('node')
     const rollback = sudo([
       '-u',
       SERVICE_USER,

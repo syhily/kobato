@@ -77,7 +77,6 @@ jobs:
       - name: Make the workflow Node the system Node (the install leg runs install.sh under sudo's secure_path)
         run: |
           sudo install -m 0755 "$(node -p 'process.execPath')" /usr/local/bin/node
-          echo /usr/local/bin >> "$GITHUB_PATH"
         if: github.event_name == 'pull_request'
       - run: pnpm run dist:e2e
         if: github.event_name == 'pull_request'
