@@ -8,11 +8,11 @@ import InklingNestedComposer from '@kobato/inkling/components/InklingNestedCompo
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
 import InklingNestedEditorPlugin, { type FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
 import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
-import { type ReactNode, lazy, Suspense, useContext } from 'react'
+import { type ReactNode, useContext } from 'react'
 
-const LazyEmojiPickerPlugin = lazy(() => import('@kobato/inkling/plugins/EmojiPickerPlugin'))
 const Placeholder = ({ text = 'Type here', className = '' }) => {
   return (
     <div className={`placeholder not-inkling-prose pointer-events-none h-0 cursor-text overflow-visible`}>
@@ -92,11 +92,7 @@ const InklingNestedEditor = ({
           hasSettingsPanel={hasSettingsPanel}
         />
 
-        {isEmojiEnabled !== false && (
-          <Suspense fallback={null}>
-            <LazyEmojiPickerPlugin />
-          </Suspense>
-        )}
+        {isEmojiEnabled !== false && <EmojiPickerPlugin />}
       </InklingComposableEditor>
     </InklingNestedComposer>
   )

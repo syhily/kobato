@@ -11,6 +11,7 @@ import {
   registerNestedEnterHandoff,
 } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
 import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
@@ -21,9 +22,8 @@ import {
   type InitialEditorStateType,
   type LexicalEditor,
 } from 'lexical'
-import { lazy, Suspense, useContext, useEffect } from 'react'
+import { useContext, useEffect } from 'react'
 
-const LazyEmojiPickerPlugin = lazy(() => import('@kobato/inkling/plugins/EmojiPickerPlugin'))
 const Placeholder = ({ text = 'Type here' }) => {
   return (
     <div className="pointer-events-none absolute top-0 left-0 m-0! min-w-full cursor-text font-sans text-sm leading-6 font-normal tracking-wide text-grey-500 dark:text-grey-800">
@@ -104,11 +104,7 @@ const InklingCaptionEditor = ({
       >
         <CaptionPlugin parentEditor={parentEditor} />
         <RestrictContentPlugin paragraphs={paragraphs} />
-        {isEmojiEnabled !== false && (
-          <Suspense fallback={null}>
-            <LazyEmojiPickerPlugin />
-          </Suspense>
-        )}
+        {isEmojiEnabled !== false && <EmojiPickerPlugin />}
       </InklingComposableEditor>
     </InklingNestedComposer>
   )
