@@ -58,7 +58,7 @@ sdk's browser assembly's (`@kobato/sdk/browser`, `apps/kobato/tests/arch/base-re
 - All RPC calls go through `orpc.<group>.<domain>.<endpoint>(flatInput)` from `@kobato/sdk/browser/client`; errors
   arrive as `ORPCError` rejections with `{ descriptor, issues }` in `data` — a ui module never inspects `data` for copy
   and installs no rejection interceptor. Query keys and options come from `orpcQuery` in
-  `@kobato/sdk/browser/orpc-query`; production source here imports neither `@orpc/react-query` nor `@orpc/client`.
+  `@kobato/sdk/browser/orpc-query`; production source here imports neither `@orpc/tanstack-query` nor `@orpc/client`.
 - Interface copy is a UI message id resolved through `useI18n()`; icons are named `lucide-react` imports or `?react`
   imports of the package's own brand icons; conditional classNames go through `cn()`. Production sources are
   browser-safe (no `node:*` value imports); never import `shiki` here — highlighted code arrives pre-rendered.

@@ -7,11 +7,14 @@ import type { CommentTokenCookie } from '@kobato/server/domains/comments/service
 import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 import type { Meta, RouterContract } from '@orpc/contract'
+import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
+import type { StandardHandlerInterceptor } from '@orpc/server/standard'
 import type { z } from 'zod'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { getProcedureRoute } from '@kobato/api/rpc/define-procedure'
+import { getKobatoMeta, getProcedureRoute } from '@kobato/api/rpc/define-procedure'
+import { CSRF_HEADER, isCsrfValidationSkipped, isPathExempt, validateCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   parseCommentTokensCookie,
@@ -29,13 +32,16 @@ import { descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/error-
 import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
+  BucketRateLimiter,
+  commentPostRateLimiter,
+  notificationReplyRateLimiter,
+  passThroughRateLimiter,
+  rateLimitIpKey,
   readBucket,
-  tryCommentPostRateLimit,
-  tryKeyedRateLimit,
-  tryNotificationReplyRateLimit,
-  tryResourceRateLimit,
+  resourceRateLimiter,
 } from '@kobato/server/infra/rate-limit'
-import { COMMON_ERROR_STATUSES, ORPCError, os } from '@orpc/server'
+import { ratelimit } from '@orpc/ratelimit'
+import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError, ValidationError } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 export interface HandlerContext {
@@ -57,10 +63,27 @@ export interface AuthedHandlerContext extends Omit<HandlerContext, 'viewer'> {
 
 const root = os.$context<HandlerContext>()
 
-export const KOBATO_RPC_ERROR_STATUSES: Record<string, number> = {
-  ...COMMON_ERROR_STATUSES,
-  RATE_LIMITED: 429,
-  INTERNAL: 500,
+export type OrpcErrorCode = keyof typeof COMMON_ERROR_STATUSES
+
+export const DEFAULT_RPC_TIMEOUT_MS = 30_000
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+export function kobatoRpcTimeoutMs(procedure: { '~orpc': { meta: Meta } }): number {
+  return getKobatoMeta(procedure)?.requestTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS
+}
+
+export const kobatoTimeoutInterceptor: StandardHandlerInterceptor<HandlerContext> = async (options) => {
+  try {
+    return await options.next()
+  } catch (error) {
+    if (options.request.signal?.reason instanceof TimeoutError) {
+      throw localizedOrpcError(options.context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
+    }
+    throw error
+  }
 }
 
 export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': { meta: Meta } }): boolean {
@@ -69,18 +92,6 @@ export function isAllowedKobatoRpcMethod(method: string, procedure: { '~orpc': {
   }
   return RPC_DEFAULT_ALLOW_METHODS.includes(unsafeCast(method))
 }
-
-export type OrpcErrorCode =
-  | 'UNAUTHORIZED'
-  | 'FORBIDDEN'
-  | 'TOO_MANY_REQUESTS'
-  | 'BAD_REQUEST'
-  | 'NOT_FOUND'
-  | 'CONFLICT'
-  | 'PAYLOAD_TOO_LARGE'
-  | 'INTERNAL_SERVER_ERROR'
-  | 'BAD_GATEWAY'
-  | 'SERVICE_UNAVAILABLE'
 
 export function localizedOrpcError(
   context: HandlerContext,
@@ -131,19 +142,15 @@ export async function orpcInputValidationInterceptor<TOutput>(options: {
   try {
     return await options.next()
   } catch (error) {
-    if (!(error instanceof ORPCError) || error.code !== 'BAD_REQUEST') {
+    if (!(error instanceof ORPCError) || !(error.cause instanceof ValidationError)) {
       throw error
     }
     const data: unknown = error.data
-    const rawIssues: unknown = Array.isArray(data)
-      ? data
-      : typeof data === 'object' && data !== null && 'issues' in data && !('descriptor' in data)
-        ? data.issues
-        : undefined
+    const rawIssues: unknown = isRecord(data) ? data.issues : data
     if (!Array.isArray(rawIssues)) {
       throw error
     }
-    const issues = rawIssues as readonly z.core.$ZodIssue[]
+    const issues = unsafeCast<readonly z.core.$ZodIssue[]>(rawIssues)
     const translator = createServerTranslator(options.context.localization.locale)
     const translated = translateApiError(
       {
@@ -159,6 +166,27 @@ export async function orpcInputValidationInterceptor<TOutput>(options: {
       data: apiErrorData(translated),
     })
   }
+}
+
+function csrfHeaderValue(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) {
+    return value[0]
+  }
+  return value
+}
+
+export const kobatoCsrfInterceptor: StandardHandlerInterceptor<HandlerContext> = async (options) => {
+  const meta = getKobatoMeta(options.procedure)
+  if (meta?.csrfExempt !== true && meta?.publicRead !== true) {
+    const pathname = options.request.url.split(/[?#]/, 1)[0]
+    if (!isCsrfValidationSkipped() && !isPathExempt(pathname)) {
+      const token = csrfHeaderValue(options.request.headers[CSRF_HEADER])
+      if (!validateCsrfToken(options.context.session, token)) {
+        throw localizedOrpcError(options.context, 'FORBIDDEN', 'error.api.csrfFailed')
+      }
+    }
+  }
+  return options.next()
 }
 
 function ensureViewer(context: HandlerContext): SessionUser {
@@ -193,45 +221,42 @@ function requireRole(role: Role) {
   })
 }
 
-export const resourceRateLimit = root.middleware(async ({ context, next }) => {
-  const { exceeded } = await tryResourceRateLimit(context.clientAddress)
-  if (exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.rateLimited')
-  }
-  return next({})
+function rateLimited(messageKey: UiMessageId) {
+  return (_result: unknown, { context }: { context: HandlerContext }) =>
+    localizedOrpcError(context, 'TOO_MANY_REQUESTS', messageKey)
+}
+
+function rateLimitMiddleware(options: RateLimitMiddlewareOptions<HandlerContext, unknown>) {
+  return root.middleware(ratelimit<HandlerContext, unknown>(options))
+}
+
+export const resourceRateLimit = rateLimitMiddleware({
+  limiter: resourceRateLimiter,
+  key: ({ context }) => `resource:${rateLimitIpKey(context.clientAddress)}`,
+  error: rateLimited('error.api.rateLimited'),
 })
 
 export function rateLimitByIp(key: string, bucketOrName: RateLimitBucket | keyof RateLimitSettings) {
-  return root.middleware(async ({ context, next }) => {
-    const bucket = typeof bucketOrName === 'string' ? readBucket(bucketOrName) : bucketOrName
-    const { exceeded } = await tryKeyedRateLimit(`rate-limit:${key}:${context.clientAddress}`, bucket)
-    if (exceeded) {
-      throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.rateLimited')
-    }
-    return next({})
+  const limiter = new BucketRateLimiter(() =>
+    typeof bucketOrName === 'string' ? readBucket(bucketOrName) : bucketOrName,
+  )
+  return rateLimitMiddleware({
+    limiter,
+    key: ({ context }) => `${key}:${context.clientAddress}`,
+    error: rateLimited('error.api.rateLimited'),
   })
 }
 
-export const commentPostRateLimit = root.middleware(async ({ context, next }) => {
-  if (context.viewer?.role === 'admin') {
-    return next({})
-  }
-  const { exceeded } = await tryCommentPostRateLimit(context.clientAddress)
-  if (exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.rateLimited')
-  }
-  return next({})
+export const commentPostRateLimit = rateLimitMiddleware({
+  limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : commentPostRateLimiter),
+  key: ({ context }) => `comment-post:${rateLimitIpKey(context.clientAddress)}`,
+  error: rateLimited('error.api.rateLimited'),
 })
 
-export const notificationReplyRateLimit = root.middleware(async ({ context, next }) => {
-  if (context.viewer?.role === 'admin') {
-    return next({})
-  }
-  const { exceeded } = await tryNotificationReplyRateLimit(context.viewer!.id)
-  if (exceeded) {
-    throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'error.api.replyRateLimited')
-  }
-  return next({})
+export const notificationReplyRateLimit = rateLimitMiddleware({
+  limiter: ({ context }) => (context.viewer?.role === 'admin' ? passThroughRateLimiter : notificationReplyRateLimiter),
+  key: ({ context }) => `notification-reply:${context.viewer!.id}`,
+  error: rateLimited('error.api.replyRateLimited'),
 })
 
 export const passkeyGuard = root.middleware(({ next }) => {
@@ -258,13 +283,6 @@ export const commentTokenCookie = root.middleware(async ({ context, next }) => {
     }
   }
 })
-
-export const publicProc = root.use(domainErrorGuard)
-
-export const authedProc = root.use(requireAuth).use(domainErrorGuard)
-
-export const adminProc = root.use(requireRole('admin')).use(domainErrorGuard)
-export const authorProc = root.use(requireRole('author')).use(domainErrorGuard)
 
 export function implementPublic<T extends RouterContract>(
   contract: T,

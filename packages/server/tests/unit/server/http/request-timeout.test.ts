@@ -2,7 +2,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { describe, expect, it } from 'vitest'
 
 describe('requestTimeout', () => {
@@ -54,5 +54,31 @@ describe('requestTimeout', () => {
     const res = await app.request('/check')
     expect(res.status).toBe(200)
     expect(signalAborted).toBe(true)
+  })
+
+  it('leaves /rpc/* to the oRPC deadline and still owns every other path', async () => {
+    const app = new Hono<Env>()
+    app.use(requestTimeout(20))
+
+    const capture = async (c: Context<Env>) => {
+      const signal = c.req.raw.signal
+      const aborted = await new Promise<boolean>((resolve) => {
+        signal.addEventListener('abort', () => resolve(true), { once: true })
+        setTimeout(() => resolve(false), 300)
+      })
+      return c.json({ aborted })
+    }
+    app.get('/rpc/admin/backup/restore', capture)
+    app.post('/rpc/public/likes/increase', capture)
+    app.get('/health', capture)
+
+    const readAborted = async (path: string, init?: RequestInit): Promise<boolean> => {
+      const res = await app.request(path, init)
+      return unsafeCast<{ aborted: boolean }>(await res.json()).aborted
+    }
+
+    expect(await readAborted('/rpc/admin/backup/restore')).toBe(false)
+    expect(await readAborted('/rpc/public/likes/increase', { method: 'POST' })).toBe(false)
+    expect(await readAborted('/health')).toBe(true)
   })
 })

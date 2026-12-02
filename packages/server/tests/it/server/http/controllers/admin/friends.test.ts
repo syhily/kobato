@@ -177,8 +177,9 @@ describe('adminFriendsRouter.upsert', () => {
     )
 
     expect(res.status).toBe(403)
-    const body = unsafeCast<{ error: { message: string } }>(await res.json())
-    expect(body.error.message).toBe('安全校验失败，请刷新页面后重试。')
+    const body = unsafeCast<{ json: { code: string; message: string } }>(await res.json())
+    expect(body.json.code).toBe('FORBIDDEN')
+    expect(body.json.message).toBe('安全校验失败，请刷新页面后重试。')
   })
 })
 

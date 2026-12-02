@@ -172,8 +172,9 @@ describe('cold /rpc/public/content/bootstrap', () => {
     })
 
     expect(response.status).toBe(403)
-    const json = unsafeCast<{ error: { message: string } }>(await response.json())
-    expect(json.error.message).toBe('安全驗證失敗，請重新整理頁面後再試。')
+    const json = unsafeCast<{ json: { code: string; message: string } }>(await response.json())
+    expect(json.json.code).toBe('FORBIDDEN')
+    expect(json.json.message).toBe('安全驗證失敗，請重新整理頁面後再試。')
     expect(getBlogSettingsBundleSync()).not.toBeNull()
   })
 

@@ -59,16 +59,18 @@ request context) and hands the app to `mount`; with no mount it is a bare API sh
 `/ready`. `listenKobato(app)` is the production listener over `infra/http/listener.ts`'s `listenHono` — the package's
 one `@hono/node-server` `serve()` call site, binding `HTTP_SERVER_OPTIONS` from
 `@kobato/api/floor/utils/http-server-options` (the one source both Kobato listeners bind). `requestTimeout: 0` there
-because the application-level timeout middleware owns the deadline (30 s by default, a procedure's declared
-`requestTimeoutMs` when larger) and answers 503 with `error.api.timeout`. The middleware and the body-limit middlewares
-rebuild the request as `new Request(raw.url, …)` — never `new Request(raw, …)`, which throws on `@hono/node-server`'s
-lightweight requests — with the inbound signal preserved. The pipeline keeps the static `secureHeaders` CSP
-(`overwrite: false`, so a handler-set nonce policy survives), the conditional HSTS header, and the static-asset `cache`
-middleware; there is no per-request dynamic CSP — kobato renders no documents.
+because the application owns the deadline: the Hono `requestTimeout` middleware (30 s) covers every non-RPC path, while
+`/rpc/*` is the `TimeoutHandlerPlugin`'s — its timeout is `kobatoRpcTimeoutMs(procedure)` in `orpc-base.ts` (a
+procedure's declared `requestTimeoutMs`, else 30 s), read from the matched procedure's meta so no path table exists, and
+`kobatoTimeoutInterceptor` turns the resulting signal abort into 503 `error.api.timeout`. The middleware and the
+body-limit middlewares rebuild the request as `new Request(raw.url, …)` — never `new Request(raw, …)`, which throws on
+`@hono/node-server`'s lightweight requests — with the inbound signal preserved. The pipeline keeps the static
+`secureHeaders` CSP (`overwrite: false`, so a handler-set nonce policy survives), the conditional HSTS header, and the
+static-asset `cache` middleware; there is no per-request dynamic CSP — kobato renders no documents.
 
 - Controllers mirror the `apiRouter` groups one-to-one; only the route-less shared factories are excepted. The promoted
-  interaction domains implement in `controllers/public/` (`likes` / `friends` / `newsletter` on `publicProc`,
-  `notifications` and the own-comment writes on `authedProc`); the "my comments" reads stay under `account`.
+  interaction domains implement in `controllers/public/` (`likes` / `friends` / `newsletter` on `implementPublic`,
+  `notifications` and the own-comment writes on `implementAuthed`); the "my comments" reads stay under `account`.
 - Every former resource is a procedure pair. Feeds, the sitemap, the OG/calendar/avatar images, and the branding assets
   keep their keyed `resource` rate limits, `through()` caching, and ETag fingerprints. The streaming families answer a
   200/206 as a bare `ReadableStream` (status and header profile on `context.responseHeaders`, marked with
@@ -102,18 +104,21 @@ middleware; there is no per-request dynamic CSP — kobato renders no documents.
   OpenObserve origin appears in no policy, document, or CORS entry — the browser RUM relays through sayaka's same-origin
   intake handler.
 
-| Base         | Guard                                 | Use for                    |
-| ------------ | ------------------------------------- | -------------------------- |
-| `publicProc` | No auth gate; `csrfGuard`             | Anonymous + CSRF mutations |
-| `authedProc` | `requireAuth` + `csrfGuard`           | Any logged-in user         |
-| `authorProc` | `requireRole('author')` + `csrfGuard` | Authors and admins         |
-| `adminProc`  | `requireRole('admin')` + `csrfGuard`  | Admins only                |
+| Factory           | Leading middlewares                          | Use for              |
+| ----------------- | -------------------------------------------- | -------------------- |
+| `implementPublic` | `domainErrorGuard`                           | Anonymous procedures |
+| `implementAuthed` | `requireAuth` + `domainErrorGuard`           | Any logged-in user   |
+| `implementAuthor` | `requireRole('author')` + `domainErrorGuard` | Authors and admins   |
+| `implementAdmin`  | `requireRole('admin')` + `domainErrorGuard`  | Admins only          |
 
-`csrfGuard` runs on every `/rpc/*` request, safe methods included (the transport POSTs reads too); anonymous sessions
-validate against the stateless `__csrf` double-submit token. Anonymous public reads are exempt only when
-`~orpc.meta.kobato.publicRead === true` (declared in `@kobato/api`, derived by `request/public-read-rpc-path.ts`); a
-separate `csrfExempt` meta preserves exactly six legacy no-CSRF transports with their role guards intact. Both sets are
-frozen and exact; eligibility is never inferred from the HTTP method.
+The `/rpc/*` CSRF double-submit validation rides oRPC's post-routing `interceptors` (`kobatoCsrfInterceptor` in
+`orpc-base.ts`, mounted on the RPCHandler in `app.ts`): it runs before the body is decoded, reads the resolved
+procedure's `~orpc.meta.kobato` (`publicRead` / `csrfExempt`) directly — no derived path table — and honors the
+settings-driven `security.csrf.exemptPaths` prefixes and the `security.csrf.enabled` kill switch. Anonymous sessions
+validate against the stateless `__csrf` token, and a failure answers `FORBIDDEN` / `error.api.csrfFailed` through the
+RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-minting derivation only (the anonymous
+`__csrf` mint on public-read RPC paths regardless of method, in `request-context`); the frozen sets live in
+`@kobato/api`'s meta tests, and eligibility is never inferred from the HTTP method.
 
 ### Contract-first procedures
 
@@ -122,9 +127,10 @@ frozen and exact; eligibility is never inferred from the HTTP method.
   matching the contract (shape, schemas, completeness), and `apiRouter` satisfies
   `ContractImplementation<typeof apiContract>`; the route-brand fail-closed (every leaf declared through
   `defineProcedure`) lives in `@kobato/api`'s composition root (`apiContract satisfies ContractRouteDeclarations<...>`).
-  A limiter that must run before input parsing rides the implementer; oRPC v2 re-mounts the implementer's middlewares at
-  `.router()`, so `contract-implementation.ts` strips the duplicated leading mount and every shared guard runs exactly
-  once per call.
+  A limiter that must run before input parsing rides the implementer; `contract-implementation.ts` takes `.router()`
+  from a middleware-free implementer over the same contract, so the chained children's handlers embed the shared
+  middlewares exactly once and `.router()` composes the tree as built — a leaf procedure exported straight from
+  `.handler()` carries its guards the same way.
 - Adding an endpoint: schema in `@kobato/api/contracts/<group>/<domain>.ts` (never inline; vocabulary a second audience
   needs lives in the lower audience layer) → declare in `@kobato/api/rpc/<group>/` → implement on the right base →
   register in `apiRouter` and the group composition root in `@kobato/api`.
@@ -137,9 +143,11 @@ frozen and exact; eligibility is never inferred from the HTTP method.
   for nullable columns, `splitMergePatch(input)` in the handler) —
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
 - No business logic in handlers: throw `ORPCError('CODE', { message })`; services never throw `HTTPException`. v2 errors
-  carry no per-instance status — codes map to HTTP statuses through `KOBATO_RPC_ERROR_STATUSES` (`errorStatuses` on the
-  `/rpc/*` handler), and the guard derives an `ActionFailure`'s code from its status via `codeForStatus`. Error copy is
-  a typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an `ErrorMessageDescriptor`, and
+  carry no per-instance status — codes map to HTTP statuses through oRPC's `COMMON_ERROR_STATUSES` (the RPCHandler
+  default; `keyof typeof` it is the `OrpcErrorCode` union in `orpc-base.ts`), and `DOMAIN_ERROR_CODES` uses those same
+  codes so a `DomainError`'s code crosses the guard unchanged — a new domain code must exist in `COMMON_ERROR_STATUSES`
+  or it answers 400. The guard derives an `ActionFailure`'s code from its status via `codeForStatus`. Error copy is a
+  typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an `ErrorMessageDescriptor`, and
   `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono command, query, upload, or download route bypasses
   `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are procedures.
 

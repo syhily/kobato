@@ -2,7 +2,7 @@ import type { AnySchema, ErrorMap, ProcedureContract, RouterContract } from '@or
 import type { AnyMiddleware, Context, Procedure, RouterImplementerWithMiddlewares } from '@orpc/server'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { implement, Procedure as ServerProcedure } from '@orpc/server'
+import { implement } from '@orpc/server'
 
 export type ContractImplementation<T extends RouterContract> =
   T extends ProcedureContract<
@@ -21,53 +21,19 @@ export type ContractImplementer<
 
 type ChainableImplementer = {
   use(middleware: AnyMiddleware): ChainableImplementer
-  router(router: unknown): unknown
 }
 
-function isRouterTree(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-// oRPC v2 mounts the implementer's middlewares on every procedure built through `.handler()`
-// and mounts them again in `.router()`, so composing both would execute each shared guard twice
-// (v1 deduplicated the leading run automatically). Strip the duplicated leading mount so the
-// shared guard runs exactly once per call.
-function dedupeLeadingMiddlewares(node: unknown, leading: readonly AnyMiddleware[]): unknown {
-  if (node instanceof ServerProcedure) {
-    const ordered = node['~orpc'].orderedMiddlewares
-    const count = leading.length
-    if (count === 0 || ordered.length <= count) {
-      return node
-    }
-    const tail = ordered.slice(count)
-    const duplicated = leading.every((middleware, index) => tail[index]?.middleware === middleware)
-    if (!duplicated) {
-      return node
-    }
-    return new ServerProcedure({ ...node['~orpc'], orderedMiddlewares: tail })
-  }
-  if (!isRouterTree(node)) {
-    return node
-  }
-  const deduped: Record<string, unknown> = { ...node }
-  let changed = false
-  for (const key of Object.keys(node)) {
-    const child = dedupeLeadingMiddlewares(node[key], leading)
-    if (child !== node[key]) {
-      deduped[key] = child
-      changed = true
-    }
-  }
-  return changed ? deduped : node
-}
-
-function withSingleMountRouter(implementer: ChainableImplementer, leading: readonly AnyMiddleware[]) {
-  const wrapped: Record<string, unknown> = { ...unsafeCast<Record<string, unknown>>(implementer) }
-  const router = implementer.router.bind(implementer)
-  const use = implementer.use.bind(implementer)
-  wrapped.router = (tree: unknown) => dedupeLeadingMiddlewares(router(tree), leading)
-  wrapped.use = (middleware: AnyMiddleware) => withSingleMountRouter(use(middleware), [...leading, middleware])
-  return wrapped
+// oRPC v2's `.router()` prepends the implementer's middlewares onto every procedure, while the
+// children already embed them at `.handler()` time — mounting both ways runs each shared guard
+// twice. The composed implementer keeps the chained children (handlers embed the middlewares) but
+// takes `.router()` from a middleware-free implementer over the same contract, which mounts
+// nothing and composes the tree as built.
+function composeSingleMountImplementer(chain: ChainableImplementer, bare: ChainableImplementer): ChainableImplementer {
+  const composed: Record<string, unknown> = { ...unsafeCast<Record<string, unknown>>(chain) }
+  const bareTree = unsafeCast<Record<string, unknown>>(bare)
+  composed.router = bareTree.router
+  composed.use = (middleware: AnyMiddleware) => composeSingleMountImplementer(chain.use(middleware), bare)
+  return unsafeCast<ChainableImplementer>(composed)
 }
 
 export function contractImplementer<
@@ -75,12 +41,12 @@ export function contractImplementer<
   TInitialContext extends Context,
   TInjectedContext extends Context,
 >(contract: T, middlewares: readonly AnyMiddleware[]): ContractImplementer<T, TInitialContext, TInjectedContext> {
-  const root = implement(contract).$context<TInitialContext>()
-  const chained = middlewares.reduce(
+  const bare = unsafeCast<ChainableImplementer>(implement(contract))
+  const chain = middlewares.reduce(
     (current: ChainableImplementer, middleware) => current.use(middleware),
-    unsafeCast<ChainableImplementer>(root),
+    unsafeCast<ChainableImplementer>(implement(contract)),
   )
   return unsafeCast<ContractImplementer<T, TInitialContext, TInjectedContext>>(
-    withSingleMountRouter(chained, middlewares),
+    composeSingleMountImplementer(chain, bare),
   )
 }

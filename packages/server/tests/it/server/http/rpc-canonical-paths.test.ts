@@ -64,13 +64,13 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
   })
 
   it.each(['/rpc/content/bootstrap', '/rpc/content/home', '/rpc/comments/loadComments'])(
-    'no longer exempts the removed anonymous-read alias %s (CSRF 403)',
+    'no longer routes the removed anonymous-read alias %s (404 without a CSRF token)',
     async (path) => {
       const app = makeApiApp()
 
       const response = await rpcNoCsrf(app, path, JSON.stringify({ json: {} }))
 
-      expect(response.status).toBe(403)
+      expect(response.status).toBe(404)
     },
   )
 

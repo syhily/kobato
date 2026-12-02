@@ -5,20 +5,13 @@ import { localizedHttpException } from '@kobato/server/http/localized-http-excep
 
 const DEFAULT_TIMEOUT_MS = 30_000
 
-export interface TimeoutOverride {
-  readonly prefix: string
-  readonly timeoutMs: number
-}
-
-export function requestTimeout(
-  timeoutMs = DEFAULT_TIMEOUT_MS,
-  overrides: readonly TimeoutOverride[] = [],
-): MiddlewareHandler<Env> {
+export function requestTimeout(timeoutMs = DEFAULT_TIMEOUT_MS): MiddlewareHandler<Env> {
   return async function requestTimeoutMiddleware(c, next) {
-    const override = overrides.find((entry) => c.req.path.startsWith(entry.prefix))
-    const effectiveTimeoutMs = override?.timeoutMs ?? timeoutMs
+    if (c.req.path.startsWith('/rpc/')) {
+      return next()
+    }
     const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs)
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
     timer.unref()
 
     const raw = c.req.raw

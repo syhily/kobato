@@ -9,8 +9,6 @@ const SPAN_ATTRIBUTE_KEYS: ReadonlySet<string> = new Set([
   'http.client.operation',
   'rr.request.kind',
   'rr.route',
-  'orpc.procedure',
-  'orpc.transport',
   'ssr.phase',
   'ssr.outcome',
   'db.engine',
@@ -68,7 +66,6 @@ const MAX_ATTRIBUTE_STRING_LENGTH = 128
 const MAX_STATEMENT_LENGTH = 512
 
 const VALUE_SETS: Readonly<Record<string, ReadonlySet<string>>> = {
-  'orpc.transport': new Set(['http', 'in_process']),
   'rr.request.kind': new Set(['data', 'document']),
   'ssr.phase': new Set(['shell', 'stream']),
   'ssr.outcome': new Set(['ok', 'error', 'completed', 'aborted']),
@@ -87,7 +84,6 @@ const VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
   'http.request.method': /^[A-Z]{3,10}$/,
   'http.route': /^\/?[A-Za-z0-9_:*./-]{0,128}$/,
   'rr.route': /^\/?[A-Za-z0-9_:*./-]{0,128}$/,
-  'orpc.procedure': /^[A-Za-z0-9_.]{1,128}$/,
   'db.operation': /^[a-z][a-z0-9_]{0,31}$/,
   'job.name': /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/,
   'job.task_key': /^[a-z0-9][a-z0-9-]{0,63}$/,

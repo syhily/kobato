@@ -301,9 +301,7 @@ describe('production sources', () => {
         'packages/api/src/floor/settings/sections/security.ts',
         'packages/server/src/domains/settings/services/section-patch.ts',
         'packages/server/src/http/middlewares/hono-rbac.ts',
-        'packages/server/src/http/middlewares/rate-limit.ts',
         'packages/server/src/http/middlewares/request-timeout.ts',
-        'packages/server/src/http/middlewares/csrf.ts',
         'packages/server/src/http/localized-http-exception.ts',
         'packages/server/src/http/controllers/admin/settings.controller.ts',
 
@@ -441,8 +439,10 @@ describe('scanner rules', () => {
       'domain-error',
     ])
     expect(rules("export function A() { throw new DomainError('CONFLICT', reason) }")).toEqual([])
-    expect(rules("export function A() { throw new DomainError('INTERNAL', 'row failed') }")).toEqual(['domain-error'])
-    expect(rules("export function A() { throw new DomainError('INTERNAL', String(code)) }")).toEqual([])
+    expect(rules("export function A() { throw new DomainError('INTERNAL_SERVER_ERROR', 'row failed') }")).toEqual([
+      'domain-error',
+    ])
+    expect(rules("export function A() { throw new DomainError('INTERNAL_SERVER_ERROR', String(code)) }")).toEqual([])
   })
 
   it('flags toLocale*() calls without a meaningful locale', () => {

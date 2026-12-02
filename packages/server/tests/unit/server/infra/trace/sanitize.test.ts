@@ -7,7 +7,6 @@ describe('trace sanitize — span attribute allowlist', () => {
   it('keeps allowlisted technical attributes', () => {
     expect(sanitizeSpanAttribute('http.route', '/posts/:slug')).toEqual(['http.route', '/posts/:slug'])
     expect(sanitizeSpanAttribute('http.response.status_code', 304)).toEqual(['http.response.status_code', 304])
-    expect(sanitizeSpanAttribute('orpc.transport', 'in_process')).toEqual(['orpc.transport', 'in_process'])
   })
 
   it('drops any attribute outside the allowlist', () => {

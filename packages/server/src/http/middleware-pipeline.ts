@@ -13,7 +13,6 @@ import { trailingSlashNormaliser } from '@kobato/server/http/middlewares/trailin
 import { trustProxy } from '@kobato/server/http/middlewares/trust-proxy'
 import { honoWpDecoyMiddleware } from '@kobato/server/http/middlewares/wp-decoy'
 import { readyHandler } from '@kobato/server/http/ready'
-import { REQUEST_TIMEOUT_OVERRIDES } from '@kobato/server/http/request/rpc-timeout-overrides'
 import { root } from '@kobato/server/infra/logger'
 import { sanitizeReqHeaders, resBindings } from '@kobato/server/infra/logger/sanitizer'
 import { devTraceRequestMiddleware } from '@kobato/server/infra/trace/middleware'
@@ -77,7 +76,7 @@ export function configureMiddleware(app: Hono<Env>, options: KobatoPipelineOptio
   )
   app.use(trailingSlashNormaliser)
   app.use(honoWpDecoyMiddleware)
-  app.use(requestTimeout(30_000, REQUEST_TIMEOUT_OVERRIDES))
+  app.use(requestTimeout())
   app.use(createRequestContextMiddleware({ cookieExemptPrefixes: options.cookieExemptPrefixes }))
   app.use(honoInstallGateMiddleware(options.installGate))
 

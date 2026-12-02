@@ -15,6 +15,10 @@ and the Intl probe.
   the engines themselves open in `@kobato/db`. `__setEnginePathsForTests` pins both for a test file.
 - `lifecycle.ts` installs the process-level `unhandledRejection` handler — streamed loader promises require it; do not
   remove it. `restartServer` re-binds through `http/listener.ts`.
+- `rate-limit.ts` is the one window counter (`tryKeyedRateLimit`, keys namespaced `rate-limit:`); `BucketRateLimiter`
+  adapts it to oRPC's `RateLimiter` interface, and the exported limiter instances (`resourceRateLimiter`,
+  `commentPostRateLimiter`, `notificationReplyRateLimiter`, `passThroughRateLimiter`) are module-level singletons on
+  purpose — `ratelimit()` dedupes by limiter identity, so a limiter is never constructed per call.
 - `dev-host-state.ts` is the run-once state store of the backend dev host: a `globalThis` record behind
   `Symbol.for('kobato.server.dev-host-state')`, present only when `honoDevHost` marked the process (the marker slot is
   set before the entry loads, so module-level guards evaluate before `startKobato` runs). Guards read and write flags

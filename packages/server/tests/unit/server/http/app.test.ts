@@ -28,10 +28,6 @@ vi.mock('@kobato/server/domains/settings/services/hydrate', () => ({
   hydrateBlogSettings: vi.fn(async () => null),
 }))
 
-vi.mock('@kobato/server/http/middlewares/csrf', () => ({
-  csrfGuard: vi.fn(async (_c: Context<Env>, next: () => Promise<void>) => next()),
-}))
-
 vi.mock('@kobato/server/http/middlewares/dynamic-body-limit', () => ({
   dynamicBodyLimit: vi.fn(({ onError }: { onError?: (c: Context<Env>) => Response }) => {
     return async (c: Context<Env>, next: () => Promise<void>) => {

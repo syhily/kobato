@@ -3,19 +3,19 @@ import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { parseCommentTokensCookie } from '@kobato/server/domains/comments/services/comment-token'
 import {
-  authedProc,
   commentTokenCookie,
   implementAuthed,
   implementPublic,
   orpcInputValidationInterceptor,
   passkeyGuard,
-  publicProc,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
 import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import { oc } from '@orpc/contract'
+import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
 import { call } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -31,15 +31,18 @@ function seedSingleAttemptResourceBucket() {
   })
 }
 
-const router = {
-  ping: publicProc
-    .input(z.object({ msg: z.string().min(1).max(20) }))
-    .output(z.object({ echoed: z.string() }))
-    .use(resourceRateLimit)
-    .handler(({ input }) => ({ echoed: input.msg })),
+const pingContract = {
+  ping: oc.input(z.object({ msg: z.string().min(1).max(20) })).output(z.object({ echoed: z.string() })),
 }
+const pingImpl = implementPublic(pingContract)
+const router = pingImpl.router({
+  ping: pingImpl.ping.use(resourceRateLimit).handler(({ input }) => ({ echoed: input.msg })),
+})
 
-const handler = new RPCHandler(router, { clientInterceptors: [orpcInputValidationInterceptor] })
+const handler = new RPCHandler(router, {
+  clientInterceptors: [orpcInputValidationInterceptor],
+  plugins: [new RateLimitHandlerPlugin()],
+})
 
 async function callPing(input: unknown) {
   const result = await handler.handle(
@@ -68,6 +71,8 @@ describe('resourceRateLimit oRPC middleware', () => {
     const body = unsafeCast<{ json: { echoed: string } }>(await res.json())
     expect(body.json.echoed).toBe('hi')
     expect(__rateLimitKeysForTests()).toEqual(['rate-limit:resource:127.0.0.1'])
+    expect(res.headers.get('ratelimit-limit')).toBe(String(TEST_BLOG_SETTINGS_BUNDLE.rateLimit!.resource.maxAttempts))
+    expect(res.headers.get('retry-after')).toBeNull()
   })
 
   it('answers 429 with the ORPCError shape when exceeded', async () => {
@@ -81,6 +86,9 @@ describe('resourceRateLimit oRPC middleware', () => {
     const text = await res.text()
     expect(text).toContain('TOO_MANY_REQUESTS')
     expect(text).toContain('请求过于频繁，请稍后再试。')
+    expect(res.headers.get('ratelimit-limit')).toBe('1')
+    expect(res.headers.get('ratelimit-remaining')).toBe('0')
+    expect(res.headers.get('retry-after')).toMatch(/^\d+$/)
   })
 
   it('validates the input before the guard, matching the old inline order', async () => {
@@ -95,13 +103,13 @@ describe('resourceRateLimit oRPC middleware', () => {
   })
 })
 
-const passkeyRouter = {
-  passkeyPing: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .use(passkeyGuard)
-    .handler(() => ({ ok: true })),
+const passkeyContract = {
+  passkeyPing: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
+const passkeyImpl = implementPublic(passkeyContract)
+const passkeyRouter = passkeyImpl.router({
+  passkeyPing: passkeyImpl.passkeyPing.use(passkeyGuard).handler(() => ({ ok: true })),
+})
 
 const passkeyHandler = new RPCHandler(passkeyRouter)
 
@@ -150,43 +158,38 @@ describe('passkeyGuard oRPC middleware', () => {
   })
 })
 
-const failingRouter = {
-  actionFailure: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .handler(() => {
-      throw new ActionFailure(429, 'slow down', [{ message: 'dup' }], { 'Retry-After': '30' })
-    }),
-  domainError: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .handler(() => {
-      throw new DomainError('BAD_REQUEST', 'bad patch', [{ message: 'unknown key', path: ['seo'] }])
-    }),
-  descriptorDomainError: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .handler(() => {
-      throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
-    }),
-  descriptorIssueDomainError: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .handler(() => {
-      throw new DomainError(
-        'BAD_REQUEST',
-        { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
-        [
-          {
-            messageKey: 'admin.settings.rateLimit.error.windowMin',
-            params: { min: 60 },
-            fallbackMessage: 'The time window must be at least 60 seconds',
-            path: ['signIn', 'windowSeconds'],
-          },
-        ],
-      )
-    }),
+const failingContract = {
+  actionFailure: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
+  domainError: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
+  descriptorDomainError: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
+  descriptorIssueDomainError: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
+const failingImpl = implementPublic(failingContract)
+const failingRouter = failingImpl.router({
+  actionFailure: failingImpl.actionFailure.handler(() => {
+    throw new ActionFailure(429, 'slow down', [{ message: 'dup' }], { 'Retry-After': '30' })
+  }),
+  domainError: failingImpl.domainError.handler(() => {
+    throw new DomainError('BAD_REQUEST', 'bad patch', [{ message: 'unknown key', path: ['seo'] }])
+  }),
+  descriptorDomainError: failingImpl.descriptorDomainError.handler(() => {
+    throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
+  }),
+  descriptorIssueDomainError: failingImpl.descriptorIssueDomainError.handler(() => {
+    throw new DomainError(
+      'BAD_REQUEST',
+      { messageKey: 'admin.settings.errors.invalid', fallbackMessage: 'The settings data is invalid' },
+      [
+        {
+          messageKey: 'admin.settings.rateLimit.error.windowMin',
+          params: { min: 60 },
+          fallbackMessage: 'The time window must be at least 60 seconds',
+          path: ['signIn', 'windowSeconds'],
+        },
+      ],
+    )
+  }),
+})
 
 describe('domainErrorGuard translation', () => {
   it('summarizes oRPC input validation issues with their field paths', async () => {
@@ -277,9 +280,13 @@ describe('domainErrorGuard translation', () => {
   })
 })
 
-const gateRouter = {
-  whoami: authedProc.input(z.object({})).handler(({ context }) => ({ id: context.viewer.id })),
+const gateContract = {
+  whoami: oc.input(z.object({})).output(z.object({ id: z.string() })),
 }
+const gateImpl = implementAuthed(gateContract)
+const gateRouter = gateImpl.router({
+  whoami: gateImpl.whoami.handler(({ context }) => ({ id: context.viewer.id })),
+})
 
 describe('localized middleware gates', () => {
   it('answers 401 with the localized message and its descriptor', async () => {
@@ -294,29 +301,25 @@ describe('localized middleware gates', () => {
 
 const REFRESH_VALUE = { 'pk-1': [{ token: 'tok-1', expiresAt: 123 }] }
 
-const tokenRouter = {
-  read: publicProc
-    .input(z.object({}))
-    .output(z.object({ pages: z.array(z.string()) }))
-    .use(commentTokenCookie)
-    .handler(({ context }) => ({ pages: Object.keys(context.commentTokens.cookie) })),
-  refresh: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .use(commentTokenCookie)
-    .handler(({ context }) => {
-      context.commentTokens.refreshed = REFRESH_VALUE
-      return { ok: true }
-    }),
-  refreshThenThrow: publicProc
-    .input(z.object({}))
-    .output(z.object({ ok: z.boolean() }))
-    .use(commentTokenCookie)
-    .handler(({ context }) => {
-      context.commentTokens.refreshed = REFRESH_VALUE
-      throw new DomainError('NOT_FOUND')
-    }),
+const tokenContract = {
+  read: oc.input(z.object({})).output(z.object({ pages: z.array(z.string()) })),
+  refresh: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
+  refreshThenThrow: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
+const tokenImpl = implementPublic(tokenContract)
+const tokenRouter = tokenImpl.router({
+  read: tokenImpl.read.use(commentTokenCookie).handler(({ context }) => ({
+    pages: Object.keys(context.commentTokens.cookie),
+  })),
+  refresh: tokenImpl.refresh.use(commentTokenCookie).handler(({ context }) => {
+    context.commentTokens.refreshed = REFRESH_VALUE
+    return { ok: true }
+  }),
+  refreshThenThrow: tokenImpl.refreshThenThrow.use(commentTokenCookie).handler(({ context }) => {
+    context.commentTokens.refreshed = REFRESH_VALUE
+    throw new DomainError('NOT_FOUND')
+  }),
+})
 
 function makeCookieCtx(): ReturnType<typeof makePublicCtx> {
   const ctx = makePublicCtx()

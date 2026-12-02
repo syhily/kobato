@@ -1,4 +1,5 @@
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
+import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ratelimit'
 
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
@@ -84,19 +85,54 @@ function ensureCapacity(now: number): void {
   log.warn('rate-limit counter map full; evicted the oldest windows', { evicted: excess, size: entries.size })
 }
 
-export async function tryKeyedRateLimit(key: string, bucket: RateLimitBucket): Promise<RateLimitResult> {
+interface WindowResult extends RateLimitResult {
+  limit: number
+  remaining: number
+  reset: number
+}
+
+async function consumeWindow(key: string, bucket: RateLimitBucket): Promise<WindowResult> {
   const now = Date.now()
   const live = entries.get(key)
   if (live !== undefined && now < live.resetAt) {
     live.count += 1
-    return { count: live.count, exceeded: live.count > bucket.maxAttempts }
+  } else {
+    if (live === undefined) {
+      ensureCapacity(now)
+    }
+    entries.set(key, { count: 1, resetAt: now + bucket.windowSeconds * 1000 })
   }
-  if (live === undefined) {
-    ensureCapacity(now)
+  const entry = entries.get(key)!
+  return {
+    count: entry.count,
+    exceeded: entry.count > bucket.maxAttempts,
+    limit: bucket.maxAttempts,
+    remaining: Math.max(0, bucket.maxAttempts - entry.count),
+    reset: entry.resetAt,
   }
-  const entry: WindowEntry = { count: 1, resetAt: now + bucket.windowSeconds * 1000 }
-  entries.set(key, entry)
-  return { count: entry.count, exceeded: entry.count > bucket.maxAttempts }
+}
+
+export async function tryKeyedRateLimit(key: string, bucket: RateLimitBucket): Promise<RateLimitResult> {
+  const { count, exceeded } = await consumeWindow(key, bucket)
+  return { count, exceeded }
+}
+
+export class BucketRateLimiter implements RateLimiter {
+  constructor(private readonly resolveBucket: () => RateLimitBucket) {}
+
+  async limit(key: string): Promise<RateLimitDecision> {
+    const decision = await consumeWindow(`${RATE_LIMIT_NAMESPACE}${key}`, this.resolveBucket())
+    return {
+      success: !decision.exceeded,
+      limit: decision.limit,
+      remaining: decision.remaining,
+      reset: decision.reset,
+    }
+  }
+}
+
+export const passThroughRateLimiter: RateLimiter = {
+  limit: async () => ({ success: true }),
 }
 
 export function rateLimitEntryCount(): number {
@@ -164,6 +200,8 @@ const NOTIFICATION_REPLY_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttem
 export const tryNotificationReplyRateLimit = (userId: number | string): Promise<RateLimitResult> =>
   tryKeyedRateLimit(`${RATE_LIMIT_NAMESPACE}notification-reply:${userId}`, NOTIFICATION_REPLY_BUCKET)
 
+export const notificationReplyRateLimiter = new BucketRateLimiter(() => NOTIFICATION_REPLY_BUCKET)
+
 const BACKUP_RESTORE_PASSWORD_BUCKET: RateLimitBucket = { windowSeconds: 60 * 60, maxAttempts: 10 }
 
 export const tryBackupRestorePasswordRateLimit = (adminId: string, backupKey: string): Promise<RateLimitResult> =>
@@ -179,6 +217,10 @@ export const tryInviteRateLimit = byIp('invite', 'invite')
 export const tryInviteByEmailRateLimit = byAdminEmail('invite', 'invite-email')
 
 export const tryResourceRateLimit = byIp('resource', 'resource')
+
+export const resourceRateLimiter = new BucketRateLimiter(() => readBucket('resource'))
+
+export const commentPostRateLimiter = new BucketRateLimiter(() => readBucket('comment'))
 
 const DEVICE_ENV_BEACON_BUCKET: RateLimitBucket = { windowSeconds: 60, maxAttempts: 120 }
 

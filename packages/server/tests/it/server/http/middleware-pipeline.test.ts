@@ -8,7 +8,6 @@ import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { configureMiddleware } from '@kobato/server/http/middleware-pipeline'
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
-import { REQUEST_TIMEOUT_OVERRIDES } from '@kobato/server/http/request/rpc-timeout-overrides'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { Hono } from 'hono'
@@ -180,51 +179,34 @@ describe('trustProxy scheme fix (real pipeline)', () => {
   })
 })
 
-describe('request-timeout restore exemptions', () => {
+describe('request-timeout scope', () => {
   function probeApp() {
     const app = new Hono<Env>()
-    app.use(requestTimeout(30_000, REQUEST_TIMEOUT_OVERRIDES))
+    app.use(requestTimeout(20))
     app.use('*', async (c) => {
       await new Promise<void>((resolve) => {
         c.req.raw.signal.addEventListener('abort', () => resolve(), { once: true })
-        setTimeout(resolve, 31_000)
+        setTimeout(resolve, 2_000)
       })
       return c.json({ aborted: c.req.raw.signal.aborted })
     })
     return app
   }
 
-  it('pins the restore and multi-megabyte-upload RPC timeout overrides', () => {
-    expect([...REQUEST_TIMEOUT_OVERRIDES].sort((a, b) => a.prefix.localeCompare(b.prefix))).toEqual([
-      { prefix: '/rpc/account/setup/restore', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/backup/create', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/backup/restore', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/backup/uploadRestore', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/backup/uploadRestoreDecrypt', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/branding/upload', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/fonts/upload', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/fonts/uploadCanvas', timeoutMs: 1_800_000 },
-      { prefix: '/rpc/admin/geoip/upload', timeoutMs: 1_800_000 },
-    ])
+  it.each([
+    ['/rpc/admin/backup/restore', false],
+    ['/rpc/admin/backup/restoreStatus', false],
+    ['/rpc/account/setup/restore', false],
+    ['/rpc/timeout-control-probe', false],
+  ])('leaves %s to the oRPC deadline — the Hono middleware never aborts it', async (path, expectAbort) => {
+    const res = await probeApp().request(path, { method: 'POST' })
+    expect(res.status).toBe(200)
+    expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(expectAbort)
   })
 
-  it.each([
-    ['/rpc/admin/backup/uploadRestore', false],
-    ['/rpc/admin/backup/uploadRestoreDecrypt', false],
-    ['/rpc/admin/backup/uploadRestoreDecrypt', false],
-    ['/rpc/admin/backup/uploadRestoreDecrypt/timeout-probe', false],
-    ['/rpc/account/setup/restore', false],
-    ['/rpc/timeout-control-probe', true],
-  ])('budgets %s — default-abort=%s', async (path, expectDefaultAbort) => {
-    vi.useFakeTimers()
-    try {
-      const pending = probeApp().request(path, { method: 'POST' })
-      await vi.advanceTimersByTimeAsync(31_000)
-      const res = await pending
-      expect(res.status).toBe(200)
-      expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(expectDefaultAbort)
-    } finally {
-      vi.useRealTimers()
-    }
+  it('still owns the deadline for every non-RPC path', async () => {
+    const res = await probeApp().request('/health', { method: 'GET' })
+    expect(res.status).toBe(200)
+    expect(unsafeCast<{ aborted: boolean }>(await res.json()).aborted).toBe(true)
   })
 })

@@ -50,12 +50,15 @@ catalog:
   '@opentelemetry/exporter-logs-otlp-http': ^0.301.2
   '@opentelemetry/exporter-metrics-otlp-http': ^0.301.2
   '@opentelemetry/exporter-trace-otlp-http': ^0.301.2
+  '@opentelemetry/instrumentation': ^0.301.2
   '@opentelemetry/resources': ^3.1.1
   '@opentelemetry/sdk-logs': ^3.1.1
   '@opentelemetry/sdk-metrics': ^3.1.1
   '@opentelemetry/sdk-trace': ^3.1.1
   '@orpc/client': ^2.0.0-beta.54
   '@orpc/contract': ^2.0.0-beta.54
+  '@orpc/opentelemetry': ^2.0.0-beta.54
+  '@orpc/ratelimit': ^2.0.0-beta.54
   '@orpc/server': ^2.0.0-beta.54
   '@orpc/tanstack-query': ^2.0.0-beta.54
   '@playwright/test': ^1.65.2
@@ -92,7 +95,7 @@ catalog:
   cn: ^0.5.2
   date-fns: ^4.4.0
   diff-match-patch: ^1.0.5
-  dompurify: ^3.5.0
+  dompurify: ^3.5.1
   drizzle-kit: ^1.0.0-rc.6
   drizzle-orm: ^1.0.0-rc.6
   emoji-picker-react: ^5.1.4
