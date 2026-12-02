@@ -47,7 +47,7 @@ export async function establishLoginSession(
       userId: String(dbUser.id),
       email: dbUser.email,
     })
-    throw new DomainError('INTERNAL', 'establishLoginSession requires a user with a role')
+    throw new DomainError('INTERNAL_SERVER_ERROR', 'establishLoginSession requires a user with a role')
   }
   if (options.revokeOtherSessions) {
     await revokeAllSessionsOfUser(db, dbUser.id)

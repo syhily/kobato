@@ -161,7 +161,7 @@ export async function verifyRegistrationResponse(
     })
 
     if (!inserted) {
-      throw new DomainError('INTERNAL', descriptorFor('auth.passkey.error.saveFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('auth.passkey.error.saveFailed'))
     }
     return inserted
   } catch (err) {
@@ -169,7 +169,7 @@ export async function verifyRegistrationResponse(
       throw new DomainError('CONFLICT', descriptorFor('auth.passkey.error.alreadyRegistered'))
     }
     log.error('passkey registration insert failed', { err: err instanceof Error ? err.message : String(err) })
-    throw new DomainError('INTERNAL', descriptorFor('auth.passkey.error.saveFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('auth.passkey.error.saveFailed'))
   }
 }
 

@@ -95,7 +95,7 @@ export async function recalculateImageThumbhash(
       driver: existing.storageDriver,
       ...errorDetail,
     })
-    throw new DomainError('INTERNAL', descriptorFor('images.error.storageFetchFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('images.error.storageFetchFailed'))
   }
 
   const processed = await processImageBuffer(

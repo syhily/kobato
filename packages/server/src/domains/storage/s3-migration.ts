@@ -380,7 +380,7 @@ type ResolvedEndpoints =
 
 function requireSnapshot(config: S3TargetConfig | null, side: 'source' | 'target'): S3TargetConfig {
   if (config === null) {
-    throw new DomainError('INTERNAL', descriptorFor('storage.error.snapshotMissing', { side }))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('storage.error.snapshotMissing', { side }))
   }
   return config
 }
@@ -586,7 +586,7 @@ async function copyOne(
     }
   }
   throw new DomainError(
-    'INTERNAL',
+    'INTERNAL_SERVER_ERROR',
     descriptorFor('storage.error.copyFailed', {
       attempts: COPY_ATTEMPTS,
       key: object.key,

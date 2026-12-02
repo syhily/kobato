@@ -59,7 +59,7 @@ export async function signUpInitialAdminWithSession(
     sections: seedRows.rows.map((row) => ({ scope: row.scope, data: row.payload })),
   })
   if (!admin) {
-    throw new DomainError('INTERNAL', descriptorFor('auth.setup.error.createAdminFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('auth.setup.error.createAdminFailed'))
   }
 
   const established = await establishLoginSession(db, session, admin, request, clientAddress)

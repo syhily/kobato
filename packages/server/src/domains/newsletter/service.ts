@@ -75,7 +75,7 @@ export async function subscribe(db: Database, rawEmail: string): Promise<void> {
   const sent = await sendConfirmSubscription(email, buildConfirmUrl(token), CONFIRM_TTL_HOURS)
   if (!sent.ok) {
     log.warn('Confirm email not sent', { email, reason: sent.reason })
-    throw new DomainError('INTERNAL', descriptorFor('newsletter.error.confirmMailFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('newsletter.error.confirmMailFailed'))
   }
 }
 
@@ -99,7 +99,7 @@ export async function confirm(db: Database, rawToken: string): Promise<Newslette
     unsubscribedAt: null,
   })
   if (updated === null) {
-    throw new DomainError('INTERNAL', descriptorFor('newsletter.error.confirmFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('newsletter.error.confirmFailed'))
   }
   return updated
 }

@@ -17,7 +17,7 @@ const authBegin = implementPublic(passkeyContract)
   .handler(async ({ input, context }) => {
     const limit = await tryPasskeyAuthBeginRateLimit(context.clientAddress)
     if (limit.exceeded) {
-      throw new DomainError('RATE_LIMITED', descriptorFor('auth.passkey.error.rateLimited'))
+      throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('auth.passkey.error.rateLimited'))
     }
     const { options } = await generateAuthenticationOptions(context.db, input.email)
     return { options }

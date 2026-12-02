@@ -43,7 +43,7 @@ function isGitHubRelease(
 async function fetchGitHubLatest(): Promise<LatestRelease> {
   const parsed = parseRepo(APP_REPOSITORY)
   if (!parsed) {
-    throw new DomainError('INTERNAL', descriptorFor('update.error.repositoryInvalid'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.repositoryInvalid'))
   }
   const { owner, repo } = parsed
   return through('githubRelease', { owner, repo, endpoint: 'releases/latest' }, async () => {
@@ -51,11 +51,11 @@ async function fetchGitHubLatest(): Promise<LatestRelease> {
       signal: AbortSignal.timeout(30_000),
     })
     if (!res.ok) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.releaseFetchFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.releaseFetchFailed'))
     }
     const json: unknown = await res.json()
     if (!isGitHubRelease(json)) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.releaseInvalidResponse'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.releaseInvalidResponse'))
     }
     return {
       tagName: json.tag_name,
@@ -80,7 +80,7 @@ async function fetchFeedLatest(url: string): Promise<LatestRelease> {
   } catch (error) {
     if (error instanceof ReleaseFeedError) {
       throw new DomainError(
-        'INTERNAL',
+        'INTERNAL_SERVER_ERROR',
         descriptorFor(error.kind === 'invalid' ? 'update.error.feedInvalid' : 'update.error.feedFetchFailed'),
       )
     }

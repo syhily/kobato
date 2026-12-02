@@ -1,5 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createORPCErrorFromJson, isORPCErrorJson, ORPCError, RPCSerializer } from '@orpc/client'
+import { COMMON_ERROR_STATUSES, createORPCErrorFromJson, isORPCErrorJson, ORPCError, RPCSerializer } from '@orpc/client'
+
+const COMMON_ERROR_STATUS_BY_CODE: Readonly<Record<string, number>> = COMMON_ERROR_STATUSES
+
+export function commonErrorStatus(code: string): number | undefined {
+  return COMMON_ERROR_STATUS_BY_CODE[code]
+}
 
 function serializer(): RPCSerializer {
   return new RPCSerializer()

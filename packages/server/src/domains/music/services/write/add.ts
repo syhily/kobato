@@ -154,7 +154,7 @@ export async function addMusic(db: Database, input: AddMusicInputs): Promise<Adm
     await (restoring
       ? deleteRestoredObjectsUnlessClaimed(db, restoring.id, driver, audioStoragePath, coverStoragePath)
       : Promise.allSettled([backendFor(driver).delete(audioStoragePath), backendFor(driver).delete(coverStoragePath)]))
-    throw new DomainError('INTERNAL', descriptorFor('music.error.metadataWriteFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.metadataWriteFailed'))
   }
 
   return toAdminMusicDto(row, input.uploader?.name ?? null)

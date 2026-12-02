@@ -7,7 +7,6 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention, webmentionInbox } from '@kobato/db/sqlite/schema/webmention'
 import { INBOX_MAX_QUEUED_PER_SOURCE_HOST } from '@kobato/server/domains/webmentions/inbox-enqueue'
 import { webmentionPublicRouter } from '@kobato/server/http/controllers/public/webmention-public.controller'
-import { KOBATO_RPC_ERROR_STATUSES } from '@kobato/server/http/orpc-base'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -26,7 +25,7 @@ const DISABLED_MESSAGE = 'This endpoint no longer accepts webmentions'
 const TARGET_NOT_FOUND_MESSAGE = 'target is not a resource on this site'
 const RATE_LIMITED_MESSAGE = '请求过于频繁，请稍后再试。'
 
-const handler = new RPCHandler(webmentionPublicRouter, { errorStatuses: KOBATO_RPC_ERROR_STATUSES })
+const handler = new RPCHandler(webmentionPublicRouter)
 
 async function callReceive(input: { source: string; target: string }, clientAddress = '203.0.113.10') {
   const result = await handler.handle(

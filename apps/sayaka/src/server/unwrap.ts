@@ -14,6 +14,7 @@ import type {
 } from '@kobato/api/contracts/public/content'
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 
+import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
 import { ORPCError } from '@orpc/client'
 import { redirect } from 'react-router'
 
@@ -155,9 +156,10 @@ function translateResourceError(error: unknown, profile: ResourceProfile | undef
   if (error.code === 'BAD_REQUEST') {
     throw emptyResponse(400, profile)
   }
-  if (error.code === 'TOO_MANY_REQUESTS' || error.code === 'SERVICE_UNAVAILABLE') {
+  const wireStatus = commonErrorStatus(String(error.code))
+  if (wireStatus === 429 || wireStatus === 503) {
     throw new Response(error.message, {
-      status: error.code === 'TOO_MANY_REQUESTS' ? 429 : 503,
+      status: wireStatus,
       headers: textResponseHeaders(profile),
     })
   }

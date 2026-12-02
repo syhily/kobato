@@ -103,16 +103,19 @@ export async function fetchLatestGeoipVersion(): Promise<string> {
     res = await fetch(GEOIP_VERSION_URL, { signal: AbortSignal.timeout(VERSION_TIMEOUT_MS) })
   } catch (err) {
     if (isTimeoutError(err)) {
-      throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipVersionTimeout'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipVersionTimeout'))
     }
-    throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipVersionConnect'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipVersionConnect'))
   }
   if (!res.ok) {
-    throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipVersionStatus', { status: res.status }))
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      descriptorFor('analytics.error.geoipVersionStatus', { status: res.status }),
+    )
   }
   const parsed = packageSchema.safeParse(await res.json().catch(() => null))
   if (!parsed.success) {
-    throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipVersionInvalid'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipVersionInvalid'))
   }
   return parsed.data.version
 }
@@ -123,12 +126,15 @@ async function installRemoteDb(version: string): Promise<void> {
     res = await fetch(geoipDownloadUrl(version), { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
   } catch (err) {
     if (isTimeoutError(err)) {
-      throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipDownloadTimeout'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipDownloadTimeout'))
     }
-    throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipDownloadConnect'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipDownloadConnect'))
   }
   if (!res.ok || res.body === null) {
-    throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipDownloadStatus', { status: res.status }))
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      descriptorFor('analytics.error.geoipDownloadStatus', { status: res.status }),
+    )
   }
 
   await mkdir(path.dirname(MAXMIND_DB_PATH), { recursive: true })
@@ -143,7 +149,7 @@ async function installRemoteDb(version: string): Promise<void> {
           received += chunk.byteLength
           if (received > MAX_DB_BYTES) {
             throw new DomainError(
-              'INTERNAL',
+              'INTERNAL_SERVER_ERROR',
               descriptorFor('analytics.error.geoipTooLarge', { max: `${MAX_DB_BYTES / (1024 * 1024)} MB` }),
             )
           }
@@ -155,13 +161,13 @@ async function installRemoteDb(version: string): Promise<void> {
     try {
       await Reader.open(tmpPath)
     } catch {
-      throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipInvalid'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipInvalid'))
     }
     await rename(tmpPath, MAXMIND_DB_PATH)
   } catch (err) {
     await rm(tmpPath, { force: true }).catch(() => undefined)
     if (isTimeoutError(err)) {
-      throw new DomainError('INTERNAL', descriptorFor('analytics.error.geoipDownloadTimeout'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('analytics.error.geoipDownloadTimeout'))
     }
     throw err
   }

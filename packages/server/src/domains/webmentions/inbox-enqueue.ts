@@ -23,7 +23,7 @@ export async function enqueueWebmention(db: Database, input: WebmentionReceiveIn
     await countQueuedWebmentionInboxBySourceHost(db, new URL(sourceKey).origin),
   ]
   if (queued >= INBOX_MAX_QUEUED || queuedFromHost >= INBOX_MAX_QUEUED_PER_SOURCE_HOST) {
-    throw new DomainError('RATE_LIMITED', descriptorFor('webmentions.error.queueFull'))
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('webmentions.error.queueFull'))
   }
   await upsertWebmentionInbox(db, { sourceUrl: sourceKey, targetUrl: target.canonicalUrl })
   rescheduleWebmentionInbox()

@@ -3,11 +3,7 @@ import type { HandlerContext } from '@kobato/server/http/orpc-base'
 import { isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { contentBootstrap } from '@kobato/server/http/controllers/public/content-bootstrap.controller'
-import {
-  isAllowedKobatoRpcMethod,
-  KOBATO_RPC_ERROR_STATUSES,
-  orpcInputValidationInterceptor,
-} from '@kobato/server/http/orpc-base'
+import { isAllowedKobatoRpcMethod, orpcInputValidationInterceptor } from '@kobato/server/http/orpc-base'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,7 +20,6 @@ const handler = new RPCHandler<HandlerContext>(
   {
     allowMethods: isAllowedKobatoRpcMethod,
     clientInterceptors: [orpcInputValidationInterceptor],
-    errorStatuses: KOBATO_RPC_ERROR_STATUSES,
   },
 )
 

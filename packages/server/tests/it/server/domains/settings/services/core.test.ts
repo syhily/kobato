@@ -74,7 +74,7 @@ describe('server/domains/settings/services/core', () => {
       const error = await updateBlogSettingsSection(db, 'limits', {}, null).catch((e: unknown) => e)
 
       expect(error).toBeInstanceOf(DomainError)
-      expect(assertInstance(error, DomainError).code).toBe('INTERNAL')
+      expect(assertInstance(error, DomainError).code).toBe('INTERNAL_SERVER_ERROR')
       expect(assertInstance(error, DomainError).message).toBe(
         'blog.limits defaults invalid at `maxRequestBodySize`: Invalid input: expected number, received NaN',
       )

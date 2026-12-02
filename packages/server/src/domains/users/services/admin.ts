@@ -164,7 +164,7 @@ export async function inviteAuthorWithRollback(
   const verification = mintSetupTokenValues()
   const invited = inviteAuthorWithVerification(db, { name, email, verification })
   if (invited === null) {
-    throw new DomainError('INTERNAL', descriptorFor('users.error.createAuthorFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('users.error.createAuthorFailed'))
   }
   const { user } = invited
 
@@ -179,14 +179,14 @@ export async function inviteAuthorWithRollback(
         email,
         cleanupErr,
       })
-      throw new DomainError('INTERNAL', descriptorFor('users.error.mailFailedCleanupFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('users.error.mailFailedCleanupFailed'))
     }
     log.error('author invite email failed — user soft-deleted', {
       email,
       reason: sendResult.reason,
       message: sendResult.message,
     })
-    throw new DomainError('INTERNAL', descriptorFor('users.error.mailFailedRolledBack'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('users.error.mailFailedRolledBack'))
   }
 
   return { success: true, userId: user.id }
@@ -203,7 +203,7 @@ export async function sendPasswordResetToUser(
   }
   const limit = await tryPasswordResetByTargetRateLimit(user.id)
   if (limit.exceeded) {
-    throw new DomainError('RATE_LIMITED', descriptorFor('users.error.resetMailTooFrequent'))
+    throw new DomainError('TOO_MANY_REQUESTS', descriptorFor('users.error.resetMailTooFrequent'))
   }
   const { token } = issueResetToken(db, user.id)
   const link = `${origin}/admin/signin?action=resetpassword&token=${encodeURIComponent(token)}`

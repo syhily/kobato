@@ -39,7 +39,7 @@ export async function generateUniquePlayerId(db: Database): Promise<string> {
     }
     log.warn('playerId collision; retrying', { candidate, attempt })
   }
-  throw new DomainError('INTERNAL', descriptorFor('music.error.playerIdConflict'))
+  throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.playerIdConflict'))
 }
 
 function downloadError(result: SafeFetchFailure, originalUrl: string, what: 'audio' | 'cover'): DomainError {
@@ -63,19 +63,19 @@ function downloadError(result: SafeFetchFailure, originalUrl: string, what: 'aud
         status: result.status,
       })
       return new DomainError(
-        'INTERNAL',
+        'INTERNAL_SERVER_ERROR',
         descriptorFor('music.error.downloadFailedStatus', { asset: what, status: result.status }),
       )
     case 'dns-failure':
       log.error('Music asset DNS resolution failed', { url: redactUrlForLog(result.url), what, error: result.error })
-      return new DomainError('INTERNAL', descriptorFor('music.error.downloadFailed', { asset: what }))
+      return new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.downloadFailed', { asset: what }))
     case 'timeout':
     case 'fetch-failed':
       log.error('Music asset fetch failed', { url: redactUrlForLog(result.url), what, error: result.error })
-      return new DomainError('INTERNAL', descriptorFor('music.error.downloadFailed', { asset: what }))
+      return new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.downloadFailed', { asset: what }))
     case 'missing-redirect-location':
     case 'redirect-vetoed':
-      return new DomainError('INTERNAL', descriptorFor('music.error.downloadFailed', { asset: what }))
+      return new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('music.error.downloadFailed', { asset: what }))
   }
 }
 

@@ -147,9 +147,9 @@ describe('Webmention receive Hono layer handler', () => {
     expect(await res.text()).toBe(RATE_LIMITED_BODY)
   })
 
-  it('maps the RATE_LIMITED queue-full error onto 429', async () => {
+  it('maps the TOO_MANY_REQUESTS queue-full error onto 429', async () => {
     stubReceive(() => {
-      throw new ORPCError('RATE_LIMITED', {
+      throw new ORPCError('TOO_MANY_REQUESTS', {
         message: 'webmention queue is full',
         data: {
           descriptor: { messageKey: 'webmentions.error.queueFull', fallbackMessage: 'webmention queue is full' },
@@ -161,7 +161,9 @@ describe('Webmention receive Hono layer handler', () => {
       target: 'https://example.com/posts/wm-target',
     })
     expect(res.status).toBe(429)
-    expect(await res.json()).toMatchObject({ error: { code: 'RATE_LIMITED', message: 'webmention queue is full' } })
+    expect(await res.json()).toMatchObject({
+      error: { code: 'TOO_MANY_REQUESTS', message: 'webmention queue is full' },
+    })
   })
 
   it('rejects a form whose declared content-length exceeds the 16 KiB cap with the captured 413 body', async () => {

@@ -69,7 +69,7 @@ describe('projectSectionForAdmin', () => {
     expect(projected).toEqual(bundle.security)
   })
 
-  it('fails loudly with DomainError(INTERNAL) when the projected slice drifts from the schema', () => {
+  it('fails loudly with a DomainError when the projected slice drifts from the schema', () => {
     const bundle = bundleWithSecrets()
     bundle.limits = { ...bundle.limits!, maxRequestBodySize: unsafeCast<number>('ten') }
 
@@ -79,7 +79,7 @@ describe('projectSectionForAdmin', () => {
       expect.unreachable()
     } catch (e) {
       expect(e).toBeInstanceOf(DomainError)
-      expect(assertInstance(e, DomainError).code).toBe('INTERNAL')
+      expect(assertInstance(e, DomainError).code).toBe('INTERNAL_SERVER_ERROR')
       expect(assertInstance(e, DomainError).message).toContain('admin projection shape validation failed (limits)')
     }
   })

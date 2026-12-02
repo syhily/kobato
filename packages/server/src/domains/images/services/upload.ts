@@ -170,7 +170,7 @@ export async function uploadImage(db: Database, input: UploadImageInputs): Promi
         error,
       })
       await deleteObjectUnlessClaimed(db, backend, objectKey)
-      throw new DomainError('INTERNAL', descriptorFor('images.error.metadataWriteFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('images.error.metadataWriteFailed'))
     }
   } else {
     try {
@@ -188,7 +188,7 @@ export async function uploadImage(db: Database, input: UploadImageInputs): Promi
     } catch (error) {
       log.error('Image upsert failed; rolling back upload', { objectKey, driver, kind: input.kind.kind, error })
       await deleteObjectUnlessClaimed(db, backend, objectKey)
-      throw new DomainError('INTERNAL', descriptorFor('images.error.metadataWriteFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('images.error.metadataWriteFailed'))
     }
   }
 

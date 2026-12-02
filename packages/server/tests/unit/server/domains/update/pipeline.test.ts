@@ -272,7 +272,7 @@ describe('update/pipeline', () => {
 
     const error = await runSelfUpdate({ tagName: 'v9.9.9', install }).catch((err: unknown) => err)
     expect(error).toBeInstanceOf(DomainError)
-    expect(assertInstance(error, DomainError).code).toBe('INTERNAL')
+    expect(assertInstance(error, DomainError).code).toBe('INTERNAL_SERVER_ERROR')
     expect(assertInstance(error, DomainError).descriptor).toEqual(
       expect.objectContaining({
         messageKey: 'update.error.downloadFailed',

@@ -116,7 +116,7 @@ describe('update/job startUpdateJob', () => {
     pipelineMocks.runSelfUpdate.mockReturnValue(gate.promise)
 
     job.startUpdateJob('v9.9.9', { restart })
-    gate.reject(new DomainError('INTERNAL', descriptorFor('update.error.archiveHashMismatch')))
+    gate.reject(new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.archiveHashMismatch')))
 
     await vi.waitFor(() => {
       expect(job.getUpdateJobStatus().state).toBe('failed')

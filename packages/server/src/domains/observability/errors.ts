@@ -26,13 +26,16 @@ export function o2Failure(error: O2ClientError, organization: string): O2Failure
       return { code: 'BAD_REQUEST', descriptor: descriptorFor('admin.settings.observability.error.forbidden') }
     case 'network':
     case 'timeout':
-      return { code: 'INTERNAL', descriptor: descriptorFor('admin.settings.observability.error.unreachable') }
+      return {
+        code: 'INTERNAL_SERVER_ERROR',
+        descriptor: descriptorFor('admin.settings.observability.error.unreachable'),
+      }
     case 'not-found':
     case 'invalid-response':
-      return { code: 'INTERNAL', descriptor: descriptorFor('admin.settings.observability.error.upstream') }
+      return { code: 'INTERNAL_SERVER_ERROR', descriptor: descriptorFor('admin.settings.observability.error.upstream') }
     case 'upstream':
       return {
-        code: 'INTERNAL',
+        code: 'INTERNAL_SERVER_ERROR',
         descriptor: descriptorFor(
           error.operation === 'health'
             ? 'admin.settings.observability.error.health'

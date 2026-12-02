@@ -1,6 +1,7 @@
 import type { KobatoHonoOptions } from '@kobato/sdk/options'
 import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
+import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
 import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { createMiddleware } from 'hono/factory'
@@ -8,14 +9,6 @@ import { createMiddleware } from 'hono/factory'
 type WebmentionOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
 const MAX_FORM_BODY_BYTES = 16 * 1024
-
-const ERROR_STATUS_BY_CODE: Record<string, number> = {
-  BAD_REQUEST: 400,
-  NOT_FOUND: 404,
-  RATE_LIMITED: 429,
-  TOO_MANY_REQUESTS: 429,
-  INTERNAL_SERVER_ERROR: 500,
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -38,7 +31,7 @@ function translatedError(error: unknown): Response {
     error.cause instanceof ResponseError && typeof error.cause.response.status === 'number'
       ? error.cause.response.status
       : 500
-  const status = ERROR_STATUS_BY_CODE[code] ?? wireStatus
+  const status = commonErrorStatus(code) ?? wireStatus
   const errorBody: Record<string, unknown> = { code, message }
   const data: unknown = error.data
   if (isRecord(data) && 'descriptor' in data) {

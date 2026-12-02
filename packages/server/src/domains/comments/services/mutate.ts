@@ -69,7 +69,7 @@ async function validateSubmission(
 
   const u = await insertCommentUser(db, commentReq.name, commentReq.email, commentReq.link || '')
   if (u === null) {
-    throw new DomainError('INTERNAL', descriptorFor('comments.error.userCreateFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('comments.error.userCreateFailed'))
   }
 
   const commenterFailure = decideCommenterGate(loginUser, u)
@@ -133,7 +133,7 @@ async function persistComment(
   }
   const cr = insertCommentWithPendingGate(db, newComment)
   if (cr === null) {
-    throw new DomainError('INTERNAL', descriptorFor('comments.error.createFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('comments.error.createFailed'))
   }
 
   const { createdAt, deletedAt, ...commentRest } = cr

@@ -14,8 +14,8 @@ import { describe, expect, it } from 'vitest'
 describe('server/infra/http/errors — DOMAIN_ERROR_CODES', () => {
   it('exposes the closed list of error codes', () => {
     expect(DOMAIN_ERROR_CODES).toContain('BAD_REQUEST')
-    expect(DOMAIN_ERROR_CODES).toContain('RATE_LIMITED')
-    expect(DOMAIN_ERROR_CODES).toContain('INTERNAL')
+    expect(DOMAIN_ERROR_CODES).toContain('TOO_MANY_REQUESTS')
+    expect(DOMAIN_ERROR_CODES).toContain('INTERNAL_SERVER_ERROR')
   })
 })
 
@@ -26,8 +26,8 @@ describe('server/infra/http/errors — domainStatus', () => {
     expect(domainStatus(new DomainError('FORBIDDEN'))).toBe(403)
     expect(domainStatus(new DomainError('NOT_FOUND'))).toBe(404)
     expect(domainStatus(new DomainError('CONFLICT'))).toBe(409)
-    expect(domainStatus(new DomainError('RATE_LIMITED'))).toBe(429)
-    expect(domainStatus(new DomainError('INTERNAL'))).toBe(500)
+    expect(domainStatus(new DomainError('TOO_MANY_REQUESTS'))).toBe(429)
+    expect(domainStatus(new DomainError('INTERNAL_SERVER_ERROR'))).toBe(500)
   })
 })
 
@@ -69,7 +69,7 @@ describe('server/infra/http/errors — DomainError', () => {
   })
 
   it('exposes DomainError as the name', () => {
-    expect(new DomainError('INTERNAL').name).toBe('DomainError')
+    expect(new DomainError('INTERNAL_SERVER_ERROR').name).toBe('DomainError')
   })
 })
 

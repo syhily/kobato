@@ -50,7 +50,10 @@ describe('analytics/geoip-update', () => {
     it('throws a DomainError when the registry answers an error status', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('nope', { status: 502 })))
       const { fetchLatestGeoipVersion } = await import('@kobato/server/domains/analytics/geoip/update')
-      await expect(fetchLatestGeoipVersion()).rejects.toMatchObject({ name: 'DomainError', code: 'INTERNAL' })
+      await expect(fetchLatestGeoipVersion()).rejects.toMatchObject({
+        name: 'DomainError',
+        code: 'INTERNAL_SERVER_ERROR',
+      })
     })
 
     it('reports a timeout distinctly from a connection failure', async () => {
@@ -121,7 +124,7 @@ describe('analytics/geoip-update', () => {
       )
       const { runRemoteGeoipUpdate } = await import('@kobato/server/domains/analytics/geoip/update')
 
-      await expect(runRemoteGeoipUpdate()).rejects.toMatchObject({ name: 'DomainError', code: 'INTERNAL' })
+      await expect(runRemoteGeoipUpdate()).rejects.toMatchObject({ name: 'DomainError', code: 'INTERNAL_SERVER_ERROR' })
       expect(existsSync(MAXMIND_DB_PATH)).toBe(false)
       expect(existsSync(`${MAXMIND_DB_PATH}.download`)).toBe(false)
     })

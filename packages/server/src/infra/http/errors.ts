@@ -6,8 +6,8 @@ export const DOMAIN_ERROR_CODES = [
   'FORBIDDEN',
   'NOT_FOUND',
   'CONFLICT',
-  'RATE_LIMITED',
-  'INTERNAL',
+  'TOO_MANY_REQUESTS',
+  'INTERNAL_SERVER_ERROR',
 ] as const
 
 export type DomainErrorCode = (typeof DOMAIN_ERROR_CODES)[number]
@@ -18,8 +18,8 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
-  RATE_LIMITED: 429,
-  INTERNAL: 500,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
 }
 
 export function domainStatus(error: DomainError): number {
@@ -39,8 +39,11 @@ const DEFAULT_DESCRIPTORS = {
   },
   NOT_FOUND: { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' },
   CONFLICT: { messageKey: 'error.api.conflict', fallbackMessage: 'The operation conflicts with the current state.' },
-  RATE_LIMITED: { messageKey: 'error.api.rateLimited', fallbackMessage: 'Too many requests. Please try again later.' },
-  INTERNAL: { messageKey: 'error.api.internal', fallbackMessage: 'Internal server error' },
+  TOO_MANY_REQUESTS: {
+    messageKey: 'error.api.rateLimited',
+    fallbackMessage: 'Too many requests. Please try again later.',
+  },
+  INTERNAL_SERVER_ERROR: { messageKey: 'error.api.internal', fallbackMessage: 'Internal server error' },
 } as const satisfies Record<DomainErrorCode, ErrorMessageDescriptor>
 
 export class DomainError extends Error {

@@ -110,7 +110,7 @@ function assetFailure(error: unknown): never {
   log.warn('Observability provisioning assets could not be read', {
     error: error instanceof Error ? error.message : typeof error,
   })
-  throw new DomainError('INTERNAL', descriptorFor('admin.settings.observability.error.assetsUnavailable'))
+  throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('admin.settings.observability.error.assetsUnavailable'))
 }
 
 async function provisionInternal(deps: ProvisionDeps): Promise<ProvisionResult> {

@@ -198,7 +198,7 @@ async function relocatePosterForHomepage(
     await backend.put({ key: targetPath, body, contentType: source.mimeType, visibility: 'public' })
   } catch (error) {
     log.error('Failed to copy friend poster to the new homepage host', { previousPath, targetPath, error })
-    throw new DomainError('INTERNAL', descriptorFor('friends.error.posterMoveFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('friends.error.posterMoveFailed'))
   }
   try {
     const moved = await updateImageStoragePath(db, source.id, targetPath)
@@ -208,7 +208,7 @@ async function relocatePosterForHomepage(
   } catch (error) {
     await backend.delete(targetPath).catch(() => undefined)
     log.error('Failed to update friend poster metadata after storage move', { previousPath, targetPath, error })
-    throw new DomainError('INTERNAL', descriptorFor('friends.error.posterMoveFailed'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('friends.error.posterMoveFailed'))
   }
   await backend.delete(previousPath).catch((error) => {
     log.warn('Failed to remove the previous friend poster object after moving it', { previousPath, error })

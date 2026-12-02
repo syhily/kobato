@@ -67,14 +67,17 @@ function byteLimitLabel(bytes: number): string {
 
 export function assertDownloadSize(received: number, maxBytes: number = MAX_DOWNLOAD_BYTES): void {
   if (received > maxBytes) {
-    throw new DomainError('INTERNAL', descriptorFor('update.error.packageTooLarge', { max: byteLimitLabel(maxBytes) }))
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      descriptorFor('update.error.packageTooLarge', { max: byteLimitLabel(maxBytes) }),
+    )
   }
 }
 
 async function downloadToFile(url: string, dest: string): Promise<void> {
   const res = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
   if (!res.ok || res.body === null) {
-    throw new DomainError('INTERNAL', descriptorFor('update.error.downloadFailed', { status: res.status }))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.downloadFailed', { status: res.status }))
   }
   let received = 0
   await pipeline(
@@ -93,7 +96,7 @@ async function downloadToFile(url: string, dest: string): Promise<void> {
 export function parseSha256Sidecar(text: string): string {
   const hash = text.trim().split(/\s+/)[0] ?? ''
   if (!/^[0-9a-f]{64}$/i.test(hash)) {
-    throw new DomainError('INTERNAL', descriptorFor('update.error.sidecarInvalid'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.sidecarInvalid'))
   }
   return hash.toLowerCase()
 }
@@ -125,47 +128,50 @@ export async function runSelfUpdate({
     onState?.('verifying')
     const shaRes = await fetch(`${assetUrl}.sha256`, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
     if (!shaRes.ok) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.sidecarDownloadFailed', { status: shaRes.status }))
+      throw new DomainError(
+        'INTERNAL_SERVER_ERROR',
+        descriptorFor('update.error.sidecarDownloadFailed', { status: shaRes.status }),
+      )
     }
     const expected = parseSha256Sidecar(await shaRes.text())
     const actual = await sha256File(archivePath)
     if (actual === null || actual !== expected) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.archiveHashMismatch'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.archiveHashMismatch'))
     }
 
     try {
       await extractTarGz(archivePath, extractedDir, { stripComponents: 1 })
     } catch (error) {
       log.error('update package extraction failed', { err: error instanceof Error ? error.message : String(error) })
-      throw new DomainError('INTERNAL', descriptorFor('update.error.extractFailed'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.extractFailed'))
     }
 
     const manifest = readReleaseManifest(extractedDir)
     if (manifest?.app !== 'kobato') {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.releaseInvalid'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.releaseInvalid'))
     }
     if (manifest.target !== releaseTarget()) {
       throw new DomainError(
-        'INTERNAL',
+        'INTERNAL_SERVER_ERROR',
         descriptorFor('update.error.targetMismatch', { target: manifest.target, current: releaseTarget() }),
       )
     }
     if (!satisfiesMinNodeVersion(process.versions.node, manifest.minNodeVersion)) {
       throw new DomainError(
-        'INTERNAL',
+        'INTERNAL_SERVER_ERROR',
         descriptorFor('update.error.nodeTooOld', { required: manifest.minNodeVersion, current: process.versions.node }),
       )
     }
     const integrity = await verifyReleaseIntegrity(extractedDir)
     if (integrity.status !== 'ok') {
       log.error('update package contents failed verification', { issues: integrity.issues })
-      throw new DomainError('INTERNAL', descriptorFor('update.error.contentsHashMismatch'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.contentsHashMismatch'))
     }
 
     const name = releaseName('kobato', manifest.version)
     onState?.('swapping')
     if (releaseDirOf(store, name) === managed.releaseDir) {
-      throw new DomainError('INTERNAL', descriptorFor('update.error.alreadyLatest'))
+      throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('update.error.alreadyLatest'))
     }
     const activated = await activateRelease(store, extractedDir, name)
     await pruneReleases(store).catch((error: unknown) => {

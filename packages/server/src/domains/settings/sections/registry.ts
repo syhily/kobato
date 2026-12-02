@@ -22,7 +22,7 @@ export function validateSectionDefaults(meta: SectionMeta): Record<string, unkno
     const first = check.error.issues[0]
     const path = first ? first.path.join('.') : '<unknown>'
     throw new DomainError(
-      'INTERNAL',
+      'INTERNAL_SERVER_ERROR',
       `${meta.scope} defaults invalid at \`${path}\`: ${first?.message ?? 'unknown reason'}`,
     )
   }

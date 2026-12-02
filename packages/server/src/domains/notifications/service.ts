@@ -73,7 +73,7 @@ function createAndFanOut(
   options?: { readRecipientIds?: readonly number[] },
 ): NotificationRow {
   if (recipientIds.length === 0) {
-    throw new DomainError('INTERNAL', descriptorFor('notifications.error.noRecipients'))
+    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('notifications.error.noRecipients'))
   }
   return createNotificationWithRecipients(db, data, [...new Set(recipientIds)], options)
 }

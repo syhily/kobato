@@ -31,7 +31,7 @@ function requireBundleSection<K extends keyof BlogSettingsBundle>(
 ): NonNullable<BlogSettingsBundle[K]> {
   const value = bundle[key]
   if (value === null) {
-    throw new DomainError('INTERNAL', `admin projection is missing the settings section (${key})`)
+    throw new DomainError('INTERNAL_SERVER_ERROR', `admin projection is missing the settings section (${key})`)
   }
   return value
 }
@@ -64,7 +64,7 @@ export function projectSectionForAdmin(
     const first = result.error.issues[0]
     const issueText = first === undefined ? '' : messageDescriptor(first.message).fallbackMessage
     throw new DomainError(
-      'INTERNAL',
+      'INTERNAL_SERVER_ERROR',
       `admin projection shape validation failed (${section}): ${first?.path.join('.') ?? '<root>'} ${issueText}`,
     )
   }

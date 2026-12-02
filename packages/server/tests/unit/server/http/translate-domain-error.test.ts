@@ -80,9 +80,9 @@ describe('server/http/translate-domain-error — translateDomainError', () => {
   })
 
   it('maps every DomainError code through domainStatus', () => {
-    expect(translateDomainError(new DomainError('RATE_LIMITED')).status).toBe(429)
+    expect(translateDomainError(new DomainError('TOO_MANY_REQUESTS')).status).toBe(429)
     expect(translateDomainError(new DomainError('CONFLICT')).status).toBe(409)
-    expect(translateDomainError(new DomainError('INTERNAL')).status).toBe(500)
+    expect(translateDomainError(new DomainError('INTERNAL_SERVER_ERROR')).status).toBe(500)
   })
 
   it('forwards ActionFailure status, descriptor, issues, headers and the guard code', () => {
