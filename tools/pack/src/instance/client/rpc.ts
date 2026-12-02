@@ -12,7 +12,8 @@ export async function callE2eRpc<T>(
   csrfToken: string,
 ): Promise<E2eRpcResult<T>> {
   const res = await client.postJson(`/rpc${path}`, { json: input }, { 'x-csrf-token': csrfToken })
-  const parsed: unknown = await res.json()
+  const text = await res.text()
+  const parsed: unknown = text.length === 0 ? {} : JSON.parse(text)
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new Error(`e2e rpc ${path}: response is not an oRPC envelope`)
   }
