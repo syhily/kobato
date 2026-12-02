@@ -1,16 +1,18 @@
 import { APP_DIRS, RELEASE_APPS } from '@kobato/pack/dist/paths'
 import { fail, writeLine } from '@kobato/pack/instance/process'
 import { appDefines, readAppPackage } from '@kobato/pack/vite/app-metadata'
+import { NATIVE_BINDING_SPECIFIERS } from '@kobato/server/infra/distribution/native-bindings'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { builtinModules } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 
 const builtins = new Set([...builtinModules, ...builtinModules.map((name) => `node:${name}`)])
+const nativeBindingSpecifiers = new Set<string>(NATIVE_BINDING_SPECIFIERS)
 
 type ReleaseApp = (typeof RELEASE_APPS)[number]
 
 export const ALLOWED_EXTERNAL_SPECIFIERS = {
-  kobato: ['sharp', '@napi-rs/canvas', '@duckdb/node-api', '@aws-sdk/signature-v4a', '@aws-sdk/signature-v4-crt'],
+  kobato: ['@aws-sdk/signature-v4a', '@aws-sdk/signature-v4-crt'],
   sayaka: ['@napi-rs/canvas'],
 } as const
 
@@ -20,7 +22,12 @@ const BUILD_GLOBAL_PATTERN = /\b__(?:APP|SEA)_[A-Z0-9_]*__\b/g
 const KNOWN_NON_IMPORT_SPECIFIER_LITERALS = new Set(['./MyComponent', '%s'])
 
 function isAllowedSpecifier(specifier: string, allowedExternalSpecifiers: readonly string[]): boolean {
-  return builtins.has(specifier) || specifier.startsWith('node:') || allowedExternalSpecifiers.includes(specifier)
+  return (
+    builtins.has(specifier) ||
+    specifier.startsWith('node:') ||
+    allowedExternalSpecifiers.includes(specifier) ||
+    nativeBindingSpecifiers.has(specifier)
+  )
 }
 
 export interface ScanContext {
@@ -66,7 +73,7 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
         continue
       }
       if (specifier.startsWith('.') || specifier.startsWith('/')) {
-        if (relativeIsShipped(specifier, context)) {
+        if (relativeIsShipped(specifier, context) || nativeBindingSpecifiers.has(specifier)) {
           continue
         }
         errors.push(`relative runtime import does not resolve to a shipped file: ${specifier}`)
@@ -84,7 +91,7 @@ export function scanReleaseJs(text: string, context: ScanContext): string[] {
           continue
         }
         if (specifier.startsWith('.') || specifier.startsWith('/')) {
-          if (relativeIsShipped(specifier, context)) {
+          if (relativeIsShipped(specifier, context) || nativeBindingSpecifiers.has(specifier)) {
             continue
           }
           errors.push(`relative import does not resolve to a shipped file: ${specifier}`)

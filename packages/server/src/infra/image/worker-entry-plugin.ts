@@ -27,6 +27,9 @@ export function processWorkerEntryPlugin(): Plugin {
       const result = await build({
         configFile: false,
         logLevel: 'warn',
+        ssr: {
+          noExternal: true,
+        },
         build: {
           write: false,
           minify: false,
@@ -34,7 +37,16 @@ export function processWorkerEntryPlugin(): Plugin {
           ssr: true,
           rolldownOptions: {
             input: WORKER_ENTRY,
-            external: ['sharp', 'pg', 'node:worker_threads', 'node:buffer', 'node:module', 'node:os', 'node:path'],
+            external: [
+              'pg',
+              'node:worker_threads',
+              'node:buffer',
+              'node:module',
+              'node:os',
+              'node:path',
+              /^@duckdb\/node-bindings-/,
+              /^@napi-rs\/canvas-/,
+            ],
             output: {
               format: 'es',
               entryFileNames: OUTPUT_FILE,

@@ -49,7 +49,6 @@ function backendBundle(): UserConfig {
     ssr: {
       noExternal: true,
       target: 'node',
-      external: ['sharp', '@napi-rs/canvas', '@duckdb/node-api'],
     },
     builder: {
       buildApp: async (builder) => {
@@ -68,6 +67,7 @@ function backendBundle(): UserConfig {
           chunkSizeWarningLimit: 500,
           rolldownOptions: {
             input: { index: SERVER_ENTRY, cli: CLI_ENTRY },
+            external: [/^@duckdb\/node-bindings-/, /^@napi-rs\/canvas-/],
             output: {
               entryFileNames: '[name].js',
               chunkFileNames: 'assets/[name]-[hash].js',

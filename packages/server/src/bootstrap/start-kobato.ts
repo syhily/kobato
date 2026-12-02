@@ -1,3 +1,4 @@
+import '@kobato/server/infra/distribution/native-require'
 import type { ServerType } from '@hono/node-server'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'

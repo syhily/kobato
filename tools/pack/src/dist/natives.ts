@@ -1,8 +1,15 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { fail, writeLine } from '@kobato/pack/instance/process'
-import { FONTS_ADDON_SPEC } from '@kobato/server/infra/distribution/native-require'
+import { fail } from '@kobato/pack/instance/process'
+import {
+  canvasTriple,
+  duckdbPlatformArch,
+  FONTS_ADDON_SPEC,
+  releaseNativeBindingRoutes,
+  requiredPlatformPackages,
+  sharpPlatform,
+} from '@kobato/server/infra/distribution/native-bindings'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { cp, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, realpath, stat } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
@@ -14,57 +21,11 @@ const PACKAGE_SEARCH_DEPTH = 12
 interface PackageJson {
   name: string
   version: string
-  dependencies?: Record<string, string>
-  optionalDependencies?: Record<string, string>
 }
 
-export interface StagedPackage {
-  name: string
-  version: string
-}
-
-function isMuslLinux(): boolean {
-  if (typeof process.report?.getReport !== 'function') {
-    return false
-  }
-  const report = unsafeCast<{ header?: { glibcVersionRuntime?: string } }>(process.report.getReport())
-  return report.header?.glibcVersionRuntime === undefined
-}
-
-function libcSuffix(): string {
-  return process.platform === 'linux' && isMuslLinux() ? 'musl' : ''
-}
-
-export function sharpPlatform(): string {
-  return `${process.platform}${libcSuffix()}-${process.arch}`
-}
-
-export function canvasTriple(): string {
-  if (process.platform === 'linux') {
-    return `linux-${process.arch}-${isMuslLinux() ? 'musl' : 'gnu'}`
-  }
-  if (process.platform === 'win32') {
-    return `win32-${process.arch}-msvc`
-  }
-  return `${process.platform}-${process.arch}`
-}
-
-export function duckdbPlatformArch(): string {
-  return process.platform === 'linux' && isMuslLinux()
-    ? `linux-${process.arch}-musl`
-    : `${process.platform}-${process.arch}`
-}
-
-export function requiredPlatformPackages(): string[] {
-  const required = [
-    `@img/sharp-${sharpPlatform()}`,
-    `@napi-rs/canvas-${canvasTriple()}`,
-    `@duckdb/node-bindings-${duckdbPlatformArch()}`,
-  ]
-  if (process.platform === 'linux' || process.platform === 'darwin') {
-    required.push(`@img/sharp-libvips-${sharpPlatform()}`)
-  }
-  return required
+export interface StagedNativeFile {
+  path: string
+  source: string
 }
 
 async function readPackageJson(dir: string): Promise<PackageJson | null> {
@@ -121,87 +82,127 @@ export async function locatePackage(name: string, dependentDir: string): Promise
   return null
 }
 
-function dependencyNames(pkg: PackageJson): string[] {
-  return Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies })
-}
-
-export interface NativeClosure {
-  packages: StagedPackage[]
-}
-
-async function collect(name: string, dependentDir: string, seen: Map<string, StagedPackage & { dir: string }>) {
-  if (seen.has(name)) {
-    return
-  }
-  const dir = await locatePackage(name, dependentDir)
+async function requiredPackage(name: string, anchorDir: string): Promise<{ dir: string; version: string }> {
+  const dir = await locatePackage(name, anchorDir)
   if (dir === null) {
-    return
+    fail(`${name} is not installed beside ${anchorDir}. Run pnpm install first.`)
   }
   const pkg = await readPackageJson(dir)
   if (pkg === null) {
-    return
+    fail(`${name} has no readable package.json at ${dir}`)
   }
-  seen.set(name, { name, version: pkg.version, dir })
-  for (const dependency of dependencyNames(pkg)) {
-    await collect(dependency, dir, seen)
-  }
+  return { dir, version: pkg.version }
 }
 
-export async function resolveNativeClosure(): Promise<Map<string, StagedPackage & { dir: string }>> {
-  const seen = new Map<string, StagedPackage & { dir: string }>()
-  for (const root of NATIVE_ROOT_PACKAGES) {
-    await collect(root, REPO_ROOT, seen)
-  }
-  const missing = requiredPlatformPackages().filter((name) => !seen.has(name))
-  if (missing.length > 0) {
-    fail(
-      `Native platform packages missing for ${process.platform}-${process.arch}: ${missing.join(', ')}. Run pnpm install first.`,
-    )
-  }
-  return seen
+function isDynamicLibraryFile(name: string): boolean {
+  return name.endsWith('.node') || name.endsWith('.dylib') || /\.so(\.\d+)*$/.test(name)
 }
 
-async function copyWorkspaceAddon(dir: string, dest: string): Promise<void> {
-  await mkdir(dest, { recursive: true })
-  const pkg = await readPackageJson(dir)
-  if (pkg === null) {
-    fail(`@kobato/fonts has no readable package.json at ${dir}`)
+async function stageFile(source: string, dest: string): Promise<void> {
+  await mkdir(dirname(dest), { recursive: true })
+  await cp(source, dest)
+}
+
+async function stageSharpBinding(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
+  const platform = sharpPlatform()
+  const anchor = await requiredPackage('sharp', REPO_ROOT)
+  const pkg = await requiredPackage(`@img/sharp-${platform}`, anchor.dir)
+  const libDir = join(pkg.dir, 'lib')
+  const entries = await readdir(libDir)
+  const binding = entries.find((name) => name.endsWith('.node'))
+  if (binding === undefined) {
+    fail(`@img/sharp-${platform} has no .node binding under ${libDir}`)
   }
-  const addonFile = FONTS_ADDON_SPEC.slice(`${WORKSPACE_ADDON}/`.length)
-  const addonPath = join(dir, addonFile)
-  if (!(await stat(addonPath).catch(() => null))) {
+  const path = routes.get(`@img/sharp-${platform}/sharp.node`) ?? fail(`no natives route for @img/sharp-${platform}`)
+  await stageFile(join(libDir, binding), join(destRoot, path))
+  return [{ path, source: `@img/sharp-${platform}@${pkg.version}` }]
+}
+
+async function stageLibvips(destRoot: string): Promise<StagedNativeFile[]> {
+  const platform = sharpPlatform()
+  const name = `@img/sharp-libvips-${platform}`
+  if (!requiredPlatformPackages().includes(name)) {
+    return []
+  }
+  const anchor = await requiredPackage('sharp', REPO_ROOT)
+  const pkg = await requiredPackage(name, anchor.dir)
+  const libDir = join(pkg.dir, 'lib')
+  const entries = await readdir(libDir)
+  const libraries = entries.filter(isDynamicLibraryFile)
+  if (libraries.length === 0) {
+    fail(`${name} has no dynamic libraries under ${libDir}`)
+  }
+  const staged: StagedNativeFile[] = []
+  for (const library of libraries) {
+    const path = `sharp-libvips-${platform}/lib/${library}`
+    await stageFile(join(libDir, library), join(destRoot, path))
+    staged.push({ path, source: `${name}@${pkg.version}` })
+  }
+  return staged
+}
+
+async function stageCanvasBinding(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
+  const triple = canvasTriple()
+  const anchor = await requiredPackage('@napi-rs/canvas', REPO_ROOT)
+  const pkg = await requiredPackage(`@napi-rs/canvas-${triple}`, anchor.dir)
+  const entries = await readdir(pkg.dir)
+  const binding = entries.find((name) => name.endsWith('.node'))
+  if (binding === undefined) {
+    fail(`@napi-rs/canvas-${triple} has no .node binding at ${pkg.dir}`)
+  }
+  const path = routes.get(`@napi-rs/canvas-${triple}`) ?? fail(`no natives route for @napi-rs/canvas-${triple}`)
+  await stageFile(join(pkg.dir, binding), join(destRoot, path))
+  return [{ path, source: `@napi-rs/canvas-${triple}@${pkg.version}` }]
+}
+
+async function stageDuckdbBinding(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
+  const platform = duckdbPlatformArch()
+  const anchor = await requiredPackage('@duckdb/node-api', REPO_ROOT)
+  const bindings = await requiredPackage('@duckdb/node-bindings', anchor.dir)
+  const pkg = await requiredPackage(`@duckdb/node-bindings-${platform}`, bindings.dir)
+  const specifier = `@duckdb/node-bindings-${platform}/duckdb.node`
+  const bindingRoute = routes.get(specifier) ?? fail(`no natives route for ${specifier}`)
+  const entries = await readdir(pkg.dir)
+  const libraries = entries.filter(isDynamicLibraryFile)
+  if (!libraries.includes('duckdb.node')) {
+    fail(`@duckdb/node-bindings-${platform} has no duckdb.node at ${pkg.dir}`)
+  }
+  const staged: StagedNativeFile[] = []
+  for (const library of libraries) {
+    const path = library === 'duckdb.node' ? bindingRoute : join(dirname(bindingRoute), library)
+    await stageFile(join(pkg.dir, library), join(destRoot, path))
+    staged.push({ path, source: `@duckdb/node-bindings-${platform}@${pkg.version}` })
+  }
+  return staged
+}
+
+async function stageFontsAddon(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
+  const dir = await locatePackage(WORKSPACE_ADDON, REPO_ROOT)
+  if (dir === null) {
+    fail(`${WORKSPACE_ADDON} is not resolvable. Run pnpm install first.`)
+  }
+  const addonPath = join(dir, 'fonts.node')
+  if ((await stat(addonPath).catch(() => null)) === null) {
     fail(`${WORKSPACE_ADDON} addon missing: ${addonPath}. Run pnpm --filter @kobato/fonts run build first.`)
   }
-  await writeFile(
-    join(dest, 'package.json'),
-    `${JSON.stringify(
-      {
-        name: pkg.name,
-        version: pkg.version,
-        private: true,
-        type: 'module',
-        exports: { [`./${addonFile}`]: `./${addonFile}`, './package.json': './package.json' },
-      },
-      null,
-      2,
-    )}\n`,
-  )
-  await cp(addonPath, join(dest, addonFile))
+  const pkg = await readPackageJson(dir)
+  if (pkg === null) {
+    fail(`${WORKSPACE_ADDON} has no readable package.json at ${dir}`)
+  }
+  const path = routes.get(FONTS_ADDON_SPEC) ?? fail(`no natives route for ${FONTS_ADDON_SPEC}`)
+  await stageFile(addonPath, join(destRoot, path))
+  return [{ path, source: `${WORKSPACE_ADDON}@${pkg.version}` }]
 }
 
-export async function stageNativeModules(destRoot: string): Promise<StagedPackage[]> {
-  const closure = await resolveNativeClosure()
+export async function stageNativeBinaries(destRoot: string): Promise<StagedNativeFile[]> {
+  const routes = new Map(releaseNativeBindingRoutes().map((route) => [route.specifier, route.path]))
   await mkdir(destRoot, { recursive: true })
-  for (const pkg of closure.values()) {
-    const dest = join(destRoot, pkg.name)
-    if (pkg.name === WORKSPACE_ADDON) {
-      await copyWorkspaceAddon(pkg.dir, dest)
-    } else {
-      await cp(pkg.dir, dest, { recursive: true, dereference: true })
-    }
-    writeLine(`    node_modules/${pkg.name}@${pkg.version}`)
-  }
-  return [...closure.values()]
-    .map(({ name, version }) => ({ name, version }))
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+  const staged: StagedNativeFile[] = [
+    ...(await stageSharpBinding(destRoot, routes)),
+    ...(await stageLibvips(destRoot)),
+    ...(await stageCanvasBinding(destRoot, routes)),
+    ...(await stageDuckdbBinding(destRoot, routes)),
+    ...(await stageFontsAddon(destRoot, routes)),
+  ]
+  return staged.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }

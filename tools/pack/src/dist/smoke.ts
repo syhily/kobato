@@ -155,7 +155,7 @@ async function runServiceFreeChecks(context: ReleaseContext) {
     const entry = join(kobato.releaseDir, 'server', 'cli.js')
     return runReleaseCommand(entry, ['--smoke-intl'], {}, context.dirs.cwd, 'Intl probe passed:')
   })
-  await check('kobato --smoke-natives (sharp + canvas + duckdb + fonts from the shipped node_modules)', async () => {
+  await check('kobato --smoke-natives (sharp + canvas + duckdb + fonts from the shipped natives)', async () => {
     const entry = join(kobato.releaseDir, 'server', 'cli.js')
     return runReleaseCommand(entry, ['--smoke-natives'], {}, context.dirs.cwd, 'natives smoke passed:')
   })
@@ -322,7 +322,7 @@ async function runManaged(sources: ReleaseSources) {
   try {
     const { kobato: kobatoRelease, sayaka: sayakaRelease } = await runServiceFreeChecks({ sources, dirs, databases })
     {
-      const booted = await check('kobato boot (migrations from the release, natives from node_modules)', async () => {
+      const booted = await check('kobato boot (migrations from the release, natives from natives/)', async () => {
         kobato = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath ?? fail('serverLogPath unset'), {
           port: kobatoPort,
         })

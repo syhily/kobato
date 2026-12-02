@@ -8,18 +8,21 @@ config; nothing under `@kobato/test` imports it.
 
 ## Layout
 
-- `src/dist/` — the release pipeline. `build.ts` (the `dist:build` entry: `pnpm run build`, stage each app, collect the
-  native closure, write the manifest, check the bundles, write the tarballs and their `.sha256` sidecars, enforce
-  `TARBALL_MAX_BYTES`), `natives.ts` (the closure walk from `sharp`, `@napi-rs/canvas`, `@duckdb/node-api`, and
-  `@kobato/fonts` over the installed tree's `dependencies` + installed `optionalDependencies`, resolved beside each
-  dependent package; fails on a missing platform package), `tarball.ts` (the in-process ustar writer: fixed mtime,
-  sorted entries, modes), `manifest.ts` (per-file sha256), `check-release.ts` (the bundle scanner: every relative import
-  must resolve to a shipped file, bare specifiers must be builtins or the per-app externals, no browser telemetry, no
-  `import.meta.env`, no undefined `__APP_*__`/`__SEA_*__`), `payload/` (the static launchers, the install and uninstall
-  scripts, the systemd units — copied verbatim), `payload.ts`, `paths.ts`, `budget.ts`, `exec.ts`, `sources.ts` (the
-  suites' `[kobato] [sayaka]` release-dir-or-tarball arguments), and the suite entries `smoke.ts`, `e2e.ts` (+
-  `install-leg.ts`, the systemd install → upgrade → rollback → uninstall leg), `browser.ts`. `src/release.ts` is the
-  version sync and release preparation. `src/workspace-packages.ts` lists the workspace.
+- `src/dist/` — the release pipeline. `build.ts` (the `dist:build` entry: `pnpm run build`, stage each app, stage the
+  natives, write the manifest, check the bundles, write the tarballs and their `.sha256` sidecars, enforce
+  `TARBALL_MAX_BYTES`), `natives.ts` (stages the dynamic libraries only into `natives/`, at the paths
+  `@kobato/server/infra/distribution/native-bindings` routes to: the sharp binding at `sharp/lib/sharp.node` two levels
+  deep so its `$ORIGIN/../../sharp-libvips-<platform>/lib` rpath resolves the staged libvips libraries, the canvas
+  binding as `canvas.node`, the duckdb binding and its companion library under `duckdb/`, and the fonts addon; resolved
+  beside each wrapper package in the installed tree; fails on a missing platform package or a missing route),
+  `tarball.ts` (the in-process ustar writer: fixed mtime, sorted entries, modes), `manifest.ts` (per-file sha256),
+  `check-release.ts` (the bundle scanner: every relative import must resolve to a shipped file, bare specifiers must be
+  builtins or the per-app externals, no browser telemetry, no `import.meta.env`, no undefined `__APP_*__`/`__SEA_*__`),
+  `payload/` (the static launchers, the install and uninstall scripts, the systemd units — copied verbatim),
+  `payload.ts`, `paths.ts`, `budget.ts`, `exec.ts`, `sources.ts` (the suites' `[kobato] [sayaka]` release-dir-or-tarball
+  arguments), and the suite entries `smoke.ts`, `e2e.ts` (+ `install-leg.ts`, the systemd install → upgrade → rollback →
+  uninstall leg), `browser.ts`. `src/release.ts` is the version sync and release preparation.
+  `src/workspace-packages.ts` lists the workspace.
 - `src/vite/` — every build-time plugin and config helper behind the apps' Vite configs. BUILD code: only a
   `vite.config.ts` or a test of the plugin may import it, through `@kobato/pack/vite/*` — never a product `src/` module.
   - `front-end-config.ts` is the one front-end config factory both React Router configs call: the shared plugin list
@@ -54,11 +57,11 @@ architecture — pnpm installs the runner's native platform packages. The layout
 the runtime reads it, and `apps/kobato/tests/arch/distribution-layout.test.ts` pins both sides.
 `pnpm --filter @kobato/fonts run build` must precede `dist:build` (the addon is staged from the workspace package).
 
-- A kobato release: `manifest.json`, `package.json` (`type: module`), `server/` (the backend bundle: `cli.js`,
-  `index.js`, lazy chunks, `process-worker.js`), `client/`, `drizzle/`, `observability/`, `node_modules/` (the native
-  closure only), `bin/kobato`, `scripts/{install.sh,uninstall.sh}`, `systemd/kobato.service`, `LICENSE`,
-  `DEPLOYMENT.md`. A sayaka release is `apps/sayaka/build/` plus the manifest, `bin/sayaka`, the scripts, its unit, the
-  licence, and the manual.
+- A kobato release: `manifest.json`, `package.json` (`type: module`), `server/` (the backend bundle with the native
+  wrappers' JavaScript bundled in and their binding `require` sites left as runtime calls), `client/`, `drizzle/`,
+  `observability/`, `natives/` (the dynamic libraries only), `bin/kobato`, `scripts/{install.sh,uninstall.sh}`,
+  `systemd/kobato.service`, `LICENSE`, `DEPLOYMENT.md`. A sayaka release is `apps/sayaka/build/` plus the manifest,
+  `bin/sayaka`, the scripts, its unit, the licence, and the manual.
 - The tarball's top-level directory is `<app>-<version>`; the archive is ustar + gzip written in process and is
   byte-identical for the same input. The updater reads it with `@kobato/server/infra/distribution/tarball`.
 - `payload/scripts/{install,uninstall}.sh` are `/bin/sh` scripts for systemd hosts (GNU coreutils), read `manifest.json`
@@ -72,7 +75,7 @@ the runtime reads it, and `apps/kobato/tests/arch/distribution-layout.test.ts` p
 
 `tests/unit/` runs under the `pack-unit` Vitest project; run with `pnpm test tools/pack` — the config anchors at the
 REPOSITORY ROOT, so filters resolve from there. `tests/unit/dist/` covers the pipeline (the tarball writer against the
-server's reader and the system `tar`, the native closure against the INSTALLED tree, the manifest, the scanner, the
+server's reader and the system `tar`, the staged natives against the route table, the manifest, the scanner, the
 payload's static pins); `tests/unit/vite/` the build-time plugins (the config factory's plugin order and the dev host's
 marker-before-entry guarantee through a real Vite dev server); `tests/unit/trace/` the OpenObserve tooling.
 

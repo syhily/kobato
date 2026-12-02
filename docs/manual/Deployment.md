@@ -81,9 +81,9 @@ otherwise kobato keys every per-IP rate limit on sayaka's address instead of the
 
 A kobato release directory holds `manifest.json` (version, target, Node floor, and the sha256 of every file —
 `kobato doctor` verifies the installation against it), `server/` (the backend bundle), `client/` (the workspace SPA),
-`drizzle/` (migrations), `observability/` (the dashboards and the privacy pipeline), `node_modules/` (only the native
-packages and their dependencies), `bin/kobato`, `scripts/`, and `systemd/kobato.service`. A sayaka release holds
-`server/`, `client/`, the manifest, its launcher, scripts, and unit.
+`drizzle/` (migrations), `observability/` (the dashboards and the privacy pipeline), `natives/` (only the dynamic
+libraries: the sharp, canvas, DuckDB, and fonts bindings), `bin/kobato`, `scripts/`, and `systemd/kobato.service`. A
+sayaka release holds `server/`, `client/`, the manifest, its launcher, scripts, and unit.
 
 Configuration and data never live inside a release directory, so an upgrade keeps them:
 `/etc/kobato/kobato.config.json`, `/etc/sayaka/sayaka.env`, `/var/lib/kobato`.
@@ -107,8 +107,9 @@ written back into the file:
 Environment=storage__data=/var/lib/kobato
 ```
 
-Database migrations run automatically at kobato boot. The native libraries load straight from the release's
-`node_modules/`; there is no cache directory and no first-run extraction.
+Database migrations run automatically at kobato boot. The native libraries load straight from the release's `natives/`
+directory through the bundled binding locator; there is no `node_modules`, no cache directory, and no first-run
+extraction.
 
 ## Command-line reference
 

@@ -1,3 +1,4 @@
+import '@kobato/server/infra/distribution/native-require'
 import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
 import type { Metadata, Sharp } from 'sharp'
 

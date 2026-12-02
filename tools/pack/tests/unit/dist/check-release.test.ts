@@ -7,11 +7,13 @@ const context = {
 }
 
 describe('dist/check-release — scanReleaseJs', () => {
-  it('accepts builtins, the allowed externals, shipped relative chunks, and defined globals', () => {
+  it('accepts builtins, the allowed externals, native binding specifiers, shipped relative chunks, and defined globals', () => {
     const text = [
-      "import sharp from 'sharp';",
       "import { readFile } from 'node:fs/promises';",
-      "const { createCanvas } = await import('@napi-rs/canvas');",
+      "require('@aws-sdk/signature-v4a');",
+      "require('@img/sharp-darwin-x64/sharp.node');",
+      "const canvas = __require('@napi-rs/canvas-darwin-x64');",
+      "__require('./skia.linux-x64-gnu.node');",
       "await import('./assets/shiki-lang.js');",
       'console.log(__APP_VERSION__, __APP_NAME__);',
       "export * from './index.js';",
@@ -38,6 +40,7 @@ describe('dist/check-release — scanReleaseJs', () => {
   it('rejects bare specifiers outside the allowlist, browser telemetry, import.meta.env, and undefined globals', () => {
     const text = [
       "const pg = require('pg');",
+      "const sharp = require('sharp');",
       "const sdk = __require('@orpc/server');",
       "import('@openobserve/browser-rum-slim');",
       'if (import.meta.env.DEV) {}',
@@ -47,6 +50,7 @@ describe('dist/check-release — scanReleaseJs', () => {
     expect(errors).toEqual(
       expect.arrayContaining([
         'external runtime import remains: pg',
+        'external runtime import remains: sharp',
         'external runtime import remains: @orpc/server',
         'browser-only RUM SDK remains in a server bundle: @openobserve/',
         'import.meta.env remains in the bundle',
@@ -74,6 +78,7 @@ describe('dist/check-release — scanReleaseJs', () => {
       '__APP_REPOSITORY__',
     ])
     expect(definedGlobals('sayaka')).toContain('__APP_NAME__')
+    expect(ALLOWED_EXTERNAL_SPECIFIERS.kobato).toEqual(['@aws-sdk/signature-v4a', '@aws-sdk/signature-v4-crt'])
     expect(ALLOWED_EXTERNAL_SPECIFIERS.sayaka).toEqual(['@napi-rs/canvas'])
   })
 })

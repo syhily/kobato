@@ -16,7 +16,7 @@ export const RELEASE_LAYOUT = {
   client: 'client',
   drizzle: 'drizzle',
   observability: 'observability',
-  natives: 'node_modules',
+  natives: 'natives',
 } as const
 
 export const releaseApps = ['kobato', 'sayaka'] as const

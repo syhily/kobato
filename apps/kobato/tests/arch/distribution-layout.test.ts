@@ -84,7 +84,7 @@ describe('contract: release layout', () => {
       client: 'client',
       drizzle: 'drizzle',
       observability: 'observability',
-      natives: 'node_modules',
+      natives: 'natives',
     })
     expect(RELEASE_LAYOUT_ID).toBe('kobato-release')
     expect(MIN_NODE_VERSION).toMatch(/^\d+\.\d+\.\d+$/)

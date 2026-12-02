@@ -4,7 +4,7 @@ Self-hosted web-font slicing. `slice.ts` drives the `@kobato/fonts` Node-API nat
 [KonghaYao/cn-font-split](https://github.com/KonghaYao/cn-font-split) living at `packages/fonts/` with its own
 AGENTS.md. The binding runs on the libuv pool, so the event loop is never blocked. `vendor/napi-split.ts` is the binding
 seam, loading the addon through `nativeRequire(FONTS_ADDON_SPEC)`: dev resolves the workspace package's `./fonts.node`
-export; a release ships the package trimmed to `package.json` + `fonts.node` under the release's `node_modules/`.
+export; a release ships the addon as `natives/fonts.node`, routed there by the native binding locator.
 
 - A rejection by the addon is rethrown by the seam as `FontSplitRejectedError`; `sliceFont` turns it into
   `DomainError('BAD_REQUEST', 'fonts.error.unreadable')` and logs the native reason. A font that passes the

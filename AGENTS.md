@@ -42,8 +42,8 @@ Runtime facts:
   own paths (`/` and `/admin/*`) to Vite), and `pnpm dev:public` (sayaka on 4322, forwarding to kobato's origin;
   `SAYAKA_KOBATO_RPC_URL` points it elsewhere).
 - Distribution is a pair of Node-runtime release tarballs from `pnpm run dist:build`:
-  `dist/kobato-<platform>-<arch>.tar.gz` (the backend + the workspace SPA + the native closure + install scripts) and
-  `dist/sayaka-<platform>-<arch>.tar.gz`, each with a `.sha256` sidecar; the layout contract is
+  `dist/kobato-<platform>-<arch>.tar.gz` (the backend + the workspace SPA + the `natives/` dynamic libraries + install
+  scripts) and `dist/sayaka-<platform>-<arch>.tar.gz`, each with a `.sha256` sidecar; the layout contract is
   `packages/server/src/infra/distribution/layout.ts`, the Node floor is `MIN_NODE_VERSION` (26.0.0), and runtime config
   is `kobato.config.json` (`CONFIG_TABLE`). `apps/kobato/package.json` is the version source of truth
   (`pnpm version:sync` repairs drift).
@@ -204,8 +204,8 @@ main. Version is baked at build time via `vite.config.ts` `define.__APP_VERSION_
   undeclared import fails typecheck. Workspace links are `"workspace:*"`.
 - Only native-dynamic-library packages required at production runtime belong in the ROOT `package.json` `dependencies`
   (`@napi-rs/canvas`, `sharp`, `@duckdb/node-api`, `@kobato/fonts`). Everything else is a devDependencies entry of the
-  importing package — the release bundles from the full dev install and stages only the native closure under
-  `node_modules/` — save for the two public packages, whose manifests say what a consumer must install; `private` stays
+  importing package — the release bundles from the full dev install and stages only the dynamic libraries under
+  `natives/` — save for the two public packages, whose manifests say what a consumer must install; `private` stays
   `true` and their export targets stay `.ts` until the publishing format is decided.
 - One exception: a root-run `vite-node` ENTRY file's direct bare imports resolve against the repository root's
   `node_modules`, so every EXTERNAL package an entry imports directly is a root devDependency.

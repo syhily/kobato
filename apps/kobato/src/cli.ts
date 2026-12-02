@@ -1,3 +1,4 @@
+import '@kobato/server/infra/distribution/native-require'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 
 const USAGE = `kobato — self-hosted blog CMS

@@ -29,6 +29,7 @@ const KOBATO_CLI_SERVER_SEAM: readonly string[] = [
   '@kobato/server/infra/distribution/doctor-report',
   '@kobato/server/infra/distribution/intl-probe',
   '@kobato/server/infra/distribution/layout',
+  '@kobato/server/infra/distribution/native-require',
   '@kobato/server/infra/distribution/probes',
   '@kobato/server/infra/distribution/release-store',
   '@kobato/server/infra/distribution/self-update-gate',
@@ -36,6 +37,7 @@ const KOBATO_CLI_SERVER_SEAM: readonly string[] = [
 ]
 
 const TOOLING_SEAM: readonly string[] = [
+  '@kobato/server/infra/distribution/native-bindings',
   '@kobato/server/infra/distribution/native-require',
   '@kobato/server/infra/distribution/tarball',
 ]

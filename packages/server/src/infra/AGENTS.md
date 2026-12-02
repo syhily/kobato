@@ -66,7 +66,12 @@ are the inliner's contract; an unknown rule or dark name throws at render time.
 - Import native packages through their owning packages — `sharp` and `@napi-rs/canvas` directly, the DuckDB engine
   through `@kobato/db/duckdb/self-check`; server code never imports `@duckdb/node-api` itself. The font-slicing addon is
   the one workspace native, loaded through `nativeRequire(FONTS_ADDON_SPEC)` — a specifier string, never a static
-  import. In a release these resolve from the release's `node_modules/` by plain Node resolution.
+  import. The wrappers' JavaScript is bundled into the server bundle; their platform `require(...)` sites stay runtime
+  calls, and `infra/distribution/native-require` owns the loading: in a release a `Module._load` locator routes the
+  binding specifiers to absolute paths under the release's `natives/` (`native-bindings.ts` is the route table both the
+  locator and the packaging pipeline share), outside a release it resolves them beside the installed wrapper packages.
+  The composition entries (`start-kobato`, the CLI, the image worker) import the locator before any native wrapper —
+  pinned by `apps/kobato/tests/arch/native-binding-load-order.test.ts`.
 - Every runtime reader of a shipped resource (the client tree, the migrations, the observability assets, the worker)
   goes through `releaseResource(RELEASE_LAYOUT.<path>)` and keeps a non-release fallback; the layout paths are owned by
   `distribution/layout.ts` — never hardcode one (`apps/kobato/tests/arch/distribution-layout.test.ts`). A new resource

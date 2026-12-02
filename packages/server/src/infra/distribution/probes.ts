@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { FONTS_ADDON_SPEC, nativeRequire } from '@kobato/server/infra/distribution/native-require'
+import { FONTS_ADDON_SPEC } from '@kobato/server/infra/distribution/native-bindings'
+import { nativeRequire } from '@kobato/server/infra/distribution/native-require'
 
 export async function checkNatives(): Promise<void> {
   const { default: sharp } = await import('sharp')

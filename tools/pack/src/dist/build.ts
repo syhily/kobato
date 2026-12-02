@@ -2,7 +2,7 @@ import { TARBALL_MAX_BYTES } from '@kobato/pack/dist/budget'
 import { checkReleaseServer } from '@kobato/pack/dist/check-release'
 import { run } from '@kobato/pack/dist/exec'
 import { readTarballSha256, writeReleaseManifest } from '@kobato/pack/dist/manifest'
-import { stageNativeModules } from '@kobato/pack/dist/natives'
+import { stageNativeBinaries } from '@kobato/pack/dist/natives'
 import {
   APP_DIRS,
   RELEASE_APPS,
@@ -75,8 +75,10 @@ async function stageApp(app: ReleaseApp): Promise<void> {
     await copyTree(drizzleSourceDir(), join(stageDir, RELEASE_LAYOUT.drizzle), isDrizzleSnapshotArtifact)
     await copyTree(observabilitySourceAssetsDir(), join(stageDir, RELEASE_LAYOUT.observability))
     writeLine('==> natives')
-    const natives = await stageNativeModules(join(stageDir, RELEASE_LAYOUT.natives))
-    writeLine(`    ${natives.length} packages`)
+    const natives = await stageNativeBinaries(join(stageDir, RELEASE_LAYOUT.natives))
+    for (const file of natives) {
+      writeLine(`    natives/${file.path} (${file.source})`)
+    }
   } else {
     await copyTree(join(REPO_ROOT, APP_DIRS[app], 'build', 'client'), join(stageDir, RELEASE_LAYOUT.client))
   }

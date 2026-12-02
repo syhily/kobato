@@ -39,7 +39,7 @@ describe('distribution/layout — manifest schema', () => {
       client: 'client',
       drizzle: 'drizzle',
       observability: 'observability',
-      natives: 'node_modules',
+      natives: 'natives',
     })
     expect(MIN_NODE_VERSION).toBe('26.0.0')
   })
