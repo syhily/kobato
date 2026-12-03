@@ -52,6 +52,10 @@ newline inside a paragraph imports as a `linebreak` node and exports as `\n`.
 - Runtime-isomorphic outside the headless DOM seam: no `node:*` value imports except behind `resolveHeadlessDom` (jsdom
   is a devDependency, imported lazily so the client graph never carries it). The server bundle carries exactly one DOM
   implementation.
+- The slug engine is the contract floor's `toSlug` (`@kobato/api/floor/utils/slug`): this package never slugifies on its
+  own and never imports `pinyin-pro` (server-only romanisation, `apps/kobato/tests/arch/client-bundle.test.ts`). The
+  export options and `collectLexicalHeadings` take a caller's `toSlug`; the engine alone drops Han, so a caller that
+  persists heading ids injects a derivation.
 - Six internal `index.ts` alias seams are load-bearing module entries (`nodes/base/nodes/at-link`, `nodes/cards`,
   `markdown`, `html/clean-basic-html`, `html/renderer/transformers`, `utils`) — keep them and import through them.
 - A module that needs the editor (a React plugin, the decorate adapter, a host card's canvas) belongs in

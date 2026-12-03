@@ -1,36 +1,12 @@
-import { SLUG_CHAR_MAP } from '@kobato/api/floor/utils/slug-char-map'
-
-export const DERIVED_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+import slugify from 'slugify'
+import { z } from 'zod'
 
 export const SLUG_MAX = 80
 
-const REMOVE_PATTERN = /[^\p{L}\p{N}\s-]+/gu
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-function makeSlug(text: string): string {
-  let mapped = ''
-  for (const ch of text.normalize()) {
-    const substituted = SLUG_CHAR_MAP[ch] ?? ch
-    mapped += substituted === '-' ? ' ' : substituted
-  }
-  return mapped.replace(REMOVE_PATTERN, '').trim().replace(/\s+/g, '-').toLowerCase()
+export function toSlug(text: string): string {
+  return slugify(text.replace(/-/g, ' '), { strict: true, lower: true })
 }
 
-export class Slugger {
-  private readonly seen = new Set<string>()
-
-  slug(text: string): string {
-    let base = makeSlug(text)
-    if (!base) {
-      return ''
-    }
-
-    let result = base
-    let count = 0
-    while (this.seen.has(result)) {
-      count += 1
-      result = `${base}-${count}`
-    }
-    this.seen.add(result)
-    return result
-  }
-}
+export const slugShapeSchema = z.string().trim().max(SLUG_MAX).regex(SLUG_PATTERN, 'Invalid slug')

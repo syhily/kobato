@@ -27,6 +27,7 @@ import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
+import { deriveSlug } from '@kobato/server/infra/slug/derive'
 
 const log = getLogger('content.lifecycle')
 
@@ -120,7 +121,7 @@ export async function saveBody<TMeta, TPreview>(
   }
 
   const imageSources = collectLexicalImageStoragePaths(body)
-  const headings = collectLexicalHeadings(body)
+  const headings = collectLexicalHeadings(body, { toSlug: deriveSlug })
 
   const overwriteContext =
     input.force === true ? await findLatestRevision(db, adapter.entityType, adapter.getId(meta)) : null

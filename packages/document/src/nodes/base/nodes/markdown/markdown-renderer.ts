@@ -16,7 +16,10 @@ export function renderMarkdownNode(node: MarkdownNodeData, context: RenderContex
   }
 
   const html = context.sanitizeBasicHtml(
-    dialect.render(node.markdown || '', { inklingVersion: context.resolveExportPolicy('inkling-version') }),
+    dialect.render(node.markdown || '', {
+      inklingVersion: context.resolveExportPolicy('inkling-version'),
+      toSlug: context.toSlug,
+    }),
   )
 
   const element = document.createElement('div')

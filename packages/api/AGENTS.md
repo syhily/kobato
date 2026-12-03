@@ -81,8 +81,10 @@ metadata of their own.
   Section schemas and registry with the cache declaration layer, and the isomorphic helpers — the sanitize policy, the
   CSP builder, the settings readers that take an explicit bundle (no ambient state), display formatting and site dates,
   the SEO meta builder (its descriptors are the contract's own `SeoMetaDescriptor`, a structural subset of React
-  Router's), the body and comment readers, the thumbhash and slug codecs, the private-address grammar. The server-only
-  half (secrets, server catalogs, projections, telemetry protocol) is `@kobato/server/floor`.
+  Router's), the body and comment readers, the thumbhash codec, the slug engine and grammar (`toSlug`, `SLUG_PATTERN`,
+  `slugShapeSchema` — the one `slugify` configuration every slug in the workspace derives from, and the shape it must
+  have), the private-address grammar. The server-only half (secrets, server catalogs, projections, telemetry protocol)
+  is `@kobato/server/floor`.
 - `src/floor/sanitize/` — the isomorphic DOMPurify stack: per-strategy allowlists, the node engine (jsdom, the one node
   exception in the package) and the browser engine, `sanitizeHtmlString` / `sanitizeHtml`, and `escape-html`. The client
   bundle swaps the node engine through the sanitize engine alias (`tools/pack/src/vite/sanitize-engine-alias.ts`,
@@ -91,11 +93,11 @@ metadata of their own.
 ## Rules
 
 - External deps are exactly the manifest's (`apps/kobato/tests/arch/public-packages-manifest.test.ts`): `zod`,
-  `dompurify` + `jsdom`, `date-fns` and `@date-fns/tz`, `@formatjs/icu-messageformat-parser` as dependencies;
-  `@orpc/contract` and `@orpc/client` as peers — the wire library a consumer and the server must hold in one copy. No
-  module under `src/` imports `react`, `@orpc/tanstack-query`, or `@tanstack/react-query`, no browser-only globals, no
-  logger, and no ambient mutable state; `globalThis.fetch` is only the default fetch adapter. A published package reads
-  no compile-time global.
+  `dompurify` + `jsdom`, `date-fns` and `@date-fns/tz`, `@formatjs/icu-messageformat-parser`, and `slugify` as
+  dependencies; `@orpc/contract` and `@orpc/client` as peers — the wire library a consumer and the server must hold in
+  one copy. No module under `src/` imports `react`, `@orpc/tanstack-query`, or `@tanstack/react-query`, no browser-only
+  globals, no logger, and no ambient mutable state; `globalThis.fetch` is only the default fetch adapter. A published
+  package reads no compile-time global.
 - No barrel `index.ts`, no re-exports; `exports` maps `./*` onto `src/` and `./tests/*` onto `tests/` with explicit
   `.ts` targets (Vite's config loader hands this package to plain Node). `files` is `["src"]`: the `./tests/*` entry is
   workspace-only.

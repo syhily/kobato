@@ -42,4 +42,5 @@ export interface ExportDOMOptions {
   footnotesSectionTitle?: string
   resolveExportPolicy?: (key: ExportPolicyKey) => string | undefined
   resolveRenderMeta?: (kind: string, id: string) => unknown
+  toSlug?: (text: string) => string
 }

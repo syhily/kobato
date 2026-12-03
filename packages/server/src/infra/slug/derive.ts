@@ -1,4 +1,4 @@
-import { Slugger } from '@kobato/api/floor/utils/slug'
+import { toSlug } from '@kobato/api/floor/utils/slug'
 import { pinyin } from 'pinyin-pro'
 
 export function deriveSlug(text: string): string {
@@ -7,7 +7,5 @@ export function deriveSlug(text: string): string {
     separator: ' ',
     nonZh: 'consecutive',
   })
-  const collapsedSpaces = romanised.replace(/\s+/g, ' ').trim()
-  const slugged = new Slugger().slug(collapsedSpaces)
-  return slugged.replace(/-+/g, '-').replace(/^-|-$/g, '')
+  return toSlug(romanised)
 }

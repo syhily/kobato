@@ -2,12 +2,20 @@ import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
+import { toSlug } from '@kobato/api/floor/utils/slug'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createHeadingIdTracker as createHeadingSlugTracker } from '@kobato/document/utils/heading-id-tracker'
-import { slugify as slugifyHeadingText } from '@kobato/document/utils/slugify'
 
-export function collectLexicalHeadings(state: LexicalEditorState): MarkdownHeading[] {
+export interface CollectHeadingsOptions {
+  toSlug?: (text: string) => string
+}
+
+export function collectLexicalHeadings(
+  state: LexicalEditorState,
+  options: CollectHeadingsOptions = {},
+): MarkdownHeading[] {
   const track = createHeadingSlugTracker()
+  const toSlugText = options.toSlug ?? toSlug
   const out: MarkdownHeading[] = []
   visitLexicalNodes(state, (node) => {
     if (node.type !== 'extended-heading') {
@@ -16,7 +24,7 @@ export function collectLexicalHeadings(state: LexicalEditorState): MarkdownHeadi
     const tag = unsafeCast<{ tag?: unknown }>(node).tag
     const depth = typeof tag === 'string' && tag.length === 2 ? Number(tag[1]) : Number.NaN
     const rawText = lexicalNodeTextContent(node)
-    const slug = track(slugifyHeadingText(rawText))
+    const slug = track(toSlugText(rawText))
     const text = rawText.trim()
     if (!Number.isInteger(depth) || depth < 1 || depth > 6 || text.length === 0) {
       return

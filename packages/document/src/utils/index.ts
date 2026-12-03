@@ -1,5 +1,3 @@
-export { DEFAULT_INKLING_VERSION, default as slugify, isLegacyVersion } from '@kobato/document/utils/slugify'
-export type { SlugifyOptions } from '@kobato/document/utils/slugify'
 export { default as countWords } from '@kobato/document/utils/count-words'
 export type { SafeStringLike } from '@kobato/document/utils/count-words'
 export { Color, textColorForBackgroundColor } from '@kobato/document/utils/color-utils'

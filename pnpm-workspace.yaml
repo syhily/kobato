@@ -145,6 +145,7 @@ catalog:
   rolldown-plugin-dts: ^0.30.4
   sharp: ^0.35.6
   shiki: ^4.6.0
+  slugify: ^1.6.9
   sonner: ^2.0.8
   tailwindcss: ^4.3.5
   taze: ^21.3.0

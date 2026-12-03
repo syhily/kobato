@@ -77,7 +77,7 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
   it('renders headings with ids, math/code artifacts, and images', async () => {
     const { bodyHtml } = await computeBodyProjections(RICH_STATE)
 
-    expect(bodyHtml).toContain('<h2 id="%E4%BD%A0%E5%A5%BD-%E4%B8%96%E7%95%8C">你好 世界</h2>')
+    expect(bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
     expect(bodyHtml).toContain('<p>Hello &lt;world&gt; &amp; 你好</p>')
     expect(bodyHtml).toContain('<div class="inkling-card inkling-math-card"><math><mi>E</mi></math></div>')
     expect(bodyHtml).toContain('<span class="inkling-math-inline"><math><mi>x</mi></math></span>')
@@ -86,6 +86,22 @@ describe('infra/lexical/lexical-projection — full-fidelity HTML', () => {
     expect(bodyHtml).toContain('<img src="/storage/posts/cover.png"')
     expect(bodyHtml).toContain('sizes="100vw"')
     expect(bodyHtml).toContain('<p>after cards</p>')
+  })
+
+  it('derives heading ids through the content-slug derivation — pinyin first, duplicates tracked', async () => {
+    const { bodyHtml, bodyHtmlFeed } = await computeBodyProjections(
+      parse(
+        lexicalBodyWith([
+          lexicalHeading('h2', '你好 世界'),
+          lexicalHeading('h2', '你好 世界'),
+          lexicalHeading('h3', 'Type-Safe APIs'),
+        ]),
+      ),
+    )
+
+    expect(bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2><h2 id="ni-hao-shi-jie-1">你好 世界</h2>')
+    expect(bodyHtml).toContain('<h3 id="type-safe-apis">Type-Safe APIs</h3>')
+    expect(bodyHtmlFeed).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
   })
 
   it('renders the kobato image extras (thumbhash, layout, caption)', async () => {

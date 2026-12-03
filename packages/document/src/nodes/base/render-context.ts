@@ -5,6 +5,7 @@ import type {
   ImageOptimizationOptions,
 } from '@kobato/document/nodes/base/export-dom'
 
+import { toSlug } from '@kobato/api/floor/utils/slug'
 import { cleanDOM } from '@kobato/document/nodes/base/utils/clean-dom'
 import { isLocalContentImage as isLocalContentImageImpl } from '@kobato/document/nodes/base/utils/content-image-url'
 import { escapeHtml } from '@kobato/document/nodes/base/utils/escape-html'
@@ -89,6 +90,7 @@ export interface RenderContext {
   escapeText(value: string): string
   sanitizeCardHtml(html: string, config: CardHtmlConfig): string
   trackIdAttribute(id: string): string
+  readonly toSlug: (text: string) => string
 }
 
 function resolveCreateDocument(options: ExportDOMOptions): () => Document {
@@ -203,6 +205,7 @@ export function createRenderContext(options: ExportDOMOptions): RenderContext {
       return boundDOMPurify.sanitize(html, config)
     },
     trackIdAttribute,
+    toSlug: options.toSlug ?? toSlug,
   }
 
   return Object.freeze(context)

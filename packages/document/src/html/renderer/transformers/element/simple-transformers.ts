@@ -3,7 +3,6 @@ import type { RenderContext } from '@kobato/document/nodes/base/render-context'
 import type { ElementNode } from 'lexical'
 
 import { $isAsideNode } from '@kobato/document/nodes/base/nodes/aside/AsideNode'
-import { slugify } from '@kobato/document/utils/index'
 /* c8 ignore start */
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text'
 import { $isParagraphNode } from 'lexical'
@@ -31,7 +30,7 @@ const headingTransformer: ElementTransformer = {
     }
 
     const tag = node.getTag()
-    const id = context.trackIdAttribute(slugify(node.getTextContent()))
+    const id = context.trackIdAttribute(context.toSlug(node.getTextContent()))
 
     return `<${tag} id="${id}"${formatAttribute(node)}>${exportChildren(node)}</${tag}>`
   },

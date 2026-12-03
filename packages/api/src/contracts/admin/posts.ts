@@ -1,6 +1,7 @@
 import { adminMetaBaseDto, upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminRevisionDto } from '@kobato/api/contracts/admin/revision'
 import { idString, isoDateTime, safeBoolean } from '@kobato/api/contracts/primitives'
+import { slugShapeSchema } from '@kobato/api/floor/utils/slug'
 import { z } from 'zod'
 
 export const adminPostIdInput = z.object({ id: z.string().min(1) })
@@ -26,16 +27,7 @@ export const upsertPostMetaSchema = upsertMetaBaseSchema.extend({
   pinnedAt: z.iso.datetime({ offset: true }).nullable().optional(),
   categoryId: z.coerce.number().int().nullable().optional(),
   tags: z.array(z.string().trim().max(20)).optional().default([]),
-  alias: z
-    .array(
-      z
-        .string()
-        .trim()
-        .max(80)
-        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Invalid alias slug'),
-    )
-    .optional()
-    .default([]),
+  alias: z.array(slugShapeSchema).optional().default([]),
 })
 export type UpsertPostMetaInput = z.infer<typeof upsertPostMetaSchema>
 

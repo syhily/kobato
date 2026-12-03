@@ -31,7 +31,7 @@ describe('resolveSlug — explicit value wins and is validated', () => {
     expect(resolveSlug('  my-slug  ', '', { entity: 'taxonomy' })).toBe('my-slug')
   })
 
-  it('rejects slugs that do not match DERIVED_SLUG_PATTERN', () => {
+  it('rejects slugs that do not match SLUG_PATTERN', () => {
     expectSlugFailure(() => resolveSlug('Hello', 'name', { entity: 'post' }))
     expectSlugFailure(() => resolveSlug('hello world', 'name', { entity: 'page' }))
     expectSlugFailure(() => resolveSlug('hello_world', 'name', { entity: 'taxonomy' }))

@@ -34,6 +34,7 @@ import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import { toProjectionState } from '@kobato/server/infra/lexical/projection-state'
 import { getLogger } from '@kobato/server/infra/logger'
+import { deriveSlug } from '@kobato/server/infra/slug/derive'
 import katex from 'katex'
 
 export interface BodyProjections {
@@ -106,6 +107,7 @@ function renderOptions(feed: boolean): LexicalStateToHtmlOptions {
   return {
     nodes: PROJECTION_EXTRA_NODES,
     onError: failFast,
+    toSlug: deriveSlug,
     resolveRenderMeta: (kind) => {
       if (kind === FEED_VARIANT_META_KIND) {
         return feed ? true : undefined

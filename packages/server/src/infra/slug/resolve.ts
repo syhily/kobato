@@ -1,4 +1,4 @@
-import { DERIVED_SLUG_PATTERN, SLUG_MAX } from '@kobato/api/floor/utils/slug'
+import { SLUG_MAX, SLUG_PATTERN } from '@kobato/api/floor/utils/slug'
 import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
@@ -25,7 +25,7 @@ export function resolveSlug(
 ): string {
   if (typeof explicit === 'string' && explicit.trim() !== '') {
     const slug = explicit.trim()
-    if (!DERIVED_SLUG_PATTERN.test(slug)) {
+    if (!SLUG_PATTERN.test(slug)) {
       const descriptor = descriptorFor('content.error.slugFormat', { entity: options.entity })
       throw new DomainError('BAD_REQUEST', descriptor, [{ ...descriptor, path: ['slug'] }])
     }

@@ -11,6 +11,7 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import {
   emptyLexicalBody,
   lexicalBodyWith,
+  lexicalHeading,
   lexicalImage,
   lexicalMusicPlayer,
   lexicalParagraph,
@@ -369,6 +370,37 @@ describe('content/lifecycle — body projections', () => {
     expect(rows[0]!.status).toBe('published')
     expect(rows[0]!.bodyHtml).toBe('<p>Hello world</p>')
     expect(rows[0]!.bodyHtmlFeed).toBe('<p>Hello world</p>')
+  })
+
+  it('derives heading ids and the TOC slugs from the same content-slug derivation', async () => {
+    const meta = await seedPost()
+    const { adapter } = makeAdapter({ id: meta.id, publishedRevisionId: null })
+
+    await saveBody(
+      db,
+      adapter,
+      {
+        entityId: meta.id,
+        body: lexicalBodyWith([
+          lexicalHeading('h2', '你好 世界'),
+          lexicalHeading('h3', 'Hello World'),
+          lexicalHeading('h2', '你好 世界'),
+        ]),
+        authorId: null,
+        resolveMusicEmbeds: NO_MUSIC,
+      },
+      'publish',
+    )
+
+    const rows = await revisionsOf(meta.id)
+    expect(rows[0]!.bodyHtml).toContain('<h2 id="ni-hao-shi-jie">你好 世界</h2>')
+    expect(rows[0]!.bodyHtml).toContain('<h3 id="hello-world">Hello World</h3>')
+    expect(rows[0]!.bodyHtml).toContain('<h2 id="ni-hao-shi-jie-1">你好 世界</h2>')
+    expect(rows[0]!.headings).toEqual([
+      { depth: 2, text: '你好 世界', slug: 'ni-hao-shi-jie' },
+      { depth: 3, text: 'Hello World', slug: 'hello-world' },
+      { depth: 2, text: '你好 世界', slug: 'ni-hao-shi-jie-1' },
+    ])
   })
 
   it('writes the feed-degraded variant for math and code blocks', async () => {

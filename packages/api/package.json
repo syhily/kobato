@@ -17,6 +17,7 @@
     "date-fns": "catalog:",
     "dompurify": "catalog:",
     "jsdom": "catalog:",
+    "slugify": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

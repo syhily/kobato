@@ -13,6 +13,7 @@ const API_CONTRACT_EXTERNALS = [
   'dompurify',
   'jsdom',
   'node:http',
+  'slugify',
   'zod',
 ]
 

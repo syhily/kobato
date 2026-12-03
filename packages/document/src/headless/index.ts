@@ -13,7 +13,6 @@ export type {
 } from '@kobato/document/html/headless-html'
 
 export { createHeadingIdTracker } from '@kobato/document/utils/heading-id-tracker'
-export { slugify } from '@kobato/document/utils/slugify'
 
 export type { ExportDOMDom } from '@kobato/document/nodes/base/export-dom'
 export { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'

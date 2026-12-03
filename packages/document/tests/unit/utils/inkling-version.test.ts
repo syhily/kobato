@@ -1,4 +1,4 @@
-import { DEFAULT_INKLING_VERSION, isLegacyVersion, slugify } from '@kobato/document/utils/slugify'
+import { DEFAULT_INKLING_VERSION, isLegacyVersion } from '@kobato/document/utils/inkling-version'
 import { describe, expect, it } from 'vitest'
 
 describe('isLegacyVersion', () => {
@@ -12,12 +12,9 @@ describe('isLegacyVersion', () => {
     expect(isLegacyVersion('4.0')).toBe(false)
     expect(isLegacyVersion('4.2')).toBe(false)
   })
-})
 
-describe('slugify version policy', () => {
-  it('defaults to the latest (4.0) slug format', () => {
+  it('defaults to the latest dialect', () => {
     expect(DEFAULT_INKLING_VERSION).toBe('4.0')
-    expect(slugify('Header One', { type: 'markdown' })).toBe('header-one')
-    expect(slugify('Header One', { inklingVersion: '3.9', type: 'markdown' })).toBe('headerone')
+    expect(isLegacyVersion(DEFAULT_INKLING_VERSION)).toBe(false)
   })
 })

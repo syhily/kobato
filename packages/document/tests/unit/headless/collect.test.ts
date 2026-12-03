@@ -1,3 +1,4 @@
+import { toSlug } from '@kobato/api/floor/utils/slug'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   collectLexicalHeadings,
@@ -44,12 +45,13 @@ describe('lexical/collect — collectLexicalHeadings', () => {
     expect(collectLexicalHeadings(state).map((h) => h.slug)).toEqual(['repeat', 'repeat-1', 'repeat-2'])
   })
 
-  it('keeps CJK characters and percent-encodes them (inkling >=4.0 policy, not github-slugger)', () => {
+  it("takes the caller's slug function: the default engine drops CJK, an injected one derives them", () => {
     const state = lexicalBodyWith([lexicalHeading('h2', '你好 世界')])
 
-    expect(collectLexicalHeadings(state)).toEqual([
-      { depth: 2, text: '你好 世界', slug: encodeURIComponent('你好-世界') },
-    ])
+    expect(collectLexicalHeadings(state)).toEqual([{ depth: 2, text: '你好 世界', slug: '' }])
+    expect(
+      collectLexicalHeadings(state, { toSlug: (text) => toSlug(text.replace('你好 世界', 'ni hao shi jie')) }),
+    ).toEqual([{ depth: 2, text: '你好 世界', slug: 'ni-hao-shi-jie' }])
   })
 
   it('strips symbols, collapses whitespace, trims edge dashes', () => {

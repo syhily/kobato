@@ -1,57 +1,80 @@
-import { Slugger } from '@kobato/api/floor/utils/slug'
+import { SLUG_MAX, SLUG_PATTERN, slugShapeSchema, toSlug } from '@kobato/api/floor/utils/slug'
 import { describe, expect, it } from 'vitest'
 
-describe('Slugger', () => {
-  it('lower-cases and replaces whitespace with dashes', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('Hello World')).toBe('hello-world')
+const MIXED_INPUTS = [
+  'Heading 1',
+  'Text with emphasis',
+  'State-of-the-art',
+  'a.b.c',
+  'node.js v20',
+  'C++ & C#',
+  '2024 Summary!',
+  'ＡＢＣ １２３',
+  'x²+y²=z²',
+  '™ 编程',
+]
+
+describe('toSlug', () => {
+  it('lower-cases and joins words with dashes', () => {
+    expect(toSlug('Hello World')).toBe('hello-world')
+    expect(toSlug('  foo   bar  ')).toBe('foo-bar')
+    expect(toSlug('a\tb\nc')).toBe('a-b-c')
   })
 
-  it('strips punctuation', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('a.b.c')).toBe('abc')
-    expect(slugger.slug('Hello, World!')).toBe('hello-world')
+  it('treats source hyphens as word separators', () => {
+    expect(toSlug('Type-Safe APIs')).toBe('type-safe-apis')
+    expect(toSlug('--foo--bar--')).toBe('foo-bar')
+    expect(toSlug('-lead')).toBe('lead')
+    expect(toSlug('trail-')).toBe('trail')
   })
 
-  it('preserves dashes', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('foo-bar')).toBe('foo-bar')
+  it('transliterates through slugify', () => {
+    expect(toSlug('Café Über')).toBe('cafe-uber')
+    expect(toSlug('£5')).toBe('pound5')
+    expect(toSlug('Привет')).toBe('privet')
+    expect(toSlug('Héader Two')).toBe('header-two')
+    expect(toSlug('C++ & C#')).toBe('c-and-c')
   })
 
-  it('handles Unicode letters and numbers', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('编程')).toBe('编程')
-    expect(slugger.slug('hello世界')).toBe('hello世界')
+  it('drops what it cannot transliterate', () => {
+    expect(toSlug('你好 世界')).toBe('')
+    expect(toSlug('こんにちは')).toBe('')
+    expect(toSlug('!!!')).toBe('')
+    expect(toSlug('   ')).toBe('')
+    expect(toSlug('Programming 你好')).toBe('programming')
   })
 
-  it('returns empty string for emoji-only input', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('💯')).toBe('')
+  it('is empty or matches SLUG_PATTERN for mixed input', () => {
+    for (const sample of MIXED_INPUTS) {
+      const slug = toSlug(sample)
+      expect(slug === '' || SLUG_PATTERN.test(slug), `${sample} → ${slug}`).toBe(true)
+    }
+  })
+})
+
+describe('slugShapeSchema', () => {
+  it('accepts every non-empty slug the engine derives and trims first', () => {
+    for (const sample of MIXED_INPUTS) {
+      const slug = toSlug(sample)
+      expect(slugShapeSchema.safeParse(slug).success, `${sample} → ${slug}`).toBe(slug !== '')
+    }
+    expect(slugShapeSchema.parse('  hello-world  ')).toBe('hello-world')
   })
 
-  it('deduplicates slugs within the same instance', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('foo')).toBe('foo')
-    expect(slugger.slug('foo')).toBe('foo-1')
-    expect(slugger.slug('foo')).toBe('foo-2')
-  })
-
-  it('does not deduplicate across separate instances', () => {
-    const a = new Slugger()
-    const b = new Slugger()
-    expect(a.slug('bar')).toBe('bar')
-    expect(b.slug('bar')).toBe('bar')
-  })
-
-  it('resets dedup counter for distinct bases', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('foo')).toBe('foo')
-    expect(slugger.slug('bar')).toBe('bar')
-    expect(slugger.slug('foo')).toBe('foo-1')
-  })
-
-  it('trims leading and trailing whitespace', () => {
-    const slugger = new Slugger()
-    expect(slugger.slug('  hello  ')).toBe('hello')
+  it('rejects anything outside the slug grammar', () => {
+    for (const bad of [
+      'Hello',
+      'hello world',
+      'hello_world',
+      'hello.b',
+      '-lead',
+      'trail-',
+      'double--dash',
+      'a'.repeat(SLUG_MAX + 1),
+      '',
+    ]) {
+      expect(slugShapeSchema.safeParse(bad).success, bad).toBe(false)
+    }
+    expect(slugShapeSchema.safeParse('a'.repeat(SLUG_MAX)).success).toBe(true)
   })
 })

@@ -1,7 +1,6 @@
 import { isSafeColorValue, type RenderContext } from '@kobato/document/nodes/base/render-context'
 import { getFirstHtmlElement } from '@kobato/document/nodes/base/utils/get-first-html-element'
 import { getSrcsetAttribute } from '@kobato/document/nodes/base/utils/srcset-attribute'
-import { slugify } from '@kobato/document/utils/slugify'
 
 interface HeaderV2NodeData {
   alignment: string
@@ -77,14 +76,14 @@ function cardTemplate(nodeData: HeaderV2NodeData, context: RenderContext) {
 
   const header = () => {
     if (nodeData.header) {
-      return `<h2 id="${slugify(nodeData.header)}" class="inkling-header-card-heading" style="color: ${textColor};" data-text-color="${textColor}">${headerText}</h2>`
+      return `<h2 id="${context.toSlug(nodeData.header)}" class="inkling-header-card-heading" style="color: ${textColor};" data-text-color="${textColor}">${headerText}</h2>`
     }
     return ''
   }
 
   const subheader = () => {
     if (nodeData.subheader) {
-      return `<p id="${slugify(nodeData.subheader)}" class="inkling-header-card-subheading" style="color: ${textColor};" data-text-color="${textColor}">${subheaderText}</p>`
+      return `<p id="${context.toSlug(nodeData.subheader)}" class="inkling-header-card-subheading" style="color: ${textColor};" data-text-color="${textColor}">${subheaderText}</p>`
     }
     return ''
   }

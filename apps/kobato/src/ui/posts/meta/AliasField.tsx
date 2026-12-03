@@ -1,4 +1,4 @@
-import { DERIVED_SLUG_PATTERN } from '@kobato/api/floor/utils/slug'
+import { slugShapeSchema, toSlug } from '@kobato/api/floor/utils/slug'
 import { XIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
@@ -21,11 +21,11 @@ export function AliasField({ values, onChange, disabled }: AliasFieldProps) {
 
   const addAlias = useCallback(
     (raw: string) => {
-      const slug = raw.trim().toLowerCase().replace(/\s+/g, '-')
+      const slug = toSlug(raw)
       if (slug === '' || values.includes(slug)) {
         return
       }
-      if (!DERIVED_SLUG_PATTERN.test(slug)) {
+      if (!slugShapeSchema.safeParse(slug).success) {
         toast.error(t('admin.posts.meta.aliasInvalid'))
         return
       }

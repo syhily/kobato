@@ -576,6 +576,9 @@ catalogs:
     shiki:
       specifier: ^4.6.0
       version: 4.6.0
+    slugify:
+      specifier: ^1.6.9
+      version: 1.6.9
     sonner:
       specifier: ^2.0.8
       version: 2.0.8
@@ -1113,6 +1116,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@napi-rs/canvas@1.2.1)
+      slugify:
+        specifier: 'catalog:'
+        version: 1.6.9
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -6510,6 +6516,10 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  slugify@1.6.9:
+    resolution: {integrity: sha512-vZ7rfeehZui7wQs438JXBckYLkIIdfHOXsaVEUMyS5fHo1483l1bMdo0EDSWYclY0yZKFOipDy4KHuKs6ssvdg==}
+    engines: {node: '>=8.0.0'}
+
   snake-case@3.0.4:
     resolution: {integrity: sha512-LAOh4z89bGQvl9pFfNF8V146i7o7/CqFPbqzYgP+yYzDIDeS9HaNFtXABamRW+AQzEVODcvE79ljJ+8a9YSdMg==}
 
@@ -11123,6 +11133,8 @@ snapshots:
   shipstyles@1.0.0: {}
 
   signal-exit@4.1.0: {}
+
+  slugify@1.6.9: {}
 
   snake-case@3.0.4:
     dependencies:
