@@ -1,3 +1,5 @@
+import type { JobRunRow } from '@kobato/db/sqlite/operations/system/job-run'
+
 import {
   TASK_CATALOG,
   type JobHistoryOutput,
@@ -9,7 +11,7 @@ import { adminJobsContract } from '@kobato/api/rpc/admin/jobs'
 import { getStorageMigrationStatus } from '@kobato/server/domains/storage/s3-migration'
 import { queueTaskStats } from '@kobato/server/domains/webmentions/queue-stats'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { latestJobRunsByTask, listJobRuns, type JobRunRow } from '@kobato/server/infra/db/job-run-recorder'
+import { latestJobRunsByTask, listJobRuns } from '@kobato/server/infra/db/job-run-recorder'
 import { getSchedulerTaskState } from '@kobato/server/infra/scheduler-utils'
 
 const impl = implementAdmin(adminJobsContract)

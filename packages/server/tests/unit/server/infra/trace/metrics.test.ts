@@ -2,10 +2,10 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __resetTraceFacadeForTests, counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import {
   addHttpServerActive,
-  METRIC,
   recordCacheLookup,
   recordRumRelayOutcome,
   recordSsrPhase,
@@ -60,7 +60,7 @@ async function waitForEventLoopDelay(metricReader: TestMetricReader) {
   const deadline = Date.now() + EVENT_LOOP_METRIC_TIMEOUT_MS
   for (;;) {
     const metrics = await metricReader.collectResourceMetrics()
-    const delay = metricByName(metrics, METRIC.eventLoopDelay)
+    const delay = metricByName(metrics, TRACE_METRIC_NAMES.eventLoopDelay)
     const point = delay?.dataPoints[0]
     if (delay !== undefined && point !== undefined && typeof point.value === 'number' && Number.isFinite(point.value)) {
       return delay
@@ -79,13 +79,13 @@ describe('trace metrics — closed catalog', () => {
   it('records only declared metric names and their declared attributes', async () => {
     await start()
 
-    counter(METRIC.dbOperationCount).add(1, {
+    counter(TRACE_METRIC_NAMES.dbOperationCount).add(1, {
       'db.engine': 'sqlite',
       'db.operation': 'select',
       'db.outcome': 'success',
       'http.route': '/posts/:slug',
     })
-    counter(METRIC.dbOperationCount).add(1, {
+    counter(TRACE_METRIC_NAMES.dbOperationCount).add(1, {
       'db.engine': 'duckdb',
       'db.operation': 'SELECT secret FROM t',
       'db.outcome': 'success',
@@ -93,9 +93,9 @@ describe('trace metrics — closed catalog', () => {
     counter('user.private.metric').add(1, { 'db.engine': 'sqlite' })
 
     const metrics = await reader.collectResourceMetrics()
-    const count = metricByName(metrics, METRIC.dbOperationCount)
+    const count = metricByName(metrics, TRACE_METRIC_NAMES.dbOperationCount)
     expect(count).toBeDefined()
-    const points = dataPointsOf(metrics, METRIC.dbOperationCount)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationCount)
     expect(points).toHaveLength(1)
     expect(points[0]!.attributes).toEqual({
       'db.engine': 'sqlite',
@@ -109,7 +109,7 @@ describe('trace metrics — closed catalog', () => {
   it('drops trace_id/span_id passed as metric labels (no exemplar support upstream)', async () => {
     await start()
 
-    counter(METRIC.httpServerRequests).add(1, {
+    counter(TRACE_METRIC_NAMES.httpServerRequests).add(1, {
       'http.request.method': 'GET',
       'http.route': '/posts/:slug',
       'http.response.status_code': 200,
@@ -118,7 +118,7 @@ describe('trace metrics — closed catalog', () => {
     })
 
     const metrics = await reader.collectResourceMetrics()
-    const [point] = dataPointsOf(metrics, METRIC.httpServerRequests)
+    const [point] = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)
     expect(point).toBeDefined()
     expect(point!.attributes).toEqual({
       'http.request.method': 'GET',
@@ -133,20 +133,20 @@ describe('trace metrics — closed catalog', () => {
   it('drops non-finite and negative metric values in both the runtime and the facade', async () => {
     await start()
 
-    const requests = counter(METRIC.httpServerRequests)
+    const requests = counter(TRACE_METRIC_NAMES.httpServerRequests)
     requests.add(1, { 'http.request.method': 'GET', 'http.route': '/', 'http.response.status_code': 200 })
     requests.add(Number.NaN, {})
     requests.add(Number.POSITIVE_INFINITY, {})
     requests.add(-1, {})
 
-    const duration = histogram(METRIC.httpServerDuration)
+    const duration = histogram(TRACE_METRIC_NAMES.httpServerDuration)
     duration.record(5, { 'http.request.method': 'GET', 'http.route': '/', 'http.response.status_code': 200 })
     duration.record(Number.NaN, {})
     duration.record(-4, {})
 
     const metrics = await reader.collectResourceMetrics()
-    expect(pointValue(dataPointsOf(metrics, METRIC.httpServerRequests)[0]!)).toBe(1)
-    const durationPoint = dataPointsOf(metrics, METRIC.httpServerDuration)[0]!
+    expect(pointValue(dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)[0]!)).toBe(1)
+    const durationPoint = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerDuration)[0]!
     expect(durationPoint.value).toMatchObject({ count: 1, sum: 5 })
   })
 
@@ -157,8 +157,8 @@ describe('trace metrics — closed catalog', () => {
     recordCacheLookup(unsafeCast<never>('not-a-bucket'), 'hit', false)
 
     const metrics = await reader.collectResourceMetrics()
-    expect(dataPointsOf(metrics, METRIC.ssrShellDuration)).toHaveLength(0)
-    expect(dataPointsOf(metrics, METRIC.cacheLookupCount)).toHaveLength(0)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.ssrShellDuration)).toHaveLength(0)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)).toHaveLength(0)
   })
 
   it('records declared SSR outcomes and cache buckets through the helpers', async () => {
@@ -168,8 +168,8 @@ describe('trace metrics — closed catalog', () => {
     recordCacheLookup('feed', 'miss', true)
 
     const metrics = await reader.collectResourceMetrics()
-    const ssr = dataPointsOf(metrics, METRIC.ssrStreamDuration)
-    const cache = dataPointsOf(metrics, METRIC.cacheLookupCount)
+    const ssr = dataPointsOf(metrics, TRACE_METRIC_NAMES.ssrStreamDuration)
+    const cache = dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)
     expect(ssr).toHaveLength(1)
     expect(ssr[0]!.attributes).toEqual({ 'ssr.outcome': 'aborted' })
     expect(cache).toHaveLength(1)
@@ -187,12 +187,12 @@ describe('trace metrics — closed catalog', () => {
     addHttpServerActive('GET', 1)
     addHttpServerActive('POST', 1)
     addHttpServerActive('GET', -1)
-    const active = upDownCounter(METRIC.httpServerActiveRequests)
+    const active = upDownCounter(TRACE_METRIC_NAMES.httpServerActiveRequests)
     active.add(Number.NaN, { 'http.request.method': 'GET' })
     active.add(1, { 'http.request.method': 'DELETE', 'http.route': '/posts/:slug' })
 
     const metrics = await reader.collectResourceMetrics()
-    const points = dataPointsOf(metrics, METRIC.httpServerActiveRequests)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerActiveRequests)
     const byMethod = new Map(points.map((point) => [point.attributes?.['http.request.method'], pointValue(point)]))
     expect(byMethod.get('GET')).toBe(1)
     expect(byMethod.get('POST')).toBe(1)
@@ -212,7 +212,7 @@ describe('trace metrics — closed catalog', () => {
     recordRumRelayOutcome(unsafeCast<never>('gate_closed'))
 
     const metrics = await reader.collectResourceMetrics()
-    const points = dataPointsOf(metrics, METRIC.rumRelayOutcomes)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.rumRelayOutcomes)
     const outcomes = points
       .map((point) => point.attributes?.['rum.relay.outcome'])
       .sort((a, b) => String(a).localeCompare(String(b)))
@@ -222,7 +222,7 @@ describe('trace metrics — closed catalog', () => {
   it('uses the same fixed three-key resource and no detector enrichment', async () => {
     await start()
 
-    counter(METRIC.cacheLookupCount).add(1, {
+    counter(TRACE_METRIC_NAMES.cacheLookupCount).add(1, {
       'cache.bucket': 'feed',
       'cache.result': 'hit',
       'cache.coalesced': false,
@@ -286,21 +286,21 @@ describe('trace metrics — lifecycle', () => {
 
   it('emits nothing after stop', async () => {
     const handle = await start()
-    counter(METRIC.cacheLookupCount).add(1, {
+    counter(TRACE_METRIC_NAMES.cacheLookupCount).add(1, {
       'cache.bucket': 'feed',
       'cache.result': 'hit',
       'cache.coalesced': false,
     })
-    const before = dataPointsOf(await reader.collectResourceMetrics(), METRIC.cacheLookupCount)
+    const before = dataPointsOf(await reader.collectResourceMetrics(), TRACE_METRIC_NAMES.cacheLookupCount)
     expect(before.length).toBe(1)
 
     await handle.shutdown()
-    counter(METRIC.cacheLookupCount).add(1, {
+    counter(TRACE_METRIC_NAMES.cacheLookupCount).add(1, {
       'cache.bucket': 'feed',
       'cache.result': 'hit',
       'cache.coalesced': false,
     })
 
-    expect(() => counter(METRIC.cacheLookupCount).add(1)).not.toThrow()
+    expect(() => counter(TRACE_METRIC_NAMES.cacheLookupCount).add(1)).not.toThrow()
   })
 })

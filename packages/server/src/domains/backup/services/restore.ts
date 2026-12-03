@@ -40,9 +40,6 @@ import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
 
 const log = getLogger('backup.service')
-
-export const MAX_BACKUP_FILE_SIZE = BACKUP_FILE_MAX_BYTES
-
 const SQLITE_MAGIC = Buffer.from('SQLite format 3\0', 'latin1')
 
 const DUCKDB_MAGIC_OFFSET = 8
@@ -66,7 +63,7 @@ export function hasDuckdbMagic(buffer: Buffer): boolean {
 }
 
 export function assertSqliteBackup(buffer: Buffer): void {
-  if (buffer.length > MAX_BACKUP_FILE_SIZE) {
+  if (buffer.length > BACKUP_FILE_MAX_BYTES) {
     throw new ActionFailure(400, descriptorFor('backup.error.fileTooLarge'))
   }
   if (!hasSqliteMagic(buffer)) {
@@ -172,7 +169,7 @@ function byteCounter(onBytes: (doneBytes: number) => void): Transform {
 }
 
 export async function stageBackup(source: Buffer | Readable, options: StageBackupOptions = {}): Promise<StagedBackup> {
-  const maxBytes = options.maxBytes ?? MAX_BACKUP_FILE_SIZE
+  const maxBytes = options.maxBytes ?? BACKUP_FILE_MAX_BYTES
   const dir = await mkdtemp(join(tmpdir(), RESTORE_TEMP_PREFIX))
   const uploadPath = join(dir, 'upload.bin')
   const rawPath = join(dir, 'payload')

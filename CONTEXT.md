@@ -107,30 +107,28 @@ _Avoid_: saving the locale first, reloading on a commit failure, a per-field sav
 
 ## Cache
 
-**Cache declaration**: one named bucket (og, calendar, avatar, imageMeta, searchResult, feed, sitemap, categories, tags,
-comments, githubRelease, githubAvatar): metadata in `@kobato/api/floor/settings/cache-registry.ts` (label, description,
-default prefix + TTL, tunable flag), behavior in `@kobato/server/infra/cache/registry.ts` (key shape, codec, write
-policy). Consumers use its db-free verbs (`through`, `get`/`set`/`remove`/`clear`, `throughMany`, generation counters),
-never `file-store`. Storage is `<storage.data>/cache`; content invalidates through `invalidateContent(event)`. _Avoid_:
-hand-rolled cache-aside, ad-hoc keys outside the behavior plane
+**Cache declaration**: one named bucket (og, calendar, avatar, searchResult, feed, sitemap, githubRelease, githubAvatar,
+imageVariant): metadata in `@kobato/api/floor/settings/cache-registry.ts` (label, description, default prefix + TTL,
+tunable flag), behavior in `@kobato/server/infra/cache/registry.ts` (key shape, codec, write policy). Consumers use its
+db-free verbs (`through`, `get`/`set`/`clear`, generation counters), never `file-store`. Storage is
+`<storage.data>/cache`; content invalidates through `invalidateContent(event)`. _Avoid_: hand-rolled cache-aside, ad-hoc
+keys outside the behavior plane
 
 **Locale representation**: localized server output keys on the reader dimension AND the settings generation:
 `feed`/`calendar` on `locale:APP_VERSION:settingsRevision:<content key>` (calendar adds the theme), `og` on
-`settingsRevision:<slug>-<input hash>`, `comments` on `<commentsRevision>:<limit>`, `sitemap` on its site-origin
-generation. Responses (plus `manifest.webmanifest`) are `Cache-Control: public, no-cache` with a strong ETag over the
-exact served bytes. `settingsRevision` is the SECTION-SCOPED, content-addressed generation
-(`@kobato/server/floor/settings/representation-scopes.ts`): one hash per
-`detail`/`listing`/`feed`/`calendar`/`og`/`manifest`/`comments` over exactly the sections that surface renders (secrets
+`settingsRevision:<slug>-<input hash>`, `sitemap` on `settingsRevision`. Responses (plus `manifest.webmanifest`) are
+`Cache-Control: public, no-cache` with a strong ETag over the exact served bytes. `settingsRevision` is the
+SECTION-SCOPED, content-addressed generation (`@kobato/server/floor/settings/representation-scopes.ts`): one hash per
+`detail`/`listing`/`feed`/`calendar`/`og`/`manifest`/`sitemap` over exactly the sections that surface renders (secrets
 excluded), so unrelated saves or credential rotation move nothing; the boot-unique `revision` is request identity /
-locale sync only. Bucket deletes by the `general`/`content`/`assets`/`sidebar`/`fonts`/`comments` handlers only reclaim
-orphans; correctness never depends on them or on waiting for in-flight renders. _Avoid_: locale-less keys, `max-age` on
-localized representations, generation counters for those buckets
+locale sync only. Bucket deletes by the `general`/`content`/`assets`/`sidebar`/`fonts` handlers only reclaim orphans;
+correctness never depends on them or on waiting for in-flight renders. _Avoid_: locale-less keys, `max-age` on localized
+representations, generation counters for those buckets
 
 **Content invalidation**: one door — `invalidateContent(event)` in `@kobato/server/domains/content/invalidate.ts` — owns
-the event → side-effect map (post: feed + taxonomy lists + sitemap + search generation; page: sitemap; category/tag:
-taxonomy list + whole feed bucket; comment: latest-comments list). Emitted from repo mutations for comments (two
-controllers bypass the services), service/lifecycle for posts, pages, taxonomies. _Avoid_: cache clears or `bumpCounter`
-called directly from mutation sites
+the event → side-effect map (post: clears `feed` and `sitemap`, bumps the `searchResult` counter; page: clears
+`sitemap`; category: clears `feed`; tag: clears `feed`). Emitted from the categories and tags services, the post and
+page descriptors, and scheduled publish. _Avoid_: cache clears or `bumpCounter` called directly from mutation sites
 
 ## Request pipeline
 

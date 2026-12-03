@@ -3,6 +3,7 @@ import type { ObservableGauge } from '@opentelemetry/api'
 import type { ELDHistogram } from 'node:perf_hooks'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __getLifecycleContainer, registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import {
   __resetTraceFacadeForTests,
@@ -10,7 +11,6 @@ import {
   isTraceActive,
   uninstallTraceDelegate,
 } from '@kobato/server/infra/trace/facade'
-import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { isTraceRuntimeRunning, startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import {
   isSqliteQueryTraceSubscribed,
@@ -81,14 +81,14 @@ describe('trace runtime lifecycle — event-loop observer failure', () => {
     expect(failed.enable).toHaveBeenCalledTimes(1)
     expect(failed.disable).toHaveBeenCalledTimes(1)
 
-    counter(METRIC.httpServerRequests).add(1, {
+    counter(TRACE_METRIC_NAMES.httpServerRequests).add(1, {
       'http.request.method': 'GET',
       'http.route': '/',
       'http.response.status_code': 200,
     })
     const metrics = await reader.collectResourceMetrics()
-    expect(dataPointsOf(metrics, METRIC.httpServerRequests)).toHaveLength(1)
-    expect(dataPointsOf(metrics, METRIC.eventLoopDelay)).toHaveLength(0)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.httpServerRequests)).toHaveLength(1)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.eventLoopDelay)).toHaveLength(0)
 
     await failedHandle.shutdown()
     expect(failed.disable).toHaveBeenCalledTimes(1)

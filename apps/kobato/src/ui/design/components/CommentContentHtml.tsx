@@ -1,4 +1,4 @@
-import { sanitizeHtml } from '@kobato/api/floor/sanitize/sanitize-html'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { useMemo } from 'react'
 
 import { cn } from '@/ui/design/lib/cn'
@@ -23,7 +23,7 @@ export interface CommentContentHtmlProps extends VariantProps<typeof commentCont
 }
 
 export function CommentContentHtml({ content, className, variant }: CommentContentHtmlProps) {
-  const clean = useMemo(() => sanitizeHtml(content ?? '', 'comment'), [content])
+  const clean = useMemo(() => sanitizeHtmlString(content ?? '', 'comment'), [content])
   return (
     <div
       className={cn(commentContentHtmlVariants({ variant }), className)}

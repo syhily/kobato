@@ -1,10 +1,7 @@
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  buildDefaultSectionPayloads,
-  SECTION_REGISTRY,
-  validateSectionDefaults,
-} from '@kobato/server/domains/settings/sections/registry'
+import { buildDefaultSectionPayloads, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 

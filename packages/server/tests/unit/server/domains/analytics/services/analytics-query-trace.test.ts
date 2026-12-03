@@ -4,8 +4,8 @@ import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { runAnalyticsQuery } from '@kobato/server/domains/analytics/services/analytics-sql'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
@@ -121,7 +121,7 @@ describe('trace duckdb — analytics SQL boundary', () => {
     await handle.forceFlush()
 
     const metrics = await reader.collectResourceMetrics()
-    const points = dataPointsOf(metrics, METRIC.dbOperationCount)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationCount)
     const attributes = points.map((point) => point.attributes)
     expect(attributes).toContainEqual({
       'db.engine': 'duckdb',
@@ -133,6 +133,6 @@ describe('trace duckdb — analytics SQL boundary', () => {
       'db.operation': 'export',
       'db.outcome': 'error',
     })
-    expect(dataPointsOf(metrics, METRIC.dbOperationDuration).length).toBeGreaterThan(0)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationDuration).length).toBeGreaterThan(0)
   })
 })

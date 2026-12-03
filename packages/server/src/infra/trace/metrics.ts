@@ -8,13 +8,11 @@ import type {
   RumRelayOutcome,
 } from '@kobato/server/infra/trace/sanitize'
 
-import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
+import { TRACE_METRIC_NAMES as METRIC } from '@kobato/server/floor/settings/telemetry/metrics'
 import { counter, histogram, upDownCounter } from '@kobato/server/infra/trace/facade'
 import { sanitizeAttributeValue } from '@kobato/server/infra/trace/sanitize'
 
-export const METRIC = TRACE_METRIC_NAMES
-
-export type MetricName = (typeof TRACE_METRIC_NAMES)[keyof typeof TRACE_METRIC_NAMES]
+export type MetricName = (typeof METRIC)[keyof typeof METRIC]
 
 type MetricKind = 'counter' | 'upDownCounter' | 'histogram' | 'gauge'
 

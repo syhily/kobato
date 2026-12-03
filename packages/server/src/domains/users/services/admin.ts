@@ -33,8 +33,6 @@ const log = getLogger('users.admin')
 
 export type UserSortOrder = AdminUsersSortOrder
 
-export type { AdminUserRow, AdminUsersListFilters }
-
 export async function countUsers(db: Database): Promise<number> {
   return countUsersOp(db)
 }

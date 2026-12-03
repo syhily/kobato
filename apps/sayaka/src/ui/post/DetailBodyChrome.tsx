@@ -4,7 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
-import { sanitizeHtml } from '@kobato/api/floor/sanitize/sanitize-html'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { PencilIcon } from 'lucide-react'
 import { type ReactNode, type RefObject, Suspense, useMemo } from 'react'
@@ -93,7 +93,7 @@ export function DetailBodyChrome({
   const publishedIso = date.toISOString()
   const updatedAt = updated ?? date
   const updatedIso = updatedAt.toISOString()
-  const cleanBodyHtml = useMemo(() => sanitizeHtml(bodyHtml, 'body'), [bodyHtml])
+  const cleanBodyHtml = useMemo(() => sanitizeHtmlString(bodyHtml, 'body'), [bodyHtml])
 
   return (
     <>

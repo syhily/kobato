@@ -18,12 +18,11 @@ const fileStoreMock = vi.hoisted(() => ({
 }))
 
 vi.mock('@kobato/server/infra/cache/file-store', () => fileStoreMock)
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import { get, through } from '@kobato/server/infra/cache/registry'
 import { __resetTraceFacadeForTests } from '@kobato/server/infra/trace/facade'
-import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf, pointValue } from '@kobato/test/in-memory-metric-reader'
 
@@ -162,7 +161,7 @@ describe('cache registry trace — lookup boundary', () => {
     expect(serialized).not.toContain('secret-payload')
 
     const metrics = await reader.collectResourceMetrics()
-    expect(dataPointsOf(metrics, METRIC.cacheLookupCount)).toHaveLength(1)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)).toHaveLength(1)
   })
 
   it('records the cache lookup count metric with the same closed attributes', async () => {
@@ -172,7 +171,7 @@ describe('cache registry trace — lookup boundary', () => {
     await handle.forceFlush()
 
     const metrics = await reader.collectResourceMetrics()
-    const points = dataPointsOf(metrics, METRIC.cacheLookupCount)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.cacheLookupCount)
     expect(points).toHaveLength(1)
     expect(points[0]!.attributes).toEqual({
       'cache.bucket': 'sitemap',
@@ -194,7 +193,7 @@ describe('cache registry trace — lookup boundary', () => {
     expect(loader).not.toHaveBeenCalled()
     expect(lookupSpans().map((span) => span.attributes['cache.result'])).toEqual(['hit', 'hit'])
 
-    const points = dataPointsOf(await reader.collectResourceMetrics(), METRIC.cacheLookupCount)
+    const points = dataPointsOf(await reader.collectResourceMetrics(), TRACE_METRIC_NAMES.cacheLookupCount)
     expect(points).toHaveLength(1)
     expect(points[0]!.attributes).toEqual({
       'cache.bucket': 'sitemap',

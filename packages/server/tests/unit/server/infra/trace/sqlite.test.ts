@@ -2,8 +2,8 @@ import type { ServerTraceRuntimeConfig, TraceConfigResolution } from '@kobato/se
 import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import {
   isSqliteQueryTraceSubscribed,
@@ -185,7 +185,7 @@ describe('trace sqlite — subscriber', () => {
     await handle.forceFlush()
 
     const metrics = await reader.collectResourceMetrics()
-    const points = dataPointsOf(metrics, METRIC.dbOperationCount)
+    const points = dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationCount)
     expect(points.length).toBeGreaterThanOrEqual(3)
     for (const point of points) {
       expect(point.attributes['db.engine']).toBe('sqlite')
@@ -193,7 +193,7 @@ describe('trace sqlite — subscriber', () => {
       expect(point.attributes['db.operation']).toEqual(expect.any(String))
       expect(Object.keys(point.attributes).sort()).toEqual(['db.engine', 'db.operation', 'db.outcome'])
     }
-    expect(dataPointsOf(metrics, METRIC.dbOperationDuration).length).toBeGreaterThan(0)
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.dbOperationDuration).length).toBeGreaterThan(0)
   })
 
   it('stops publishing after stopSqliteQueryTrace', async () => {

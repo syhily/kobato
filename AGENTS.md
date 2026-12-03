@@ -29,8 +29,9 @@ Package shape: `package.json`, `AGENTS.md` (required), `src/`, `tests/` mirrorin
 root (`drizzle/` for db). Naming is pinned by `apps/kobato/tests/arch/structure-conventions.test.ts`: `kebab-case.ts`
 modules, `PascalCase.tsx` components, `use-kebab-case.ts(x)` hooks, `*-context.tsx` contexts, `*.controller.ts`
 controllers; entity directories plural, mass nouns singular; no `index.ts` barrels and no re-exports (the exceptions are
-inkling's public barrel and the Playwright `fixtures.ts` re-export of `expect`); a new directory needs three or more
-sibling modules or a documented layer.
+inkling's public barrel and the Playwright `fixtures.ts` re-export of `expect`; the `server`, `api`, `db`, and `sdk`
+source trees are pinned re-export-free there); a new directory needs three or more sibling modules or a documented
+layer.
 
 Runtime facts:
 

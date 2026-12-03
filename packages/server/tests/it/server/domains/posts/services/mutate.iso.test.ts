@@ -16,7 +16,7 @@ const indexPostFromRevisionMock = vi.spyOn(
   await import('@kobato/server/domains/posts/services/search-index'),
   'indexPostFromRevision',
 )
-const removePostIndexMock = vi.spyOn(
+const removePostSearchIndexMock = vi.spyOn(
   await import('@kobato/db/sqlite/operations/content/post-search'),
   'removePostSearchIndex',
 )
@@ -262,14 +262,14 @@ describe('posts/services/mutate — unpublishPost', () => {
 
     expect(dto.published).toBe(false)
     expect(await indexRows()).toHaveLength(0)
-    expect(removePostIndexMock).toHaveBeenCalledTimes(1)
+    expect(removePostSearchIndexMock).toHaveBeenCalledTimes(1)
     expect(indexPostMock).not.toHaveBeenCalled()
     expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
   })
 
   it('swallows an index-removal failure', async () => {
     const { postId } = await seedPublishedPost('hello')
-    removePostIndexMock.mockImplementationOnce(() => {
+    removePostSearchIndexMock.mockImplementationOnce(() => {
       throw new Error('index down')
     })
 

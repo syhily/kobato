@@ -1,7 +1,7 @@
 import type { AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
 import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/api/floor/auth/roles'
-import { sanitizeHtml } from '@kobato/api/floor/sanitize/sanitize-html'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { ChevronRightIcon } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useState } from 'react'
@@ -156,7 +156,7 @@ function JsonDetailPanel({ row }: { row: AuditLogItemDto }) {
       {row.detailsHtml ? (
         <div
           className="[&>pre]:m-0 [&>pre]:rounded-none [&>pre]:border-0 [&>pre]:bg-transparent [&>pre]:px-4 [&>pre]:py-3 [&>pre]:text-xs [&>pre]:leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(row.detailsHtml, 'shiki') }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtmlString(row.detailsHtml, 'shiki') }}
         />
       ) : (
         <pre className="bg-muted/30 px-4 py-3 text-xs leading-relaxed">{JSON.stringify(row.details, null, 2)}</pre>

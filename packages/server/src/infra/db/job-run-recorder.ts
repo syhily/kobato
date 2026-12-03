@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { JOB_RUN_ERROR_PROCESS_RESTART, type JobRunStatus, type JobRunTrigger } from '@kobato/api/contracts/admin/jobs'
+import { JOB_RUN_ERROR_PROCESS_RESTART, type JobRunTrigger } from '@kobato/api/contracts/admin/jobs'
 import {
   finishJobRun as finishJobRunOp,
   latestJobRunsByTask as latestJobRunsByTaskOp,
@@ -114,6 +114,3 @@ export function latestJobRunsByTask(): Map<string, JobRunRow> {
 export function pruneJobRuns(db: Database, now: Date = new Date()): number {
   return pruneJobRunsOp(db, JOB_RUN_RETENTION_DAYS, JOB_RUN_KEEP_PER_TASK, now)
 }
-
-export type { JobRunRow }
-export type { JobRunStatus }

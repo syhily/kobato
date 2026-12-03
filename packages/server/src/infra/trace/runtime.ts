@@ -25,6 +25,7 @@ import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
 import type { MetricReader } from '@opentelemetry/sdk-metrics'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
@@ -36,7 +37,6 @@ import { activateFrontendGate, deactivateFrontendGate } from '@kobato/server/inf
 import { buildLogPipeline } from '@kobato/server/infra/trace/logs-runtime'
 import {
   isAllowedMetricName,
-  METRIC,
   metricKind,
   sanitizeMetricAttributes,
   sanitizeMetricValue,
@@ -456,7 +456,7 @@ function buildMetricPipeline(
     const gauge =
       observerHooks?.createGauge !== undefined
         ? observerHooks.createGauge(meter)
-        : meter.createObservableGauge(METRIC.eventLoopDelay, {
+        : meter.createObservableGauge(TRACE_METRIC_NAMES.eventLoopDelay, {
             description: 'Event loop delay mean',
             unit: 'ms',
           })

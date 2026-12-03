@@ -3,8 +3,8 @@ import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import type { Worker } from 'node:worker_threads'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
-import { METRIC } from '@kobato/server/infra/trace/metrics'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader, dataPointsOf } from '@kobato/test/in-memory-metric-reader'
 import { SpanStatusCode } from '@opentelemetry/api'
@@ -114,8 +114,8 @@ describe('trace image worker — pool boundary', () => {
     expect(JSON.stringify(image!.attributes)).not.toContain('1000')
 
     const metrics = await reader.collectResourceMetrics()
-    const queue = dataPointsOf(metrics, METRIC.imageQueueDuration)
-    const execution = dataPointsOf(metrics, METRIC.imageExecutionDuration)
+    const queue = dataPointsOf(metrics, TRACE_METRIC_NAMES.imageQueueDuration)
+    const execution = dataPointsOf(metrics, TRACE_METRIC_NAMES.imageExecutionDuration)
     expect(queue).toHaveLength(1)
     expect(execution).toHaveLength(1)
     expect(queue[0]!.attributes).toEqual({
@@ -155,7 +155,9 @@ describe('trace image worker — pool boundary', () => {
     expect(JSON.stringify(image!.attributes)).not.toContain('original.webp')
 
     const metrics = await reader.collectResourceMetrics()
-    expect(dataPointsOf(metrics, METRIC.imageExecutionDuration)[0]!.attributes['image.outcome']).toBe('error')
+    expect(dataPointsOf(metrics, TRACE_METRIC_NAMES.imageExecutionDuration)[0]!.attributes['image.outcome']).toBe(
+      'error',
+    )
 
     await pool.stop()
   })

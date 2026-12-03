@@ -1,5 +1,5 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
-import { searchPostSlugs } from '@kobato/db/sqlite/operations/content/post-search'
+import { removePostSearchIndex, searchPostSlugs } from '@kobato/db/sqlite/operations/content/post-search'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { clearAllTables, getTestDb } from '@kobato/db/tests/utils/integration-db'
@@ -25,6 +25,12 @@ async function seedScheduledPost(): Promise<void> {
     .returning({ id: post.id })
   await sqliteOf(db).insert(postSearchIndex).values({ postId: rows[0]!.id, plainText: 'Scheduled Test' })
 }
+
+describe('removePostSearchIndex', () => {
+  it('deletes the search index row without error', () => {
+    expect(() => removePostSearchIndex(db, 9999)).not.toThrow()
+  })
+})
 
 describe('searchPostSlugs', () => {
   it('excludes scheduled posts by default', async () => {

@@ -169,13 +169,6 @@ describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   })
 })
 
-describe('posts/services/search-index — removePostIndex', () => {
-  it('deletes the search index row without error', async () => {
-    const { removePostIndex } = await import('@kobato/server/domains/posts/services/search-index')
-    expect(() => removePostIndex(db, 9999)).not.toThrow()
-  })
-})
-
 describe('posts/services/search-reindex — reindexSearchBatch', () => {
   it('returns processed=0 when no posts match', async () => {
     const { reindexSearchBatch } = await import('@kobato/server/domains/posts/services/search-reindex')

@@ -86,8 +86,8 @@ metadata of their own.
   have), the private-address grammar. The server-only half (secrets, server catalogs, projections, telemetry protocol)
   is `@kobato/server/floor`.
 - `src/floor/sanitize/` — the isomorphic DOMPurify stack: per-strategy allowlists, the node engine (jsdom, the one node
-  exception in the package) and the browser engine, `sanitizeHtmlString` / `sanitizeHtml`, and `escape-html`. The client
-  bundle swaps the node engine through the sanitize engine alias (`tools/pack/src/vite/sanitize-engine-alias.ts`,
+  exception in the package) and the browser engine, `sanitizeHtmlString`, and `escape-html`. The client bundle swaps the
+  node engine through the sanitize engine alias (`tools/pack/src/vite/sanitize-engine-alias.ts`,
   `apps/kobato/tests/arch/client-bundle.test.ts`).
 
 ## Rules

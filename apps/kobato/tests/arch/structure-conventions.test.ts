@@ -37,6 +37,28 @@ function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
 
+const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
+
+function importedNamesOf(source: string): Set<string> {
+  const names = new Set<string>()
+  for (const match of source.matchAll(
+    /import\s+(?:type\s+)?(?:(\w+)\s*,\s*)?(?:\*\s+as\s+(\w+)|\{([^{}]*)\}|(\w+))\s*from\s*['"][^'"]*['"]/g,
+  )) {
+    for (const name of [match[1], match[2], match[4]]) {
+      if (name) {
+        names.add(name)
+      }
+    }
+    for (const item of match[3]?.split(',') ?? []) {
+      const parsed = LIST_ITEM_NAME.exec(item.trim())
+      if (parsed) {
+        names.add(parsed[2] ?? parsed[1])
+      }
+    }
+  }
+  return names
+}
+
 const UI_ROOT = 'apps/kobato/src/ui'
 
 const WEB_SRC_ROOTS = [
@@ -45,6 +67,8 @@ const WEB_SRC_ROOTS = [
   'apps/sayaka/src/ui',
   'packages/sdk/src/browser',
 ]
+
+const RE_EXPORT_FREE_ROOTS = ['packages/server/src', 'packages/api/src', 'packages/db/src', 'packages/sdk/src']
 
 function packageDirs(): string[] {
   const out: string[] = []
@@ -317,6 +341,45 @@ describe('structure conventions', () => {
         return !referenced.has(id)
       })
     expect(orphans, 'every contracts module has at least one importer — no dead wire vocabulary').toEqual([])
+  })
+
+  it('bans re-exports across the server, api, db, and sdk source trees', () => {
+    const offenders: string[] = []
+    for (const root of RE_EXPORT_FREE_ROOTS) {
+      for (const file of walk(`${REPO_ROOT}/${root}`)) {
+        if (!/\.tsx?$/.test(file)) {
+          continue
+        }
+        const source = stripComments(readFileSync(file, 'utf8'))
+        const rel = relative(REPO_ROOT, file)
+        if (
+          /\bexport\s+(?:type\s+)?\*(?:\s+as\s+\w+)?\s*from\s*['"]/.test(source) ||
+          /\bexport\s+(?:type\s+)?\{[^{};]*\}\s*from\s*['"]/.test(source)
+        ) {
+          offenders.push(`${rel} — re-export with a \`from\` clause`)
+          continue
+        }
+        const imported = importedNamesOf(source)
+        for (const match of source.matchAll(/\bexport\s+(?:type\s+)?\{([^{};]*)\}(?!\s*from)/g)) {
+          for (const item of match[1].split(',')) {
+            const parsed = LIST_ITEM_NAME.exec(item.trim())
+            if (parsed && imported.has(parsed[1])) {
+              offenders.push(`${rel} — from-less re-export of imported binding \`${parsed[1]}\``)
+            }
+          }
+        }
+        for (const match of source.matchAll(/\bexport\s+default\s+(?!(?:function|class|async)\b)(\w+)\s*;?\s*$/gm)) {
+          if (imported.has(match[1])) {
+            offenders.push(`${rel} — \`export default\` of imported binding \`${match[1]}\``)
+          }
+        }
+      }
+    }
+    expect(
+      offenders,
+      're-export statements are banned in packages/server/src, packages/api/src, packages/db/src, and packages/sdk/src — ' +
+        'import from the defining module instead',
+    ).toEqual([])
   })
 })
 

@@ -1,4 +1,4 @@
-import { sanitizeHtml } from '@kobato/api/floor/sanitize/sanitize-html'
+import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { type RefObject, useEffect } from 'react'
 
 const GAP = 8
@@ -38,7 +38,7 @@ export function useFootnotePreviews(containerRef: RefObject<HTMLElement | null>,
       for (const backref of clone.querySelectorAll('[data-footnote-backref]')) {
         backref.remove()
       }
-      popover.innerHTML = sanitizeHtml(clone.innerHTML, 'body')
+      popover.innerHTML = sanitizeHtmlString(clone.innerHTML, 'body')
 
       const rect = anchor.getBoundingClientRect()
       popover.hidden = false

@@ -189,13 +189,13 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
 - `post` → `/posts/:slug`, `page` → `/:slug`; both render the saved `bodyHtml` (NULL falls back to an on-the-fly
   projection). `visible=false` posts stay in archives, tags, search, the sitemap, and feeds; only home and random
   widgets exclude them. The draft gate — public-invisible when `status=draft` OR `publishedRevisionId=null` — is applied
-  through `domains/content/schemas/live-gate.ts` (`isLive` / `liveContentWhere`), never hand-assembled. The save
-  pipeline (`domains/content/lifecycle.ts`) computes the body projections best-effort (warn + NULL on failure). Slugs
-  are derived and resolved in `infra/slug/` — derivation romanises through pinyin and slugifies in strict mode, so a
-  derived slug is always `SLUG_PATTERN`-shaped or empty — and the same `deriveSlug` is injected as the document model's
-  `toSlug` wherever heading ids persist (the `lexical-projection` render options and `collectLexicalHeadings`), so saved
-  heading anchors and TOC slugs are derived slugs too; fence and in-transaction reservation live in the db operations
-  and a raced UNIQUE violation maps to 409. Image bytes live in the active storage backend — writes `activeBackend()`,
-  reads and deletes `backendFor(driver)`, fleet scans `allBackends()`; never import a backend directly. Every
-  state-mutating admin operation and auth lifecycle event records an audit entry after it succeeds (read-only never),
-  named kebab-case present-tense `<entity>_<verb>`.
+  through `domains/content/schemas/live-gate.ts` (`isLive`) and `@kobato/db/sqlite/operations/content/entity-meta`
+  (`liveEntityWhere`), never hand-assembled. The save pipeline (`domains/content/lifecycle.ts`) computes the body
+  projections best-effort (warn + NULL on failure). Slugs are derived and resolved in `infra/slug/` — derivation
+  romanises through pinyin and slugifies in strict mode, so a derived slug is always `SLUG_PATTERN`-shaped or empty —
+  and the same `deriveSlug` is injected as the document model's `toSlug` wherever heading ids persist (the
+  `lexical-projection` render options and `collectLexicalHeadings`), so saved heading anchors and TOC slugs are derived
+  slugs too; fence and in-transaction reservation live in the db operations and a raced UNIQUE violation maps to 409.
+  Image bytes live in the active storage backend — writes `activeBackend()`, reads and deletes `backendFor(driver)`,
+  fleet scans `allBackends()`; never import a backend directly. Every state-mutating admin operation and auth lifecycle
+  event records an audit entry after it succeeds (read-only never), named kebab-case present-tense `<entity>_<verb>`.

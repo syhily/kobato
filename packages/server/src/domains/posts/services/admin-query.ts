@@ -11,8 +11,6 @@ import {
 import { makeEntityAdminQuery } from '@kobato/server/domains/content/entities/admin-query'
 import { postDescriptor } from '@kobato/server/domains/posts/descriptor'
 
-export type { PostListFilters }
-
 export const listPostMetas = listPostMetasOp
 export const countPostMetas = countPostMetasOp
 

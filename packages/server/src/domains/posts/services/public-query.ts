@@ -16,8 +16,6 @@ import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { buildPublicPostFilters, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 
-export type { PublicPostFilters, SitemapPostRow }
-
 export type ListPublicPostsFilters = PublicPostFilters
 
 export async function listPublicPosts(

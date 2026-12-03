@@ -1,5 +1,5 @@
 import type { Database } from '@kobato/db/sqlite/database'
-import type { VerificationPurpose } from '@kobato/db/sqlite/operations/identity/veification'
+import type { VerificationPurpose } from '@kobato/db/sqlite/operations/identity/verification'
 
 import {
   consumeSignInOtp,
@@ -8,7 +8,7 @@ import {
   purgeExpiredVerifications,
   revokeVerificationsFor,
   upsertVerification,
-} from '@kobato/db/sqlite/operations/identity/veification'
+} from '@kobato/db/sqlite/operations/identity/verification'
 import { generateToken, sha256, TOKEN_LEN_RE } from '@kobato/server/infra/crypto/tokens'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'

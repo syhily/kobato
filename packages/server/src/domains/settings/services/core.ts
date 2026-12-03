@@ -6,14 +6,11 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
 
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { securitySection } from '@kobato/api/floor/settings/sections/security'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
-import {
-  SECTION_REGISTRY,
-  sectionWriteSchema,
-  validateSectionDefaults,
-} from '@kobato/server/domains/settings/sections/registry'
+import { sectionWriteSchema, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { applySectionPatch, encryptSecretsInRow } from '@kobato/server/domains/settings/services/secrets-write'
