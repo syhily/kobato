@@ -1,11 +1,9 @@
 import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { BlogSettingsBundle, RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
-import type { Database } from '@kobato/db/sqlite/database'
-import type { BlogSession, SessionUser } from '@kobato/server/domains/auth/session-storage'
+import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
+import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 import type { CommentTokenCookie } from '@kobato/server/domains/comments/services/comment-token'
-import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
-import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
+import type { RequestContext } from '@kobato/server/http/request-context'
 import type { Meta, RouterContract } from '@orpc/contract'
 import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
 import type { StandardHandlerInterceptor } from '@orpc/server/standard'
@@ -44,17 +42,9 @@ import { ratelimit } from '@orpc/ratelimit'
 import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError, ValidationError } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
-export interface HandlerContext {
+export interface HandlerContext extends Omit<RequestContext, 'url' | 'cspNonce'> {
   request: Request
-  requestFacts: RequestFacts
-  session: BlogSession
-  viewer: SessionUser | null
-  clientAddress: string
   responseHeaders: Headers
-  markSessionDirty(): void
-  db: Database
-  settings: BlogSettingsBundle | null
-  localization: AppLocalization
 }
 
 export interface AuthedHandlerContext extends Omit<HandlerContext, 'viewer'> {

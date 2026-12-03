@@ -14,5 +14,5 @@ export interface RequestContext {
   cspNonce: string
   readonly settings: BlogSettingsBundle | null
   readonly localization: AppLocalization
-  markSessionDirty(): void
+  markSessionDirty: () => void
 }

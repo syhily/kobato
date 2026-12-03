@@ -89,7 +89,7 @@ export function createApiApp(): Hono<Env> {
       viewer: rc.viewer,
       clientAddress: rc.clientAddress,
       responseHeaders,
-      markSessionDirty: () => rc.markSessionDirty(),
+      markSessionDirty: rc.markSessionDirty,
       db: rc.db,
       settings: rc.settings,
       localization: rc.localization,

@@ -162,10 +162,11 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
   first read. Anonymous requests get the `__csrf` double-submit cookie minted on safe methods (unless the path is under
   the mounting app's `cookieExemptPrefixes`) and, regardless of method, on every public-read RPC path. Same-session
   mutations call `markSessionDirty()`; the middleware commits `Set-Cookie` after the response — the only commit point —
-  and `HandlerContext.responseHeaders` is merged in by the `/rpc/*` mount. The session container is Kobato-owned over
-  `infra/http/signed-cookie.ts`; its cookie wire format is byte-compatible with the historical React Router one in both
-  directions (oracle suites in `tests/unit/server/domains/auth/`), and a signed sid with no live row starts a FRESH
-  session.
+  and `HandlerContext.responseHeaders` is merged in by the `/rpc/*` mount. `HandlerContext` is derived from
+  `RequestContext` at the type level, so a new fact fails to compile until it is projected. The session container is
+  Kobato-owned over `infra/http/signed-cookie.ts`; its cookie wire format is byte-compatible with the historical React
+  Router one in both directions (oracle suites in `tests/unit/server/domains/auth/`), and a signed sid with no live row
+  starts a FRESH session.
 - Two embedded engines, zero services. Server source never imports `node:sqlite`/Drizzle, constructs SQL, or touches a
   native client: it passes the opaque `Database`/`DatabaseHandle` tokens to `@kobato/db/sqlite/operations/*`, and every
   transaction runs inside a db operation with sync callbacks (`db.transaction(async …)` is a compile error). Analytics
