@@ -4,7 +4,7 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@aws-sdk/client-s3': ^3.1183.0
+  '@aws-sdk/client-s3': ^3.1184.0
   '@base-ui/react': ^1.9.0
   '@chenglou/pretext': ^1.0.0
   '@codemirror/autocomplete': ^6.20.4
@@ -25,18 +25,18 @@ catalog:
   '@formatjs/intl': ^6.2.1
   '@hono/node-server': ^2.1.11
   '@hono/vite-dev-server': ^0.26.1
-  '@lexical/clipboard': ^0.53.0
-  '@lexical/headless': ^0.53.0
-  '@lexical/html': ^0.53.0
-  '@lexical/link': ^0.53.0
-  '@lexical/list': ^0.53.0
-  '@lexical/markdown': ^0.53.0
-  '@lexical/react': ^0.53.0
-  '@lexical/rich-text': ^0.53.0
-  '@lexical/selection': ^0.53.0
-  '@lexical/table': ^0.53.0
-  '@lexical/text': ^0.53.0
-  '@lexical/utils': ^0.53.0
+  '@lexical/clipboard': ^0.54.0
+  '@lexical/headless': ^0.54.0
+  '@lexical/html': ^0.54.0
+  '@lexical/link': ^0.54.0
+  '@lexical/list': ^0.54.0
+  '@lexical/markdown': ^0.54.0
+  '@lexical/react': ^0.54.0
+  '@lexical/rich-text': ^0.54.0
+  '@lexical/selection': ^0.54.0
+  '@lexical/table': ^0.54.0
+  '@lexical/text': ^0.54.0
+  '@lexical/utils': ^0.54.0
   '@lezer/highlight': ^1.2.5
   '@maxmind/geoip2-node': ^7.1.0
   '@mdx-js/rollup': ^3.1.1
@@ -45,16 +45,16 @@ catalog:
   '@number-flow/react': ^0.6.2
   '@openobserve/browser-rum-slim': ^0.4.3
   '@opentelemetry/api': ^1.10.0
-  '@opentelemetry/context-async-hooks': ^3.1.1
-  '@opentelemetry/core': ^3.1.1
-  '@opentelemetry/exporter-logs-otlp-http': ^0.301.2
-  '@opentelemetry/exporter-metrics-otlp-http': ^0.301.2
-  '@opentelemetry/exporter-trace-otlp-http': ^0.301.2
-  '@opentelemetry/instrumentation': ^0.301.2
-  '@opentelemetry/resources': ^3.1.1
-  '@opentelemetry/sdk-logs': ^3.1.1
-  '@opentelemetry/sdk-metrics': ^3.1.1
-  '@opentelemetry/sdk-trace': ^3.1.1
+  '@opentelemetry/context-async-hooks': ^3.1.2
+  '@opentelemetry/core': ^3.1.2
+  '@opentelemetry/exporter-logs-otlp-http': ^0.302.0
+  '@opentelemetry/exporter-metrics-otlp-http': ^0.302.0
+  '@opentelemetry/exporter-trace-otlp-http': ^0.302.0
+  '@opentelemetry/instrumentation': ^0.302.0
+  '@opentelemetry/resources': ^3.1.2
+  '@opentelemetry/sdk-logs': ^3.1.2
+  '@opentelemetry/sdk-metrics': ^3.1.2
+  '@opentelemetry/sdk-trace': ^3.1.2
   '@orpc/client': ^2.0.0-beta.54
   '@orpc/contract': ^2.0.0-beta.54
   '@orpc/opentelemetry': ^2.0.0-beta.54
@@ -111,9 +111,9 @@ catalog:
   intl-messageformat: ^12.2.1
   jsdom: ^31.0.1
   katex: ^0.19.1
-  lexical: ^0.53.0
+  lexical: ^0.54.0
   lint-staged: ^17.6.3
-  lucide-react: ^1.86.0
+  lucide-react: ^1.87.0
   lunar-typescript: ^1.8.7
   markdown-it: ^15.0.3
   markdown-it-footnote: ^4.0.0
@@ -124,7 +124,7 @@ catalog:
   medium-zoom: ^1.1.2
   motion: ^14.14.0
   node-device-detector: ^2.2.9
-  nodemailer: ^10.6.2
+  nodemailer: ^10.6.3
   opencc-js: ^1.4.2
   oxc-transform-react: ^0.158.0
   oxfmt: ^0.81.0
@@ -135,14 +135,14 @@ catalog:
   pinyin-pro: ^3.29.5
   qrcode.react: ^4.2.0
   react: ^19.3.1
-  react-colorful: ^5.8.2
+  react-colorful: ^5.9.0
   react-day-picker: ^10.0.2
   react-dom: ^19.3.1
   react-hook-form: ^7.92.0
   react-intl: ^12.2.3
   react-router: ^8.5.3
-  rolldown: ^1.3.4
-  rolldown-plugin-dts: ^0.30.3
+  rolldown: ^1.4.0
+  rolldown-plugin-dts: ^0.30.4
   sharp: ^0.35.6
   shiki: ^4.6.0
   sonner: ^2.0.8
