@@ -74,10 +74,14 @@ describe('server/domains/settings/services/core', () => {
       const error = await updateBlogSettingsSection(db, 'limits', {}, null).catch((e: unknown) => e)
 
       expect(error).toBeInstanceOf(DomainError)
-      expect(assertInstance(error, DomainError).code).toBe('INTERNAL_SERVER_ERROR')
-      expect(assertInstance(error, DomainError).message).toBe(
-        'blog.limits defaults invalid at `maxRequestBodySize`: Invalid input: expected number, received NaN',
-      )
+      const failure = assertInstance(error, DomainError)
+      expect(failure.code).toBe('INTERNAL_SERVER_ERROR')
+      expect(failure.descriptor.messageKey).toBe('admin.settings.errors.defaultsInvalid')
+      expect(failure.descriptor.params).toEqual({
+        scope: 'blog.limits',
+        path: 'maxRequestBodySize',
+        message: 'Invalid input: expected number, received NaN',
+      })
     } finally {
       mutableRegistry.limits = original
     }

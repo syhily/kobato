@@ -2765,6 +2765,7 @@ export const uiMessagesEnUS = {
   'admin.editor.cards.music.placeholder': 'Music player · click to choose a song',
   'admin.editor.cards.music.placeholderResolved': 'Music player · {playerId} (resolved on save)',
   'admin.editor.math.renderFailed': 'Could not render the formula',
+  'admin.editor.math.renderFailedDetail': 'Could not render the formula: {message}',
   'admin.editor.upload.failed': 'Image upload failed',
   'admin.editor.persist.saveFailed': 'Save failed',
   'admin.editor.persist.saveBodyFailed': 'Failed to save the body',
@@ -2899,6 +2900,9 @@ export const uiMessagesEnUS = {
   'admin.settings.errors.notInstalled': 'The site has not finished installation.',
   'admin.settings.errors.incompleteSections':
     'The settings data is incomplete; these sections are missing: {sections}. The install flow should have written every row, so this usually means a row was deleted manually. Re-run the install flow or restore from a backup.',
+  'admin.settings.errors.defaultsInvalid': 'The built-in defaults for {scope} failed validation ({path}): {message}',
+  'admin.settings.errors.projectionInvalid':
+    'The {section} settings do not match the shape the admin panel expects ({path}): {message}',
   'admin.settings.comments.error.mirrorInvalid': 'The mirror must be a known Gravatar mirror HTTPS URL',
   'admin.settings.comments.error.duplicateSource': 'Avatar sources cannot repeat',
   'admin.settings.socials.error.fixedType': '{network} always uses the `{type}` display mode',
@@ -2976,6 +2980,7 @@ export const uiMessagesEnUS = {
   'content.error.slugReserved': 'slug "{slug}" is a reserved site path.',
   'content.error.slugUnderivable':
     'Could not derive a slug from the {source, select, title {title} name {name} other {input}}; enter one manually.',
+  'feeds.error.scopeConflict': 'A feed cannot specify both a category and a tag.',
   'comments.error.idInvalid': 'The comment ID must be numeric',
   'comments.error.targetPageMissing': "System error: the comment's target page does not exist.",
   'comments.error.userCreateFailed': 'System error: the user could not be created.',
@@ -3010,6 +3015,8 @@ export const uiMessagesEnUS = {
   'webmentions.error.rejected': 'Rejected Webmentions are no longer verified.',
   'webmentions.error.hidden': 'A hidden Webmention can only be restored by re-verification.',
   'webmentions.error.queueFull': 'The Webmention queue is full. Please try again later.',
+  'webmentions.error.verifyFailed':
+    'The Webmention could not be verified because of an unexpected error. Check the server logs for details.',
   'webmentions.error.sourceInvalid': 'source must be a valid http(s) URL',
   'webmentions.error.targetNotFound': 'target is not a resource on this site',
   'webmentions.error.sourceNotLinking': 'source does not link to target',

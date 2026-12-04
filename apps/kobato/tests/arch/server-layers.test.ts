@@ -148,6 +148,17 @@ describe('server layers', () => {
     ).toEqual([])
   })
 
+  it('references rawMessageDescriptor only in infra/http/errors — the update*Meta id guards are the last audited exception', () => {
+    const files = walk(SERVER_SRC, [])
+      .filter((file) => stripComments(readFileSync(file, 'utf8')).includes('rawMessageDescriptor'))
+      .map((file) => relative(SERVER_SRC, file))
+      .sort()
+    expect(
+      files,
+      "the raw passthrough wraps text kobato did not author — a throw site carries descriptorFor(…) or the code's default descriptor; drop a row once its file stops referencing the passthrough",
+    ).toEqual(['domains/pages/services/mutate.ts', 'domains/posts/services/mutate.ts', 'infra/http/errors.ts'])
+  })
+
   it('infra imports no domains/http/render/bootstrap module', () => {
     const banned = new Set(['domains', 'http', 'render', 'bootstrap'])
     const offenders = offendersOf(

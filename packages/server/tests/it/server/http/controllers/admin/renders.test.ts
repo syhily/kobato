@@ -77,14 +77,13 @@ describe('adminRendersRouter.math', () => {
     expect(res.mathml).toContain('<math')
   })
 
-  it('returns the KaTeX error as a raw-text descriptor instead of throwing', async () => {
+  it('returns the KaTeX error inside the typed render-failed descriptor instead of throwing', async () => {
     const ctx = makeAuthedCtx({ db })
     const res = await call(adminRendersRouter.math, { tex: '\\frac{1' }, { context: ctx })
     expect(res.mathml).toBe('')
-    expect(res.error).toMatchObject({
-      messageKey: 'error.api.rawMessage',
-    })
+    expect(res.error?.messageKey).toBe('admin.editor.math.renderFailedDetail')
     expect(res.error?.params?.message).toContain('KaTeX')
+    expect(res.error?.fallbackMessage).toBe(`Could not render the formula: ${res.error?.params?.message}`)
   })
 
   it('uses the typed render-failed descriptor for a non-Error throw', async () => {

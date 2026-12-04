@@ -17,6 +17,15 @@ function bundleWithSecrets(): BlogSettingsBundle {
   return bundle
 }
 
+function thrownDomainError(fn: () => unknown): DomainError {
+  try {
+    fn()
+  } catch (error) {
+    return assertInstance(error, DomainError)
+  }
+  throw new Error('Expected the function to throw')
+}
+
 describe('projectSectionForAdmin', () => {
   it('projects the mail section into the loader shape with masks instead of secrets', () => {
     const bundle = bundleWithSecrets()
@@ -69,18 +78,33 @@ describe('projectSectionForAdmin', () => {
     expect(projected).toEqual(bundle.security)
   })
 
-  it('fails loudly with a DomainError when the projected slice drifts from the schema', () => {
+  it('reports a section missing from the bundle through the incomplete-settings descriptor', () => {
+    const bundle = bundleWithSecrets()
+    bundle.mail = null
+
+    const error = thrownDomainError(() => projectSectionForAdmin('mail', bundle, computeSecretMasks(bundle)))
+
+    expect(error.code).toBe('INTERNAL_SERVER_ERROR')
+    expect(error.descriptor.messageKey).toBe('admin.settings.errors.incompleteSections')
+    expect(error.descriptor.params).toEqual({ sections: 'mail' })
+  })
+
+  it('fails loudly with a typed DomainError when the projected slice drifts from the schema', () => {
     const bundle = bundleWithSecrets()
     bundle.limits = { ...bundle.limits!, maxRequestBodySize: unsafeCast<number>('ten') }
 
-    expect(() => projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle))).toThrow(DomainError)
-    try {
-      projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle))
-      expect.unreachable()
-    } catch (e) {
-      expect(e).toBeInstanceOf(DomainError)
-      expect(assertInstance(e, DomainError).code).toBe('INTERNAL_SERVER_ERROR')
-      expect(assertInstance(e, DomainError).message).toContain('admin projection shape validation failed (limits)')
-    }
+    const error = thrownDomainError(() => projectSectionForAdmin('limits', bundle, computeSecretMasks(bundle)))
+
+    expect(error.code).toBe('INTERNAL_SERVER_ERROR')
+    expect(error.descriptor).toEqual({
+      messageKey: 'admin.settings.errors.projectionInvalid',
+      params: {
+        section: 'limits',
+        path: 'maxRequestBodySize',
+        message: 'Invalid input: expected number, received NaN',
+      },
+      fallbackMessage:
+        'The limits settings do not match the shape the admin panel expects (maxRequestBodySize): Invalid input: expected number, received NaN',
+    })
   })
 })

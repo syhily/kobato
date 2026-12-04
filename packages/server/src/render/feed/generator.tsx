@@ -16,7 +16,7 @@ import {
 } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { getTagsByNames, resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { getBlogSettingsBundleSync, requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { Feed } from 'feed'
 
 export interface FeedOptions {
@@ -45,7 +45,7 @@ export async function generateFeeds(db: Database, options: FeedOptions) {
   const branding = (options.settings === undefined ? getBlogSettingsBundleSync() : options.settings)?.assets?.branding
   const { category, tag, locale } = options
   if (category !== undefined && tag !== undefined) {
-    throw new DomainError('BAD_REQUEST', rawMessageDescriptor('Category and tag cannot be specified at the same time'))
+    throw new DomainError('BAD_REQUEST', descriptorFor('feeds.error.scopeConflict'))
   }
   const feedPosts = await selectFeedPosts(
     db,

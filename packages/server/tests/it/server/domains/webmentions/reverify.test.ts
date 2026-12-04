@@ -18,7 +18,7 @@ import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 const mockFetch = installFetch()
@@ -260,6 +260,26 @@ describe('integration / manual re-verification (admin)', () => {
 
   it('404s on an unknown id', async () => {
     await expect(reverifyWebmention(db, '999999')).rejects.toThrow()
+  })
+
+  it('answers an unexpected verification error through the typed descriptor and keeps the raw detail on the row', async () => {
+    await seedLivePost()
+    const id = await seedMention({ status: 'hidden', verificationStatus: 'failed', lastError: 'old error' })
+    const receive = await import('@kobato/server/domains/webmentions/receive')
+    const verifySource = vi
+      .spyOn(receive, 'verifyWebmentionSource')
+      .mockRejectedValueOnce(new TypeError('unexpected boom'))
+    try {
+      await expect(reverifyWebmention(db, id.toString())).rejects.toMatchObject({
+        code: 'BAD_REQUEST',
+        descriptor: { messageKey: 'webmentions.error.verifyFailed' },
+      })
+    } finally {
+      verifySource.mockRestore()
+    }
+
+    const row = await rowOf(id)
+    expect(row.lastError).toBe('unexpected boom')
   })
 
   it('refuses to re-verify a rejected row (terminal state)', async () => {

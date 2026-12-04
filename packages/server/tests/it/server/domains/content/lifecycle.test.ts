@@ -143,6 +143,23 @@ describe('content/lifecycle — saveBody validation', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
     expect(await allRevisions()).toHaveLength(0)
   })
+
+  it('maps a meta row that vanished before the save to the typed not-found descriptor', async () => {
+    const { adapter } = makeAdapter({ id: 424242, publishedRevisionId: null })
+
+    await expect(
+      saveBody(
+        db,
+        adapter,
+        { entityId: 424242, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
+        'draft',
+      ),
+    ).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'post' } },
+    })
+    expect(await allRevisions()).toHaveLength(0)
+  })
 })
 
 describe('content/lifecycle — saveBody degraded sync', () => {

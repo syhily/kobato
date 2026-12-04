@@ -6,6 +6,7 @@ import {
   resolveStoredEncryptionPassword,
   wireBackupEncryption,
 } from '@kobato/server/domains/backup/services/backup'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { afterEach, describe, expect, it } from 'vitest'
 
 describe('services/backup — key validation', () => {
@@ -56,7 +57,7 @@ describe('services/backup — encryption resolver (fail closed on misconfigurati
   it('declines a misconfigured resolver into the password prompt (restore path never 500s)', () => {
     wireBackupEncryption({
       resolveEncryptionPassword: () => {
-        throw new BackupEncryptionMisconfiguredError('enabled but passwordless')
+        throw new BackupEncryptionMisconfiguredError(descriptorFor('backup.error.encryptionMisconfigured'))
       },
     })
     expect(resolveStoredEncryptionPassword()).toBeNull()
@@ -72,14 +73,6 @@ describe('services/backup — encryption resolver (fail closed on misconfigurati
     expect(error.descriptor).toEqual({
       messageKey: 'backup.error.encryptionMisconfigured',
       fallbackMessage: 'Backup encryption is enabled but no password is stored.',
-    })
-
-    const legacy = new BackupEncryptionMisconfiguredError('enabled but passwordless')
-    expect(legacy.message).toBe('enabled but passwordless')
-    expect(legacy.descriptor).toEqual({
-      messageKey: 'error.api.rawMessage',
-      params: { message: 'enabled but passwordless' },
-      fallbackMessage: 'enabled but passwordless',
     })
   })
 

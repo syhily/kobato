@@ -17,7 +17,7 @@ import { createBackupCipher } from '@kobato/server/domains/backup/services/crypt
 import { createTarReadStream } from '@kobato/server/domains/backup/services/tar'
 import { CONFIG_FILE_NAME, resolveConfigFilePath } from '@kobato/server/infra/config'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { ActionFailure, DomainError, descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { ActionFailure, DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend, allBackends, backendFor } from '@kobato/server/infra/storage/registry'
 import { randomBytes } from 'node:crypto'
@@ -116,10 +116,9 @@ export function resetBackupEncryption(): void {
 export class BackupEncryptionMisconfiguredError extends Error {
   readonly descriptor: ErrorMessageDescriptor
 
-  constructor(descriptor: ErrorMessageDescriptor | string) {
-    const resolved = typeof descriptor === 'string' ? rawMessageDescriptor(descriptor) : descriptor
-    super(resolved.fallbackMessage)
-    this.descriptor = resolved
+  constructor(descriptor: ErrorMessageDescriptor) {
+    super(descriptor.fallbackMessage)
+    this.descriptor = descriptor
     this.name = 'BackupEncryptionMisconfiguredError'
   }
 }

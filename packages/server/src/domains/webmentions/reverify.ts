@@ -16,7 +16,7 @@ import {
 import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { verifyWebmentionSource } from '@kobato/server/domains/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
-import { descriptorFor, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.reverify')
@@ -37,6 +37,9 @@ async function checkRow(db: Database, row: WebmentionRow): Promise<VerifyOutcome
     const { meta, type } = await verifyWebmentionSource(row.sourceUrl, target.canonicalUrl)
     return { ok: true, meta, type }
   } catch (error) {
+    if (!(error instanceof DomainError)) {
+      log.warn('Webmention verification threw an unexpected error', { id: row.id, error })
+    }
     return {
       ok: false,
       error: error instanceof Error ? error.message : String(error),
@@ -91,7 +94,7 @@ export async function reverifyWebmention(db: Database, id: string): Promise<Webm
       count: 'manual',
       hideStreak: WEBMENTION_HIDE_STREAK,
     })
-    throw new DomainError('BAD_REQUEST', outcome.descriptor ?? rawMessageDescriptor(outcome.error))
+    throw new DomainError('BAD_REQUEST', outcome.descriptor ?? descriptorFor('webmentions.error.verifyFailed'))
   }
   const updated = await applyWebmentionReverifySuccess(db, row.id, {
     ...outcome.meta,

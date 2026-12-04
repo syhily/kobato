@@ -4,6 +4,8 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
+import { toWireError } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -160,9 +162,14 @@ describe('services/feed — generateFeeds (channel envelope)', () => {
     expect(feeds.atom).toContain('/tags/react/feed')
   })
 
-  it('rejects calls that pass both category and tag', async () => {
-    await expect(generateFeeds(db, { locale: 'zh-CN', category: 'tech', tag: 'react' })).rejects.toThrow(
-      /at the same time/,
-    )
+  it('rejects calls that pass both category and tag through the typed scope-conflict descriptor', async () => {
+    const conflict = generateFeeds(db, { locale: 'zh-CN', category: 'tech', tag: 'react' })
+
+    await expect(conflict).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      descriptor: { messageKey: 'feeds.error.scopeConflict' },
+    })
+    const wire = toWireError(await conflict.catch((error: unknown) => error), createServerTranslator('zh-CN'))
+    expect(wire.message).toBe('Feed 不能同时指定分类和标签。')
   })
 })

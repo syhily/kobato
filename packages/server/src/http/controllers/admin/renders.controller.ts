@@ -5,7 +5,7 @@ import { recordAuditEventFromContext } from '@kobato/server/domains/audit/servic
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
 import { reindexSearchBatch } from '@kobato/server/domains/posts/services/search-reindex'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import katex from 'katex'
 
@@ -26,7 +26,10 @@ const math = impl.math.handler(async ({ input }): Promise<RenderMathOutput> => {
   } catch (err) {
     return {
       mathml: '',
-      error: err instanceof Error ? rawMessageDescriptor(err.message) : descriptorFor('admin.editor.math.renderFailed'),
+      error:
+        err instanceof Error
+          ? descriptorFor('admin.editor.math.renderFailedDetail', { message: err.message })
+          : descriptorFor('admin.editor.math.renderFailed'),
     }
   }
 })

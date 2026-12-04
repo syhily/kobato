@@ -2,17 +2,17 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { buildDefaultSectionPayloads, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
-const CORRUPT_LIMITS_MESSAGE =
-  'blog.limits defaults invalid at `maxRequestBodySize`: Invalid input: expected number, received NaN'
+const CORRUPT_LIMITS_MESSAGE = 'Invalid input: expected number, received NaN'
 
-function thrownMessage(fn: () => unknown): string {
+function thrown(fn: () => unknown): unknown {
   try {
     fn()
   } catch (error) {
-    return assertInstance(error, Error).message
+    return error
   }
   throw new Error('Expected the function to throw')
 }
@@ -32,13 +32,22 @@ describe('server/domains/settings/sections/registry', () => {
     const original = SECTION_REGISTRY.limits
     mutableRegistry.limits = { ...original, defaults: { maxRequestBodySize: 'ten' } }
     try {
-      const fromBuilder = thrownMessage(() => buildDefaultSectionPayloads())
-      const fromValidator = thrownMessage(() =>
-        validateSectionDefaults({ ...original, defaults: { maxRequestBodySize: 'ten' } }),
+      const fromBuilder = assertInstance(
+        thrown(() => buildDefaultSectionPayloads()),
+        DomainError,
+      )
+      const fromValidator = assertInstance(
+        thrown(() => validateSectionDefaults({ ...original, defaults: { maxRequestBodySize: 'ten' } })),
+        DomainError,
       )
 
-      expect(fromBuilder).toBe(fromValidator)
-      expect(fromBuilder).toBe(CORRUPT_LIMITS_MESSAGE)
+      expect(fromBuilder.code).toBe('INTERNAL_SERVER_ERROR')
+      expect(fromBuilder.descriptor).toEqual(fromValidator.descriptor)
+      expect(fromBuilder.descriptor).toEqual({
+        messageKey: 'admin.settings.errors.defaultsInvalid',
+        params: { scope: 'blog.limits', path: 'maxRequestBodySize', message: CORRUPT_LIMITS_MESSAGE },
+        fallbackMessage: `The built-in defaults for blog.limits failed validation (maxRequestBodySize): ${CORRUPT_LIMITS_MESSAGE}`,
+      })
     } finally {
       mutableRegistry.limits = original
     }

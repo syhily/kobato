@@ -476,7 +476,10 @@ describe('auth/primitives — establishLoginSession & logout', () => {
         new Request('http://localhost/'),
         '1.1.1.1',
       ),
-    ).rejects.toThrow(/role/)
+    ).rejects.toMatchObject({
+      code: 'INTERNAL_SERVER_ERROR',
+      descriptor: { messageKey: 'error.api.internal' },
+    })
   })
 
   it('establishes a login, writes the session row, then logout clears it', async () => {

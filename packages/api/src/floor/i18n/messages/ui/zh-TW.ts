@@ -2642,6 +2642,7 @@ export const uiMessagesZhTW = {
   'admin.editor.cards.music.placeholder': '音樂播放器 · 點擊選擇歌曲',
   'admin.editor.cards.music.placeholderResolved': '音樂播放器 · {playerId}（儲存時解析）',
   'admin.editor.math.renderFailed': '公式渲染失敗',
+  'admin.editor.math.renderFailedDetail': '公式渲染失敗：{message}',
   'admin.editor.upload.failed': '圖片上傳失敗',
   'admin.editor.persist.saveFailed': '儲存失敗',
   'admin.editor.persist.saveBodyFailed': '儲存正文失敗',
@@ -2769,6 +2770,8 @@ export const uiMessagesZhTW = {
   'admin.settings.errors.notInstalled': '站點尚未完成安裝。',
   'admin.settings.errors.incompleteSections':
     '設定資料不完整，缺少以下 section：{sections}。安裝流程本應寫入所有設定列，因此這通常意味著某列被手動刪除。請重新執行安裝流程或從備份還原。',
+  'admin.settings.errors.defaultsInvalid': '{scope} 的內建預設值驗證失敗（{path}）：{message}',
+  'admin.settings.errors.projectionInvalid': '{section} 設定的資料結構與管理後台預期的不符（{path}）：{message}',
   'admin.settings.comments.error.mirrorInvalid': '鏡像位址必須是已知的 Gravatar 鏡像 HTTPS URL',
   'admin.settings.comments.error.duplicateSource': '頭像來源不能重複',
   'admin.settings.socials.error.fixedType': '「{network}」固定使用 `{type}` 顯示方式',
@@ -2834,6 +2837,7 @@ export const uiMessagesZhTW = {
   'content.error.slugReserved': 'slug「{slug}」是站點保留路徑。',
   'content.error.slugUnderivable':
     '無法從{source, select, title {標題} name {名稱} other {輸入}}推導出 slug，請手動填寫。',
+  'feeds.error.scopeConflict': 'Feed 不能同時指定分類和標籤。',
   'comments.error.idInvalid': '留言 ID 必須是數字',
   'comments.error.targetPageMissing': '系統錯誤，留言的目標頁面不存在。',
   'comments.error.userCreateFailed': '系統錯誤，使用者建立失敗。',
@@ -2866,6 +2870,7 @@ export const uiMessagesZhTW = {
   'webmentions.error.rejected': '已拒絕的 Webmention 不再參與驗證。',
   'webmentions.error.hidden': '已隱藏的 Webmention 只能透過重新驗證恢復。',
   'webmentions.error.queueFull': 'Webmention 佇列已滿，請稍後再試。',
+  'webmentions.error.verifyFailed': '驗證 Webmention 時發生意外錯誤，詳情請查看伺服器日誌。',
   'webmentions.error.sourceInvalid': 'source 必須是有效的 http(s) URL',
   'webmentions.error.targetNotFound': 'target 不是本站上的資源',
   'webmentions.error.sourceNotLinking': 'source 頁面沒有連結到 target',

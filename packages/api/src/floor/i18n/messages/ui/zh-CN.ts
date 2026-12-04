@@ -2642,6 +2642,7 @@ export const uiMessagesZhCN = {
   'admin.editor.cards.music.placeholder': '音乐播放器 · 点击选择歌曲',
   'admin.editor.cards.music.placeholderResolved': '音乐播放器 · {playerId}（保存时解析）',
   'admin.editor.math.renderFailed': '公式渲染失败',
+  'admin.editor.math.renderFailedDetail': '公式渲染失败：{message}',
   'admin.editor.upload.failed': '图片上传失败',
   'admin.editor.persist.saveFailed': '保存失败',
   'admin.editor.persist.saveBodyFailed': '保存正文失败',
@@ -2768,6 +2769,8 @@ export const uiMessagesZhCN = {
   'admin.settings.errors.notInstalled': '站点尚未完成安装。',
   'admin.settings.errors.incompleteSections':
     '设置数据不完整，缺少以下 section：{sections}。安装流程本应写入所有设置行，因此这通常意味着某行被手动删除。请重新运行安装流程或从备份还原。',
+  'admin.settings.errors.defaultsInvalid': '{scope} 的内置默认值校验失败（{path}）：{message}',
+  'admin.settings.errors.projectionInvalid': '{section} 设置的数据结构与管理后台预期的不符（{path}）：{message}',
   'admin.settings.comments.error.mirrorInvalid': '镜像地址必须是已知的 Gravatar 镜像 HTTPS URL',
   'admin.settings.comments.error.duplicateSource': '头像来源不能重复',
   'admin.settings.socials.error.fixedType': '「{network}」固定使用 `{type}` 展示方式',
@@ -2833,6 +2836,7 @@ export const uiMessagesZhCN = {
   'content.error.slugReserved': 'slug「{slug}」是站点保留路径。',
   'content.error.slugUnderivable':
     '无法从{source, select, title {标题} name {名称} other {输入}}推导出 slug，请手动填写。',
+  'feeds.error.scopeConflict': 'Feed 不能同时指定分类和标签。',
   'comments.error.idInvalid': '评论 ID 必须是数字',
   'comments.error.targetPageMissing': '系统错误，评论的目标页面不存在。',
   'comments.error.userCreateFailed': '系统错误，用户创建失败。',
@@ -2865,6 +2869,7 @@ export const uiMessagesZhCN = {
   'webmentions.error.rejected': '已拒绝的 Webmention 不再参与验证。',
   'webmentions.error.hidden': '已隐藏的 Webmention 只能通过重新验证恢复。',
   'webmentions.error.queueFull': 'Webmention 队列已满，请稍后再试。',
+  'webmentions.error.verifyFailed': '验证 Webmention 时发生意外错误，详情请查看服务器日志。',
   'webmentions.error.sourceInvalid': 'source 必须是有效的 http(s) URL',
   'webmentions.error.targetNotFound': 'target 不是本站上的资源',
   'webmentions.error.sourceNotLinking': 'source 页面未链接到 target',
