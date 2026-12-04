@@ -166,14 +166,14 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
   (`keyof typeof COMMON_ERROR_STATUSES` is the `OrpcErrorCode` union in `orpc-base.ts`, and `codeForStatus` is a reverse
   lookup over that table: every status in it maps to its own oRPC code — 501 answers `NOT_IMPLEMENTED`, 504 answers
   `GATEWAY_TIMEOUT` — while any other status follows the default rule ≥500 → `INTERNAL_SERVER_ERROR`, else
-  `BAD_REQUEST`), and the module-private `DOMAIN_ERROR_CODES` is the 7-code subset a domain may throw, so a
-  `DomainError`'s code crosses the guard unchanged — a new domain code must exist in `COMMON_ERROR_STATUSES` or it
-  answers 400; an `ActionFailure`'s code derives from its status via `codeForStatus`. Error copy is a typed descriptor,
-  never prose, and `ORPCError.data` is `{ descriptor, issues }`. A Zod issue reaches the wire through
-  `zodDefaultIssueMessage`: Zod's own default message answers its `validation.zod.*` key in the request locale, a schema
-  author's catalog id resolves as before, and only raw author prose passes through `error.api.rawMessage`. No ad-hoc
-  Hono command, query, upload, or download route bypasses `apiRouter` — JSON, files, binary streams, event iterators,
-  and external protocols are procedures.
+  `BAD_REQUEST`), and the module-private `CODE_MESSAGE_IDS` is the 7-code subset a domain may throw, each code paired
+  with the default message id a descriptor-less `DomainError` answers, so a `DomainError`'s code crosses the guard
+  unchanged — a new domain code must exist in `COMMON_ERROR_STATUSES` or it answers 400; an `ActionFailure`'s code
+  derives from its status via `codeForStatus`. Error copy is a typed descriptor, never prose, and `ORPCError.data` is
+  `{ descriptor, issues }`. A Zod issue reaches the wire through `zodDefaultIssueMessage`: Zod's own default message
+  answers its `validation.zod.*` key in the request locale, a schema author's catalog id resolves as before, and only
+  raw author prose passes through `error.api.rawMessage`. No ad-hoc Hono command, query, upload, or download route
+  bypasses `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are procedures.
 
 ## render/, sessions, databases
 
