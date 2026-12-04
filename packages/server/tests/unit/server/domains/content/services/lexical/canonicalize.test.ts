@@ -1,3 +1,4 @@
+import { MAX_TREE_DEPTH } from '@kobato/api/floor/lexical/schema'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -18,7 +19,8 @@ vi.mock('@kobato/server/infra/lexical/shiki', () => ({
 }))
 
 import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, toWireError } from '@kobato/server/infra/http/errors'
+import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
@@ -55,17 +57,59 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
     expect(error).toMatchObject({ code: 'BAD_REQUEST' })
   })
 
-  it('translates zod issues into the DomainError issues shape', async () => {
+  it('carries a Zod default inside the body as a localized issue', async () => {
     const error = await canonicalizeLexicalEditorState(lexicalBodyWith([{ type: 'paragraph', version: 1 }])).catch(
       (e: unknown) => e,
     )
     expect(error).toBeInstanceOf(DomainError)
-    const { issues } = assertInstance(error, DomainError)
-    expect(Array.isArray(issues)).toBe(true)
-    for (const issue of issues ?? []) {
-      expect('message' in issue && typeof issue.message === 'string').toBe(true)
+    const failure = assertInstance(error, DomainError)
+    expect(Array.isArray(failure.issues)).toBe(true)
+    for (const issue of failure.issues ?? []) {
+      expect('messageKey' in issue && typeof issue.messageKey === 'string').toBe(true)
       expect(issue.path === undefined || issue.path.every((segment) => typeof segment === 'string')).toBe(true)
     }
+
+    const wire = toWireError(failure, createServerTranslator('zh-CN'))
+    expect(wire.issues?.map((issue) => issue.message)).toContain('输入无效：应为数组，实际为 undefined')
+  })
+
+  it('carries a body policy message as a typed descriptor with its params', async () => {
+    let nested: Record<string, unknown> = { type: 'paragraph', version: 1 }
+    for (let depth = 0; depth <= MAX_TREE_DEPTH; depth += 1) {
+      nested = { type: 'blockquote', version: 1, children: [nested] }
+    }
+    const error = await canonicalizeLexicalEditorState(lexicalBodyWith([nested])).catch((e: unknown) => e)
+    const failure = assertInstance(error, DomainError)
+
+    const issue = failure.issues?.find(
+      (candidate) => 'messageKey' in candidate && candidate.messageKey === 'validation.body.treeTooDeep',
+    )
+    expect(issue).toMatchObject({ params: { max: MAX_TREE_DEPTH } })
+    const wire = toWireError(failure, createServerTranslator('zh-CN'))
+    expect(wire.issues?.map((candidate) => candidate.message)).toContain(`内容嵌套过深（最多 ${MAX_TREE_DEPTH} 层）。`)
+  })
+
+  it('carries the unsafe link protocol message as a typed descriptor', async () => {
+    const unsafeLink = {
+      type: 'link',
+      version: 1,
+      url: 'javascript:alert(1)',
+      target: null,
+      rel: null,
+      title: null,
+      children: [{ type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: 'click' }],
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+    }
+    const paragraph = { type: 'paragraph', version: 1, children: [unsafeLink], direction: 'ltr', format: '', indent: 0 }
+    const error = await canonicalizeLexicalEditorState(lexicalBodyWith([paragraph])).catch((e: unknown) => e)
+    const failure = assertInstance(error, DomainError)
+
+    const wire = toWireError(failure, createServerTranslator('zh-CN'))
+    expect(wire.issues?.map((candidate) => candidate.message)).toContain(
+      '链接不能使用 javascript:、data: 或 vbscript: 协议。',
+    )
   })
 
   describe('strips server-owned artifact slots', () => {

@@ -33,8 +33,6 @@ const TEXT_FIELDS = {
   text: verbatimStringSchema,
 } as const
 
-const SAFE_URL_MESSAGE = 'url must not use javascript:, data:, or vbscript: protocol'
-
 const nodeSchema: z.ZodType<LexicalNodeJson> = z.lazy(() => nodeUnion)
 
 const elementFields = {
@@ -50,7 +48,7 @@ const linkFields = {
   url: z
     .string()
     .trim()
-    .refine((value) => isSafeUrl(value), { error: SAFE_URL_MESSAGE }),
+    .refine((value) => isSafeUrl(value), { error: 'validation.body.unsafeProtocol' }),
   target: nullishVerbatimStringSchema,
   rel: nullishVerbatimStringSchema,
   title: nullishVerbatimStringSchema,
@@ -199,7 +197,7 @@ export function boundTreeDepth(value: unknown, ctx: z.RefinementCtx): unknown {
       continue
     }
     if (frame.depth > MAX_TREE_DEPTH) {
-      ctx.addIssue({ code: 'custom', message: `tree nesting exceeds the maximum depth of ${MAX_TREE_DEPTH}` })
+      ctx.addIssue({ code: 'custom', message: 'validation.body.treeTooDeep', params: { max: MAX_TREE_DEPTH } })
       return value
     }
     const node = frame.node
@@ -248,7 +246,12 @@ export function checkLexicalNodePolicy(
     }
     const { node, listDepth, path } = frame
     if (!policy.allowedTypes.has(node.type)) {
-      ctx.addIssue({ code: 'custom', message: `node type "${node.type}" is not allowed in this state`, path })
+      ctx.addIssue({
+        code: 'custom',
+        message: 'validation.body.nodeNotAllowed',
+        params: { type: node.type },
+        path,
+      })
       continue
     }
     let childListDepth = listDepth
@@ -256,7 +259,8 @@ export function checkLexicalNodePolicy(
       if (listDepth >= policy.maxListDepth) {
         ctx.addIssue({
           code: 'custom',
-          message: `list nesting exceeds the maximum depth of ${policy.maxListDepth}`,
+          message: 'validation.body.listTooDeep',
+          params: { max: policy.maxListDepth },
           path,
         })
         continue

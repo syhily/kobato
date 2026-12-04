@@ -5,7 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
-export const idString = z.string().trim().regex(/^\d+$/, 'numeric id required')
+export const idString = z.string().trim().regex(/^\d+$/, 'validation.form.numericId')
 export const nullableIdString = idString.nullable()
 export const optionalIdString = idString.optional()
 export const isoDateTime = z.iso.datetime()

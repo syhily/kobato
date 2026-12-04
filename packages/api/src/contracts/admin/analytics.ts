@@ -59,7 +59,7 @@ export function hasControlChars(value: string): boolean {
 
 const dimensionFilter = z
   .string()
-  .refine((value) => !hasControlChars(value), { error: 'Analytics filters must not contain control characters' })
+  .refine((value) => !hasControlChars(value), { error: 'validation.analytics.filterControlChars' })
   .trim()
   .max(1024)
   .optional()
