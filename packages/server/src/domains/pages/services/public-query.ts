@@ -12,7 +12,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/page'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
-import { toCmsPage } from '@kobato/server/domains/pages/projection'
+import { toCmsPage } from '@kobato/server/domains/pages/descriptor'
 
 export const findPublicPageMetaBySlug = (db: Database, slug: string): PageMetaRow | null =>
   unsafeCast<PageMetaRow | null>(findPublicEntityMetaBySlug(db, 'page', slug))

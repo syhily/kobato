@@ -2,10 +2,7 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { saveBody } from '@kobato/server/domains/content/lifecycle'
-import { getPageDetailForAdmin, listPagesForAdmin } from '@kobato/server/domains/pages/services/admin-query'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/services/lifecycle-adapter'
-import { createPage, updatePageMeta } from '@kobato/server/domains/pages/services/mutate'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
@@ -65,91 +62,7 @@ beforeEach(async () => {
   __clearLogCaptureForTests()
 })
 
-describe('cms/pages/service — listPagesForAdmin / getPageDetailForAdmin', () => {
-  it('hasMore = true while another page exists, false when the offset+rows reaches total', async () => {
-    const base = Date.now()
-    for (let i = 1; i <= 5; i++) {
-      await seedPage({ slug: `page-${i}`, updatedAt: new Date(base + i * 60_000) })
-    }
-
-    const more = await listPagesForAdmin(db, { offset: 0, limit: 2 })
-    expect(more.total).toBe(5)
-    expect(more.hasMore).toBe(true)
-    expect(more.pages.map((p) => p.slug)).toEqual(['page-5', 'page-4'])
-
-    const last = await listPagesForAdmin(db, { offset: 4, limit: 2 })
-    expect(last.total).toBe(5)
-    expect(last.hasMore).toBe(false)
-    expect(last.pages.map((p) => p.slug)).toEqual(['page-1'])
-  })
-
-  it('getPageDetailForAdmin projects latest + published revisions independently', async () => {
-    const published = await seedRevision(0, { revisionNo: 3, status: 'published' })
-    const meta = await seedPage({ publishedRevisionId: published.id })
-    const draft = await seedRevision(meta.id, { revisionNo: 4, status: 'draft' })
-    await sqliteOf(db).update(contentTable).set({ ownerId: meta.id }).where(eq(contentTable.id, published.id))
-
-    const detail = await getPageDetailForAdmin(db, meta.id)
-    expect(detail.page.id).toBe(String(meta.id))
-    expect(detail.latestRevision?.revisionNo).toBe(4)
-    expect(detail.latestRevision?.status).toBe('draft')
-    expect(detail.latestRevision?.id).toBe(String(draft.id))
-    expect(detail.publishedRevision?.revisionNo).toBe(3)
-    expect(detail.publishedRevision?.status).toBe('published')
-  })
-})
-
-describe('cms/pages/service — createPage / updatePageMeta validation', () => {
-  it('rejects slugs that contain illegal characters', async () => {
-    await expect(createPage(db, { slug: 'About Me', title: 'x' }, null)).rejects.toBeInstanceOf(DomainError)
-    expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
-  })
-
-  it('rejects reserved slugs that would shadow public routes', async () => {
-    for (const slug of ['posts', 'cats', 'tags', 'admin', 'api']) {
-      await expect(createPage(db, { slug, title: 't' }, null)).rejects.toBeInstanceOf(DomainError)
-    }
-    expect(await sqliteOf(db).select().from(pageMetaTable)).toHaveLength(0)
-  })
-
-  it('updatePageMeta tolerates a same-slug edit (no collision check fires)', async () => {
-    const meta = await seedPage({ slug: 'about', title: 'old' })
-
-    const dto = await updatePageMeta(db, { id: meta.id, slug: 'about', title: 'new' })
-
-    expect(dto.title).toBe('new')
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
-    expect(row[0]?.title).toBe('new')
-    expect(row[0]?.slug).toBe('about')
-  })
-
-  it('createPage always inserts status=draft even when input says true', async () => {
-    const dto = await createPage(db, { title: 'New Page', published: true }, null)
-
-    expect(dto.published).toBe(false)
-    const rows = await sqliteOf(db).select().from(pageMetaTable)
-    expect(rows).toHaveLength(1)
-    expect(rows[0]?.published).toBe(false)
-  })
-
-  it('updatePageMeta never touches published even when input includes it', async () => {
-    const meta = await seedPage({ slug: 'about', published: true })
-
-    const dto = await updatePageMeta(db, {
-      id: meta.id,
-      slug: 'about',
-      title: 'Updated',
-      published: false,
-    })
-
-    expect(dto.title).toBe('Updated')
-    expect(dto.published).toBe(true)
-    const row = await sqliteOf(db).select().from(pageMetaTable).where(eq(pageMetaTable.id, meta.id))
-    expect(row[0]?.published).toBe(true)
-  })
-})
-
-describe('cms/pages lifecycle — saveBody draft / publish body validation', () => {
+describe('pages lifecycle — saveBody draft / publish body validation', () => {
   it('rejects a malformed body (zod issues become DomainError 400) and writes no revision', async () => {
     const meta = await seedPage()
 
@@ -258,7 +171,7 @@ describe('cms/pages lifecycle — saveBody draft / publish body validation', () 
   })
 })
 
-describe('cms/pages lifecycle — saveBody CAS + force', () => {
+describe('pages lifecycle — saveBody CAS + force', () => {
   it('saveBody with a matching expectation token saves instead of conflicting', async () => {
     const meta = await seedPage()
     const latest = await seedRevision(meta.id, {

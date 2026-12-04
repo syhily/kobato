@@ -1,3 +1,4 @@
+import { warmContentRenderCaches, type OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
 import { bumpCounter, clear } from '@kobato/server/infra/cache/registry'
 
 export type ContentInvalidationEvent =
@@ -6,20 +7,24 @@ export type ContentInvalidationEvent =
   | { entity: 'category' }
   | { entity: 'tag' }
 
-export function invalidateContent(event: ContentInvalidationEvent): void {
+export function invalidateContent(event: ContentInvalidationEvent, og?: OgWarmTarget | null): void {
   switch (event.entity) {
     case 'post':
       clear('feed')
       clear('sitemap')
       bumpCounter('searchResult')
-      return
+      break
     case 'page':
       clear('sitemap')
-      return
+      break
     case 'category':
       clear('feed')
-      return
+      break
     case 'tag':
       clear('feed')
   }
+  if (og === undefined || og === null) {
+    return
+  }
+  warmContentRenderCaches(og)
 }

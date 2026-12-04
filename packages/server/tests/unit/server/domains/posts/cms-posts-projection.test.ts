@@ -2,7 +2,7 @@ import type { ContentRow, PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { describe, expect, it } from 'vitest'
 
-const { toCmsPost } = await import('@kobato/server/domains/posts/projection')
+const { toCmsPost } = await import('@kobato/server/domains/posts/descriptor')
 const { toClientPostFromMeta } = await import('@kobato/server/domains/posts/repos/shared')
 
 function metaRow(overrides: Partial<PostMetaRow> = {}): PostMetaRow {
@@ -55,7 +55,7 @@ function contentRow(overrides: Partial<ContentRow> = {}): ContentRow {
   }
 }
 
-describe('cms/posts/projection — toCmsPost', () => {
+describe('posts/descriptor — toCmsPost', () => {
   it('falls back to the default cover image when cover is empty', () => {
     const dto = toCmsPost(metaRow({ cover: '' }), null)
     expect(dto.cover).toBe('/images/open-graph.png')
@@ -99,7 +99,7 @@ describe('cms/posts/projection — toCmsPost', () => {
   })
 })
 
-describe('cms/posts/projection — toClientPostFromMeta', () => {
+describe('posts/repos/shared — toClientPostFromMeta', () => {
   it('falls back to the default cover image when cover is empty', () => {
     const dto = toClientPostFromMeta(metaRow({ cover: '' }))
     expect(dto.cover).toBe('/images/open-graph.png')

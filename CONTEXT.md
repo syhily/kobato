@@ -125,10 +125,12 @@ locale sync only. Bucket deletes by the `general`/`content`/`assets`/`sidebar`/`
 correctness never depends on them or on waiting for in-flight renders. _Avoid_: locale-less keys, `max-age` on localized
 representations, generation counters for those buckets
 
-**Content invalidation**: one door — `invalidateContent(event)` in `@kobato/server/domains/content/invalidate.ts` — owns
-the event → side-effect map (post: clears `feed` and `sitemap`, bumps the `searchResult` counter; page: clears
-`sitemap`; category: clears `feed`; tag: clears `feed`). Emitted from the categories and tags services, the post and
-page descriptors, and scheduled publish. _Avoid_: cache clears or `bumpCounter` called directly from mutation sites
+**Content invalidation**: one door — `invalidateContent(event, og?)` in `@kobato/server/domains/content/invalidate.ts` —
+owns the event → side-effect map (post: clears `feed` and `sitemap`, bumps the `searchResult` counter; page: clears
+`sitemap`; category: clears `feed`; tag: clears `feed`). The door never checks liveness itself: publish and category
+saves always pass an `og` render target; meta mutations pass one only when the entity is Live, else `null`. Emitted from
+`posts/descriptor.ts`, `pages/descriptor.ts`, the categories and tags services, and scheduled publish. _Avoid_: cache
+clears, `bumpCounter`, or `warmContentRenderCaches` called directly from mutation sites
 
 ## Request pipeline
 

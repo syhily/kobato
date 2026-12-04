@@ -138,8 +138,8 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
     const pid = await seedPost({ slug: 'rev' })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft', body: emptyLexicalBody() })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 2, status: 'published', body: emptyLexicalBody() })
-    const { listRevisionsForAdmin } = await import('@kobato/server/domains/posts/services/admin-query')
-    const rows = await listRevisionsForAdmin(db, pid)
+    const { postAdminQuery } = await import('@kobato/server/domains/posts/services/admin-query')
+    const rows = await postAdminQuery.listRevisionsForAdmin(db, pid)
     expect(rows).toHaveLength(2)
   })
 })
@@ -147,14 +147,14 @@ describe('posts/services/admin-query — listRevisionsForAdmin', () => {
 describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
   it('returns null when the slug does not exist', async () => {
     const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     expect(await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'nope', adminUser())).toBeNull()
   })
   it('returns the published revision when no draft exists', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     await seedPost({ slug: 'prev', publishedRevisionId: revId })
     const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'prev', adminUser())
     expect(r?.preview.slug).toBe('prev')
     expect(r?.hasNewerDraft).toBe(false)
@@ -163,7 +163,7 @@ describe('content/lifecycle (post adapter) — loadDraftPreviewBySlug', () => {
     const pid = await seedPost({ slug: 'dr', publishedRevisionId: null })
     await seedContent({ type: 'post', ownerId: pid, revisionNo: 1, status: 'draft' })
     const { loadDraftPreviewBySlug } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     const r = await loadDraftPreviewBySlug(db, postLifecycleAdapter, 'dr', adminUser())
     expect(r?.hasNewerDraft).toBe(true)
   })
@@ -228,68 +228,64 @@ describe('posts/services/search-reindex — reindexSearchBatch', () => {
   })
 })
 
-describe('posts/services/mutate — createPost', () => {
+describe('posts/descriptor — postMutations.create', () => {
   it('creates a new draft post with slug derived from title', async () => {
-    const { createPost } = await import('@kobato/server/domains/posts/services/mutate')
-    const dto = await createPost(db, { title: 'Hello World' }, null)
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const dto = await postMutations.create(db, { title: 'Hello World' }, null)
     expect(dto.slug).toBe('hello-world')
     expect(dto.published).toBe(false)
   })
   it('throws CONFLICT on duplicate slug', async () => {
     await seedPost({ slug: 'taken' })
-    const { createPost } = await import('@kobato/server/domains/posts/services/mutate')
-    await expect(createPost(db, { title: 'Taken' }, null)).rejects.toMatchObject({
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    await expect(postMutations.create(db, { title: 'Taken' }, null)).rejects.toMatchObject({
       code: 'CONFLICT',
     })
   })
 })
 
-describe('posts/services/mutate — updatePostMeta', () => {
+describe('posts/descriptor — postMutations.update', () => {
   it('updates title and slug together', async () => {
-    const { createPost, updatePostMeta } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'Old Title' }, null)
-    const dto = await updatePostMeta(db, { id: Number(created.id), title: 'New Title' })
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'Old Title' }, null)
+    const dto = await postMutations.update(db, { id: Number(created.id), title: 'New Title' })
     expect(dto.title).toBe('New Title')
     expect(dto.slug).toBe('new-title')
   })
-  it('throws BAD_REQUEST when id is missing', async () => {
-    const { updatePostMeta } = await import('@kobato/server/domains/posts/services/mutate')
-    await expect(updatePostMeta(db, { title: 'X' })).rejects.toMatchObject({ code: 'BAD_REQUEST' })
-  })
 })
 
-describe('posts/services/mutate — deletePost / restorePost / unpublishPost', () => {
+describe('posts/descriptor — postMutations.remove / postMutations.restore / postMutations.unpublish', () => {
   it('soft-deletes a post', async () => {
-    const { createPost, deletePost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'To Delete' }, null)
-    const r = await deletePost(db, Number(created.id))
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'To Delete' }, null)
+    const r = await postMutations.remove(db, Number(created.id))
     expect(r.deleted).toBe(true)
   })
   it('restores a soft-deleted post', async () => {
-    const { createPost, deletePost, restorePost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'To Restore' }, null)
-    await deletePost(db, Number(created.id))
-    const r = await restorePost(db, Number(created.id))
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'To Restore' }, null)
+    await postMutations.remove(db, Number(created.id))
+    const r = await postMutations.restore(db, Number(created.id))
     expect(r.restored).toBe(true)
   })
   it('unpublishes a published post', async () => {
-    const { createPost, unpublishPost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'To Unpublish' }, null)
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'To Unpublish' }, null)
     await sqliteOf(db)
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
       .where(eq(postMetaTable.id, Number(created.id)))
-    const dto = await unpublishPost(db, Number(created.id))
+    const dto = await postMutations.unpublish(db, Number(created.id))
     expect(dto.published).toBe(false)
   })
 })
 
 describe('content/lifecycle (post adapter) — saveBody draft / publish', () => {
   it('saves a draft revision for an existing post', async () => {
-    const { createPost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'Draft Me' }, null)
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'Draft Me' }, null)
     const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     const r = await saveBody(
       db,
       postLifecycleAdapter,
@@ -304,10 +300,10 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('publishes the latest revision', async () => {
-    const { createPost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'Publish Me' }, null)
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'Publish Me' }, null)
     const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     const r = await saveBody(
       db,
       postLifecycleAdapter,
@@ -322,8 +318,8 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
     expect(r.status).toBe('saved')
   })
   it('audits a force save against the latest revision of any status (not just drafts)', async () => {
-    const { createPost } = await import('@kobato/server/domains/posts/services/mutate')
-    const created = await createPost(db, { title: 'Force Audit' }, null)
+    const { postMutations } = await import('@kobato/server/domains/posts/descriptor')
+    const created = await postMutations.create(db, { title: 'Force Audit' }, null)
     const pid = Number(created.id)
     await seedContent({
       type: 'post',
@@ -333,7 +329,7 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
       clientRevisionToken: '00000000-0000-4000-8000-000000000042',
     })
     const { saveBody } = await import('@kobato/server/domains/content/lifecycle')
-    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/services/lifecycle-adapter')
+    const { postLifecycleAdapter } = await import('@kobato/server/domains/posts/descriptor')
     const spy = vi.spyOn(postLifecycleAdapter, 'recordForceOverwrite')
     try {
       const r = await saveBody(
@@ -358,11 +354,22 @@ describe('content/lifecycle (post adapter) — saveBody draft / publish', () => 
   })
 })
 
-describe('posts/services/search-index — indexPost', () => {
-  it('inserts a search index row with no embedding', async () => {
+describe('posts/services/search-index — indexPostFromRevision', () => {
+  it('inserts a search index row from the revision bodyText', async () => {
     const pid = await seedPost({ slug: 'idx-post' })
-    const { indexPost } = await import('@kobato/server/domains/posts/services/search-index')
-    await indexPost(db, pid, 'Title', 'Summary', 'body')
+    const revId = await seedContent({
+      type: 'post',
+      ownerId: pid,
+      revisionNo: 1,
+      status: 'published',
+      bodyText: 'body',
+    })
+    const { indexPostFromRevision } = await import('@kobato/server/domains/posts/services/search-index')
+    const { findContentById } = await import('@kobato/db/sqlite/operations/content/entity-revision')
+    const revision = findContentById(db, revId)
+    expect(revision).not.toBeNull()
+    const indexed = await indexPostFromRevision(db, pid, revision!)
+    expect(indexed).toBe(true)
     const { postSearchIndex } = await import('@kobato/db/sqlite/schema/content')
     const rows = await sqliteOf(db).select().from(postSearchIndex)
     expect(rows).toHaveLength(1)

@@ -14,7 +14,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { toCmsPost } from '@kobato/server/domains/posts/projection'
+import { toCmsPost } from '@kobato/server/domains/posts/descriptor'
 import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
 
 export const findPostMetaById = (db: Database, id: number): PostMetaRow | null =>

@@ -3,10 +3,8 @@ import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { saveBody } from '@kobato/server/domains/content/lifecycle'
 import '@kobato/server/domains/content/render-warmup'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/services/lifecycle-adapter'
-import { createPage } from '@kobato/server/domains/pages/services/mutate'
-import { postLifecycleAdapter } from '@kobato/server/domains/posts/services/lifecycle-adapter'
-import { createPost, updatePostMeta } from '@kobato/server/domains/posts/services/mutate'
+import { pageLifecycleAdapter, pageMutations } from '@kobato/server/domains/pages/descriptor'
+import { postLifecycleAdapter, postMutations } from '@kobato/server/domains/posts/descriptor'
 import { upsertAdminCategory } from '@kobato/server/domains/taxonomies/categories/services/mutate'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -16,6 +14,7 @@ import sharp from 'sharp'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const warmMock = vi.spyOn(await import('@kobato/server/domains/content/render-warmup'), 'warmContentRenderCaches')
+const invalidateMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
 import '@kobato/server/render/warmup/content-cache'
 
@@ -31,6 +30,7 @@ const coverDataUri = `data:image/png;base64,${coverPng.toString('base64')}`
 
 beforeEach(async () => {
   warmMock.mockClear()
+  invalidateMock.mockClear()
   await clearAllTables(db)
 })
 
@@ -56,7 +56,7 @@ async function bucketHasEntries(bucket: string): Promise<boolean> {
 
 describe('render cache warmup on content publish/update', () => {
   it('warms the OG + calendar buckets after a post publish', async () => {
-    await createPost(db, { title: 'Hello World', cover: coverDataUri }, null)
+    await postMutations.create(db, { title: 'Hello World', cover: coverDataUri }, null)
     const postId = await postIdBySlug('hello-world')
 
     const result = await saveBody(
@@ -82,8 +82,8 @@ describe('render cache warmup on content publish/update', () => {
     )
   })
 
-  it('re-warms after a meta update on a live post, but not on an unpublished one', async () => {
-    await createPost(db, { title: 'Live Post', cover: coverDataUri }, null)
+  it('a live meta update clears the buckets and requests the warm-up; a non-live one only clears', async () => {
+    await postMutations.create(db, { title: 'Live Post', cover: coverDataUri }, null)
     const liveId = await postIdBySlug('live-post')
     await saveBody(
       db,
@@ -91,22 +91,28 @@ describe('render cache warmup on content publish/update', () => {
       { entityId: liveId, body: VALID_BODY, authorId: null, resolveMusicEmbeds: NO_MUSIC },
       'publish',
     )
-    await createPost(db, { title: 'Draft Post' }, null)
-    const draftId = await postIdBySlug('draft-post')
     warmMock.mockClear()
+    invalidateMock.mockClear()
 
-    await updatePostMeta(db, { id: liveId, title: 'Live Post Renamed' })
+    await postMutations.update(db, { id: liveId, title: 'Live Post Renamed' })
+    expect(invalidateMock).toHaveBeenCalledWith(
+      { entity: 'post' },
+      expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
+    )
     expect(warmMock).toHaveBeenCalledWith(
       expect.objectContaining({ slug: 'live-post-renamed', title: 'Live Post Renamed' }),
     )
 
+    await postMutations.remove(db, liveId)
     warmMock.mockClear()
-    await updatePostMeta(db, { id: draftId, title: 'Draft Post Renamed' })
+    invalidateMock.mockClear()
+    await postMutations.update(db, { id: liveId, title: 'Live Post Renamed Again' })
+    expect(invalidateMock).toHaveBeenCalledWith({ entity: 'post' }, null)
     expect(warmMock).not.toHaveBeenCalled()
   })
 
   it('warms after a page publish with the site-description summary fallback', async () => {
-    await createPage(db, { title: 'About', cover: coverDataUri }, null)
+    await pageMutations.create(db, { title: 'About', cover: coverDataUri }, null)
     const pageId = await pageIdBySlug('about')
 
     const result = await saveBody(
@@ -126,7 +132,7 @@ describe('render cache warmup on content publish/update', () => {
   })
 
   it('a failed warm never reaches the publish path', async () => {
-    await createPost(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null)
+    await postMutations.create(db, { title: 'Fragile Render', cover: 'ftp://example.com/broken.png' }, null)
     const postId = await postIdBySlug('fragile-render')
 
     const result = await saveBody(

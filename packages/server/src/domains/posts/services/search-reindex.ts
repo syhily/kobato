@@ -37,7 +37,7 @@ export async function reindexSearchBatch(db: Database, input: ReindexBatchInput 
     const rev = contentMap.get(row.publishedRevisionId!)
     if (rev) {
       try {
-        const indexed = await indexPostFromRevision(db, row.id, row.title, row.summary, rev)
+        const indexed = await indexPostFromRevision(db, row.id, rev)
         if (!indexed) {
           throw new Error('revision body is not a Lexical state')
         }

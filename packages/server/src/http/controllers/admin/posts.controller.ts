@@ -4,32 +4,24 @@ import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/overview'
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { toAdminPostDto } from '@kobato/server/domains/posts/projection'
 import {
-  countPostMetas,
+  assertOwnPostOr404,
+  postLifecycleAdapter,
+  postMutations,
+  toAdminPostDto,
+} from '@kobato/server/domains/posts/descriptor'
+import {
   getPostDetailForAdmin,
-  listPostMetas,
+  getPostsSummaryForAdmin,
+  postAdminQuery,
   listPostsForAdmin,
-  listRevisionsForAdmin as listPostRevisionsForAdmin,
 } from '@kobato/server/domains/posts/services/admin-query'
-import { postLifecycleAdapter } from '@kobato/server/domains/posts/services/lifecycle-adapter'
-import {
-  createPost,
-  deletePost,
-  restorePost,
-  unpublishPost,
-  updatePostMeta,
-} from '@kobato/server/domains/posts/services/mutate'
-import { assertOwnPostOr404 } from '@kobato/server/domains/posts/services/shared'
 import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
 import { listTagNamesForPost } from '@kobato/server/domains/posts/services/taxonomy'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
 import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
-
-const RECENT_DRAFTS_LIMIT = 5
-const RECENT_PUBLISHED_LIMIT = 5
 
 const impl = implementAuthor(adminPostsContract)
 
@@ -40,7 +32,7 @@ const get = impl.get.handler(({ input, context }) =>
 )
 
 const remove = impl.delete.handler(async ({ input, context }) => {
-  const result = await deletePost(context.db, idFromString(input.id), context.viewer)
+  const result = await postMutations.remove(context.db, idFromString(input.id), context.viewer)
   if (!result.deleted) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'post' })
   }
@@ -52,7 +44,7 @@ const remove = impl.delete.handler(async ({ input, context }) => {
 })
 
 const restore = impl.restore.handler(async ({ input, context }) => {
-  const result = await restorePost(context.db, idFromString(input.id), context.viewer)
+  const result = await postMutations.restore(context.db, idFromString(input.id), context.viewer)
   if (!result.restored) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'post' })
   }
@@ -71,7 +63,7 @@ const restore = impl.restore.handler(async ({ input, context }) => {
 })
 
 const unpublish = impl.unpublish.handler(async ({ input, context }) => {
-  const post = await unpublishPost(context.db, idFromString(input.id), context.viewer)
+  const post = await postMutations.unpublish(context.db, idFromString(input.id), context.viewer)
   recordAuditEventFromContext(context, {
     action: 'post_unpublished',
     resourceType: 'post',
@@ -115,8 +107,8 @@ const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
   const sessionUserId = idFromString(context.viewer.id)
   const post =
     input.id === undefined
-      ? await createPost(context.db, meta, sessionUserId, context.viewer)
-      : await updatePostMeta(context.db, { id: idFromString(input.id), ...meta }, context.viewer)
+      ? await postMutations.create(context.db, meta, sessionUserId, context.viewer)
+      : await postMutations.update(context.db, { ...meta, id: idFromString(input.id) }, context.viewer)
   recordAuditEventFromContext(context, {
     action: input.id === undefined ? 'post_created' : 'post_meta_updated',
     resourceType: 'post',
@@ -126,47 +118,13 @@ const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
 })
 
 const listRevisions = impl.listRevisions.handler(async ({ input, context }) => {
-  const revisions = await listPostRevisionsForAdmin(context.db, idFromString(input.id), context.viewer)
+  const revisions = await postAdminQuery.listRevisionsForAdmin(context.db, idFromString(input.id), context.viewer)
   return { revisions }
 })
 
-const mySummary = impl.mySummary.handler(async ({ context }) => {
-  const authorId = idFromString(context.viewer.id)
-  const [draftCount, publishedCount, recentDraftRows, recentPublishedRows] = await Promise.all([
-    countPostMetas(context.db, { authorId, deletedStatus: 'normal', lifecycle: 'draft' }),
-    countPostMetas(context.db, { authorId, deletedStatus: 'normal', lifecycle: 'published' }),
-    listPostMetas(context.db, {
-      authorId,
-      deletedStatus: 'normal',
-      lifecycle: 'draft',
-      sortBy: 'updatedAt',
-      sortOrder: 'desc',
-      limit: RECENT_DRAFTS_LIMIT,
-    }),
-    listPostMetas(context.db, {
-      authorId,
-      deletedStatus: 'normal',
-      lifecycle: 'published',
-      sortBy: 'publishedAt',
-      sortOrder: 'desc',
-      limit: RECENT_PUBLISHED_LIMIT,
-    }),
-  ])
-  return {
-    draftCount,
-    publishedCount,
-    recentDrafts: recentDraftRows.map((row) => ({
-      id: String(row.id),
-      title: row.title,
-      updatedAtIso: row.updatedAt.toISOString(),
-    })),
-    recentPublished: recentPublishedRows.map((row) => ({
-      id: String(row.id),
-      title: row.title,
-      updatedAtIso: row.publishedAt?.toISOString() ?? row.updatedAt.toISOString(),
-    })),
-  }
-})
+const mySummary = impl.mySummary.handler(({ context }) =>
+  getPostsSummaryForAdmin(context.db, idFromString(context.viewer.id)),
+)
 
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findPostMetaById(context.db, input.postId)

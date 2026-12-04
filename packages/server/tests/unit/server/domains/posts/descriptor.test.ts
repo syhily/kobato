@@ -1,7 +1,7 @@
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { postLifecycleAdapter } from '@kobato/server/domains/posts/services/lifecycle-adapter'
+import { postLifecycleAdapter } from '@kobato/server/domains/posts/descriptor'
 import { adminUser, authorUser, regularUser } from '@kobato/server/tests/utils/session'
 import { describe, expect, it } from 'vitest'
 

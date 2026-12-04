@@ -14,10 +14,10 @@ const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog
 const repo = await import('@kobato/server/domains/pages/repo')
 const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
 const publicQuery = await import('@kobato/server/domains/pages/services/public-query')
-const mutate = await import('@kobato/server/domains/pages/services/mutate')
+const { pageLifecycleAdapter, pageMutations } = await import('@kobato/server/domains/pages/descriptor')
 const adminQuery = await import('@kobato/server/domains/pages/services/admin-query')
+const entityList = await import('@kobato/db/sqlite/operations/content/entity-list')
 const lifecycle = await import('@kobato/server/domains/content/lifecycle')
-const { pageLifecycleAdapter } = await import('@kobato/server/domains/pages/services/lifecycle-adapter')
 
 const db = getTestDb()
 
@@ -64,14 +64,14 @@ async function seedAuthor() {
 
 describe('pages/repo — listPageMetas', () => {
   it('returns empty array when no pages', async () => {
-    expect(await adminQuery.listPageMetas(db, {})).toHaveLength(0)
+    expect(await entityList.listPageMetas(db, {})).toHaveLength(0)
   })
 
   it('returns pages joined with authorName', async () => {
     const author = await seedAuthor()
     const p = await seedPage({ title: 'With Author', authorId: author.id })
 
-    const rows = await adminQuery.listPageMetas(db, {})
+    const rows = await entityList.listPageMetas(db, {})
     expect(rows).toHaveLength(1)
     expect(rows[0].id).toBe(p.id)
     expect(rows[0].authorName).toBe('Author')
@@ -81,7 +81,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ title: 'A', deletedAt: new Date() })
     await seedPage({ title: 'B' })
 
-    const rows = await adminQuery.listPageMetas(db, { deletedStatus: 'deleted' })
+    const rows = await entityList.listPageMetas(db, { deletedStatus: 'deleted' })
     expect(rows).toHaveLength(1)
     expect(rows[0].title).toBe('A')
   })
@@ -90,7 +90,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ title: 'A', deletedAt: new Date() })
     await seedPage({ title: 'B' })
 
-    const rows = await adminQuery.listPageMetas(db, { deletedStatus: 'normal' })
+    const rows = await entityList.listPageMetas(db, { deletedStatus: 'normal' })
     expect(rows).toHaveLength(1)
     expect(rows[0].title).toBe('B')
   })
@@ -99,7 +99,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ title: 'Published', published: true })
     await seedPage({ title: 'Unpublished', published: false })
 
-    const rows = await adminQuery.listPageMetas(db, { published: false })
+    const rows = await entityList.listPageMetas(db, { published: false })
     expect(rows).toHaveLength(1)
     expect(rows[0].title).toBe('Unpublished')
   })
@@ -109,7 +109,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ title: 'By A', authorId: a.id })
     await seedPage({ title: 'By Nobody' })
 
-    const rows = await adminQuery.listPageMetas(db, { authorId: a.id })
+    const rows = await entityList.listPageMetas(db, { authorId: a.id })
     expect(rows).toHaveLength(1)
     expect(rows[0].title).toBe('By A')
   })
@@ -118,7 +118,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ slug: 'about-me', title: 'About' })
     await seedPage({ slug: 'contact', title: 'Contact' })
 
-    const rows = await adminQuery.listPageMetas(db, { q: 'about' })
+    const rows = await entityList.listPageMetas(db, { q: 'about' })
     expect(rows).toHaveLength(1)
     expect(rows[0].slug).toBe('about-me')
   })
@@ -128,7 +128,7 @@ describe('pages/repo — listPageMetas', () => {
     await seedPage({ title: 'B' })
     await seedPage({ title: 'C' })
 
-    const rows = await adminQuery.listPageMetas(db, { limit: 1, offset: 1 })
+    const rows = await entityList.listPageMetas(db, { limit: 1, offset: 1 })
     expect(rows).toHaveLength(1)
   })
 })
@@ -137,20 +137,20 @@ describe('pages/repo — countPageMetas', () => {
   it('counts rows', async () => {
     await seedPage({ title: 'A' })
     await seedPage({ title: 'B' })
-    expect(await adminQuery.countPageMetas(db, {})).toBe(2)
+    expect(await entityList.countPageMetas(db, {})).toBe(2)
   })
 
   it('respects filters', async () => {
     await seedPage({ title: 'A', published: true })
     await seedPage({ title: 'B', published: false })
-    expect(await adminQuery.countPageMetas(db, { published: true })).toBe(1)
+    expect(await entityList.countPageMetas(db, { published: true })).toBe(1)
   })
 
   it('respects the deletedStatus filter', async () => {
     await seedPage({ title: 'A', deletedAt: new Date() })
     await seedPage({ title: 'B' })
-    expect(await adminQuery.countPageMetas(db, { deletedStatus: 'deleted' })).toBe(1)
-    expect(await adminQuery.countPageMetas(db, { deletedStatus: 'normal' })).toBe(1)
+    expect(await entityList.countPageMetas(db, { deletedStatus: 'deleted' })).toBe(1)
+    expect(await entityList.countPageMetas(db, { deletedStatus: 'normal' })).toBe(1)
   })
 })
 
@@ -250,17 +250,17 @@ describe('pages/repo — insert/update/softDelete/restore', () => {
   })
 })
 
-describe('pages/services/mutate — createPage', () => {
+describe('pages/descriptor — pageMutations.create', () => {
   it('creates a page with derived slug', async () => {
-    const dto = await mutate.createPage(db, { title: 'Hello World' }, null)
+    const dto = await pageMutations.create(db, { title: 'Hello World' }, null)
     expect(dto.title).toBe('Hello World')
     expect(dto.slug).not.toBe('')
     expect(dto.published).toBe(false)
   })
 
   it('rejects duplicate slug with CONFLICT', async () => {
-    await mutate.createPage(db, { slug: 'dup', title: 'First' }, null)
-    await expect(mutate.createPage(db, { slug: 'dup', title: 'Second' }, null)).rejects.toMatchObject({
+    await pageMutations.create(db, { slug: 'dup', title: 'First' }, null)
+    await expect(pageMutations.create(db, { slug: 'dup', title: 'Second' }, null)).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'dup', entity: 'page' } },
     })
@@ -279,13 +279,9 @@ describe('pages/services/mutate — createPage', () => {
   })
 })
 
-describe('pages/services/mutate — updatePageMeta', () => {
-  it('throws when no id provided', async () => {
-    await expect(mutate.updatePageMeta(db, { title: 'X' })).rejects.toThrow(/requires an id/)
-  })
-
+describe('pages/descriptor — pageMutations.update', () => {
   it('throws NOT_FOUND when page missing', async () => {
-    await expect(mutate.updatePageMeta(db, { id: 9999, title: 'X' })).rejects.toMatchObject({
+    await expect(pageMutations.update(db, { id: 9999, title: 'X' })).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -293,7 +289,7 @@ describe('pages/services/mutate — updatePageMeta', () => {
 
   it('updates title and slug', async () => {
     const p = await seedPage({ slug: 'old-slug', title: 'Old' })
-    const dto = await mutate.updatePageMeta(db, { id: p.id, slug: 'new-slug', title: 'New' })
+    const dto = await pageMutations.update(db, { id: p.id, slug: 'new-slug', title: 'New' })
     expect(dto.title).toBe('New')
     expect(dto.slug).toBe('new-slug')
   })
@@ -301,7 +297,7 @@ describe('pages/services/mutate — updatePageMeta', () => {
   it('throws CONFLICT when renaming to an existing slug', async () => {
     await seedPage({ slug: 'taken', title: 'Taken' })
     const p = await seedPage({ slug: 'orig', title: 'Orig' })
-    await expect(mutate.updatePageMeta(db, { id: p.id, slug: 'taken', title: 'Orig' })).rejects.toMatchObject({
+    await expect(pageMutations.update(db, { id: p.id, slug: 'taken', title: 'Orig' })).rejects.toMatchObject({
       code: 'CONFLICT',
       descriptor: { messageKey: 'content.error.slugTakenByEntity', params: { slug: 'taken', entity: 'page' } },
     })
@@ -322,27 +318,27 @@ describe('pages/services/mutate — updatePageMeta', () => {
   })
 })
 
-describe('pages/services/mutate — deletePage / restorePage', () => {
+describe('pages/descriptor — pageMutations.remove / pageMutations.restore', () => {
   it('deletes and restores a page', async () => {
-    const dto = await mutate.createPage(db, { title: 'ToDelete' }, null)
-    const r1 = await mutate.deletePage(db, Number(dto.id))
+    const dto = await pageMutations.create(db, { title: 'ToDelete' }, null)
+    const r1 = await pageMutations.remove(db, Number(dto.id))
     expect(r1.deleted).toBe(true)
 
-    const r2 = await mutate.restorePage(db, Number(dto.id))
+    const r2 = await pageMutations.restore(db, Number(dto.id))
     expect(r2.restored).toBe(true)
   })
 
-  it('deletePage is idempotent', async () => {
+  it('remove is idempotent', async () => {
     const p = await seedPage()
-    await mutate.deletePage(db, p.id)
-    const r = await mutate.deletePage(db, p.id)
+    await pageMutations.remove(db, p.id)
+    const r = await pageMutations.remove(db, p.id)
     expect(r.deleted).toBe(false)
   })
 })
 
-describe('pages/services/mutate — unpublishPage', () => {
+describe('pages/descriptor — pageMutations.unpublish', () => {
   it('throws NOT_FOUND when missing', async () => {
-    await expect(mutate.unpublishPage(db, 9999)).rejects.toMatchObject({
+    await expect(pageMutations.unpublish(db, 9999)).rejects.toMatchObject({
       code: 'NOT_FOUND',
       descriptor: { messageKey: 'content.error.entityNotFound', params: { entity: 'page' } },
     })
@@ -350,7 +346,7 @@ describe('pages/services/mutate — unpublishPage', () => {
 
   it('flips published to false', async () => {
     const p = await seedPage({ published: true })
-    const dto = await mutate.unpublishPage(db, p.id)
+    const dto = await pageMutations.unpublish(db, p.id)
     expect(dto.published).toBe(false)
   })
 })
@@ -396,13 +392,13 @@ describe('pages/services/admin-query — getPageDetailForAdmin', () => {
 
 describe('pages/services/admin-query — listRevisionsForAdmin', () => {
   it('throws NOT_FOUND for unknown page', async () => {
-    await expect(adminQuery.listRevisionsForAdmin(db, 9999)).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(adminQuery.pageAdminQuery.listRevisionsForAdmin(db, 9999)).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 
   it('returns revisions for a known page', async () => {
     const p = await seedPage()
     await seedRevision(p.id)
-    const rows = await adminQuery.listRevisionsForAdmin(db, p.id)
+    const rows = await adminQuery.pageAdminQuery.listRevisionsForAdmin(db, p.id)
     expect(rows).toHaveLength(1)
   })
 })

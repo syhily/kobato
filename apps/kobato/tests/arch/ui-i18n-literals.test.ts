@@ -272,7 +272,7 @@ describe('production sources', () => {
         'packages/server/src/domains/content/lifecycle.ts',
         'packages/db/src/sqlite/operations/content/entity-meta.ts',
         'packages/server/src/domains/posts/descriptor.ts',
-        'packages/server/src/domains/pages/services/shared.ts',
+        'packages/server/src/domains/pages/descriptor.ts',
         'packages/server/src/domains/content/services/lexical/canonicalize.ts',
         'packages/server/src/infra/slug/resolve.ts',
         'packages/server/src/http/controllers/admin/revision-shared.ts',

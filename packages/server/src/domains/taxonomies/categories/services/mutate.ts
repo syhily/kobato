@@ -15,7 +15,6 @@ import {
   updateCategory,
 } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
 import { countPostsByTaxonomy, listPostTitlesByCategoryId } from '@kobato/server/domains/posts/services/taxonomy'
 import { toAdminCategoryDto } from '@kobato/server/domains/taxonomies/categories/projection'
 import { findCategoryBySlug } from '@kobato/server/domains/taxonomies/categories/services/query'
@@ -57,8 +56,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
       description: input.description,
       ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
     })
-    invalidateContent({ entity: 'category' })
-    warmContentRenderCaches(categoryOgTarget(row))
+    invalidateContent({ entity: 'category' }, categoryOgTarget(row))
     const counts = await countPostsByTaxonomy(db, { kind: 'category', gate: 'admin', name: row.name })
     return toAdminCategoryDto(row, counts.get(row.name) ?? 0)
   }
@@ -88,8 +86,7 @@ export async function upsertAdminCategory(db: Database, input: UpsertCategoryInp
   if (updated === null) {
     throw taxonomyNotFound('category')
   }
-  invalidateContent({ entity: 'category' })
-  warmContentRenderCaches(categoryOgTarget(updated))
+  invalidateContent({ entity: 'category' }, categoryOgTarget(updated))
   const counts = await countPostsByTaxonomy(db, { kind: 'category', gate: 'admin', name: updated.name })
   return toAdminCategoryDto(updated, counts.get(updated.name) ?? 0)
 }

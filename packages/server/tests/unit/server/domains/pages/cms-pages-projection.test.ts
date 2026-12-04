@@ -1,11 +1,9 @@
 import type { ContentRow, PageMetaRow } from '@kobato/db/sqlite/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
-const { toCmsPage } = await import('@kobato/server/domains/pages/projection')
-const { toAdminRevisionDto } = await import('@kobato/server/domains/content/projection')
+const { toCmsPage } = await import('@kobato/server/domains/pages/descriptor')
 
 function metaRow(overrides: Partial<PageMetaRow> = {}): PageMetaRow {
   const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')
@@ -54,7 +52,7 @@ function contentRow(overrides: Partial<ContentRow> = {}): ContentRow {
   }
 }
 
-describe('cms/pages/projection — toCmsPage', () => {
+describe('pages/descriptor — toCmsPage', () => {
   it('returns null body projections when there is no published revision', () => {
     const dto = toCmsPage(metaRow({ id: 1, publishedRevisionId: null }), null)
     expect(dto.bodyHtml).toBeNull()
@@ -120,38 +118,5 @@ describe('cms/pages/projection — toCmsPage', () => {
       }),
     )
     expect(dto.headings).toEqual([{ depth: 2, text: 'ok', slug: 'ok' }])
-  })
-})
-
-describe('content/projection — toAdminRevisionDto', () => {
-  it('stringifies bigint ids and ISO-encodes timestamps', () => {
-    const dto = toAdminRevisionDto(
-      contentRow({
-        id: 12345,
-        revisionNo: 7,
-        status: 'published',
-        body: lexicalBodyWith([lexicalParagraph('Hi')]),
-        authorId: 99,
-      }),
-    )
-    expect(dto.id).toBe('12345')
-    expect(dto.revisionNo).toBe(7)
-    expect(dto.status).toBe('published')
-    expect(dto.authorId).toBe('99')
-    expect(typeof dto.createdAt).toBe('string')
-    expect(dto.createdAt.endsWith('Z')).toBe(true)
-  })
-
-  it('throws on malformed body so the editor never hydrates with garbage', () => {
-    expect(() =>
-      toAdminRevisionDto(contentRow({ body: unsafeCast<ContentRow['body']>({ root: { type: 'root' } }) })),
-    ).toThrow()
-  })
-
-  it('coalesces unknown statuses to draft (defensive)', () => {
-    const dto = toAdminRevisionDto(
-      contentRow({ status: unsafeCast<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
-    )
-    expect(dto.status).toBe('draft')
   })
 })

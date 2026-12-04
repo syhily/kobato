@@ -4,20 +4,25 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
-const { readHeadings, readRevisionProjection } = await import('@kobato/server/domains/content/projection-read')
+const { readHeadings, readRevisionProjection, toAdminRevisionDto } =
+  await import('@kobato/server/domains/content/projection')
 
 function revisionRow(overrides: Partial<ContentRow>): ContentRow {
+  const now = overrides.createdAt ?? new Date('2026-05-01T00:00:00.000Z')
   return unsafeCast<ContentRow>({
     body: [],
     bodyHtml: null,
     bodyHtmlFeed: null,
     imageSources: [],
     headings: [],
+    clientRevisionToken: '00000000-0000-0000-0000-000000000001',
+    createdAt: now,
+    updatedAt: overrides.updatedAt ?? now,
     ...overrides,
   })
 }
 
-describe('content/projection-read — readRevisionProjection (body routing)', () => {
+describe('content/projection — readRevisionProjection (body routing)', () => {
   it('returns every field empty for a null revision', () => {
     expect(readRevisionProjection(null)).toEqual({
       bodyHtml: null,
@@ -77,7 +82,7 @@ describe('content/projection-read — readRevisionProjection (body routing)', ()
   })
 })
 
-describe('content/projection-read — readHeadings', () => {
+describe('content/projection — readHeadings', () => {
   it('returns empty array for non-array input', () => {
     expect(readHeadings(null)).toEqual([])
     expect(readHeadings(undefined)).toEqual([])
@@ -124,5 +129,38 @@ describe('content/projection-read — readHeadings', () => {
       { depth: 2, text: 'Valid', slug: 'valid' },
       { depth: 3, text: 'Also Valid', slug: '' },
     ])
+  })
+})
+
+describe('content/projection — toAdminRevisionDto', () => {
+  it('stringifies bigint ids and ISO-encodes timestamps', () => {
+    const dto = toAdminRevisionDto(
+      revisionRow({
+        id: 12345,
+        revisionNo: 7,
+        status: 'published',
+        body: lexicalBodyWith([lexicalParagraph('Hi')]),
+        authorId: 99,
+      }),
+    )
+    expect(dto.id).toBe('12345')
+    expect(dto.revisionNo).toBe(7)
+    expect(dto.status).toBe('published')
+    expect(dto.authorId).toBe('99')
+    expect(typeof dto.createdAt).toBe('string')
+    expect(dto.createdAt.endsWith('Z')).toBe(true)
+  })
+
+  it('throws on malformed body so the editor never hydrates with garbage', () => {
+    expect(() =>
+      toAdminRevisionDto(revisionRow({ body: unsafeCast<ContentRow['body']>({ root: { type: 'root' } }) })),
+    ).toThrow()
+  })
+
+  it('coalesces unknown statuses to draft (defensive)', () => {
+    const dto = toAdminRevisionDto(
+      revisionRow({ status: unsafeCast<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
+    )
+    expect(dto.status).toBe('draft')
   })
 })

@@ -1,10 +1,9 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
+import { postMutations } from '@kobato/server/domains/posts/descriptor'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-const service = await import('@kobato/server/domains/posts/services/mutate')
 
 const db = getTestDb()
 
@@ -12,9 +11,9 @@ beforeEach(async () => {
   await clearAllTables(db)
 })
 
-describe('cms/posts/service — createPost published guard', () => {
+describe('posts/descriptor — postMutations.create published guard', () => {
   it('always creates with status=draft even when input says true', async () => {
-    const dto = await service.createPost(db, { title: 'Test', published: true }, null)
+    const dto = await postMutations.create(db, { title: 'Test', published: true }, null)
 
     expect(dto.published).toBe(false)
 
@@ -23,7 +22,7 @@ describe('cms/posts/service — createPost published guard', () => {
   })
 
   it('creates with status=draft when input omits the field', async () => {
-    const dto = await service.createPost(db, { title: 'Test' }, null)
+    const dto = await postMutations.create(db, { title: 'Test' }, null)
 
     expect(dto.published).toBe(false)
 
@@ -32,15 +31,15 @@ describe('cms/posts/service — createPost published guard', () => {
   })
 })
 
-describe('cms/posts/service — updatePostMeta ignores published', () => {
+describe('posts/descriptor — postMutations.update ignores published', () => {
   it('leaves existing status=published untouched even when input says false', async () => {
-    const created = await service.createPost(db, { title: 'Hello World', slug: 'hello-world' }, null)
+    const created = await postMutations.create(db, { title: 'Hello World', slug: 'hello-world' }, null)
     await sqliteOf(db)
       .update(postMetaTable)
       .set({ published: true })
       .where(eq(postMetaTable.id, Number(created.id)))
 
-    const dto = await service.updatePostMeta(db, {
+    const dto = await postMutations.update(db, {
       id: Number(created.id),
       slug: 'hello-world',
       title: 'Updated',
@@ -56,9 +55,9 @@ describe('cms/posts/service — updatePostMeta ignores published', () => {
   })
 
   it('leaves existing status=draft untouched even when input says true', async () => {
-    const created = await service.createPost(db, { title: 'Hello World', slug: 'hello-world' }, null)
+    const created = await postMutations.create(db, { title: 'Hello World', slug: 'hello-world' }, null)
 
-    const dto = await service.updatePostMeta(db, {
+    const dto = await postMutations.update(db, {
       id: Number(created.id),
       slug: 'hello-world',
       title: 'Updated',

@@ -5,23 +5,7 @@ import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { upsertPostSearchIndex } from '@kobato/db/sqlite/operations/content/post-search'
 import { computeBodyText } from '@kobato/server/infra/lexical/lexical-projection'
 
-export async function indexPost(
-  db: Database,
-  postId: number,
-  title: string,
-  summary: string,
-  plainText: string,
-): Promise<void> {
-  upsertPostSearchIndex(db, postId, plainText)
-}
-
-export async function indexPostFromRevision(
-  db: Database,
-  postId: number,
-  title: string,
-  summary: string,
-  revision: ContentRow,
-): Promise<boolean> {
+export async function indexPostFromRevision(db: Database, postId: number, revision: ContentRow): Promise<boolean> {
   let plainText = revision.bodyText
   if (plainText === null) {
     const parsed = lexicalEditorStateSchema.safeParse(revision.body)
@@ -30,6 +14,6 @@ export async function indexPostFromRevision(
     }
     plainText = computeBodyText(parsed.data)
   }
-  await indexPost(db, postId, title, summary, plainText)
+  upsertPostSearchIndex(db, postId, plainText)
   return true
 }

@@ -5,7 +5,7 @@ import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { loadDraftPreviewBySlug } from '@kobato/server/domains/content/lifecycle'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { pageLifecycleAdapter } from '@kobato/server/domains/pages/services/lifecycle-adapter'
+import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
 import { findPageBySlug } from '@kobato/server/domains/pages/services/public-query'
 import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
