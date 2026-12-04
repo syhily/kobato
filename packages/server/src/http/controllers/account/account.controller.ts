@@ -3,7 +3,6 @@ import type { RegistrationResponseJSON } from '@simplewebauthn/server'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
-import { findSafeUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { formatUaLabel } from '@kobato/server/domains/analytics/ua-parse'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
@@ -18,6 +17,7 @@ import { listSessionsByUser } from '@kobato/server/domains/auth/services/session
 import { isMailLoginReady } from '@kobato/server/domains/auth/services/shared'
 import { revokeOwnSessionWithGuard } from '@kobato/server/domains/auth/session-guard'
 import {
+  findSafeAccountUser,
   getAccountProfile,
   updateAccountPassword,
   updateAccountProfile,
@@ -138,7 +138,7 @@ const passkeyRegisterBegin = impl.passkeyRegisterBegin.use(passkeyGuard).handler
   if (limit.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
   }
-  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
+  const dbUser = await findSafeAccountUser(db, idFromString(viewer.id))
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
   }
@@ -152,7 +152,7 @@ const passkeyRegisterFinish = impl.passkeyRegisterFinish.use(passkeyGuard).handl
   if (limit.exceeded) {
     throw localizedOrpcError(context, 'TOO_MANY_REQUESTS', 'auth.signin.error.tooFrequent')
   }
-  const dbUser = await findSafeUserById(db, idFromString(viewer.id))
+  const dbUser = await findSafeAccountUser(db, idFromString(viewer.id))
   if (!dbUser) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'account.error.userNotFound')
   }

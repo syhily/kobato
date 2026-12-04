@@ -1,7 +1,9 @@
+import type { CommentEntityRef } from '@kobato/api/contracts/public/comments'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { MyCommentEntity, MyCommentsFilters } from '@kobato/db/sqlite/operations/engagement/comment-account'
 import type { EntityType } from '@kobato/db/sqlite/target'
 
+import { serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { resolveEntitiesForComments } from '@kobato/db/sqlite/operations/content/entity-asset'
 import { findParentCommentsByIds } from '@kobato/db/sqlite/operations/engagement/comment'
 import {
@@ -124,4 +126,14 @@ export async function countMyComments(
   cutoff: Date = mineSoftDeleteCutoff(),
 ): Promise<{ total: number; pending: number; deleteRequested: number; deleted: number }> {
   return countMyCommentsOp(db, userId, filters, cutoff)
+}
+
+export async function resolveCommentEntity(
+  db: Database,
+  entity: CommentEntityRef,
+): Promise<{ value: string; label: string } | null> {
+  const resolved = await resolveEntitiesForComments(db, [entity])
+  const key = serializeCommentEntity(entity)
+  const hit = resolved.get(key)
+  return hit === undefined ? null : { value: key, label: hit.title }
 }

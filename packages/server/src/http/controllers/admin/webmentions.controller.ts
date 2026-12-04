@@ -1,5 +1,4 @@
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
-import { countWebmentions } from '@kobato/db/sqlite/operations/engagement/webmention'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asAdminWebmentionWire } from '@kobato/server/domains/webmentions/projection'
 import { reverifyWebmention } from '@kobato/server/domains/webmentions/reverify'
@@ -7,6 +6,7 @@ import {
   approveWebmention,
   listAdminWebmentionOutbox,
   listAdminWebmentions,
+  pendingWebmentionCount,
   rejectWebmention,
 } from '@kobato/server/domains/webmentions/service'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
@@ -49,7 +49,7 @@ const outbox = impl.outbox.handler(async ({ input, context }) => {
   return listAdminWebmentionOutbox(context.db, input)
 })
 
-const pendingCount = impl.pendingCount.handler(({ context }) => countWebmentions(context.db, 'pending'))
+const pendingCount = impl.pendingCount.handler(({ context }) => pendingWebmentionCount(context.db))
 
 export const adminWebmentionsRouter = impl.router({
   loadAll,

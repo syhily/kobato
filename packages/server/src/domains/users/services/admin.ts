@@ -4,9 +4,13 @@ import type { User } from '@kobato/db/sqlite/types'
 
 import {
   countUsers as countUsersOp,
+  findFirstAdminUser,
   findUserByEmail,
+  restoreUserById,
   setUserMuted,
   softDeleteUserById,
+  updateUserById,
+  type UserUpdate,
 } from '@kobato/db/sqlite/operations/identity/user'
 import {
   type AdminUserRow,
@@ -30,10 +34,12 @@ import { tryPasswordResetByTargetRateLimit } from '@kobato/server/infra/rate-lim
 
 const log = getLogger('users.admin')
 
-export type UserSortOrder = AdminUsersSortOrder
-
 export async function countUsers(db: Database): Promise<number> {
   return countUsersOp(db)
+}
+
+export async function findFirstAdmin(db: Database): Promise<User | null> {
+  return findFirstAdminUser(db)
 }
 
 export interface AdminUserDto {
@@ -95,6 +101,21 @@ export async function muteUser(db: Database, id: number, muted: boolean): Promis
   return dto
 }
 
+export async function updateUser(db: Database, id: number, patch: UserUpdate): Promise<User> {
+  const updated = await updateUserById(db, id, patch)
+  if (!updated) {
+    throw new DomainError('NOT_FOUND', descriptorFor('users.error.notFound'))
+  }
+  return updated
+}
+
+export async function restoreUser(db: Database, id: number): Promise<void> {
+  const restored = await restoreUserById(db, id)
+  if (!restored) {
+    throw new DomainError('NOT_FOUND', descriptorFor('users.error.notFound'))
+  }
+}
+
 export interface ListAdminUsersResult {
   users: AdminUserRow[]
   total: number
@@ -106,7 +127,7 @@ export async function listUsersForAdmin(
   offset: number,
   limit: number,
   filters: AdminUsersListFilters,
-  sortBy: UserSortOrder = 'recent',
+  sortBy: AdminUsersSortOrder = 'recent',
 ): Promise<ListAdminUsersResult> {
   const [total, users] = await Promise.all([
     countAdminUsers(db, filters),

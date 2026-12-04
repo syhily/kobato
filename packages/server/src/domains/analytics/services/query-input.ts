@@ -15,6 +15,12 @@ const SEARCH_KEYS = [
   'includeUnknown',
 ] as const
 
+export type AnalyticsQueryInput = Omit<ResolvedAnalyticsQuery, 'range'>
+
+export function resolveAnalyticsQuery(query: AnalyticsQueryInput): ResolvedAnalyticsQuery {
+  return { ...query, range: resolveAnalyticsRange(query) }
+}
+
 export function parseAnalyticsSearch(searchParams: URLSearchParams): ResolvedAnalyticsQuery {
   const fields: Record<string, string> = {}
   for (const key of [...SEARCH_KEYS, ...METRIC_TYPES]) {
@@ -32,5 +38,5 @@ export function parseAnalyticsSearch(searchParams: URLSearchParams): ResolvedAna
     parsed = analyticsQuerySchema.safeParse(fields)
   }
   const query = parsed.success ? parsed.data : analyticsQuerySchema.parse({})
-  return { ...query, range: resolveAnalyticsRange(query) }
+  return resolveAnalyticsQuery(query)
 }

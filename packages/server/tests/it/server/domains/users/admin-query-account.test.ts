@@ -364,6 +364,55 @@ describe('users/services/admin — softDeleteUserWithGuard', () => {
   })
 })
 
+describe('users/services/admin — updateUser', () => {
+  it('persists the patch and returns the updated row', async () => {
+    const u = await seedUser({ name: 'Orig', email: 'upd@example.com', link: 'https://old.example.com' })
+    const updated = await admin.updateUser(db, u.id, { name: 'New', link: null })
+    expect(updated.name).toBe('New')
+    expect(updated.link).toBeNull()
+  })
+
+  it('leaves absent fields untouched', async () => {
+    const u = await seedUser({ name: 'Orig', email: 'keep@example.com' })
+    const updated = await admin.updateUser(db, u.id, { name: 'New' })
+    expect(updated.email).toBe('keep@example.com')
+  })
+
+  it('throws NOT_FOUND for an unknown target', async () => {
+    await expect(admin.updateUser(db, 9999, { name: 'New' })).rejects.toMatchObject({
+      descriptor: { messageKey: 'users.error.notFound' },
+    })
+  })
+})
+
+describe('users/services/admin — restoreUser', () => {
+  it('clears deletedAt on a soft-deleted user', async () => {
+    const u = await seedUser({ name: 'Del', email: 'restore@example.com', deletedAt: new Date() })
+    await admin.restoreUser(db, u.id)
+    const rows = await sqliteOf(db).select({ deletedAt: user.deletedAt }).from(user).where(eq(user.id, u.id))
+    expect(rows[0]!.deletedAt).toBeNull()
+  })
+
+  it('throws NOT_FOUND for an unknown target', async () => {
+    await expect(admin.restoreUser(db, 9999)).rejects.toMatchObject({
+      descriptor: { messageKey: 'users.error.notFound' },
+    })
+  })
+})
+
+describe('users/services/admin — findFirstAdmin', () => {
+  it('returns the first non-deleted admin row', async () => {
+    await seedUser({ name: 'V', email: 'visitor-admin-query@example.com', role: 'visitor' })
+    const a = await seedUser({ name: 'Admin', email: 'first-admin@example.com', role: 'admin' })
+    await expect(admin.findFirstAdmin(db)).resolves.toMatchObject({ id: a.id, role: 'admin' })
+  })
+
+  it('returns null when no admin exists', async () => {
+    await seedUser({ name: 'V', email: 'visitor-only@example.com', role: 'visitor' })
+    expect(await admin.findFirstAdmin(db)).toBeNull()
+  })
+})
+
 describe('users/services/admin — inviteAuthorWithRollback', () => {
   it('creates the author and sends the invite on the happy path', async () => {
     const result = await admin.inviteAuthorWithRollback(

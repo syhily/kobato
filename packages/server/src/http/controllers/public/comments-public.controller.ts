@@ -2,19 +2,17 @@ import type { CommentReq } from '@kobato/api/contracts/public/comments'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsPublicContract } from '@kobato/api/rpc/public/comments'
-import { findCommentWithUserById } from '@kobato/db/sqlite/operations/engagement/comment'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { asCommentItemWire, asCommentItemsWire } from '@kobato/server/domains/comments/projection'
 import { verifyCommentAccess } from '@kobato/server/domains/comments/services/access'
 import { previewCommentContent } from '@kobato/server/domains/comments/services/canonicalize'
-import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
 import {
   parseCommentTokensCookie,
   serializeCommentTokensCookie,
 } from '@kobato/server/domains/comments/services/comment-token'
 import { applyOwnCommentEdit } from '@kobato/server/domains/comments/services/moderate'
 import { createComment } from '@kobato/server/domains/comments/services/mutate'
-import { loadComments, parseComments } from '@kobato/server/domains/comments/services/public-query'
+import { loadCommentMarkdown, loadComments, parseComments } from '@kobato/server/domains/comments/services/public-query'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { appendCommentToken, issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
@@ -92,11 +90,11 @@ const getRaw = impl.getRaw.use(commentTokenCookie).handler(async ({ input, conte
     throw localizedOrpcError(context, 'FORBIDDEN', 'comments.error.viewForbidden')
   }
   context.commentTokens.refreshed = cleaned
-  const comment = await findCommentWithUserById(context.db, idFromString(input.rid))
-  if (!comment) {
+  const body = await loadCommentMarkdown(context.db, idFromString(input.rid))
+  if (body === null) {
     throw localizedOrpcError(context, 'NOT_FOUND', 'comments.error.notFound')
   }
-  return { body: toCommentMarkdown(comment.body) }
+  return { body }
 })
 
 const edit = impl

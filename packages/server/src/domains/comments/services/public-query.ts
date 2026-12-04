@@ -13,6 +13,8 @@ import {
   countApprovedCommentsByUser,
   countCommentsAndRoots,
   findChildComments,
+  findCommentWithUserById,
+  findCommentsByIds,
   findRootComments,
 } from '@kobato/db/sqlite/operations/engagement/comment'
 import {
@@ -22,6 +24,7 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/comment-digest'
 import { userSession } from '@kobato/server/domains/auth/primitives'
 import { toLatestComment } from '@kobato/server/domains/comments/projection'
+import { toCommentMarkdown } from '@kobato/server/domains/comments/services/comment-body'
 import { ensureCommentPage } from '@kobato/server/domains/comments/services/shared'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -121,6 +124,15 @@ function resolveVisibleParentRid(commentId: number, rid: number | null, byId: Ma
     limit: MAX_RID_WALK,
   })
   return 0
+}
+
+export async function listCommentsByIds(db: Database, ids: number[]): Promise<CommentItem[]> {
+  return parseComments(await findCommentsByIds(db, ids))
+}
+
+export async function loadCommentMarkdown(db: Database, id: number): Promise<string | null> {
+  const comment = await findCommentWithUserById(db, id)
+  return comment === null ? null : toCommentMarkdown(comment.body)
 }
 
 export async function parseComments(comments: CommentAndUser[]): Promise<CommentItem[]> {

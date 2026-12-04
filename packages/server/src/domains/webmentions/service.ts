@@ -85,6 +85,10 @@ export async function listPublicWebmentions(db: Database, target: EntityTarget):
   return asPublicWebmentionsWire(await listApprovedWebmentionsForTarget(db, target))
 }
 
+export async function pendingWebmentionCount(db: Database): Promise<number> {
+  return countWebmentions(db, 'pending')
+}
+
 export async function loadPublicWebmentionsForTarget(
   db: Database,
   target: EntityTarget,

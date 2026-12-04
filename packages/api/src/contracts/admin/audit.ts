@@ -37,6 +37,7 @@ export type AuditLogListInput = z.infer<typeof auditLogListInput>
 export const auditLogExportInput = auditLogListInput.omit({ offset: true, limit: true }).extend({
   includeFullIp: z.boolean().optional(),
 })
+export type AuditLogExportInput = z.infer<typeof auditLogExportInput>
 
 export const auditLogListOutput = z.object({
   items: z.array(auditLogItemDto),

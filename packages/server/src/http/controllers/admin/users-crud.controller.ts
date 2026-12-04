@@ -1,15 +1,16 @@
 import { splitMergePatch } from '@kobato/api/contracts/primitives'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminUsersCrudContract } from '@kobato/api/rpc/admin/users'
-import { restoreUserById, updateUserById } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { isPasskeyEnabled } from '@kobato/server/domains/auth/passkey/gate'
 import {
   countUsers,
   fetchAdminUserDto,
   listUsersForAdmin,
+  restoreUser,
   softDeleteUserWithGuard,
   toAdminUserDto,
+  updateUser,
 } from '@kobato/server/domains/users/services/admin'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
 
@@ -46,10 +47,7 @@ const get = impl.get.handler(async ({ input, context }) => {
 
 const update = impl.update.handler(async ({ input, context }) => {
   const { id, patch } = splitMergePatch(input)
-  const updated = await updateUserById(context.db, idFromString(id), patch)
-  if (updated === null) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'users.error.notFound')
-  }
+  await updateUser(context.db, idFromString(id), patch)
   recordAuditEventFromContext(context, {
     action: 'user_updated',
     resourceType: 'user',
@@ -70,10 +68,7 @@ const softDelete = impl.softDelete.handler(async ({ input, context }) => {
 })
 
 const restore = impl.restore.handler(async ({ input, context }) => {
-  const ok = await restoreUserById(context.db, idFromString(input.id))
-  if (!ok) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'users.error.notFound')
-  }
+  await restoreUser(context.db, idFromString(input.id))
   recordAuditEventFromContext(context, {
     action: 'user_restored',
     resourceType: 'user',

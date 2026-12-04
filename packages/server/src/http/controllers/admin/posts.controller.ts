@@ -1,6 +1,5 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
-import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/overview'
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
@@ -23,6 +22,7 @@ import {
 } from '@kobato/server/domains/posts/services/mutate'
 import { assertOwnPostOr404 } from '@kobato/server/domains/posts/services/shared'
 import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
+import { listTagNamesForPost } from '@kobato/server/domains/posts/services/taxonomy'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
 import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
@@ -171,7 +171,7 @@ const mySummary = impl.mySummary.handler(async ({ context }) => {
 const analytics = impl.analytics.handler(async ({ input, context }) => {
   const meta = findPostMetaById(context.db, input.postId)
   assertOwnPostOr404(meta, context.viewer)
-  const tags = await findTagNamesByPostId(context.db, input.postId)
+  const tags = await listTagNamesForPost(context.db, input.postId)
   const post = toAdminPostDto(meta, { tags })
   const overview = await loadAnalyticsOverview(getAnalyticsReader(), {
     ...parseAnalyticsSearch(new URLSearchParams(input.search)),

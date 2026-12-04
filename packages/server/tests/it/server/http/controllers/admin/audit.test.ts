@@ -1,7 +1,7 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
+import { assertArray } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
@@ -52,6 +52,15 @@ describe('auditLogRouter.list', () => {
     expect(result.hasMore).toBe(false)
   })
 
+  it('answers 400 with the audit descriptor for an invalid actor id', async () => {
+    await expect(
+      call(auditLogRouter.list, { offset: 0, limit: 20, actorId: 'not-valid' }, { context: ctx }),
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      data: { descriptor: { messageKey: 'audit.error.invalidActorId' } },
+    })
+  })
+
   it('returns hasMore=true when more rows exist beyond the limit', async () => {
     await seedAuditRows(25)
 
@@ -69,59 +78,26 @@ describe('auditLogRouter.list', () => {
     expect(result.items).toHaveLength(1)
     expect(result.items[0]).toMatchObject({ actorId: String(alice), actorName: 'Alice', actorRole: 'admin' })
   })
-
-  it('rejects an invalid actorId with BAD_REQUEST', async () => {
-    await expect(
-      call(auditLogRouter.list, { offset: 0, limit: 20, actorId: 'not-valid' }, { context: ctx }),
-    ).rejects.toThrow(/actorId/)
-  })
 })
 
 describe('auditLogRouter.exportCsv', () => {
-  it('returns a UTF-8 BOM CSV with headers', async () => {
-    await seedAuditRows(1, { ipAddress: '127.0.0.1' })
+  it('answers the domain CSV string', async () => {
+    await seedAuditRows(1)
 
     const csv = await call(auditLogRouter.exportCsv, { includeFullIp: false }, { context: ctx })
     expect(csv.startsWith('\uFEFF')).toBe(true)
-    expect(csv).toContain(
-      'id,action,actorId,actorName,actorRole,resourceType,resourceId,details,ipAddress,userAgentMasked,createdAt',
-    )
     expect(csv).toContain('1,login')
-  })
-
-  it('includes full IP when requested', async () => {
-    await seedAuditRows(1, { ipAddress: '127.0.0.1' })
-
-    const csv = await call(auditLogRouter.exportCsv, { includeFullIp: true }, { context: ctx })
-    expect(csv).toContain('127.0.0.1')
-  })
-
-  it('rejects export when row count exceeds the limit', async () => {
-    await seedAuditRows(10_001)
-
-    await expect(call(auditLogRouter.exportCsv, { includeFullIp: false }, { context: ctx })).rejects.toThrow(/10000/)
-  })
-
-  it('rejects an invalid actorId with BAD_REQUEST', async () => {
-    await expect(
-      call(auditLogRouter.exportCsv, { actorId: 'not-valid', includeFullIp: false }, { context: ctx }),
-    ).rejects.toThrow(/actorId/)
   })
 })
 
 describe('auditLogRouter.actors', () => {
-  it('returns distinct actors as DTOs ordered by name', async () => {
-    const bob = await seedUser('Bob')
+  it('answers the domain actor DTOs', async () => {
     const alice = await seedUser('Alice')
-    await seedAuditRows(1, { actorId: bob })
-    await seedAuditRows(2, { actorId: alice })
+    await seedAuditRows(1, { actorId: alice })
 
     const result = await call(auditLogRouter.actors, undefined, { context: ctx })
     const actors = assertArray(result)
-    expect(actors).toHaveLength(2)
+    expect(actors).toHaveLength(1)
     expect(actors[0]).toMatchObject({ actorId: String(alice), actorName: 'Alice' })
-    expect(actors[1]).toMatchObject({ actorId: String(bob), actorName: 'Bob' })
-    expect(typeof assertRecord(actors[0]).email).toBe('string')
-    expect(typeof assertRecord(actors[1]).email).toBe('string')
   })
 })

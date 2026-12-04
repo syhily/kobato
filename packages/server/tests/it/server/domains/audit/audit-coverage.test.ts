@@ -67,6 +67,10 @@ describe('audit/repos/query — buildAuditLogWhere', () => {
     expect(where).toBeDefined()
   })
 
+  it('builds a condition for a numeric actorId', () => {
+    expect(buildAuditLogWhere({ actorId: 42 })).toBeDefined()
+  })
+
   it('clamps an over-old dateFrom to the retention boundary', () => {
     const where = buildAuditLogWhere({ createdAfter: new Date('2020-01-01') })
     expect(where).toBeDefined()

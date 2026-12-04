@@ -1,8 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { commentsTokenContract } from '@kobato/api/rpc/public/comments'
-import { findCommentsByIds } from '@kobato/db/sqlite/operations/engagement/comment'
 import { asCommentItemsWire } from '@kobato/server/domains/comments/projection'
-import { parseComments } from '@kobato/server/domains/comments/services/public-query'
+import { listCommentsByIds } from '@kobato/server/domains/comments/services/public-query'
 import {
   cleanupExpiredTokens,
   revokeCommentToken,
@@ -40,14 +39,13 @@ const myComments = impl.myComments.use(commentTokenCookie).handler(async ({ inpu
       commentIds.push(idFromString(entry.payload.commentId))
     }
   }
-  const comments = await findCommentsByIds(context.db, commentIds)
-  const items = await parseComments(comments)
+  const comments = await listCommentsByIds(context.db, commentIds)
   const expiresAt: Record<string, number> = {}
   for (const entry of validEntries) {
     expiresAt[entry.payload.commentId] = entry.expiresAt
   }
   context.commentTokens.refreshed = cleaned
-  return { comments: asCommentItemsWire(items), expiresAt }
+  return { comments: asCommentItemsWire(comments), expiresAt }
 })
 
 export const commentsTokenRouter = impl.router({

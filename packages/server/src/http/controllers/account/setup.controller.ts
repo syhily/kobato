@@ -4,7 +4,6 @@ import type { AuthFlowError } from '@kobato/server/domains/auth/services/shared'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
-import { findFirstAdminUser, hasAdmin } from '@kobato/db/sqlite/operations/identity/user'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { signUpAdminSchema } from '@kobato/server/domains/auth/schema'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
@@ -16,7 +15,9 @@ import {
   verifySetupToken,
 } from '@kobato/server/domains/auth/setup-token'
 import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/domains/backup/upload-restore'
+import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
+import { findFirstAdmin } from '@kobato/server/domains/users/services/admin'
 import { wireAuthFlow } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -117,7 +118,7 @@ async function verifiedForLiveToken(context: {
 
 const restoreImpl = implementPublic({ restore: accountSetupContract.restore })
   .use(async ({ context, next }) => {
-    if (await hasAdmin(context.db)) {
+    if ((await getInstallState(context.db)) === 'installed') {
       throw new ActionFailure(409, descriptorFor('backup.error.siteInstalled'))
     }
     if (context.session.get('setupTokenVerified') !== true) {
@@ -141,7 +142,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context }) => {
     throw new ActionFailure(400, descriptorFor('backup.error.passwordMissingUpload'))
   }
   return restoreSetupUploadedBackup(staged, input.file.name, async (db) => {
-    const admin = await findFirstAdminUser(db)
+    const admin = await findFirstAdmin(db)
     if (!admin) {
       log.warn('Setup restore completed without an admin row; audit skipped', { fileName: input.file.name })
       return

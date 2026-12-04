@@ -22,9 +22,10 @@ never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`
   explicit bundle are the contract's (`@kobato/api/floor/settings/getters`).
 - `infra/*` imports nothing from `domains/`, `http/`, or `render/`; `domains/*` import nothing from `bootstrap/*` —
   wiring goes through `wire*` seams and background jobs self-register on `infra/job-registry`. Controllers and loaders
-  orchestrate only — logic stays in `domains/<x>/service.ts`; `render/*` never persists. A domain's `repos/**` is
-  private (`apps/kobato/tests/arch/server-public-surface.test.ts`); domain imports stay acyclic — a cycle resolves
-  through an injected parameter wired by the caller. A file belongs to exactly one root.
+  orchestrate only — logic stays in `domains/<x>/service.ts`, and their `@kobato/db/*` imports are type-only, never
+  values (`apps/kobato/tests/arch/server-layers.test.ts`); `render/*` never persists. A domain's `repos/**` is private
+  (`apps/kobato/tests/arch/server-public-surface.test.ts`); domain imports stay acyclic — a cycle resolves through an
+  injected parameter wired by the caller. A file belongs to exactly one root.
 - `drizzle-orm` is a test-only devDependency. No barrel `index.ts`, no `*.server.ts` suffix; `*.controller.ts` only for
   router-owning controllers; every `http/loaders/*.ts` exports a loader.
 - `infra/` conventions live in `src/infra/AGENTS.md`; `src/domains/{backup,storage,fonts,observability}/AGENTS.md` cover

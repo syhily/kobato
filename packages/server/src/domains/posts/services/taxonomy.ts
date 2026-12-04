@@ -5,6 +5,11 @@ import {
   listPostTitlesByCategoryId as listPostTitlesByCategoryIdOp,
   listPostTitlesByTag as listPostTitlesByTagOp,
 } from '@kobato/db/sqlite/operations/content/post-taxonomy'
+import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
+
+export async function listTagNamesForPost(db: Database, postId: number): Promise<string[]> {
+  return findTagNamesByPostId(db, postId)
+}
 
 export async function listPostTitlesByTaxonomy(db: Database, name: string): Promise<string[]> {
   return listPostTitlesByTagOp(db, name)

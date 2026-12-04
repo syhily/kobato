@@ -31,6 +31,35 @@ function importSpecifiers(source: string): string[] {
   return specifiers
 }
 
+function isTypeOnlyDbImportClause(clause: string): boolean {
+  const trimmed = clause.trim()
+  if (trimmed.startsWith('type ')) {
+    return true
+  }
+  const braces = /^\{([\s\S]*)\}$/.exec(trimmed)
+  if (braces === null) {
+    return false
+  }
+  return braces[1].split(',').every((specifier) => specifier.trim() === '' || specifier.trim().startsWith('type '))
+}
+
+const DB_FROM_RE = /^import\b((?:(?!\bfrom\s*['"])(?!^import\b)[\s\S])*)\bfrom\s*['"]@kobato\/db\/[^'"]*['"]/gm
+const DB_SIDE_EFFECT_RE = /^import\b\s*['"]@kobato\/db\/[^'"]*['"]/gm
+const DB_DYNAMIC_RE = /\bimport\(\s*['"]@kobato\/db\/[^'"]*['"]\s*\)/g
+
+function dbValueImports(source: string): string[] {
+  const sites = [...source.matchAll(DB_FROM_RE)]
+    .filter((match) => !isTypeOnlyDbImportClause(match[1]))
+    .map((match) => match[1].replaceAll(/\s+/g, ' ').trim())
+  for (const match of source.matchAll(DB_SIDE_EFFECT_RE)) {
+    sites.push(match[0].replaceAll(/\s+/g, ' ').trim())
+  }
+  for (const match of source.matchAll(DB_DYNAMIC_RE)) {
+    sites.push(match[0].replaceAll(/\s+/g, ' ').trim())
+  }
+  return sites
+}
+
 interface Classified {
   layer: string | null
   domain: string | null
@@ -307,5 +336,84 @@ describe('server layers', () => {
       controlFlow,
       'procedure control flow is wire-shaped: return a ContentRedirectSignal or throw ORPCError — never a Response (ADR-0008 §11)',
     ).toEqual([])
+  })
+
+  it('controllers and loaders reach persistence only through their domain', () => {
+    const offenders: string[] = []
+    for (const file of walk(SERVER_SRC, [])) {
+      const path = relative(SERVER_SRC, file)
+      if (!path.startsWith('http/controllers/') && !path.startsWith('http/loaders/')) {
+        continue
+      }
+      for (const site of dbValueImports(stripComments(readFileSync(file, 'utf8')))) {
+        offenders.push(`packages/server/src/${path}: ${site}`)
+      }
+    }
+    expect(
+      offenders,
+      'controllers and loaders reach persistence only through their domain — an @kobato/db value import bypasses the domain logic the layer graph is built on',
+    ).toEqual([])
+  })
+
+  it('the persistence pin classifies import statements precisely on semicolon-free sources', () => {
+    expect(dbValueImports("import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'")).toEqual([
+      '{ hasAdmin }',
+    ])
+    expect(
+      dbValueImports(
+        [
+          "import type { A } from '@kobato/api/contracts/admin/audit'",
+          '',
+          "import { idFromString } from '@kobato/api/floor/utils/id'",
+          "import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'",
+          '',
+        ].join('\n'),
+      ),
+    ).toEqual(['{ hasAdmin }'])
+    expect(
+      dbValueImports(
+        "import { type AuditLogFilter, countAuditLogs } from '@kobato/db/sqlite/operations/system/audit-log'",
+      ),
+    ).toEqual(['{ type AuditLogFilter, countAuditLogs }'])
+    expect(
+      dbValueImports(
+        [
+          "import type { Database } from '@kobato/db/sqlite/database'",
+          '',
+          'import {',
+          '  countAuditLogs,',
+          '  fetchAuditLogActorMap,',
+          "} from '@kobato/db/sqlite/operations/system/audit-log'",
+          '',
+        ].join('\n'),
+      ),
+    ).toEqual(['{ countAuditLogs, fetchAuditLogActorMap, }'])
+    expect(dbValueImports("import { type Database } from '@kobato/db/sqlite/database'")).toEqual([])
+    expect(dbValueImports("import type { Database } from '@kobato/db/sqlite/database'")).toEqual([])
+    expect(dbValueImports("import type * as queryTypes from '@kobato/db/duckdb/queries/types'")).toEqual([])
+    expect(dbValueImports("import { countAuditLogs, type AuditLogFilter } from '@kobato/api/rpc/admin/audit'")).toEqual(
+      [],
+    )
+    expect(dbValueImports("import '@kobato/db/sqlite/operations/identity/user'")).toEqual([
+      "import '@kobato/db/sqlite/operations/identity/user'",
+    ])
+    expect(
+      dbValueImports(
+        [
+          "import '@kobato/server/render/warmup/content-cache'",
+          "import { type Database } from '@kobato/db/sqlite/database'",
+          '',
+        ].join('\n'),
+      ),
+    ).toEqual([])
+    expect(
+      dbValueImports(
+        [
+          "import '@kobato/db/sqlite/operations/identity/user'",
+          "import { type Database } from '@kobato/db/sqlite/database'",
+          '',
+        ].join('\n'),
+      ),
+    ).toEqual(["import '@kobato/db/sqlite/operations/identity/user'"])
   })
 })
