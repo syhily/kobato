@@ -1,11 +1,10 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { tag } from '@kobato/db/sqlite/schema/taxonomy'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
@@ -34,7 +33,7 @@ async function seedTag(name: string, slug: string): Promise<number> {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   adminId = await seedAdmin()
 })
 

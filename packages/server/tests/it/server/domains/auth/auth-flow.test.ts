@@ -2,13 +2,12 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { signUpInitialAdminWithSession } from '@kobato/server/domains/auth/services/setup'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -18,7 +17,7 @@ const db = getTestDb()
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
 })
 
 afterEach(async () => {

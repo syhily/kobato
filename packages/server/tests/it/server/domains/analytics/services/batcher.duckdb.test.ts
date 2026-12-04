@@ -9,8 +9,8 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -87,7 +87,7 @@ describe('analytics batcher (DuckDB appender)', () => {
     if (analyticsHandle?.closed === false) {
       await closeTestAnalyticsDb(analyticsHandle)
     }
-    handle = getDatabaseHandle()
+    handle = getTestDatabaseHandle()
     analyticsHandle = await createTestAnalyticsDb()
     __resetAnalyticsEngineForTests()
     __adoptAnalyticsHandleForTests(analyticsHandle)

@@ -11,7 +11,6 @@ import {
 import { listThreadParticipantIds } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   getThread,
   listInbox,
@@ -26,7 +25,7 @@ import {
 } from '@kobato/server/domains/notifications/service'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertArray, assertInstance } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -244,7 +243,7 @@ describe('notifications / inbox', () => {
   })
 
   it('pins the inbox access path: index-fed ordering, no temp B-tree', () => {
-    const client = sqliteEngineOf(getDatabaseHandle()).client
+    const client = sqliteEngineOf(getTestDatabaseHandle()).client
     const cases = [
       { label: 'all', filters: { limit: 20 } },
       { label: 'unread', filters: { unreadOnly: true, limit: 20 } },

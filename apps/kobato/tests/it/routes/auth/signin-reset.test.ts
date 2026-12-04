@@ -7,12 +7,11 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user, verification } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { issueResetToken } from '@kobato/server/domains/auth/verification-tokens'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
 import { orpcStubCookies } from '@tests/utils/orpc-client-mock'
@@ -35,7 +34,7 @@ let testSession: BlogSession
 let markSessionDirty: Mock<() => void>
 
 beforeEach(async () => {
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   await sqliteOf(db).insert(user).values({
     name: 'Gatekeeper',

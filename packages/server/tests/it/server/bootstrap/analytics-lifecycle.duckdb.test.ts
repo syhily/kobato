@@ -10,10 +10,10 @@ import {
   runAnalyticsMaintenance,
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -65,7 +65,7 @@ beforeEach(async () => {
   analyticsHandle = await createTestAnalyticsDb()
   __resetAnalyticsEngineForTests()
   __adoptAnalyticsHandleForTests(analyticsHandle)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   stagingDir = mkdtempSync(join(tmpdir(), 'kobato-snapshot-'))
 })
 

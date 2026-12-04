@@ -6,12 +6,11 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { storageMigration } from '@kobato/db/sqlite/schema/storage-migration'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
 import { adminSettingsRouter } from '@kobato/server/http/controllers/admin/settings.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
@@ -49,7 +48,7 @@ function withLocale<T extends ReturnType<typeof adminCtx>>(context: T, locale: A
 beforeEach(async () => {
   __clearSectionChangeHandlersForTests()
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   await seedBaselineSettings()
   adminId = await seedAdmin()
 })

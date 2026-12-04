@@ -9,14 +9,13 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { generateAuthenticationOptions } from '@kobato/server/domains/auth/passkey/service'
 import { signInWithPasskey } from '@kobato/server/domains/auth/passkey/signin'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -108,7 +107,7 @@ function passkeyForm(credentialId = 'cred-1', challenge = 'challenge-1'): FormDa
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   __resetRateLimitsForTests()
   vi.clearAllMocks()
   setBlogSettingsBundleForTests(PASSKEY_ON)

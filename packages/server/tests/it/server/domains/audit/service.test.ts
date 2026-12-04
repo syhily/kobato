@@ -5,7 +5,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import {
   buildAuditContext,
@@ -14,7 +13,7 @@ import {
 } from '@kobato/server/domains/audit/services/record'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -48,7 +47,7 @@ afterEach(async () => {
 describe('audit/service', () => {
   describe('recordAuditEvent', () => {
     it('tags L3 fields and lands the row through the real batcher', async () => {
-      initAllBatchers(getDatabaseHandle())
+      initAllBatchers(getTestDatabaseHandle())
 
       recordAuditEvent({
         action: 'post_deleted',
@@ -111,7 +110,7 @@ describe('audit/service', () => {
 
   describe('recordAuditEventFromContext', () => {
     it('combines buildAuditContext and recordAuditEvent into one real row', async () => {
-      initAllBatchers(getDatabaseHandle())
+      initAllBatchers(getTestDatabaseHandle())
 
       const [actor] = await sqliteOf(db)
         .insert(userTable)

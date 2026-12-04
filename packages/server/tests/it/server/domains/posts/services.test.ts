@@ -9,8 +9,7 @@ import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
@@ -639,7 +638,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     const { drizzle } = await import('drizzle-orm/node-sqlite')
     const queries: string[] = []
     const counting = drizzle({
-      client: sqliteEngineOf(getDatabaseHandle()).client,
+      client: sqliteEngineOf(getTestDatabaseHandle()).client,
       logger: { logQuery: (query) => queries.push(query) },
     })
     const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')

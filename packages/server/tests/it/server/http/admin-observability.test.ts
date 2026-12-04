@@ -5,7 +5,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog, setting } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { getObservabilityAssets } from '@kobato/server/domains/observability/assets'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
@@ -19,7 +18,7 @@ import { registerSectionChangeHandler } from '@kobato/server/domains/settings/se
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { eq } from 'drizzle-orm'
@@ -142,7 +141,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   resetBlogSettingsForTests()
   __resetObservabilityRuntimeForTests()
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   runtimeMock.startTraceRuntime.mockReset()
   runtimeMock.stopTraceRuntime.mockReset()
   runtimeMock.startTraceRuntime.mockResolvedValue({ started: true, shutdown: vi.fn(), forceFlush: vi.fn() })

@@ -2,7 +2,7 @@ import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { closeDatabase, databaseOf, openDatabase, sqliteOf } from '@kobato/db/sqlite/database'
 import { MIGRATIONS_TABLE, migrateDatabase } from '@kobato/db/sqlite/migrate'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
+import { bootDatabase, getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
@@ -15,8 +15,16 @@ import { afterAll } from 'vitest'
 const openHandles: DatabaseHandle[] = []
 const tempDirs: string[] = []
 
+export function ensureTestDatabase(): Promise<void> {
+  return bootDatabase()
+}
+
 export function getTestDb(): Database {
   return databaseOf(getDatabaseHandle())
+}
+
+export function getTestDatabaseHandle(): DatabaseHandle {
+  return getDatabaseHandle()
 }
 
 export function createTestDatabaseFile(): DatabaseHandle {
@@ -66,3 +74,5 @@ export async function clearAllTables(db: Database): Promise<void> {
   __resetMemoryCacheForTests()
   resetCacheCounterMemo()
 }
+
+await ensureTestDatabase()

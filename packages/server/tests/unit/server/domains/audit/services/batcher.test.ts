@@ -4,10 +4,9 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog, pushAuditEvent, replayDeadLetterAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let handle: DatabaseHandle
@@ -33,7 +32,7 @@ describe('audit batcher', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     await resetAllBatchers()
-    handle = getDatabaseHandle()
+    handle = getTestDatabaseHandle()
     await clearAllTables(databaseOf(handle))
     sqliteOf(databaseOf(handle))
       .insert(user)

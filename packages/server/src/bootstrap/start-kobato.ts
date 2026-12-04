@@ -4,7 +4,8 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
 import type { Hono } from 'hono'
 
-import { getDb } from '@kobato/server/bootstrap/db-lifecycle'
+import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
+import { bootDatabase, getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { backfillCommentMarkdown } from '@kobato/server/domains/comments/services/backfill-markdown'
 import { upgradeObservabilityProvisioningAtBoot } from '@kobato/server/domains/observability/provision'
@@ -17,7 +18,6 @@ import { migrateSecretsEncryption } from '@kobato/server/domains/settings/servic
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
-import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import { setHttpServer, setRestartApp, setServerPhase } from '@kobato/server/infra/lifecycle'
@@ -43,9 +43,93 @@ export interface StartKobatoOptions {
   cookieExemptPrefixes?: readonly string[]
 }
 
-const BOOT_STEPS_RAN = 'bootStepsRan'
+export const BOOT_STEPS: readonly BootStep[] = [
+  {
+    name: 'secrets-migration',
+    once: true,
+    run: (ctx) => migrateSecretsEncryption(ctx.db),
+  },
+  {
+    name: 'settings-refresh',
+    once: true,
+    run: (ctx) => refreshBlogSettings(ctx.db),
+  },
+  {
+    name: 'comment-backfill',
+    once: true,
+    run: (ctx) => {
+      void backfillCommentMarkdown(ctx.db, getLogger('comments.backfill'))
+    },
+  },
+  {
+    name: 'settings-hydration',
+    run: (ctx) => hydrateBlogSettings(ctx.db),
+  },
+  {
+    name: 'observability-runtime',
+    run: () => syncObservabilityRuntime(),
+  },
+  {
+    name: 'observability-provisioning',
+    run: (ctx) => {
+      void upgradeObservabilityProvisioningAtBoot({
+        site: getBlogSettingsBundleSync()?.observability?.observability ?? null,
+        writeSettings: (patch) =>
+          updateBlogSettingsSection(ctx.db, 'observability', { observability: patch }, null).then(() => undefined),
+      })
+    },
+  },
+  {
+    name: 'observability-retention',
+    run: () => {
+      void syncObservabilityRetention()
+    },
+  },
+  {
+    name: 'job-registry',
+    once: true,
+    run: () => startAllRegisteredJobs(),
+  },
+  {
+    name: 'setup-token',
+    run: async (ctx) => {
+      try {
+        if ((await getInstallState(ctx.db)) === 'noAdmin') {
+          await getSetupToken(ctx.db)
+        }
+      } catch (err) {
+        root.warn(
+          { err: err instanceof Error ? err.message : String(err) },
+          'Failed to generate setup token on startup; will retry on first visit to /admin/setup',
+        )
+      }
+    },
+  },
+  {
+    name: 'process-pool',
+    run: async () => {
+      if (!import.meta.env.PROD) {
+        return
+      }
+      try {
+        await getProcessPool()
+      } catch (err) {
+        root.warn(
+          { err: err instanceof Error ? err.message : String(err) },
+          'Failed to warm sharp process pool on startup; will lazy-init on first upload',
+        )
+      }
+    },
+  },
+  {
+    name: 'running-phase',
+    run: () => setServerPhase('running'),
+  },
+]
 
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
+  await bootDatabase()
+
   const app = createKobatoApp({
     mount: options.mount,
     installGate: options.installGate,
@@ -64,52 +148,7 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
 
   setRestartApp(app)
 
-  const bootStepsRan = readDevHostFlag(BOOT_STEPS_RAN)
-  if (!bootStepsRan) {
-    await migrateSecretsEncryption(getDb())
-    await refreshBlogSettings(getDb())
-    void backfillCommentMarkdown(getDb(), getLogger('comments.backfill'))
-  }
-
-  await hydrateBlogSettings(getDb())
-  await syncObservabilityRuntime()
-
-  void upgradeObservabilityProvisioningAtBoot({
-    site: getBlogSettingsBundleSync()?.observability?.observability ?? null,
-    writeSettings: (patch) =>
-      updateBlogSettingsSection(getDb(), 'observability', { observability: patch }, null).then(() => undefined),
-  })
-
-  void syncObservabilityRetention()
-  if (!bootStepsRan) {
-    startAllRegisteredJobs()
-
-    writeDevHostFlag(BOOT_STEPS_RAN, true)
-  }
-
-  try {
-    if ((await getInstallState(getDb())) === 'noAdmin') {
-      await getSetupToken(getDb())
-    }
-  } catch (err) {
-    root.warn(
-      { err: err instanceof Error ? err.message : String(err) },
-      'Failed to generate setup token on startup; will retry on first visit to /admin/setup',
-    )
-  }
-
-  if (import.meta.env.PROD) {
-    try {
-      await getProcessPool()
-    } catch (err) {
-      root.warn(
-        { err: err instanceof Error ? err.message : String(err) },
-        'Failed to warm sharp process pool on startup; will lazy-init on first upload',
-      )
-    }
-  }
-
-  setServerPhase('running')
+  await runBootSteps(BOOT_STEPS, { db: getDb() })
 
   return app
 }

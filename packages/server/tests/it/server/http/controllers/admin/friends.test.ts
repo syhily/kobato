@@ -4,13 +4,12 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { createApiApp } from '@kobato/server/http/app'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
 import { onErrorHandler } from '@kobato/server/http/errors'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
@@ -79,7 +78,7 @@ async function seedFriend(website: string, visible: boolean): Promise<number> {
 
 beforeEach(async () => {
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   adminId = await seedAdmin()
 })
 

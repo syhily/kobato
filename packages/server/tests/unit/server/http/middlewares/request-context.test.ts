@@ -3,8 +3,8 @@ import type { RequestContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { databaseOf } from '@kobato/db/sqlite/database'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
@@ -16,7 +16,7 @@ const sessionStorageModule = await import('@kobato/server/domains/auth/session-s
 const clientAddressModule = await import('@kobato/api/client/client-address')
 
 describe('requestContextMiddleware', () => {
-  const fakeDb = databaseOf(getDatabaseHandle())
+  const fakeDb = databaseOf(getTestDatabaseHandle())
 
   const resolveSessionContext = vi.spyOn(sessionContextModule, 'resolveSessionContext').mockImplementation(async () => {
     const user = adminUser()

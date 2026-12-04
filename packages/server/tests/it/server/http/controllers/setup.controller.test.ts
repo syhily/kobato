@@ -6,7 +6,6 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import {
   __resetSetupTokenForTests,
@@ -17,7 +16,7 @@ import { setupRouter } from '@kobato/server/http/controllers/account/setup.contr
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests, tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeSession } from '@kobato/server/tests/utils/session'
 import { call } from '@orpc/server'
@@ -29,7 +28,7 @@ const db = getTestDb()
 beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   __resetRateLimitsForTests()
   __resetSetupTokenForTests()
 })

@@ -2,9 +2,9 @@ import type { DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { databaseOf, sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { jobRun } from '@kobato/db/sqlite/schema/job-run'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 function pragmaNumber(handle: DatabaseHandle, pragma: string): number {
@@ -13,7 +13,7 @@ function pragmaNumber(handle: DatabaseHandle, pragma: string): number {
   return typeof value === 'number' ? value : Number(value ?? 0)
 }
 
-const handle = getDatabaseHandle()
+const handle = getTestDatabaseHandle()
 
 beforeEach(() => {
   vi.clearAllMocks()

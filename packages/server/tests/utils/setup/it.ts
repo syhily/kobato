@@ -18,10 +18,8 @@ afterEach(() => {
 afterAll(async () => {
   try {
     const { invalidateMailTransportCache } = await import('@kobato/server/infra/email/sender')
-    const { __resetSchedulerTaskStatesForTests, stopAllScheduledJobs } =
-      await import('@kobato/server/infra/scheduler-utils')
-    stopAllScheduledJobs()
-    __resetSchedulerTaskStatesForTests()
+    const { stopScheduledJobsForTests } = await import('@kobato/server/tests/utils/stop-scheduled-jobs')
+    await stopScheduledJobsForTests()
     invalidateMailTransportCache()
   } catch {}
 })

@@ -3,12 +3,11 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { adminBrandingRouter } from '@kobato/server/http/controllers/admin/branding.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call, ORPCError } from '@orpc/server'
@@ -47,7 +46,7 @@ async function seedAdmin(): Promise<number> {
 
 beforeEach(async () => {
   __setStorageBackendForTests('s3', mem.backend)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   seedAssetsRow()
 })

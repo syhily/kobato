@@ -3,10 +3,9 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { setting } from '@kobato/db/sqlite/schema/config'
 import { oneTimeToken } from '@kobato/db/sqlite/schema/one-time-token'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptySession } from '@kobato/server/tests/utils/session'
 import { makeRouteContext } from '@tests/utils/context'
 import { orpcStubCookies } from '@tests/utils/orpc-client-mock'
@@ -37,7 +36,7 @@ async function action(args: Record<string, unknown> & { request: Request }): Pro
 }
 
 beforeEach(async () => {
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   await clearAllTables(db)
   const { __resetRateLimitsForTests } = await import('@kobato/server/infra/rate-limit')
   __resetRateLimitsForTests()

@@ -137,62 +137,76 @@ async function initDatabase(): Promise<void> {
   sweepOrphanedJobRuns(databaseOf(handle))
 }
 
-if (!isVitest()) {
-  await recoverPreRestoreFiles()
+let bootPromise: Promise<void> | null = null
+
+export function bootDatabase(): Promise<void> {
+  bootPromise ??= runBoot()
+  return bootPromise
 }
 
-await initDatabase()
+async function runBoot(): Promise<void> {
+  try {
+    if (!isVitest()) {
+      await recoverPreRestoreFiles()
+    }
 
-startQueryDiagnostics()
+    await initDatabase()
 
-if (!isVitest()) {
-  await initAnalyticsDatabase(getDb())
-  void replayAllDeadLetters()
-  await sweepStaleRestoreDirs()
-}
+    startQueryDiagnostics()
 
-wireRestoreMachine({
-  drain: async () => {
-    setServerPhase('restarting')
-    await closeHttpServer()
-  },
-  prepareForSwap: prepareDatabaseForRestore,
-  reopenAfterSwap: reopenDatabaseAndGetDb,
-  complete: createRestoreCompletion({
-    reopenDatabase,
-    getDb,
-    migrateDatabase: migrateContentDatabase,
-    wipeCache: wipeCacheForRestore,
-    notifyCacheWipeFailed: () => {
-      notifyAdmins(getDb(), {
-        titleKey: 'notification.backup.cacheWipeFailed.title',
-        bodyKey: 'notification.backup.cacheWipeFailed.body',
-      })
-    },
-  }),
-})
+    if (!isVitest()) {
+      await initAnalyticsDatabase(getDb())
+      void replayAllDeadLetters()
+      await sweepStaleRestoreDirs()
+    }
 
-const reclaimLocalizedOutputs = () => clearLocalizedOutputs()
-registerSectionChangeHandler('general', reclaimLocalizedOutputs)
-registerSectionChangeHandler('content', reclaimLocalizedOutputs)
-registerSectionChangeHandler('assets', reclaimLocalizedOutputs)
-registerSectionChangeHandler('sidebar', reclaimLocalizedOutputs)
-registerSectionChangeHandler('fonts', reclaimLocalizedOutputs)
-registerSectionChangeHandler('backup', rescheduleBackup)
-registerSectionChangeHandler('limits', rescheduleArchive)
-registerSectionChangeHandler('mail', invalidateMailTransportCache)
-registerSectionChangeHandler('analytics', rescheduleGeoipUpdate)
-registerSectionChangeHandler('observability', () =>
-  Promise.all([syncObservabilityRuntime(), syncObservabilityRetention()]).then(() => undefined),
-)
+    wireRestoreMachine({
+      drain: async () => {
+        setServerPhase('restarting')
+        await closeHttpServer()
+      },
+      prepareForSwap: prepareDatabaseForRestore,
+      reopenAfterSwap: reopenDatabaseAndGetDb,
+      complete: createRestoreCompletion({
+        reopenDatabase,
+        getDb,
+        migrateDatabase: migrateContentDatabase,
+        wipeCache: wipeCacheForRestore,
+        notifyCacheWipeFailed: () => {
+          notifyAdmins(getDb(), {
+            titleKey: 'notification.backup.cacheWipeFailed.title',
+            bodyKey: 'notification.backup.cacheWipeFailed.body',
+          })
+        },
+      }),
+    })
 
-if (!readDevHostFlag(MIGRATIONS_RAN)) {
-  await migrateContentDatabase(getDb())
-  writeDevHostFlag(MIGRATIONS_RAN, true)
-}
+    const reclaimLocalizedOutputs = () => clearLocalizedOutputs()
+    registerSectionChangeHandler('general', reclaimLocalizedOutputs)
+    registerSectionChangeHandler('content', reclaimLocalizedOutputs)
+    registerSectionChangeHandler('assets', reclaimLocalizedOutputs)
+    registerSectionChangeHandler('sidebar', reclaimLocalizedOutputs)
+    registerSectionChangeHandler('fonts', reclaimLocalizedOutputs)
+    registerSectionChangeHandler('backup', rescheduleBackup)
+    registerSectionChangeHandler('limits', rescheduleArchive)
+    registerSectionChangeHandler('mail', invalidateMailTransportCache)
+    registerSectionChangeHandler('analytics', rescheduleGeoipUpdate)
+    registerSectionChangeHandler('observability', () =>
+      Promise.all([syncObservabilityRuntime(), syncObservabilityRetention()]).then(() => undefined),
+    )
 
-if (!isVitest()) {
-  void runAssetUrlBackfillOnceAtBoot(getDb())
+    if (!readDevHostFlag(MIGRATIONS_RAN)) {
+      await migrateContentDatabase(getDb())
+      writeDevHostFlag(MIGRATIONS_RAN, true)
+    }
+
+    if (!isVitest()) {
+      void runAssetUrlBackfillOnceAtBoot(getDb())
+    }
+  } catch (err) {
+    bootPromise = null
+    throw err
+  }
 }
 
 export async function prepareDatabaseForRestore(): Promise<void> {

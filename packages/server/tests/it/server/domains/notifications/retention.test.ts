@@ -4,12 +4,11 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { NOTIFICATION_RETENTION_DAYS, pruneNotifications } from '@kobato/db/sqlite/operations/engagement/notification'
 import { notification, notificationRecipient } from '@kobato/db/sqlite/schema/notification'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { markRead, recallMessage, sendBroadcast, sendDirectMessage } from '@kobato/server/domains/notifications/service'
 import { runDbMaintenance } from '@kobato/server/infra/db/maintenance'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { assertArray, assertRecord } from '@kobato/server/tests/utils/assert'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { count, eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -179,7 +178,7 @@ describe('notifications / retention prune', () => {
     backdateMessage(row.id, OLD_DAYS)
     markRead(db, visitorId, [row.id])
 
-    runDbMaintenance(getDatabaseHandle())
+    runDbMaintenance(getTestDatabaseHandle())
 
     expect(messageExists(row.id)).toBe(false)
     const entry = __logCaptureForTests().find((entry) => entry.msg === 'database maintenance completed')

@@ -7,13 +7,12 @@ import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { runWebmentionReverifyBatch, reverifyWebmention } from '@kobato/server/domains/webmentions/reverify'
 import { adminWebmentionsRouter } from '@kobato/server/http/controllers/admin/webmentions.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { call } from '@orpc/server'
@@ -301,7 +300,7 @@ describe('integration / manual re-verification (admin)', () => {
 
 describe('integration / admin reverify procedure (audit + wire)', () => {
   beforeEach(() => {
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
   })
 
   afterEach(async () => {

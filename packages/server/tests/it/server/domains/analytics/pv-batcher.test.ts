@@ -1,8 +1,7 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { ensureMetric, findMetricByTarget } from '@kobato/db/sqlite/operations/system/metric'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
@@ -50,7 +49,7 @@ describe('analytics/pv-batcher', () => {
 
   it('adds the snapshot back to the new buffer on flush failure (no double-count, no loss)', async () => {
     const { bumpPageView, flushPageViews } = await freshBatcher()
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
     await ensureMetric(db, { type: 'post', ownerId: 1 })
     await ensureMetric(db, { type: 'post', ownerId: 2 })
 
@@ -79,7 +78,7 @@ describe('analytics/pv-batcher', () => {
 
   it('clears the buffer after a successful flush', async () => {
     const { bumpPageView, flushPageViews } = await freshBatcher()
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
     await ensureMetric(db, { type: 'post', ownerId: 1 })
 
     bumpPageView({ type: 'post', ownerId: 1 })
@@ -95,7 +94,7 @@ describe('analytics/pv-batcher', () => {
 
     expect(pendingViewDelta({ type: 'post', ownerId: 1 })).toBe(0)
 
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
     await ensureMetric(db, { type: 'post', ownerId: 1 })
 
     bumpPageView({ type: 'post', ownerId: 1 })

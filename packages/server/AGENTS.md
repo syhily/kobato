@@ -9,12 +9,18 @@ never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`
 ## Layer graph (`apps/kobato/tests/arch/server-layers.test.ts`)
 
 - Only `bootstrap/` may know every layer; `startKobato` is the composition root and nothing inside the package imports
-  it. It wraps the app's fetch handler (`http/leaked-response.ts`) before anything binds it, listens (or adopts the
-  host's HTTP server), then runs migrations and secrets, the settings refresh and the comment-markdown backfill,
-  settings hydration, observability provisioning and retention, the job registry and schedulers, the setup token, and
-  the process pool — in that order. Run-once state lives in the dev-host state store (`infra/dev-host-state.ts`), never
-  in `import.meta.hot.data`, which no module under the package reads. The engine lifecycles (`db-lifecycle`,
-  `analytics-lifecycle`) are the one `bootstrap/` seam the request pipeline and the analytics controllers reach.
+  it. Importing `bootstrap/db-lifecycle` boots nothing — the engine opens only inside `bootDatabase()`, which is
+  explicit, idempotent, one shared promise per process (a rejected boot is dropped so the next call retries) and also
+  runs the migration, guarded by the `MIGRATIONS_RAN` dev-host flag. `startKobato` awaits it before anything binds,
+  wraps the app's fetch handler (`http/leaked-response.ts`), listens (or adopts the host's HTTP server), then runs the
+  ordered `BOOT_STEPS` table (`bootstrap/boot-steps.ts` holds the step vocabulary and `runBootSteps`) — secrets
+  migration, settings refresh, comment backfill, hydration, observability runtime, provisioning, retention, the job
+  registry, the setup token, the process pool, and the running phase — in that order; a failing step rejects, later
+  steps do not run, and a step detached today stays detached. The `once` steps (secrets, refresh, backfill, job
+  registry) ride the dev-host run-once flag (`infra/dev-host-state.ts`), never `import.meta.hot.data`, which no module
+  under the package reads; the scheduler modules still self-register through their side-effect imports. The engine
+  lifecycles (`db-lifecycle`, `analytics-lifecycle`) are the one `bootstrap/` seam the request pipeline and the
+  analytics controllers reach.
 - `floor/` is the server's half of the contract vocabulary: the detail/listing projections, the server message catalogs,
   secrets (`SECRET_FIELDS`, redaction), app localization, representation scopes, and the telemetry identity. It imports
   nothing from `infra/`, `domains/`, `http/`, `render/`, or `bootstrap/`; every other layer may import it. The

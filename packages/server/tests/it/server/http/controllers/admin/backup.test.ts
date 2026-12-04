@@ -5,7 +5,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import {
   parkEncryptedUpload,
@@ -26,7 +25,7 @@ import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
 import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call, ORPCError } from '@orpc/server'
@@ -64,7 +63,7 @@ const enginePaths = { database: join(engineDir, 'kobato.db'), analytics: join(en
 beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   __setStorageBackendForTests('s3', s3Memory.backend)
   __setStorageBackendForTests('local', localMemory.backend)
   __setEnginePathsForTests(enginePaths)

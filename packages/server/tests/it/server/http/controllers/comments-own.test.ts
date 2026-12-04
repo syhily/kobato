@@ -3,10 +3,9 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { comment } from '@kobato/db/sqlite/schema/comment'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { commentsOwnRouter } from '@kobato/server/http/controllers/public/comments-own.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -69,7 +68,7 @@ function ctxFor(userId: number) {
 
 describe('commentsOwnRouter — delete-request wire shape', () => {
   beforeEach(() => {
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
   })
 
   afterEach(async () => {
@@ -110,7 +109,7 @@ describe('commentsOwnRouter — delete-request wire shape', () => {
 
 describe('commentsOwnRouter.updateOwn', () => {
   beforeEach(() => {
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
   })
 
   afterEach(async () => {

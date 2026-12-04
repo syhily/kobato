@@ -9,7 +9,6 @@ import {
 } from '@kobato/db/sqlite/operations/system/audit-log'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import {
   archiveExpiredAuditLogs,
   cleanupExpiredArchives,
@@ -21,7 +20,7 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
 import { stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
@@ -157,7 +156,7 @@ describe('audit/repos/batcher — flushAuditLog', () => {
   })
 
   it('flushes pushed events via COPY and writes them to the audit_log table', async () => {
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
     pushAuditEvent({ action: 'login', resourceType: 'session' })
     pushAuditEvent({ action: 'logout', resourceType: 'session' })
     const result = await flushAuditLog()
@@ -176,7 +175,7 @@ describe('audit/services/record — recordAuditEvent', () => {
 
   it('routes the event into the batcher when initialized', async () => {
     const u = await seedUser('admin', 'Recorder', 'recorder@example.com')
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
     recordAuditEvent({
       action: 'login',
       resourceType: 'session',

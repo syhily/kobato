@@ -9,7 +9,6 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { deriveStatelessCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { buildSessionWithSid, commitSession } from '@kobato/server/domains/auth/session-storage'
@@ -19,7 +18,7 @@ import { requestContextMiddleware } from '@kobato/server/http/middlewares/reques
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { ORPCError, ResponseError } from '@orpc/client'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
@@ -53,7 +52,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   resetBlogSettingsForTests()
 })
 

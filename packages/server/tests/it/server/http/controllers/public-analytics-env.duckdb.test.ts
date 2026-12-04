@@ -7,14 +7,13 @@ import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushDeviceEnvBeacons } from '@kobato/server/domains/analytics/services/env-beacon'
 import { createApiApp } from '@kobato/server/http/app'
 import { publicAnalyticsRouter } from '@kobato/server/http/controllers/public/analytics.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { call } from '@orpc/server'
@@ -33,7 +32,7 @@ beforeEach(async () => {
   analyticsHandle = await createTestAnalyticsDb()
   __resetAnalyticsEngineForTests()
   __adoptAnalyticsHandleForTests(analyticsHandle)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   await engineOf(analyticsHandle).writer.run('DELETE FROM device_env_client')
   __resetRateLimitsForTests()
 })

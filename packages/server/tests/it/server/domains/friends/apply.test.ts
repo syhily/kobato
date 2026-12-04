@@ -3,7 +3,6 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { friend } from '@kobato/db/sqlite/schema/friend'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { listPublicFriends } from '@kobato/server/domains/friends/service'
 import { adminFriendsRouter } from '@kobato/server/http/controllers/admin/friends.controller'
@@ -12,7 +11,7 @@ import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { callRpc } from '@kobato/server/tests/utils/rpc-call'
 import { installFetch } from '@kobato/test/fetch'
@@ -203,7 +202,7 @@ describe('integration / friends apply', () => {
 
 describe('integration / friends apply → admin approve', () => {
   beforeEach(() => {
-    initAllBatchers(getDatabaseHandle())
+    initAllBatchers(getTestDatabaseHandle())
   })
 
   afterEach(async () => {

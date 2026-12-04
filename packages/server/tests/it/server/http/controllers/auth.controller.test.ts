@@ -6,7 +6,6 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
 import { session as sessionTable } from '@kobato/db/sqlite/schema/session'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
-import { getDatabaseHandle } from '@kobato/server/bootstrap/db-lifecycle'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { issueResetToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
@@ -14,7 +13,7 @@ import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { adminUser, makeSession } from '@kobato/server/tests/utils/session'
 import { call } from '@orpc/server'
@@ -29,7 +28,7 @@ const TEST_PASSWORD = 'correcthorsebatterystaple'
 beforeEach(async () => {
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   await clearAllTables(db)
-  initAllBatchers(getDatabaseHandle())
+  initAllBatchers(getTestDatabaseHandle())
   __resetRateLimitsForTests()
 })
 

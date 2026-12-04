@@ -1,0 +1,156 @@
+import { sqliteOf } from '@kobato/db/sqlite/database'
+import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
+import { user as userTable } from '@kobato/db/sqlite/schema/user'
+import { runBootSteps } from '@kobato/server/bootstrap/boot-steps'
+import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
+import { buildSessionWithSid, commitSession, getSession } from '@kobato/server/domains/auth/session-storage'
+import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
+import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
+import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
+import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
+import { __installDevHostStateForTests, __resetDevHostStateForTests } from '@kobato/server/infra/dev-host-state'
+import { __getLifecycleContainer, getServerPhase } from '@kobato/server/infra/lifecycle'
+import { getSchedulerTaskState } from '@kobato/server/infra/scheduler-utils'
+import { resetBlogSettingsForTests } from '@kobato/server/tests/utils/blog-settings'
+import { clearAllTables, ensureTestDatabase, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { stopScheduledJobsForTests } from '@kobato/server/tests/utils/stop-scheduled-jobs'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const SEEDED_TITLE = 'Boot Order Blog'
+const TOKEN_KEY = 'setup_token'
+
+const getInstallStateSpy = vi.spyOn(await import('@kobato/server/domains/settings/install-gate'), 'getInstallState')
+const getProcessPoolSpy = vi.spyOn(await import('@kobato/server/infra/image/process-pool'), 'getProcessPool')
+
+beforeAll(async () => {
+  await ensureTestDatabase()
+  await clearAllTables(getTestDb())
+  resetBlogSettingsForTests()
+  const built = buildInstallSectionRows({
+    title: SEEDED_TITLE,
+    name: 'Admin',
+    email: 'admin@example.com',
+    hostname: 'localhost',
+  })
+  if (!built.ok) {
+    throw new Error(`expected install seed rows, got: ${built.descriptor.fallbackMessage}`)
+  }
+  sqliteOf(getTestDb()).transaction(() => {
+    seedInstallSections(getTestDb(), built.rows, null)
+  })
+})
+
+beforeEach(() => {
+  __resetDevHostStateForTests()
+  __installDevHostStateForTests()
+})
+
+afterEach(() => {
+  getInstallStateSpy.mockReset()
+  getProcessPoolSpy.mockReset()
+})
+
+afterAll(async () => {
+  await stopScheduledJobsForTests()
+  const container = __getLifecycleContainer()
+  container.serverPhase = 'booting'
+  container.currentApp = null
+  __resetDevHostStateForTests()
+})
+
+describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
+  it('marks exactly the run-once steps of the old inline boot as once', () => {
+    expect(BOOT_STEPS.filter((step) => step.once === true).map((step) => step.name)).toEqual([
+      'secrets-migration',
+      'settings-refresh',
+      'comment-backfill',
+      'job-registry',
+    ])
+  })
+
+  it('keeps every step name unique', () => {
+    expect(new Set(BOOT_STEPS.map((step) => step.name)).size).toBe(BOOT_STEPS.length)
+  })
+})
+
+describe('bootstrap/start-kobato over the real engine', () => {
+  it('runs every BOOT_STEPS entry in order on a cold boot and starts the server', async () => {
+    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
+    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+
+    const app = await startKobato({ listener: { mode: 'host', server: null } })
+    expect(getServerPhase()).toBe('running')
+    const ready = await app.request('/ready')
+    expect(ready.status).toBe(200)
+
+    expect(getBlogSettingsBundleSync()?.siteIdentity?.title).toBe(SEEDED_TITLE)
+    expect(getSchedulerTaskState('kv-sweep')?.nextRunAt).not.toBeNull()
+    expect(await liveSetupToken(getTestDb())).not.toBeNull()
+  })
+
+  it('proves the booted wire seams by behaviour', async () => {
+    const runId = startJobRun('boot-order.probe', 'manual')
+    expect(runId).not.toBeNull()
+    finishJobRun(runId, 'success')
+    const page = listJobRuns({ taskKey: 'boot-order.probe', offset: 0, limit: 10 })
+    expect(page.total).toBe(1)
+    expect(page.items[0]?.status).toBe('success')
+
+    const [seeded] = await sqliteOf(getTestDb())
+      .insert(userTable)
+      .values({ name: 'Boot Order', email: 'boot@example.com', password: 'not-a-real-hash', role: 'admin' })
+      .returning({ id: userTable.id })
+    const session = buildSessionWithSid(crypto.randomUUID(), {
+      user: {
+        id: String(seeded!.id),
+        name: 'Boot Order',
+        email: 'boot@example.com',
+        website: null,
+        role: 'admin',
+      },
+    })
+    const setCookie = await commitSession(session)
+    const restored = await getSession(setCookie.split(';')[0]!)
+    expect(restored.data.user?.email).toBe('boot@example.com')
+
+    expect(tryBeginRestore()).toBe(true)
+    abortRestoreClaim()
+    expect(peekRestoreJobPhase().phase).toBe('idle')
+  })
+
+  it('honours the once flag on a warm boot', async () => {
+    expect(await runBootSteps(BOOT_STEPS, { db: getTestDb() })).toEqual(BOOT_STEPS.map((step) => step.name))
+
+    const warm = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
+    expect(warm).toEqual(BOOT_STEPS.filter((step) => step.once !== true).map((step) => step.name))
+  })
+
+  it('keeps booting when the install-state read rejects, without minting a setup token', async () => {
+    await deleteOneTimeToken(getTestDb(), TOKEN_KEY)
+    getInstallStateSpy.mockRejectedValue(new Error('setting table locked'))
+
+    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
+
+    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+    expect(await liveSetupToken(getTestDb())).toBeNull()
+  })
+
+  it('mints no setup token when an admin already exists', async () => {
+    await deleteOneTimeToken(getTestDb(), TOKEN_KEY)
+    getInstallStateSpy.mockResolvedValue('installed')
+
+    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
+
+    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+    expect(getInstallStateSpy).toHaveBeenCalledWith(getTestDb())
+    expect(await liveSetupToken(getTestDb())).toBeNull()
+  })
+
+  it('warms no process pool outside production', async () => {
+    const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
+
+    expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
+    expect(getProcessPoolSpy).not.toHaveBeenCalled()
+  })
+})

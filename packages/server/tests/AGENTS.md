@@ -9,10 +9,16 @@
 - Test-only binary fixtures live under `tests/fixtures/`; never reach into `tools/test` by upward path.
 - Tests exercising the real (unmocked) rate limiter call `__resetRateLimitsForTests()` in `beforeEach` — the limiter is
   a process-level Map, so budgets otherwise leak across tests within a file.
-- The unit/it setup wrappers clean scheduler state in `afterAll` through a dynamic `import()` of `scheduler-utils` and
-  must never statically import it (or anything reaching `lifecycle` / `job-run-recorder`): a static import would
-  instantiate the product modules before a file's `vi.mock` registers and silently defeat the mock.
+- The unit/it setup wrappers clean scheduler state in `afterAll` through `stopScheduledJobsForTests()` from
+  `tests/utils/stop-scheduled-jobs`, which reaches `scheduler-utils` through a dynamic `import()`; the wrappers must
+  never statically import it (or anything reaching `lifecycle` / `job-run-recorder`): a static import would instantiate
+  the product modules before a file's `vi.mock` registers and silently defeat the mock.
 - Server-owned `tests/utils/` helpers own the database lifecycle and the DuckDB sidecar and are also consumed by app
   route suites through the sanctioned cross-package helper seam; generic infrastructure comes from `@kobato/test`. Pure
   SQLite/Drizzle operations, migration tests, and the DuckDB persistence/query modules' tests live in
   `packages/db/tests/`; server composition wiring, batchers, lifecycle, and SQLite-side maintenance stay here.
+- `tests/utils/integration-db.ts` boots the engine: importing the util runs `bootDatabase()` once per process (top-level
+  await; importing `bootstrap/db-lifecycle` itself boots nothing), so the synchronous `getTestDb()` /
+  `getTestDatabaseHandle()` work at module scope. Every suite reaches the database through this util and never imports
+  `@kobato/server/bootstrap/db-lifecycle` directly — the specifier belongs to the util alone
+  (`apps/kobato/tests/arch/server-test-db-boot.test.ts`).
