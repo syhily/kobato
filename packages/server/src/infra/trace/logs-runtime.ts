@@ -5,7 +5,7 @@ import type { LogRecord, SeverityNumber } from '@opentelemetry/api'
 import type { LogRecordExporter } from '@opentelemetry/sdk-logs'
 
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
-import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { APP_VERSION as LOGGER_VERSION } from '@kobato/server/infra/app-identity'
 import { observeExporter } from '@kobato/server/infra/trace/export-health'
 import { projectLogLine } from '@kobato/server/infra/trace/log-record'
 import { traceResourceAttributes } from '@kobato/server/infra/trace/resource'
@@ -15,7 +15,6 @@ import { resourceFromAttributes } from '@opentelemetry/resources'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'
 
 const LOGGER_NAME = 'kobato-server-logs'
-const LOGGER_VERSION = APP_VERSION
 
 const MAX_QUEUE_SIZE = 1024
 const MAX_EXPORT_BATCH_SIZE = 256

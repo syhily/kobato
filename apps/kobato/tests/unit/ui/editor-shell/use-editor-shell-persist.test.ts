@@ -3,7 +3,7 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { act } from '@testing-library/react'
-import { renderHookWithI18n } from '@tests/utils/i18n-render'
+import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface MutationConfig {
@@ -62,8 +62,6 @@ import type { UseEditorShellPersistArgs } from '@/ui/editor-shell/use-editor-she
 import { useAutosave } from '@/ui/editor-shell/drafts/use-autosave'
 import { useLocalDraft } from '@/ui/editor-shell/drafts/use-local-draft'
 import { useEditorShellPersist } from '@/ui/editor-shell/use-editor-shell-persist'
-
-const renderHook = renderHookWithI18n
 
 const useAutosaveMock = vi.mocked(useAutosave)
 const useLocalDraftMock = vi.mocked(useLocalDraft)

@@ -2,7 +2,7 @@
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { act } from '@testing-library/react'
-import { renderHookWithI18n } from '@tests/utils/i18n-render'
+import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 interface MutationSlot {
@@ -63,8 +63,6 @@ import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
-
-const renderHook = renderHookWithI18n
 
 const WARNING = '图片库同步失败，部分图片可能无法正常显示。'
 

@@ -1,4 +1,4 @@
-import { THEME_COOKIE } from '@kobato/api/floor/utils/theme-cookie'
+import { THEME_COOKIE, THEME_COOKIE as STORAGE_KEY } from '@kobato/api/floor/utils/theme-cookie'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -15,8 +15,6 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void
   resolvedTheme: Resolved
 }
-
-const STORAGE_KEY = THEME_COOKIE
 
 const ThemeContext = createContext<ThemeContextType | null>(null)
 

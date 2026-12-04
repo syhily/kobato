@@ -1,0 +1,74 @@
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+
+import { waitForHttp } from '@kobato/pack/instance/release-instance'
+import {
+  bootKobato,
+  check,
+  disableWebmentionReceive,
+  postRpc,
+  restrictResourceRateLimit,
+  stopServer,
+} from '@kobato/pack/instance/split-smoke-support'
+
+const DISABLED_WEBMENTION_BODY = '{"error":{"message":"This endpoint no longer accepts webmentions"}}'
+
+export async function runRestrictedPhase(ctx: SmokeContext): Promise<void> {
+  const previous = ctx.kobato
+  if (previous === null) {
+    throw new Error('kobato never booted')
+  }
+  await stopServer(previous)
+  restrictResourceRateLimit(ctx.databases.database)
+  disableWebmentionReceive(ctx.databases.database)
+  const kobato = await bootKobato(ctx)
+  const restrictedHealth = await waitForHttp(`${ctx.kobatoOrigin}/health`, kobato.exitState)
+  if (restrictedHealth.status !== 200) {
+    throw new Error(`expected kobato /health 200 after rate-limit restart, got ${restrictedHealth.status}`)
+  }
+
+  await check(
+    ctx,
+    'resource rate limit keys on the visitor address sayaka forwards (untrusted-peer header spoofing is ignored, covered at unit level)',
+    async () => {
+      const first = await postRpc(ctx.sayakaOrigin, '/public/content/archives')
+      if (first.status !== 200) {
+        throw new Error(`first archives request got ${first.status}`)
+      }
+      const second = await postRpc(ctx.sayakaOrigin, '/public/content/archives')
+      if (second.status !== 429) {
+        throw new Error(`second archives request got ${second.status}, expected 429 (loopback bucket exhausted)`)
+      }
+      const proxied = await postRpc(ctx.sayakaOrigin, '/public/content/archives', { 'x-forwarded-for': '203.0.113.9' })
+      if (proxied.status !== 200) {
+        throw new Error(`request with X-Forwarded-For 203.0.113.9 got ${proxied.status}, expected a fresh bucket`)
+      }
+      const proxiedAgain = await postRpc(ctx.sayakaOrigin, '/public/content/archives', {
+        'x-forwarded-for': '203.0.113.9',
+      })
+      if (proxiedAgain.status !== 429) {
+        throw new Error(`second 203.0.113.9 request got ${proxiedAgain.status}, expected 429 (own bucket)`)
+      }
+      const direct = await postRpc(ctx.kobatoOrigin, '/public/content/archives', { 'x-forwarded-for': '198.51.100.23' })
+      if (direct.status !== 200) {
+        throw new Error(`direct kobato request with X-Forwarded-For got ${direct.status}, expected a fresh bucket`)
+      }
+      return 'loopback bucket exhausted; 203.0.113.9 forwarded through sayaka gets and exhausts its own bucket'
+    },
+  )
+  await check(ctx, 'POST /webmention through sayaka answers the captured 410 once receiving is disabled', async () => {
+    const res = await fetch(`${ctx.sayakaOrigin}/webmention`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        source: 'https://sender.example/blog/mentioning',
+        target: 'http://127.0.0.1/x',
+      }).toString(),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (res.status !== 410 || (await res.text()) !== DISABLED_WEBMENTION_BODY) {
+      throw new Error(`disabled receive answered ${res.status}`)
+    }
+    return '410 Gone, byte-identical body'
+  })
+}

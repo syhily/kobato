@@ -2,7 +2,7 @@
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { act } from '@testing-library/react'
-import { renderHookWithI18n } from '@tests/utils/i18n-render'
+import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
 import { describe, expect, it, vi } from 'vitest'
 
 interface MutationSlot {
@@ -64,8 +64,6 @@ import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/u
 
 import { useAutosave } from '@/ui/editor-shell/drafts/use-autosave'
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
-
-const renderHook = renderHookWithI18n
 
 const useAutosaveMock = vi.mocked(useAutosave)
 

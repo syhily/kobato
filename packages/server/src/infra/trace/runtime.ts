@@ -26,7 +26,7 @@ import type { MetricReader } from '@opentelemetry/sdk-metrics'
 import type { SpanExporter } from '@opentelemetry/sdk-trace'
 
 import { TRACE_METRIC_NAMES } from '@kobato/server/floor/settings/telemetry/metrics'
-import { APP_VERSION } from '@kobato/server/infra/app-identity'
+import { APP_VERSION as TRACER_VERSION } from '@kobato/server/infra/app-identity'
 import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -68,7 +68,6 @@ import { monitorEventLoopDelay, type ELDHistogram } from 'node:perf_hooks'
 const log = getLogger('trace')
 
 const TRACER_NAME = 'kobato-server'
-const TRACER_VERSION = APP_VERSION
 
 const MAX_QUEUE_SIZE = 1024
 const MAX_EXPORT_BATCH_SIZE = 256

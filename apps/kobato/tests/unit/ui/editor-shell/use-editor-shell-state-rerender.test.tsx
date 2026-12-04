@@ -1,6 +1,6 @@
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { act } from '@testing-library/react'
-import { renderHookWithI18n } from '@tests/utils/i18n-render'
+import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -57,8 +57,6 @@ import { lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/
 import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
-
-const renderHook = renderHookWithI18n
 
 interface Meta {
   title: string

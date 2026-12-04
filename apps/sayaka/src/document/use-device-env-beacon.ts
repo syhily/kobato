@@ -1,13 +1,12 @@
 import { serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { PUBLIC_ANALYTICS_RECORD_DEVICE_ENV_RPC_PATH } from '@kobato/api/rpc/public/analytics'
+import { PUBLIC_ANALYTICS_RECORD_DEVICE_ENV_RPC_PATH as BEACON_PATH } from '@kobato/api/rpc/public/analytics'
 import { useEffect } from 'react'
 import { useMatches } from 'react-router'
 
 import { buildDeviceEnvBeacon } from '@/document/device-env'
 
 const STATIC_SENT_KEY = 'kobato.env.static'
-const BEACON_PATH = PUBLIC_ANALYTICS_RECORD_DEVICE_ENV_RPC_PATH
 
 const SENT_EVENT_IDS_LIMIT = 500
 const sentEventIds = new Set<string>()

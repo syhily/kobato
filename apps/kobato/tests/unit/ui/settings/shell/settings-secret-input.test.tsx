@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { tZhCN as t } from '@kobato/api/tests/utils/i18n'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -25,8 +25,6 @@ describe('ui/admin/settings/shell/secretFieldPatch', () => {
     expect(secretFieldPatch('s3cr3t', 'secretAccessKey')).toEqual({ secretAccessKey: 's3cr3t' })
   })
 })
-
-const t = tZhCN
 
 describe('ui/admin/settings/shell/secretFieldStrings', () => {
   it('returns the empty-state strings when no mask exists', () => {
