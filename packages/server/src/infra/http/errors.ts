@@ -2,7 +2,7 @@ import type { ErrorIssueWire, ErrorMessageDescriptor, ErrorMessageParams } from 
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodDefaultIssueMessage, zodIssueParams } from '@kobato/api/contracts/primitives'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -132,7 +132,11 @@ function descriptorMessage(descriptor: ErrorMessageDescriptor, translator?: Serv
 
 function zodIssueToWire(issue: z.core.$ZodIssue, translator?: ServerTranslator): ErrorIssueWire {
   const path = issue.path.map(String)
-  const descriptor = messageDescriptor(issue.message, zodIssueParams(issue))
+  const derived = zodDefaultIssueMessage(issue)
+  const descriptor =
+    derived === null
+      ? messageDescriptor(issue.message, zodIssueParams(issue))
+      : descriptorFor(derived.messageKey, derived.params)
   return {
     ...descriptor,
     message: descriptorMessage(descriptor, translator),

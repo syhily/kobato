@@ -18,10 +18,12 @@ metadata of their own.
   notifications, newsletter, the own-comment writes); `account/` is the workspace viewer surface; `admin/` the
   back-office. Root `primitives.ts` holds only generic wire vocabulary with no single domain owner: shared scalars and
   their named variants, output envelopes, the §-resource answer unions (text, buffered binary, streaming media), the
-  error descriptor schemas, `zodIssueParams` (the ONE issue-params extractor), and `splitMergePatch` for multi-column
-  field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only helper never lives
-  here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or `src/client/`
-  (`apps/kobato/tests/arch/base-react-free.test.ts`).
+  error descriptor schemas, `zodIssueParams` (the ONE issue-params extractor), `zodDefaultIssueMessage` (the ONE
+  derivation that recognizes Zod's own default message on an issue and answers its `validation.zod.*` key with params;
+  it reads the issue and never the catalogs, because the client bundles load catalogs at runtime), and `splitMergePatch`
+  for multi-column field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only
+  helper never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or
+  `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - `src/rpc/` — one module per RPC domain grouped by audience, mirroring the contract tree. Procedures are declared only
   with `defineProcedure({ method, path })` — the single `oc.meta(routeMeta(...), kobatoMeta(...))` call site; a plain
   `oc` procedure carries no route brand, so the composition root's `ContractRouteDeclarations` check in

@@ -537,6 +537,25 @@ export const uiMessagesEnUS = {
   'validation.form.minLength': 'At least {min} characters.',
   'validation.form.required': 'This field is required.',
   'validation.form.invalidInput': 'Invalid input data.',
+  'validation.zod.invalidType':
+    'Invalid input: expected {expected, select, string {a string} number {a number} int {an integer} boolean {a boolean} array {an array} object {an object} date {a date} other {{expectedName}}}, received {received, select, string {a string} number {a number} int {an integer} boolean {a boolean} array {an array} object {an object} date {a date} nan {NaN} undefined {undefined} null {null} other {{receivedName}}}',
+  'validation.zod.invalidLiteral': 'Invalid input: expected {value}',
+  'validation.zod.invalidOption': 'Invalid option: expected one of {values}',
+  'validation.zod.tooBig':
+    '{origin, select, string {A string must have {bound, select, inclusive {at most {maximum, plural, one {{maximumDigits} character} other {{maximumDigits} characters}}} exclusive {fewer than {maximum, plural, one {{maximumDigits} character} other {{maximumDigits} characters}}} other {exactly {maximum, plural, one {{maximumDigits} character} other {{maximumDigits} characters}}}}} array {An array must have {bound, select, inclusive {at most {maximum, plural, one {{maximumDigits} item} other {{maximumDigits} items}}} exclusive {fewer than {maximum, plural, one {{maximumDigits} item} other {{maximumDigits} items}}} other {exactly {maximum, plural, one {{maximumDigits} item} other {{maximumDigits} items}}}}} number {A number must be {bound, select, inclusive {at most {maximum, plural, other {{maximumDigits}}}} exclusive {less than {maximum, plural, other {{maximumDigits}}}} other {exactly {maximum, plural, other {{maximumDigits}}}}}} other {The value must be {bound, select, inclusive {at most {maximum, plural, other {{maximumDigits}}}} exclusive {less than {maximum, plural, other {{maximumDigits}}}} other {exactly {maximum, plural, other {{maximumDigits}}}}}}}',
+  'validation.zod.tooSmall':
+    '{origin, select, string {A string must have {bound, select, inclusive {at least {minimum, plural, one {{minimumDigits} character} other {{minimumDigits} characters}}} exclusive {more than {minimum, plural, one {{minimumDigits} character} other {{minimumDigits} characters}}} other {exactly {minimum, plural, one {{minimumDigits} character} other {{minimumDigits} characters}}}}} array {An array must have {bound, select, inclusive {at least {minimum, plural, one {{minimumDigits} item} other {{minimumDigits} items}}} exclusive {more than {minimum, plural, one {{minimumDigits} item} other {{minimumDigits} items}}} other {exactly {minimum, plural, one {{minimumDigits} item} other {{minimumDigits} items}}}}} number {A number must be {bound, select, inclusive {at least {minimum, plural, other {{minimumDigits}}}} exclusive {greater than {minimum, plural, other {{minimumDigits}}}} other {exactly {minimum, plural, other {{minimumDigits}}}}}} other {The value must be {bound, select, inclusive {at least {minimum, plural, other {{minimumDigits}}}} exclusive {greater than {minimum, plural, other {{minimumDigits}}}} other {exactly {minimum, plural, other {{minimumDigits}}}}}}}',
+  'validation.zod.invalidFormat':
+    'Invalid {format, select, email {email address} url {URL} uuid {UUID} datetime {ISO datetime} date {ISO date} time {ISO time} duration {ISO duration} ipv4 {IPv4 address} ipv6 {IPv6 address} other {{formatName}}}',
+  'validation.zod.invalidPattern': 'Invalid string: must match pattern {pattern}',
+  'validation.zod.invalidString':
+    'Invalid string: {rule, select, startsWith {must start with "{value}"} endsWith {must end with "{value}"} other {must include "{value}"}}',
+  'validation.zod.notMultipleOf': 'Invalid number: must be a multiple of {divisor}',
+  'validation.zod.unrecognizedKeys':
+    '{count, plural, one {Unrecognized key: {keys}} other {Unrecognized keys: {keys}}}',
+  'validation.zod.invalidKey': 'Invalid key in {origin}',
+  'validation.zod.invalidElement': 'Invalid value in {origin}',
+  'validation.zod.invalidDiscriminator': 'Invalid discriminator value. Expected {options}',
   'admin.shell.error.title': 'Something went wrong',
   'admin.shell.error.unknown': 'Unknown error',
   'admin.shell.brand.iconAlt': 'Site icon',

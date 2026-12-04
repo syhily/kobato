@@ -164,6 +164,159 @@ export function zodIssueParams(issue: unknown): ZodIssueParams | undefined {
   return Object.keys(params).length === 0 ? undefined : params
 }
 
+export interface ZodIssueMessage {
+  messageKey: UiMessageId
+  params?: ErrorMessageParams
+}
+
+const ZOD_MESSAGE_KEYS = {
+  invalidType: 'validation.zod.invalidType',
+  invalidLiteral: 'validation.zod.invalidLiteral',
+  invalidOption: 'validation.zod.invalidOption',
+  tooBig: 'validation.zod.tooBig',
+  tooSmall: 'validation.zod.tooSmall',
+  invalidFormat: 'validation.zod.invalidFormat',
+  invalidPattern: 'validation.zod.invalidPattern',
+  invalidString: 'validation.zod.invalidString',
+  notMultipleOf: 'validation.zod.notMultipleOf',
+  unrecognizedKeys: 'validation.zod.unrecognizedKeys',
+  invalidKey: 'validation.zod.invalidKey',
+  invalidElement: 'validation.zod.invalidElement',
+  invalidDiscriminator: 'validation.zod.invalidDiscriminator',
+  invalidInput: 'validation.form.invalidInput',
+} as const satisfies Record<string, UiMessageId>
+
+const ZOD_DEFAULT_MESSAGE = z.locales.en().localeError
+const ZOD_INVALID_TYPE_MESSAGE = /^Invalid input: expected (.+), received (.+)$/
+const ZOD_STRING_RULES: Record<string, { rule: string; field: string }> = {
+  starts_with: { rule: 'startsWith', field: 'prefix' },
+  ends_with: { rule: 'endsWith', field: 'suffix' },
+  includes: { rule: 'includes', field: 'includes' },
+}
+
+function primitiveText(value: unknown): string {
+  if (typeof value === 'bigint') {
+    return `${value.toString()}n`
+  }
+  return typeof value === 'string' ? JSON.stringify(value) : String(value)
+}
+
+function textOf(value: unknown): string {
+  if (typeof value === 'string') {
+    return value
+  }
+  return typeof value === 'number' || typeof value === 'bigint' ? value.toString() : ''
+}
+
+function scalarText(value: unknown): string | number {
+  return typeof value === 'number' ? value : textOf(value)
+}
+
+function isZodDefaultMessage(issue: Record<string, unknown>, message: string): boolean {
+  if (issue.code === 'invalid_type') {
+    const match = ZOD_INVALID_TYPE_MESSAGE.exec(message)
+    return match !== null && match[1] === textOf(issue.expected)
+  }
+  try {
+    return ZOD_DEFAULT_MESSAGE(unsafeCast<z.core.$ZodRawIssue>(issue)) === message
+  } catch {
+    return false
+  }
+}
+
+function boundOf(issue: Record<string, unknown>): string {
+  if (issue.exact === true) {
+    return 'exact'
+  }
+  return issue.inclusive === true ? 'inclusive' : 'exclusive'
+}
+
+function originOf(issue: Record<string, unknown>): string {
+  return typeof issue.origin === 'string' ? issue.origin : ''
+}
+
+function boundParams(issue: Record<string, unknown>, name: 'maximum' | 'minimum'): ErrorMessageParams {
+  const bound = issue[name]
+  const category = typeof bound === 'number' ? bound : Number(bound)
+  const digits = textOf(bound)
+  if (name === 'maximum') {
+    return { origin: originOf(issue), bound: boundOf(issue), maximum: category, maximumDigits: digits }
+  }
+  return { origin: originOf(issue), bound: boundOf(issue), minimum: category, minimumDigits: digits }
+}
+
+function deriveZodMessage(issue: Record<string, unknown>, message: string): ZodIssueMessage {
+  switch (issue.code) {
+    case 'invalid_type': {
+      const match = ZOD_INVALID_TYPE_MESSAGE.exec(message)
+      const received = match?.[2] ?? ''
+      return {
+        messageKey: ZOD_MESSAGE_KEYS.invalidType,
+        params: {
+          expected: textOf(issue.expected),
+          expectedName: textOf(issue.expected),
+          received,
+          receivedName: received,
+        },
+      }
+    }
+    case 'invalid_value': {
+      const values = Array.isArray(issue.values) ? issue.values : []
+      if (values.length === 1) {
+        return { messageKey: ZOD_MESSAGE_KEYS.invalidLiteral, params: { value: primitiveText(values[0]) } }
+      }
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidOption, params: { values: values.map(primitiveText).join('|') } }
+    }
+    case 'too_big':
+      return { messageKey: ZOD_MESSAGE_KEYS.tooBig, params: boundParams(issue, 'maximum') }
+    case 'too_small':
+      return { messageKey: ZOD_MESSAGE_KEYS.tooSmall, params: boundParams(issue, 'minimum') }
+    case 'invalid_format': {
+      const format = typeof issue.format === 'string' ? issue.format : ''
+      if (format === 'regex') {
+        return { messageKey: ZOD_MESSAGE_KEYS.invalidPattern, params: { pattern: textOf(issue.pattern) } }
+      }
+      const stringRule = ZOD_STRING_RULES[format]
+      if (stringRule !== undefined) {
+        return {
+          messageKey: ZOD_MESSAGE_KEYS.invalidString,
+          params: { rule: stringRule.rule, value: textOf(issue[stringRule.field]) },
+        }
+      }
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidFormat, params: { format, formatName: format } }
+    }
+    case 'not_multiple_of':
+      return { messageKey: ZOD_MESSAGE_KEYS.notMultipleOf, params: { divisor: scalarText(issue.divisor) } }
+    case 'unrecognized_keys': {
+      const keys = Array.isArray(issue.keys) ? issue.keys.map(primitiveText) : []
+      return { messageKey: ZOD_MESSAGE_KEYS.unrecognizedKeys, params: { count: keys.length, keys: keys.join(', ') } }
+    }
+    case 'invalid_key':
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidKey, params: { origin: originOf(issue) } }
+    case 'invalid_element':
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidElement, params: { origin: originOf(issue) } }
+    case 'invalid_union': {
+      const options = Array.isArray(issue.options) ? issue.options.map((option) => `'${String(option)}'`) : []
+      if (options.length > 0) {
+        return { messageKey: ZOD_MESSAGE_KEYS.invalidDiscriminator, params: { options: options.join(' | ') } }
+      }
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidInput }
+    }
+    default:
+      return { messageKey: ZOD_MESSAGE_KEYS.invalidInput }
+  }
+}
+
+export function zodDefaultIssueMessage(issue: unknown): ZodIssueMessage | null {
+  if (!isRecord(issue) || typeof issue.message !== 'string') {
+    return null
+  }
+  if (!isZodDefaultMessage(issue, issue.message)) {
+    return null
+  }
+  return deriveZodMessage(issue, issue.message)
+}
+
 export function splitMergePatch<T extends { id: string }>(
   input: T,
 ): { id: string; patch: { [K in keyof Omit<T, 'id'>]?: Exclude<Omit<T, 'id'>[K], undefined> } } {

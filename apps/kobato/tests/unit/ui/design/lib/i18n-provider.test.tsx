@@ -126,10 +126,8 @@ describe('localizeMessage — missing params and format errors', () => {
 })
 
 describe('localizeMessage — passthrough', () => {
-  it('leaves non-catalog prose untouched (Zod default messages)', () => {
-    expect(localize('Too small: expected string to have >=1 characters')).toBe(
-      'Too small: expected string to have >=1 characters',
-    )
+  it('leaves non-catalog prose untouched (an author-supplied raw Zod message)', () => {
+    expect(localize('numeric id required')).toBe('numeric id required')
   })
 
   it('leaves an unknown id untouched', () => {

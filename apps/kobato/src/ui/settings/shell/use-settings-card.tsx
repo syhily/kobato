@@ -2,7 +2,7 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 import type z from 'zod'
 
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodDefaultIssueMessage, zodIssueParams } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -163,10 +163,16 @@ export function useSettingsCard<TSource extends object, TState extends FieldValu
   const { localizeMessage, t } = useI18n()
   const localizeIssues = useCallback(
     <Issue extends { message: string }>(issues: Issue[]): Issue[] =>
-      issues.map((issue) => ({
-        ...issue,
-        message: localizeMessage(issue.message, zodIssueParams(issue)),
-      })),
+      issues.map((issue) => {
+        const derived = zodDefaultIssueMessage(issue)
+        return {
+          ...issue,
+          message:
+            derived === null
+              ? localizeMessage(issue.message, zodIssueParams(issue))
+              : localizeMessage(derived.messageKey, derived.params),
+        }
+      }),
     [localizeMessage],
   )
   const { registerFlush } = useSettingsFlushContext()

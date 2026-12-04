@@ -52,6 +52,7 @@ const signInWindowSchema = z.object({
 const nameSchema = z.object({ name: z.string().trim() })
 const nameAndCountSchema = z.object({ a: z.string().trim(), b: z.number() })
 const trimmedStringSchema = z.string().trim()
+const numericIdSchema = z.string().trim().regex(/^\d+$/, 'numeric id required')
 
 function windowMinZodIssue(): z.core.$ZodIssue {
   const parsed = signInWindowSchema.safeParse({ signIn: { windowSeconds: 59 } })
@@ -299,13 +300,25 @@ describe('server/infra/http/errors — Zod issues', () => {
     }
   })
 
-  it('keeps standard Zod prose as an English passthrough (documented fallback)', () => {
-    const wire = zodIssuesToWire([zodIssueOf(nameSchema, {})])[0]!
-    expect(wire.messageKey).toBe(RAW_MESSAGE_KEY)
-    expect(wire.fallbackMessage).not.toBe('')
-    expect(wire.message).toBe(wire.fallbackMessage)
-    expect(wire.code).toBe('invalid_type')
-    expect(wire.path).toEqual(['name'])
+  it('derives a typed message for a Zod default issue', () => {
+    expect(zodIssuesToWire([zodIssueOf(nameSchema, {})])[0]).toEqual({
+      messageKey: 'validation.zod.invalidType',
+      params: { expected: 'string', expectedName: 'string', received: 'undefined', receivedName: 'undefined' },
+      fallbackMessage: 'Invalid input: expected a string, received undefined',
+      message: 'Invalid input: expected a string, received undefined',
+      code: 'invalid_type',
+      path: ['name'],
+    })
+  })
+
+  it('keeps an author-supplied raw Zod message as an English passthrough', () => {
+    const wire = zodIssuesToWire([zodIssueOf(numericIdSchema, 'abc')])[0]!
+    expect(wire).toMatchObject({
+      messageKey: RAW_MESSAGE_KEY,
+      params: { message: 'numeric id required' },
+      fallbackMessage: 'numeric id required',
+      message: 'numeric id required',
+    })
   })
 
   it('merges bounds with a custom params bag, keeping only primitive wire values', () => {
@@ -602,12 +615,12 @@ describe('server/infra/http/errors — toWireError: ZodError', () => {
     const wire = toWireError(parsed.error!, translator('zh-CN'))
     expect(wire.status).toBe(400)
     expect(wire.code).toBe('BAD_REQUEST')
-    expect(wire.message).toBe('输入数据无效：name：Invalid input: expected string, received undefined')
+    expect(wire.message).toBe('输入数据无效：name：输入无效：应为字符串，实际为 undefined')
     expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput', fallbackMessage: 'Invalid input data' })
     expect(wire.issues?.[0]).toMatchObject({
-      messageKey: RAW_MESSAGE_KEY,
-      fallbackMessage: 'Invalid input: expected string, received undefined',
-      message: 'Invalid input: expected string, received undefined',
+      messageKey: 'validation.zod.invalidType',
+      fallbackMessage: 'Invalid input: expected a string, received undefined',
+      message: '输入无效：应为字符串，实际为 undefined',
       code: 'invalid_type',
       path: ['name'],
     })

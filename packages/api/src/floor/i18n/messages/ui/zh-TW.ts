@@ -527,6 +527,24 @@ export const uiMessagesZhTW = {
   'validation.form.minLength': '至少 {min} 個字元。',
   'validation.form.required': '請填寫此欄位。',
   'validation.form.invalidInput': '輸入資料無效。',
+  'validation.zod.invalidType':
+    '輸入無效：應為{expected, select, string {字串} number {數字} int {整數} boolean {布林值} array {陣列} object {物件} date {日期} other { {expectedName}}}，實際為{received, select, string {字串} number {數字} int {整數} boolean {布林值} array {陣列} object {物件} date {日期} nan { NaN} undefined { undefined} null { null} other { {receivedName}}}',
+  'validation.zod.invalidLiteral': '輸入無效：應為 {value}',
+  'validation.zod.invalidOption': '選項無效：應為 {values} 之一',
+  'validation.zod.tooBig':
+    '{origin, select, string {字串長度{bound, select, inclusive {最多 {maximum, plural, other {{maximumDigits} 個字元}}} exclusive {必須少於 {maximum, plural, other {{maximumDigits} 個字元}}} other {必須剛好等於 {maximum, plural, other {{maximumDigits} 個字元}}}}} array {陣列{bound, select, inclusive {最多 {maximum, plural, other {{maximumDigits} 項}}} exclusive {必須少於 {maximum, plural, other {{maximumDigits} 項}}} other {必須剛好等於 {maximum, plural, other {{maximumDigits} 項}}}}} number {數字{bound, select, inclusive {不能大於 {maximum, plural, other {{maximumDigits}}}} exclusive {必須小於 {maximum, plural, other {{maximumDigits}}}} other {必須剛好等於 {maximum, plural, other {{maximumDigits}}}}}} other {該值{bound, select, inclusive {不能大於 {maximum, plural, other {{maximumDigits}}}} exclusive {必須小於 {maximum, plural, other {{maximumDigits}}}} other {必須剛好等於 {maximum, plural, other {{maximumDigits}}}}}}}',
+  'validation.zod.tooSmall':
+    '{origin, select, string {字串長度{bound, select, inclusive {至少 {minimum, plural, other {{minimumDigits} 個字元}}} exclusive {必須多於 {minimum, plural, other {{minimumDigits} 個字元}}} other {必須剛好等於 {minimum, plural, other {{minimumDigits} 個字元}}}}} array {陣列{bound, select, inclusive {至少 {minimum, plural, other {{minimumDigits} 項}}} exclusive {必須多於 {minimum, plural, other {{minimumDigits} 項}}} other {必須剛好等於 {minimum, plural, other {{minimumDigits} 項}}}}} number {數字{bound, select, inclusive {不能小於 {minimum, plural, other {{minimumDigits}}}} exclusive {必須大於 {minimum, plural, other {{minimumDigits}}}} other {必須剛好等於 {minimum, plural, other {{minimumDigits}}}}}} other {該值{bound, select, inclusive {不能小於 {minimum, plural, other {{minimumDigits}}}} exclusive {必須大於 {minimum, plural, other {{minimumDigits}}}} other {必須剛好等於 {minimum, plural, other {{minimumDigits}}}}}}}',
+  'validation.zod.invalidFormat':
+    '無效的{format, select, email {電子郵件地址} url { URL} uuid { UUID} datetime { ISO 日期時間} date { ISO 日期} time { ISO 時間} duration { ISO 時長} ipv4 { IPv4 位址} ipv6 { IPv6 位址} other { {formatName}}}',
+  'validation.zod.invalidPattern': '字串無效：必須符合模式 {pattern}',
+  'validation.zod.invalidString':
+    '字串無效：{rule, select, startsWith {必須以「{value}」開頭} endsWith {必須以「{value}」結尾} other {必須包含「{value}」}}',
+  'validation.zod.notMultipleOf': '數字無效：必須是 {divisor} 的倍數',
+  'validation.zod.unrecognizedKeys': '{count, plural, other {無法辨識的欄位：{keys}}}',
+  'validation.zod.invalidKey': '{origin} 中存在無效的鍵',
+  'validation.zod.invalidElement': '{origin} 中存在無效的值',
+  'validation.zod.invalidDiscriminator': '辨別欄位的值無效，應為 {options}',
   'admin.shell.error.title': '發生錯誤',
   'admin.shell.error.unknown': '未知錯誤',
   'admin.shell.brand.iconAlt': '網站圖示',

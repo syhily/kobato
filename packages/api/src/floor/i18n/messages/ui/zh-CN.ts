@@ -527,6 +527,24 @@ export const uiMessagesZhCN = {
   'validation.form.minLength': '至少 {min} 个字符。',
   'validation.form.required': '请填写此项。',
   'validation.form.invalidInput': '输入数据无效。',
+  'validation.zod.invalidType':
+    '输入无效：应为{expected, select, string {字符串} number {数字} int {整数} boolean {布尔值} array {数组} object {对象} date {日期} other { {expectedName}}}，实际为{received, select, string {字符串} number {数字} int {整数} boolean {布尔值} array {数组} object {对象} date {日期} nan { NaN} undefined { undefined} null { null} other { {receivedName}}}',
+  'validation.zod.invalidLiteral': '输入无效：应为 {value}',
+  'validation.zod.invalidOption': '选项无效：应为 {values} 之一',
+  'validation.zod.tooBig':
+    '{origin, select, string {字符串长度{bound, select, inclusive {最多 {maximum, plural, other {{maximumDigits} 个字符}}} exclusive {必须少于 {maximum, plural, other {{maximumDigits} 个字符}}} other {必须恰好等于 {maximum, plural, other {{maximumDigits} 个字符}}}}} array {数组{bound, select, inclusive {最多 {maximum, plural, other {{maximumDigits} 项}}} exclusive {必须少于 {maximum, plural, other {{maximumDigits} 项}}} other {必须恰好等于 {maximum, plural, other {{maximumDigits} 项}}}}} number {数字{bound, select, inclusive {不能大于 {maximum, plural, other {{maximumDigits}}}} exclusive {必须小于 {maximum, plural, other {{maximumDigits}}}} other {必须恰好等于 {maximum, plural, other {{maximumDigits}}}}}} other {该值{bound, select, inclusive {不能大于 {maximum, plural, other {{maximumDigits}}}} exclusive {必须小于 {maximum, plural, other {{maximumDigits}}}} other {必须恰好等于 {maximum, plural, other {{maximumDigits}}}}}}}',
+  'validation.zod.tooSmall':
+    '{origin, select, string {字符串长度{bound, select, inclusive {至少 {minimum, plural, other {{minimumDigits} 个字符}}} exclusive {必须多于 {minimum, plural, other {{minimumDigits} 个字符}}} other {必须恰好等于 {minimum, plural, other {{minimumDigits} 个字符}}}}} array {数组{bound, select, inclusive {至少 {minimum, plural, other {{minimumDigits} 项}}} exclusive {必须多于 {minimum, plural, other {{minimumDigits} 项}}} other {必须恰好等于 {minimum, plural, other {{minimumDigits} 项}}}}} number {数字{bound, select, inclusive {不能小于 {minimum, plural, other {{minimumDigits}}}} exclusive {必须大于 {minimum, plural, other {{minimumDigits}}}} other {必须恰好等于 {minimum, plural, other {{minimumDigits}}}}}} other {该值{bound, select, inclusive {不能小于 {minimum, plural, other {{minimumDigits}}}} exclusive {必须大于 {minimum, plural, other {{minimumDigits}}}} other {必须恰好等于 {minimum, plural, other {{minimumDigits}}}}}}}',
+  'validation.zod.invalidFormat':
+    '无效的{format, select, email {邮箱地址} url { URL} uuid { UUID} datetime { ISO 日期时间} date { ISO 日期} time { ISO 时间} duration { ISO 时长} ipv4 { IPv4 地址} ipv6 { IPv6 地址} other { {formatName}}}',
+  'validation.zod.invalidPattern': '字符串无效：必须匹配模式 {pattern}',
+  'validation.zod.invalidString':
+    '字符串无效：{rule, select, startsWith {必须以「{value}」开头} endsWith {必须以「{value}」结尾} other {必须包含「{value}」}}',
+  'validation.zod.notMultipleOf': '数字无效：必须是 {divisor} 的倍数',
+  'validation.zod.unrecognizedKeys': '{count, plural, other {无法识别的字段：{keys}}}',
+  'validation.zod.invalidKey': '{origin} 中存在无效的键',
+  'validation.zod.invalidElement': '{origin} 中存在无效的值',
+  'validation.zod.invalidDiscriminator': '判别字段的值无效，应为 {options}',
   'admin.shell.error.title': '出错了',
   'admin.shell.error.unknown': '未知错误',
   'admin.shell.brand.iconAlt': '站点图标',

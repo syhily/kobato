@@ -48,6 +48,7 @@ function makeCardProps(source: Source, schema?: z.ZodType<State, any>) {
 }
 
 const trimmedTitleSchema = z.object({ title: z.string().trim().min(1) })
+const maxLengthSchema = z.object({ title: z.string().trim().max(5) })
 const requiredTitleSchema = z.object({ title: z.string().trim().min(1, '请填写站点标题') })
 const minTwoTitleSchema = z.object({ title: z.string().trim().min(2, '太短') })
 const s3FieldRequiredSchema = z.object({
@@ -178,6 +179,35 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
     expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '开启 S3 上传时「Bucket」必填' }])
     expect(input).toHaveValue('bad')
+  })
+
+  it('localizes a Zod default issue when the schema leaves the message slot empty', async () => {
+    function Harness({ source }: { source: Source }) {
+      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, maxLengthSchema))
+      return (
+        <div>
+          <input aria-label="title" {...form.register('title')} />
+          <button
+            type="button"
+            onClick={() => {
+              void save()
+            }}
+          >
+            save
+          </button>
+        </div>
+      )
+    }
+
+    renderUi(<Harness source={{ title: 'Hello' }} />)
+    const input = screen.getByRole('textbox', { name: 'title' })
+
+    fireEvent.change(input, { target: { value: 'abcdef' } })
+    fireEvent.click(screen.getByRole('button', { name: 'save' }))
+
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
+    expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '字符串长度最多 5 个字符' }])
+    expect(input).toHaveValue('abcdef')
   })
 })
 
