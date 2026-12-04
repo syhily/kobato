@@ -38,11 +38,15 @@ export async function runInboundPhase(ctx: SmokeContext): Promise<void> {
       target: 'http://127.0.0.1/posts/does-not-exist',
     })
     const queuedPayload: unknown = await queued.json()
-    const queuedMessage =
-      isRecord(queuedPayload) && isRecord(queuedPayload.error) && typeof queuedPayload.error.message === 'string'
-        ? queuedPayload.error.message
-        : undefined
-    if (queued.status !== 404 || queuedMessage !== 'target is not a resource on this site') {
+    const queuedDescriptor =
+      isRecord(queuedPayload) && isRecord(queuedPayload.error) && isRecord(queuedPayload.error.descriptor)
+        ? queuedPayload.error.descriptor
+        : null
+    if (
+      queued.status !== 404 ||
+      queuedDescriptor === null ||
+      queuedDescriptor.messageKey !== 'webmentions.error.targetNotFound'
+    ) {
       throw new Error(`unknown target answered ${queued.status}`)
     }
     const oversized = await formPost({ source: 'a', target: 'b' }, 'x'.repeat(20 * 1024))

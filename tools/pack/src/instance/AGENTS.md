@@ -22,23 +22,19 @@ Everything that drives an instance as a real separate process, in two halves wit
   instances), `suite-instance.ts` (the PAIR boot: fresh kobato proves the `/health` 303 gate → fresh sayaka proves the
   `/` 303 gate through sayaka → stop kobato → seed → restart kobato behind the RUNNING sayaka; `stopSuiteInstance`
   SIGTERMs both and removes the temp root), `analytics.ts` (the DuckDB sidecar AFTER shutdown), `split-smoke.ts` (the
-  `split:smoke` entry: the prelude stages the temp root, the smoke font/image/branding files, and the config file, then
-  the try boots the BUILT node servers as a pair, iterates the ordered exported `PHASES` table logging each phase name
-  as a section header, and keeps the finally shutdown and the summary; a setup error inside a phase aborts the run as
-  the `boot` failure), the twelve `split-smoke-<phase>.ts` phase modules (uninstalled, workspace shell, documents,
-  seeded post, inbound protocols, syndication, images, storage and fonts, cookie hygiene, rpc forwarding, browser
-  hydration, restricted server), each exporting one `(ctx: SmokeContext) => Promise<void>` run function whose `check()`
-  calls keep their names and relative order, and `sdk-smoke.ts` (the `sdk:smoke` entry: boots kobato alone behind
-  `reference-front.ts` — a Hono app composing the four `createKobatoHono` middlewares, the one driver module that
-  imports the sdk — and runs ten checks: the front's own document, the forwarded bootstrap answering kobato's envelope
-  alike beyond the volatile `csrfToken`, the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*`
-  shell, a forwarded asset miss answering kobato's 404, the webmention cap, the RUM relay's cap and compressed-batch
-  veto, an in-range batch relayed `no-store`, and an unreachable upstream answering 502). The checks share
-  `split-smoke-support.ts`: the `SmokeContext` (dirs, config path, boot entries, ports, origins, logs, admin
-  credentials, running servers, the headless-chrome child, the captured home document, the seeded post), the `check()`
-  helper with its results list, and the helpers the phases call — `bootNode`/`bootKobato`/`stopServer`, `postRpc`,
-  `createCookieJar`, `strongEtag`, `stripCsrfTokens`, the rate-limit and webmention settings writers, `dumpDom`, the
-  hydration assertions, and the seeded-post helpers `seedSmokePost`/`smokeLexicalBody`.
+  `split:smoke` entry: it owns the prelude — the temp root becomes reachable to the signal/exit handlers the moment it
+  exists, then the smoke files are staged and the ports picked — the ordered `PHASES` table with each phase name logged
+  as a section header, the config write and the pair boot inside the `try`, the `finally` shutdown, and the summary; a
+  setup error inside a phase aborts the run as the `boot` failure), the `split-smoke-<phase>.ts` modules — one per
+  concern, each exporting a `(ctx: SmokeContext) => Promise<void>` run function; a new check goes into the phase owning
+  its concern, appended in order, and keeps its name (the 54-check count is stated in the Live-instance suites section
+  below) — and `sdk-smoke.ts` (the `sdk:smoke` entry: boots kobato alone behind `reference-front.ts` — a Hono app
+  composing the four `createKobatoHono` middlewares, the one driver module that imports the sdk — and runs ten checks:
+  the front's own document, the forwarded bootstrap answering kobato's envelope alike beyond the volatile `csrfToken`,
+  the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded asset miss answering
+  kobato's 404, the webmention cap, the RUM relay's cap and compressed-batch veto, an in-range batch relayed `no-store`,
+  and an unreachable upstream answering 502). The checks share `split-smoke-support.ts`: the `SmokeContext` handed to
+  every phase, the `check()` helper with its results list, and the shared helpers the phases call.
 - **`client/`** (what the live-instance suites speak) — `http.ts` (`E2eClient`, the `KOBATO_E2E_*` env contract:
   `KOBATO_E2E_BASE_URL` is kobato's origin for backend-direct checks, `KOBATO_E2E_PUBLIC_URL` is sayaka's origin for
   everything a browser reaches; the oRPC signin helpers over the auth flow), `rpc.ts` (`callE2eRpc`; `path` is the
@@ -47,7 +43,7 @@ Everything that drives an instance as a real separate process, in two halves wit
 
 Rules the driver keeps:
 
-- The layer reaches `@kobato/api/floor/settings` (the rate-limit defaults `seed.ts` and `split-smoke.ts` stage),
+- The layer reaches `@kobato/api/floor/settings` (the rate-limit defaults `seed.ts` and `split-smoke-support.ts` stage),
   `@kobato/api/floor/utils`, `@kobato/test`, and its own modules. `apps/kobato/tests/arch/package-dag.test.ts` pins both
   trees: the driver imports only `@kobato/api/floor/settings`, `@kobato/api/floor/utils`, `@kobato/test/repo-root`, and
   its own modules — the exceptions are `reference-front.ts`, which imports `@kobato/sdk`'s `createKobatoHono`, `hono`,

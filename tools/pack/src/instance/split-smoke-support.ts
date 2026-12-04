@@ -45,13 +45,10 @@ export interface SmokeContext {
   databases: SmokeDatabases
   configPath: string
   kobatoEntry: string
-  sayakaEntry: string
   kobatoPort: number
-  sayakaPort: number
   kobatoOrigin: string
   sayakaOrigin: string
   kobatoLog: string
-  sayakaLog: string
   adminEmail: string
   adminPassword: string
   kobato: RunningServer | null
@@ -477,7 +474,7 @@ export async function seedSmokePost(origin: string, email: string, password: str
   return post
 }
 
-export function smokeLexicalBody(): Record<string, unknown> {
+function smokeLexicalBody(): Record<string, unknown> {
   return {
     root: {
       type: 'root',

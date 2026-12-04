@@ -37,12 +37,12 @@ const sayakaNodeEntry = join(REPO_ROOT, 'apps/sayaka/build/server/index.js')
 
 let smokeContext: SmokeContext | null = null
 
-export interface SmokePhase {
+interface SmokePhase {
   name: string
   run: (ctx: SmokeContext) => Promise<void>
 }
 
-export const PHASES: readonly SmokePhase[] = [
+const PHASES: readonly SmokePhase[] = [
   { name: 'uninstalled', run: runUninstalledPhase },
   { name: 'workspace shell', run: runWorkspaceShellPhase },
   { name: 'documents', run: runDocumentsPhase },
@@ -126,39 +126,25 @@ async function main(): Promise<void> {
   }
   writeLine('    mode: node builds (build/server)')
 
-  const dirs = await makeTempDirs()
-  await mkdir(join(dirs.data, 'storage/fonts', SMOKE_FONT_HASH), { recursive: true })
-  await writeFile(join(dirs.data, 'storage/fonts', SMOKE_FONT_HASH, 'chunk-001.woff2'), SMOKE_FONT_BYTES)
-  await mkdir(join(dirs.data, 'storage/images'), { recursive: true })
-  await writeFile(join(dirs.data, 'storage/images/split-smoke.jpg'), SMOKE_STORAGE_BYTES)
-  await mkdir(join(dirs.data, 'storage/branding'), { recursive: true })
-  await writeFile(join(dirs.data, 'storage/branding/smoke-logo.svg'), SMOKE_SVG_BODY)
-  const databases = smokeDatabases(dirs)
-  const configPath = join(dirs.root, 'kobato.config.json')
   const kobatoPort = await pickFreePort()
   const sayakaPort = await pickFreePort()
   const kobatoOrigin = `http://127.0.0.1:${kobatoPort}`
   const sayakaOrigin = `http://127.0.0.1:${sayakaPort}`
+  const dirs = await makeTempDirs()
+  const databases = smokeDatabases(dirs)
+  const configPath = join(dirs.root, 'kobato.config.json')
   const kobatoLog = join(dirs.root, 'kobato.log')
   const sayakaLog = join(dirs.root, 'sayaka.log')
-
-  writeLine(`    kobato:  ${kobatoOrigin} (log: ${kobatoLog})`)
-  writeLine(`    sayaka:  ${sayakaOrigin} (log: ${sayakaLog})`)
-  writeLine(`    temp dir: ${dirs.root}`)
-
   const ctx: SmokeContext = {
     results: [],
     dirs,
     databases,
     configPath,
     kobatoEntry: kobatoNodeEntry,
-    sayakaEntry: sayakaNodeEntry,
     kobatoPort,
-    sayakaPort,
     kobatoOrigin,
     sayakaOrigin,
     kobatoLog,
-    sayakaLog,
     adminEmail: 'split-smoke@example.com',
     adminPassword: randomBytes(12).toString('hex'),
     kobato: null,
@@ -168,6 +154,16 @@ async function main(): Promise<void> {
     seededPost: null,
   }
   smokeContext = ctx
+  await mkdir(join(dirs.data, 'storage/fonts', SMOKE_FONT_HASH), { recursive: true })
+  await writeFile(join(dirs.data, 'storage/fonts', SMOKE_FONT_HASH, 'chunk-001.woff2'), SMOKE_FONT_BYTES)
+  await mkdir(join(dirs.data, 'storage/images'), { recursive: true })
+  await writeFile(join(dirs.data, 'storage/images/split-smoke.jpg'), SMOKE_STORAGE_BYTES)
+  await mkdir(join(dirs.data, 'storage/branding'), { recursive: true })
+  await writeFile(join(dirs.data, 'storage/branding/smoke-logo.svg'), SMOKE_SVG_BODY)
+
+  writeLine(`    kobato:  ${kobatoOrigin} (log: ${kobatoLog})`)
+  writeLine(`    sayaka:  ${sayakaOrigin} (log: ${sayakaLog})`)
+  writeLine(`    temp dir: ${dirs.root}`)
 
   let keepTemp = false
 

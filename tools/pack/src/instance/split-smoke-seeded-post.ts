@@ -6,7 +6,7 @@ import { check, seedSmokePost } from '@kobato/pack/instance/split-smoke-support'
 export async function runSeededPostPhase(ctx: SmokeContext): Promise<void> {
   let seededPostEtag: string | null = null
   await check(ctx, 'admin signin + upsertMeta on kobato seeds a published post', async () => {
-    ctx.seededPost = await seedSmokePost(ctx.kobatoOrigin, 'split-smoke@example.com', ctx.adminPassword)
+    ctx.seededPost = await seedSmokePost(ctx.kobatoOrigin, ctx.adminEmail, ctx.adminPassword)
     return `slug /posts/${ctx.seededPost.slug}`
   })
   await check(ctx, 'seeded post detail at sayaka: 200 with the post title, Content-Language and ETag', async () => {
