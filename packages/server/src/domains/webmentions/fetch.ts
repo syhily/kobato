@@ -1,6 +1,5 @@
 import type { SafeFetchFailure } from '@kobato/server/infra/safe-fetch'
 
-import { isHtmlContentType } from '@kobato/server/domains/webmentions/content-type'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
@@ -42,6 +41,16 @@ function sourceFetchError(result: SafeFetchFailure): DomainError {
     case 'too-large':
       return new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.fetchTooLarge'))
   }
+}
+
+const HTML_MEDIA_TYPES = new Set(['text/html', 'application/xhtml+xml'])
+
+export function isHtmlContentType(header: string | null | undefined): boolean {
+  if (header === null || header === undefined) {
+    return true
+  }
+  const mediaType = header.split(';', 1)[0]?.trim().toLowerCase() ?? ''
+  return mediaType === '' || HTML_MEDIA_TYPES.has(mediaType)
 }
 
 export async function fetchSourceHtml(sourceUrl: string): Promise<string> {

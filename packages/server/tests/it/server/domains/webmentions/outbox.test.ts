@@ -12,7 +12,7 @@ import {
   runWebmentionOutboxBatch,
   type OutboxHooks,
 } from '@kobato/server/domains/webmentions/outbox'
-import { webmentionBackoffMs } from '@kobato/server/domains/webmentions/retry'
+import { webmentionBackoffMs } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
