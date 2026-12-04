@@ -1,3 +1,4 @@
+import process from 'node:process'
 export interface BrowserEnv {
   baseUrl: string
   adminEmail: string

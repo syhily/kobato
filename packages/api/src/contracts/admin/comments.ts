@@ -1,55 +1,57 @@
-import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
 import { commentBaseDto, commentBodySchema } from '@kobato/api/contracts/public/comments'
-import { z } from 'zod'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 const adminPendingItemDto = z.object({
   id: idString,
   kind: z.enum(['approval', 'deletion']),
-  authorName: z.string(),
-  authorLink: z.string().nullable(),
-  excerpt: z.string(),
+  authorName: z.string().trim(),
+  authorLink: z.string().trim().nullable(),
+  excerpt: verbatimStringSchema,
   createdAtIso: isoDateTime,
-  deleteRequestedAtIso: isoDateTime.nullable(),
-  pageTitle: z.string().nullable(),
-  pagePermalink: z.string().nullable(),
+  deleteRequestedAtIso: nullableIsoDateTime,
+  pageTitle: z.string().trim().nullable(),
+  pagePermalink: z.string().trim().nullable(),
 })
-export type AdminPendingItemDto = z.infer<typeof adminPendingItemDto>
+export type AdminPendingItemDto = z.output<typeof adminPendingItemDto>
 
 export const adminPendingDashboardDto = z.object({
   items: z.array(adminPendingItemDto),
-  total: z.number().int().nonnegative(),
+  total: z.int().nonnegative(),
   hasMore: z.boolean(),
   counts: z.object({
-    all: z.number().int().nonnegative(),
-    approval: z.number().int().nonnegative(),
-    deletion: z.number().int().nonnegative(),
+    all: z.int().nonnegative(),
+    approval: z.int().nonnegative(),
+    deletion: z.int().nonnegative(),
   }),
 })
-export type AdminPendingDashboardDto = z.infer<typeof adminPendingDashboardDto>
+export type AdminPendingDashboardDto = z.output<typeof adminPendingDashboardDto>
 
-export const adminCommentBaseDto = commentBaseDto.extend({
-  ua: z.string().nullable(),
-  ip: z.string().nullable(),
-  email: z.string(),
+export const adminCommentBaseDto = z.object({
+  ...commentBaseDto.shape,
+  ua: z.string().trim().nullable(),
+  ip: z.string().trim().nullable(),
+  email: z.string().trim(),
 })
 
 export const adminCommentDto = adminCommentBaseDto.extend({
-  pageTitle: z.string().nullable(),
-  pagePublicId: z.string().nullable(),
-  pageCover: z.string().nullable(),
-  pagePermalink: z.string().nullable(),
+  pageTitle: z.string().trim().nullable(),
+  pagePublicId: z.string().trim().nullable(),
+  pageCover: z.string().trim().nullable(),
+  pagePermalink: z.string().trim().nullable(),
 })
-export type AdminCommentWire = z.infer<typeof adminCommentDto>
+export type AdminCommentWire = z.output<typeof adminCommentDto>
 
 export type AdminPendingKind = 'all' | 'approval' | 'deletion'
 
 export type ListPendingDashboardOutput = AdminPendingDashboardDto
 
-export const adminCommentIdInput = z.object({ commentId: z.string() })
-export type AdminCommentIdInput = z.infer<typeof adminCommentIdInput>
+export const adminCommentIdInput = z.object({ commentId: z.string().trim() })
+export type AdminCommentIdInput = z.output<typeof adminCommentIdInput>
 
-export const adminCommentEditInput = z.object({ commentId: z.string(), body: commentBodySchema })
-export type AdminCommentEditInput = z.infer<typeof adminCommentEditInput>
+export const adminCommentEditInput = z.object({ commentId: z.string().trim(), body: commentBodySchema })
+export type AdminCommentEditInput = z.output<typeof adminCommentEditInput>
 
 export const ADMIN_COMMENT_STATUSES = ['all', 'pending', 'approved', 'deleteRequested'] as const
 export type AdminCommentStatus = (typeof ADMIN_COMMENT_STATUSES)[number]
@@ -60,65 +62,65 @@ export type CommentTextMatch = (typeof COMMENT_TEXT_MATCHES)[number]
 export const adminCommentsLoadAllInput = z.object({
   offset: z.number().min(0),
   limit: z.number().min(1).max(100),
-  pageKey: z.string().optional(),
-  userId: z.string().optional(),
+  pageKey: z.string().trim().optional(),
+  userId: z.string().trim().optional(),
   status: z.enum(ADMIN_COMMENT_STATUSES).optional(),
   q: z.string().trim().max(200).optional(),
   match: z.enum(COMMENT_TEXT_MATCHES).optional(),
   createdAfter: z.iso.datetime().optional(),
   createdBefore: z.iso.datetime().optional(),
 })
-export type AdminCommentsLoadAllInput = z.infer<typeof adminCommentsLoadAllInput>
+export type AdminCommentsLoadAllInput = z.output<typeof adminCommentsLoadAllInput>
 
 export const adminCommentsLoadAllOutputDto = z.object({
   comments: z.array(adminCommentDto),
-  total: z.number().int(),
+  total: z.int(),
   hasMore: z.boolean(),
   statusCounts: z.object({
-    all: z.number().int(),
-    pending: z.number().int(),
-    approved: z.number().int(),
-    deleteRequested: z.number().int(),
+    all: z.int(),
+    pending: z.int(),
+    approved: z.int(),
+    deleteRequested: z.int(),
   }),
 })
-export type AdminCommentsLoadAllOutput = z.infer<typeof adminCommentsLoadAllOutputDto>
+export type AdminCommentsLoadAllOutput = z.output<typeof adminCommentsLoadAllOutputDto>
 
 export const adminCommentFilterAutocompleteInput = z.object({
   q: z.string().trim().max(100).optional(),
   limit: z.coerce.number().min(1).max(50).default(20),
-  ids: z.string().max(400).optional(),
-  key: z.string().max(2048).optional(),
+  ids: z.string().trim().max(400).optional(),
+  key: z.string().trim().max(2048).optional(),
 })
-export type AdminCommentFilterAutocompleteInput = z.infer<typeof adminCommentFilterAutocompleteInput>
+export type AdminCommentFilterAutocompleteInput = z.output<typeof adminCommentFilterAutocompleteInput>
 
 export const adminCommentSearchPagesOutputDto = z.object({
-  pages: z.array(z.object({ key: z.string(), title: z.string().nullable() })),
+  pages: z.array(z.object({ key: z.string().trim(), title: z.string().trim().nullable() })),
 })
-export type AdminCommentSearchPagesOutput = z.infer<typeof adminCommentSearchPagesOutputDto>
+export type AdminCommentSearchPagesOutput = z.output<typeof adminCommentSearchPagesOutputDto>
 
 export const adminCommentSearchAuthorsOutputDto = z.object({
-  authors: z.array(z.object({ id: z.string(), name: z.string() })),
+  authors: z.array(z.object({ id: z.string().trim(), name: z.string().trim() })),
 })
-export type AdminCommentSearchAuthorsOutput = z.infer<typeof adminCommentSearchAuthorsOutputDto>
+export type AdminCommentSearchAuthorsOutput = z.output<typeof adminCommentSearchAuthorsOutputDto>
 
-export const adminCommentApproveDeletionInput = z.object({ commentId: z.string(), approve: z.boolean() })
-export type AdminCommentApproveDeletionInput = z.infer<typeof adminCommentApproveDeletionInput>
+export const adminCommentApproveDeletionInput = z.object({ commentId: z.string().trim(), approve: z.boolean() })
+export type AdminCommentApproveDeletionInput = z.output<typeof adminCommentApproveDeletionInput>
 
 export const adminCommentApproveDeletionOutputDto = z.object({ success: z.boolean() })
-export type AdminCommentApproveDeletionOutput = z.infer<typeof adminCommentApproveDeletionOutputDto>
+export type AdminCommentApproveDeletionOutput = z.output<typeof adminCommentApproveDeletionOutputDto>
 
 export const adminCommentsPendingDashboardInput = z.object({
-  kind: z.enum(['all', 'approval', 'deletion']).optional().default('all'),
+  kind: z.enum(['all', 'approval', 'deletion']).default('all'),
   offset: z.number().optional(),
   limit: z.number().optional(),
 })
-export type AdminCommentsPendingDashboardInput = z.infer<typeof adminCommentsPendingDashboardInput>
+export type AdminCommentsPendingDashboardInput = z.output<typeof adminCommentsPendingDashboardInput>
 
 export const adminAvatarMirrorProbeOutputDto = z.object({
-  results: z.array(z.object({ url: z.string(), reachable: z.boolean(), latencyMs: z.number() })),
+  results: z.array(z.object({ url: z.string().trim(), reachable: z.boolean(), latencyMs: z.number() })),
 })
-export type AdminAvatarMirrorProbeOutput = z.infer<typeof adminAvatarMirrorProbeOutputDto>
+export type AdminAvatarMirrorProbeOutput = z.output<typeof adminAvatarMirrorProbeOutputDto>
 
 export const adminCommentsPendingCountOutputSchema = z.object({
-  all: z.number().int().nonnegative(),
+  all: z.int().nonnegative(),
 })

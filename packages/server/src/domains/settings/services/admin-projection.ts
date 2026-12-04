@@ -1,6 +1,6 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle, SecretMasks } from '@kobato/api/floor/settings/types'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import {
   assetsLoaderShapeSchema,

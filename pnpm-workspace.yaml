@@ -68,7 +68,7 @@ catalog:
   '@shikijs/transformers': ^4.6.0
   '@simplewebauthn/browser': ^14.0.0
   '@simplewebauthn/server': ^14.1.0
-  '@smithy/types': ^4.20.0
+  '@smithy/types': ^4.21.0
   '@tailwindcss/node': ^4.3.5
   '@tailwindcss/oxide': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
@@ -99,6 +99,7 @@ catalog:
   drizzle-kit: ^1.0.0-rc.6
   drizzle-orm: ^1.0.0-rc.6
   emoji-picker-react: ^5.1.4
+  eslint-plugin-zod: ^5.4.0
   fake-indexeddb: ^6.2.8
   fast-average-color: ^9.6.0
   feed: ^6.0.0
@@ -122,14 +123,14 @@ catalog:
   markdown-it-sub: ^2.0.0
   markdown-it-sup: ^2.0.0
   medium-zoom: ^1.1.2
-  motion: ^14.14.0
+  motion: ^15.0.0
   node-device-detector: ^2.2.9
   nodemailer: ^10.6.3
   opencc-js: ^1.4.2
   oxc-transform-react: ^0.158.0
   oxfmt: ^0.81.0
   oxlint: ^1.96.0
-  oxlint-tailwindcss: ^1.17.2
+  oxlint-tailwindcss: ^1.17.3
   oxlint-tsgolint: ^7.0.2009
   pino: ^10.4.0
   pinyin-pro: ^3.29.5
@@ -150,7 +151,7 @@ catalog:
   tailwindcss: ^4.3.5
   taze: ^21.3.0
   typescript: ^7.0.2
-  undici: ^8.14.0
+  undici: ^8.14.1
   vite: ^8.4.1
   vite-node: ^6.0.0
   vite-plugin-svgr: ^5.2.0

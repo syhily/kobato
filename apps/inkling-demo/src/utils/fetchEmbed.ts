@@ -7,7 +7,7 @@ export async function fetchEmbed(
   url: string,
   _options: BookmarkEmbedOptions,
 ): Promise<BookmarkEmbedResponse | undefined> {
-  await delay(process.env.NODE_ENV === 'test' ? 50 : 1500)
+  await delay(import.meta.env.MODE === 'test' ? 50 : 1500)
 
   try {
     new URL(url)

@@ -5,6 +5,7 @@ alignleft
 alignright
 alignwide
 aplayer
+apos
 appver
 arnowelzel
 arrowup

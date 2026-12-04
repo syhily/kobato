@@ -6,8 +6,7 @@ import {
   TUNABLE_CACHE_BUCKET_IDS,
 } from '@kobato/api/floor/settings/cache-bucket'
 import { FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { z } from 'zod'
+import z from 'zod'
 
 export const RESERVED_CACHE_PREFIXES: readonly string[] = ['session:', 'rate-limit:', 'avatar-status:']
 
@@ -26,9 +25,12 @@ const cacheBucketSchema = z.object({
   ttlSeconds: z.coerce.number().int().min(MIN_TTL_SECONDS).max(MAX_TTL_SECONDS),
 })
 
-const tunableShape = unsafeCast<Record<TunableCacheBucketId, typeof cacheBucketSchema>>(
-  Object.fromEntries(TUNABLE_CACHE_BUCKET_IDS.map((id) => [id, cacheBucketSchema])),
-)
+const tunableShape = {
+  og: cacheBucketSchema,
+  calendar: cacheBucketSchema,
+  avatar: cacheBucketSchema,
+  searchResult: cacheBucketSchema,
+} satisfies Record<TunableCacheBucketId, typeof cacheBucketSchema>
 
 const PROTECTED_PREFIXES: readonly string[] = [...RESERVED_CACHE_PREFIXES, ...FIXED_CACHE_PREFIXES]
 

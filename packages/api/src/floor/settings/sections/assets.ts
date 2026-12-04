@@ -1,6 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { z } from 'zod'
+import z from 'zod'
 
 export const assetsValidationMessages = {
   endpointHttps: 'admin.settings.assets.error.endpointHttps',
@@ -17,16 +17,17 @@ const coerceBoolean = z
 const ROBOTS_PRINTABLE = /^[\t\n\r -~]*$/
 const robotsTxt = z
   .string()
+  .trim()
   .max(2_000)
   .refine((v) => v === '' || ROBOTS_PRINTABLE.test(v), {
-    message: assetsValidationMessages.robotsPrintable,
+    error: assetsValidationMessages.robotsPrintable,
   })
 
-const brandingObjectRef = z.object({
-  etag: z.string().min(1).max(128),
-  contentType: z.string().min(1).max(128),
-  size: z.number().int().min(0),
-  updatedAt: z.string().min(1).max(64),
+export const brandingObjectRef = z.object({
+  etag: z.string().trim().min(1).max(128),
+  contentType: z.string().trim().min(1).max(128),
+  size: z.int().min(0),
+  updatedAt: z.string().trim().min(1).max(64),
   driver: z.enum(['s3', 'local']).default('s3'),
 })
 

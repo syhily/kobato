@@ -1,9 +1,10 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { storageMigrationStatusDto } from '@kobato/api/contracts/admin/storage'
-import { isoDateTime } from '@kobato/api/contracts/primitives'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { z } from 'zod'
+import { isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
+import { uiMessageIdSchema } from '@kobato/api/floor/i18n/ui-message-id'
+import z from 'zod'
 
 export const JOB_RUN_TRIGGERS = ['scheduled', 'manual'] as const
 export type JobRunTrigger = (typeof JOB_RUN_TRIGGERS)[number]
@@ -15,11 +16,27 @@ export const JOB_RUN_ERROR_PROCESS_RESTART = 'process-restart'
 export const JOB_RUN_ERROR_CODES = [JOB_RUN_ERROR_PROCESS_RESTART] as const
 export type JobRunErrorCode = (typeof JOB_RUN_ERROR_CODES)[number]
 
+export const TASK_KEYS = [
+  'backup',
+  'audit-archive',
+  'storage-migration',
+  'scheduled-publish',
+  'webmention-outbox',
+  'webmention-inbox',
+  'webmention-reverify',
+  'token-purge',
+  'kv-sweep',
+  'db-maintenance',
+  'analytics-retention',
+  'geoip-update',
+] as const
+export type TaskKey = (typeof TASK_KEYS)[number]
+
 export type TaskKind = 'scheduled' | 'queue' | 'on-demand'
 export type TaskGroup = 'content' | 'system' | 'maintenance'
 
 export interface TaskCatalogEntry {
-  key: string
+  key: TaskKey
   label: UiMessageId
   description: UiMessageId
   kind: TaskKind
@@ -27,7 +44,7 @@ export interface TaskCatalogEntry {
   scheduleHint: UiMessageId
 }
 
-export const TASK_CATALOG: readonly TaskCatalogEntry[] = [
+export const TASK_CATALOG = [
   {
     key: 'backup',
     label: 'admin.tasks.task.backup.label',
@@ -124,65 +141,65 @@ export const TASK_CATALOG: readonly TaskCatalogEntry[] = [
     group: 'maintenance',
     scheduleHint: 'admin.tasks.task.geoipUpdate.schedule',
   },
-]
+] as const satisfies readonly TaskCatalogEntry[]
 
-const TASK_KEYS = unsafeCast<[string, ...string[]]>(TASK_CATALOG.map((task) => task.key))
+type _TaskCatalogKeyParity = Assert<Equals<TaskKey, (typeof TASK_CATALOG)[number]['key']>>
 
 export const jobRunDto = z.object({
-  id: z.number().int(),
-  taskKey: z.string(),
+  id: z.int(),
+  taskKey: z.string().trim(),
   trigger: z.enum(JOB_RUN_TRIGGERS),
   status: z.enum(JOB_RUN_STATUSES),
   startedAt: isoDateTime,
-  finishedAt: isoDateTime.nullable(),
+  finishedAt: nullableIsoDateTime,
   durationMs: z.number().nullable(),
-  error: z.string().nullable(),
+  error: z.string().trim().nullable(),
 })
-export type JobRunDto = z.infer<typeof jobRunDto>
+export type JobRunDto = z.output<typeof jobRunDto>
 
 export const taskLiveStateDto = z.object({
   suspended: z.boolean(),
-  nextRunAt: isoDateTime.nullable(),
+  nextRunAt: nullableIsoDateTime,
   running: z.boolean(),
 })
-export type TaskLiveStateDto = z.infer<typeof taskLiveStateDto>
+export type TaskLiveStateDto = z.output<typeof taskLiveStateDto>
 
 export const queueTaskStatsDto = z.object({
-  depth: z.number().int(),
-  nextDueAt: isoDateTime.nullable(),
-  attentionCount: z.number().int().nullable(),
+  depth: z.int(),
+  nextDueAt: nullableIsoDateTime,
+  attentionCount: z.int().nullable(),
 })
-export type QueueTaskStatsDto = z.infer<typeof queueTaskStatsDto>
+export type QueueTaskStatsDto = z.output<typeof queueTaskStatsDto>
 
 export const jobSummaryDto = z.object({
   taskKey: z.enum(TASK_KEYS),
-  label: z.custom<UiMessageId>(),
-  description: z.custom<UiMessageId>(),
+  label: uiMessageIdSchema,
+  description: uiMessageIdSchema,
   kind: z.enum(['scheduled', 'queue', 'on-demand']),
   group: z.enum(['content', 'system', 'maintenance']),
-  scheduleHint: z.custom<UiMessageId>(),
+  scheduleHint: uiMessageIdSchema,
   liveState: taskLiveStateDto.nullable(),
   lastRun: jobRunDto.nullable(),
   queue: queueTaskStatsDto.nullable(),
 })
-export type JobSummaryDto = z.infer<typeof jobSummaryDto>
+export type JobSummaryDto = z.output<typeof jobSummaryDto>
 
 export const jobsListDto = z.object({
   tasks: z.array(jobSummaryDto),
   storageMigration: storageMigrationStatusDto,
 })
-export type JobsListDto = z.infer<typeof jobsListDto>
+export type JobsListDto = z.output<typeof jobsListDto>
 
 export const jobHistoryInput = z.object({
   taskKey: z.enum(TASK_KEYS),
-  offset: z.number().int().min(0).default(0),
-  limit: z.number().int().min(1).max(100).default(20),
+  offset: z.int().min(0).default(0),
+  limit: z.int().min(1).max(100).default(20),
 })
-export type JobHistoryInput = z.infer<typeof jobHistoryInput>
+export type JobHistoryInput = z.output<typeof jobHistoryInput>
 
 export const jobHistoryOutput = z.object({
   items: z.array(jobRunDto),
-  total: z.number().int(),
+  total: z.int(),
   hasMore: z.boolean(),
 })
-export type JobHistoryOutput = z.infer<typeof jobHistoryOutput>
+export type JobHistoryOutput = z.output<typeof jobHistoryOutput>

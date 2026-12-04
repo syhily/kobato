@@ -1,9 +1,10 @@
 import type { MusicProvider, ProviderSearchResult, ProviderTrack } from '@kobato/server/domains/music/providers/types'
 
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
-import { z } from 'zod'
+import z from 'zod'
 
 const log = getLogger('music.netease')
 
@@ -105,48 +106,40 @@ function toTrack(song: RawNeteaseSong): ProviderTrack {
 
 const rawNeteaseSongSchema = z.object({
   id: z.number(),
-  name: z.string(),
-  ar: z.array(z.object({ name: z.string() })),
+  name: z.string().trim(),
+  ar: z.array(z.object({ name: z.string().trim() })),
   al: z.object({
-    name: z.string(),
+    name: z.string().trim(),
     pic: z.number().optional(),
-    pic_str: z.string().optional(),
+    pic_str: z.string().trim().optional(),
   }),
 })
 
-const searchResponseSchema = z
-  .object({
-    result: z
-      .object({
-        songs: z.array(rawNeteaseSongSchema).optional(),
-        songCount: z.number().optional(),
-      })
-      .optional(),
-  })
-  .loose()
+const searchResponseSchema = z.looseObject({
+  result: z
+    .object({
+      songs: z.array(rawNeteaseSongSchema).optional(),
+      songCount: z.number().optional(),
+    })
+    .optional(),
+})
 
-const songDetailResponseSchema = z.object({ songs: z.array(rawNeteaseSongSchema).optional() }).loose()
+const songDetailResponseSchema = z.looseObject({ songs: z.array(rawNeteaseSongSchema).optional() })
 
-const streamUrlResponseSchema = z
-  .object({
-    data: z
-      .array(
-        z
-          .object({
-            url: z.string().optional().nullable(),
-            uf: z.union([z.object({ url: z.string() }), z.null()]).optional(),
-          })
-          .loose(),
-      )
-      .optional(),
-  })
-  .loose()
+const streamUrlResponseSchema = z.looseObject({
+  data: z
+    .array(
+      z.looseObject({
+        url: z.string().trim().nullish(),
+        uf: z.union([z.object({ url: z.string().trim() }), z.null()]).optional(),
+      }),
+    )
+    .optional(),
+})
 
-const lyricResponseSchema = z
-  .object({
-    lrc: z.object({ lyric: z.string() }).optional(),
-  })
-  .loose()
+const lyricResponseSchema = z.looseObject({
+  lrc: z.object({ lyric: verbatimStringSchema }).optional(),
+})
 
 export const neteaseProvider: MusicProvider = {
   source: 'netease',

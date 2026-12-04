@@ -125,7 +125,7 @@ describe('contract: release layout', () => {
   it('the manifest schema pins the layout id and the target shape', () => {
     const source = readSource(LAYOUT_MODULE)
     expect(source).toContain('layout: z.literal(RELEASE_LAYOUT_ID)')
-    expect(source).toMatch(/target: z\.string\(\)\.min\(1\)/)
-    expect(source).toContain('sha256: z.string().regex(/^[0-9a-f]{64}$/)')
+    expect(source).toMatch(/target: z\.string\(\)\.trim\(\)\.min\(1\)/)
+    expect(source).toMatch(/sha256: z\s*\.string\(\)\s*\.trim\(\)\s*\.regex\(\/\^\[0-9a-f\]\{64\}\$\/\)/)
   })
 })

@@ -5,7 +5,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSy
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
-import { z } from 'zod'
+import z from 'zod'
 
 export const CONFIG_FILE_NAME = 'kobato.config.json'
 
@@ -15,79 +15,65 @@ export interface ConfigEntry {
   fileDefault: unknown
 }
 
+const serverHostSchema = z.string().trim().min(1).default('0.0.0.0')
+const serverPortSchema = z.coerce.number().int().min(1).max(65535).default(4321)
+const serverLoggingLevelSchema = z.enum(['debug', 'info', 'warn', 'error', 'silent']).optional()
+// oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a config secret keeps its exact bytes
+const sessionSecretSchema = z
+  .string()
+  .transform((val) => val.split(',').map((s) => s.trim()))
+  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a config secret keeps its exact bytes
+  .pipe(z.array(z.string().min(32)).min(1))
+// oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a config secret keeps its exact bytes
+const encryptionKeySchema = z
+  .string()
+  .min(32)
+  .refine((val) => new Set(val).size >= 10, {
+    error: 'encryptionKey is too weak (needs 10+ distinct characters) — generate one with: openssl rand -hex 32',
+  })
+const trustedProxiesSchema = z
+  .union([
+    z
+      .string()
+      .trim()
+      .transform((val) =>
+        val
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0),
+      ),
+    z.array(z.string().trim()),
+  ])
+  .pipe(
+    z.array(
+      z
+        .string()
+        .trim()
+        .refine(isValidTrustedProxyEntry, {
+          error: 'must be an IP address or an IPv4 CIDR (e.g. 172.18.0.0/16)',
+        })
+        .refine((entry) => entry !== '0.0.0.0/0', {
+          error: '0.0.0.0/0 would trust proxy headers from any peer, disabling every per-IP rate limit',
+        }),
+    ),
+  )
+  .default([])
+const storageDataSchema = z.string().trim().min(1)
+const storageDatabaseSchema = z.string().trim().default('')
+const storageAnalyticsDatabaseSchema = z.string().trim().default('')
+const storageDefaultFontSchema = z.string().trim().min(1).optional()
+
 export const CONFIG_TABLE = [
-  { path: ['server', 'host'], schema: z.string().min(1).default('0.0.0.0'), fileDefault: '0.0.0.0' },
-  {
-    path: ['server', 'port'],
-    schema: z.coerce.number().int().min(1).max(65535).default(4321),
-    fileDefault: 4321,
-  },
-  {
-    path: ['server', 'loggingLevel'],
-    schema: z.enum(['debug', 'info', 'warn', 'error', 'silent']).optional(),
-    fileDefault: 'info',
-  },
-  {
-    path: ['security', 'sessionSecret'],
-    schema: z
-      .string()
-      .transform((val) => val.split(',').map((s) => s.trim()))
-      .pipe(z.array(z.string().min(32)).min(1)),
-    fileDefault: '',
-  },
-  {
-    path: ['security', 'encryptionKey'],
-    schema: z
-      .string()
-      .min(32)
-      .refine((val) => new Set(val).size >= 10, {
-        message: 'encryptionKey is too weak (needs 10+ distinct characters) — generate one with: openssl rand -hex 32',
-      }),
-    fileDefault: '',
-  },
-  {
-    path: ['security', 'trustedProxies'],
-    schema: z
-      .union([
-        z.string().transform((val) =>
-          val
-            .split(',')
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0),
-        ),
-        z.array(z.string()),
-      ])
-      .pipe(
-        z.array(
-          z
-            .string()
-            .refine(isValidTrustedProxyEntry, {
-              message: 'must be an IP address or an IPv4 CIDR (e.g. 172.18.0.0/16)',
-            })
-            .refine((entry) => entry !== '0.0.0.0/0', {
-              message: '0.0.0.0/0 would trust proxy headers from any peer, disabling every per-IP rate limit',
-            }),
-        ),
-      )
-      .default([]),
-    fileDefault: [],
-  },
-  { path: ['storage', 'data'], schema: z.string().min(1), fileDefault: './data' },
-  {
-    path: ['storage', 'database'],
-    schema: z.string().default(''),
-    fileDefault: '',
-  },
-  {
-    path: ['storage', 'analyticsDatabase'],
-    schema: z.string().default(''),
-    fileDefault: '',
-  },
-  {
-    path: ['storage', 'defaultFont'],
-    schema: z.string().min(1).optional(),
-    fileDefault: '',
-  },
+  { path: ['server', 'host'], schema: serverHostSchema, fileDefault: '0.0.0.0' },
+  { path: ['server', 'port'], schema: serverPortSchema, fileDefault: 4321 },
+  { path: ['server', 'loggingLevel'], schema: serverLoggingLevelSchema, fileDefault: 'info' },
+  { path: ['security', 'sessionSecret'], schema: sessionSecretSchema, fileDefault: '' },
+  { path: ['security', 'encryptionKey'], schema: encryptionKeySchema, fileDefault: '' },
+  { path: ['security', 'trustedProxies'], schema: trustedProxiesSchema, fileDefault: [] },
+  { path: ['storage', 'data'], schema: storageDataSchema, fileDefault: './data' },
+  { path: ['storage', 'database'], schema: storageDatabaseSchema, fileDefault: '' },
+  { path: ['storage', 'analyticsDatabase'], schema: storageAnalyticsDatabaseSchema, fileDefault: '' },
+  { path: ['storage', 'defaultFont'], schema: storageDefaultFontSchema, fileDefault: '' },
 ] as const satisfies readonly ConfigEntry[]
 
 export function configEnvName(path: readonly string[]): string {
@@ -130,35 +116,30 @@ export function configCandidates(argv: string[], env?: ConfigCandidateEnv): stri
   return candidates.filter((candidate): candidate is string => candidate !== null)
 }
 
-interface FileSchemaNode {
-  children: Record<string, FileSchemaNode>
-  entry?: ConfigEntry
-}
-
-function buildFileSchema(): z.ZodType {
-  const root: FileSchemaNode = { children: {} }
-  for (const entry of CONFIG_TABLE) {
-    let node = root
-    for (const key of entry.path.slice(0, -1)) {
-      node.children[key] ??= { children: {} }
-      node = node.children[key]
-    }
-    node.children[entry.path[entry.path.length - 1]] = { children: {}, entry }
-  }
-  const build = (node: FileSchemaNode): z.ZodType => {
-    if (node.entry) {
-      return node.entry.schema.optional()
-    }
-    const shape: Record<string, z.ZodType> = {}
-    for (const [key, child] of Object.entries(node.children)) {
-      shape[key] = build(child)
-    }
-    return z.object(shape).strict().optional()
-  }
-  return build(root)
-}
-
-const fileSchema = buildFileSchema()
+const fileSchema = z.strictObject({
+  server: z
+    .strictObject({
+      host: serverHostSchema.optional(),
+      port: serverPortSchema.optional(),
+      loggingLevel: serverLoggingLevelSchema.optional(),
+    })
+    .optional(),
+  security: z
+    .strictObject({
+      sessionSecret: sessionSecretSchema.optional(),
+      encryptionKey: encryptionKeySchema.optional(),
+      trustedProxies: trustedProxiesSchema.optional(),
+    })
+    .optional(),
+  storage: z
+    .strictObject({
+      data: storageDataSchema.optional(),
+      database: storageDatabaseSchema.optional(),
+      analyticsDatabase: storageAnalyticsDatabaseSchema.optional(),
+      defaultFont: storageDefaultFontSchema.optional(),
+    })
+    .optional(),
+})
 
 function defaultFileContents(): Record<string, unknown> {
   const root: Record<string, unknown> = {}
@@ -523,11 +504,7 @@ export function loadServerConfig(): ServerConfig {
 
 export const serverConfig: ServerConfig = loadServerConfig()
 
-export const NODE_ENV = z
-  .enum(['development', 'production', 'test'])
-  .optional()
-  .default('production')
-  .parse(process.env.NODE_ENV)
+export const NODE_ENV = z.enum(['development', 'production', 'test']).default('production').parse(process.env.NODE_ENV)
 
 export function isVitest(): boolean {
   return process.env.VITEST === 'true'

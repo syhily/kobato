@@ -7,9 +7,10 @@ import { defineProcedure, kobatoMeta, routeMeta } from '@kobato/api/rpc/define-p
 import { KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { oc, ProcedureContract } from '@orpc/contract'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
-const countOutput = z.object({ likes: z.number().int().nonnegative() })
+const countOutput = z.object({ likes: z.int().nonnegative() })
+const notASchema = { key: z.string().trim() }
 
 const increase = defineProcedure({ method: 'POST', path: '/likes/increase' })
   .input(likeIncreaseInput)
@@ -113,7 +114,7 @@ describe('defineProcedure types', () => {
     // @ts-expect-error — path is required alongside the method
     defineProcedure({ method: 'POST' })
     // @ts-expect-error — input must be a schema
-    defineProcedure({ method: 'POST', path: '/likes/increase' }).input({ key: z.string() })
+    defineProcedure({ method: 'POST', path: '/likes/increase' }).input(notASchema)
     // @ts-expect-error — output must be a schema
     defineProcedure({ method: 'POST', path: '/likes/increase' }).output({ likes: 1 })
     expect(true).toBe(true)

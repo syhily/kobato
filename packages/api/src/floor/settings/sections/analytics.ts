@@ -1,11 +1,11 @@
-import { coerceBoolean } from '@kobato/api/floor/settings/sections/shared'
-import { z } from 'zod'
+import { coerceBoolean, coerceBooleanDefaultTrue } from '@kobato/api/floor/settings/sections/shared'
+import z from 'zod'
 
 export const analyticsSchema = z.object({
   analytics: z.object({
     trackAdmin: coerceBoolean,
     keepBotRows: coerceBoolean,
-    geoipAutoUpdate: coerceBoolean.default(true),
+    geoipAutoUpdate: coerceBooleanDefaultTrue,
   }),
 })
 

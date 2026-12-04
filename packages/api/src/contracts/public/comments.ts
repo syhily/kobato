@@ -1,35 +1,46 @@
-import { honeypotField, idString, isoDateTime, successDto } from '@kobato/api/contracts/primitives'
-import { httpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
-import { z } from 'zod'
+import {
+  HONEYPOT_INVALID_MESSAGE,
+  HONEYPOT_MAX_LENGTH,
+  idString,
+  isoDateTime,
+  nullableIdString,
+  nullableIsoDateTime,
+  nullishIsoDateTime,
+  successDto,
+} from '@kobato/api/contracts/primitives'
+import { optionalHttpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
+import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const COMMENT_BODY_MAX_CHARS = 40_000
+// oxlint-disable-next-line zod/prefer-string-schema-with-trim -- multi-line Markdown body: whitespace is significant
 export const commentBodySchema = z.string().max(COMMENT_BODY_MAX_CHARS)
 
 export const commentBaseDto = z.object({
   id: idString,
   createAt: isoDateTime,
   updatedAt: isoDateTime,
-  deleteAt: isoDateTime.nullable(),
-  deleteRequestedAt: isoDateTime.nullable().optional(),
+  deleteAt: nullableIsoDateTime,
+  deleteRequestedAt: nullishIsoDateTime,
   body: commentBodySchema,
-  content: z.string().nullable(),
+  content: nullableVerbatimStringSchema,
   type: z.enum(['post', 'page']).nullable(),
-  ownerId: idString.nullable(),
+  ownerId: nullableIdString,
   userId: idString,
   isVerified: z.boolean().nullable(),
-  rid: z.number().int().nonnegative(),
+  rid: z.int().nonnegative(),
   isCollapsed: z.boolean().nullable(),
   isPending: z.boolean().nullable(),
   isPinned: z.boolean().nullable(),
   voteUp: z.number().nullable(),
   voteDown: z.number().nullable(),
-  rootId: idString.nullable(),
-  name: z.string(),
+  rootId: nullableIdString,
+  name: z.string().trim(),
   emailVerified: z.boolean(),
-  link: z.string().nullable(),
-  badgeName: z.string().nullable(),
-  badgeColor: z.string().nullable(),
-  badgeTextColor: z.string().nullable(),
+  link: z.string().trim().nullable(),
+  badgeName: z.string().trim().nullable(),
+  badgeColor: z.string().trim().nullable(),
+  badgeTextColor: z.string().trim().nullable(),
 })
 
 export const commentItemDto = commentBaseDto.extend({
@@ -37,51 +48,56 @@ export const commentItemDto = commentBaseDto.extend({
     return z.array(commentItemDto).optional()
   },
   childrenTruncated: z.boolean().optional(),
-  childrenTotal: z.number().int().nonnegative().optional(),
+  childrenTotal: z.int().nonnegative().optional(),
 })
-export type CommentItemWire = z.infer<typeof commentItemDto>
+export type CommentItemWire = z.output<typeof commentItemDto>
 
 export const ownCommentMutationDto = z.object({ comment: commentItemDto })
-export type OwnCommentMutationOutput = z.infer<typeof ownCommentMutationDto>
+export type OwnCommentMutationOutput = z.output<typeof ownCommentMutationDto>
 
-export const commentUpdateOwnInputSchema = z.object({ commentId: z.string(), body: commentBodySchema })
+export const commentUpdateOwnInputSchema = z.object({ commentId: z.string().trim(), body: commentBodySchema })
 export type CommentUpdateOwnInput = z.input<typeof commentUpdateOwnInputSchema>
-export const commentIdInputSchema = z.object({ commentId: z.string() })
-export type CommentIdInput = z.infer<typeof commentIdInputSchema>
-
-const commentHoneypot = honeypotField('subtitle')
+export const commentIdInputSchema = z.object({ commentId: z.string().trim() })
+export type CommentIdInput = z.output<typeof commentIdInputSchema>
 
 export const commentReplySchema = z
   .object({
-    page_key: z.string(),
-    name: z.string().max(100),
+    page_key: z.string().trim(),
+    name: z.string().trim().max(100),
     email: z.email(),
-    link: httpUrlOrEmptyStringSchema.optional(),
+    link: optionalHttpUrlOrEmptyStringSchema,
     body: commentBodySchema,
     rid: z.number().optional(),
-    subtitle: commentHoneypot.schema,
+    subtitle: z.string().trim().max(HONEYPOT_MAX_LENGTH).default(''),
   })
-  .superRefine(commentHoneypot.refine)
+  .superRefine((value, ctx) => {
+    if (value.subtitle.trim().length > 0) {
+      ctx.addIssue({ code: 'custom', message: HONEYPOT_INVALID_MESSAGE, path: ['subtitle'] })
+    }
+  })
 
 export const commentRidSchema = z.object({
-  rid: z.string().regex(/^\d+$/, { message: 'comments.error.idInvalid' as const }),
+  rid: z
+    .string()
+    .trim()
+    .regex(/^\d+$/, { message: 'comments.error.idInvalid' as const }),
 })
 
 export const commentEditInputSchema = commentRidSchema.extend({ body: commentBodySchema })
 
-export const commentListInputSchema = z.object({ page_key: z.string(), offset: z.number() })
+export const commentListInputSchema = z.object({ page_key: z.string().trim(), offset: z.number() })
 export const commentListOutputSchema = z.object({ comments: z.array(commentItemDto), next: z.boolean() })
 export const replyCommentOutputSchema = z.object({ comment: commentItemDto })
 export const commentGetRawOutputSchema = z.object({ body: commentBodySchema })
 
 export const commentPreviewInputSchema = z.object({ body: commentBodySchema })
 export type CommentPreviewInput = z.input<typeof commentPreviewInputSchema>
-export const commentPreviewOutputSchema = z.object({ content: z.string() })
-export type CommentPreviewOutput = z.infer<typeof commentPreviewOutputSchema>
+export const commentPreviewOutputSchema = z.object({ content: z.string().trim() })
+export type CommentPreviewOutput = z.output<typeof commentPreviewOutputSchema>
 
-export const commentRevokeTokenInputSchema = z.object({ rid: z.string() })
+export const commentRevokeTokenInputSchema = z.object({ rid: z.string().trim() })
 export const commentRevokeTokenOutputSchema = successDto
-export const commentMyCommentsInputSchema = z.object({ page_key: z.string() })
+export const commentMyCommentsInputSchema = z.object({ page_key: z.string().trim() })
 export const myCommentsOutputSchema = z.object({
   comments: z.array(commentItemDto),
   expiresAt: z.record(z.string(), z.number()),
@@ -140,6 +156,11 @@ export interface DetailPageComments {
   commentItems: CommentItemWire[]
 }
 
+export const detailPageCommentsSchema: z.ZodType<DetailPageComments> = z.looseObject({
+  commentData: z.union([z.looseObject({ count: z.number(), roots_count: z.number() }), z.null()]),
+  commentItems: z.array(commentItemDto),
+})
+
 export interface CommentReq {
   page_key: string
   name: string
@@ -153,18 +174,18 @@ export type CommentReplyInput = z.input<typeof commentReplySchema>
 
 export type ReplyCommentInput = CommentReplyInput
 
-export type CommentRidInput = z.infer<typeof commentRidSchema>
+export type CommentRidInput = z.output<typeof commentRidSchema>
 
-export type CommentEditInput = z.infer<typeof commentEditInputSchema>
+export type CommentEditInput = z.output<typeof commentEditInputSchema>
 
 export type LoadCommentsInput = z.input<typeof commentListInputSchema>
 
-export type ReplyCommentOutput = z.infer<typeof replyCommentOutputSchema>
+export type ReplyCommentOutput = z.output<typeof replyCommentOutputSchema>
 
-export type LoadCommentsOutput = z.infer<typeof commentListOutputSchema>
+export type LoadCommentsOutput = z.output<typeof commentListOutputSchema>
 
-export type CommentRawOutput = z.infer<typeof commentGetRawOutputSchema>
+export type CommentRawOutput = z.output<typeof commentGetRawOutputSchema>
 
-export type MyCommentsOutput = z.infer<typeof myCommentsOutputSchema>
+export type MyCommentsOutput = z.output<typeof myCommentsOutputSchema>
 
-export type RevokeCommentTokenOutput = z.infer<typeof commentRevokeTokenOutputSchema>
+export type RevokeCommentTokenOutput = z.output<typeof commentRevokeTokenOutputSchema>

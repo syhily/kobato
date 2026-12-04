@@ -8,7 +8,7 @@ import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 interface ErrorBody {
   error: {
@@ -66,10 +66,14 @@ async function run(
   }
 }
 
+const windowSecondsSchema = z.object({
+  windowSeconds: z.coerce.number().min(60, rateLimitBucketMessages.windowMin),
+})
+const nameSchema = z.object({ name: z.string().trim() })
+
 function zodErrorOf(): z.ZodError {
-  const schema = z.object({ windowSeconds: z.coerce.number().min(60, rateLimitBucketMessages.windowMin) })
   try {
-    schema.parse({ windowSeconds: 59 })
+    windowSecondsSchema.parse({ windowSeconds: 59 })
   } catch (error) {
     return unsafeCast<z.ZodError>(error)
   }
@@ -174,10 +178,9 @@ describe('server/http/errors — onErrorHandler', () => {
   })
 
   it('returns 400 + Zod issues for a ZodError (standard prose stays English)', async () => {
-    const schema = z.object({ name: z.string() })
     let zodErr!: z.ZodError
     try {
-      schema.parse({})
+      nameSchema.parse({})
     } catch (e) {
       zodErr = unsafeCast<z.ZodError>(e)
     }

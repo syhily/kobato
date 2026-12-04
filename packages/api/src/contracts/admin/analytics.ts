@@ -1,9 +1,11 @@
-import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 import type { DateRange, PresetKey } from '@kobato/api/floor/utils/date-range'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
-import { safeBoolean } from '@kobato/api/contracts/primitives'
+import { adminPostDto } from '@kobato/api/contracts/admin/posts'
+import { optionalSafeBoolean } from '@kobato/api/contracts/primitives'
 import { PRESET_KEYS, TIME_UNITS } from '@kobato/api/floor/utils/date-range'
-import { z } from 'zod'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const PRESET_KEY_VALUES = [...PRESET_KEYS] as [PresetKey, ...PresetKey[]]
 
@@ -57,8 +59,9 @@ export function hasControlChars(value: string): boolean {
 
 const dimensionFilter = z
   .string()
+  .refine((value) => !hasControlChars(value), { error: 'Analytics filters must not contain control characters' })
+  .trim()
   .max(1024)
-  .refine((value) => !hasControlChars(value), { message: 'Analytics filters must not contain control characters' })
   .optional()
 
 export const analyticsQuerySchema = z.object({
@@ -88,105 +91,112 @@ export const analyticsQuerySchema = z.object({
   unit: z.enum(TIME_UNITS).optional(),
   clientTimezone: z
     .string()
+    .trim()
     .regex(/^[\w+-]+(?:\/[\w+-]+)*$/)
     .max(64)
     .default('Etc/UTC'),
   limit: z.coerce.number().int().min(1).max(500).default(500),
-  includeUnknown: safeBoolean().optional(),
+  includeUnknown: optionalSafeBoolean,
 })
 
-export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>
+export type AnalyticsQuery = z.output<typeof analyticsQuerySchema>
 
 export interface ResolvedAnalyticsQuery extends Partial<AnalyticsQuery> {
   range: DateRange
 }
 
 export const countersDto = z.object({
-  visits: z.number().int().nonnegative(),
-  visitors: z.number().int().nonnegative(),
-  referers: z.number().int().nonnegative(),
+  visits: z.int().nonnegative(),
+  visitors: z.int().nonnegative(),
+  referers: z.int().nonnegative(),
 })
-export type CountersDto = z.infer<typeof countersDto>
+export type CountersDto = z.output<typeof countersDto>
 
 export const viewsPointDto = z.object({
-  time: z.string(),
-  visits: z.number().int().nonnegative(),
-  visitors: z.number().int().nonnegative(),
+  time: z.string().trim(),
+  visits: z.int().nonnegative(),
+  visitors: z.int().nonnegative(),
 })
-export type ViewsPoint = z.infer<typeof viewsPointDto>
+export type ViewsPoint = z.output<typeof viewsPointDto>
 
 export const viewsDto = z.object({
   unit: z.enum(TIME_UNITS),
-  clientTimezone: z.string(),
+  clientTimezone: z.string().trim(),
   points: z.array(viewsPointDto),
 })
-export type ViewsDto = z.infer<typeof viewsDto>
+export type ViewsDto = z.output<typeof viewsDto>
 
 export const heatmapCellDto = z.object({
-  weekday: z.number().int().min(1).max(7),
-  hour: z.number().int().min(0).max(23),
-  visits: z.number().int().nonnegative(),
-  visitors: z.number().int().nonnegative(),
+  weekday: z.int().min(1).max(7),
+  hour: z.int().min(0).max(23),
+  visits: z.int().nonnegative(),
+  visitors: z.int().nonnegative(),
 })
-export type HeatmapCell = z.infer<typeof heatmapCellDto>
+export type HeatmapCell = z.output<typeof heatmapCellDto>
 
 export const metricRowDto = z.object({
-  name: z.string(),
-  visits: z.number().int().nonnegative(),
-  visitors: z.number().int().nonnegative(),
+  name: z.string().trim(),
+  visits: z.int().nonnegative(),
+  visitors: z.int().nonnegative(),
 })
-export type MetricRow = z.infer<typeof metricRowDto>
+export type MetricRow = z.output<typeof metricRowDto>
+
+export const initialMetricsSchema = z.partialRecord(z.enum(METRIC_TYPE_VALUES), z.array(metricRowDto))
+export type InitialMetrics = z.output<typeof initialMetricsSchema>
+
+type _InitialMetricsParity = Assert<Equals<InitialMetrics, Partial<Record<MetricType, MetricRow[]>>>>
 
 export const analyticsMetricsInputSchema = analyticsQuerySchema.extend({
   type: z.enum(METRIC_TYPE_VALUES),
   limit: z.coerce.number().int().min(1).max(500).default(20),
 })
-export type AnalyticsMetricsInput = z.infer<typeof analyticsMetricsInputSchema>
+export type AnalyticsMetricsInput = z.output<typeof analyticsMetricsInputSchema>
 
 export const analyticsMetricsOutputSchema = z.array(metricRowDto)
 export const analyticsHeatmapOutputSchema = z.array(heatmapCellDto)
 
-export const analyticsExportOutputSchema = z.string()
-
-export interface AnalyticsOverviewData {
-  counters: CountersDto
-  initialMetrics: Partial<Record<MetricType, MetricRow[]>>
-}
+export const analyticsExportOutputSchema = verbatimStringSchema
 
 export const realtimeEventDto = z.object({
-  ts: z.string(),
-  path: z.string(),
-  country: z.string().nullable(),
-  city: z.string().nullable(),
-  browser: z.string().nullable(),
-  os: z.string().nullable(),
-  deviceType: z.string().nullable(),
+  ts: z.string().trim(),
+  path: z.string().trim(),
+  country: z.string().trim().nullable(),
+  city: z.string().trim().nullable(),
+  browser: z.string().trim().nullable(),
+  os: z.string().trim().nullable(),
+  deviceType: z.string().trim().nullable(),
   isBot: z.boolean(),
 })
-export type RealtimeEvent = z.infer<typeof realtimeEventDto>
+export type RealtimeEvent = z.output<typeof realtimeEventDto>
 
-export const adminAnalyticsEventsInputSchema = z.object({ since: z.string().optional() }).strict()
-export type AdminAnalyticsEventsInput = z.infer<typeof adminAnalyticsEventsInputSchema>
+export const adminAnalyticsEventsInputSchema = z.strictObject({ since: z.string().trim().optional() })
+export type AdminAnalyticsEventsInput = z.output<typeof adminAnalyticsEventsInputSchema>
 
 export const adminAnalyticsSearchInputSchema = z.object({
-  search: z.string().max(16_384),
+  search: z.string().trim().max(16_384),
 })
-export type AdminAnalyticsSearchInput = z.infer<typeof adminAnalyticsSearchInputSchema>
+export type AdminAnalyticsSearchInput = z.output<typeof adminAnalyticsSearchInputSchema>
 
-export const adminAnalyticsOverviewOutputSchema = z.custom<AnalyticsOverviewData>()
+export const adminAnalyticsOverviewOutputSchema = z.object({
+  counters: countersDto,
+  initialMetrics: initialMetricsSchema,
+})
+export type AnalyticsOverviewData = z.output<typeof adminAnalyticsOverviewOutputSchema>
 
 export const adminAnalyticsMentionsOutputSchema = z.object({
-  referers: z.custom<MetricRow[]>(),
+  referers: z.array(metricRowDto),
 })
 
 export const adminPostAnalyticsInputSchema = z.object({
-  postId: z.number().int().positive(),
-  search: z.string().max(16_384),
+  postId: z.int().positive(),
+  search: z.string().trim().max(16_384),
 })
-export type AdminPostAnalyticsInput = z.infer<typeof adminPostAnalyticsInputSchema>
+export type AdminPostAnalyticsInput = z.output<typeof adminPostAnalyticsInputSchema>
 
-export interface AdminPostAnalyticsData extends AnalyticsOverviewData {
-  post: AdminPostDto
-}
-export const adminPostAnalyticsOutputSchema = z.custom<AdminPostAnalyticsData>()
-export type AdminPostAnalyticsOutput = z.infer<typeof adminPostAnalyticsOutputSchema>
+export const adminPostAnalyticsOutputSchema = z.object({
+  counters: countersDto,
+  initialMetrics: initialMetricsSchema,
+  post: adminPostDto,
+})
+export type AdminPostAnalyticsData = z.output<typeof adminPostAnalyticsOutputSchema>
+export type AdminPostAnalyticsOutput = z.output<typeof adminPostAnalyticsOutputSchema>

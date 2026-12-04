@@ -2,7 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { DEFAULT_LOCALE, normalizeAppLocale, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { isSupportedTimeZone } from '@kobato/api/floor/settings/timezones'
-import { z } from 'zod'
+import z from 'zod'
 
 const generalMessages = {
   timeZoneInvalid: 'admin.settings.general.timeZoneInvalid',
@@ -29,7 +29,7 @@ export const generalSchema = z.object({
     url: z.url(),
   }),
   locale: z.string().trim().max(35).catch(DEFAULT_LOCALE).transform(normalizeAppLocale),
-  timeZone: z.string().trim().min(1).max(64).refine(isSupportedTimeZone, { message: generalMessages.timeZoneInvalid }),
+  timeZone: z.string().trim().min(1).max(64).refine(isSupportedTimeZone, { error: generalMessages.timeZoneInvalid }),
   timeFormat: timeFormatReadSchema,
   initialYear: z.coerce.number().int().min(1970).max(9999),
   icpNo: z.string().trim().max(60).optional(),

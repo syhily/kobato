@@ -25,7 +25,11 @@ export interface MockCtxOptions {
 type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
   Partial<Pick<AppLocalization, 'timeFormat' | 'revision' | 'revisions'>>
 
-function makeSessionStub(user: { id: string; role: string } | undefined, sessionId: string, csrfToken?: string) {
+function makeSessionStub(
+  user: { id: string; name: string; email: string; website: string | null; role: string } | undefined,
+  sessionId: string,
+  csrfToken?: string,
+) {
   return unsafeCast<HandlerContext['session']>({
     id: sessionId,
     get: (key: string) => {
@@ -44,8 +48,13 @@ function makeSessionStub(user: { id: string; role: string } | undefined, session
 }
 
 export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
-  const userId = opts.userId ?? '1'
-  const role = opts.role ?? 'admin'
+  const sessionUser = {
+    id: opts.userId ?? '1',
+    name: 'Test User',
+    email: 'test@example.com',
+    website: null,
+    role: opts.role ?? 'admin',
+  }
   const request = new Request(opts.url ?? 'http://localhost/rpc', {
     headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
   })
@@ -53,8 +62,8 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
   return {
     request,
     requestFacts: extractRequestFacts(request),
-    session: makeSessionStub({ id: userId, role }, opts.sessionId ?? 'session-1', opts.csrfToken),
-    viewer: { id: userId, name: 'Test User', email: 'test@example.com', website: null, role },
+    session: makeSessionStub(sessionUser, opts.sessionId ?? 'session-1', opts.csrfToken),
+    viewer: sessionUser,
     clientAddress: opts.clientAddress ?? '127.0.0.1',
     responseHeaders: new Headers(),
     markSessionDirty: opts.markSessionDirty ?? (() => undefined),

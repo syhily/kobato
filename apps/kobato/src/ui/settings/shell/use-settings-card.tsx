@@ -1,6 +1,6 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

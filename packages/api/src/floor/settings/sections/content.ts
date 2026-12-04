@@ -1,6 +1,6 @@
 import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '@kobato/api/floor/settings/presentation'
-import { coerceBoolean, sortOrderSchema } from '@kobato/api/floor/settings/sections/shared'
-import { z } from 'zod'
+import { coerceBoolean, coerceBooleanDefaultFalse, sortOrderSchema } from '@kobato/api/floor/settings/sections/shared'
+import z from 'zod'
 
 export const contentSchema = z.object({
   pagination: z.object({
@@ -16,7 +16,7 @@ export const contentSchema = z.object({
   post: z.object({
     sort: sortOrderSchema,
     sortBy: z.enum(['publishedAt', 'updatedAt']).default('publishedAt'),
-    featureEnabled: coerceBoolean.default(false),
+    featureEnabled: coerceBooleanDefaultFalse,
   }),
   footnotes: z
     .object({

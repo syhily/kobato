@@ -14,7 +14,7 @@ import { compressImage, imageWidth } from '@kobato/server/infra/image/compress'
 import { getLogger } from '@kobato/server/infra/logger'
 import { safeFetch } from '@kobato/server/infra/safe-fetch'
 import { Buffer } from 'node:buffer'
-import { z } from 'zod'
+import z from 'zod'
 
 const MAX_REDIRECT_HOPS = 5
 const FETCH_TIMEOUT_MS = 30_000
@@ -179,7 +179,7 @@ const GITHUB_AVATAR_BASE_URL = 'https://avatars.githubusercontent.com/u'
 const GITHUB_SEARCH_MAX_BYTES = 64 * 1024
 
 const githubSearchSchema = z.object({
-  items: z.array(z.object({ id: z.number().int().positive() })).min(1),
+  items: z.tuple([z.object({ id: z.int().positive() })], z.object({ id: z.int().positive() })),
 })
 
 function parseGithubUserId(body: ArrayBuffer): number | null {

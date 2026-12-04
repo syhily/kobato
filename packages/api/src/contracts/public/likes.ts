@@ -1,26 +1,26 @@
-import { z } from 'zod'
+import z from 'zod'
 
-export const likeIncreaseInput = z.object({ key: z.string() })
-export type LikeIncreaseInput = z.infer<typeof likeIncreaseInput>
+export const likeIncreaseInput = z.object({ key: z.string().trim() })
+export type LikeIncreaseInput = z.output<typeof likeIncreaseInput>
 
 export const likeIncreaseOutput = z.object({
-  key: z.string(),
-  likes: z.number().int().nonnegative(),
-  token: z.string().optional(),
+  key: z.string().trim(),
+  likes: z.int().nonnegative(),
+  token: z.string().trim().optional(),
 })
-export type LikeIncreaseOutput = z.infer<typeof likeIncreaseOutput>
+export type LikeIncreaseOutput = z.output<typeof likeIncreaseOutput>
 
-export const likeDecreaseInput = z.object({ key: z.string(), token: z.string() })
-export type LikeDecreaseInput = z.infer<typeof likeDecreaseInput>
+export const likeDecreaseInput = z.object({ key: z.string().trim(), token: z.string().trim() })
+export type LikeDecreaseInput = z.output<typeof likeDecreaseInput>
 
 export const likeDecreaseOutput = z.object({
-  key: z.string(),
-  likes: z.number().int().nonnegative(),
+  key: z.string().trim(),
+  likes: z.int().nonnegative(),
 })
-export type LikeDecreaseOutput = z.infer<typeof likeDecreaseOutput>
+export type LikeDecreaseOutput = z.output<typeof likeDecreaseOutput>
 
-export const likeValidateInput = z.object({ key: z.string(), token: z.string() })
-export type LikeValidateInput = z.infer<typeof likeValidateInput>
+export const likeValidateInput = z.object({ key: z.string().trim(), token: z.string().trim() })
+export type LikeValidateInput = z.output<typeof likeValidateInput>
 
-export const likeValidateOutput = z.object({ key: z.string(), valid: z.boolean() })
-export type LikeValidateOutput = z.infer<typeof likeValidateOutput>
+export const likeValidateOutput = z.object({ key: z.string().trim(), valid: z.boolean() })
+export type LikeValidateOutput = z.output<typeof likeValidateOutput>

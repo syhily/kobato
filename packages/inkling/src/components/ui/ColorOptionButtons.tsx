@@ -27,7 +27,7 @@ export function ColorOptionButtons({ buttons = [], selectedName, onClick }: Colo
   return (
     <div ref={componentRef} className="relative">
       <button
-        className={`relative size-6 cursor-pointer rounded-full ${selectedName ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
+        className={`relative size-6 cursor-pointer rounded-full ${selectedName ? 'p-0.5' : 'border border-grey-200 dark:border-grey-800'}`}
         data-testid="color-options-button"
         type="button"
         onClick={() => setIsOpen(!isOpen)}

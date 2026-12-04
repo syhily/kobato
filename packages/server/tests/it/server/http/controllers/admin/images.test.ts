@@ -205,7 +205,7 @@ describe('adminImagesRouter.upload', () => {
         note: null,
         maxBytes: 1024,
         jpegQuality: 80,
-        uploader: { id: admin, name: undefined },
+        uploader: { id: admin, name: 'Test User' },
       }),
     )
   })

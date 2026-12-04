@@ -7,6 +7,7 @@ import { REPO_ROOT } from '@kobato/test/repo-root'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
+import process from 'node:process'
 
 const USAGE = 'Usage: pnpm run dist:browser [--managed] [kobato release dir | tarball] [sayaka release dir | tarball]'
 const PLAYWRIGHT_CONFIG = join(REPO_ROOT, 'tools', 'pack', 'playwright.config.ts')

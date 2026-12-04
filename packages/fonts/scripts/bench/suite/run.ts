@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { arch, cpus, platform } from 'node:os'
 import { basename, isAbsolute, join, resolve } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 type Payload = Pick<BenchmarkResults, 'pageCost' | 'shaping' | 'rendering' | 'loadingTime' | 'slicingTime'>
 
@@ -56,9 +56,15 @@ const suiteDependencies: SuiteDependencies = {
 const previousSchema = z.looseObject({
   schemaVersion: z.literal(1),
   fonts: z.array(
-    z.object({ key: z.string(), label: z.string(), file: z.string(), bytes: z.number(), sha256: z.string() }),
+    z.object({
+      key: z.string().trim(),
+      label: z.string().trim(),
+      file: z.string().trim(),
+      bytes: z.number(),
+      sha256: z.string().trim(),
+    }),
   ),
-  stages: z.record(z.string(), z.string().nullable()),
+  stages: z.record(z.string(), z.string().trim().nullable()),
 })
 
 const MEASURED_PATHS = ['packages/fonts']

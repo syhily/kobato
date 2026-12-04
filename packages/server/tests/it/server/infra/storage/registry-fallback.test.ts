@@ -8,6 +8,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { TEST_ENV } from '@kobato/test/env'
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
+import process from 'node:process'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 const TEST_PREFIX = 'it-registry-fallback'

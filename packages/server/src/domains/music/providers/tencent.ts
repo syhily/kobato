@@ -1,9 +1,10 @@
 import type { MusicProvider, ProviderSearchResult, ProviderTrack } from '@kobato/server/domains/music/providers/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { optionalVerbatimStringSchema, verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { z } from 'zod'
+import z from 'zod'
 
 const log = getLogger('music.tencent')
 
@@ -77,36 +78,37 @@ export function decodeHtmlEntities(text: string): string {
   return decoded
 }
 
-interface RawTencentSinger {
-  name: string
-}
+const rawTencentSingerSchema = z.object({ name: verbatimStringSchema })
 
-interface RawTencentAlbum {
-  title: string
-  mid: string
-}
+const rawTencentAlbumSchema = z.object({
+  title: verbatimStringSchema,
+  mid: verbatimStringSchema,
+})
 
-interface RawTencentFile {
-  media_mid: string
-  size_flac?: number
-  size_320mp3?: number
-  size_192aac?: number
-  size_128mp3?: number
-  size_96aac?: number
-  size_48aac?: number
-  size_24aac?: number
-}
+const rawTencentFileSchema = z.object({
+  media_mid: optionalVerbatimStringSchema,
+  size_flac: z.number().optional(),
+  size_320mp3: z.number().optional(),
+  size_192aac: z.number().optional(),
+  size_128mp3: z.number().optional(),
+  size_96aac: z.number().optional(),
+  size_48aac: z.number().optional(),
+  size_24aac: z.number().optional(),
+})
 
-interface RawTencentSong {
-  mid: string
-  name?: string
-  title?: string
-  songname?: string
-  singer: RawTencentSinger[]
-  album: RawTencentAlbum
-  file: RawTencentFile
-  type?: number
-}
+const rawTencentSongSchema = z.object({
+  mid: verbatimStringSchema,
+  name: optionalVerbatimStringSchema,
+  title: optionalVerbatimStringSchema,
+  songname: optionalVerbatimStringSchema,
+  singer: z.array(rawTencentSingerSchema),
+  album: rawTencentAlbumSchema.optional(),
+  file: rawTencentFileSchema.optional(),
+  type: z.number().optional(),
+})
+
+type RawTencentFile = z.output<typeof rawTencentFileSchema>
+type RawTencentSong = z.output<typeof rawTencentSongSchema>
 
 function toTrack(song: RawTencentSong): ProviderTrack {
   return {
@@ -121,41 +123,37 @@ function toTrack(song: RawTencentSong): ProviderTrack {
   }
 }
 
-const musicuSearchResponseSchema = z
-  .object({
-    req_1: z
-      .object({
-        data: z
-          .object({
-            body: z
-              .object({
-                song: z
-                  .object({
-                    list: z.array(z.any()),
-                  })
-                  .optional(),
-              })
-              .optional(),
-          })
-          .optional(),
-      })
-      .optional(),
-  })
-  .loose()
+const musicuSearchResponseSchema = z.looseObject({
+  req_1: z
+    .object({
+      data: z
+        .object({
+          body: z
+            .object({
+              song: z
+                .object({
+                  list: z.array(rawTencentSongSchema),
+                })
+                .optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+})
 
-const musicuSongDetailResponseSchema = z
-  .object({
-    songinfo: z
-      .object({
-        data: z
-          .object({
-            track_info: z.any().optional(),
-          })
-          .optional(),
-      })
-      .optional(),
-  })
-  .loose()
+const musicuSongDetailResponseSchema = z.looseObject({
+  songinfo: z
+    .object({
+      data: z
+        .object({
+          track_info: rawTencentSongSchema.nullable(),
+        })
+        .optional(),
+    })
+    .optional(),
+})
 
 const QUALITY_MAP: Array<[keyof RawTencentFile, number, string, string]> = [
   ['size_flac', 999, 'F000', 'flac'],
@@ -230,7 +228,7 @@ export const tencentProvider: MusicProvider = {
       throw new ActionFailure(502, descriptorFor('music.error.upstreamUnavailable'))
     }
 
-    const trackInfo = unsafeCast<RawTencentSong | undefined>(parsed.data.songinfo?.data?.track_info)
+    const trackInfo = parsed.data.songinfo?.data?.track_info
     return trackInfo ? toTrack(trackInfo) : null
   },
 
@@ -254,6 +252,7 @@ export const tencentProvider: MusicProvider = {
     if (!songData?.file?.media_mid) {
       throw new ActionFailure(404, descriptorFor('music.error.upstreamIncomplete'))
     }
+    const mediaMid = songData.file.media_mid
 
     const guid = Math.floor(Math.random() * 1_000_000_000)
     const uin = '0'
@@ -265,7 +264,7 @@ export const tencentProvider: MusicProvider = {
         param: {
           guid: String(guid),
           songmid: QUALITY_MAP.map(() => songData.mid),
-          filename: QUALITY_MAP.map(([, , prefix, ext]) => `${prefix}${songData.file.media_mid}.${ext}`),
+          filename: QUALITY_MAP.map(([, , prefix, ext]) => `${prefix}${mediaMid}.${ext}`),
           songtype: QUALITY_MAP.map(() => songData.type ?? 0),
           uin,
           loginflag: 1,

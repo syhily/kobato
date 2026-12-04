@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 export const RELEASE_LAYOUT_ID = 'kobato-release'
 
@@ -30,21 +30,24 @@ function isSafeRelativePath(path: string): boolean {
 }
 
 const releaseFileSchema = z.object({
-  path: z.string().min(1).refine(isSafeRelativePath),
-  sha256: z.string().regex(/^[0-9a-f]{64}$/),
-  size: z.number().int().nonnegative(),
+  path: z.string().trim().min(1).refine(isSafeRelativePath, 'path must be a safe relative path'),
+  sha256: z
+    .string()
+    .trim()
+    .regex(/^[0-9a-f]{64}$/),
+  size: z.int().nonnegative(),
 })
 
 export const releaseManifestSchema = z.object({
   layout: z.literal(RELEASE_LAYOUT_ID),
   app: releaseAppSchema,
-  version: z.string().min(1),
-  target: z.string().min(1),
-  minNodeVersion: z.string().min(1),
+  version: z.string().trim().min(1),
+  target: z.string().trim().min(1),
+  minNodeVersion: z.string().trim().min(1),
   files: z.array(releaseFileSchema),
 })
 
-export type ReleaseManifest = z.infer<typeof releaseManifestSchema>
+export type ReleaseManifest = z.output<typeof releaseManifestSchema>
 
 export function releaseTarget(): string {
   return `${process.platform}-${process.arch}`

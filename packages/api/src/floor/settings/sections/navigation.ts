@@ -1,5 +1,5 @@
 import { SOCIAL_NETWORKS } from '@kobato/api/floor/settings/socials'
-import { z } from 'zod'
+import z from 'zod'
 
 export const navigationSchema = z.object({
   navigation: z.object({

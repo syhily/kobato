@@ -12,7 +12,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGunzip } from 'node:zlib'
-import { z } from 'zod'
+import z from 'zod'
 
 const log = getLogger('analytics.geoip-update')
 
@@ -44,9 +44,9 @@ export interface GeoipDbMeta {
 }
 
 const metaSchema = z.object({
-  version: z.string().nullable(),
+  version: z.string().trim().nullable(),
   source: z.enum(['upload', 'remote']),
-  updatedAt: z.string(),
+  updatedAt: z.string().trim(),
 })
 
 export async function readGeoipMeta(): Promise<GeoipDbMeta | null> {
@@ -90,7 +90,7 @@ export async function getGeoipDbStatus(): Promise<GeoipDbStatus> {
   }
 }
 
-const packageSchema = z.object({ version: z.string().min(1) })
+const packageSchema = z.object({ version: z.string().trim().min(1) })
 
 function isTimeoutError(err: unknown): boolean {
   return err instanceof Error && err.name === 'TimeoutError'

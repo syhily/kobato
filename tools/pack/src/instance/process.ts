@@ -1,6 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 
 import { createServer } from 'node:net'
+import process from 'node:process'
 
 const FETCH_TIMEOUT_MS = 5_000
 

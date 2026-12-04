@@ -1,7 +1,6 @@
 import type { ErrorIssueWire, ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
-import type { z } from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/primitives'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
@@ -10,7 +9,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
-import { ZodError } from 'zod'
+import z from 'zod'
 
 const CODE_MESSAGE_IDS = {
   BAD_REQUEST: 'error.api.badRequest',
@@ -184,7 +183,7 @@ type KnownError =
   | DomainError
   | ActionFailure
   | HTTPException
-  | ZodError
+  | z.ZodError
   | (ORPCError<keyof typeof COMMON_ERROR_STATUSES, unknown> & { cause: ValidationError })
 
 export function isKnownError(error: unknown): error is KnownError {
@@ -192,7 +191,7 @@ export function isKnownError(error: unknown): error is KnownError {
     error instanceof DomainError ||
     error instanceof ActionFailure ||
     error instanceof HTTPException ||
-    error instanceof ZodError ||
+    error instanceof z.ZodError ||
     (error instanceof ORPCError && error.cause instanceof ValidationError)
   )
 }
@@ -293,7 +292,7 @@ export function toWireError(error: unknown, translator: ServerTranslator): WireE
     return descriptorWireError(error.status, codeForStatus(error.status), descriptor, translator, issues)
   }
 
-  if (error instanceof ZodError) {
+  if (error instanceof z.ZodError) {
     return descriptorWireError(
       400,
       'BAD_REQUEST',

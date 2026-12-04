@@ -4,10 +4,10 @@ import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { apiErrorDataSchema, KOBATO_PROCEDURE_ERRORS } from '@kobato/api/rpc/error-map'
 import { COMMON_ERROR_STATUSES } from '@orpc/client'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 const contract = {
-  ping: defineProcedure({ method: 'POST', path: '/error-map/ping' }).input(z.object({})).output(z.string()),
+  ping: defineProcedure({ method: 'POST', path: '/error-map/ping' }).input(z.object({})).output(z.string().trim()),
 }
 
 describe('rpc/error-map — the shared procedure error declaration', () => {

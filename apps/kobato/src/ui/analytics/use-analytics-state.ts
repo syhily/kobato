@@ -1,6 +1,6 @@
 import type { Filters, MetricType } from '@kobato/api/contracts/admin/analytics'
 import type { DateRange, PresetKey, TimeUnit } from '@kobato/api/floor/utils/date-range'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import { METRIC_TYPES, analyticsQuerySchema } from '@kobato/api/contracts/admin/analytics'
 import { PRESET_KEYS, computeDateRange, pickTimeUnit } from '@kobato/api/floor/utils/date-range'

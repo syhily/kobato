@@ -1,5 +1,5 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
 import { analyticsSection } from '@kobato/api/floor/settings/sections/analytics'
@@ -23,25 +23,25 @@ import { sidebarSection } from '@kobato/api/floor/settings/sections/sidebar'
 import { socialsSection } from '@kobato/api/floor/settings/sections/socials'
 import { webmentionsSection } from '@kobato/api/floor/settings/sections/webmentions'
 
-export type SiteIdentitySettings = z.infer<typeof generalSection.schema>
-export type NavigationSettings = z.infer<typeof navigationSection.schema>
-export type SocialsSettings = z.infer<typeof socialsSection.schema>
-export type ContentSettings = z.infer<typeof contentSection.schema>
-export type SidebarSettings = z.infer<typeof sidebarSection.schema>
-export type CommentsSettings = z.infer<typeof commentsSection.schema>
-export type WebmentionsSettings = z.infer<typeof webmentionsSection.schema>
-export type SeoSettings = z.infer<typeof seoSection.schema>
-export type MailSettings = z.infer<typeof mailSection.schema>
-export type NewsletterSettings = z.infer<typeof newsletterSection.schema>
-export type CacheSettings = z.infer<typeof cacheSection.schema>
-export type RateLimitSettings = z.infer<typeof rateLimitSection.schema>
-export type FontsSettings = z.infer<typeof fontsSection.schema>
-export type AssetsSettings = z.infer<typeof assetsSection.schema>
-export type BackupSettings = z.infer<typeof backupSection.schema>
-export type LimitsSettings = z.infer<typeof limitsSection.schema>
-export type AnalyticsSettings = z.infer<typeof analyticsSection.schema>
-export type SecuritySettings = z.infer<typeof securitySection.schema>
-export type ObservabilitySettings = z.infer<typeof observabilitySection.schema>
+export type SiteIdentitySettings = z.output<typeof generalSection.schema>
+export type NavigationSettings = z.output<typeof navigationSection.schema>
+export type SocialsSettings = z.output<typeof socialsSection.schema>
+export type ContentSettings = z.output<typeof contentSection.schema>
+export type SidebarSettings = z.output<typeof sidebarSection.schema>
+export type CommentsSettings = z.output<typeof commentsSection.schema>
+export type WebmentionsSettings = z.output<typeof webmentionsSection.schema>
+export type SeoSettings = z.output<typeof seoSection.schema>
+export type MailSettings = z.output<typeof mailSection.schema>
+export type NewsletterSettings = z.output<typeof newsletterSection.schema>
+export type CacheSettings = z.output<typeof cacheSection.schema>
+export type RateLimitSettings = z.output<typeof rateLimitSection.schema>
+export type FontsSettings = z.output<typeof fontsSection.schema>
+export type AssetsSettings = z.output<typeof assetsSection.schema>
+export type BackupSettings = z.output<typeof backupSection.schema>
+export type LimitsSettings = z.output<typeof limitsSection.schema>
+export type AnalyticsSettings = z.output<typeof analyticsSection.schema>
+export type SecuritySettings = z.output<typeof securitySection.schema>
+export type ObservabilitySettings = z.output<typeof observabilitySection.schema>
 
 export type NavigationItem = NavigationSettings['navigation']['sideNav'][number]
 export type FooterNavItem = NavigationSettings['navigation']['footerNav'][number]
@@ -67,7 +67,7 @@ export interface SecretMasks {
 }
 
 export type BlogSettingsBundle = {
-  [Section in SettingsSection as (typeof SECTION_TO_BUNDLE_KEY)[Section]]: z.infer<
+  [Section in SettingsSection as (typeof SECTION_TO_BUNDLE_KEY)[Section]]: z.output<
     (typeof SECTION_REGISTRY)[Section]['schema']
   > | null
 }

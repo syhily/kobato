@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod'
+import type z from 'zod'
 
 import { useCallback } from 'react'
 
@@ -10,7 +10,7 @@ export interface LocalDraftConfig<TBody> {
   keyPrefix: string
   broadcastName: string
   editType: DraftType
-  bodySchema: ZodType<TBody>
+  bodySchema: z.ZodType<TBody>
 }
 
 export interface StoredDraft<TBody> {

@@ -2,6 +2,7 @@ import { RELEASE_LAYOUT } from '@kobato/server/infra/distribution/layout'
 import { RELEASE_STORE, type ReleaseStore } from '@kobato/server/infra/distribution/release-store'
 import { execFile } from 'node:child_process'
 import { join } from 'node:path'
+import process from 'node:process'
 import { promisify } from 'node:util'
 
 export const MANAGED_SERVICES_ENV = 'KOBATO_SERVICES'

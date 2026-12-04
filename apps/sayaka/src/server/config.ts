@@ -2,18 +2,19 @@ import type { KobatoHonoOptions } from '@kobato/sdk/options'
 
 import { DEFAULT_REQUEST_TIMEOUT_MS } from '@kobato/api/client/request-timeout'
 import { isValidTrustedProxyEntry } from '@kobato/api/floor/auth/trusted-proxy'
-import { z } from 'zod'
+import process from 'node:process'
+import z from 'zod'
 
 import { getLogger } from '@/server/logger'
 
 const DEV_KOBATO_RPC_URL = 'http://127.0.0.1:4321/rpc'
 
 const envSchema = z.object({
-  SAYAKA_HOST: z.string().min(1).default('0.0.0.0'),
+  SAYAKA_HOST: z.string().trim().min(1).default('0.0.0.0'),
   SAYAKA_PORT: z.coerce.number().int().min(1).max(65535).default(4322),
-  SAYAKA_KOBATO_RPC_URL: z.string().min(1).optional(),
+  SAYAKA_KOBATO_RPC_URL: z.string().trim().min(1).optional(),
   SAYAKA_KOBATO_TIMEOUT_MS: z.coerce.number().int().min(1).default(DEFAULT_REQUEST_TIMEOUT_MS),
-  SAYAKA_TRUSTED_PROXIES: z.string().optional(),
+  SAYAKA_TRUSTED_PROXIES: z.string().trim().optional(),
 })
 
 export interface SayakaConfig {

@@ -37,7 +37,7 @@ function collectTaskKeys(): Map<string, string[]> {
 
 describe('task catalog pin', () => {
   const sites = collectTaskKeys()
-  const catalogKeys = new Set(TASK_CATALOG.map((task) => task.key))
+  const catalogKeys = new Set<string>(TASK_CATALOG.map((task) => task.key))
 
   it('every registered task key exists in TASK_CATALOG', () => {
     for (const [key, files] of sites) {

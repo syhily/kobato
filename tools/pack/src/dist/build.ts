@@ -22,6 +22,7 @@ import { RELEASE_LAYOUT, releaseName, releaseTarget } from '@kobato/server/infra
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { cp, mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import process from 'node:process'
 
 const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1)
 

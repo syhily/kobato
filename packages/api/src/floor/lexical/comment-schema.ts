@@ -1,17 +1,33 @@
+import { normalizeLexicalDialect } from '@kobato/api/floor/lexical/dialect'
 import { COMMENT_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
-import { buildLexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import {
+  boundTreeDepth,
+  checkLexicalNodePolicy,
+  type LexicalNodePolicy,
+  lexicalEditorStateObjectSchema,
+} from '@kobato/api/floor/lexical/schema'
 import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { z } from 'zod'
+import z from 'zod'
 
 export const COMMENT_LIST_MAX_DEPTH = 4
 
-export const commentEditorStateSchema = buildLexicalEditorStateSchema({
-  allowedTypes: COMMENT_NODE_TYPES,
+const COMMENT_NODE_POLICY: LexicalNodePolicy = {
+  allowedTypes: new Set(COMMENT_NODE_TYPES),
   maxListDepth: COMMENT_LIST_MAX_DEPTH,
-})
+}
 
-export type CommentEditorState = z.infer<typeof commentEditorStateSchema>
+export const commentEditorStateSchema = z.preprocess(
+  boundTreeDepth,
+  z.preprocess(
+    normalizeLexicalDialect,
+    z
+      .object({ ...lexicalEditorStateObjectSchema.shape })
+      .superRefine((state, ctx) => checkLexicalNodePolicy(state, ctx, COMMENT_NODE_POLICY)),
+  ),
+)
+
+export type CommentEditorState = z.output<typeof commentEditorStateSchema>
 
 export function commentEditorStateTextLength(state: CommentEditorState): number {
   let total = 0

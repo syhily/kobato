@@ -1,6 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { z } from 'zod'
+import z from 'zod'
 
 export const fontsValidationMessages = {
   familyInvalid: 'admin.settings.fonts.error.familyInvalid',

@@ -1,24 +1,24 @@
 import type { BackupSettings, CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
 
 import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
-import { z } from 'zod'
+import z from 'zod'
 
-export type BrandingSlotStatus = z.infer<typeof brandingSlotStatusSchema>
+export type BrandingSlotStatus = z.output<typeof brandingSlotStatusSchema>
 
-const brandingSlotStatusSchema = z.object({ etag: z.string() })
+const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
 
 export const assetsLoaderShapeSchema = z.object({
-  asset: z.object({ host: z.string(), scheme: z.enum(['http', 'https']) }),
+  asset: z.object({ host: z.string().trim(), scheme: z.enum(['http', 'https']) }),
   storage: z.object({
     enabled: z.boolean(),
-    endpoint: z.string(),
-    region: z.string(),
-    bucket: z.string(),
-    accessKeyId: z.string(),
+    endpoint: z.string().trim(),
+    region: z.string().trim(),
+    bucket: z.string().trim(),
+    accessKeyId: z.string().trim(),
     forcePathStyle: z.boolean(),
-    urlTemplate: z.string(),
+    urlTemplate: z.string().trim(),
   }),
-  secretAccessKeyMask: z.string().nullable(),
+  secretAccessKeyMask: z.string().trim().nullable(),
   upload: z.object({ maxBytes: z.number(), jpegQuality: z.number() }),
   branding: z.object({
     faviconSvg: brandingSlotStatusSchema,
@@ -35,7 +35,7 @@ export const assetsLoaderShapeSchema = z.object({
     blogPosterDark: brandingSlotStatusSchema,
     defaultAvatar: brandingSlotStatusSchema,
     defaultMusicCover: brandingSlotStatusSchema,
-    robotsTxt: z.string(),
+    robotsTxt: z.string().trim(),
   }),
 })
 
@@ -43,17 +43,17 @@ export const mailLoaderShapeSchema = z.object({
   mail: z.object({
     enabled: z.boolean(),
     notificationEmails: z.boolean(),
-    sender: z.string(),
+    sender: z.string().trim(),
     transport: z.enum(['smtp', 'mailgun']),
-    smtpHost: z.string(),
+    smtpHost: z.string().trim(),
     smtpPort: z.number(),
-    smtpUser: z.string(),
-    smtpPassMask: z.string().nullable(),
+    smtpUser: z.string().trim(),
+    smtpPassMask: z.string().trim().nullable(),
     smtpSecure: z.boolean(),
     smtpRequireTls: z.boolean(),
     smtpRejectUnauthorized: z.boolean(),
-    mailgunDomain: z.string(),
-    mailgunApiKeyMask: z.string().nullable(),
+    mailgunDomain: z.string().trim(),
+    mailgunApiKeyMask: z.string().trim().nullable(),
   }),
 })
 
@@ -61,10 +61,10 @@ export const commentsLoaderShapeSchema = z.object({
   comments: z.object({
     size: z.number(),
     avatar: z.object({
-      mirror: z.string(),
+      mirror: z.string().trim(),
       sources: z.array(z.enum(AVATAR_SOURCES)),
     }),
-    githubTokenMask: z.string().nullable(),
+    githubTokenMask: z.string().trim().nullable(),
     tokenTtlSeconds: z.number(),
   }),
 })
@@ -79,15 +79,16 @@ export const backupLoaderShapeSchema = z.object({
     dayOfMonth: z.number().optional(),
   }),
   retention: z.object({ enabled: z.boolean(), days: z.number() }),
+  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a stored passphrase keeps its exact bytes
   encryption: z.object({ enabled: z.boolean(), password: z.string().optional() }),
-  passwordMask: z.string().nullable(),
+  passwordMask: z.string().trim().nullable(),
 })
 
-export type AssetsLoaderShape = z.infer<typeof assetsLoaderShapeSchema>
+export type AssetsLoaderShape = z.output<typeof assetsLoaderShapeSchema>
 
-export type MailLoaderShape = z.infer<typeof mailLoaderShapeSchema>
+export type MailLoaderShape = z.output<typeof mailLoaderShapeSchema>
 
-export type CommentsLoaderShape = z.infer<typeof commentsLoaderShapeSchema>
+export type CommentsLoaderShape = z.output<typeof commentsLoaderShapeSchema>
 
 interface RawBrandingRef {
   etag?: string
@@ -214,7 +215,7 @@ export function projectCommentsForAdmin(
   }
 }
 
-export type BackupLoaderShape = z.infer<typeof backupLoaderShapeSchema>
+export type BackupLoaderShape = z.output<typeof backupLoaderShapeSchema>
 
 export function projectBackupForAdmin(backup: BackupSettings, passwordMask?: string | null): BackupLoaderShape {
   const password = typeof backup.encryption.password === 'string' ? backup.encryption.password : ''

@@ -10,7 +10,7 @@ function renderUi(ui: ReactElement) {
 }
 import { useWatch } from 'react-hook-form'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
@@ -47,6 +47,24 @@ function makeCardProps(source: Source, schema?: z.ZodType<State, any>) {
   }
 }
 
+const trimmedTitleSchema = z.object({ title: z.string().trim().min(1) })
+const requiredTitleSchema = z.object({ title: z.string().trim().min(1, '请填写站点标题') })
+const minTwoTitleSchema = z.object({ title: z.string().trim().min(2, '太短') })
+const s3FieldRequiredSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .superRefine((value, ctx) => {
+      if (value === 'bad') {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'admin.settings.assets.error.s3FieldRequired',
+          params: { label: 'Bucket' },
+        })
+      }
+    }),
+})
+
 const settleSaveChains = async () => {
   await new Promise((resolve) => setImmediate(resolve))
   await new Promise((resolve) => setImmediate(resolve))
@@ -61,9 +79,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('stays clean after saving a value the schema trims — no repeat PATCH on later flushes', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, flushOnBlur } = useSettingsCard<Source, State>(
-        makeCardProps(source, z.object({ title: z.string().trim().min(1) })),
-      )
+      const { form, flushOnBlur } = useSettingsCard<Source, State>(makeCardProps(source, trimmedTitleSchema))
       return <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
     }
 
@@ -82,9 +98,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('keeps the invalid input and its error when validation rejects a whole-card save', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, save } = useSettingsCard<Source, State>(
-        makeCardProps(source, z.object({ title: z.string().min(1, '请填写站点标题') })),
-      )
+      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, requiredTitleSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -116,9 +130,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
   it('keeps the invalid input and its error through a blur-triggered flush', async () => {
     function Harness({ source }: { source: Source }) {
-      const { form, flushOnBlur } = useSettingsCard<Source, State>(
-        makeCardProps(source, z.object({ title: z.string().min(2, '太短') })),
-      )
+      const { form, flushOnBlur } = useSettingsCard<Source, State>(makeCardProps(source, minTwoTitleSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
@@ -140,19 +152,8 @@ describe('useSettingsCard — schema-aware save baseline', () => {
   })
 
   it('localizes a custom issue through its own params bag ({label})', async () => {
-    const schema = z.object({
-      title: z.string().superRefine((value, ctx) => {
-        if (value === 'bad') {
-          ctx.addIssue({
-            code: 'custom',
-            message: 'admin.settings.assets.error.s3FieldRequired',
-            params: { label: 'Bucket' },
-          })
-        }
-      }),
-    })
     function Harness({ source }: { source: Source }) {
-      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, schema))
+      const { form, save } = useSettingsCard<Source, State>(makeCardProps(source, s3FieldRequiredSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -200,6 +201,11 @@ function makeToggleProps(source: ToggleSource, schema?: z.ZodType<ToggleState, a
   }
 }
 
+const rejectEnabledSchema = z.object({
+  title: z.string().trim(),
+  enabled: z.boolean().refine((v) => v === false, '当前不允许开启'),
+})
+
 describe('useSettingsCard — field-scoped save (P1-13)', () => {
   beforeEach(() => {
     commit.mockReset()
@@ -241,12 +247,8 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
   })
 
   it('a rejected field save rolls back only the trigger field and preserves sibling edits', async () => {
-    const schema = z.object({
-      title: z.string(),
-      enabled: z.boolean().refine((v) => v === false, '当前不允许开启'),
-    })
     function Harness({ source }: { source: ToggleSource }) {
-      const { form, save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source, schema))
+      const { form, save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source, rejectEnabledSchema))
       return (
         <div>
           <input aria-label="title" {...form.register('title')} />
@@ -443,6 +445,8 @@ function FlushHarness({
   )
 }
 
+const tooShortFlushSchema = z.object({ title: z.string().trim().min(2, '太短'), other: z.string().trim() })
+
 describe('useSettingsCard — awaitable flush + per-card serialization', () => {
   beforeEach(() => {
     commit.mockReset()
@@ -517,9 +521,8 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
   })
 
   it('reports false on a validation failure WITHOUT resetting unsaved input', async () => {
-    const schema = z.object({ title: z.string().min(2, '太短'), other: z.string() })
     const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} schema={schema} results={results} />)
+    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} schema={tooShortFlushSchema} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'A' } })

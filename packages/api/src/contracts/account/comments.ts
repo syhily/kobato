@@ -1,51 +1,54 @@
 import { commentBodySchema } from '@kobato/api/contracts/public/comments'
-import { z } from 'zod'
+import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const myCommentItemDto = z.object({
-  id: z.string(),
+  id: z.string().trim(),
   body: commentBodySchema,
-  content: z.string().nullable(),
-  createdAtIso: z.string(),
-  deletedAtIso: z.string().nullable(),
-  deleteRequestedAtIso: z.string().nullable(),
+  content: nullableVerbatimStringSchema,
+  createdAtIso: z.string().trim(),
+  deletedAtIso: z.string().trim().nullable(),
+  deleteRequestedAtIso: z.string().trim().nullable(),
   isPending: z.boolean(),
-  entity: z.object({ title: z.string(), permalink: z.string() }).nullable(),
-  parent: z.object({ name: z.string(), excerpt: z.string(), isDeleted: z.boolean() }).nullable(),
+  entity: z.object({ title: z.string().trim(), permalink: z.string().trim() }).nullable(),
+  parent: z.object({ name: z.string().trim(), excerpt: z.string().trim(), isDeleted: z.boolean() }).nullable(),
 })
-export type MyCommentItem = z.infer<typeof myCommentItemDto>
+export type MyCommentItem = z.output<typeof myCommentItemDto>
 
 export const commentLoadMineInputSchema = z.object({
   offset: z.coerce.number().min(0).default(0),
   limit: z.coerce.number().min(1).max(100).default(20),
   status: z.enum(['all', 'pending', 'deleteRequested', 'deleted']).optional(),
   q: z.string().trim().max(200).optional(),
-  entity: z.string().max(2048).optional(),
+  entity: z.string().trim().max(2048).optional(),
 })
 export type CommentLoadMineInput = z.input<typeof commentLoadMineInputSchema>
 
 export const commentLoadMineOutputSchema = z.object({
   items: z.array(myCommentItemDto),
-  total: z.number().int(),
+  total: z.int(),
   hasMore: z.boolean(),
 })
 
 export const commentSearchMineEntitiesInputSchema = z.object({ q: z.string().trim().max(100).optional() })
 export const commentSearchMineEntitiesOutputSchema = z.object({
-  entities: z.array(z.object({ value: z.string(), label: z.string() })),
+  entities: z.array(z.object({ value: z.string().trim(), label: z.string().trim() })),
 })
 
 export type MyCommentsStatus = 'all' | 'pending' | 'deleteRequested' | 'deleted'
 
 export const commentsMyCountsOutputSchema = z.object({
-  total: z.number().int().nonnegative(),
-  pending: z.number().int().nonnegative(),
-  deleteRequested: z.number().int().nonnegative(),
-  deleted: z.number().int().nonnegative(),
+  total: z.int().nonnegative(),
+  pending: z.int().nonnegative(),
+  deleteRequested: z.int().nonnegative(),
+  deleted: z.int().nonnegative(),
 })
-export type CommentsMyCountsOutput = z.infer<typeof commentsMyCountsOutputSchema>
+export type CommentsMyCountsOutput = z.output<typeof commentsMyCountsOutputSchema>
 
 export const commentsResolveEntityInputSchema = z.object({
-  entity: z.string().min(1).max(2048),
+  entity: z.string().trim().min(1).max(2048),
 })
-export const commentsResolveEntityOutputSchema = z.object({ value: z.string(), label: z.string() }).nullable()
-export type CommentsResolveEntityOutput = z.infer<typeof commentsResolveEntityOutputSchema>
+export const commentsResolveEntityOutputSchema = z
+  .object({ value: z.string().trim(), label: z.string().trim() })
+  .nullable()
+export type CommentsResolveEntityOutput = z.output<typeof commentsResolveEntityOutputSchema>

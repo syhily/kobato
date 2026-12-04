@@ -147,8 +147,9 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
   when the legitimate client can exceed the default (an interactive admin upload over a slow link, an in-request long
   job); a relay hop whose caller buffers the body first keeps the default. The body-limit middlewares accept chunked
   bodies — the sayaka forwarder strips `content-length`, so every forwarded bodied request arrives chunked.
-- A multi-column field-update procedure uses `mergePatchInput` from `@kobato/api/contracts/primitives` (`clearable(...)`
-  for nullable columns, `splitMergePatch(input)` in the handler) —
+- A multi-column field-update input is declared in `@kobato/api/contracts` as `z.object({ id: idString, ...fields })`
+  with no helper — a nullable column is spelled `z.union([<column schema>, z.null()]).optional()` — and the handler
+  splits it with `splitMergePatch(input)` from `@kobato/api/contracts/primitives` —
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
 - No business logic in handlers: throw localized errors through `localizedOrpcError`, or build the envelope with
   `descriptorWireError`; services never throw `HTTPException`. The one error module is `infra/http/errors.ts`: throw

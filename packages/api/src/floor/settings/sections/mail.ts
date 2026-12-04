@@ -1,7 +1,11 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { coerceBoolean } from '@kobato/api/floor/settings/sections/shared'
-import { z } from 'zod'
+import {
+  coerceBoolean,
+  coerceBooleanDefaultFalse,
+  coerceBooleanDefaultTrue,
+} from '@kobato/api/floor/settings/sections/shared'
+import z from 'zod'
 
 export const mailValidationMessages = {
   hostnameInvalid: 'admin.settings.mail.error.hostnameInvalid',
@@ -27,22 +31,22 @@ const mailHostname = z
   .max(253)
   .default('')
   .refine((value) => value === '' || isMailHostname(value), {
-    message: mailValidationMessages.hostnameInvalid,
+    error: mailValidationMessages.hostnameInvalid,
   })
 
 export const mailSchema = z.object({
   mail: z.object({
     enabled: coerceBoolean,
-    notificationEmails: coerceBoolean.default(true),
+    notificationEmails: coerceBooleanDefaultTrue,
     sender: z.union([z.literal(''), z.email()]).default(''),
     transport: z.enum(['smtp', 'mailgun']).default('smtp').catch('smtp'),
     smtpHost: z.string().trim().max(253).default(''),
     smtpPort: z.coerce.number().int().min(1).max(65535).default(587),
     smtpUser: z.string().trim().max(512).default(''),
     smtpPass: z.string().trim().max(512).optional(),
-    smtpSecure: coerceBoolean.default(false),
-    smtpRequireTls: coerceBoolean.default(true),
-    smtpRejectUnauthorized: coerceBoolean.default(true),
+    smtpSecure: coerceBooleanDefaultFalse,
+    smtpRequireTls: coerceBooleanDefaultTrue,
+    smtpRejectUnauthorized: coerceBooleanDefaultTrue,
     mailgunDomain: mailHostname,
     mailgunApiKey: z.string().trim().max(512).optional(),
   }),

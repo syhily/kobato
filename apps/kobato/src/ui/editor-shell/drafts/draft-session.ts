@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod'
+import type z from 'zod'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -26,7 +26,7 @@ export interface UseDraftSessionArgs<TBody, TLoaded> {
   clearPrefix?: string
   broadcastName: string
   draftType: DraftType
-  bodySchema: ZodType<TBody>
+  bodySchema: z.ZodType<TBody>
   body: TBody
   meta?: unknown
   mapLoaded: (record: DraftRecord, parsedBody: TBody) => TLoaded | null

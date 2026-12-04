@@ -1,36 +1,35 @@
-import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-
-import { z } from 'zod'
+import { errorMessageDescriptorSchema } from '@kobato/api/contracts/primitives'
+import z from 'zod'
 
 export const updateCheckResultDto = z.object({
-  currentVersion: z.string(),
-  latestVersion: z.string(),
-  tagName: z.string(),
-  htmlUrl: z.string(),
+  currentVersion: z.string().trim(),
+  latestVersion: z.string().trim(),
+  tagName: z.string().trim(),
+  htmlUrl: z.string().trim(),
   updateAvailable: z.boolean(),
   canSelfUpdate: z.boolean(),
-  reasons: z.array(z.custom<ErrorMessageDescriptor>()),
+  reasons: z.array(errorMessageDescriptorSchema),
 })
-export type UpdateCheckResult = z.infer<typeof updateCheckResultDto>
+export type UpdateCheckResult = z.output<typeof updateCheckResultDto>
 
 export const updateJobStateDto = z.enum(['idle', 'downloading', 'verifying', 'swapping', 'restarting', 'failed'])
-export type UpdateJobState = z.infer<typeof updateJobStateDto>
+export type UpdateJobState = z.output<typeof updateJobStateDto>
 
 export const updateJobStatusDto = z.object({
   state: updateJobStateDto,
-  error: z.string().optional(),
-  targetVersion: z.string().optional(),
+  error: z.string().trim().optional(),
+  targetVersion: z.string().trim().optional(),
 })
-export type UpdateJobStatus = z.infer<typeof updateJobStatusDto>
+export type UpdateJobStatus = z.output<typeof updateJobStatusDto>
 
 export const adminUpdateApplyInput = z.object({})
-export type AdminUpdateApplyInput = z.infer<typeof adminUpdateApplyInput>
+export type AdminUpdateApplyInput = z.output<typeof adminUpdateApplyInput>
 
-export const adminUpdateApplyOutputDto = z.object({ fromVersion: z.string(), toVersion: z.string() })
-export type AdminUpdateApplyOutput = z.infer<typeof adminUpdateApplyOutputDto>
+export const adminUpdateApplyOutputDto = z.object({ fromVersion: z.string().trim(), toVersion: z.string().trim() })
+export type AdminUpdateApplyOutput = z.output<typeof adminUpdateApplyOutputDto>
 
 export const adminUpdateCheckInput = z.object({})
-export type AdminUpdateCheckInput = z.infer<typeof adminUpdateCheckInput>
+export type AdminUpdateCheckInput = z.output<typeof adminUpdateCheckInput>
 
 export const adminUpdateStatusInput = z.object({})
-export type AdminUpdateStatusInput = z.infer<typeof adminUpdateStatusInput>
+export type AdminUpdateStatusInput = z.output<typeof adminUpdateStatusInput>

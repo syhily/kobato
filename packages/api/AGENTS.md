@@ -8,17 +8,19 @@ metadata of their own.
 
 ## Layout
 
-- `src/contracts/` — per-domain Zod schemas with their TS types derived in the same module (`z.infer`) — no hand-written
-  twins except SSR output schemas over loader-data types (`z.custom<T>()`). Three audience layers with a one-way
-  direction: the root imports no audience layer, `public/` only itself and the root, `account/` may reach `public/`,
-  `admin/` may reach `public/` and `account/`; vocabulary a second audience needs lives in the lower layer, never
-  duplicated or shimmed. `public/` is the anonymous reads plus the viewer interactions promoted out of `account` (likes,
-  friends, notifications, newsletter, the own-comment writes); `account/` is the workspace viewer surface; `admin/` the
-  back-office. Root `primitives.ts` holds only generic wire vocabulary with no single domain owner: shared scalars,
-  output envelopes, the §-resource answer unions (text, buffered binary, streaming media), error descriptors,
-  `zodIssueParams` (the ONE issue-params extractor), and `mergePatchInput` / `clearable` / `splitMergePatch` for
-  multi-column field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only helper
-  never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or `src/client/`
+- `src/contracts/` — per-domain Zod schemas with their TS types derived in the same module (`z.output`). A wire type
+  that is hand-written because both sides execute it (the loader-data read models, error descriptors, the WebAuthn JSON)
+  gets a real schema annotated `z.ZodType<T>`, never a type-only `z.custom<T>()`: the TypeScript type checker proves the
+  schema produces the type and the runtime validates the value. Three audience layers with a one-way direction: the root
+  imports no audience layer, `public/` only itself and the root, `account/` may reach `public/`, `admin/` may reach
+  `public/` and `account/`; vocabulary a second audience needs lives in the lower layer, never duplicated or shimmed.
+  `public/` is the anonymous reads plus the viewer interactions promoted out of `account` (likes, friends,
+  notifications, newsletter, the own-comment writes); `account/` is the workspace viewer surface; `admin/` the
+  back-office. Root `primitives.ts` holds only generic wire vocabulary with no single domain owner: shared scalars and
+  their named variants, output envelopes, the §-resource answer unions (text, buffered binary, streaming media), the
+  error descriptor schemas, `zodIssueParams` (the ONE issue-params extractor), and `splitMergePatch` for multi-column
+  field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only helper never lives
+  here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or `src/client/`
   (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - `src/rpc/` — one module per RPC domain grouped by audience, mirroring the contract tree. Procedures are declared only
   with `defineProcedure({ method, path })` — the single `oc.meta(routeMeta(...), kobatoMeta(...))` call site; a plain
@@ -101,6 +103,26 @@ metadata of their own.
 - No barrel `index.ts`, no re-exports; `exports` maps `./*` onto `src/` and `./tests/*` onto `tests/` with explicit
   `.ts` targets (Vite's config loader hands this package to plain Node). `files` is `["src"]`: the `./tests/*` entry is
   workspace-only.
+- Every schema is a module-level literal — the criterion behind `zod/no-function-scoped-schema` and
+  `zod/no-dynamic-schema-value` (`pnpm run lint`). No schema factory and no schema built inside a function: a
+  parameterized helper becomes a named constant per use (`safeBoolean`, `optionalNote`), its chain is inlined, or the
+  shared logic moves into a plain function that an inline refine callback calls (`checkLexicalNodePolicy`). A method
+  call on an imported schema is not static (`isoDateTime.nullable()`): the defining module exports the variant
+  (`nullableIsoDateTime`, `optionalSafeBoolean`, `coerceBooleanDefaultTrue`) or the caller composes through `z.*`
+  (`z.union([schema, z.null()])`, `z.array(schema)`, `z.object({ ...schema.shape })` to extend across files).
+- oRPC validates every procedure output on the server and hands the parsed value to the wire, so a `z.object` output
+  strips undeclared keys: a loader-data output is a `z.looseObject` annotated with its hand-written type
+  (`src/floor/catalog/schema.ts`), and third-party JSON the contract does not own is a validated
+  `z.custom<T>(guard, message)` (`src/contracts/account/passkey.ts`).
+- `z.string().trim()` is for single-line user input. `.trim()` is a transform, so it never wraps wire copy whose
+  whitespace is content — the UI catalogs, error descriptors, rendered HTML, the stored Lexical nodes, export and
+  resource bodies — nor a typed secret: passwords, passphrases, and keys (config secrets included) keep the exact bytes
+  their owner typed, so a padded password still matches its stored value and a padded key still derives the same
+  ciphertext. Shared verbatim vocabulary comes from `verbatimStringSchema` and its variants
+  (`src/floor/utils/verbatim-string-schema.ts`); a bounded or messaged secret/body schema states its own `z.string()`
+  literal under a targeted `zod/prefer-string-schema-with-trim` directive (the two `z.instanceof(Blob)` schemas — the
+  `fileSchema` upload input and the `resourceBinaryOkSchema` body output — carry the only `zod/no-dynamic-schema-value`
+  ones). A validity check reads the raw value: its refine runs before any trim.
 - Auth, CSRF, rate limits, tracing, and the `HandlerContext` stay server-side: a contract carries only transport-visible
   metadata, never behavior. Comment bodies are plain Markdown strings bounded by `COMMENT_BODY_MAX_CHARS`; the
   `public.comments.preview` procedure answers the prerendered HTML without persisting and is rate limited separately

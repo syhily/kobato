@@ -4,6 +4,7 @@ import type { Plugin, ViteDevServer } from 'vite'
 import honoDevServer from '@hono/vite-dev-server'
 import nodeAdapter from '@hono/vite-dev-server/node'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import process from 'node:process'
 
 export const VITE_DEV_SERVER_SLOT = Symbol.for('kobato.vite-dev-server')
 const DEV_HOST_MARKER = Symbol.for('kobato.server.dev-host')

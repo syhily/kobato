@@ -1,11 +1,11 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { isHttpUrl } from '@kobato/api/floor/utils/safe-url'
-import { z } from 'zod'
+import z from 'zod'
 
 export const HTTP_URL_MESSAGE = 'common.error.httpUrlRequired' satisfies UiMessageId
 
-const httpUrlSchema = z.url().refine(isHttpUrl, { message: HTTP_URL_MESSAGE })
+const httpUrlSchema = z.url().refine(isHttpUrl, { error: HTTP_URL_MESSAGE })
 
 export const optionalHttpUrlSchema = z.preprocess((value) => {
   if (typeof value !== 'string') {
@@ -28,3 +28,5 @@ export const httpUrlOrEmptyStringSchema = z.preprocess(
   },
   z.union([z.literal(''), httpUrlSchema]),
 )
+
+export const optionalHttpUrlOrEmptyStringSchema = httpUrlOrEmptyStringSchema.optional()

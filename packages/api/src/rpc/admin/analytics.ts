@@ -14,7 +14,7 @@ import {
 } from '@kobato/api/contracts/admin/analytics'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { asyncIteratorObject } from '@orpc/contract'
-import { z } from 'zod'
+import z from 'zod'
 
 export const analyticsContract = {
   counters: defineProcedure({ method: 'GET', path: '/analytics/counters' })

@@ -1,4 +1,5 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import process from 'node:process'
 
 export interface AdminCredentials {
   baseUrl: string

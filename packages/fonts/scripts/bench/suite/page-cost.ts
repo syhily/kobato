@@ -10,7 +10,7 @@ import { deployedBaselineFile } from '@kobato/fonts/scripts/bench/suite/paths'
 import { MU_KB, SHIPPED_LAMBDA_KB, SWEEP_LAMBDAS_KB } from '@kobato/fonts/scripts/bench/suite/profile'
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 export const DEPLOYED_SOURCE = 'cn-font-split 7.6.8 wasm core (git 120cbd7cd), css.fontFamily "OPPOSerif"'
 
@@ -29,14 +29,16 @@ const reportSchema = z.object({
   incrementalMeanBytes: z.number(),
   nextMeanBytes: z.number(),
   nextMeanChunks: z.number(),
-  bySize: z.array(z.object({ band: z.string(), pages: z.number(), meanBytes: z.number(), meanChunks: z.number() })),
+  bySize: z.array(
+    z.object({ band: z.string().trim(), pages: z.number(), meanBytes: z.number(), meanChunks: z.number() }),
+  ),
 })
 
 const deployedSchema = z.object({
   schemaVersion: z.literal(1),
-  measured: z.string(),
-  source: z.string(),
-  font: z.object({ file: z.string(), sha256: z.string() }),
+  measured: z.string().trim(),
+  source: z.string().trim(),
+  font: z.object({ file: z.string().trim(), sha256: z.string().trim() }),
   chunks: z.number(),
   chunkBytes: z.number(),
   cssBytes: z.number(),

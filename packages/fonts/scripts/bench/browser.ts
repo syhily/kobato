@@ -1,6 +1,7 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 
 import { chromium } from '@playwright/test'
+import process from 'node:process'
 
 export interface LinkProfile {
   downloadBytesPerSecond: number

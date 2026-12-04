@@ -1,43 +1,44 @@
-import { idString, isoDateTime, safeBoolean } from '@kobato/api/contracts/primitives'
+import { idString, isoDateTime, nullableIdString, optionalSafeBoolean } from '@kobato/api/contracts/primitives'
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { z } from 'zod'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const markdownHeadingDto = z.object({
-  depth: z.number().int().min(1).max(6),
-  slug: z.string(),
-  text: z.string(),
+  depth: z.int().min(1).max(6),
+  slug: z.string().trim(),
+  text: verbatimStringSchema,
 })
 
 export const adminRevisionDto = z.object({
   id: idString,
-  revisionNo: z.number().int().nonnegative(),
+  revisionNo: z.int().nonnegative(),
   status: z.enum(['draft', 'published']),
   body: lexicalEditorStateSchema,
-  imageSources: z.array(z.string()),
+  imageSources: z.array(z.string().trim()),
   headings: z.array(markdownHeadingDto),
-  authorId: idString.nullable(),
-  clientRevisionToken: z.string(),
+  authorId: nullableIdString,
+  clientRevisionToken: z.string().trim(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 })
-export type AdminRevisionDto = z.infer<typeof adminRevisionDto>
+export type AdminRevisionDto = z.output<typeof adminRevisionDto>
 
 export const saveBodyInput = z.object({
-  id: z.string().min(1),
+  id: z.string().trim().min(1),
   body: lexicalEditorStateSchema,
-  expectedClientRevisionToken: z.uuid().nullable().optional(),
-  force: safeBoolean().optional(),
+  expectedClientRevisionToken: z.uuid().nullish(),
+  force: optionalSafeBoolean,
   publishedAt: z.iso.datetime({ offset: true }).optional(),
 })
-export type SaveBodyInput = z.infer<typeof saveBodyInput>
+export type SaveBodyInput = z.output<typeof saveBodyInput>
 
 export const saveResultOutput = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('saved'), revision: adminRevisionDto, warning: z.string().optional() }),
+  z.object({ status: z.literal('saved'), revision: adminRevisionDto, warning: z.string().trim().optional() }),
   z.object({
     status: z.literal('conflict'),
     latest: adminRevisionDto,
-    expectedToken: z.string(),
-    warning: z.string().optional(),
+    expectedToken: z.string().trim(),
+    warning: z.string().trim().optional(),
   }),
 ])
-export type SaveBodyOutput = z.infer<typeof saveResultOutput>
+export type SaveBodyOutput = z.output<typeof saveResultOutput>

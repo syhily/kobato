@@ -19,7 +19,7 @@ import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
 import { call, ORPCError, ValidationError } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 function seedSingleAttemptResourceBucket() {
   setBlogSettingsBundleForTests({
@@ -32,7 +32,7 @@ function seedSingleAttemptResourceBucket() {
 }
 
 const pingContract = {
-  ping: oc.input(z.object({ msg: z.string().min(1).max(20) })).output(z.object({ echoed: z.string() })),
+  ping: oc.input(z.object({ msg: z.string().trim().min(1).max(20) })).output(z.object({ echoed: z.string().trim() })),
 }
 const pingImpl = implementPublic(pingContract)
 const router = pingImpl.router({
@@ -295,7 +295,7 @@ describe('orpcInputValidationInterceptor', () => {
 })
 
 const gateContract = {
-  whoami: oc.input(z.object({})).output(z.object({ id: z.string() })),
+  whoami: oc.input(z.object({})).output(z.object({ id: z.string().trim() })),
 }
 const gateImpl = implementAuthed(gateContract)
 const gateRouter = gateImpl.router({
@@ -316,7 +316,7 @@ describe('localized middleware gates', () => {
 const REFRESH_VALUE = { 'pk-1': [{ token: 'tok-1', expiresAt: 123 }] }
 
 const tokenContract = {
-  read: oc.input(z.object({})).output(z.object({ pages: z.array(z.string()) })),
+  read: oc.input(z.object({})).output(z.object({ pages: z.array(z.string().trim()) })),
   refresh: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
   refreshThenThrow: oc.input(z.object({})).output(z.object({ ok: z.boolean() })),
 }
@@ -370,7 +370,7 @@ describe('commentTokenCookie oRPC middleware', () => {
 
 const implementerContract = {
   ping: defineProcedure({ method: 'POST', path: '/impl/ping' })
-    .input(z.object({ msg: z.string() }))
+    .input(z.object({ msg: z.string().trim() }))
     .output(z.object({ ok: z.boolean() })),
   boom: defineProcedure({ method: 'POST', path: '/impl/boom' })
     .input(z.object({}))
@@ -388,7 +388,7 @@ const publicImplRouter = publicImpl.router({
 const authedContract = {
   me: defineProcedure({ method: 'POST', path: '/impl/me' })
     .input(z.object({}))
-    .output(z.object({ id: z.string() })),
+    .output(z.object({ id: z.string().trim() })),
 }
 const authedImpl = implementAuthed(authedContract)
 const authedImplRouter = authedImpl.router({

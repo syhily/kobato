@@ -55,6 +55,7 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "bcryptjs": "catalog:",
+    "eslint-plugin-zod": "catalog:",
     "husky": "catalog:",
     "lint-staged": "catalog:",
     "oxfmt": "catalog:",
@@ -85,5 +86,5 @@
   "engines": {
     "node": ">=26.0.0"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }

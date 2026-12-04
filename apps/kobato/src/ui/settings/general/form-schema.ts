@@ -2,7 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { z } from 'zod'
+import z from 'zod'
 
 export interface TimeZoneItem {
   value: string
@@ -59,7 +59,7 @@ export const generalFormSchema = z.object({
   icpNo: z.string().trim().max(60, MSG.max60).optional(),
   moeIcpNo: z.string().trim().max(60, MSG.max60).optional(),
 })
-export type GeneralFormValues = z.infer<typeof generalFormSchema>
+export type GeneralFormValues = z.output<typeof generalFormSchema>
 
 export function toFormValues(source: SiteIdentitySettings): GeneralFormValues {
   return {

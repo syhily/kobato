@@ -427,7 +427,7 @@ export function HeaderCard({ view, handlers, upload, editors }: HeaderCardProps)
 
             {buttonEnabled && (
               <div
-                className={`${buttonAlignmentClass} w-full [&>button]:bg-(--header-button-bg) [&>button]:text-(--header-button-fg) ${layout === 'regular' ? 'peer-[.inkling-lexical]:mt-8' : layout === 'wide' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3' : layout === 'full' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3 peer-[.inkling-lexical]:md:mt-8 xl:w-1/2' : 'max-w-125 peer-[.inkling-lexical]:mt-8 peer-[.inkling-lexical]:md:mt-8'}`}
+                className={`${buttonAlignmentClass} w-full [&>button]:bg-(--header-button-bg) [&>button]:text-(--header-button-fg) ${layout === 'regular' ? 'peer-[.inkling-lexical]:mt-8' : layout === 'wide' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3' : layout === 'full' ? 'peer-[.inkling-lexical]:mt-8 md:w-2/3 md:peer-[.inkling-lexical]:mt-8 xl:w-1/2' : 'max-w-125 peer-[.inkling-lexical]:mt-8 md:peer-[.inkling-lexical]:mt-8'}`}
                 style={buttonStyle}
               >
                 <Button

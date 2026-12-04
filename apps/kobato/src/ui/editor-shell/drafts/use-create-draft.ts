@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod'
+import type z from 'zod'
 
 import { useCallback, useState } from 'react'
 
@@ -18,7 +18,7 @@ export interface CreateDraftConfig<TBody> {
   createType: DraftType
   editType: DraftType
   editKeyPrefix: string
-  bodySchema: ZodType<TBody>
+  bodySchema: z.ZodType<TBody>
 }
 
 function readOrCreateSessionId(sessionKey: string): string {

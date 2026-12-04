@@ -30,7 +30,7 @@ const TabView = ({
             } ${
               currentTab === tab.id
                 ? 'border-black text-black dark:border-white dark:text-white'
-                : 'text-grey-600 hover:border-grey-500 dark:text-grey-500 dark:hover:border-grey-500 border-transparent'
+                : 'border-transparent text-grey-600 hover:border-grey-500 dark:text-grey-500 dark:hover:border-grey-500'
             }`}
             data-testid={`tab-${tab.id}`}
             type="button"

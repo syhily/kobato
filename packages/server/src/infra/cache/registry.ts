@@ -1,7 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 import type { JsonValue } from '@kobato/server/infra/json'
-import type { ZodType } from 'zod'
+import type z from 'zod'
 
 import { isTunableCacheBucket } from '@kobato/api/floor/settings/cache-bucket'
 import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
@@ -55,7 +55,7 @@ interface CacheParamsMap {
 interface CacheBehavior<P> {
   kind: 'json' | 'binary'
   key: (params: P) => string
-  schema?: ZodType
+  schema?: z.ZodType
   encode?: (value: unknown) => Buffer
   decode?: (raw: Buffer) => unknown
   cacheWhen?: (value: unknown) => boolean

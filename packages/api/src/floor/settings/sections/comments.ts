@@ -2,7 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
 import { isAllowedMirrorUrl } from '@kobato/api/floor/assets/gravatar'
-import { z } from 'zod'
+import z from 'zod'
 
 export const commentsValidationMessages = {
   mirrorInvalid: 'admin.settings.comments.error.mirrorInvalid',
@@ -15,12 +15,11 @@ export const commentsSchema = z.object({
     avatar: z.object({
       mirror: z.url().refine(isAllowedMirrorUrl, commentsValidationMessages.mirrorInvalid),
       sources: z
-        .array(z.enum(AVATAR_SOURCES))
-        .min(1)
+        .tuple([z.enum(AVATAR_SOURCES)], z.enum(AVATAR_SOURCES))
         .refine((sources) => new Set(sources).size === sources.length, commentsValidationMessages.duplicateSource)
         .default(['qq', 'github', 'gravatar']),
     }),
-    githubToken: z.string().max(255).optional(),
+    githubToken: z.string().trim().max(255).optional(),
     tokenTtlSeconds: z.coerce.number().int().min(60).max(86400).default(1800),
   }),
 })

@@ -1,3 +1,4 @@
+import { adminBackupCreateInput } from '@kobato/api/contracts/admin/backup'
 import { zodIssueParams } from '@kobato/api/contracts/primitives'
 import { signInSchema, signUpAdminSchema, updateUserSchema } from '@kobato/server/domains/auth/schema'
 import { describe, expect, it } from 'vitest'
@@ -39,6 +40,11 @@ describe('auth/schema — password complexity', () => {
     expect(new TextEncoder().encode(password).byteLength).toBe(72)
     const result = await signUpAdminSchema.parseAsync({ ...base, password })
     expect(result.password).toBe(password)
+  })
+
+  it('preserves leading and trailing spaces in the password (secrets are never trimmed)', async () => {
+    const result = await signUpAdminSchema.parseAsync({ ...base, password: '  CorrectHorse1  ' })
+    expect(result.password).toBe('  CorrectHorse1  ')
   })
 
   it('rejects a password past 72 bytes even under the old 128-char cap', async () => {
@@ -99,12 +105,24 @@ describe('signInSchema', () => {
     expect(data.email).toBe('admin@example.com')
   })
 
+  it('preserves a password with leading and trailing spaces (existing stored passwords keep signing in)', async () => {
+    const data = await signInSchema.parseAsync({ email: 'admin@example.com', password: '  Password123  ' })
+    expect(data.password).toBe('  Password123  ')
+  })
+
   it('rejects an invalid email', async () => {
     await expect(signInSchema.parseAsync({ email: 'not-an-email', password: 'Password123' })).rejects.toBeTruthy()
   })
 
   it('rejects a missing password', async () => {
     await expect(signInSchema.parseAsync({ email: 'admin@example.com' })).rejects.toBeTruthy()
+  })
+})
+
+describe('admin backup encryption passphrase', () => {
+  it('preserves leading and trailing spaces (the passphrase derives the decryption key)', async () => {
+    const data = await adminBackupCreateInput.parseAsync({ password: '  padded-passphrase  ' })
+    expect(data?.password).toBe('  padded-passphrase  ')
   })
 })
 

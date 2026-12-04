@@ -26,7 +26,7 @@ import { randomBytes } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 export const BOOT_TIMEOUT_MS = 90_000
 const POLL_INTERVAL_MS = 500
@@ -147,18 +147,18 @@ export function runLauncher(releaseDir: string, app: ReleaseApp, args: string[] 
 }
 
 const doctorReportSchema = z.object({
-  version: z.string(),
+  version: z.string().trim(),
   distribution: z.object({
-    integrity: z.string(),
-    version: z.string().nullable(),
-    releaseDir: z.string().nullable(),
+    integrity: z.string().trim(),
+    version: z.string().trim().nullable(),
+    releaseDir: z.string().trim().nullable(),
   }),
   natives: z.object({ ok: z.boolean() }),
   intl: z.object({ ok: z.boolean() }),
   config: z.object({ ok: z.boolean() }),
 })
 
-export type DoctorReportSummary = z.infer<typeof doctorReportSchema>
+export type DoctorReportSummary = z.output<typeof doctorReportSchema>
 
 export function runDoctor(
   releaseDir: string,

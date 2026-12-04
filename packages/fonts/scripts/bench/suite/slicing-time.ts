@@ -26,6 +26,7 @@ import {
 } from '@kobato/fonts/scripts/bench/suite/profile'
 import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import process from 'node:process'
 
 type AddonName = Exclude<SliceVariantSpec['addon'], 'pgo'>
 

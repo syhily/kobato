@@ -1,19 +1,20 @@
 import { APP_REPOSITORY } from '@kobato/server/infra/app-identity'
-import { z } from 'zod'
+import process from 'node:process'
+import z from 'zod'
 
 export const UPDATE_FEED_ENV = 'KOBATO_UPDATE_FEED'
 
 const FEED_TIMEOUT_MS = 30_000
 
 const releaseFeedSchema = z.object({
-  tagName: z.string().min(1),
-  htmlUrl: z.string().min(1),
-  name: z.string().default(''),
-  publishedAt: z.string().default(''),
+  tagName: z.string().trim().min(1),
+  htmlUrl: z.string().trim().min(1),
+  name: z.string().trim().default(''),
+  publishedAt: z.string().trim().default(''),
   assetsBaseUrl: z.url(),
 })
 
-export type ReleaseFeed = z.infer<typeof releaseFeedSchema>
+export type ReleaseFeed = z.output<typeof releaseFeedSchema>
 
 export function releaseAssetsBaseUrl(tagName: string): string {
   return `${APP_REPOSITORY}/releases/download/${tagName}`

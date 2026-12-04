@@ -11,7 +11,7 @@ import {
   type SigninFlowContext,
 } from '@kobato/server/domains/auth/services/shared'
 import { tryRateLimit, trySignInByEmailRateLimit } from '@kobato/server/infra/rate-limit'
-import { z } from 'zod'
+import z from 'zod'
 
 export type IdentifyResult =
   | { kind: 'passkey' }

@@ -13,7 +13,7 @@ import { decideContentLengthGate } from '@kobato/server/domains/comments/service
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
 import { computeCommentContentProjection } from '@kobato/server/infra/lexical/lexical-projection'
-import { z } from 'zod'
+import z from 'zod'
 
 const COMMENT_MAX_BLOCKS = 200
 const COMMENT_MAX_HTTP_URLS = 3

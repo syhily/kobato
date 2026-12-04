@@ -1,20 +1,20 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 const appPackageSchema = z.object({
-  name: z.string(),
-  version: z.string(),
-  description: z.string(),
-  author: z.object({ name: z.string() }),
-  homepage: z.string(),
-  repository: z.object({ url: z.string() }),
-  dependencies: z.record(z.string(), z.string()).optional(),
-  devDependencies: z.record(z.string(), z.string()).optional(),
+  name: z.string().trim(),
+  version: z.string().trim(),
+  description: z.string().trim(),
+  author: z.object({ name: z.string().trim() }),
+  homepage: z.string().trim(),
+  repository: z.object({ url: z.string().trim() }),
+  dependencies: z.record(z.string(), z.string().trim()).optional(),
+  devDependencies: z.record(z.string(), z.string().trim()).optional(),
 })
 
-export type AppPackage = z.infer<typeof appPackageSchema>
+export type AppPackage = z.output<typeof appPackageSchema>
 
 export function readAppPackage(appDir = 'apps/kobato'): AppPackage {
   const raw = readFileSync(resolve(REPO_ROOT, appDir, 'package.json'), 'utf-8')

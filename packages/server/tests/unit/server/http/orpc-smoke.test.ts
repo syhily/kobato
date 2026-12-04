@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ORPCError, os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 interface Ctx {
   session: { get(key: 'user'): { id: string; role: 'admin' | 'author' | 'visitor' } | undefined }
@@ -36,19 +36,19 @@ const adminProc = root.use(requireAdmin)
 const router = {
   public: {
     echo: publicProc
-      .input(z.object({ msg: z.string().min(1).max(20) }))
-      .output(z.object({ echoed: z.string() }))
+      .input(z.object({ msg: z.string().trim().min(1).max(20) }))
+      .output(z.object({ echoed: z.string().trim() }))
       .handler(({ input }) => ({ echoed: input.msg })),
   },
   account: {
     me: authedProc
       .input(z.object({}))
-      .output(z.object({ id: z.string(), role: z.string() }))
+      .output(z.object({ id: z.string().trim(), role: z.string().trim() }))
       .handler(({ context }) => ({ id: context.viewer.id, role: context.viewer.role })),
   },
   admin: {
     softDelete: adminProc
-      .input(z.object({ id: z.string() }))
+      .input(z.object({ id: z.string().trim() }))
       .output(z.void())
       .handler(() => undefined),
   },

@@ -2,6 +2,7 @@ import { browserEnv } from '@kobato/pack/instance/client/browser-env'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { defineConfig } from '@playwright/test'
 import { join } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 const KO_TEST_DIR = join(REPO_ROOT, 'apps/kobato/tests/browser')

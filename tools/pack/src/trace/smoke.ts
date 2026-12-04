@@ -48,6 +48,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 import sharp from 'sharp'
 
 const DATA_TIMEOUT_MS = 60_000

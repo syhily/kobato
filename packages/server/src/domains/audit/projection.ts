@@ -1,5 +1,5 @@
 import type { auditLog } from '@kobato/db/sqlite/schema/config'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import { auditLogItemDto } from '@kobato/api/contracts/admin/audit'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
@@ -8,7 +8,7 @@ import { maskIp, maskUserAgent, stripL3Markers } from '@kobato/server/domains/au
 export function toAuditLogItemDto(
   row: typeof auditLog.$inferSelect,
   actorName: string | null,
-): z.infer<typeof auditLogItemDto> {
+): z.output<typeof auditLogItemDto> {
   return {
     id: String(row.id),
     action: row.action,

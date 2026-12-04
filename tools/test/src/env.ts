@@ -1,3 +1,4 @@
+import process from 'node:process'
 export const TEST_ENV = {
   storage__database: ':memory:',
   storage__analyticsDatabase: ':memory:',

@@ -1,5 +1,5 @@
 import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
-import { z } from 'zod'
+import z from 'zod'
 
 export const adminSendDirectInput = z.object({
   userId: idString,

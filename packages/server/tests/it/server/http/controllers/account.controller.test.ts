@@ -1,3 +1,4 @@
+import type { AccountPasskeyRegisterFinishInput } from '@kobato/api/contracts/account/passkey'
 import type { BlogSettingsBundle, RateLimitSettings } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -473,7 +474,7 @@ describe('account controller', () => {
       await expect(
         call(
           accountRouter.passkeyRegisterFinish,
-          { response: { not: 'a registration' }, challenge: 'c' },
+          unsafeCast<AccountPasskeyRegisterFinishInput>({ response: { not: 'a registration' }, challenge: 'c' }),
           { context: ctxFor(id) },
         ),
       ).rejects.toMatchObject({ code: 'BAD_REQUEST' })

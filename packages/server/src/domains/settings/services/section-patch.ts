@@ -3,7 +3,7 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { z } from 'zod'
+import z from 'zod'
 
 export const INVALID_SETTINGS_DESCRIPTOR = {
   messageKey: 'admin.settings.errors.invalid',

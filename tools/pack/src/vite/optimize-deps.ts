@@ -1,12 +1,12 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { z } from 'zod'
+import z from 'zod'
 
 const workspacePackageSchema = z.object({
-  name: z.string(),
-  dependencies: z.record(z.string(), z.string()).optional(),
-  devDependencies: z.record(z.string(), z.string()).optional(),
+  name: z.string().trim(),
+  dependencies: z.record(z.string(), z.string().trim()).optional(),
+  devDependencies: z.record(z.string(), z.string().trim()).optional(),
 })
 
 const DEPENDENCY_OWNER_DIRS = ['apps/kobato', 'packages/api', 'packages/db', 'packages/server', 'packages/inkling']

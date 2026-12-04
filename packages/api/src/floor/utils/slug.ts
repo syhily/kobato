@@ -1,5 +1,5 @@
 import slugify from 'slugify'
-import { z } from 'zod'
+import z from 'zod'
 
 export const SLUG_MAX = 80
 

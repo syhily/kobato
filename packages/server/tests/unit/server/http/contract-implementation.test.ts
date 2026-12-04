@@ -20,7 +20,7 @@ import { oc } from '@orpc/contract'
 import { ORPCError } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 type LikesShape = ContractImplementation<typeof likesContract>
 
@@ -37,6 +37,9 @@ const plainImpl = implementPublic(plainContract)
 const plainPing = plainImpl.ping.handler(() => ({ ok: true }))
 
 const impl = implementPublic(likesContract)
+
+const driftedValidateInput = z.object({ key: z.number() })
+const driftedValidateOutput = z.object({ key: z.string().trim(), valid: z.boolean() })
 
 describe('contract implementer typing', () => {
   it('derives handler input, output, and context types from the contract', () => {
@@ -89,8 +92,8 @@ describe('router composition against the contract', () => {
     const wrongSchema = implementPublic({
       ...likesContract,
       validate: defineProcedure({ method: 'GET', path: '/likes/validate' })
-        .input(z.object({ key: z.number() }))
-        .output(z.object({ key: z.string(), valid: z.boolean() })),
+        .input(driftedValidateInput)
+        .output(driftedValidateOutput),
     })
 
     const _schemaDrift: LikesShape = {

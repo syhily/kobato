@@ -1,5 +1,6 @@
-import { idString, isoDateTime } from '@kobato/api/contracts/primitives'
-import { z } from 'zod'
+import { idString, isoDateTime, nullableIdString, optionalIdString } from '@kobato/api/contracts/primitives'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const NOTIFICATION_KINDS = ['direct', 'admin', 'broadcast'] as const
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
@@ -11,38 +12,38 @@ export const JOB_RUN_NOTIFICATION_SOURCE = 'job-run'
 
 export const notificationSenderDto = z.object({
   id: idString,
-  name: z.string(),
+  name: z.string().trim(),
 })
-export type NotificationSenderDto = z.infer<typeof notificationSenderDto>
+export type NotificationSenderDto = z.output<typeof notificationSenderDto>
 
 export const notificationDto = z.object({
   id: idString,
   threadId: idString,
   kind: z.enum(NOTIFICATION_KINDS),
-  title: z.string(),
-  body: z.string(),
+  title: z.string().trim(),
+  body: verbatimStringSchema,
   sender: notificationSenderDto.nullable(),
   replyable: z.boolean(),
-  source: z.string().nullable(),
-  actionUrl: z.string().nullable(),
+  source: z.string().trim().nullable(),
+  actionUrl: z.string().trim().nullable(),
   createdAt: isoDateTime,
   read: z.boolean(),
 })
-export type NotificationDto = z.infer<typeof notificationDto>
+export type NotificationDto = z.output<typeof notificationDto>
 
 export const listNotificationsInput = z.object({
   tab: z.enum(NOTIFICATION_TABS).default('all'),
-  cursor: idString.optional(),
-  limit: z.number().int().min(1).max(50).default(20),
+  cursor: optionalIdString,
+  limit: z.int().min(1).max(50).default(20),
 })
 
 export const listNotificationsOutput = z.object({
   items: z.array(notificationDto),
-  nextCursor: idString.nullable(),
+  nextCursor: nullableIdString,
 })
 
 export const unreadCountOutput = z.object({
-  count: z.number().int(),
+  count: z.int(),
 })
 
 export const markNotificationsReadInput = z.object({
@@ -55,12 +56,12 @@ export const markNotificationsUnreadInput = z.object({
 
 export const threadMessageDto = z.object({
   id: idString,
-  body: z.string(),
+  body: verbatimStringSchema,
   sender: notificationSenderDto.nullable(),
   mine: z.boolean(),
   createdAt: isoDateTime,
 })
-export type ThreadMessageDto = z.infer<typeof threadMessageDto>
+export type ThreadMessageDto = z.output<typeof threadMessageDto>
 
 export const notificationThreadInput = z.object({
   threadId: idString,

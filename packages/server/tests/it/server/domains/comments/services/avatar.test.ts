@@ -69,7 +69,7 @@ async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<n
 }
 
 function withAvatarConfig<T>(
-  overrides: { mirror?: string; sources?: AvatarSource[]; githubToken?: string },
+  overrides: { mirror?: string; sources?: [AvatarSource, ...AvatarSource[]]; githubToken?: string },
   fn: () => Promise<T>,
 ): Promise<T> {
   const comments = TEST_BLOG_SETTINGS_BUNDLE.comments!
@@ -94,7 +94,7 @@ function withAllowedMirror<T>(fn: () => Promise<T>): Promise<T> {
   return withAvatarConfig({ mirror: 'https://gravatar.com/avatar/' }, fn)
 }
 
-function withAvatarSources<T>(sources: AvatarSource[], fn: () => Promise<T>): Promise<T> {
+function withAvatarSources<T>(sources: [AvatarSource, ...AvatarSource[]], fn: () => Promise<T>): Promise<T> {
   return withAvatarConfig({ sources }, fn)
 }
 

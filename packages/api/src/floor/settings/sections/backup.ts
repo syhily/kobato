@@ -1,7 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { coerceBoolean } from '@kobato/api/floor/settings/sections/shared'
-import { z } from 'zod'
+import { coerceBoolean, coerceBooleanDefaultTrue } from '@kobato/api/floor/settings/sections/shared'
+import z from 'zod'
 
 export const backupValidationMessages = {
   dayOfWeekRequired: 'admin.settings.backup.error.dayOfWeekRequired',
@@ -21,12 +21,13 @@ export const backupSchema = z
       dayOfMonth: z.coerce.number().int().min(1).max(28).optional(),
     }),
     retention: z.object({
-      enabled: coerceBoolean.default(true),
+      enabled: coerceBooleanDefaultTrue,
       days: z.coerce.number().int().min(1).max(365).default(30),
     }),
     encryption: z
       .object({
         enabled: coerceBoolean,
+        // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a passphrase keeps its exact bytes
         password: z.string().max(512).optional(),
       })
       .default({ enabled: false, password: '' }),

@@ -1,3 +1,4 @@
+import process from 'node:process'
 export const vitestTestBase = {
   globals: false,
   silent: 'passed-only',

@@ -1,5 +1,5 @@
 import type { BundleKey, SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { z } from 'zod'
+import type z from 'zod'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { analyticsSection } from '@kobato/api/floor/settings/sections/analytics'

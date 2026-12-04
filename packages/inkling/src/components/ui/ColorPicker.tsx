@@ -271,7 +271,7 @@ export function ColorIndicator({
   return (
     <div className="relative" data-testid="color-selector-button">
       <button
-        className={`relative size-6 cursor-pointer rounded-full ${value ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
+        className={`relative size-6 cursor-pointer rounded-full ${value ? 'p-0.5' : 'border border-grey-200 dark:border-grey-800'}`}
         type="button"
         onClick={() => {
           setIsOpen(!isOpen)
@@ -332,7 +332,7 @@ export function ColorIndicator({
             </div>
             <button
               aria-label={labels['aria.pickColor']}
-              className={`group relative size-6 rounded-full ${!selectedSwatch ? 'p-0.5' : 'border-grey-200 dark:border-grey-800 border'}`}
+              className={`group relative size-6 rounded-full ${!selectedSwatch ? 'p-0.5' : 'border border-grey-200 dark:border-grey-800'}`}
               data-testid="color-picker-toggle"
               type="button"
               onClick={() => {

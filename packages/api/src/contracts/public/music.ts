@@ -1,15 +1,16 @@
-import { z } from 'zod'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const publicMusicMetaDto = z.object({
-  id: z.string(),
-  name: z.string(),
-  artist: z.string(),
-  album: z.string(),
-  url: z.string(),
-  pic: z.string(),
-  lyric: z.string(),
+  id: z.string().trim(),
+  name: z.string().trim(),
+  artist: z.string().trim(),
+  album: z.string().trim(),
+  url: z.string().trim(),
+  pic: z.string().trim(),
+  lyric: verbatimStringSchema,
 })
-export type PublicMusicMeta = z.infer<typeof publicMusicMetaDto>
+export type PublicMusicMeta = z.output<typeof publicMusicMetaDto>
 
 export const musicGetInputSchema = z.object({
   id: z
@@ -20,4 +21,4 @@ export const musicGetInputSchema = z.object({
 export type MusicGetInput = z.input<typeof musicGetInputSchema>
 
 export const musicGetOutputSchema = z.object({ music: publicMusicMetaDto })
-export type MusicGetOutput = z.infer<typeof musicGetOutputSchema>
+export type MusicGetOutput = z.output<typeof musicGetOutputSchema>

@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { z } from 'zod'
+import process from 'node:process'
+import z from 'zod'
 
 export const O2_IMAGE = 'openobserve/openobserve:v1.1.2'
 export const O2_HTTP_PORT = 5080
@@ -53,21 +54,23 @@ export interface TraceState {
   createdAt: string
 }
 
-export const traceStateSchema = z
-  .object({
-    version: z.literal(1),
-    endpoint: z.url(),
-    organization: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/),
-    adminEmail: z.email(),
-    adminPassword: z.string().min(1),
-    rumToken: z.string(),
-    applicationId: z.string().min(1).max(256),
-    containerName: z.string().regex(TRACE_CONTAINER_PATTERN),
-    volumeName: z.string().regex(TRACE_VOLUME_PATTERN),
-    port: z.number().int().min(1).max(65535),
-    createdAt: z.string().min(1),
-  })
-  .strict()
+export const traceStateSchema = z.strictObject({
+  version: z.literal(1),
+  endpoint: z.url(),
+  organization: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/),
+  adminEmail: z.email(),
+  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a password keeps the exact bytes its owner typed
+  adminPassword: z.string().min(1),
+  rumToken: z.string().trim(),
+  applicationId: z.string().trim().min(1).max(256),
+  containerName: z.string().trim().regex(TRACE_CONTAINER_PATTERN),
+  volumeName: z.string().trim().regex(TRACE_VOLUME_PATTERN),
+  port: z.int().min(1).max(65535),
+  createdAt: z.string().trim().min(1),
+})
 
 export function parseTraceState(value: unknown): TraceState | null {
   const parsed = traceStateSchema.safeParse(value)

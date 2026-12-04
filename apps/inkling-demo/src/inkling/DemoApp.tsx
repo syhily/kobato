@@ -135,7 +135,7 @@ const defaultCardConfig: CardConfig = {
 
           resolve(groups)
         },
-        process.env.NODE_ENV === 'test' ? 25 : 250,
+        import.meta.env.MODE === 'test' ? 25 : 250,
       )
     })
   },

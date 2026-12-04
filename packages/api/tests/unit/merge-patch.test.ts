@@ -1,14 +1,8 @@
-import { clearable, mergePatchInput, splitMergePatch } from '@kobato/api/contracts/primitives'
-import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
+import { adminUserUpdateInput as input } from '@kobato/api/contracts/admin/users'
+import { splitMergePatch } from '@kobato/api/contracts/primitives'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
 
-const input = mergePatchInput({
-  name: z.string().min(1).optional(),
-  link: clearable(optionalHttpUrlSchema),
-})
-
-describe('mergePatchInput', () => {
+describe('merge-patch input', () => {
   it('requires the identity key', () => {
     expect(input.safeParse({ name: 'Alice' }).success).toBe(false)
     expect(input.safeParse({ id: '' }).success).toBe(false)
@@ -16,13 +10,7 @@ describe('mergePatchInput', () => {
     expect(input.safeParse({ id: '42' }).success).toBe(true)
   })
 
-  it('rejects a patch shape that declares the identity key', () => {
-    expect(() => mergePatchInput({ id: z.string() })).toThrow(/identity key/)
-  })
-})
-
-describe('clearable', () => {
-  it('accepts a value, null, and an absent key', () => {
+  it('accepts a value, null, and an absent key for a clearable column', () => {
     expect(input.parse({ id: '1', link: 'https://example.com' }).link).toBe('https://example.com')
     expect(input.parse({ id: '1', link: null }).link).toBeNull()
     expect('link' in input.parse({ id: '1' })).toBe(false)

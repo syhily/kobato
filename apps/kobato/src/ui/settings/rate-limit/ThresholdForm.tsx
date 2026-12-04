@@ -1,12 +1,10 @@
 import type { RateLimitBucket, RateLimitSettings } from '@kobato/api/floor/settings/types'
 
-import { rateLimitBucketSchema } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { rateLimitBounds, rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { rateLimitBucketsSchema } from '@kobato/api/floor/settings/sections/rate-limit'
 import { ChevronDownIcon, InfoIcon, RotateCcwIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
-import { z } from 'zod'
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
@@ -16,12 +14,6 @@ import { ADVANCED_GROUPS, ALL_KEYS, BUCKET_META, COMMON_KEYS, type BucketKey } f
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-
-const rateLimitFormSchema = z.object(
-  unsafeCast<Record<BucketKey, typeof rateLimitBucketSchema>>(
-    Object.fromEntries(Object.keys(BUCKET_META).map((key) => [key, rateLimitBucketSchema])),
-  ),
-)
 
 interface RateLimitFormProps {
   rateLimit: RateLimitSettings
@@ -249,7 +241,7 @@ export function ThresholdForm({ rateLimit }: RateLimitFormProps) {
     source: rateLimit,
     toState: (source) => source,
     fromState: (state) => ({ ...state }),
-    schema: rateLimitFormSchema,
+    schema: rateLimitBucketsSchema,
   })
   const [showAdvanced, setShowAdvanced] = useState(false)
 

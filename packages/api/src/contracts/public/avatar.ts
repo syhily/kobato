@@ -1,18 +1,18 @@
 import { resourceBinaryOkSchema, resourceRedirectSchema } from '@kobato/api/contracts/primitives'
-import { z } from 'zod'
+import z from 'zod'
 
 export const avatarFindInputSchema = z.object({ email: z.email() })
-export const avatarFindOutputSchema = z.object({ avatar: z.string() })
+export const avatarFindOutputSchema = z.object({ avatar: z.string().trim() })
 
 export type FindAvatarInput = z.input<typeof avatarFindInputSchema>
 
-export type FindAvatarOutput = z.infer<typeof avatarFindOutputSchema>
+export type FindAvatarOutput = z.output<typeof avatarFindOutputSchema>
 
 export const avatarImageInputSchema = z.object({
-  hash: z.string().max(2000),
-  size: z.string().optional(),
+  hash: z.string().trim().max(2000),
+  size: z.string().trim().optional(),
 })
 export type AvatarImageInput = z.input<typeof avatarImageInputSchema>
 
 export const avatarImageOutputSchema = z.union([resourceRedirectSchema, resourceBinaryOkSchema])
-export type AvatarImageOutput = z.infer<typeof avatarImageOutputSchema>
+export type AvatarImageOutput = z.output<typeof avatarImageOutputSchema>

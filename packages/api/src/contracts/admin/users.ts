@@ -1,37 +1,35 @@
-import type { Role } from '@kobato/api/floor/auth/roles'
-
-import { loginMethodSchema, type AccountSessionDto } from '@kobato/api/contracts/account/self'
-import { clearable, idString, isoDateTime, mergePatchInput } from '@kobato/api/contracts/primitives'
+import { accountSessionDto, loginMethodSchema } from '@kobato/api/contracts/account/self'
+import { idString, isoDateTime, nullableIsoDateTime } from '@kobato/api/contracts/primitives'
 import { optionalHttpUrlSchema } from '@kobato/api/floor/utils/url-schema'
-import { z } from 'zod'
+import z from 'zod'
 
 export const adminUserDto = z.object({
   id: idString,
-  name: z.string(),
-  email: z.string(),
-  link: z.string().nullable(),
-  badgeName: z.string().nullable(),
-  badgeColor: z.string().nullable(),
-  badgeTextColor: z.string().nullable(),
+  name: z.string().trim(),
+  email: z.string().trim(),
+  link: z.string().trim().nullable(),
+  badgeName: z.string().trim().nullable(),
+  badgeColor: z.string().trim().nullable(),
+  badgeTextColor: z.string().trim().nullable(),
   role: z.enum(['admin', 'author', 'visitor']).nullable(),
   isMuted: z.boolean(),
   emailVerified: z.boolean(),
   createdAt: isoDateTime,
-  deletedAt: isoDateTime.nullable(),
-  commentCount: z.number().int().nonnegative(),
-  pendingCount: z.number().int().nonnegative(),
-  lastCommentAt: isoDateTime.nullable(),
-  passkeyCount: z.number().int().nonnegative(),
+  deletedAt: nullableIsoDateTime,
+  commentCount: z.int().nonnegative(),
+  pendingCount: z.int().nonnegative(),
+  lastCommentAt: nullableIsoDateTime,
+  passkeyCount: z.int().nonnegative(),
   loginMethod: loginMethodSchema,
 })
-export type AdminUserDto = z.infer<typeof adminUserDto>
+export type AdminUserDto = z.output<typeof adminUserDto>
 
-export const adminUserIdInput = z.object({ id: z.string().min(1) })
-export type AdminUserIdInput = z.infer<typeof adminUserIdInput>
+export const adminUserIdInput = z.object({ id: z.string().trim().min(1) })
+export type AdminUserIdInput = z.output<typeof adminUserIdInput>
 
 export const adminUsersListInput = z.object({
-  offset: z.number().int().min(0).default(0),
-  limit: z.number().int().min(1).max(100).default(20),
+  offset: z.int().min(0).default(0),
+  limit: z.int().min(1).max(100).default(20),
   q: z.string().trim().max(100).optional(),
   role: z.enum(['all', 'admin', 'author', 'visitor', 'normal']).default('all'),
   includeDeleted: z.boolean().default(false),
@@ -39,75 +37,78 @@ export const adminUsersListInput = z.object({
   hasPages: z.boolean().default(false),
   sortBy: z.enum(['recent', 'commentCount']).default('recent'),
 })
-export type AdminUsersListInput = z.infer<typeof adminUsersListInput>
+export type AdminUsersListInput = z.output<typeof adminUsersListInput>
 
 export const adminUsersListOutputDto = z.object({
   users: z.array(adminUserDto),
   total: z.number(),
   hasMore: z.boolean(),
 })
-export type AdminUsersListOutput = z.infer<typeof adminUsersListOutputDto>
+export type AdminUsersListOutput = z.output<typeof adminUsersListOutputDto>
 
-export const adminUserMuteInput = z.object({ id: z.string().min(1), muted: z.boolean() })
-export type AdminUserMuteInput = z.infer<typeof adminUserMuteInput>
+export const adminUserMuteInput = z.object({ id: z.string().trim().min(1), muted: z.boolean() })
+export type AdminUserMuteInput = z.output<typeof adminUserMuteInput>
 
 export const adminUserEnvelopeDto = z.object({ user: adminUserDto })
-export type AdminUserEnvelopeOutput = z.infer<typeof adminUserEnvelopeDto>
+export type AdminUserEnvelopeOutput = z.output<typeof adminUserEnvelopeDto>
 
 export const adminUserUpdateRoleInput = z.object({
-  id: z.string().min(1),
+  id: z.string().trim().min(1),
   role: z.enum(['admin', 'author', 'visitor']).nullable(),
 })
-export type AdminUserUpdateRoleInput = z.infer<typeof adminUserUpdateRoleInput>
+export type AdminUserUpdateRoleInput = z.output<typeof adminUserUpdateRoleInput>
 
 export const adminUserUpdateRoleOutputDto = z.object({ user: adminUserDto.nullable() })
-export type AdminUserUpdateRoleOutput = z.infer<typeof adminUserUpdateRoleOutputDto>
+export type AdminUserUpdateRoleOutput = z.output<typeof adminUserUpdateRoleOutputDto>
 
-export const adminUserInviteAuthorInput = z.object({ email: z.email().min(1), name: z.string().min(1).max(100) })
-export type AdminUserInviteAuthorInput = z.infer<typeof adminUserInviteAuthorInput>
+export const adminUserInviteAuthorInput = z.object({ email: z.email().min(1), name: z.string().trim().min(1).max(100) })
+export type AdminUserInviteAuthorInput = z.output<typeof adminUserInviteAuthorInput>
 
 export const adminUserSendPasswordResetInput = z.object({ email: z.email().min(1) })
-export type AdminUserSendPasswordResetInput = z.infer<typeof adminUserSendPasswordResetInput>
+export type AdminUserSendPasswordResetInput = z.output<typeof adminUserSendPasswordResetInput>
 
-export const adminUserClearPasskeysInput = z.object({ id: z.string().min(1) })
-export type AdminUserClearPasskeysInput = z.infer<typeof adminUserClearPasskeysInput>
+export const adminUserClearPasskeysInput = z.object({ id: z.string().trim().min(1) })
+export type AdminUserClearPasskeysInput = z.output<typeof adminUserClearPasskeysInput>
 
-export const adminUserIdParamInput = z.object({ userId: z.string().min(1) })
-export type AdminUserIdParamInput = z.infer<typeof adminUserIdParamInput>
+export const adminUserIdParamInput = z.object({ userId: z.string().trim().min(1) })
+export type AdminUserIdParamInput = z.output<typeof adminUserIdParamInput>
 
-export const adminRevokeSessionInput = z.object({ sessionId: z.string().min(1) })
-export type AdminRevokeSessionInput = z.infer<typeof adminRevokeSessionInput>
+export const adminRevokeSessionInput = z.object({ sessionId: z.string().trim().min(1) })
+export type AdminRevokeSessionInput = z.output<typeof adminRevokeSessionInput>
 
 export const adminRevokeSessionOutputDto = z.object({ success: z.boolean(), currentSession: z.boolean() })
-export type AdminRevokeSessionOutput = z.infer<typeof adminRevokeSessionOutputDto>
+export type AdminRevokeSessionOutput = z.output<typeof adminRevokeSessionOutputDto>
 
 export const adminBulkApproveCommentsOutputDto = z.object({ approved: z.number() })
-export type AdminBulkApproveCommentsOutput = z.infer<typeof adminBulkApproveCommentsOutputDto>
+export type AdminBulkApproveCommentsOutput = z.output<typeof adminBulkApproveCommentsOutputDto>
 
 export const adminBulkDeleteCommentsOutputDto = z.object({ deleted: z.number() })
-export type AdminBulkDeleteCommentsOutput = z.infer<typeof adminBulkDeleteCommentsOutputDto>
+export type AdminBulkDeleteCommentsOutput = z.output<typeof adminBulkDeleteCommentsOutputDto>
 
-export interface AdminSessionDto extends AccountSessionDto {
-  userName: string
-  userEmail: string
-  userRole: Role | null
-}
+export const adminSessionDto = z.object({
+  ...accountSessionDto.shape,
+  userName: z.string().trim(),
+  userEmail: z.string().trim(),
+  userRole: z.enum(['admin', 'author', 'visitor']).nullable(),
+})
+export type AdminSessionDto = z.output<typeof adminSessionDto>
 
-export const adminUsersCountOutputSchema = z.number().int().nonnegative()
+export const adminUsersCountOutputSchema = z.int().nonnegative()
 
-export const adminUsersListSessionsOutputSchema = z.custom<AdminSessionDto[]>()
+export const adminUsersListSessionsOutputSchema = z.array(adminSessionDto)
 
 export const adminUsersPasskeyFlagOutputSchema = z.boolean()
 
-export const adminUserUpdateInput = mergePatchInput({
-  name: z.string().min(1).optional(),
+export const adminUserUpdateInput = z.object({
+  id: idString,
+  name: z.string().trim().min(1).optional(),
   email: z.email().optional(),
-  link: clearable(optionalHttpUrlSchema),
-  badgeName: clearable(z.string()),
-  badgeColor: clearable(z.string()),
-  badgeTextColor: clearable(z.string()),
+  link: z.union([optionalHttpUrlSchema, z.null()]).optional(),
+  badgeName: z.union([z.string().trim(), z.null()]).optional(),
+  badgeColor: z.union([z.string().trim(), z.null()]).optional(),
+  badgeTextColor: z.union([z.string().trim(), z.null()]).optional(),
 })
-export type AdminUserUpdateInput = z.infer<typeof adminUserUpdateInput>
+export type AdminUserUpdateInput = z.output<typeof adminUserUpdateInput>
 
 export interface AdminSessionItem {
   sid: string

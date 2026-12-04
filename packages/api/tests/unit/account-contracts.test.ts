@@ -31,7 +31,7 @@ import {
   accountPasskeyRegisterBeginOutputSchema,
   accountPasskeyRegisterFinishInput,
   passkeyAuthBeginInputSchema,
-  passkeyOptionsOutputSchema,
+  passkeyAuthBeginOutputSchema,
 } from '@kobato/api/contracts/account/passkey'
 import {
   accountProfileOutputSchema,
@@ -156,7 +156,7 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
         method: 'POST',
         path: '/passkey/auth-begin',
         input: passkeyAuthBeginInputSchema,
-        output: passkeyOptionsOutputSchema,
+        output: passkeyAuthBeginOutputSchema,
       },
       authFinish: {
         method: 'POST',

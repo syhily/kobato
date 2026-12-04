@@ -1,6 +1,13 @@
-import { idString, isoDateTime, safeBoolean } from '@kobato/api/contracts/primitives'
+import {
+  idString,
+  isoDateTime,
+  nullableIdString,
+  nullableIsoDateTime,
+  optionalSafeBoolean,
+} from '@kobato/api/contracts/primitives'
 import { CONTENT_LANGUAGE_MAX_LENGTH } from '@kobato/api/floor/i18n/content-language'
-import { z } from 'zod'
+import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
+import z from 'zod'
 
 export const slugSchema = z
   .string()
@@ -9,62 +16,58 @@ export const slugSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/, 'Invalid slug')
 
-export const contentLanguageField = z.string().trim().max(CONTENT_LANGUAGE_MAX_LENGTH).nullable().optional()
-
-export const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .optional()
-    .transform((value) => value ?? '')
+export const contentLanguageField = z.string().trim().max(CONTENT_LANGUAGE_MAX_LENGTH).nullish()
 
 export const upsertMetaBaseSchema = z.object({
-  id: z.string().min(1).optional(),
+  id: z.string().trim().min(1).optional(),
   slug: slugSchema.optional(),
   title: z.string().trim().min(1).max(200),
-  summary: optionalText(500),
-  cover: z.string().trim().max(500).optional().default(''),
+  summary: z
+    .string()
+    .trim()
+    .max(500)
+    .optional()
+    .transform((value) => value ?? ''),
+  cover: z.string().trim().max(500).default(''),
   og: z
     .string()
     .trim()
     .max(500)
-    .nullable()
-    .optional()
+    .nullish()
     .transform((value) => (value === undefined || value === '' ? null : value)),
-  published: safeBoolean().optional(),
-  commentsEnabled: safeBoolean().optional(),
-  webmentionsEnabled: safeBoolean().optional(),
-  showToc: safeBoolean().optional(),
-  showUpdated: safeBoolean().optional(),
+  published: optionalSafeBoolean,
+  commentsEnabled: optionalSafeBoolean,
+  webmentionsEnabled: optionalSafeBoolean,
+  showToc: optionalSafeBoolean,
+  showUpdated: optionalSafeBoolean,
   contentLanguage: contentLanguageField,
-  publishedAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  publishedAt: z.iso.datetime({ offset: true }).nullish(),
 })
 
-export const contentRestoreResultDto = z.object({ success: z.boolean(), warning: z.string().optional() })
-export type ContentRestoreResult = z.infer<typeof contentRestoreResultDto>
+export const contentRestoreResultDto = z.object({ success: z.boolean(), warning: z.string().trim().optional() })
+export type ContentRestoreResult = z.output<typeof contentRestoreResultDto>
 
 export const adminMetaBaseDto = z.object({
   id: idString,
-  slug: z.string(),
-  title: z.string(),
-  summary: z.string(),
-  cover: z.string(),
-  og: z.string().nullable(),
+  slug: z.string().trim(),
+  title: z.string().trim(),
+  summary: verbatimStringSchema,
+  cover: z.string().trim(),
+  og: z.string().trim().nullable(),
   published: z.boolean(),
   commentsEnabled: z.boolean(),
   webmentionsEnabled: z.boolean(),
   showToc: z.boolean(),
   showUpdated: z.boolean(),
-  contentLanguage: z.string().nullable(),
+  contentLanguage: z.string().trim().nullable(),
   publishedAt: isoDateTime,
-  publishedRevisionId: idString.nullable(),
+  publishedRevisionId: nullableIdString,
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
-  deletedAt: isoDateTime.nullable(),
-  authorId: idString.nullable(),
-  authorName: z.string().nullable(),
-  commentCount: z.number().int().nonnegative(),
-  commentPublicId: z.string(),
+  deletedAt: nullableIsoDateTime,
+  authorId: nullableIdString,
+  authorName: z.string().trim().nullable(),
+  commentCount: z.int().nonnegative(),
+  commentPublicId: z.string().trim(),
 })
-export type AdminMetaBaseDto = z.infer<typeof adminMetaBaseDto>
+export type AdminMetaBaseDto = z.output<typeof adminMetaBaseDto>

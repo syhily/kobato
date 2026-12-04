@@ -5,6 +5,7 @@ import { readConvergedConfig } from '@kobato/pack/instance/seed'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
+import process from 'node:process'
 
 interface SuiteResult {
   label: string

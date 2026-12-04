@@ -6,7 +6,7 @@ import { lexicalNodeTextContent, visitLexicalNodes } from '@kobato/api/floor/lex
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { commentStateToMarkdown, markdownToCommentState } from '@kobato/document/headless/comment-markdown'
 import { describe, expect, it } from 'vitest'
-import { ZodError } from 'zod'
+import z from 'zod'
 
 const DIALECT_CASES = [
   '**bold**',
@@ -364,7 +364,7 @@ describe('markdownToCommentState list depth gate', () => {
   })
 
   it('the first rejected depth throws the schema ZodError', async () => {
-    await expect(markdownToCommentState(nestedList(5))).rejects.toThrow(ZodError)
+    await expect(markdownToCommentState(nestedList(5))).rejects.toThrow(z.ZodError)
   })
 })
 

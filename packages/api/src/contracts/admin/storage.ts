@@ -4,7 +4,7 @@ import {
   isSafeStorageEndpoint,
   isSafeStorageUrlTemplate,
 } from '@kobato/api/floor/settings/sections/assets'
-import { z } from 'zod'
+import z from 'zod'
 
 export const STORAGE_MIGRATION_IN_FLIGHT_PHASES = ['copying', 'switching', 'catching-up'] as const
 export type StorageMigrationInFlightPhase = (typeof STORAGE_MIGRATION_IN_FLIGHT_PHASES)[number]
@@ -22,10 +22,10 @@ export function isStorageMigrationInFlightPhase(phase: string): phase is Storage
 }
 
 export const storageMigrationPhaseDto = z.enum(['idle', ...STORAGE_MIGRATION_PERSISTED_PHASES, 'interrupted'])
-export type StorageMigrationPhase = z.infer<typeof storageMigrationPhaseDto>
+export type StorageMigrationPhase = z.output<typeof storageMigrationPhaseDto>
 
 export const storageMigrationDirectionDto = z.enum(['local-to-s3', 's3-to-local', 's3-to-s3'])
-export type StorageMigrationDirection = z.infer<typeof storageMigrationDirectionDto>
+export type StorageMigrationDirection = z.output<typeof storageMigrationDirectionDto>
 
 export const storageMigrationVerificationDto = z.object({
   sourceCount: z.number(),
@@ -33,24 +33,24 @@ export const storageMigrationVerificationDto = z.object({
   targetCount: z.number(),
   targetBytes: z.number(),
   matches: z.boolean(),
-  checkedAt: z.string(),
+  checkedAt: z.string().trim(),
 })
-export type StorageMigrationVerification = z.infer<typeof storageMigrationVerificationDto>
+export type StorageMigrationVerification = z.output<typeof storageMigrationVerificationDto>
 
 export const storageMigrationStatusDto = z.object({
   phase: storageMigrationPhaseDto,
   direction: storageMigrationDirectionDto.nullable(),
-  target: z.object({ bucket: z.string(), endpoint: z.string() }).nullable(),
+  target: z.object({ bucket: z.string().trim(), endpoint: z.string().trim() }).nullable(),
   copiedObjects: z.number(),
   copiedBytes: z.number(),
   skippedObjects: z.number(),
-  error: z.string().nullable(),
+  error: z.string().trim().nullable(),
   verification: storageMigrationVerificationDto.nullable(),
-  startedAt: z.string().nullable(),
-  updatedAt: z.string().nullable(),
-  finishedAt: z.string().nullable(),
+  startedAt: z.string().trim().nullable(),
+  updatedAt: z.string().trim().nullable(),
+  finishedAt: z.string().trim().nullable(),
 })
-export type StorageMigrationStatus = z.infer<typeof storageMigrationStatusDto>
+export type StorageMigrationStatus = z.output<typeof storageMigrationStatusDto>
 
 export const adminStorageStatsOutputDto = z.object({
   s3Primary: z.boolean(),
@@ -59,7 +59,7 @@ export const adminStorageStatsOutputDto = z.object({
   branding: z.number(),
   backups: z.number(),
 })
-export type AdminStorageStatsOutput = z.infer<typeof adminStorageStatsOutputDto>
+export type AdminStorageStatsOutput = z.output<typeof adminStorageStatsOutputDto>
 
 export const adminStorageS3TargetConfigInput = z
   .object({
@@ -79,10 +79,10 @@ export const adminStorageS3TargetConfigInput = z
       ctx.addIssue({ code: 'custom', path: ['urlTemplate'], message: STORAGE_URL_TEMPLATE_MESSAGE })
     }
   })
-export type AdminStorageS3TargetConfigInput = z.infer<typeof adminStorageS3TargetConfigInput>
+export type AdminStorageS3TargetConfigInput = z.output<typeof adminStorageS3TargetConfigInput>
 
 export const adminStorageStartMigrationInput = z.discriminatedUnion('target', [
   z.object({ target: z.literal('local') }),
   z.object({ target: z.literal('s3'), config: adminStorageS3TargetConfigInput }),
 ])
-export type AdminStorageStartMigrationInput = z.infer<typeof adminStorageStartMigrationInput>
+export type AdminStorageStartMigrationInput = z.output<typeof adminStorageStartMigrationInput>

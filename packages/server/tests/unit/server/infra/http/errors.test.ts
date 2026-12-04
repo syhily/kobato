@@ -28,7 +28,7 @@ import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { COMMON_ERROR_STATUSES, ORPCError, ValidationError } from '@orpc/server'
 import { HTTPException } from 'hono/http-exception'
 import { describe, expect, it } from 'vitest'
-import { z } from 'zod'
+import z from 'zod'
 
 const RAW_MESSAGE_KEY = 'error.api.rawMessage'
 
@@ -46,10 +46,15 @@ function translator(locale: AppLocale): ServerTranslator {
   return createServerTranslator(locale)
 }
 
+const signInWindowSchema = z.object({
+  signIn: z.object({ windowSeconds: z.coerce.number().min(60, rateLimitBucketMessages.windowMin) }),
+})
+const nameSchema = z.object({ name: z.string().trim() })
+const nameAndCountSchema = z.object({ a: z.string().trim(), b: z.number() })
+const trimmedStringSchema = z.string().trim()
+
 function windowMinZodIssue(): z.core.$ZodIssue {
-  const parsed = z
-    .object({ signIn: z.object({ windowSeconds: z.coerce.number().min(60, rateLimitBucketMessages.windowMin) }) })
-    .safeParse({ signIn: { windowSeconds: 59 } })
+  const parsed = signInWindowSchema.safeParse({ signIn: { windowSeconds: 59 } })
   expect(parsed.success).toBe(false)
   return unsafeCast<z.core.$ZodIssue>(parsed.error!.issues[0]!)
 }
@@ -115,7 +120,7 @@ describe('server/infra/http/errors — isKnownError', () => {
 
   function zodErrorOf(): z.ZodError {
     try {
-      z.object({ name: z.string() }).parse({})
+      nameSchema.parse({})
     } catch (error) {
       return unsafeCast<z.ZodError>(error)
     }
@@ -295,7 +300,7 @@ describe('server/infra/http/errors — Zod issues', () => {
   })
 
   it('keeps standard Zod prose as an English passthrough (documented fallback)', () => {
-    const wire = zodIssuesToWire([zodIssueOf(z.object({ name: z.string() }), {})])[0]!
+    const wire = zodIssuesToWire([zodIssueOf(nameSchema, {})])[0]!
     expect(wire.messageKey).toBe(RAW_MESSAGE_KEY)
     expect(wire.fallbackMessage).not.toBe('')
     expect(wire.message).toBe(wire.fallbackMessage)
@@ -324,10 +329,10 @@ describe('server/infra/http/errors — Zod issues', () => {
   })
 
   it('maps every issue of a multi-issue failure and omits a root path', () => {
-    const wires = zodIssuesToWire(zodIssuesOf(z.object({ a: z.string(), b: z.number() }), { a: 1, b: 'x' }))
+    const wires = zodIssuesToWire(zodIssuesOf(nameAndCountSchema, { a: 1, b: 'x' }))
     expect(wires.map((issue) => issue.path)).toEqual([['a'], ['b']])
 
-    expect(zodIssuesToWire([zodIssueOf(z.string(), 1)])[0]!.path).toBeUndefined()
+    expect(zodIssuesToWire([zodIssueOf(trimmedStringSchema, 1)])[0]!.path).toBeUndefined()
   })
 })
 
@@ -592,7 +597,7 @@ describe('server/infra/http/errors — toWireError: HTTPException', () => {
 
 describe('server/infra/http/errors — toWireError: ZodError', () => {
   it('answers 400 with the invalid-input descriptor and the localized issue summary', () => {
-    const parsed = z.object({ name: z.string() }).safeParse({})
+    const parsed = nameSchema.safeParse({})
     expect(parsed.success).toBe(false)
     const wire = toWireError(parsed.error!, translator('zh-CN'))
     expect(wire.status).toBe(400)
