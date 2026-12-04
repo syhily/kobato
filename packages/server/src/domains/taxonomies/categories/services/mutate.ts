@@ -26,8 +26,7 @@ import {
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 function categoryOgTarget(row: CategoryRow): OgWarmTarget {

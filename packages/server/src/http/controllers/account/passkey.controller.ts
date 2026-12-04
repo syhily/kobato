@@ -8,8 +8,7 @@ import {
   wireAuthFlow,
 } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic, passkeyGuard } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryPasskeyAuthBeginRateLimit } from '@kobato/server/infra/rate-limit'
 
 const authBegin = implementPublic(passkeyContract)

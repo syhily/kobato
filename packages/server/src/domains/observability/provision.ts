@@ -11,8 +11,7 @@ import {
   RUM_PRIVACY_PIPELINE_NAME,
   RUM_STREAM_NAME,
 } from '@kobato/server/floor/settings/telemetry/pipeline'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('observability.provision')

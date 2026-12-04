@@ -143,14 +143,23 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
 - A multi-column field-update procedure uses `mergePatchInput` from `@kobato/api/contracts/primitives` (`clearable(...)`
   for nullable columns, `splitMergePatch(input)` in the handler) —
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
-- No business logic in handlers: throw `ORPCError('CODE', { message })`; services never throw `HTTPException`. v2 errors
-  carry no per-instance status — codes map to HTTP statuses through oRPC's `COMMON_ERROR_STATUSES` (the RPCHandler
-  default; `keyof typeof` it is the `OrpcErrorCode` union in `orpc-base.ts`), and `DOMAIN_ERROR_CODES` uses those same
-  codes so a `DomainError`'s code crosses the guard unchanged — a new domain code must exist in `COMMON_ERROR_STATUSES`
-  or it answers 400. The guard derives an `ActionFailure`'s code from its status via `codeForStatus`. Error copy is a
-  typed descriptor, never prose: producers throw `DomainError`/`ActionFailure` with an `ErrorMessageDescriptor`, and
-  `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono command, query, upload, or download route bypasses
-  `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are procedures.
+- No business logic in handlers: throw localized errors through `localizedOrpcError`, or build the envelope with
+  `descriptorWireError`; services never throw `HTTPException`. The one error module is `infra/http/errors.ts`: throw
+  sites speak its vocabulary — `DomainError`/`ActionFailure` carrying an `ErrorMessageDescriptor`
+  (`descriptorFor('<id>')`, `rawMessageDescriptor` for programmer invariants, otherwise the code's default descriptor
+  from the English catalog). `toWireError(error, translator)` turns a thrown error into the wire — status, code, the
+  summary message (issues joined with the locale separator and paths), and the data — and `isKnownError(error)` covers
+  the kinds it recognises; an emitter that holds no thrown error builds the same envelope straight from a descriptor
+  with `descriptorWireError`. v2 errors carry no per-instance status — codes map to HTTP statuses through oRPC's
+  `COMMON_ERROR_STATUSES` (`keyof typeof COMMON_ERROR_STATUSES` is the `OrpcErrorCode` union in `orpc-base.ts`, and
+  `codeForStatus` is a reverse lookup over that table: every status in it maps to its own oRPC code — 501 answers
+  `NOT_IMPLEMENTED`, 504 answers `GATEWAY_TIMEOUT` — while any other status follows the default rule ≥500 →
+  `INTERNAL_SERVER_ERROR`, else `BAD_REQUEST`), and the module-private `DOMAIN_ERROR_CODES` is the 7-code subset a
+  domain may throw, so a `DomainError`'s code crosses the guard unchanged — a new domain code must exist in
+  `COMMON_ERROR_STATUSES` or it answers 400; an `ActionFailure`'s code derives from its status via `codeForStatus`.
+  Error copy is a typed descriptor, never prose, and `ORPCError.data` is `{ descriptor, issues }`. No ad-hoc Hono
+  command, query, upload, or download route bypasses `apiRouter` — JSON, files, binary streams, event iterators, and
+  external protocols are procedures.
 
 ## render/, sessions, databases
 

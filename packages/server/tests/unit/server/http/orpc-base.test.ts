@@ -10,13 +10,13 @@ import {
   passkeyGuard,
   resourceRateLimit,
 } from '@kobato/server/http/orpc-base'
-import { ActionFailure, DomainError } from '@kobato/server/infra/http/errors'
+import { ActionFailure, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { __rateLimitKeysForTests, __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { resetBlogSettingsForTests, setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { oc } from '@orpc/contract'
 import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
-import { call } from '@orpc/server'
+import { call, ORPCError, ValidationError } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
@@ -167,10 +167,10 @@ const failingContract = {
 const failingImpl = implementPublic(failingContract)
 const failingRouter = failingImpl.router({
   actionFailure: failingImpl.actionFailure.handler(() => {
-    throw new ActionFailure(429, 'slow down', [{ message: 'dup' }], { 'Retry-After': '30' })
+    throw new ActionFailure(429, rawMessageDescriptor('slow down'), [{ message: 'dup' }], { 'Retry-After': '30' })
   }),
   domainError: failingImpl.domainError.handler(() => {
-    throw new DomainError('BAD_REQUEST', 'bad patch', [{ message: 'unknown key', path: ['seo'] }])
+    throw new DomainError('BAD_REQUEST', rawMessageDescriptor('bad patch'), [{ message: 'unknown key', path: ['seo'] }])
   }),
   descriptorDomainError: failingImpl.descriptorDomainError.handler(() => {
     throw new DomainError('NOT_FOUND', { messageKey: 'error.api.notFound', fallbackMessage: 'Resource not found.' })
@@ -280,6 +280,20 @@ describe('domainErrorGuard translation', () => {
   })
 })
 
+describe('orpcInputValidationInterceptor', () => {
+  it('rethrows an oRPC validation error whose data carries no issue array, unchanged', async () => {
+    const original = new ORPCError('BAD_REQUEST', {
+      message: 'validation failed elsewhere',
+      cause: new ValidationError({ message: 'invalid', issues: [], invalidData: null }),
+      data: { issues: 'not an array' },
+    })
+
+    await expect(
+      orpcInputValidationInterceptor({ context: makePublicCtx(), next: () => Promise.reject(original) }),
+    ).rejects.toBe(original)
+  })
+})
+
 const gateContract = {
   whoami: oc.input(z.object({})).output(z.object({ id: z.string() })),
 }
@@ -367,7 +381,7 @@ const publicImpl = implementPublic(implementerContract)
 const publicImplRouter = publicImpl.router({
   ping: publicImpl.ping.handler(({ context }) => ({ ok: context.viewer === null })),
   boom: publicImpl.boom.handler(() => {
-    throw new DomainError('BAD_REQUEST', 'impl boom')
+    throw new DomainError('BAD_REQUEST', rawMessageDescriptor('impl boom'))
   }),
 })
 

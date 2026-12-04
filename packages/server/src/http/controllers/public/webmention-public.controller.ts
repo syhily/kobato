@@ -7,11 +7,10 @@ import { enqueueWebmention } from '@kobato/server/domains/webmentions/inbox-enqu
 import { webmentionReceiveSchema } from '@kobato/server/domains/webmentions/schema'
 import { loadPublicWebmentionsForTarget } from '@kobato/server/domains/webmentions/service'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 const INVALID_WEBMENTION_MESSAGE = 'Invalid webmention request: source and target must be valid http(s) URLs'
 const DISABLED_WEBMENTION_MESSAGE = 'This endpoint no longer accepts webmentions'
-const TARGET_NOT_FOUND_MESSAGE = 'target is not a resource on this site'
 
 const list = implementPublic(webmentionsContract).list.handler(async ({ input, context }) => {
   const target = await resolveMetricTarget(context.db, input.page_key)
@@ -23,7 +22,7 @@ const receive = implementPublic(webmentionsContract)
   .receive.use(rateLimitByIp('webmention', 'resource'))
   .handler(async ({ input, context }): Promise<WebmentionReceiveOutput> => {
     if (context.settings === null) {
-      throw new DomainError('NOT_FOUND', TARGET_NOT_FOUND_MESSAGE)
+      throw new DomainError('NOT_FOUND', descriptorFor('webmentions.error.targetNotFound'))
     }
     if (!isWebmentionReceiveEnabled(context.settings)) {
       return { kind: 'disabled', message: DISABLED_WEBMENTION_MESSAGE }

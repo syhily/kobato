@@ -1,31 +1,24 @@
-import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
+import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { RequestContext } from '@kobato/server/http/request-context'
-import type { DomainErrorIssue } from '@kobato/server/infra/http/errors'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 import type { Context } from 'hono'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
-  apiErrorData,
   codeForStatus,
-  summarizeApiError,
-  translateApiError,
-  translateDomainError,
-  type TranslatedDomainError,
-} from '@kobato/server/http/translate-domain-error'
-import {
-  carriesErrorMessageDescriptor,
   descriptorFor,
-  zodIssuesToWire,
-} from '@kobato/server/infra/http/error-descriptor'
-import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+  descriptorWireError,
+  isKnownError,
+  toWireError,
+  type WireError,
+} from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { getLogger } from '@kobato/server/infra/logger'
 import { HTTPException } from 'hono/http-exception'
-import { ZodError } from 'zod'
 
 const log = getLogger('http.error')
 
@@ -36,40 +29,37 @@ function requestTranslator(c: Context<Env>): ServerTranslator {
   return createServerTranslator(rc?.localization?.locale ?? DEFAULT_LOCALE)
 }
 
-function respond(
-  c: Context<Env>,
-  status: number,
-  translated: TranslatedDomainError,
-  translator: ServerTranslator,
-): Response {
+function respond(c: Context<Env>, wire: WireError): Response {
   c.header('X-Request-Id', c.var.requestId)
+  if (wire.headers !== undefined) {
+    new Headers(wire.headers).forEach((value, key) => {
+      c.header(key, value, { append: true })
+    })
+  }
   return c.json(
     {
       error: {
-        code: translated.code,
-        message: summarizeApiError(translated, translator),
-        ...apiErrorData(translated),
+        code: wire.code,
+        message: wire.message,
+        descriptor: wire.descriptor,
+        ...(wire.issues === undefined ? {} : { issues: wire.issues }),
       },
     },
-    unsafeCast<HttpStatus>(status),
+    unsafeCast<HttpStatus>(wire.status),
   )
 }
 
-function causeIssues(cause: unknown): DomainErrorIssue[] | undefined {
-  if (!Array.isArray(cause)) {
-    return undefined
+export class LocalizedHttpException extends HTTPException {
+  readonly descriptor: ErrorMessageDescriptor
+
+  constructor(status: ContentfulStatusCode, descriptor: ErrorMessageDescriptor) {
+    super(status, { message: descriptor.fallbackMessage })
+    this.descriptor = descriptor
   }
-  const items: unknown[] = cause
-  const issues: DomainErrorIssue[] = []
-  for (const item of items) {
-    if (typeof item !== 'object' || item === null || !('message' in item) || typeof item.message !== 'string') {
-      issues.push({ message: String(item) })
-      continue
-    }
-    const path = 'path' in item && Array.isArray(item.path) ? item.path.map(String) : undefined
-    issues.push({ message: item.message, ...(path === undefined ? {} : { path }) })
-  }
-  return issues.length === 0 ? undefined : issues
+}
+
+export function localizedHttpException(status: ContentfulStatusCode, messageKey: UiMessageId): LocalizedHttpException {
+  return new LocalizedHttpException(status, descriptorFor(messageKey))
 }
 
 export function errorJsonResponse(
@@ -78,86 +68,18 @@ export function errorJsonResponse(
   messageKey: UiMessageId,
   params?: ErrorMessageParams,
 ): Response {
-  const descriptor = descriptorFor(messageKey, params)
-  const translator = requestTranslator(c)
-  c.header('X-Request-Id', c.var.requestId)
-  return c.json(
-    {
-      error: {
-        code: codeForStatus(status),
-        message: translator.format(descriptor.messageKey, descriptor.params),
-        descriptor,
-      },
-    },
-    unsafeCast<HttpStatus>(status),
+  const wire = descriptorWireError(
+    status,
+    codeForStatus(status),
+    descriptorFor(messageKey, params),
+    requestTranslator(c),
   )
-}
-
-export function failureJsonResponse(c: Context<Env>, error: ActionFailure | DomainError, status?: number): Response {
-  const translator = requestTranslator(c)
-  const translated = translateDomainError(error, translator)
-  if (translated.headers) {
-    const headers = new Headers(translated.headers)
-    headers.forEach((value, key) => c.header(key, value, { append: true }))
-  }
-  return respond(c, status ?? translated.status, translated, translator)
+  return respond(c, wire)
 }
 
 export function onErrorHandler(err: Error, c: Context<Env>): Response {
-  const requestId = c.var.requestId
-  const translator = requestTranslator(c)
-
-  if (err instanceof HTTPException) {
-    return respond(
-      c,
-      err.status,
-      translateApiError(
-        {
-          status: err.status,
-          code: codeForStatus(err.status),
-          message: carriesErrorMessageDescriptor(err) ? err.descriptor : err.message,
-          issues: causeIssues(err.cause),
-        },
-        translator,
-      ),
-      translator,
-    )
+  if (!isKnownError(err)) {
+    log.error('unexpected', { requestId: c.var.requestId, error: err })
   }
-
-  if (err instanceof ActionFailure || err instanceof DomainError) {
-    const translated = translateDomainError(err, translator)
-    if (translated.headers) {
-      const headers = new Headers(translated.headers)
-      headers.forEach((value, key) => c.header(key, value, { append: true }))
-    }
-    return respond(c, translated.status, translated, translator)
-  }
-
-  if (err instanceof ZodError) {
-    return respond(
-      c,
-      400,
-      translateApiError(
-        {
-          status: 400,
-          code: 'BAD_REQUEST',
-          message: ErrorMessages.INVALID_INPUT,
-          issues: zodIssuesToWire(err.issues, translator),
-        },
-        translator,
-      ),
-      translator,
-    )
-  }
-
-  log.error('unexpected', { requestId, error: err })
-  return respond(
-    c,
-    500,
-    translateApiError(
-      { status: 500, code: 'INTERNAL_SERVER_ERROR', message: ErrorMessages.INTERNAL_SERVER_ERROR },
-      translator,
-    ),
-    translator,
-  )
+  return respond(c, toWireError(err, requestTranslator(c)))
 }

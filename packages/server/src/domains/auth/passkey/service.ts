@@ -26,8 +26,7 @@ import {
 } from '@kobato/db/sqlite/operations/identity/passkey'
 import { findSafeUserById, findUserByEmail } from '@kobato/db/sqlite/operations/identity/user'
 import { requireBlogSettingsBundle } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   generateAuthenticationOptions as swaGenerateAuthenticationOptions,

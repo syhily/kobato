@@ -1,5 +1,5 @@
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 const ANCHOR_HREF_RE = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi
 const TITLE_RE = /<title\b[^>]*>([\s\S]*?)<\/title>/i
@@ -50,7 +50,7 @@ export function normalizeForMatch(raw: string): string | null {
 export function requireSourceKey(raw: string): string {
   const key = normalizeForMatch(raw)
   if (key === null) {
-    throw new DomainError('BAD_REQUEST', 'source must be a valid http(s) URL')
+    throw new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.sourceInvalid'))
   }
   return key
 }

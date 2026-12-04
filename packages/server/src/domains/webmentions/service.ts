@@ -29,8 +29,7 @@ import {
   asPublicWebmentionsWire,
 } from '@kobato/server/domains/webmentions/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface AdminWebmentionList {
   mentions: AdminWebmentionWire[]

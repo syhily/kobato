@@ -12,8 +12,7 @@ import { invalidateSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { buildInstallSectionRows } from '@kobato/server/domains/settings/services/install-flow'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface SignUpAdminSeed {
   title: string

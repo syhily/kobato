@@ -27,7 +27,7 @@ import {
   wireAuthFlow,
 } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 
 const VIEW_ACTIONS: readonly string[] = AUTH_SIGNIN_VIEW_ACTIONS
 

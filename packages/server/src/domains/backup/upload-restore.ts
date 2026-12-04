@@ -22,8 +22,7 @@ import {
   restoreFromStagedBackup,
   stageBackup,
 } from '@kobato/server/domains/backup/services/restore'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { createReadStream, rmSync } from 'node:fs'
 import { Readable } from 'node:stream'
@@ -175,7 +174,7 @@ export async function decryptParkedUploadAndRestore(
         throw error
       }
       if (error instanceof ActionFailure) {
-        throw new ActionFailure(410, error.descriptor ?? error.message, error.issues)
+        throw new ActionFailure(410, error.descriptor, error.issues)
       }
       throw new ActionFailure(410, descriptorFor('backup.error.invalidFileReupload'))
     } finally {

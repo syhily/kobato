@@ -1,9 +1,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
-import type { DomainErrorCode } from '@kobato/server/infra/http/errors'
 
 import { O2ClientError } from '@kobato/server/domains/observability/o2-client'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, type DomainErrorCode, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface O2Failure {
   code: DomainErrorCode

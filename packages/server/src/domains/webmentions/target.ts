@@ -5,7 +5,7 @@ import { entityPermalink } from '@kobato/server/domains/content/urls'
 import { findLivePageBySlug } from '@kobato/server/domains/pages/services/public-query'
 import { findLivePostBySlug } from '@kobato/server/domains/posts/services/single'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 export interface WebmentionTarget {
   type: 'post' | 'page'
@@ -68,7 +68,7 @@ export async function resolveWebmentionTarget(db: Database, rawTarget: string): 
 export async function resolveWebmentionTargetOrThrow(db: Database, rawTarget: string): Promise<WebmentionTarget> {
   const target = await resolveWebmentionTarget(db, rawTarget)
   if (target === null) {
-    throw new DomainError('NOT_FOUND', 'target is not a resource on this site')
+    throw new DomainError('NOT_FOUND', descriptorFor('webmentions.error.targetNotFound'))
   }
   return target
 }

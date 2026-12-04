@@ -10,8 +10,7 @@ import {
   snapshotAllBuckets,
   snapshotReservedBuckets,
 } from '@kobato/server/infra/cache/buckets'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export async function getAdminCacheStats(db: Database): Promise<AdminCacheStatsDto> {
   const [buckets, reserved] = await Promise.all([snapshotAllBuckets(), snapshotReservedBuckets(db)])

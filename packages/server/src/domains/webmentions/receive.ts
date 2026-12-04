@@ -15,7 +15,7 @@ import {
   type SourceMetadata,
 } from '@kobato/server/domains/webmentions/verify'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.receive')
@@ -33,7 +33,7 @@ export interface VerifiedSource {
 export async function verifyWebmentionSource(sourceUrl: string, targetCanonicalUrl: string): Promise<VerifiedSource> {
   const html = await fetchSourceHtml(sourceUrl)
   if (!sourceLinksToTarget(html, sourceUrl, targetCanonicalUrl)) {
-    throw new DomainError('BAD_REQUEST', 'source does not link to target')
+    throw new DomainError('BAD_REQUEST', descriptorFor('webmentions.error.sourceNotLinking'))
   }
   return { meta: extractSourceMetadata(html), type: classifyWebmentionType(html, sourceUrl, targetCanonicalUrl) }
 }

@@ -7,7 +7,7 @@ import type { z } from 'zod'
 import { type ErrorMessageDescriptor, type ErrorMessageParams, zodIssueParams } from '@kobato/api/contracts/primitives'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
-import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export type AuthFlowError = Extract<AuthFlowResult, { type: 'error' }>

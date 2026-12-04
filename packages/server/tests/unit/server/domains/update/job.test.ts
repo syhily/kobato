@@ -110,7 +110,7 @@ describe('update/job startUpdateJob', () => {
 
   it('localizes a pipeline descriptor on the failed status per request locale', async () => {
     const job = await loadJob()
-    const { descriptorFor } = await import('@kobato/server/infra/http/error-descriptor')
+    const { descriptorFor } = await import('@kobato/server/infra/http/errors')
     const { DomainError } = await import('@kobato/server/infra/http/errors')
     const gate = deferred<undefined>()
     pipelineMocks.runSelfUpdate.mockReturnValue(gate.promise)

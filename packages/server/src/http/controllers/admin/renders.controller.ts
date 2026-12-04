@@ -5,7 +5,7 @@ import { recordAuditEventFromContext } from '@kobato/server/domains/audit/servic
 import { reprojectBodyHtmlBatch } from '@kobato/server/domains/content/services/reproject-body-html'
 import { reindexSearchBatch } from '@kobato/server/domains/posts/services/search-reindex'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { KATEX_OPTIONS } from '@kobato/server/infra/lexical/katex'
 import katex from 'katex'
 

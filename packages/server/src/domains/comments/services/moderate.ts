@@ -26,8 +26,7 @@ import { sendApprovedComment, sendNewComment } from '@kobato/server/domains/comm
 import { decideOwnEdit } from '@kobato/server/domains/comments/services/policy'
 import { asCommentTarget } from '@kobato/server/domains/comments/services/shared'
 import { fireAndForgetNotify } from '@kobato/server/infra/email/admin-notification'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const adminLog = getLogger('comments.admin')
@@ -161,7 +160,7 @@ export async function applyOwnCommentEdit(db: Database, rid: string, newBody: st
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   if (existing.deleteRequestedAt !== null) {
     throw new DomainError('CONFLICT', descriptorFor('comments.error.deleteRequested'))
@@ -186,7 +185,7 @@ export async function editOwnComment(
 ) {
   const existing = await findCommentWithUserById(db, idFromString(rid))
   if (existing === null || !isCommentOwner(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   const updated = await applyOwnCommentEdit(db, rid, newBody)
   recordAuditEventFromContext(audit, {
@@ -206,7 +205,7 @@ export async function requestOwnCommentDeletion(
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null || !isCommentOwner(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   if (existing.deleteRequestedAt !== null) {
     return existing
@@ -219,7 +218,7 @@ export async function requestOwnCommentDeletion(
   })
   const updated = await findCommentWithUserById(db, id)
   if (updated === null) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   return updated
 }
@@ -228,7 +227,7 @@ export async function cancelOwnCommentDeletion(db: Database, rid: string, viewer
   const id = idFromString(rid)
   const existing = await findCommentWithUserById(db, id)
   if (existing === null || !isCommentOwner(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   const ok = await clearDeleteRequest(db, id, idFromString(viewer.id))
   if (!ok) {
@@ -241,7 +240,7 @@ export async function cancelOwnCommentDeletion(db: Database, rid: string, viewer
   })
   const updated = await findCommentWithUserById(db, id)
   if (updated === null) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   return updated
 }

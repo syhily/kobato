@@ -9,8 +9,7 @@ import {
 import { rescheduleWebmentionInbox } from '@kobato/server/domains/webmentions/inbox-scheduler'
 import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/webmentions/target'
 import { requireSourceKey } from '@kobato/server/domains/webmentions/verify'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export const INBOX_MAX_QUEUED = 5000
 export const INBOX_MAX_QUEUED_PER_SOURCE_HOST = 50

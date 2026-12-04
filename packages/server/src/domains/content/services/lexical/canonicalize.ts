@@ -4,8 +4,7 @@ import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { visitLexicalNodes } from '@kobato/api/floor/lexical/walk'
 import { SERVER_FILLED_NODE_FIELDS } from '@kobato/document/headless/artifacts'
 import { extractZodIssues } from '@kobato/server/domains/content/services/lexical/zod-issues'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { prerenderLexicalEditorState } from '@kobato/server/infra/lexical/lexical-prerender'
 
 export async function canonicalizeLexicalEditorState(input: unknown): Promise<LexicalEditorState> {

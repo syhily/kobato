@@ -4,8 +4,7 @@ import type { O2Client } from '@kobato/server/domains/observability/o2-client'
 import { observabilityConnectionFingerprint } from '@kobato/server/domains/observability/config'
 import { throwO2Failure } from '@kobato/server/domains/observability/errors'
 import { createO2Client } from '@kobato/server/domains/observability/o2-client'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import {
   isSecureObservabilityOrigin,
   normalizeObservabilityOrigin,

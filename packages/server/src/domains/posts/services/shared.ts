@@ -3,7 +3,7 @@ import type { PostMetaRow } from '@kobato/db/sqlite/types'
 import type { UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
 
 import { canEditPost, type ViewerIdentity } from '@kobato/server/domains/auth/rbac'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 
 export interface AdminPostsListResult {
   posts: AdminPostDto[]
@@ -21,9 +21,9 @@ export interface PostMetaWriteInput extends UpsertMetaInputBase {
 
 export function assertOwnPostOr404(meta: PostMetaRow | null, viewer?: ViewerIdentity): asserts meta is PostMetaRow {
   if (!meta) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   if (viewer && !canEditPost(viewer, meta)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
 }

@@ -2,7 +2,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { DomainErrorWire } from '@kobato/server/infra/http/errors'
 
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { domainErrorFromWire } from '@kobato/server/infra/http/errors'
+import { domainErrorFromWire, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { WorkerDomainError } from '@kobato/server/infra/image/process-worker'
 import { describe, expect, it } from 'vitest'
@@ -60,7 +60,7 @@ describe('worker domain errors — descriptor survives the clone', () => {
     const legacy = new WorkerDomainError('BAD_REQUEST', 'legacy worker failure')
     const rehydrated = domainErrorFromWire(wireFromWorkerError(legacy))
     expect(rehydrated).not.toBeNull()
-    expect(rehydrated!.descriptor).toBeUndefined()
+    expect(rehydrated!.descriptor).toEqual(rawMessageDescriptor('legacy worker failure'))
     expect(rehydrated!.message).toBe('legacy worker failure')
   })
 

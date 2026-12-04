@@ -1,6 +1,5 @@
 import { SLUG_MAX, SLUG_PATTERN } from '@kobato/api/floor/utils/slug'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
 
 export const RESERVED_SLUGS = new Set<string>([

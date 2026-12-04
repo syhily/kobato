@@ -23,8 +23,7 @@ import { isEquivalentToPublishedLatest } from '@kobato/server/domains/content/sc
 import { syncLibraryImageBlocks } from '@kobato/server/domains/content/services/image-sync'
 import { canonicalizeLexicalEditorState } from '@kobato/server/domains/content/services/lexical/canonicalize'
 import { snapshotMusicPlayerMeta } from '@kobato/server/domains/content/services/lexical/music-snapshot'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { computeBodyProjections, type BodyProjections } from '@kobato/server/infra/lexical/lexical-projection'
 import { getLogger, type Logger } from '@kobato/server/infra/logger'
 import { deriveSlug } from '@kobato/server/infra/slug/derive'
@@ -212,7 +211,7 @@ export async function loadDraftPreviewBySlug<TMeta, TPreview>(
 
 function mapMissingOwner(error: unknown): never {
   if (error instanceof MissingContentOwnerError) {
-    throw new DomainError('NOT_FOUND', error.message)
+    throw new DomainError('NOT_FOUND', rawMessageDescriptor(error.message))
   }
   throw error
 }

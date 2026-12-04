@@ -1,3 +1,4 @@
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 import type { WebmentionType } from '@kobato/server/domains/webmentions/classify'
@@ -15,8 +16,7 @@ import {
 import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
 import { verifyWebmentionSource } from '@kobato/server/domains/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('webmentions.reverify')
@@ -24,19 +24,24 @@ const log = getLogger('webmentions.reverify')
 export const REVERIFY_BATCH_SIZE = 10
 
 type VerifySuccess = { ok: true; meta: SourceMetadata; type: WebmentionType }
-type VerifyFailure = { ok: false; error: string }
+type VerifyFailure = { ok: false; error: string; descriptor?: ErrorMessageDescriptor }
 type VerifyOutcome = VerifySuccess | VerifyFailure
 
 async function checkRow(db: Database, row: WebmentionRow): Promise<VerifyOutcome> {
   const target = await resolveWebmentionTarget(db, row.targetUrl)
   if (target === null) {
-    return { ok: false, error: 'target is not a resource on this site' }
+    const descriptor = descriptorFor('webmentions.error.targetNotFound')
+    return { ok: false, error: descriptor.fallbackMessage, descriptor }
   }
   try {
     const { meta, type } = await verifyWebmentionSource(row.sourceUrl, target.canonicalUrl)
     return { ok: true, meta, type }
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : String(error),
+      ...(error instanceof DomainError ? { descriptor: error.descriptor } : {}),
+    }
   }
 }
 
@@ -86,7 +91,7 @@ export async function reverifyWebmention(db: Database, id: string): Promise<Webm
       count: 'manual',
       hideStreak: WEBMENTION_HIDE_STREAK,
     })
-    throw new DomainError('BAD_REQUEST', outcome.error)
+    throw new DomainError('BAD_REQUEST', outcome.descriptor ?? rawMessageDescriptor(outcome.error))
   }
   const updated = await applyWebmentionReverifySuccess(db, row.id, {
     ...outcome.meta,

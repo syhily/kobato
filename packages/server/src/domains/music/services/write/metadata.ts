@@ -4,8 +4,7 @@ import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { findAdminMusicRowById, findMusicById, updateMusic } from '@kobato/db/sqlite/operations/content/music'
 import { toAdminMusicDto } from '@kobato/server/domains/music/projection'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 
 export interface UpdateMusicMetadataInputs {
   id: number
@@ -25,7 +24,7 @@ export async function updateMusicMetadata(
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFound'))
   }
   if (viewer && viewer.role !== 'admin' && existing.uploaderId?.toString() !== viewer.id) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
 
   const updated = await updateMusic(db, input.id, {

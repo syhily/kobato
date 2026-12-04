@@ -5,7 +5,7 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 
 export function sectionWriteSchema(section: SettingsSection, meta: SectionMeta) {
   if (section === 'observability') {
@@ -21,7 +21,7 @@ export function validateSectionDefaults(meta: SectionMeta): Record<string, unkno
     const path = first ? first.path.join('.') : '<unknown>'
     throw new DomainError(
       'INTERNAL_SERVER_ERROR',
-      `${meta.scope} defaults invalid at \`${path}\`: ${first?.message ?? 'unknown reason'}`,
+      rawMessageDescriptor(`${meta.scope} defaults invalid at \`${path}\`: ${first?.message ?? 'unknown reason'}`),
     )
   }
   return unsafeCast<Record<string, unknown>>(check.data)

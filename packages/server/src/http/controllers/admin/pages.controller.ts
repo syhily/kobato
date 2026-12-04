@@ -16,7 +16,7 @@ import {
 } from '@kobato/server/domains/pages/services/mutate'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
 import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { formatWarningDescriptors } from '@kobato/server/http/translate-domain-error'
+import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const impl = implementAdmin(adminPagesContract)

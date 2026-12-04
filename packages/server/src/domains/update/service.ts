@@ -5,8 +5,7 @@ import { fetchLatestRelease } from '@kobato/server/domains/update/release'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { compareVersionTriples, parseVersionTriple } from '@kobato/server/infra/distribution/layout'
 import { evaluateSelfUpdateGate } from '@kobato/server/infra/distribution/self-update-gate'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export function isNewerVersion(latest: string, current: string): boolean {
   return compareVersionTriples(parseVersionTriple(latest), parseVersionTriple(current)) > 0

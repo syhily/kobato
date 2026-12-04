@@ -23,7 +23,7 @@ import { createBackup } from '@kobato/server/domains/backup/services/backup'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __setEnginePathsForTests } from '@kobato/server/infra/db/paths'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -521,7 +521,7 @@ describe('adminBackupRouter.uploadRestoreDecrypt', () => {
     try {
       stageBackup.mockImplementationOnce(async (source: unknown) => {
         destroyStageSource(source)
-        throw new ActionFailure(400, '备份归档中缺少内容数据库 kobato.db')
+        throw new ActionFailure(400, rawMessageDescriptor('备份归档中缺少内容数据库 kobato.db'))
       })
       await expect(
         call(

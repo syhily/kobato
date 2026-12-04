@@ -19,8 +19,7 @@ import { SlugOccupiedError, updateEntityMetaById } from '@kobato/db/sqlite/opera
 import { rescheduleScheduledPublish } from '@kobato/server/domains/content/scheduled-publish'
 import { resolveContentLanguage } from '@kobato/server/domains/content/schemas/meta-fields'
 import { rethrowSlugConflict } from '@kobato/server/domains/content/slug-conflict'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export interface EntityMutations<TInput extends UpsertMetaInputBase, TAdminDto> {

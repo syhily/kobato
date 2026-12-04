@@ -12,7 +12,7 @@ import {
 import { consumeToken, issueSignInLinkToken } from '@kobato/server/domains/auth/verification-tokens'
 import { resolveSiteOrigin } from '@kobato/server/domains/settings/site-origin'
 import { sendSignInLink } from '@kobato/server/infra/email/sender'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryOtpSendByEmailRateLimit, tryOtpSendRateLimit, tryRateLimit } from '@kobato/server/infra/rate-limit'
 

@@ -21,8 +21,7 @@ import {
   isRecord,
 } from '@kobato/server/domains/settings/services/section-patch'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 

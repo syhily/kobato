@@ -16,7 +16,7 @@ import {
   tarEntryHeader,
   tarPaddingSize,
 } from '@kobato/server/domains/backup/services/tar'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { ActionFailure, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -60,7 +60,7 @@ function isZeroBlock(buffer: Buffer, offset: number): boolean {
 
 export function unpackTar(buffer: Buffer): TarEntry[] {
   if (!isTarArchive(buffer)) {
-    throw new ActionFailure(400, '备份文件不是有效的归档格式')
+    throw new ActionFailure(400, rawMessageDescriptor('备份文件不是有效的归档格式'))
   }
   const entries: TarEntry[] = []
   let offset = 0
@@ -71,7 +71,7 @@ export function unpackTar(buffer: Buffer): TarEntry[] {
     const name = readCString(buffer.subarray(offset, offset + 100))
     const size = readOctal(buffer, offset + 124, 12)
     if (name === '' || Number.isNaN(size) || size < 0 || offset + TAR_BLOCK + size > buffer.length) {
-      throw new ActionFailure(400, '备份归档内容损坏')
+      throw new ActionFailure(400, rawMessageDescriptor('备份归档内容损坏'))
     }
     entries.push({ name, data: buffer.subarray(offset + TAR_BLOCK, offset + TAR_BLOCK + size) })
     offset += TAR_BLOCK + Math.ceil(size / TAR_BLOCK) * TAR_BLOCK
@@ -89,7 +89,7 @@ export function unpackBackupPayload(raw: Buffer): BackupPayload {
     const entries = unpackTar(raw)
     const content = entries.find((entry) => entry.name === 'kobato.db')
     if (content === undefined) {
-      throw new ActionFailure(400, '备份归档中缺少内容数据库 kobato.db')
+      throw new ActionFailure(400, rawMessageDescriptor('备份归档中缺少内容数据库 kobato.db'))
     }
     assertSqliteBackup(content.data)
     const analytics = entries.find((entry) => entry.name === 'analytics.duckdb')
@@ -109,7 +109,7 @@ export function unpackBackupPayload(raw: Buffer): BackupPayload {
 export async function assertBackupContainsAdmin(buffer: Buffer): Promise<void> {
   const { content } = unpackBackupPayload(extractBackupFile(buffer))
   if (content === null) {
-    throw new ActionFailure(400, '备份中不包含管理员账号')
+    throw new ActionFailure(400, rawMessageDescriptor('备份中不包含管理员账号'))
   }
   const dir = mkdtempSync(join(tmpdir(), 'kobato-restore-check-'))
   try {

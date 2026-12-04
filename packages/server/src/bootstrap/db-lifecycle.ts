@@ -53,7 +53,7 @@ import { resolveDatabasePath, resolveMigrationsRoot } from '@kobato/server/infra
 import { startQueryDiagnostics } from '@kobato/server/infra/db/query-diagnostics'
 import { readDevHostFlag, writeDevHostFlag } from '@kobato/server/infra/dev-host-state'
 import { invalidateMailTransportCache } from '@kobato/server/infra/email/sender'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import '@kobato/server/domains/analytics/services/batcher'
 import '@kobato/server/domains/analytics/services/pv-batcher'
 import '@kobato/server/domains/audit/services/batcher'

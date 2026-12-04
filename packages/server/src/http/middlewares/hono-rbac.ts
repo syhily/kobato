@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
-import { localizedHttpException } from '@kobato/server/http/localized-http-exception'
+import { localizedHttpException } from '@kobato/server/http/errors'
 import { createMiddleware } from 'hono/factory'
 
 export const requireRoleMw = (role: Role) =>

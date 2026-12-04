@@ -7,7 +7,6 @@ import type { RequestContext } from '@kobato/server/http/request-context'
 import type { Meta, RouterContract } from '@orpc/contract'
 import type { RateLimitMiddlewareOptions } from '@orpc/ratelimit'
 import type { StandardHandlerInterceptor } from '@orpc/server/standard'
-import type { z } from 'zod'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -20,14 +19,15 @@ import {
 } from '@kobato/server/domains/comments/services/comment-token'
 import { contractImplementer, type ContractImplementer } from '@kobato/server/http/contract-implementation'
 import {
-  apiErrorData,
-  codeForStatus,
-  summarizeApiError,
-  translateApiError,
-  translateDomainError,
-} from '@kobato/server/http/translate-domain-error'
-import { descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/error-descriptor'
-import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+  ActionFailure,
+  descriptorFor,
+  descriptorWireError,
+  DomainError,
+  isKnownError,
+  orpcErrorFromWire,
+  orpcValidationIssues,
+  toWireError,
+} from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import {
   BucketRateLimiter,
@@ -39,7 +39,7 @@ import {
   resourceRateLimiter,
 } from '@kobato/server/infra/rate-limit'
 import { ratelimit } from '@orpc/ratelimit'
-import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError, ValidationError } from '@orpc/server'
+import { COMMON_ERROR_STATUSES, ORPCError, os, TimeoutError } from '@orpc/server'
 import { RPC_DEFAULT_ALLOW_METHODS } from '@orpc/server/standard'
 
 export interface HandlerContext extends Omit<RequestContext, 'url' | 'cspNonce'> {
@@ -56,10 +56,6 @@ const root = os.$context<HandlerContext>()
 export type OrpcErrorCode = keyof typeof COMMON_ERROR_STATUSES
 
 export const DEFAULT_RPC_TIMEOUT_MS = 30_000
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
 
 export function kobatoRpcTimeoutMs(procedure: { '~orpc': { meta: Meta } }): number {
   return getKobatoMeta(procedure)?.requestTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS
@@ -98,10 +94,7 @@ export function localizedOrpcErrorDescriptor(
   descriptor: ErrorMessageDescriptor,
 ): ORPCError<OrpcErrorCode, unknown> {
   const translator = createServerTranslator(context.localization.locale)
-  return new ORPCError(code, {
-    message: translator.format(descriptor.messageKey, descriptor.params),
-    data: { descriptor },
-  })
+  return orpcErrorFromWire(descriptorWireError(COMMON_ERROR_STATUSES[code], code, descriptor, translator))
 }
 
 const domainErrorGuard = root.middleware(async ({ context, next }) => {
@@ -109,17 +102,13 @@ const domainErrorGuard = root.middleware(async ({ context, next }) => {
     return await next({})
   } catch (error) {
     if (error instanceof DomainError || error instanceof ActionFailure) {
-      const translator = createServerTranslator(context.localization.locale)
-      const translated = translateDomainError(error, translator)
-      if (translated.headers) {
-        new Headers(translated.headers).forEach((value, key) => {
+      const wire = toWireError(error, createServerTranslator(context.localization.locale))
+      if (wire.headers !== undefined) {
+        new Headers(wire.headers).forEach((value, key) => {
           context.responseHeaders.append(key, value)
         })
       }
-      throw new ORPCError(error instanceof DomainError ? error.code : codeForStatus(translated.status), {
-        message: summarizeApiError(translated, translator),
-        data: apiErrorData(translated),
-      })
+      throw orpcErrorFromWire(wire)
     }
     throw error
   }
@@ -132,29 +121,13 @@ export async function orpcInputValidationInterceptor<TOutput>(options: {
   try {
     return await options.next()
   } catch (error) {
-    if (!(error instanceof ORPCError) || !(error.cause instanceof ValidationError)) {
+    if (!isKnownError(error) || !(error instanceof ORPCError)) {
       throw error
     }
-    const data: unknown = error.data
-    const rawIssues: unknown = isRecord(data) ? data.issues : data
-    if (!Array.isArray(rawIssues)) {
+    if (orpcValidationIssues(error) === undefined) {
       throw error
     }
-    const issues = unsafeCast<readonly z.core.$ZodIssue[]>(rawIssues)
-    const translator = createServerTranslator(options.context.localization.locale)
-    const translated = translateApiError(
-      {
-        status: 400,
-        code: 'BAD_REQUEST',
-        message: ErrorMessages.INVALID_INPUT,
-        issues: zodIssuesToWire(issues, translator),
-      },
-      translator,
-    )
-    throw new ORPCError('BAD_REQUEST', {
-      message: summarizeApiError(translated, translator),
-      data: apiErrorData(translated),
-    })
+    throw orpcErrorFromWire(toWireError(error, createServerTranslator(options.context.localization.locale)))
   }
 }
 

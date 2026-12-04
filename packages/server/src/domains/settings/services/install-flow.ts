@@ -9,7 +9,7 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
-import { descriptorFor, messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor, messageDescriptor } from '@kobato/server/infra/http/errors'
 
 export interface InstallSeedInput {
   title: string

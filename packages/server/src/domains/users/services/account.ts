@@ -5,8 +5,7 @@ import { findUserById, PASSWORD_HASH_ROUNDS, updateUserById } from '@kobato/db/s
 import { deleteAllCredentials } from '@kobato/server/domains/auth/passkey/service'
 import { revokeAllSessionsOfUser } from '@kobato/server/domains/auth/services/sessions'
 import { revokeTokensFor } from '@kobato/server/domains/auth/verification-tokens'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import bcrypt from 'bcryptjs'
 
 export interface AccountProfileInput {

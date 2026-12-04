@@ -25,7 +25,7 @@ import { assertOwnPostOr404 } from '@kobato/server/domains/posts/services/shared
 import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
 import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { formatWarningDescriptors } from '@kobato/server/http/translate-domain-error'
+import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const RECENT_DRAFTS_LIMIT = 5

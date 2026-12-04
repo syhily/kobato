@@ -15,8 +15,7 @@ import {
 import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { messageDescriptor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, messageDescriptor, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 
 const SECTION_OUTPUT_SCHEMAS: Partial<Record<SettingsSection, z.ZodType>> = {
   assets: assetsLoaderShapeSchema,
@@ -31,7 +30,10 @@ function requireBundleSection<K extends keyof BlogSettingsBundle>(
 ): NonNullable<BlogSettingsBundle[K]> {
   const value = bundle[key]
   if (value === null) {
-    throw new DomainError('INTERNAL_SERVER_ERROR', `admin projection is missing the settings section (${key})`)
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      rawMessageDescriptor(`admin projection is missing the settings section (${key})`),
+    )
   }
   return value
 }
@@ -65,7 +67,9 @@ export function projectSectionForAdmin(
     const issueText = first === undefined ? '' : messageDescriptor(first.message).fallbackMessage
     throw new DomainError(
       'INTERNAL_SERVER_ERROR',
-      `admin projection shape validation failed (${section}): ${first?.path.join('.') ?? '<root>'} ${issueText}`,
+      rawMessageDescriptor(
+        `admin projection shape validation failed (${section}): ${first?.path.join('.') ?? '<root>'} ${issueText}`,
+      ),
     )
   }
   return result.data

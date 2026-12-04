@@ -1,6 +1,5 @@
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 

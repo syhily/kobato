@@ -7,8 +7,7 @@ import {
   releaseAssetsBaseUrl,
   updateFeedUrl,
 } from '@kobato/server/infra/distribution/update-feed'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface LatestRelease {
   tagName: string

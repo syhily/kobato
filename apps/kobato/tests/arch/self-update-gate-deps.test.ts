@@ -8,7 +8,7 @@ const ENTRY = 'packages/server/src/infra/distribution/self-update-gate.ts'
 const BANNED = [
   'packages/server/src/infra/config.ts',
   'packages/server/src/infra/i18n.ts',
-  'packages/server/src/infra/http/error-descriptor.ts',
+  'packages/server/src/infra/http/errors.ts',
   'packages/server/src/infra/logger.ts',
 ] as const
 
@@ -62,7 +62,7 @@ function importClosure(entry: string): Set<string> {
 }
 
 describe('server/infra/distribution/self-update-gate — zero-side-effect import contract', () => {
-  it('never reaches the config, translator or error-descriptor modules', () => {
+  it('never reaches the config, translator or wire-error modules', () => {
     const closure = importClosure(ENTRY)
 
     expect(closure.size).toBeGreaterThan(3)
@@ -82,7 +82,7 @@ describe('server/infra/distribution/self-update-gate — zero-side-effect import
       /import\s*\{[^}]*uiMessagesEnUS[^}]*\}\s*from\s*'@kobato\/api\/floor\/i18n\/messages\/ui\/en-US/,
     )
     expect(source).not.toContain('@kobato/server/infra/i18n')
-    expect(source).not.toContain('@kobato/server/infra/http/error-descriptor')
+    expect(source).not.toContain('@kobato/server/infra/http/errors')
   })
 
   it('keeps every gate reason parameter-free (so the baseline value is the fallback)', () => {

@@ -3,8 +3,7 @@ import {
   fontSplit,
   type FontSplitOutputFile,
 } from '@kobato/server/domains/fonts/vendor/napi-split'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('fonts.slice')

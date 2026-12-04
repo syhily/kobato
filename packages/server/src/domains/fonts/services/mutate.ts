@@ -9,8 +9,7 @@ import { deleteFontRowById, findFontById, findFontRowsByIds } from '@kobato/db/s
 import { findSettingByScope } from '@kobato/db/sqlite/operations/system/setting'
 import { deleteFontPackage } from '@kobato/server/domains/fonts/storage'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 async function readCurrentFonts(db: Database): Promise<FontsSettings> {
   const row = findSettingByScope(db, SECTION_REGISTRY.fonts.scope)

@@ -3,8 +3,7 @@ import { clearBrandingAsset, uploadBrandingAsset } from '@kobato/server/domains/
 import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { ActionFailure } from '@kobato/server/infra/http/errors'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('branding.controller')

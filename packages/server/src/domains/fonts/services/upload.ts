@@ -7,8 +7,7 @@ import { findFontByHash, toAdminFontDto } from '@kobato/server/domains/fonts/ser
 import { sliceFont } from '@kobato/server/domains/fonts/slice'
 import { deleteStaleFontPackage, fontCssKey, putFont, type FontPackageFile } from '@kobato/server/domains/fonts/storage'
 import { fontSplitAlgorithmVersion } from '@kobato/server/domains/fonts/vendor/napi-split'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createHash } from 'node:crypto'
 
 export function detectFontKind(buffer: Uint8Array): 'ttf' | 'otf' | null {

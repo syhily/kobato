@@ -1,7 +1,7 @@
 import { assetsValidationMessages, assetsWriteSchema } from '@kobato/api/floor/settings/sections/assets'
 import { securitySchema, securityValidationMessages } from '@kobato/api/floor/settings/sections/security'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { zodIssueToWire } from '@kobato/server/infra/http/error-descriptor'
+import { zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
@@ -11,7 +11,7 @@ function issueOf(
 ) {
   const parsed = schema.safeParse(input)
   expect(parsed.success).toBe(false)
-  return zodIssueToWire(unsafeCast<Parameters<typeof zodIssueToWire>[0]>(parsed.error!.issues[0]))
+  return zodIssuesToWire(unsafeCast<Parameters<typeof zodIssuesToWire>[0]>(parsed.error!.issues))[0]!
 }
 
 const VALID_ASSETS = {

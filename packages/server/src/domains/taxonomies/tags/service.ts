@@ -26,7 +26,7 @@ import {
   ensureUniqueOnUpdateTaxonomy,
   taxonomyNotFound,
 } from '@kobato/server/domains/taxonomies/shared'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { DomainError } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export function toAdminTagDto(row: TagRow, postCount: number): AdminTagDto {
@@ -90,7 +90,7 @@ export async function upsertAdminTag(
   }
 
   if (viewer && !hasAtLeast(viewer.role, 'admin')) {
-    throw new DomainError('FORBIDDEN', ErrorMessages.FORBIDDEN)
+    throw new DomainError('FORBIDDEN')
   }
 
   const existing = await findTagById(db, input.id)

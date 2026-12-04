@@ -3,7 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { rateLimitBucketMessages } from '@kobato/api/floor/settings/rate-limit-bucket'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { onErrorHandler } from '@kobato/server/http/errors'
-import { ActionFailure, DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { ActionFailure, descriptorFor, DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
@@ -106,9 +106,11 @@ describe('server/http/errors — onErrorHandler', () => {
   })
 
   it('translates an ActionFailure descriptor and keeps its issues on the wire', async () => {
-    const res = await run(new ActionFailure(429, ErrorMessages.INVALID_INPUT, [{ message: 'dup', path: ['a'] }]))
+    const res = await run(
+      new ActionFailure(429, descriptorFor('error.api.invalidInput'), [{ message: 'dup', path: ['a'] }]),
+    )
     expect(res.status).toBe(429)
-    expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR')
+    expect(res.body.error.code).toBe('TOO_MANY_REQUESTS')
     expect(res.body.error.message).toBe('输入数据无效：a：dup')
     expect(res.body.error.descriptor.messageKey).toBe('error.api.invalidInput')
     expect(res.body.error.issues?.[0]).toMatchObject({
@@ -120,7 +122,9 @@ describe('server/http/errors — onErrorHandler', () => {
   })
 
   it('appends ActionFailure headers onto the response', async () => {
-    const res = await run(new ActionFailure(429, 'slow down', undefined, { 'X-RateLimit': '100' }))
+    const res = await run(
+      new ActionFailure(429, rawMessageDescriptor('slow down'), undefined, { 'X-RateLimit': '100' }),
+    )
     expect(res.status).toBe(429)
     expect(res.header('X-RateLimit')).toBe('100')
     expect(res.body.error.message).toBe('slow down')
@@ -140,7 +144,7 @@ describe('server/http/errors — onErrorHandler', () => {
 
   it('localizes descriptor issues with their params, keeping path and fallback', async () => {
     const res = await run(
-      new DomainError('BAD_REQUEST', ErrorMessages.INVALID_INPUT, [
+      new DomainError('BAD_REQUEST', descriptorFor('error.api.invalidInput'), [
         {
           messageKey: 'admin.settings.rateLimit.error.windowMin',
           params: { min: 60 },
@@ -164,7 +168,7 @@ describe('server/http/errors — onErrorHandler', () => {
   })
 
   it('uses the custom legacy DomainError message unchanged', async () => {
-    const res = await run(new DomainError('FORBIDDEN', 'cannot do that'))
+    const res = await run(new DomainError('FORBIDDEN', rawMessageDescriptor('cannot do that')))
     expect(res.body.error.message).toBe('cannot do that')
     expect(res.body.error.descriptor.messageKey).toBe('error.api.rawMessage')
   })

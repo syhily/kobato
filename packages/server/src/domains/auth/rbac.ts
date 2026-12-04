@@ -1,7 +1,7 @@
 import type { SessionUser } from '@kobato/server/domains/auth/session-storage'
 
 import { hasAtLeast, type Role } from '@kobato/api/floor/auth/roles'
-import { ActionFailure, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export interface ViewerIdentity {
   id: string
@@ -10,7 +10,7 @@ export interface ViewerIdentity {
 
 export function requireUserRole(user: SessionUser | undefined, min: Role): asserts user is SessionUser {
   if (!user || !hasAtLeast(user.role, min)) {
-    throw new ActionFailure(403, ErrorMessages.FORBIDDEN)
+    throw new ActionFailure(403, descriptorFor('error.api.forbidden'))
   }
 }
 

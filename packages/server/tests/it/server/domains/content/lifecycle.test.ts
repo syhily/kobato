@@ -6,7 +6,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   emptyLexicalBody,
@@ -56,7 +56,7 @@ function makeAdapter(meta: FakeMeta | null) {
     findPublicMetaBySlug: () => meta,
     assertAccess(found: FakeMeta | null): asserts found is FakeMeta {
       if (found === null) {
-        throw new DomainError('NOT_FOUND', 'missing')
+        throw new DomainError('NOT_FOUND', rawMessageDescriptor('missing'))
       }
     },
     canPreviewDraft: () => true,

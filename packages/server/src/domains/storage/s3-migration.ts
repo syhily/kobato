@@ -28,8 +28,7 @@ import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/secret-encryption'
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   createS3BackendFromConfig,

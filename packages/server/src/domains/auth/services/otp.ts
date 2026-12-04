@@ -14,7 +14,7 @@ import {
 } from '@kobato/server/domains/auth/services/shared'
 import { issueOtpToken, verifyOtpToken } from '@kobato/server/domains/auth/verification-tokens'
 import { sendSignInOtp } from '@kobato/server/infra/email/sender'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
+import { descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import {
   tryOtpSendByEmailRateLimit,

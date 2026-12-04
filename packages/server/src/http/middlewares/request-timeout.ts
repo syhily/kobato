@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { MiddlewareHandler } from 'hono'
 
-import { localizedHttpException } from '@kobato/server/http/localized-http-exception'
+import { localizedHttpException } from '@kobato/server/http/errors'
 
 const DEFAULT_TIMEOUT_MS = 30_000
 

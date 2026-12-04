@@ -16,7 +16,7 @@ import {
   resolveSessionMaxAge,
   type SessionUser,
 } from '@kobato/server/domains/auth/session-storage'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 
 export interface SessionContext {
@@ -47,7 +47,10 @@ export async function establishLoginSession(
       userId: String(dbUser.id),
       email: dbUser.email,
     })
-    throw new DomainError('INTERNAL_SERVER_ERROR', 'establishLoginSession requires a user with a role')
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      rawMessageDescriptor('establishLoginSession requires a user with a role'),
+    )
   }
   if (options.revokeOtherSessions) {
     await revokeAllSessionsOfUser(db, dbUser.id)

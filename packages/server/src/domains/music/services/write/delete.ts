@@ -2,8 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 
 import { findMusicById, softDeleteMusic } from '@kobato/db/sqlite/operations/content/music'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { backendFor } from '@kobato/server/infra/storage/registry'
 
 export async function deleteMusic(db: Database, id: number, viewer?: ViewerIdentity): Promise<void> {
@@ -12,7 +11,7 @@ export async function deleteMusic(db: Database, id: number, viewer?: ViewerIdent
     throw new DomainError('NOT_FOUND', descriptorFor('music.error.notFound'))
   }
   if (viewer && viewer.role !== 'admin' && existing.uploaderId?.toString() !== viewer.id) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
 
   await Promise.allSettled([

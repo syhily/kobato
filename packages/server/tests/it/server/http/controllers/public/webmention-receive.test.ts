@@ -22,7 +22,7 @@ const mockFetch = installFetch()
 
 const INVALID_MESSAGE = 'Invalid webmention request: source and target must be valid http(s) URLs'
 const DISABLED_MESSAGE = 'This endpoint no longer accepts webmentions'
-const TARGET_NOT_FOUND_MESSAGE = 'target is not a resource on this site'
+const TARGET_NOT_FOUND_MESSAGE = 'target 不是本站上的资源'
 const RATE_LIMITED_MESSAGE = '请求过于频繁，请稍后再试。'
 
 const handler = new RPCHandler(webmentionPublicRouter)

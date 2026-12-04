@@ -7,8 +7,7 @@ import {
 } from '@kobato/server/domains/comments/services/likes'
 import { resolveMetricTarget, safeResolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
 import { implementPublic, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { tryLikeIncreaseRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementPublic(likesContract)

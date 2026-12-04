@@ -10,8 +10,7 @@ import {
 } from '@kobato/db/sqlite/operations/content/image'
 import { canEditImage, type ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import { toAdminImageDto } from '@kobato/server/domains/images/services/admin-read'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError, ErrorMessages } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
 import { StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
@@ -27,7 +26,7 @@ export async function deleteImage(db: Database, id: number, viewer?: ImageViewer
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
   if (viewer && !canEditImage(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
 
   try {
@@ -58,7 +57,7 @@ export async function updateImageNote(
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
   if (viewer && !canEditImage(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
   const updated = await updateImageNoteWithUploader(db, id, note)
   if (updated === null) {
@@ -77,7 +76,7 @@ export async function recalculateImageThumbhash(
     throw new DomainError('NOT_FOUND', descriptorFor('images.error.notFound'))
   }
   if (viewer && !canEditImage(viewer, existing)) {
-    throw new DomainError('NOT_FOUND', ErrorMessages.NOT_FOUND)
+    throw new DomainError('NOT_FOUND')
   }
 
   let buffer: Buffer

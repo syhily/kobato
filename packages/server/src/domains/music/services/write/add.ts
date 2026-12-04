@@ -20,8 +20,7 @@ import {
   MAX_AUDIO_BYTES,
   MAX_COVER_BYTES,
 } from '@kobato/server/domains/music/services/write/shared'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { processImageBuffer } from '@kobato/server/infra/image/process'
 import { getLogger } from '@kobato/server/infra/logger'
 import { activeBackend, backendFor } from '@kobato/server/infra/storage/registry'

@@ -5,7 +5,7 @@ import type { PostMetaWriteInput } from '@kobato/server/domains/posts/services/s
 
 import { makeEntityMutations } from '@kobato/server/domains/content/entities/mutate'
 import { postDescriptor } from '@kobato/server/domains/posts/descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
 
 const mutations = makeEntityMutations(postDescriptor)
 
@@ -20,7 +20,7 @@ export async function updatePostMeta(
   viewer?: ViewerIdentity,
 ): Promise<AdminPostDto> {
   if (input.id === undefined) {
-    throw new DomainError('BAD_REQUEST', 'updatePostMeta requires an id')
+    throw new DomainError('BAD_REQUEST', rawMessageDescriptor('updatePostMeta requires an id'))
   }
   return mutations.update(db, { ...input, id: input.id }, viewer)
 }

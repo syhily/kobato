@@ -33,8 +33,7 @@ import {
 } from '@kobato/db/sqlite/operations/engagement/notification-recipients'
 import { queueNotificationEmail } from '@kobato/server/domains/notifications/email'
 import { encodeNotificationDescriptor, resolveNotificationMessage } from '@kobato/server/domains/notifications/message'
-import { descriptorFor } from '@kobato/server/infra/http/error-descriptor'
-import { DomainError } from '@kobato/server/infra/http/errors'
+import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 const LIST_BODY_PREVIEW_LENGTH = 200
