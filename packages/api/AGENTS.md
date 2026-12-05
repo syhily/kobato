@@ -101,8 +101,10 @@ metadata of their own.
   (`settingsBundleShape`, `blogSettingsBundleShape`, each `satisfies Record<BundleKey, z.ZodType>`), and
   `adminSchemaOf(section)`. A new Section is its module, its line in the list, its registry row, and the two shape rows
   the pins force; the admin save union in `contracts/admin/settings.ts` is pinned to the rows the same way, so a missing
-  arm is a compile error. `settings/secret-masks.ts` is the mask-key vocabulary `SecretMasks` derives from — the secret
-  fields themselves are the server's (`@kobato/server/floor/settings/secrets`).
+  arm is a compile error. `settings/cache-bucket.ts` is the cache-bucket vocabulary — the prefix pattern, the TTL
+  bounds, and the reserved and protected prefixes — that the cache Section schema and the workspace's cache form both
+  read. `settings/secret-masks.ts` is the mask-key vocabulary `SecretMasks` derives from — the secret fields themselves
+  are the server's (`@kobato/server/floor/settings/secrets`).
 - `src/floor/sanitize/` — the isomorphic DOMPurify stack: per-strategy allowlists, the node engine (jsdom, the one node
   exception in the package) and the browser engine, `sanitizeHtmlString`, and `escape-html`. The client bundle swaps the
   node engine through the sanitize engine alias (`tools/pack/src/vite/sanitize-engine-alias.ts`,

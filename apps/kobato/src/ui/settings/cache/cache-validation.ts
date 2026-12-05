@@ -1,8 +1,12 @@
-import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
+import {
+  CACHE_PREFIX_PATTERN,
+  PROTECTED_CACHE_PREFIXES,
+  type CacheBucketId,
+} from '@kobato/api/floor/settings/cache-bucket'
 
 import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
-import { PREFIX_PATTERN, RESERVED_PREFIXES, SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
+import { SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
 
 export interface BucketDraft {
   prefix: string
@@ -34,10 +38,10 @@ export function validateBucket(
   if (trimmed.length === 0) {
     return t('admin.settings.cache.validation.prefixRequired')
   }
-  if (!PREFIX_PATTERN.test(trimmed)) {
+  if (!CACHE_PREFIX_PATTERN.test(trimmed)) {
     return t('admin.settings.cache.validation.prefixPattern')
   }
-  const reserved = RESERVED_PREFIXES.find((slot) => collides(trimmed, slot))
+  const reserved = PROTECTED_CACHE_PREFIXES.find((slot) => collides(trimmed, slot))
   if (reserved !== undefined) {
     return t('admin.settings.cache.validation.reserved', { prefix: reserved })
   }

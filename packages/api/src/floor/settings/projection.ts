@@ -2,47 +2,26 @@ import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/se
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
-import type { BackupSettings, CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
+import type {
+  AssetsSettings,
+  BackupSettings,
+  CommentsSettings,
+  MailSettings,
+  SettingsSectionPatch,
+} from '@kobato/api/floor/settings/types'
 
-interface RawBrandingRef {
-  etag?: string
-}
+type BrandingSlots = NonNullable<SettingsSectionPatch<'assets'>['branding']>
+type BrandingSlotSource = BrandingSlots[Exclude<keyof BrandingSlots, 'robotsTxt'>]
 
-function statusOf(ref: RawBrandingRef | undefined | null): BrandingSlotStatus {
+function statusOf(ref: BrandingSlotSource | undefined | null): BrandingSlotStatus {
   return { etag: typeof ref?.etag === 'string' ? ref.etag : '' }
 }
 
 export function projectAssetsForAdmin(
-  assets: {
-    asset: { host: string; scheme: 'http' | 'https' }
-    storage: {
-      enabled?: boolean
-      endpoint?: string
-      region?: string
-      bucket?: string
-      accessKeyId?: string
-      secretAccessKey?: string
-      forcePathStyle?: boolean
-      urlTemplate?: string
-    }
-    upload: { maxBytes?: number; jpegQuality?: number }
-    branding?: {
-      faviconSvg?: RawBrandingRef
-      faviconIco?: RawBrandingRef
-      appleTouchIcon?: RawBrandingRef
-      icon192?: RawBrandingRef
-      icon512?: RawBrandingRef
-      logoSvg?: RawBrandingRef
-      logoDarkSvg?: RawBrandingRef
-      logoLargeSvg?: RawBrandingRef
-      logoLargeDarkSvg?: RawBrandingRef
-      openGraph?: RawBrandingRef
-      blogPoster?: RawBrandingRef
-      blogPosterDark?: RawBrandingRef
-      defaultAvatar?: RawBrandingRef
-      defaultMusicCover?: RawBrandingRef
-      robotsTxt?: string
-    }
+  assets: Pick<AssetsSettings, 'asset'> & {
+    storage: NonNullable<SettingsSectionPatch<'assets'>['storage']>
+    upload: NonNullable<SettingsSectionPatch<'assets'>['upload']>
+    branding?: SettingsSectionPatch<'assets'>['branding']
   },
   secretAccessKeyMask?: string | null,
 ): AssetsLoaderShape {

@@ -1,7 +1,11 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { CACHE_DECLARATIONS } from '@kobato/api/floor/settings/cache-registry'
+import { CACHE_DECLARATIONS, FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+
+export const CACHE_PREFIX_PATTERN = /^[a-z0-9_-]+:$/i
+export const MIN_CACHE_TTL_SECONDS = 60 * 60
+export const MAX_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30
 
 export type CacheBucketId = (typeof CACHE_DECLARATIONS)[number]['id']
 
@@ -48,6 +52,7 @@ export type ReservedCacheBucketId = 'session' | 'rateLimit'
 
 export interface ReservedCacheBucket {
   id: ReservedCacheBucketId
+  prefix: string
   labelId: UiMessageId
   descriptionId: UiMessageId
 }
@@ -55,15 +60,24 @@ export interface ReservedCacheBucket {
 export const RESERVED_CACHE_BUCKETS: readonly ReservedCacheBucket[] = [
   {
     id: 'session',
+    prefix: 'session:',
     labelId: 'admin.cache.reserved.session.label',
     descriptionId: 'admin.cache.reserved.session.description',
   },
   {
     id: 'rateLimit',
+    prefix: 'rate-limit:',
     labelId: 'admin.cache.reserved.rateLimit.label',
     descriptionId: 'admin.cache.reserved.rateLimit.description',
   },
 ]
+
+export const RESERVED_CACHE_PREFIXES: readonly string[] = [
+  ...RESERVED_CACHE_BUCKETS.map((bucket) => bucket.prefix),
+  'avatar-status:',
+]
+
+export const PROTECTED_CACHE_PREFIXES: readonly string[] = [...RESERVED_CACHE_PREFIXES, ...FIXED_CACHE_PREFIXES]
 
 export interface CacheBucket {
   id: CacheBucketId

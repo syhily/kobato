@@ -2,13 +2,14 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import {
   CACHE_BUCKET_FALLBACKS,
+  CACHE_PREFIX_PATTERN,
+  MAX_CACHE_TTL_SECONDS,
+  MIN_CACHE_TTL_SECONDS,
+  PROTECTED_CACHE_PREFIXES,
   type TunableCacheBucketId,
   TUNABLE_CACHE_BUCKET_IDS,
 } from '@kobato/api/floor/settings/cache-bucket'
-import { FIXED_CACHE_PREFIXES } from '@kobato/api/floor/settings/cache-registry'
 import z from 'zod'
-
-export const RESERVED_CACHE_PREFIXES: readonly string[] = ['session:', 'rate-limit:', 'avatar-status:']
 
 export const cacheValidationMessages = {
   prefixFormat: 'admin.settings.cache.error.prefixFormat',
@@ -16,13 +17,9 @@ export const cacheValidationMessages = {
   reservedPrefix: 'admin.settings.cache.error.reservedPrefix',
 } as const satisfies Record<string, UiMessageId>
 
-const PREFIX_PATTERN = /^[a-z0-9_-]+:$/i
-const MIN_TTL_SECONDS = 60 * 60
-const MAX_TTL_SECONDS = 60 * 60 * 24 * 30
-
 const cacheBucketSchema = z.object({
-  prefix: z.string().trim().min(2).max(40).regex(PREFIX_PATTERN, cacheValidationMessages.prefixFormat),
-  ttlSeconds: z.coerce.number().int().min(MIN_TTL_SECONDS).max(MAX_TTL_SECONDS),
+  prefix: z.string().trim().min(2).max(40).regex(CACHE_PREFIX_PATTERN, cacheValidationMessages.prefixFormat),
+  ttlSeconds: z.coerce.number().int().min(MIN_CACHE_TTL_SECONDS).max(MAX_CACHE_TTL_SECONDS),
 })
 
 const tunableShape = {
@@ -31,8 +28,6 @@ const tunableShape = {
   avatar: cacheBucketSchema,
   searchResult: cacheBucketSchema,
 } satisfies Record<TunableCacheBucketId, typeof cacheBucketSchema>
-
-const PROTECTED_PREFIXES: readonly string[] = [...RESERVED_CACHE_PREFIXES, ...FIXED_CACHE_PREFIXES]
 
 export const cacheSchema = z
   .object({
@@ -68,7 +63,7 @@ export const cacheSchema = z
         }
       }
 
-      const reserved = PROTECTED_PREFIXES.find((slot) => {
+      const reserved = PROTECTED_CACHE_PREFIXES.find((slot) => {
         const entry = entries[i]
         if (entry === undefined) {
           return false
