@@ -1,38 +1,10 @@
+import type { ReactNode } from 'react'
+
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it, vi } from 'vitest'
-
-const mutate = vi.fn()
-const mutateAsync = vi.fn().mockResolvedValue(undefined)
-
-vi.mock('@tanstack/react-query', () => ({
-  useMutation: vi.fn(() => ({
-    mutate,
-    mutateAsync,
-    isPending: false,
-    isError: false,
-    isSuccess: false,
-  })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-autosave', () => ({
-  useAutosave: vi.fn(() => ({ forceFlush: vi.fn(), setBaseline: vi.fn() })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-local-draft', () => ({
-  useLocalDraft: vi.fn(() => ({ loadedDraft: null, clearDraft: vi.fn() })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-create-draft', () => ({
-  useCreateDraft: vi.fn(() => ({
-    sessionId: 'sess-1',
-    loadedDraft: null,
-    migrateToEditKey: vi.fn(),
-    clearDraft: vi.fn(),
-  })),
-}))
-
-import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
 
 import type { EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
@@ -59,7 +31,7 @@ function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
     localDraftConfig: {
-      keyPrefix: 'test-post',
+      keyPrefix: 'test-post:',
       broadcastName: 'test-post-broadcast',
       editType: 'post-edit',
       bodySchema: lexicalEditorStateSchema,
@@ -70,7 +42,7 @@ function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
       broadcastName: 'test-post-new-broadcast',
       createType: 'post-create',
       editType: 'post-edit',
-      editKeyPrefix: 'test-post',
+      editKeyPrefix: 'test-post:',
       bodySchema: lexicalEditorStateSchema,
     },
     upsertMetaFn: vi.fn(),
@@ -84,9 +56,17 @@ function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   }
 }
 
+function renderShell(args: UseEditorShellStateArgs<Meta, EntityLike>) {
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  return renderHook(() => useEditorShellState<Meta, EntityLike>(args), { wrapper })
+}
+
 describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surface', () => {
   it('returns the screen-level fields with sensible create-mode defaults', () => {
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(makeCreateArgs()))
+    const result = renderShell(makeCreateArgs())
 
     expect(result.meta).toEqual(emptyMeta)
     expect(result.body).toEqual(emptyLexicalBody())
@@ -103,7 +83,7 @@ describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surf
   })
 
   it('projects the toolbar view (pending flags, gating, persist handlers)', () => {
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(makeCreateArgs()))
+    const result = renderShell(makeCreateArgs())
     const { toolbar } = result
 
     expect(toolbar.isPending).toBe(false)
@@ -124,7 +104,7 @@ describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surf
   })
 
   it('projects the sidebar view (draft bindings, status, revision extras)', () => {
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(makeCreateArgs()))
+    const result = renderShell(makeCreateArgs())
     const { sidebar } = result
 
     expect(sidebar.draft).toEqual(emptyMeta)
@@ -138,7 +118,7 @@ describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surf
   })
 
   it('projects the dialog view (conflict state + adoption handlers)', () => {
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(makeCreateArgs()))
+    const result = renderShell(makeCreateArgs())
     const { dialog } = result
 
     expect(dialog.conflict).toBeNull()
@@ -151,7 +131,7 @@ describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surf
   it('canPersistMeta becomes true when the title is non-empty', () => {
     const args = makeCreateArgs()
     args.emptyMeta = { ...emptyMeta, title: 'Draft Title' }
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(args))
+    const result = renderShell(args)
     expect(result.toolbar.canPersistMeta).toBe(true)
   })
 
@@ -165,13 +145,13 @@ describe('ui/admin/editor-shell/useEditorShellState — create-mode initial surf
         publishedRevision: null,
       },
     }
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(args))
+    const result = renderShell(args)
     expect(result.dialog.baselineUpdatedAtMs).toBe(Date.parse('2026-07-01T00:00:00.000Z'))
   })
 
   it('adoptLocalDraft / adoptServerVersion / adoptRevisionFromHistory short-circuit in create mode', async () => {
     const args = makeCreateArgs()
-    const result = renderHook(() => useEditorShellState<Meta, EntityLike>(args))
+    const result = renderShell(args)
     await expect(result.dialog.adoptLocalDraft()).resolves.toBeUndefined()
     expect(() => result.dialog.adoptServerVersion()).not.toThrow()
     expect(() => result.sidebar.adoptRevisionFromHistory({ body: emptyLexicalBody(), revisionNo: 1 })).not.toThrow()

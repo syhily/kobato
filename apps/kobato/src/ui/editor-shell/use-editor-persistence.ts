@@ -1,22 +1,30 @@
 import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-import type { NavigateFunction } from 'react-router'
 
 import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
 import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
+import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { LocalDraftConfig } from '@/ui/editor-shell/drafts/use-local-draft'
 import type {
   ConflictFreezeSource,
-  EditorShellDetail,
+  EditorShellLocalConflict,
   EditorShellStatus,
   EntityLike,
-  UseEditorShellStateArgs,
+  RevisionLike,
+  UseEditorPersistenceArgs,
 } from '@/ui/editor-shell/editor-shell-types'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAutosave, type AutosaveFlushOutcome, type AutosaveStatus } from '@/ui/editor-shell/drafts/use-autosave'
+import { useLocalDraft, type StoredDraft } from '@/ui/editor-shell/drafts/use-local-draft'
+import {
+  armBannerLegs,
+  settleBannerLeg,
+  type ActionBannerKind,
+  type ActionBannerState,
+  type PendingBannerLegs,
+} from '@/ui/editor-shell/editor-shell-banner'
 import { deriveBaselineRevision, deriveBaselineUpdatedAtMs } from '@/ui/editor-shell/editor-shell-derived'
 import {
   planBodySave,
@@ -24,60 +32,50 @@ import {
   planDraftSave,
   planPublish,
   verdictBodySave,
+  type SaveBodyVerdict,
 } from '@/ui/editor-shell/editor-shell-persist-plan'
-import { useActionBanner } from '@/ui/editor-shell/use-action-banner'
-import { useEditorShellPersistConflict } from '@/ui/editor-shell/use-editor-shell-persist-conflict'
-import { useEditorShellPersistMutations } from '@/ui/editor-shell/use-editor-shell-persist-mutations'
-import { useEditorShellPersistRace } from '@/ui/editor-shell/use-editor-shell-persist-race'
+import { reduceStatus, errorMessageOf } from '@/ui/editor-shell/editor-shell-status'
 
-export interface EditorShellPersistDraft<TMeta> {
-  meta: TMeta
-  body: LexicalEditorState
+function useConflictLatch(args: {
+  loadedLocalDraft: StoredDraft<LexicalEditorState> | null
   initialBody: LexicalEditorState
-}
-
-export interface EditorShellPersistMutations<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
-  TEntity extends EntityLike,
-  TUpsertMetaInput,
-> {
-  upsertMetaFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['upsertMetaFn']
-  saveDraftFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['saveDraftFn']
-  publishFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['publishFn']
-  unpublishFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['unpublishFn']
-  buildUpsertMetaPayload: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['buildUpsertMetaPayload']
-  directSaveDraft: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['directSaveDraft']
-}
-
-export interface EditorShellPersistNotifications<TMeta> {
-  applyServerMeta: (meta: TMeta) => void
-  markMetaPublished: () => void
-  replaceBody: (body: LexicalEditorState, key: string) => void
-}
-
-export interface UseEditorShellPersistArgs<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
-  TEntity extends EntityLike,
-  TUpsertMetaInput = Record<string, unknown>,
-> {
-  detail?: EditorShellDetail<TEntity>
-  draft: EditorShellPersistDraft<TMeta>
-  localDraftConfig: LocalDraftConfig<LexicalEditorState>
-  mutations: EditorShellPersistMutations<TMeta, TEntity, TUpsertMetaInput>
-  metaDraftFromEntity: (entity: TEntity) => TMeta
-  notifications: EditorShellPersistNotifications<TMeta>
-  routing: {
-    editPath: (id: string) => string
-    navigate: NavigateFunction
+}): { conflict: EditorShellLocalConflict | null; resolveConflict: () => void } {
+  const { loadedLocalDraft, initialBody } = args
+  const [conflict, setConflict] = useState<EditorShellLocalConflict | null>(null)
+  const [conflictResolved, setConflictResolved] = useState(false)
+  const [lastConflictCheck, setLastConflictCheck] = useState({
+    loadedLocalDraft,
+    initialBody,
+    conflictResolved,
+  })
+  if (
+    lastConflictCheck.loadedLocalDraft !== loadedLocalDraft ||
+    lastConflictCheck.initialBody !== initialBody ||
+    lastConflictCheck.conflictResolved !== conflictResolved
+  ) {
+    setLastConflictCheck({ loadedLocalDraft, initialBody, conflictResolved })
+    if (
+      !conflictResolved &&
+      loadedLocalDraft !== null &&
+      !areLexicalEditorStatesEquivalent(loadedLocalDraft.body, initialBody)
+    ) {
+      setConflict({ localBody: loadedLocalDraft.body, localSavedAt: loadedLocalDraft.savedAt })
+    }
   }
-  createDraft: { migrateToEditKey: (id: string, token: string, body: LexicalEditorState) => void }
+
+  const resolveConflict = useCallback(() => {
+    setConflict(null)
+    setConflictResolved(true)
+  }, [])
+
+  return { conflict, resolveConflict }
 }
 
-export function useEditorShellPersist<
+export function useEditorPersistence<
   TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
   TEntity extends EntityLike,
   TUpsertMetaInput = Record<string, unknown>,
->(args: UseEditorShellPersistArgs<TMeta, TEntity, TUpsertMetaInput>) {
+>(args: UseEditorPersistenceArgs<TMeta, TEntity, TUpsertMetaInput>) {
   const { t } = useI18n()
   const { detail, draft, localDraftConfig, mutations, metaDraftFromEntity, notifications, routing, createDraft } = args
   const { meta, body, initialBody } = draft
@@ -93,53 +91,59 @@ export function useEditorShellPersist<
   )
   const [serverPublishedAtIso, setServerPublishedAtIso] = useState<string | null>(detail?.entity.publishedAt ?? null)
 
-  const {
-    banner: previewBanner,
-    begin: beginActionBanner,
-    noteLeg: noteActionLegSucceeded,
-    cancel: cancelActionBanner,
-    dismiss: dismissPreviewBanner,
-  } = useActionBanner()
+  const [banner, setBanner] = useState<ActionBannerState | null>(null)
+  const pendingBannerLegsRef = useRef<PendingBannerLegs | null>(null)
+  const beginActionBanner = useCallback((kind: ActionBannerKind, legs: number) => {
+    pendingBannerLegsRef.current = armBannerLegs(kind, legs)
+  }, [])
+  const noteActionLegSucceeded = useCallback((slug: string) => {
+    const settled = settleBannerLeg(pendingBannerLegsRef.current, slug)
+    pendingBannerLegsRef.current = settled.pending
+    if (settled.banner !== null) {
+      setBanner(settled.banner)
+    }
+  }, [])
+  const cancelActionBanner = useCallback(() => {
+    pendingBannerLegsRef.current = null
+  }, [])
+  const dismissPreviewBanner = useCallback(() => setBanner(null), [])
 
-  const { expectedToken, latestRevision, publishedRevision, serverConflicted, updateAfterSave, noteServerConflict } =
-    useEditorShellPersistRace(detail)
+  const [expectedToken, setExpectedToken] = useState<string | null>(
+    () => deriveBaselineRevision(detail)?.clientRevisionToken ?? null,
+  )
+  const [latestRevision, setLatestRevision] = useState<RevisionLike | null>(() => detail?.latestRevision ?? null)
+  const [publishedRevision, setPublishedRevision] = useState<RevisionLike | null>(
+    () => detail?.publishedRevision ?? null,
+  )
+  const [serverConflicted, setServerConflicted] = useState(false)
 
-  const { conflict, clearLocalDraft, resolveConflict } = useEditorShellPersistConflict({
-    localDraftConfig,
+  const updateAfterSave = useCallback((revision: RevisionLike) => {
+    setServerConflicted(false)
+    setExpectedToken(revision.clientRevisionToken)
+    setLatestRevision(revision)
+    if (revision.status === 'published') {
+      setPublishedRevision(revision)
+    }
+  }, [])
+
+  const noteServerConflict = useCallback(() => setServerConflicted(true), [])
+
+  const { loadedDraft: loadedLocalDraft, clearDraft: clearLocalDraft } = useLocalDraft(localDraftConfig, {
     entityId: isEditing ? detail.entity.id : null,
     clientRevisionToken: expectedToken,
     body,
     disabled: !isEditing,
-    initialBody,
   })
+
+  const { conflict, resolveConflict } = useConflictLatch({ loadedLocalDraft, initialBody })
 
   const freeze: ConflictFreezeSource | null = conflict !== null ? 'local' : serverConflicted ? 'server' : null
 
   const manualSaveBodyRef = useRef<LexicalEditorState | null>(null)
-
   const publishedAtBeforePublishRef = useRef<string | null>(null)
-
-  const handleBodySavedRef = useRef<(payload: SaveBodyOutput) => void>(() => undefined)
-
-  const { upsertMetaMutation, saveDraftMutation, publishMutation, unpublishMutation, isSubmittingAny } =
-    useEditorShellPersistMutations({
-      upsertMetaFn,
-      saveDraftFn,
-      publishFn,
-      unpublishFn,
-      metaDraftFromEntity,
-      applyServerMeta,
-      markMetaPublished,
-      setStatus,
-      setDisplaySaveAtMs,
-      setServerPublishedAtIso,
-      noteActionLegSucceeded,
-      cancelActionBanner,
-      dismissPreviewBanner,
-      manualSaveBodyRef,
-      publishedAtBeforePublishRef,
-      handleBodySavedRef,
-    })
+  const bodySavedRef = useRef<(payload: SaveBodyOutput) => SaveBodyVerdict>(() => {
+    throw new Error('the body-saved verdict was read before the hook synced it')
+  })
 
   const [isCreating, setIsCreating] = useState(false)
 
@@ -154,10 +158,10 @@ export function useEditorShellPersist<
           body: snapshot,
           expectedClientRevisionToken: expectedToken,
         })
-        handleBodySavedRef.current(result)
-        return verdictBodySave(result).kind === 'conflict' ? 'conflict' : 'saved'
+        const verdict = bodySavedRef.current(result)
+        return verdict.kind === 'conflict' ? 'conflict' : 'saved'
       } catch (error) {
-        throw new Error(error instanceof Error ? error.message : t('admin.editor.persist.saveFailed'), {
+        throw new Error(errorMessageOf(error, t('admin.editor.persist.saveFailed')), {
           cause: error,
         })
       }
@@ -166,6 +170,74 @@ export function useEditorShellPersist<
   )
 
   const [openingBaseline] = useState<LexicalEditorState | null>(() => (isEditing ? body : null))
+
+  const noteError = useCallback(
+    (error: unknown) => {
+      manualSaveBodyRef.current = null
+      setStatus({ kind: 'error', message: errorMessageOf(error, t('admin.editor.persist.saveFailed')) })
+      cancelActionBanner()
+    },
+    [cancelActionBanner, t],
+  )
+
+  const noteEntitySaved = useCallback(
+    (saved: TEntity, afterSaved: () => void) => {
+      setStatus((prev) => reduceStatus(prev, { kind: 'saved', at: new Date() }))
+      applyServerMeta(metaDraftFromEntity(saved))
+      setServerPublishedAtIso(saved.publishedAt)
+      const saveMs = Date.parse(saved.updatedAt)
+      if (!Number.isNaN(saveMs)) {
+        setDisplaySaveAtMs(saveMs)
+      }
+      afterSaved()
+    },
+    [applyServerMeta, metaDraftFromEntity],
+  )
+
+  const noteMetaSaved = useCallback(
+    (saved: TEntity) => noteEntitySaved(saved, () => noteActionLegSucceeded(saved.slug)),
+    [noteEntitySaved, noteActionLegSucceeded],
+  )
+
+  const noteUnpublishSaved = useCallback(
+    (saved: TEntity) => noteEntitySaved(saved, dismissPreviewBanner),
+    [noteEntitySaved, dismissPreviewBanner],
+  )
+
+  const upsertMetaMutation = useMutation({
+    mutationFn: upsertMetaFn,
+    onSuccess: (saved) => noteMetaSaved(saved),
+    onError: (error) => noteError(error),
+  })
+  const saveDraftMutation = useMutation({
+    mutationFn: saveDraftFn,
+    onSuccess: (payload) => bodySavedRef.current(payload),
+    onError: (error) => noteError(error),
+  })
+  const publishMutation = useMutation({
+    mutationFn: publishFn,
+    onSuccess: (payload) => {
+      bodySavedRef.current(payload)
+      if (payload.status === 'saved') {
+        markMetaPublished()
+      }
+    },
+    onError: (error) => {
+      setServerPublishedAtIso(publishedAtBeforePublishRef.current)
+      noteError(error)
+    },
+  })
+  const unpublishMutation = useMutation({
+    mutationFn: unpublishFn,
+    onSuccess: (saved) => noteUnpublishSaved(saved),
+    onError: (error) => noteError(error),
+  })
+
+  const isSubmittingAny =
+    upsertMetaMutation.isPending ||
+    saveDraftMutation.isPending ||
+    publishMutation.isPending ||
+    unpublishMutation.isPending
 
   const { setBaseline } = useAutosave({
     body,
@@ -176,11 +248,7 @@ export function useEditorShellPersist<
       if (autosaveStatus.kind === 'saving') {
         setStatus({ kind: 'saving' })
       } else if (autosaveStatus.kind === 'saved') {
-        setStatus((prev) =>
-          prev.kind === 'warning' || prev.kind === 'conflict'
-            ? prev
-            : { kind: 'saved', at: new Date(autosaveStatus.at) },
-        )
+        setStatus((prev) => reduceStatus(prev, { kind: 'saved', at: new Date(autosaveStatus.at) }))
       } else if (autosaveStatus.kind === 'retrying') {
         setStatus({ kind: 'error', message: autosaveStatus.message })
       }
@@ -188,14 +256,14 @@ export function useEditorShellPersist<
   })
 
   const noteBodySaved = useCallback(
-    (payload: SaveBodyOutput) => {
+    (payload: SaveBodyOutput): SaveBodyVerdict => {
       const plan = planBodySave(payload, manualSaveBodyRef.current, new Date())
       if (plan.kind === 'conflict') {
         manualSaveBodyRef.current = null
         noteServerConflict()
         setStatus({ kind: 'conflict', expectedToken: plan.expectedToken })
         cancelActionBanner()
-        return
+        return { kind: 'conflict', expectedToken: plan.expectedToken }
       }
       if (plan.consumePendingSnapshot && manualSaveBodyRef.current !== null) {
         setBaseline(manualSaveBodyRef.current)
@@ -206,16 +274,16 @@ export function useEditorShellPersist<
       if (!Number.isNaN(saveMs)) {
         setDisplaySaveAtMs(saveMs)
       }
-      const slugForBanner = meta.slug.trim() === '' ? (detail?.entity.slug ?? '') : meta.slug.trim()
-      noteActionLegSucceeded(slugForBanner)
+      noteActionLegSucceeded(meta.slug.trim() === '' ? (detail?.entity.slug ?? '') : meta.slug.trim())
       updateAfterSave(plan.revision)
       setLastSavedBody(plan.revision.body)
+      return verdictBodySave(payload)
     },
     [meta.slug, detail, cancelActionBanner, noteActionLegSucceeded, updateAfterSave, noteServerConflict, setBaseline],
   )
 
   useEffect(() => {
-    handleBodySavedRef.current = noteBodySaved
+    bodySavedRef.current = noteBodySaved
   })
 
   const persistCreate = useCallback(async () => {
@@ -232,7 +300,7 @@ export function useEditorShellPersist<
     } catch (error) {
       setStatus({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('admin.editor.persist.saveFailed'),
+        message: errorMessageOf(error, t('admin.editor.persist.saveFailed')),
       })
       setIsCreating(false)
       return
@@ -248,27 +316,20 @@ export function useEditorShellPersist<
     } catch (error) {
       setStatus({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('admin.editor.persist.saveBodyFailed'),
+        message: errorMessageOf(error, t('admin.editor.persist.saveBodyFailed')),
       })
       setIsCreating(false)
       void navigate(editPath(savedEntity.id), { replace: true })
       return
     }
-    const verdict = verdictBodySave(draftResult)
+    const verdict = bodySavedRef.current(draftResult)
     if (verdict.kind === 'conflict') {
-      noteServerConflict()
-      setStatus({ kind: 'conflict', expectedToken: verdict.expectedToken })
       setIsCreating(false)
       void navigate(editPath(savedEntity.id), { replace: true })
       return
     }
 
     createDraft.migrateToEditKey(savedEntity.id, verdict.revision.clientRevisionToken, body)
-    setLastSavedBody(verdict.revision.body)
-
-    setStatus(
-      verdict.warning !== undefined ? { kind: 'warning', message: verdict.warning } : { kind: 'saved', at: new Date() },
-    )
     setIsCreating(false)
     void navigate(editPath(savedEntity.id), { replace: true })
   }, [
@@ -280,7 +341,6 @@ export function useEditorShellPersist<
     directSaveDraft,
     createDraft,
     buildUpsertMetaPayload,
-    noteServerConflict,
     editPath,
     navigate,
     t,
@@ -373,14 +433,14 @@ export function useEditorShellPersist<
         expectedClientRevisionToken: expectedToken,
         force: true,
       })
-      handleBodySavedRef.current(result)
-      if (verdictBodySave(result).kind === 'saved') {
+      const verdict = bodySavedRef.current(result)
+      if (verdict.kind === 'saved') {
         setBaseline(conflict.localBody)
       }
     } catch (error) {
       setStatus({
         kind: 'error',
-        message: error instanceof Error ? error.message : t('admin.editor.persist.saveFailed'),
+        message: errorMessageOf(error, t('admin.editor.persist.saveFailed')),
       })
     }
   }, [conflict, isEditing, detail, expectedToken, directSaveDraft, setBaseline, replaceBody, resolveConflict, t])
@@ -416,7 +476,7 @@ export function useEditorShellPersist<
     status,
     displaySaveAtMs,
     isBodyDirty,
-    previewBanner,
+    previewBanner: banner,
     dismissPreviewBanner,
     isPending,
     isSavingDraft,

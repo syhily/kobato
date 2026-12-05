@@ -1,61 +1,22 @@
-import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { act } from '@testing-library/react'
-import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
 // @vitest-environment happy-dom
+
+import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
+import type { ReactNode } from 'react'
+
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
+import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
+import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook } from '@testing-library/react'
+import { deferredQueue, settleMicrotasks } from '@tests/utils/deferred-promise'
+import { flushDraftStorage, resetDraftDb, seedDraft } from '@tests/utils/draft-db'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const mutate = vi.fn()
-const mutateAsync = vi.fn().mockResolvedValue(undefined)
-
-vi.mock('@tanstack/react-query', () => ({
-  useMutation: vi.fn(() => ({
-    mutate,
-    mutateAsync,
-    isPending: false,
-    isError: false,
-    isSuccess: false,
-  })),
-}))
-
-const autosaveMockReturns = vi.hoisted(() => ({ forceFlush: vi.fn(), setBaseline: vi.fn() }))
-
-vi.mock('@/ui/editor-shell/drafts/use-autosave', () => ({
-  useAutosave: vi.fn(() => autosaveMockReturns),
-}))
-
-const localDraftState = vi.hoisted(() => ({
-  loadedDraft: null as { body: unknown; savedAt: number } | null,
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-local-draft', () => ({
-  useLocalDraft: vi.fn(() => ({ loadedDraft: localDraftState.loadedDraft, clearDraft: vi.fn() })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-create-draft', () => ({
-  useCreateDraft: vi.fn(() => ({
-    sessionId: 'sess-1',
-    loadedDraft: null,
-    migrateToEditKey: vi.fn(),
-    clearDraft: vi.fn(),
-  })),
-}))
-
-vi.mock('@/ui/editor-shell/use-editor-shell-layout', () => ({
-  useEditorShellLayout: vi.fn(() => ({
-    metaOpen: true,
-    setMetaOpen: vi.fn(),
-    isLg: true,
-  })),
-}))
-
-vi.mock('@/ui/editor-shell/use-editor-keyboard-shortcuts', () => ({
-  useEditorKeyboardShortcuts: vi.fn(),
-}))
-
-import { lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
 
 import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
+import { DRAFT_STORAGE_VERSION } from '@/ui/editor-shell/drafts/draft-store'
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
 
 interface Meta {
@@ -66,6 +27,22 @@ interface Meta {
 }
 
 const emptyMeta: Meta = { title: '', slug: '', published: false, publishedAt: '' }
+
+function makeRevision(overrides: Partial<AdminRevisionDto> = {}): AdminRevisionDto {
+  return {
+    id: 'rev-1',
+    revisionNo: 1,
+    status: 'draft',
+    body: emptyLexicalBody(),
+    imageSources: [],
+    headings: [],
+    authorId: null,
+    clientRevisionToken: 'tok-1',
+    createdAt: '2026-07-10T00:00:00.000Z',
+    updatedAt: '2026-07-10T00:00:00.000Z',
+    ...overrides,
+  }
+}
 
 function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   return {
@@ -79,7 +56,7 @@ function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
     localDraftConfig: {
-      keyPrefix: 'test-post',
+      keyPrefix: 'test-post:',
       broadcastName: 'test-post-broadcast',
       editType: 'post-edit',
       bodySchema: lexicalEditorStateSchema,
@@ -90,7 +67,7 @@ function makeCreateArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
       broadcastName: 'test-post-new-broadcast',
       createType: 'post-create',
       editType: 'post-edit',
-      editKeyPrefix: 'test-post',
+      editKeyPrefix: 'test-post:',
       bodySchema: lexicalEditorStateSchema,
     },
     upsertMetaFn: vi.fn(),
@@ -122,70 +99,102 @@ function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   }
 }
 
+function makeEditArgsWithBaseline(): UseEditorShellStateArgs<Meta, EntityLike> {
+  const args = makeEditArgs()
+  return {
+    ...args,
+    detail: {
+      entity: { id: 'post-1', slug: 'hello-world', updatedAt: '2026-07-01T00:00:00.000Z', publishedAt: null },
+      latestRevision: makeRevision({ body: emptyLexicalBody(), clientRevisionToken: 'tok-1' }),
+      publishedRevision: null,
+    },
+  }
+}
+
+interface ShellHarness {
+  result: { current: ReturnType<typeof useEditorShellState<Meta, EntityLike>> }
+  rerender: (props: { args: UseEditorShellStateArgs<Meta, EntityLike> }) => void
+}
+
+function renderShell(args: UseEditorShellStateArgs<Meta, EntityLike>): ShellHarness {
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const harness = renderHook(
+    (props: { args: UseEditorShellStateArgs<Meta, EntityLike> }) => useEditorShellState<Meta, EntityLike>(props.args),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{wrapWithI18n(children)}</QueryClientProvider>
+      ),
+      initialProps: { args },
+    },
+  )
+  return { result: harness.result, rerender: harness.rerender }
+}
+
+beforeEach(async () => {
+  await resetDraftDb()
+  vi.useFakeTimers()
+  stubMatchMedia()
+  FakeBroadcastChannel.instances.length = 0
+  vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel)
+})
+
 describe('ui/admin/editor-shell/useEditorShellState — client re-renders', () => {
   it('create mode survives re-renders with a referentially stable initialBody', () => {
-    const { result, rerender } = renderHook(() => useEditorShellState<Meta, EntityLike>(makeCreateArgs()))
+    const args = makeCreateArgs()
+    const { result, rerender } = renderShell(args)
     const firstBody = result.current.initialBody
-    rerender()
-    rerender()
+    rerender({ args })
+    rerender({ args })
     expect(result.current.initialBody).toBe(firstBody)
     expect(result.current.dialog.conflict).toBeNull()
   })
 
   it('edit mode with zero revisions survives re-renders with a referentially stable initialBody', () => {
-    const { result, rerender } = renderHook(() => useEditorShellState<Meta, EntityLike>(makeEditArgs()))
+    const args = makeEditArgs()
+    const { result, rerender } = renderShell(args)
     const firstBody = result.current.initialBody
-    rerender()
-    rerender()
+    rerender({ args })
+    rerender({ args })
     expect(result.current.initialBody).toBe(firstBody)
     expect(result.current.dialog.conflict).toBeNull()
   })
 })
 
 describe('ui/admin/editor-shell/useEditorShellState — adoptLocalDraft (V3-04)', () => {
-  beforeEach(() => {
-    localDraftState.loadedDraft = null
-    autosaveMockReturns.setBaseline.mockClear()
-    autosaveMockReturns.forceFlush.mockClear()
-  })
-
   it('advances the autosave baseline after adopting a local draft so the next tick does not re-send it', async () => {
     const localBody = lexicalBodyWith([lexicalParagraph('local draft')])
-    const directSaveDraft = vi.fn().mockResolvedValue({
-      status: 'saved',
-      revision: {
-        id: 'rev-2',
-        revisionNo: 1,
-        status: 'draft',
-        body: localBody,
-        imageSources: [],
-        headings: [],
-        authorId: null,
-        clientRevisionToken: 'tok-2',
-        createdAt: '2026-07-10T00:00:00.000Z',
-        updatedAt: '2026-07-10T00:00:00.000Z',
-      },
+    const directSave = deferredQueue<SaveBodyOutput>()
+    const args = { ...makeEditArgsWithBaseline(), directSaveDraft: directSave.caller }
+    await seedDraft({
+      key: 'test-post:post-1:tok-1',
+      type: 'post-edit',
+      body: localBody,
+      savedAt: 123,
+      version: DRAFT_STORAGE_VERSION,
     })
-    const args = { ...makeEditArgs(), directSaveDraft }
-    const { result, rerender } = renderHook(() => useEditorShellState<Meta, EntityLike>(args))
-
-    localDraftState.loadedDraft = { body: localBody, savedAt: 123 }
-    rerender()
+    const { result } = renderShell(args)
+    await flushDraftStorage()
 
     expect(result.current.dialog.conflict).toEqual({ localBody, localSavedAt: 123 })
 
     await act(async () => {
-      await result.current.dialog.adoptLocalDraft()
+      const adoption = result.current.dialog.adoptLocalDraft()
+      directSave.shift().resolve({ status: 'saved', revision: makeRevision({ id: 'rev-2', body: localBody }) })
+      await adoption
+      await settleMicrotasks()
     })
 
-    expect(directSaveDraft).toHaveBeenCalledWith({
+    expect(directSave.caller.mock.calls[0]?.[0]).toEqual({
       id: 'post-1',
       body: localBody,
-      expectedClientRevisionToken: null,
+      expectedClientRevisionToken: 'tok-1',
       force: true,
     })
-    expect(autosaveMockReturns.setBaseline).toHaveBeenCalledTimes(1)
-    expect(autosaveMockReturns.setBaseline).toHaveBeenCalledWith(localBody)
-    expect(result.current.body).toBe(localBody)
+    expect(result.current.body).toEqual(localBody)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000)
+    })
+    expect(directSave.caller).toHaveBeenCalledTimes(1)
   })
 })

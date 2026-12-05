@@ -1,71 +1,28 @@
 // @vitest-environment happy-dom
 
-import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
-import { act } from '@testing-library/react'
-import { renderHookWithI18n as renderHook } from '@tests/utils/i18n-render'
-import { describe, expect, it, vi } from 'vitest'
-
-interface MutationSlot {
-  onSuccess?: (data: unknown) => void
-  onError?: (error: Error) => void
-}
-
-const slots: MutationSlot[] = []
-let useMutationCalls = 0
-
-vi.mock('@tanstack/react-query', () => ({
-  useMutation: vi.fn((config: MutationSlot) => {
-    slots[useMutationCalls % 4] = config
-    useMutationCalls += 1
-    return {
-      mutate: vi.fn(),
-      mutateAsync: vi.fn().mockResolvedValue(undefined),
-      isPending: false,
-      isError: false,
-      isSuccess: false,
-    }
-  }),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-autosave', () => ({
-  useAutosave: vi.fn(() => ({ forceFlush: vi.fn(), setBaseline: vi.fn() })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-local-draft', () => ({
-  useLocalDraft: vi.fn(() => ({ loadedDraft: null, clearDraft: vi.fn() })),
-}))
-
-vi.mock('@/ui/editor-shell/drafts/use-create-draft', () => ({
-  useCreateDraft: vi.fn(() => ({
-    sessionId: 'sess-1',
-    loadedDraft: null,
-    migrateToEditKey: vi.fn(),
-    clearDraft: vi.fn(),
-  })),
-}))
-
-vi.mock('@/ui/editor-shell/use-editor-shell-layout', () => ({
-  useEditorShellLayout: vi.fn(() => ({
-    metaOpen: true,
-    setMetaOpen: vi.fn(),
-    isLg: true,
-  })),
-}))
-
-vi.mock('@/ui/editor-shell/use-editor-keyboard-shortcuts', () => ({
-  useEditorKeyboardShortcuts: vi.fn(),
-}))
-
 import type { AdminRevisionDto, SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
+import type { ReactNode } from 'react'
 
-import { emptyLexicalBody } from '@kobato/document/tests/utils/lexical'
+import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
+import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/document/tests/utils/lexical'
+import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
+import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook } from '@testing-library/react'
+import {
+  deferredQueue,
+  runCommand,
+  settleMicrotasks,
+  type Deferred,
+  type DeferredQueue,
+} from '@tests/utils/deferred-promise'
+import { resetDraftDb } from '@tests/utils/draft-db'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { EditorShellDetail, EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
+import type { EntityLike, UseEditorShellStateArgs } from '@/ui/editor-shell/editor-shell-types'
 
-import { useAutosave } from '@/ui/editor-shell/drafts/use-autosave'
 import { useEditorShellState } from '@/ui/editor-shell/use-editor-shell-state'
-
-const useAutosaveMock = vi.mocked(useAutosave)
 
 interface Meta {
   title: string
@@ -75,6 +32,14 @@ interface Meta {
 }
 
 const emptyMeta: Meta = { title: '', slug: '', published: false, publishedAt: '' }
+
+type Entity = EntityLike
+
+interface FreezeLegs {
+  upsertMeta: DeferredQueue<Entity>
+  saveDraft: DeferredQueue<SaveBodyOutput>
+  directSave: DeferredQueue<SaveBodyOutput>
+}
 
 function makeRevision(overrides: Partial<AdminRevisionDto> = {}): AdminRevisionDto {
   return {
@@ -92,8 +57,12 @@ function makeRevision(overrides: Partial<AdminRevisionDto> = {}): AdminRevisionD
   }
 }
 
+function conflictPayload(): SaveBodyOutput {
+  return { status: 'conflict', latest: makeRevision(), expectedToken: 'tok-server' }
+}
+
 function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
-  const detail: EditorShellDetail<EntityLike> = {
+  const detail = {
     entity: {
       id: 'post-1',
       slug: 'hello-world',
@@ -115,7 +84,7 @@ function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
     })),
     metaDraftsEqual: vi.fn((a: Meta, b: Meta) => a.title === b.title && a.slug === b.slug),
     localDraftConfig: {
-      keyPrefix: 'test-post',
+      keyPrefix: 'test-post:',
       broadcastName: 'test-post-broadcast',
       editType: 'post-edit',
       bodySchema: lexicalEditorStateSchema,
@@ -126,7 +95,7 @@ function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
       broadcastName: 'test-post-new-broadcast',
       createType: 'post-create',
       editType: 'post-edit',
-      editKeyPrefix: 'test-post',
+      editKeyPrefix: 'test-post:',
       bodySchema: lexicalEditorStateSchema,
     },
     upsertMetaFn: vi.fn(),
@@ -140,43 +109,120 @@ function makeEditArgs(): UseEditorShellStateArgs<Meta, EntityLike> {
   }
 }
 
-function lastAutosaveOptions() {
-  const call = useAutosaveMock.mock.calls.at(-1)
-  expect(call).toBeDefined()
-  return call![0] as { enabled: boolean }
+function makeFreezeHarness(): {
+  legs: FreezeLegs
+  result: { current: ReturnType<typeof useEditorShellState<Meta, EntityLike>> }
+} {
+  const legs: FreezeLegs = {
+    upsertMeta: deferredQueue<Entity>(),
+    saveDraft: deferredQueue<SaveBodyOutput>(),
+    directSave: deferredQueue<SaveBodyOutput>(),
+  }
+  const args = {
+    ...makeEditArgs(),
+    upsertMetaFn: legs.upsertMeta.caller,
+    saveDraftFn: legs.saveDraft.caller,
+    directSaveDraft: legs.directSave.caller,
+  }
+  const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+  const harness = renderHook(
+    (props: { args: UseEditorShellStateArgs<Meta, EntityLike> }) => useEditorShellState<Meta, EntityLike>(props.args),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{wrapWithI18n(children)}</QueryClientProvider>
+      ),
+      initialProps: { args },
+    },
+  )
+  return { legs, result: harness.result }
 }
 
+async function settleLeg<T>(leg: Deferred<T>, value: T): Promise<void> {
+  await act(async () => {
+    leg.resolve(value)
+    await settleMicrotasks()
+  })
+}
+
+async function advanceAutosaveTick(): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5_000)
+  })
+}
+
+beforeEach(async () => {
+  await resetDraftDb()
+  vi.useFakeTimers()
+  stubMatchMedia()
+  FakeBroadcastChannel.instances.length = 0
+  vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel)
+})
+
 describe('ui/admin/editor-shell/useEditorShellState — merged autosave freeze', () => {
-  it('freezes on a server revision conflict and unfreezes on the next clean save', () => {
-    renderHook(() => useEditorShellState<Meta, EntityLike>(makeEditArgs()))
-    expect(lastAutosaveOptions().enabled).toBe(true)
+  it('freezes on a server revision conflict and unfreezes on the next clean save', async () => {
+    const { legs, result } = makeFreezeHarness()
+    const editedBody = lexicalBodyWith([lexicalParagraph('edited body')])
+    act(() => result.current.setBody(editedBody))
+    await runCommand(() => result.current.toolbar.persistSave())
 
-    const conflicted: SaveBodyOutput = {
-      status: 'conflict',
-      latest: makeRevision(),
-      expectedToken: 'tok-server',
-    }
-    act(() => slots[1]?.onSuccess?.(conflicted))
-    expect(lastAutosaveOptions().enabled).toBe(false)
+    await settleLeg(legs.saveDraft.shift(), conflictPayload())
+    expect(result.current.sidebar.saveStatus).toEqual({ kind: 'conflict' })
+    await settleLeg(legs.upsertMeta.shift(), {
+      id: 'post-1',
+      slug: 'hello-world',
+      updatedAt: '2026-07-10T00:00:00.000Z',
+      publishedAt: null,
+    })
+    expect(result.current.sidebar.saveStatus).toEqual({ kind: 'conflict' })
 
-    const clean: SaveBodyOutput = {
+    await advanceAutosaveTick()
+    expect(legs.directSave.caller).not.toHaveBeenCalled()
+
+    await runCommand(() => result.current.toolbar.persistSave())
+    await settleLeg(legs.saveDraft.shift(), {
       status: 'saved',
-      revision: makeRevision({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2' }),
-    }
-    act(() => slots[1]?.onSuccess?.(clean))
-    expect(lastAutosaveOptions().enabled).toBe(true)
+      revision: makeRevision({ id: 'rev-2', revisionNo: 2, clientRevisionToken: 'tok-2', body: editedBody }),
+    })
+    await settleLeg(legs.upsertMeta.shift(), {
+      id: 'post-1',
+      slug: 'hello-world',
+      updatedAt: '2026-07-10T00:00:00.000Z',
+      publishedAt: null,
+    })
+    expect(result.current.sidebar.expectedToken).toBe('tok-2')
+
+    const nextBody = lexicalBodyWith([lexicalParagraph('post-conflict edit')])
+    act(() => result.current.setBody(nextBody))
+    await advanceAutosaveTick()
+    expect(legs.directSave.caller).toHaveBeenCalledTimes(1)
+    expect(legs.directSave.caller.mock.calls.at(-1)?.[0]).toMatchObject({
+      expectedClientRevisionToken: 'tok-2',
+    })
   })
 
-  it('keeps autosave frozen when a later save conflicts again (no clean save in between)', () => {
-    renderHook(() => useEditorShellState<Meta, EntityLike>(makeEditArgs()))
+  it('keeps autosave frozen when a later save conflicts again (no clean save in between)', async () => {
+    const { legs, result } = makeFreezeHarness()
+    act(() => result.current.setBody(lexicalBodyWith([lexicalParagraph('edited body')])))
+    await runCommand(() => result.current.toolbar.persistSave())
+    await settleLeg(legs.saveDraft.shift(), conflictPayload())
+    await settleLeg(legs.upsertMeta.shift(), {
+      id: 'post-1',
+      slug: 'hello-world',
+      updatedAt: '2026-07-10T00:00:00.000Z',
+      publishedAt: null,
+    })
 
-    const conflicted: SaveBodyOutput = {
-      status: 'conflict',
-      latest: makeRevision(),
-      expectedToken: 'tok-server',
-    }
-    act(() => slots[1]?.onSuccess?.(conflicted))
-    act(() => slots[1]?.onSuccess?.(conflicted))
-    expect(lastAutosaveOptions().enabled).toBe(false)
+    await runCommand(() => result.current.toolbar.persistSave())
+    await settleLeg(legs.saveDraft.shift(), conflictPayload())
+    await settleLeg(legs.upsertMeta.shift(), {
+      id: 'post-1',
+      slug: 'hello-world',
+      updatedAt: '2026-07-10T00:00:00.000Z',
+      publishedAt: null,
+    })
+    expect(result.current.sidebar.saveStatus).toEqual({ kind: 'conflict' })
+
+    await advanceAutosaveTick()
+    expect(legs.directSave.caller).not.toHaveBeenCalled()
   })
 })

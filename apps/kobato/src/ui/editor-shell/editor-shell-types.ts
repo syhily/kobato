@@ -125,7 +125,7 @@ export interface EditorSidebarState<TMeta> {
 }
 
 export interface EditorDialogState {
-  conflict: { localBody: LexicalEditorState; localSavedAt: number } | null
+  conflict: EditorShellLocalConflict | null
   serverBody: LexicalEditorState
   baselineUpdatedAtMs: number | null
   adoptLocalDraft: () => Promise<void>
@@ -149,4 +149,52 @@ export interface UseEditorShellStateOutput<TMeta> {
   toolbar: EditorToolbarState
   sidebar: EditorSidebarState<TMeta>
   dialog: EditorDialogState
+}
+
+export interface EditorShellLocalConflict {
+  localBody: LexicalEditorState
+  localSavedAt: number
+}
+
+interface EditorPersistenceDraft<TMeta> {
+  meta: TMeta
+  body: LexicalEditorState
+  initialBody: LexicalEditorState
+}
+
+interface EditorPersistenceMutations<
+  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TEntity extends EntityLike,
+  TUpsertMetaInput,
+> {
+  upsertMetaFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['upsertMetaFn']
+  saveDraftFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['saveDraftFn']
+  publishFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['publishFn']
+  unpublishFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['unpublishFn']
+  buildUpsertMetaPayload: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['buildUpsertMetaPayload']
+  directSaveDraft: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['directSaveDraft']
+}
+
+interface EditorPersistenceNotifications<TMeta> {
+  applyServerMeta: (meta: TMeta) => void
+  markMetaPublished: () => void
+  replaceBody: (body: LexicalEditorState, key: string) => void
+}
+
+export interface UseEditorPersistenceArgs<
+  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TEntity extends EntityLike,
+  TUpsertMetaInput = Record<string, unknown>,
+> {
+  detail?: EditorShellDetail<TEntity>
+  draft: EditorPersistenceDraft<TMeta>
+  localDraftConfig: LocalDraftConfig<LexicalEditorState>
+  mutations: EditorPersistenceMutations<TMeta, TEntity, TUpsertMetaInput>
+  metaDraftFromEntity: (entity: TEntity) => TMeta
+  notifications: EditorPersistenceNotifications<TMeta>
+  routing: {
+    editPath: (id: string) => string
+    navigate: NavigateFunction
+  }
+  createDraft: { migrateToEditKey: (id: string, token: string, body: LexicalEditorState) => void }
 }

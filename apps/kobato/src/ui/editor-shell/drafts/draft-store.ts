@@ -35,6 +35,17 @@ export function __resetDbForTests(): void {
   dbPromise = null
 }
 
+export async function __clearAllDraftsForTests(): Promise<void> {
+  const db = await openDB<DraftsDB>(DB_NAME, DB_VERSION, { upgrade: upgradeDraftsDb })
+  try {
+    const tx = db.transaction(STORE_NAME, 'readwrite')
+    await tx.store.clear()
+    await tx.done
+  } finally {
+    db.close()
+  }
+}
+
 function inferTypeFromKey(key: string): DraftType | null {
   if (key.startsWith('cms-post-draft:new:')) {
     return 'post-create'
@@ -114,16 +125,18 @@ async function migrateFromLocalStorage(db: IDBPDatabase<DraftsDB>): Promise<void
   await tx.done
 }
 
+function upgradeDraftsDb(db: IDBPDatabase<DraftsDB>, oldVersion: number): void {
+  if (oldVersion < 1) {
+    const store = db.createObjectStore(STORE_NAME, { keyPath: 'key' })
+    store.createIndex('byType', 'type')
+    store.createIndex('bySavedAt', 'savedAt')
+  }
+}
+
 function getDb(): Promise<IDBPDatabase<DraftsDB>> {
   if (dbPromise === null) {
     dbPromise = openDB<DraftsDB>(DB_NAME, DB_VERSION, {
-      upgrade(db, oldVersion) {
-        if (oldVersion < 1) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: 'key' })
-          store.createIndex('byType', 'type')
-          store.createIndex('bySavedAt', 'savedAt')
-        }
-      },
+      upgrade: upgradeDraftsDb,
     })
       .then(async (db) => {
         await migrateFromLocalStorage(db)

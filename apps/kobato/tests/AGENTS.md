@@ -14,7 +14,11 @@ product helpers cross-package from `@kobato/server/tests/utils/`; React Router's
   project, defined in `@kobato/test/projects/kobato-app-projects.ts`; `tests/arch/` is its own `app-arch` project;
   `app-unit` and `app-snaps` run on vmThreads. DOM-rendering tests declare their environment per file
   (`@vitest-environment happy-dom` / `jsdom` — the projects default to node), and the runtime-`TZ` write test
-  (`unit/ui/analytics/time-labels.test.ts`) runs alone in the `app-tz-unit` forks project — never under `app-unit`.
+  (`unit/ui/analytics/time-labels.test.ts`) runs alone in the `app-tz-unit` forks project — never under `app-unit`. The
+  `ui/editor-shell/` suites run on real collaborators — a `QueryClientProvider`, the real autosave and drafts hooks over
+  `fake-indexeddb` (the static `use-editor-shell-state.test.tsx` render uses neither), the matchMedia stub from
+  `@kobato/sdk/tests/utils/stub-match-media` — and inject deferred-promise fns from `@tests/utils/deferred-promise` with
+  the draft-store resets of `@tests/utils/draft-db` instead of mocking TanStack Query or the hooks.
 - **`tests/it/`** — the route-level integration trees that drive the workspace route modules' `clientLoader` /
   `clientAction` against a real database through `@kobato/server`'s test harnesses, plus the cross-package Hono-layer
   test (`hono-forward.test.ts` — the real `@kobato/sdk` forwarder in front of the real `@kobato/server` RPC app over two

@@ -21,8 +21,8 @@ import {
   deriveSidebarSaveStatus,
 } from '@/ui/editor-shell/editor-shell-derived'
 import { useEditorKeyboardShortcuts } from '@/ui/editor-shell/use-editor-keyboard-shortcuts'
+import { useEditorPersistence } from '@/ui/editor-shell/use-editor-persistence'
 import { useEditorShellLayout } from '@/ui/editor-shell/use-editor-shell-layout'
-import { useEditorShellPersist } from '@/ui/editor-shell/use-editor-shell-persist'
 
 export function useEditorShellState<
   TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
@@ -120,7 +120,7 @@ export function useEditorShellState<
     adoptLocalDraft,
     adoptServerVersion,
     adoptRevisionFromHistory,
-  } = useEditorShellPersist({
+  } = useEditorPersistence({
     detail,
     draft: {
       meta,
