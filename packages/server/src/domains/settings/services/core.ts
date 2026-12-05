@@ -4,13 +4,13 @@ import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { Setting } from '@kobato/db/sqlite/types'
+import type { SectionUpdateOptions } from '@kobato/server/domains/settings/sections/behaviours'
 
-import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
-import { securitySection } from '@kobato/api/floor/settings/sections/security'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { updateSettingTransactionally } from '@kobato/db/sqlite/operations/system/setting'
-import { sectionWriteSchema, validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
+import { SECTION_BEHAVIOURS } from '@kobato/server/domains/settings/sections/behaviours'
+import { validateSectionDefaults } from '@kobato/server/domains/settings/sections/registry'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { applySectionPatch, encryptSecretsInRow } from '@kobato/server/domains/settings/services/secrets-write'
@@ -20,21 +20,14 @@ import {
   INVALID_SETTINGS_DESCRIPTOR,
   isRecord,
 } from '@kobato/server/domains/settings/services/section-patch'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError, descriptorFor, zodIssuesToWire } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
-import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 
 const log = getLogger('settings.service')
 
 export interface SectionUpdateResult {
   bundle: BlogSettingsBundle | null
   warnings: ErrorMessageDescriptor[]
-}
-
-export interface SectionUpdateOptions {
-  allowStorageConfigOverride?: boolean
-  isStorageMigrationActive?: () => Promise<boolean>
 }
 
 export async function updateBlogSettingsSection(
@@ -45,37 +38,27 @@ export async function updateBlogSettingsSection(
   options?: SectionUpdateOptions,
 ): Promise<SectionUpdateResult> {
   const meta: SectionMeta = SECTION_REGISTRY[section]
+  const behaviour = SECTION_BEHAVIOURS[section]
   assertSectionPatchKeys(section, payload)
 
-  if (section === 'assets' && options?.allowStorageConfigOverride !== true) {
-    await assertAssetsStoragePatchAllowed(db, payload, options?.isStorageMigrationActive)
+  if (behaviour?.beforeWrite !== undefined) {
+    await behaviour.beforeWrite(db, payload, options ?? {})
   }
 
   updateSettingTransactionally(db, meta.scope, (storedRow) => {
     const base = resolveMergeBase(meta, storedRow)
     const merged = mergeSectionPatch(base, payload)
-    const parsed = sectionWriteSchema(section, meta).safeParse(merged)
+    const parsed = (behaviour?.writeSchema ?? meta.writeSchema ?? meta.schema).safeParse(merged)
     if (!parsed.success) {
       throw new DomainError('BAD_REQUEST', INVALID_SETTINGS_DESCRIPTOR, zodIssuesToWire(parsed.error.issues))
     }
-    if (section === 'security') {
-      const securityPayload = securitySection.schema.parse(parsed.data)
-      if (securityPayload.passkey.enabled) {
-        const current = getBlogSettingsBundleSync()
-        const website = current?.siteIdentity?.website
-        if (!website) {
-          throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.security.error.passkeyDomainRequired'))
-        }
-        if (!isValidPasskeyDomain(website)) {
-          throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.security.error.passkeyHttpsRequired'))
-        }
-      }
-    }
+    behaviour?.afterValidate?.(parsed.data)
 
     const validated = unsafeCast<Record<string, unknown>>(parsed.data)
     const nextRow = applySectionPatch(section, validated, storedRow)
+    const mergedRow = behaviour?.mergeStored !== undefined ? behaviour.mergeStored(nextRow, storedRow) : nextRow
 
-    const encryptedRow = encryptSecretsInRow(section, nextRow)
+    const encryptedRow = encryptSecretsInRow(section, mergedRow)
     return { data: encryptedRow, updatedBy }
   })
   const bundle = await refreshBlogSettings(db)
@@ -92,60 +75,6 @@ export async function updateBlogSettingsSection(
   }
 
   return { bundle, warnings }
-}
-
-async function assertAssetsStoragePatchAllowed(
-  db: Database,
-  payload: unknown,
-  isMigrationActive?: () => Promise<boolean>,
-): Promise<void> {
-  if (!isRecord(payload) || !isRecord(payload.storage)) {
-    return
-  }
-  if (isMigrationActive !== undefined && (await isMigrationActive())) {
-    throw new DomainError('CONFLICT', descriptorFor('admin.settings.assets.error.storageMigrationLocked'))
-  }
-
-  const current = getBlogSettingsBundleSync()?.assets?.storage
-  const patch = payload.storage
-  const merged = {
-    enabled: typeof patch.enabled === 'boolean' ? patch.enabled : (current?.enabled ?? false),
-    endpoint: typeof patch.endpoint === 'string' ? patch.endpoint : (current?.endpoint ?? ''),
-    region: typeof patch.region === 'string' ? patch.region : (current?.region ?? ''),
-    bucket: typeof patch.bucket === 'string' ? patch.bucket : (current?.bucket ?? ''),
-    accessKeyId: typeof patch.accessKeyId === 'string' ? patch.accessKeyId : (current?.accessKeyId ?? ''),
-    secretAccessKey:
-      typeof patch.secretAccessKey === 'string' ? patch.secretAccessKey : (current?.secretAccessKey ?? ''),
-    forcePathStyle:
-      typeof patch.forcePathStyle === 'boolean' ? patch.forcePathStyle : (current?.forcePathStyle ?? false),
-    urlTemplate: typeof patch.urlTemplate === 'string' ? patch.urlTemplate : (current?.urlTemplate ?? ''),
-  }
-  if (current?.enabled === true) {
-    const structuralChange =
-      merged.enabled !== current.enabled ||
-      merged.endpoint !== current.endpoint ||
-      merged.region !== current.region ||
-      merged.bucket !== current.bucket ||
-      merged.forcePathStyle !== current.forcePathStyle
-    if (structuralChange) {
-      throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.assets.error.storageConfigLocked'))
-    }
-    if (
-      merged.endpoint.trim() === '' ||
-      merged.bucket.trim() === '' ||
-      merged.accessKeyId.trim() === '' ||
-      merged.secretAccessKey.trim() === ''
-    ) {
-      throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.assets.error.storageConfigIncomplete'))
-    }
-  }
-  if (merged.endpoint.trim() === '' || merged.bucket.trim() === '' || merged.accessKeyId.trim() === '') {
-    return
-  }
-  const validation = await validateS3Config(merged)
-  if (!validation.ok) {
-    throw new DomainError('BAD_REQUEST', validation.descriptor)
-  }
 }
 
 function resolveMergeBase(meta: SectionMeta, storedRow: Setting | null): Record<string, unknown> {

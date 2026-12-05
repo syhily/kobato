@@ -20,9 +20,6 @@ export function applySectionPatch(
       }
     }
   }
-  if (section === 'assets') {
-    row = preserveBrandingOnPatch(row, storedRow)
-  }
   return row
 }
 
@@ -49,18 +46,6 @@ export function encryptSecretsInRow(section: SettingsSection, row: Record<string
 function hasSecretInRow(row: Record<string, unknown>, payloadPath: string, secretKey: string): boolean {
   const bucket: unknown = row[payloadPath]
   return isRecord(bucket) && secretKey in bucket && bucket[secretKey] !== undefined
-}
-
-function preserveBrandingOnPatch(row: Record<string, unknown>, storedRow: Setting | null): Record<string, unknown> {
-  const storedData: unknown = storedRow?.data
-  const storedBranding: unknown = isRecord(storedData) ? storedData.branding : undefined
-  const existingBranding = isRecord(storedBranding) ? storedBranding : undefined
-  const incomingBranding = isRecord(row.branding) ? row.branding : undefined
-  if (existingBranding === undefined && incomingBranding === undefined) {
-    return row
-  }
-  const merged: Record<string, unknown> = { ...existingBranding, ...incomingBranding }
-  return { ...row, branding: merged }
 }
 
 function preserveSecretOnPatch(

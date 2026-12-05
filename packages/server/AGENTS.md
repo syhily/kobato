@@ -230,14 +230,16 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
 ## Configuration, install gate, content
 
 - Source of truth: the `setting` table, one JSON row per section; the Section schemas and defaults live in
-  `@kobato/api/floor/settings/sections`, the server registry adds write validation (a new section is one shared module
-  plus one registry line). The row also names the admin wire shape — `adminSchema`, where the admin projection differs
-  from the stored shape — and `adminSchemaOf(section)` is the one lookup the contract's save union and
-  `projectSectionForAdmin` both validate through. SSR reads through `requireSettingsSection('<key>')`; the UI reads per
-  section, never the whole bundle. Admin saves are per-card Section patches: the server strict-checks keys, deep-merges,
-  validates against the registry schema, and writes only that row. A secret is one `SECRET_FIELDS` row naming a key of
-  the shared `SECRET_MASK_KEYS` vocabulary: redaction, decryption on load, and the masks derive from the rows, and the
-  server never re-lists a mask key.
+  `@kobato/api/floor/settings/sections`; a new section is one shared module plus one registry line, and one that needs
+  server behaviour — an admin projector, write checks, a stored merge, a write schema — declares it as one row of the
+  server's Section behaviour table (`domains/settings/sections/behaviours.ts`). The shared registry row also names the
+  admin wire shape — `adminSchema`, where the admin projection differs from the stored shape — and
+  `adminSchemaOf(section)` is the one lookup the contract's save union and `projectSectionForAdmin` both validate
+  through. SSR reads through `requireSettingsSection('<key>')`; the UI reads per section, never the whole bundle. Admin
+  saves are per-card Section patches: the server strict-checks keys, deep-merges, validates against the registry schema,
+  and writes only that row. A secret is one `SECRET_FIELDS` row naming a key of the shared `SECRET_MASK_KEYS`
+  vocabulary: redaction, decryption on load, and the masks derive from the rows, and the server never re-lists a mask
+  key.
 - `honoInstallGateMiddleware(policy?)` gates on "has an admin": `/ready` and the `installGateExempt` procedures always
   pass; with a policy (the kobato app names its exempt document paths and the redirect target) every other path 303s
   while uninstalled; without one only `/rpc/*` is gated (503) and document paths are left to whoever mounts them. A

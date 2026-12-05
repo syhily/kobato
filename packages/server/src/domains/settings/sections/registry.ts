@@ -4,15 +4,7 @@ import type { SectionMeta } from '@kobato/api/floor/settings/sections/registry'
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
 import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
-
-export function sectionWriteSchema(section: SettingsSection, meta: SectionMeta) {
-  if (section === 'observability') {
-    return observabilityWriteSchema
-  }
-  return meta.writeSchema ?? meta.schema
-}
 
 export function validateSectionDefaults(meta: SectionMeta): Record<string, unknown> {
   const check = meta.schema.safeParse(meta.defaults)
