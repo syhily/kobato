@@ -7,6 +7,7 @@ import { findFontByHash, toAdminFontDto } from '@kobato/server/domains/fonts/ser
 import { sliceFont } from '@kobato/server/domains/fonts/slice'
 import { deleteStaleFontPackage, fontCssKey, putFont, type FontPackageFile } from '@kobato/server/domains/fonts/storage'
 import { fontSplitAlgorithmVersion } from '@kobato/server/domains/fonts/vendor/napi-split'
+import { createInflight } from '@kobato/server/infra/cache/inflight'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { createHash } from 'node:crypto'
 
@@ -57,7 +58,7 @@ function sha256Hex(buffer: Uint8Array): string {
   return createHash('sha256').update(buffer).digest('hex')
 }
 
-const inFlightUploads = new Map<string, Promise<AdminFontDto>>()
+const uploadInflight = createInflight<AdminFontDto>()
 
 export interface UploadFontInput {
   buffer: Uint8Array
@@ -84,15 +85,7 @@ export async function uploadFont(db: Database, input: UploadFontInput): Promise<
   validateFontTableBounds(buffer)
 
   const hash = sha256Hex(buffer)
-  const pending = inFlightUploads.get(hash)
-  if (pending) {
-    return pending
-  }
-  const task = uploadFontExclusive(db, input, trimmedFamily, hash).finally(() => {
-    inFlightUploads.delete(hash)
-  })
-  inFlightUploads.set(hash, task)
-  return task
+  return uploadInflight(hash, () => uploadFontExclusive(db, input, trimmedFamily, hash))
 }
 
 async function uploadFontExclusive(

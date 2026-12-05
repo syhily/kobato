@@ -7,7 +7,7 @@ import { setting } from '@kobato/db/sqlite/schema/config'
 import { font } from '@kobato/db/sqlite/schema/font'
 import { deleteFont, setFontSlot } from '@kobato/server/domains/fonts/services/mutate'
 import { uploadFont } from '@kobato/server/domains/fonts/services/upload'
-import { fontSplit } from '@kobato/server/domains/fonts/vendor/napi-split'
+import { fontSplit, FontSplitRejectedError } from '@kobato/server/domains/fonts/vendor/napi-split'
 import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/settings/services/section-changes'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
@@ -188,6 +188,20 @@ describe('fonts/services/upload — uploadFont', () => {
     expect(mem.putKeys).toEqual([])
   })
 
+  it('coalesces concurrent uploads of identical bytes onto the sha256, whoever wins sets the family', async () => {
+    const [a, b] = await Promise.all([
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' }),
+      uploadFont(db, { buffer: FONT_BYTES, sourceName: 'copy.ttf', familyName: 'Serif B' }),
+    ])
+
+    expect(fontSplit).toHaveBeenCalledTimes(1)
+    expect(b.id).toBe(a.id)
+    expect(b.familyName).toBe('Serif A')
+    const rows = await sqliteOf(db).select().from(font).where(eq(font.hash, FONT_HASH))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.familyName).toBe('Serif A')
+  })
+
   it('re-slices under the new family name when the same bytes arrive renamed, keeping the font id', async () => {
     const first = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
 
@@ -206,5 +220,23 @@ describe('fonts/services/upload — uploadFont', () => {
       .update(Buffer.from(slicedPackage('Serif B')[0]!.data))
       .digest('hex')
     expect(renamed.etag).toBe(expectedEtag)
+  })
+
+  it('re-runs the exclusive upload after a rejected attempt releases the in-flight entry', async () => {
+    vi.mocked(fontSplit).mockRejectedValueOnce(new FontSplitRejectedError({ cause: new Error('rejected') }))
+
+    const failed: unknown = await uploadFont(db, {
+      buffer: FONT_BYTES,
+      sourceName: 'serif.ttf',
+      familyName: 'Serif A',
+    }).catch((e: unknown) => e)
+    expect(failed).toBeInstanceOf(DomainError)
+    expect(assertInstance(failed, DomainError).code).toBe('BAD_REQUEST')
+
+    const retried = await uploadFont(db, { buffer: FONT_BYTES, sourceName: 'serif.ttf', familyName: 'Serif A' })
+
+    expect(fontSplit).toHaveBeenCalledTimes(2)
+    expect(retried.hash).toBe(FONT_HASH)
+    expect(retried.familyName).toBe('Serif A')
   })
 })
