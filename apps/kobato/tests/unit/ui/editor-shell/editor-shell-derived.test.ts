@@ -5,6 +5,7 @@ import type { EditorShellDetail, EntityLike, RevisionLike } from '@/ui/editor-sh
 
 import { localInputValueToIso, parseLocalDateTimeInput } from '@/ui/editor-shell/editor-datetime'
 import {
+  deriveBannerSlug,
   deriveBaselineRevision,
   deriveBaselineUpdatedAtMs,
   derivePublishState,
@@ -287,5 +288,22 @@ describe('ui/admin/editor-shell/deriveSidebarSaveStatus', () => {
         displaySaveAtMs: atMs,
       }),
     ).toEqual({ kind: 'saved', atMs })
+  })
+})
+
+describe('editor-shell-derived — deriveBannerSlug', () => {
+  it('uses the trimmed draft slug whenever the draft carries one', () => {
+    expect(deriveBannerSlug({ draftSlug: '  my-slug  ', entitySlug: 'server-slug' })).toBe('my-slug')
+    expect(deriveBannerSlug({ draftSlug: 'my-slug', entitySlug: null })).toBe('my-slug')
+  })
+
+  it('falls back to the entity slug when the draft slug is empty or blank', () => {
+    expect(deriveBannerSlug({ draftSlug: '', entitySlug: 'server-slug' })).toBe('server-slug')
+    expect(deriveBannerSlug({ draftSlug: '   ', entitySlug: 'server-slug' })).toBe('server-slug')
+  })
+
+  it('degrades to an empty slug when the draft is blank and no entity exists', () => {
+    expect(deriveBannerSlug({ draftSlug: '', entitySlug: null })).toBe('')
+    expect(deriveBannerSlug({ draftSlug: ' ', entitySlug: null })).toBe('')
   })
 })

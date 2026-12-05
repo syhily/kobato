@@ -101,6 +101,11 @@ export function deriveSidebarRevisionSummary(args: {
   }
 }
 
+export function deriveBannerSlug(args: { draftSlug: string; entitySlug: string | null }): string {
+  const trimmed = args.draftSlug.trim()
+  return trimmed === '' ? (args.entitySlug ?? '') : trimmed
+}
+
 export function deriveSidebarSaveStatus(args: {
   status: EditorShellStatus
   isEditing: boolean

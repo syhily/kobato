@@ -55,6 +55,13 @@ export interface EntityLike {
   publishedAt: string | null
 }
 
+export interface EditorMetaShape {
+  title: string
+  slug: string
+  published: boolean
+  publishedAt: string
+}
+
 export interface EditorShellDetail<TEntity extends EntityLike> {
   entity: TEntity
   latestRevision: RevisionLike | null
@@ -162,11 +169,7 @@ interface EditorPersistenceDraft<TMeta> {
   initialBody: LexicalEditorState
 }
 
-interface EditorPersistenceMutations<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
-  TEntity extends EntityLike,
-  TUpsertMetaInput,
-> {
+interface EditorPersistenceMutations<TMeta extends EditorMetaShape, TEntity extends EntityLike, TUpsertMetaInput> {
   upsertMetaFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['upsertMetaFn']
   saveDraftFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['saveDraftFn']
   publishFn: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>['publishFn']
@@ -182,7 +185,7 @@ interface EditorPersistenceNotifications<TMeta> {
 }
 
 export interface UseEditorPersistenceArgs<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TMeta extends EditorMetaShape,
   TEntity extends EntityLike,
   TUpsertMetaInput = Record<string, unknown>,
 > {

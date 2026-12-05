@@ -25,12 +25,15 @@ explicit-props — no reads from sessions, route params, request objects, or env
   and `exportDOM` markup share the spec's constants (parity pinned by `apps/kobato/tests/unit/ui/editor/cards/`); spec
   `menu[].label`/`desc` are English fallbacks, the slash menu localizes through `labelKey`.
 - `editor-shell/` — draft/publish orchestration: `useEditorShellState` orchestrates both shells (extend it, never add
-  shared state); `use-editor-persistence.ts` is the one persistence module — it owns the save status, the revision
-  token, the conflict freeze, the autosave hookup, and the four mutations; its planners and the status and banner seams
-  are pure modules beside it, the local-draft conflict latch is the `use-conflict-latch.ts` hook beside it, while
-  `editor-shell-derived` serves both the persistence module and the shell; `useAutosave` is still the sole baseline
-  owner behind `setBaseline`; `Post/PageEditorShell.tsx` are config-only; `Post/PageEditorRoute.tsx` delegate to
-  `EditorRouteLoader`.
+  shared state); `editor-shell-save-core.ts` is the React-free save core — `createEditorSaveCore` owns the
+  intent-to-outcome transitions (status, banner legs, conflict freeze, revision token, pending snapshot, optimistic
+  publishedAt), and `use-editor-persistence.ts` is its React/request adapter holding the four mutations, the autosave
+  hookup, and the local-draft session; the core is created once per mount and captures `detail`, `metaDraftFromEntity`,
+  and the notification ports at mount — they must stay stable or pure per mount (the shell supplies stable callbacks and
+  a pure mapper); the planners and the status and banner seams are pure modules beside it, the local-draft conflict
+  latch is the `use-conflict-latch.ts` hook beside it, while `editor-shell-derived` serves both the persistence module
+  and the shell; `useAutosave` is still the sole baseline owner behind `setBaseline`; `Post/PageEditorShell.tsx` are
+  config-only; `Post/PageEditorRoute.tsx` delegate to `EditorRouteLoader`.
 - `editor-meta/` — the post/page meta form family; `account/`, `music/` (+ `music/player/`), `branding/` — product
   domains; `settings/` has its own AGENTS.md. Token rules (merge groups, dark tiers) live in
   `apps/kobato/src/ui/design/styles/AGENTS.md`.

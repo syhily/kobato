@@ -6,11 +6,9 @@ import type { ReactNode } from 'react'
 
 import type { CreateDraftConfig } from '@/ui/editor-shell/drafts/use-create-draft'
 import type { LocalDraftConfig } from '@/ui/editor-shell/drafts/use-local-draft'
-import type { RevisionLike } from '@/ui/editor-shell/editor-shell-types'
+import type { EditorMetaShape, RevisionLike } from '@/ui/editor-shell/editor-shell-types'
 import type { MetaSidebarSlotProps } from '@/ui/editor-shell/EditorMetaPanel'
 import type { EditorScreenAdapter, EditorScreenEntity } from '@/ui/editor-shell/EditorScreen'
-
-type EditorMetaShape = { title: string; slug: string; published: boolean; publishedAt: string }
 
 interface DetailRevisions {
   latestRevision: AdminRevisionDto | null

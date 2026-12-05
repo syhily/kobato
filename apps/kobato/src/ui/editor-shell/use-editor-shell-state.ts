@@ -4,6 +4,7 @@ import { EMPTY_LEXICAL_EDITOR_STATE } from '@kobato/api/floor/lexical/schema'
 import { useCallback, useMemo, useState } from 'react'
 
 import type {
+  EditorMetaShape,
   EntityLike,
   PublishState,
   SidebarPublishStatus,
@@ -25,7 +26,7 @@ import { useEditorPersistence } from '@/ui/editor-shell/use-editor-persistence'
 import { useEditorShellLayout } from '@/ui/editor-shell/use-editor-shell-layout'
 
 export function useEditorShellState<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TMeta extends EditorMetaShape,
   TEntity extends EntityLike,
   TUpsertMetaInput = Record<string, unknown>,
 >(args: UseEditorShellStateArgs<TMeta, TEntity, TUpsertMetaInput>): UseEditorShellStateOutput<TMeta> {

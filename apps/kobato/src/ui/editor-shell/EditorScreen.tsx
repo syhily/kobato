@@ -7,7 +7,12 @@ import { type ReactNode, useMemo } from 'react'
 
 import type { CreateDraftConfig } from '@/ui/editor-shell/drafts/use-create-draft'
 import type { LocalDraftConfig } from '@/ui/editor-shell/drafts/use-local-draft'
-import type { EntityLike, RevisionLike, UseEditorShellStateOutput } from '@/ui/editor-shell/editor-shell-types'
+import type {
+  EditorMetaShape,
+  EntityLike,
+  RevisionLike,
+  UseEditorShellStateOutput,
+} from '@/ui/editor-shell/editor-shell-types'
 import type { MetaSidebarSlotProps } from '@/ui/editor-shell/EditorMetaPanel'
 
 import { cn } from '@/ui/design/lib/cn'
@@ -25,7 +30,7 @@ export interface EditorScreenEntity extends EntityLike {
 }
 
 export interface EditorScreenAdapter<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TMeta extends EditorMetaShape,
   TEntity extends EditorScreenEntity,
   TDetail,
   TUpsertMetaInput,
@@ -68,7 +73,7 @@ export interface EditorScreenAdapter<
 }
 
 export interface EditorScreenProps<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TMeta extends EditorMetaShape,
   TEntity extends EditorScreenEntity,
   TDetail,
   TUpsertMetaInput = Record<string, unknown>,
@@ -80,7 +85,7 @@ export interface EditorScreenProps<
 }
 
 export function EditorScreen<
-  TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },
+  TMeta extends EditorMetaShape,
   TEntity extends EditorScreenEntity,
   TDetail,
   TUpsertMetaInput = Record<string, unknown>,
