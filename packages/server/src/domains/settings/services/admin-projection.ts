@@ -15,7 +15,7 @@ import {
 import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
-import { descriptorFor, DomainError, messageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
 
 const SECTION_OUTPUT_SCHEMAS: Partial<Record<SettingsSection, z.ZodType>> = {
   assets: assetsLoaderShapeSchema,
@@ -69,7 +69,7 @@ export function projectSectionForAdmin(
       descriptorFor('admin.settings.errors.projectionInvalid', {
         section,
         path: first !== undefined && first.path.length > 0 ? first.path.join('.') : '<root>',
-        message: first === undefined ? '' : messageDescriptor(first.message).fallbackMessage,
+        message: first === undefined ? '' : zodIssueText(first),
       }),
     )
   }

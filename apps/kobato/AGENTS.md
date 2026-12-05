@@ -34,7 +34,9 @@ truth for every package and for the `__APP_*__` build globals of both builds.
 ## The workspace SPA
 
 - `src/root.tsx`, `src/routes.ts` are the framework entry (SPA mode prerenders the fallback document, renamed to
-  `index.html`); `src/zod-config.ts` must be imported first, before any schema evaluates.
+  `index.html`); `src/zod-config.ts` must be imported first, before any schema evaluates — it imports nothing on
+  purpose, so its Zod global config lands before Zod loads — and `src/zod-message-ids.ts` follows it, installing the
+  process-wide Zod message-id error map for the browser (`tests/arch/zod-message-ids.test.ts`).
 - `src/ui/` is the admin product layer — see `src/ui/AGENTS.md` and `src/ui/settings/AGENTS.md`. The oRPC client is
   typed through `@kobato/sdk/browser/client`; wire DTO shapes come from `@kobato/api/contracts`. Never import
   `@kobato/api/floor/catalog/seo` here (route title/meta resolution is app code) and never `@kobato/inkling` outside

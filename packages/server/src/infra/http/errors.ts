@@ -2,7 +2,7 @@ import type { ErrorIssueWire, ErrorMessageDescriptor, ErrorMessageParams } from 
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { zodDefaultIssueMessage, zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodIssueParams } from '@kobato/api/contracts/primitives'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -132,11 +132,7 @@ function descriptorMessage(descriptor: ErrorMessageDescriptor, translator?: Serv
 
 function zodIssueToWire(issue: z.core.$ZodIssue, translator?: ServerTranslator): ErrorIssueWire {
   const path = issue.path.map(String)
-  const derived = zodDefaultIssueMessage(issue)
-  const descriptor =
-    derived === null
-      ? messageDescriptor(issue.message, zodIssueParams(issue))
-      : descriptorFor(derived.messageKey, derived.params)
+  const descriptor = messageDescriptor(issue.message, zodIssueParams(issue))
   return {
     ...descriptor,
     message: descriptorMessage(descriptor, translator),
@@ -147,6 +143,10 @@ function zodIssueToWire(issue: z.core.$ZodIssue, translator?: ServerTranslator):
 
 export function zodIssuesToWire(issues: readonly z.core.$ZodIssue[], translator?: ServerTranslator): ErrorIssueWire[] {
   return issues.map((issue) => zodIssueToWire(issue, translator))
+}
+
+export function zodIssueText(issue: z.core.$ZodIssue): string {
+  return messageDescriptor(issue.message, zodIssueParams(issue)).fallbackMessage
 }
 
 export function formatWarningDescriptors(
@@ -171,8 +171,13 @@ export function codeForStatus(status: number): keyof typeof COMMON_ERROR_STATUSE
 export function orpcValidationIssues(
   error: ORPCError<keyof typeof COMMON_ERROR_STATUSES, unknown>,
 ): readonly z.core.$ZodIssue[] | undefined {
-  const data: unknown = error.data
-  const rawIssues: unknown = isRecord(data) ? data.issues : data
+  const { cause, data } = error
+  const rawIssues: unknown =
+    cause instanceof ValidationError && Array.isArray(cause.issues) && cause.issues.length > 0
+      ? cause.issues
+      : isRecord(data)
+        ? data.issues
+        : data
   return Array.isArray(rawIssues) ? unsafeCast<readonly z.core.$ZodIssue[]>(rawIssues) : undefined
 }
 

@@ -28,8 +28,8 @@ product helpers cross-package from `@kobato/server/tests/utils/`; React Router's
   src targets, the `pack → test` direction, and the workspace graph acyclic across every dependency kind), the public
   packages' manifest pin, the module-level value-import cycle scan, the client tree's browser safety
   (`web-direction.test.ts`) and the intra-app feature graph, the client bundle, i18n boundaries, log-message literals,
-  the Tailwind compile and source-ownership contracts, and the Vitest project registry itself. Runs in `app-arch` on the
-  product-free Node setup.
+  the Zod message-id install points (`zod-message-ids.test.ts`), the Tailwind compile and source-ownership contracts,
+  and the Vitest project registry itself. Runs in `app-arch` on the product-free Node setup.
 - **DuckDB** — every file that spins up the real DuckDB engine lives in `tests/it/` named `*.duckdb.test.ts`; membership
   is by filename, never a manual list (`tests/arch/duckdb-project-files.test.ts`). Run with `pnpm test:duckdb`.
 - **`tests/e2e/`** — true HTTP e2e over a real kobato+sayaka pair (booted by `dist:e2e`) via plain `fetch`; admin and

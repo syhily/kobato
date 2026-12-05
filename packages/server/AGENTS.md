@@ -103,6 +103,8 @@ static-asset `cache` middleware; there is no per-request dynamic CSP — kobato 
 - Sign-in and install are anonymous ceremonies with their own rate limits: controllers adapt permissive wire inputs to
   the domain schemas, re-validate every `redirectTo` with `safeRedirectPath`, and move flow cookies onto
   `context.responseHeaders` — never the wire output. CSRF failures surface as FORBIDDEN with `error.api.csrfFailed`.
+  `authFlowValidationError` surfaces the first issue carrying an authored catalog id and answers the flow's own copy for
+  a Zod default issue (`isZodMessageId`): a tampered request never trades the flow's wording for validation detail.
 - Content loaders orchestrate; pipelines return the wire signal union (`ContentRedirectSignal` for 301/302) and throw
   `ORPCError('NOT_FOUND')` through `http/content-not-found.ts` (`contentNotFound()`, the single definition). Nothing
   under `domains/**`, `http/loaders/**`, or `http/controllers/**` imports `react-router` or throws a `Response` for
@@ -170,10 +172,15 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
   with the default message id a descriptor-less `DomainError` answers, so a `DomainError`'s code crosses the guard
   unchanged — a new domain code must exist in `COMMON_ERROR_STATUSES` or it answers 400; an `ActionFailure`'s code
   derives from its status via `codeForStatus`. Error copy is a typed descriptor, never prose, and `ORPCError.data` is
-  `{ descriptor, issues }`. A Zod issue reaches the wire through `zodDefaultIssueMessage`: Zod's own default message
-  answers its `validation.zod.*` key in the request locale, a schema author's catalog id resolves as before, and only
-  raw author prose passes through `error.api.rawMessage`. No ad-hoc Hono command, query, upload, or download route
-  bypasses `apiRouter` — JSON, files, binary streams, event iterators, and external protocols are procedures.
+  `{ descriptor, issues }`. `start-kobato` installs `installZodMessageIds()` once per process, so a message-less Zod
+  issue already carries its `validation.zod.*` id with params and reaches the wire through
+  `messageDescriptor(issue.message, zodIssueParams(issue))` — the same path as a schema author's catalog id — and only
+  raw author prose passes through `error.api.rawMessage`. oRPC narrows the issues it attaches to an input-validation
+  error to `message` + `path`, so `orpcValidationIssues` reads the full issues from the error's `ValidationError` cause,
+  where the interpolation values still are. Operator-facing copy built around one issue takes its English text from
+  `zodIssueText(issue)`, never a message id; diagnostics that must stay English word for word (the config file) pass
+  `z.locales.en().localeError` per parse. No ad-hoc Hono command, query, upload, or download route bypasses `apiRouter`
+  — JSON, files, binary streams, event iterators, and external protocols are procedures.
 
 ## render/, sessions, databases
 

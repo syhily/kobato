@@ -84,7 +84,7 @@ describe('server/domains/settings/services/install-flow', () => {
       try {
         expect(() => buildInstallSectionRows(INPUT)).toThrow(DomainError)
         expect(() => buildInstallSectionRows(INPUT)).toThrow(
-          'The built-in defaults for blog.limits failed validation (maxRequestBodySize): Invalid input: expected number, received NaN',
+          'The built-in defaults for blog.limits failed validation (maxRequestBodySize): Invalid input: expected a number, received NaN',
         )
       } finally {
         mutableRegistry.limits = original

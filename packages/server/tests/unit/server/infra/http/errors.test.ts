@@ -22,6 +22,7 @@ import {
   toWireError,
   type DomainErrorIssue,
   type DomainErrorWire,
+  zodIssueText,
   zodIssuesToWire,
 } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -51,6 +52,7 @@ const signInWindowSchema = z.object({
 })
 const nameSchema = z.object({ name: z.string().trim() })
 const nameAndCountSchema = z.object({ a: z.string().trim(), b: z.number() })
+const scopeSchema = z.object({ scope: z.enum(['workspace', 'public']) })
 const trimmedStringSchema = z.string().trim()
 const numericIdSchema = z.string().trim().regex(/^\d+$/, 'numeric id required')
 
@@ -300,12 +302,19 @@ describe('server/infra/http/errors — Zod issues', () => {
     }
   })
 
+  it('renders a Zod default issue as its English text, interpolation included', () => {
+    expect(zodIssueText(zodIssueOf(nameSchema, { name: 1 }))).toBe(
+      'Invalid input: expected a string, received a number',
+    )
+    expect(zodIssueText(zodIssueOf(nameSchema, {}))).toBe('This field is required.')
+  })
+
   it('derives a typed message for a Zod default issue', () => {
-    expect(zodIssuesToWire([zodIssueOf(nameSchema, {})])[0]).toEqual({
+    expect(zodIssuesToWire([zodIssueOf(nameSchema, { name: 1 })])[0]).toEqual({
       messageKey: 'validation.zod.invalidType',
-      params: { expected: 'string', expectedName: 'string', received: 'undefined', receivedName: 'undefined' },
-      fallbackMessage: 'Invalid input: expected a string, received undefined',
-      message: 'Invalid input: expected a string, received undefined',
+      params: { expected: 'string', expectedName: 'string', received: 'number', receivedName: 'number' },
+      fallbackMessage: 'Invalid input: expected a string, received a number',
+      message: 'Invalid input: expected a string, received a number',
       code: 'invalid_type',
       path: ['name'],
     })
@@ -615,12 +624,12 @@ describe('server/infra/http/errors — toWireError: ZodError', () => {
     const wire = toWireError(parsed.error!, translator('zh-CN'))
     expect(wire.status).toBe(400)
     expect(wire.code).toBe('BAD_REQUEST')
-    expect(wire.message).toBe('输入数据无效：name：输入无效：应为字符串，实际为 undefined')
+    expect(wire.message).toBe('输入数据无效：name：请填写此项。')
     expect(wire.descriptor).toEqual({ messageKey: 'error.api.invalidInput', fallbackMessage: 'Invalid input data' })
     expect(wire.issues?.[0]).toMatchObject({
-      messageKey: 'validation.zod.invalidType',
-      fallbackMessage: 'Invalid input: expected a string, received undefined',
-      message: '输入无效：应为字符串，实际为 undefined',
+      messageKey: 'validation.form.required',
+      fallbackMessage: 'This field is required.',
+      message: '请填写此项。',
       code: 'invalid_type',
       path: ['name'],
     })
@@ -657,7 +666,7 @@ describe('server/infra/http/errors — toWireError: oRPC validation errors', () 
     const orpcError = new ORPCError('BAD_REQUEST', {
       message: 'input invalid',
       cause: new ValidationError({ message: 'input invalid', issues: [issue], invalidData: null }),
-      data: { issues: [issue] },
+      data: { issues: [{ message: issue.message, path: issue.path }] },
     })
     const wire = toWireError(orpcError, translator('zh-CN'))
     expect(wire.status).toBe(400)
@@ -668,6 +677,30 @@ describe('server/infra/http/errors — toWireError: oRPC validation errors', () 
       messageKey: 'admin.settings.rateLimit.error.windowMin',
       message: '时间窗口不能小于 60 秒',
       path: ['signIn', 'windowSeconds'],
+    })
+  })
+
+  it('interpolates a Zod default issue although oRPC reduces the public one to message and path', () => {
+    const issue = zodIssueOf(scopeSchema, { scope: 'bogus' })
+    const orpcError = new ORPCError('BAD_REQUEST', {
+      message: 'Input validation failed',
+      cause: new ValidationError({
+        message: 'Input validation failed',
+        issues: [issue],
+        invalidData: { scope: 'bogus' },
+      }),
+      data: { issues: [{ message: issue.message, path: issue.path }] },
+    })
+    const wire = toWireError(orpcError, translator('zh-CN'))
+
+    expect(wire.message).toBe('输入数据无效：scope：选项无效：应为 "workspace"|"public" 之一')
+    expect(wire.issues?.[0]).toMatchObject({
+      messageKey: 'validation.zod.invalidOption',
+      params: { values: '"workspace"|"public"' },
+      fallbackMessage: 'Invalid option: expected one of "workspace"|"public"',
+      message: '选项无效：应为 "workspace"|"public" 之一',
+      code: 'invalid_value',
+      path: ['scope'],
     })
   })
 })

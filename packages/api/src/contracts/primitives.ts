@@ -164,12 +164,8 @@ export function zodIssueParams(issue: unknown): ZodIssueParams | undefined {
   return Object.keys(params).length === 0 ? undefined : params
 }
 
-export interface ZodIssueMessage {
-  messageKey: UiMessageId
-  params?: ErrorMessageParams
-}
-
 const ZOD_MESSAGE_KEYS = {
+  required: 'validation.form.required',
   invalidType: 'validation.zod.invalidType',
   invalidLiteral: 'validation.zod.invalidLiteral',
   invalidOption: 'validation.zod.invalidOption',
@@ -183,15 +179,24 @@ const ZOD_MESSAGE_KEYS = {
   invalidKey: 'validation.zod.invalidKey',
   invalidElement: 'validation.zod.invalidElement',
   invalidDiscriminator: 'validation.zod.invalidDiscriminator',
+  multipleMatches: 'validation.zod.multipleMatches',
   invalidInput: 'validation.form.invalidInput',
 } as const satisfies Record<string, UiMessageId>
 
-const ZOD_DEFAULT_MESSAGE = z.locales.en().localeError
-const ZOD_INVALID_TYPE_MESSAGE = /^Invalid input: expected (.+), received (.+)$/
-const ZOD_STRING_RULES: Record<string, { rule: string; field: string }> = {
+const ZOD_MESSAGE_ID_SET: ReadonlySet<string> = new Set(Object.values(ZOD_MESSAGE_KEYS))
+
+export function isZodMessageId(message: string): boolean {
+  return ZOD_MESSAGE_ID_SET.has(message)
+}
+
+const ZOD_HASH_FORMAT = /^(?:md5|sha1|sha256|sha384|sha512)_(?:hex|base64|base64url)$/
+
+const ZOD_STRING_RULES: Record<string, { rule: string; field?: string }> = {
   starts_with: { rule: 'startsWith', field: 'prefix' },
   ends_with: { rule: 'endsWith', field: 'suffix' },
   includes: { rule: 'includes', field: 'includes' },
+  lowercase: { rule: 'lowercase' },
+  uppercase: { rule: 'uppercase' },
 }
 
 function primitiveText(value: unknown): string {
@@ -208,113 +213,140 @@ function textOf(value: unknown): string {
   return typeof value === 'number' || typeof value === 'bigint' ? value.toString() : ''
 }
 
-function scalarText(value: unknown): string | number {
+function scalarOf(value: unknown): string | number {
   return typeof value === 'number' ? value : textOf(value)
 }
 
-function isZodDefaultMessage(issue: Record<string, unknown>, message: string): boolean {
-  if (issue.code === 'invalid_type') {
-    const match = ZOD_INVALID_TYPE_MESSAGE.exec(message)
-    return match !== null && match[1] === textOf(issue.expected)
+function receivedTypeOf(input: unknown): string {
+  if (typeof input === 'number') {
+    return Number.isNaN(input) ? 'nan' : 'number'
   }
-  try {
-    return ZOD_DEFAULT_MESSAGE(unsafeCast<z.core.$ZodRawIssue>(issue)) === message
-  } catch {
-    return false
+  if (input === null) {
+    return 'null'
   }
+  if (Array.isArray(input)) {
+    return 'array'
+  }
+  if (input instanceof Date) {
+    return 'date'
+  }
+  if (input instanceof Map) {
+    return 'map'
+  }
+  if (input instanceof Set) {
+    return 'set'
+  }
+  if (input instanceof Promise) {
+    return 'promise'
+  }
+  if (Object.prototype.toString.call(input) === '[object File]') {
+    return 'file'
+  }
+  return typeof input
 }
 
-function boundOf(issue: Record<string, unknown>): string {
-  if (issue.exact === true) {
-    return 'exact'
-  }
-  return issue.inclusive === true ? 'inclusive' : 'exclusive'
+function recordParams(issue: z.core.$ZodRawIssue, params: ErrorMessageParams): void {
+  const record = unsafeCast<Record<string, unknown>>(issue)
+  const existing = isRecord(record.params) ? record.params : {}
+  record.params = { ...existing, ...params }
 }
 
-function originOf(issue: Record<string, unknown>): string {
-  return typeof issue.origin === 'string' ? issue.origin : ''
+interface ZodBoundIssue {
+  readonly code: 'too_big' | 'too_small'
+  readonly origin: string
+  readonly maximum?: number | bigint
+  readonly minimum?: number | bigint
+  readonly inclusive?: boolean
+  readonly exact?: boolean
 }
 
-function boundParams(issue: Record<string, unknown>, name: 'maximum' | 'minimum'): ErrorMessageParams {
-  const bound = issue[name]
+function boundParams(issue: ZodBoundIssue): ErrorMessageParams {
+  const upper = issue.code === 'too_big'
+  const bound = upper ? issue.maximum : issue.minimum
   const category = typeof bound === 'number' ? bound : Number(bound)
   const digits = textOf(bound)
-  if (name === 'maximum') {
-    return { origin: originOf(issue), bound: boundOf(issue), maximum: category, maximumDigits: digits }
-  }
-  return { origin: originOf(issue), bound: boundOf(issue), minimum: category, minimumDigits: digits }
+  const origin = issue.origin === 'int' || issue.origin === 'bigint' ? 'number' : issue.origin
+  const kind = issue.exact === true ? 'exact' : issue.inclusive === false ? 'exclusive' : 'inclusive'
+  return upper
+    ? { origin, bound: kind, maximum: category, maximumDigits: digits }
+    : { origin, bound: kind, minimum: category, minimumDigits: digits }
 }
 
-function deriveZodMessage(issue: Record<string, unknown>, message: string): ZodIssueMessage {
+export function zodMessageIdErrorMap(issue: z.core.$ZodRawIssue): string {
   switch (issue.code) {
     case 'invalid_type': {
-      const match = ZOD_INVALID_TYPE_MESSAGE.exec(message)
-      const received = match?.[2] ?? ''
-      return {
-        messageKey: ZOD_MESSAGE_KEYS.invalidType,
-        params: {
-          expected: textOf(issue.expected),
-          expectedName: textOf(issue.expected),
-          received,
-          receivedName: received,
-        },
+      const received =
+        'received' in issue && typeof issue.received === 'string' ? issue.received : receivedTypeOf(issue.input)
+      if (received === 'undefined' || received === 'null') {
+        return ZOD_MESSAGE_KEYS.required
       }
+      recordParams(issue, {
+        expected: issue.expected,
+        expectedName: issue.expected,
+        received,
+        receivedName: received,
+      })
+      return ZOD_MESSAGE_KEYS.invalidType
     }
     case 'invalid_value': {
-      const values = Array.isArray(issue.values) ? issue.values : []
-      if (values.length === 1) {
-        return { messageKey: ZOD_MESSAGE_KEYS.invalidLiteral, params: { value: primitiveText(values[0]) } }
+      if (issue.values.length === 1) {
+        recordParams(issue, { value: primitiveText(issue.values[0]) })
+        return ZOD_MESSAGE_KEYS.invalidLiteral
       }
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidOption, params: { values: values.map(primitiveText).join('|') } }
+      recordParams(issue, { values: issue.values.map((value) => primitiveText(value)).join('|') })
+      return ZOD_MESSAGE_KEYS.invalidOption
     }
     case 'too_big':
-      return { messageKey: ZOD_MESSAGE_KEYS.tooBig, params: boundParams(issue, 'maximum') }
     case 'too_small':
-      return { messageKey: ZOD_MESSAGE_KEYS.tooSmall, params: boundParams(issue, 'minimum') }
+      recordParams(issue, boundParams(issue))
+      return issue.code === 'too_big' ? ZOD_MESSAGE_KEYS.tooBig : ZOD_MESSAGE_KEYS.tooSmall
     case 'invalid_format': {
-      const format = typeof issue.format === 'string' ? issue.format : ''
-      if (format === 'regex') {
-        return { messageKey: ZOD_MESSAGE_KEYS.invalidPattern, params: { pattern: textOf(issue.pattern) } }
+      if (issue.format === 'regex') {
+        recordParams(issue, { pattern: textOf(issue.pattern) })
+        return ZOD_MESSAGE_KEYS.invalidPattern
       }
-      const stringRule = ZOD_STRING_RULES[format]
+      const stringRule = ZOD_STRING_RULES[issue.format]
       if (stringRule !== undefined) {
-        return {
-          messageKey: ZOD_MESSAGE_KEYS.invalidString,
-          params: { rule: stringRule.rule, value: textOf(issue[stringRule.field]) },
+        const params: ErrorMessageParams = { rule: stringRule.rule }
+        if (stringRule.field !== undefined) {
+          params.value = textOf(unsafeCast<Record<string, unknown>>(issue)[stringRule.field])
         }
+        recordParams(issue, params)
+        return ZOD_MESSAGE_KEYS.invalidString
       }
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidFormat, params: { format, formatName: format } }
+      const format = ZOD_HASH_FORMAT.test(issue.format) ? 'hash' : issue.format
+      recordParams(issue, { format, formatName: issue.format })
+      return ZOD_MESSAGE_KEYS.invalidFormat
     }
     case 'not_multiple_of':
-      return { messageKey: ZOD_MESSAGE_KEYS.notMultipleOf, params: { divisor: scalarText(issue.divisor) } }
-    case 'unrecognized_keys': {
-      const keys = Array.isArray(issue.keys) ? issue.keys.map(primitiveText) : []
-      return { messageKey: ZOD_MESSAGE_KEYS.unrecognizedKeys, params: { count: keys.length, keys: keys.join(', ') } }
-    }
+      recordParams(issue, { divisor: scalarOf(issue.divisor) })
+      return ZOD_MESSAGE_KEYS.notMultipleOf
+    case 'unrecognized_keys':
+      recordParams(issue, { count: issue.keys.length, keys: issue.keys.map((key) => primitiveText(key)).join(', ') })
+      return ZOD_MESSAGE_KEYS.unrecognizedKeys
     case 'invalid_key':
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidKey, params: { origin: originOf(issue) } }
+      recordParams(issue, { origin: issue.origin, originName: issue.origin })
+      return ZOD_MESSAGE_KEYS.invalidKey
     case 'invalid_element':
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidElement, params: { origin: originOf(issue) } }
+      recordParams(issue, { origin: issue.origin, originName: issue.origin })
+      return ZOD_MESSAGE_KEYS.invalidElement
     case 'invalid_union': {
-      const options = Array.isArray(issue.options) ? issue.options.map((option) => `'${String(option)}'`) : []
+      const options = Array.isArray(issue.options) ? issue.options : []
       if (options.length > 0) {
-        return { messageKey: ZOD_MESSAGE_KEYS.invalidDiscriminator, params: { options: options.join(' | ') } }
+        recordParams(issue, { options: options.map((option) => `'${String(option)}'`).join(' | ') })
+        return ZOD_MESSAGE_KEYS.invalidDiscriminator
       }
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidInput }
+      return issue.inclusive === false ? ZOD_MESSAGE_KEYS.multipleMatches : ZOD_MESSAGE_KEYS.invalidInput
     }
+    case 'custom':
+      return ZOD_MESSAGE_KEYS.invalidInput
     default:
-      return { messageKey: ZOD_MESSAGE_KEYS.invalidInput }
+      return ZOD_MESSAGE_KEYS.invalidInput
   }
 }
 
-export function zodDefaultIssueMessage(issue: unknown): ZodIssueMessage | null {
-  if (!isRecord(issue) || typeof issue.message !== 'string') {
-    return null
-  }
-  if (!isZodDefaultMessage(issue, issue.message)) {
-    return null
-  }
-  return deriveZodMessage(issue, issue.message)
+export function installZodMessageIds(): void {
+  z.config({ customError: zodMessageIdErrorMap })
 }
 
 export function splitMergePatch<T extends { id: string }>(

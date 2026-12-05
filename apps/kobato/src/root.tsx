@@ -1,4 +1,5 @@
 import '@/zod-config'
+import '@/zod-message-ids'
 import { bundleFromMatches, i18nFromMatches, routeMeta } from '@kobato/api/floor/catalog/seo/meta'
 import { fallbackMessages } from '@kobato/api/floor/i18n/fallback-messages'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'

@@ -18,9 +18,10 @@ metadata of their own.
   notifications, newsletter, the own-comment writes); `account/` is the workspace viewer surface; `admin/` the
   back-office. Root `primitives.ts` holds only generic wire vocabulary with no single domain owner: shared scalars and
   their named variants, output envelopes, the §-resource answer unions (text, buffered binary, streaming media), the
-  error descriptor schemas, `zodIssueParams` (the ONE issue-params extractor), `zodDefaultIssueMessage` (the ONE
-  derivation that recognizes Zod's own default message on an issue and answers its `validation.zod.*` key with params;
-  it reads the issue and never the catalogs, because the client bundles load catalogs at runtime), and `splitMergePatch`
+  error descriptor schemas, `zodIssueParams` (the ONE issue-params extractor), `zodMessageIdErrorMap` with
+  `installZodMessageIds()` (the ONE Zod error map: the process-level `customError` hook that answers a
+  `validation.zod.*` id for every message-less issue and records the interpolation values on the issue's `params`; it
+  reads the issue and never the catalogs, because the client bundles load catalogs at runtime), and `splitMergePatch`
   for multi-column field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only
   helper never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or
   `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
@@ -116,6 +117,11 @@ metadata of their own.
   strips undeclared keys: a loader-data output is a `z.looseObject` annotated with its hand-written type
   (`src/floor/catalog/schema.ts`), and third-party JSON the contract does not own is a validated
   `z.custom<T>(guard, message)` (`src/contracts/account/passkey.ts`).
+- Zod's default copy is translated completely or not at all: `validation.zod.*` names every type, bound origin, and
+  string format the installed Zod can raise, and `tests/unit/zod-message-translations.test.ts` derives that inventory
+  from Zod's own factories — an upgrade that raises a new name fails there before a raw token can reach a user. The
+  error map is defined here and installed by each process entry (`apps/kobato/tests/arch/zod-message-ids.test.ts`),
+  never on import: configuring a consumer's Zod is not a public package's side effect.
 - `z.string().trim()` is for single-line user input. `.trim()` is a transform, so it never wraps wire copy whose
   whitespace is content — the UI catalogs, error descriptors, rendered HTML, the stored Lexical nodes, export and
   resource bodies — nor a typed secret: passwords, passphrases, and keys (config secrets included) keep the exact bytes

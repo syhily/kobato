@@ -5,7 +5,7 @@ import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { observabilityWriteSchema } from '@kobato/server/domains/settings/sections/observability'
-import { descriptorFor, DomainError, messageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
 
 export function sectionWriteSchema(section: SettingsSection, meta: SectionMeta) {
   if (section === 'observability') {
@@ -23,7 +23,7 @@ export function validateSectionDefaults(meta: SectionMeta): Record<string, unkno
       descriptorFor('admin.settings.errors.defaultsInvalid', {
         scope: meta.scope,
         path: first !== undefined && first.path.length > 0 ? first.path.join('.') : '<root>',
-        message: first === undefined ? '' : messageDescriptor(first.message).fallbackMessage,
+        message: first === undefined ? '' : zodIssueText(first),
       }),
     )
   }

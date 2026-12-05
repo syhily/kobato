@@ -101,10 +101,10 @@ describe('projectSectionForAdmin', () => {
       params: {
         section: 'limits',
         path: 'maxRequestBodySize',
-        message: 'Invalid input: expected number, received NaN',
+        message: 'Invalid input: expected a number, received NaN',
       },
       fallbackMessage:
-        'The limits settings do not match the shape the admin panel expects (maxRequestBodySize): Invalid input: expected number, received NaN',
+        'The limits settings do not match the shape the admin panel expects (maxRequestBodySize): Invalid input: expected a number, received NaN',
     })
   })
 })

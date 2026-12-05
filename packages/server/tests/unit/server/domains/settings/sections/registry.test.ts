@@ -6,7 +6,7 @@ import { DomainError } from '@kobato/server/infra/http/errors'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { describe, expect, it } from 'vitest'
 
-const CORRUPT_LIMITS_MESSAGE = 'Invalid input: expected number, received NaN'
+const CORRUPT_LIMITS_MESSAGE = 'Invalid input: expected a number, received NaN'
 
 function thrown(fn: () => unknown): unknown {
   try {

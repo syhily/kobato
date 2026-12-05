@@ -292,6 +292,23 @@ describe('orpcInputValidationInterceptor', () => {
       orpcInputValidationInterceptor({ context: makePublicCtx(), next: () => Promise.reject(original) }),
     ).rejects.toBe(original)
   })
+
+  it('carries a Zod default issue with its interpolation values through the real input-validation path', async () => {
+    const res = await callPing({ msg: '' })
+    const body = unsafeCast<{ json: { code: string; message: string; data: { issues: unknown[] } } }>(await res.json())
+
+    expect(res.status).toBe(400)
+    expect(body.json.code).toBe('BAD_REQUEST')
+    expect(body.json.message).toBe('输入数据无效：msg：字符串长度至少 1 个字符')
+    expect(body.json.data.issues[0]).toEqual({
+      messageKey: 'validation.zod.tooSmall',
+      params: { origin: 'string', bound: 'inclusive', minimum: 1, minimumDigits: '1', min: 1 },
+      fallbackMessage: 'A string must have at least 1 character',
+      message: '字符串长度至少 1 个字符',
+      code: 'too_small',
+      path: ['msg'],
+    })
+  })
 })
 
 const gateContract = {

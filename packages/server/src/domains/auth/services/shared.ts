@@ -4,7 +4,12 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type z from 'zod'
 
-import { type ErrorMessageDescriptor, type ErrorMessageParams, zodIssueParams } from '@kobato/api/contracts/primitives'
+import {
+  type ErrorMessageDescriptor,
+  type ErrorMessageParams,
+  isZodMessageId,
+  zodIssueParams,
+} from '@kobato/api/contracts/primitives'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'
@@ -35,7 +40,7 @@ export function authFlowError(messageKey: UiMessageId, params?: ErrorMessagePara
 }
 
 export function authFlowValidationError(fallbackKey: UiMessageId, issues: readonly z.core.$ZodIssue[]): AuthFlowError {
-  const typed = issues.find((issue) => isUiMessageId(issue.message))
+  const typed = issues.find((issue) => isUiMessageId(issue.message) && !isZodMessageId(issue.message))
   if (typed === undefined) {
     return authFlowError(fallbackKey)
   }

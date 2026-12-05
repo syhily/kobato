@@ -13,6 +13,8 @@
   `tests/utils/stop-scheduled-jobs`, which reaches `scheduler-utils` through a dynamic `import()`; the wrappers must
   never statically import it (or anything reaching `lifecycle` / `job-run-recorder`): a static import would instantiate
   the product modules before a file's `vi.mock` registers and silently defeat the mock.
+- The unit/it setup wrappers call `installZodMessageIds()` the way `start-kobato` does, so a Zod issue carries its
+  message id in tests exactly as it does in production (`apps/kobato/tests/arch/zod-message-ids.test.ts`).
 - Server-owned `tests/utils/` helpers own the database lifecycle and the DuckDB sidecar and are also consumed by app
   route suites through the sanctioned cross-package helper seam; generic infrastructure comes from `@kobato/test`. Pure
   SQLite/Drizzle operations, migration tests, and the DuckDB persistence/query modules' tests live in

@@ -57,7 +57,8 @@ never mount React). `node.ts` preloads `@date-fns/tz` so `TZDate` binds the real
 `vi.useFakeTimers()` — keep that ordering. Pure Node projects point at `setup/node`, DOM-rendering projects at
 `setup/dom` or `setup/snaps`; a project config points at a product-state owner's wrapper under
 `<pkg>/tests/utils/setup/` (vmThreads wrappers call `web-streams`' `installWebStreamGlobals()` first). The base owns the
-`afterEach` real-timer restore — wrappers reset product state only and never duplicate timer cleanup
+`afterEach` real-timer restore — wrappers install what the product entry installs for the process (the kobato app's and
+the server's call `installZodMessageIds()`) and reset product state only; they never duplicate timer cleanup
 (`apps/kobato/tests/arch/test-setup-conventions.test.ts`).
 
 ## Worker isolation

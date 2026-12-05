@@ -9,7 +9,7 @@ import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'
-import { descriptorFor, messageDescriptor } from '@kobato/server/infra/http/errors'
+import { descriptorFor, zodIssueText } from '@kobato/server/infra/http/errors'
 
 export interface InstallSeedInput {
   title: string
@@ -68,7 +68,7 @@ export function buildInstallSectionRows(input: InstallSeedInput): InstallSection
         descriptor: descriptorFor('auth.setup.error.seedInvalid', {
           scope: meta.scope,
           path,
-          message: first === undefined ? '' : messageDescriptor(first.message).fallbackMessage,
+          message: first === undefined ? '' : zodIssueText(first),
         }),
       }
     }

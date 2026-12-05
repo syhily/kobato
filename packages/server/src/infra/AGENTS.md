@@ -53,6 +53,9 @@ are the inliner's contract; an unknown rule or dark name throws at render time.
   paths to Zod schemas; consumers read the validated `serverConfig` export. Env var names derive by convention (`__`
   join → `storage__database`); precedence is schema defaults < config file < env vars, and `security.trustedProxies`
   rejects `0.0.0.0/0`.
+- Schema diagnostics are worded in Zod's English locale — every parse here passes `OPERATOR_DIAGNOSTICS`, a per-parse
+  `error` map — never as message ids: the process-wide message-id map is wire copy for users, and the config file is
+  read by operators.
 - `VITEST=true` without `--config` → env-only, zero filesystem access. Tooling that spawns the binary MUST pass
   `--config <tempDir>/…`.
 - Adding a config value: `CONFIG_TABLE` row → `kobato.config.example.json` → coverage in

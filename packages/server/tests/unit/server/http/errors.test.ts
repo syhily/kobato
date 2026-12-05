@@ -187,12 +187,12 @@ describe('server/http/errors — onErrorHandler', () => {
     const res = await run(zodErr)
     expect(res.status).toBe(400)
     expect(res.body.error.code).toBe('BAD_REQUEST')
-    expect(res.body.error.message).toBe('输入数据无效：name：输入无效：应为字符串，实际为 undefined')
+    expect(res.body.error.message).toBe('输入数据无效：name：请填写此项。')
     expect(res.body.error.descriptor.messageKey).toBe('error.api.invalidInput')
     expect(res.body.error.issues?.[0]).toMatchObject({
-      messageKey: 'validation.zod.invalidType',
-      fallbackMessage: 'Invalid input: expected a string, received undefined',
-      message: '输入无效：应为字符串，实际为 undefined',
+      messageKey: 'validation.form.required',
+      fallbackMessage: 'This field is required.',
+      message: '请填写此项。',
       code: 'invalid_type',
       path: ['name'],
     })

@@ -80,7 +80,7 @@ describe('server/domains/settings/services/core', () => {
       expect(failure.descriptor.params).toEqual({
         scope: 'blog.limits',
         path: 'maxRequestBodySize',
-        message: 'Invalid input: expected number, received NaN',
+        message: 'Invalid input: expected a number, received NaN',
       })
     } finally {
       mutableRegistry.limits = original

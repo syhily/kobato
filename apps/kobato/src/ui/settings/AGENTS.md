@@ -53,8 +53,8 @@ explicit Reload; announcements are deduped by the bootstrap `revision`.
 ## Copy
 
 Every string is a UI message id under `admin.settings.*` resolved with `useI18n()`; never a Chinese literal fallback.
-Validation schemas put typed `UiMessageId`s in Zod `message` slots; a slot left empty gets Zod's default message, which
-`useSettingsCard` derives into `validation.zod.*` through `zodDefaultIssueMessage`, so it is localized too.
-`localizeMessage` falls back to a generic localized sentence — never a token name, raw ICU template, or message id.
-Error matching is by descriptor (`apiErrorDescriptorKey(error) === 'backup.error.passwordWrong'`), never by a
-localized-sentence match.
+Validation schemas put typed `UiMessageId`s in Zod `message` slots; a slot left empty already carries its
+`validation.zod.*` id or `validation.form.required` (the process-wide error map `src/zod-message-ids.ts` installs), so
+`useSettingsCard` localizes every issue the same way. `localizeMessage` falls back to a generic localized sentence —
+never a token name, raw ICU template, or message id. Error matching is by descriptor
+(`apiErrorDescriptorKey(error) === 'backup.error.passwordWrong'`), never by a localized-sentence match.

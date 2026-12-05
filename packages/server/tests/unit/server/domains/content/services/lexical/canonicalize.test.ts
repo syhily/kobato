@@ -70,7 +70,7 @@ describe('content/services/lexical/canonicalize — canonicalizeLexicalEditorSta
     }
 
     const wire = toWireError(failure, createServerTranslator('zh-CN'))
-    expect(wire.issues?.map((issue) => issue.message)).toContain('输入无效：应为数组，实际为 undefined')
+    expect(wire.issues?.map((issue) => issue.message)).toContain('请填写此项。')
   })
 
   it('carries a body policy message as a typed descriptor with its params', async () => {

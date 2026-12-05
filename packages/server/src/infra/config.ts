@@ -210,6 +210,8 @@ function stripEmptyStrings(value: unknown): unknown {
   return value
 }
 
+const OPERATOR_DIAGNOSTICS = { error: z.locales.en().localeError }
+
 function formatIssues(issues: readonly z.core.$ZodIssue[]): string {
   return issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`).join('\n')
 }
@@ -331,7 +333,7 @@ export function parseConfigFileJson(raw: string): ParsedConfigFile {
   }
   const { migrated, notes } = migrateLegacyKeys(parsedJson)
   const stripped = stripEmptyStrings(parsedJson)
-  const result = fileSchema.safeParse(stripped)
+  const result = fileSchema.safeParse(stripped, OPERATOR_DIAGNOSTICS)
   if (!result.success) {
     throw new ConfigFileError('schema', `包含无效内容:\n${formatIssues(result.error.issues)}`)
   }
@@ -344,7 +346,7 @@ export function parseRestorableConfigJson(raw: string): ParsedConfigFile {
   for (const entry of CONFIG_TABLE) {
     const key = entry.path.join('.')
     const value = process.env[configEnvName(entry.path)] ?? getPath(parsed.data, entry.path)
-    const result = entry.schema.safeParse(value === '' ? undefined : value)
+    const result = entry.schema.safeParse(value === '' ? undefined : value, OPERATOR_DIAGNOSTICS)
     if (!result.success) {
       for (const issue of result.error.issues) {
         issues.push(`  - ${key}: ${issue.message}`)
@@ -470,7 +472,7 @@ export function loadServerConfig(): ServerConfig {
     const key = entry.path.join('.')
     const value = raw[key] === '' ? undefined : raw[key]
     try {
-      setPath(config, entry.path, entry.schema.parse(value))
+      setPath(config, entry.path, entry.schema.parse(value, OPERATOR_DIAGNOSTICS))
     } catch (error) {
       if (error instanceof z.ZodError) {
         for (const issue of error.issues) {
