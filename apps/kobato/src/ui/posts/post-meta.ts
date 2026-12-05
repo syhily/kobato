@@ -2,44 +2,23 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
-export interface PostMetaDraft {
-  slug: string
-  title: string
-  summary: string
-  cover: string
-  og: string
-  published: boolean
-  commentsEnabled: boolean
-  webmentionsEnabled: boolean
-  showToc: boolean
-  showUpdated: boolean
-  contentLanguage: string
+import { type ContentMetaDraftFields, EMPTY_CONTENT_META_DRAFT } from '@/ui/editor-meta/content-meta-draft'
+
+export interface PostMetaDraft extends ContentMetaDraftFields {
   visible: boolean
   pinned: boolean
   categoryId: string
   tags: string[]
   alias: string[]
-  publishedAt: string
 }
 
 export const EMPTY_POST_META_DRAFT: PostMetaDraft = {
-  slug: '',
-  title: '',
-  summary: '',
-  cover: '',
-  og: '',
-  published: false,
-  commentsEnabled: true,
-  webmentionsEnabled: true,
-  showToc: false,
-  showUpdated: false,
-  contentLanguage: '',
+  ...EMPTY_CONTENT_META_DRAFT,
   visible: true,
   pinned: false,
   categoryId: '',
   tags: [],
   alias: [],
-  publishedAt: '',
 }
 
 const POST_META_DRAFT_KEYS = unsafeCast<Array<keyof PostMetaDraft>>(Object.keys(EMPTY_POST_META_DRAFT))

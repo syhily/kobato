@@ -10,7 +10,9 @@ directly as `@kobato/db/<path>` (internal imports too); there is no barrel.
   DuckDB token conversion seam. `drizzle/{sqlite,duckdb}/` hold the versioned migrations applied during engine
   initialization (`packages/db/drizzle/AGENTS.md`).
 - `sqlite/schema/` contains persistence schema and canonical enum lists only; domain validation and wire DTOs stay in
-  `@kobato/api/contracts` or the owning server domain. `comment.body` holds the comment's Markdown source as plain text.
+  `@kobato/api/contracts` or the owning server domain. The post and page meta tables carry every shared content metadata
+  field, pinned against `@kobato/api`'s declaration (`tests/unit/sqlite/content-meta-columns.test.ts`). `comment.body`
+  holds the comment's Markdown source as plain text.
 - `sqlite/operations/` owns every SQLite query and transaction behind semantic operations, grouped by `content/`,
   `taxonomy/`, `identity/`, `engagement/`, or `system/` — no flat modules; split large modules by responsibility, not by
   table count; never add re-export barrels. Domain orchestration, DTOs, cache/audit/logging, and transport errors stay

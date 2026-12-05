@@ -1,6 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPagesContract } from '@kobato/api/rpc/admin/pages'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
 import { pageLifecycleAdapter, pageMutations } from '@kobato/server/domains/pages/descriptor'
 import {
   getPageDetailForAdmin,
@@ -43,20 +44,8 @@ const { saveDraft, publishLatest } = makeRevisionRouter({
 
 const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
   const meta = {
-    slug: input.slug,
-    title: input.title,
-    summary: input.summary,
-    cover: input.cover,
-    og: input.og,
-    published: input.published,
-    commentsEnabled: input.commentsEnabled,
-    webmentionsEnabled: input.webmentionsEnabled,
-    showToc: input.showToc,
-    showUpdated: input.showUpdated,
-    contentLanguage: input.contentLanguage,
+    ...metaWriteInputFromWire(input),
     showFriends: input.showFriends,
-    publishedAt:
-      input.publishedAt === undefined || input.publishedAt === null ? input.publishedAt : new Date(input.publishedAt),
   }
   const sessionUserId = idFromString(context.viewer.id)
   const page =

@@ -10,10 +10,10 @@ import type {
 import type { PostMetaDraft } from '@/ui/posts/post-meta'
 
 import { BasicInfoCard } from '@/ui/editor-meta/BasicInfoCard'
+import { contentMetaDraftOf } from '@/ui/editor-meta/content-meta-draft'
 import { ContentLanguageField } from '@/ui/editor-meta/ContentLanguageField'
 import { CoverOgCard } from '@/ui/editor-meta/CoverOgCard'
 import { ToggleOptionsCard } from '@/ui/editor-meta/ToggleOptionsCard'
-import { futureLocalInputValueOrEmpty } from '@/ui/editor-shell/editor-datetime'
 import { AliasField } from '@/ui/posts/meta/AliasField'
 import { CategoryField } from '@/ui/posts/meta/CategoryField'
 import { TagsField } from '@/ui/posts/meta/TagsField'
@@ -21,23 +21,12 @@ import { POST_META_TOGGLE_FIELDS } from '@/ui/posts/post-meta'
 
 export function metaDraftFromPost(post: AdminPostDto): PostMetaDraft {
   return {
-    slug: post.slug,
-    title: post.title,
-    summary: post.summary,
-    cover: post.cover,
-    og: post.og ?? '',
-    published: post.published,
-    commentsEnabled: post.commentsEnabled,
-    webmentionsEnabled: post.webmentionsEnabled,
-    showToc: post.showToc,
-    showUpdated: post.showUpdated,
-    contentLanguage: post.contentLanguage ?? '',
+    ...contentMetaDraftOf(post),
     visible: post.visible,
     pinned: post.pinnedAt !== null,
     categoryId: post.categoryId ?? '',
     tags: post.tags,
     alias: post.alias,
-    publishedAt: futureLocalInputValueOrEmpty(post.publishedAt),
   }
 }
 

@@ -72,6 +72,12 @@ keeps operator-facing nouns — route `/admin/tasks`, copy `admin.tasks.*`).
   in `apps/kobato/src/ui/styles/inkling-editor.css`. Editor copy lives in `admin.editor.*`; the entity noun never
   crosses a shared boundary as text — configs carry `entityLabelId` resolved via ICU `select`.
 - `page` carries operator-facing booleans (`comments_enabled`, `show_toc`, `show_friends`) edited from `MetaSidebar` and
-  consumed as render-time branches — never body mutations. Adding a toggle touches: db schema + migration + snapshot,
-  page projection, page service + schema, shared DTOs, `MetaSidebar` + `PageEditorShell`, the
-  `PageMetaDraft`/`PostMetaDraft` types, and the catalog/service test fixtures.
+  consumed as render-time branches — never body mutations. The shared content metadata fields are declared once in
+  `@kobato/api/contracts/admin/content-admin-base`; this app derives `ContentMetaDraftFields`,
+  `EMPTY_CONTENT_META_DRAFT`, and `metaDraftFrom*` through `ui/editor-meta/content-meta-draft.ts` — required shapes, so
+  a missing shared field fails compilation (key-set pinned against the schema shape too) — while
+  `contentMetaPayloadFields` (`build-content-meta-payload.ts`, draft → wire base) is an explicit literal test-pinned
+  over the schema shape, since it intentionally sends neither `published` nor `publishedAt`. Entity extras stay explicit
+  beside their owners (post `visible`/`category`/`tags`/`alias`/`pinnedAt`, page `showFriends`); a shared toggle
+  otherwise touches only the wire base edit, the db schema + migration (pinned by the db column test), the
+  `MetaSidebar`/`PostMetaSidebar` toggle rows, and the fixtures.

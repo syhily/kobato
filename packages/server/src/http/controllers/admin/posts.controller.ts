@@ -4,6 +4,7 @@ import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle
 import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
+import { metaDateFromWire, metaWriteInputFromWire } from '@kobato/server/domains/content/schemas/meta-fields'
 import {
   assertOwnPostOr404,
   postLifecycleAdapter,
@@ -56,24 +57,12 @@ const { saveDraft, publishLatest } = makeRevisionRouter({
 
 const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
   const meta = {
-    slug: input.slug,
-    title: input.title,
-    summary: input.summary,
-    cover: input.cover,
-    og: input.og,
-    published: input.published,
-    commentsEnabled: input.commentsEnabled,
-    webmentionsEnabled: input.webmentionsEnabled,
-    showToc: input.showToc,
-    showUpdated: input.showUpdated,
-    contentLanguage: input.contentLanguage,
+    ...metaWriteInputFromWire(input),
     visible: input.visible,
     categoryId: input.categoryId,
     tags: input.tags,
     alias: input.alias,
-    pinnedAt: input.pinnedAt === undefined || input.pinnedAt === null ? input.pinnedAt : new Date(input.pinnedAt),
-    publishedAt:
-      input.publishedAt === undefined || input.publishedAt === null ? input.publishedAt : new Date(input.publishedAt),
+    pinnedAt: metaDateFromWire(input.pinnedAt),
   }
   const sessionUserId = idFromString(context.viewer.id)
   const post =
@@ -88,10 +77,7 @@ const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
   return { post }
 })
 
-const listRevisions = impl.listRevisions.handler(async ({ input, context }) => {
-  const revisions = await postAdminQuery.listRevisionsForAdmin(context.db, idFromString(input.id), context.viewer)
-  return { revisions }
-})
+const listRevisions = impl.listRevisions.handler(verbs.listRevisions)
 
 const mySummary = impl.mySummary.handler(({ context }) =>
   getPostsSummaryForAdmin(context.db, idFromString(context.viewer.id)),

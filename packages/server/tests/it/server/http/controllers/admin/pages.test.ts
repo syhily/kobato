@@ -310,3 +310,57 @@ describe('adminPagesRouter.listRevisions', () => {
     expect(res.revisions.map((r) => r.id).sort()).toEqual([String(rev1.id), String(rev2.id)].sort())
   })
 })
+
+describe('adminPagesRouter.upsertMeta — shared content metadata round trip', () => {
+  it('maps every shared metadata field through persistence to the admin dto', async () => {
+    const admin = await seedAdmin()
+
+    const res = await call(
+      adminPagesRouter.upsertMeta,
+      {
+        slug: 'page-metadata-round-trip',
+        title: 'Page Metadata Round Trip',
+        summary: 'Page summary',
+        cover: '/images/page-cover.png',
+        og: '/images/page-og.png',
+        commentsEnabled: false,
+        webmentionsEnabled: false,
+        showToc: true,
+        showUpdated: true,
+        contentLanguage: 'ja',
+        publishedAt: '2031-01-01T00:00:00.000Z',
+        showFriends: true,
+      },
+      { context: adminCtx(admin) },
+    )
+
+    expect(res.page).toMatchObject({
+      title: 'Page Metadata Round Trip',
+      summary: 'Page summary',
+      cover: '/images/page-cover.png',
+      og: '/images/page-og.png',
+      published: false,
+      commentsEnabled: false,
+      webmentionsEnabled: false,
+      showToc: true,
+      showUpdated: true,
+      contentLanguage: 'ja',
+      publishedAt: '2031-01-01T00:00:00.000Z',
+      showFriends: true,
+    })
+
+    const [row] = await sqliteOf(db).select().from(pageTable).where(eq(pageTable.slug, 'page-metadata-round-trip'))
+    expect(row).toMatchObject({
+      summary: 'Page summary',
+      cover: '/images/page-cover.png',
+      og: '/images/page-og.png',
+      commentsEnabled: false,
+      webmentionsEnabled: false,
+      showToc: true,
+      showUpdated: true,
+      contentLanguage: 'ja',
+      showFriends: true,
+    })
+    expect(row!.publishedAt!.toISOString()).toBe('2031-01-01T00:00:00.000Z')
+  })
+})

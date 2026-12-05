@@ -2,36 +2,15 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
-export interface PageMetaDraft {
-  slug: string
-  title: string
-  summary: string
-  cover: string
-  og: string
-  published: boolean
-  commentsEnabled: boolean
-  webmentionsEnabled: boolean
-  showToc: boolean
-  showUpdated: boolean
-  contentLanguage: string
+import { type ContentMetaDraftFields, EMPTY_CONTENT_META_DRAFT } from '@/ui/editor-meta/content-meta-draft'
+
+export interface PageMetaDraft extends ContentMetaDraftFields {
   showFriends: boolean
-  publishedAt: string
 }
 
 export const EMPTY_PAGE_META_DRAFT: PageMetaDraft = {
-  slug: '',
-  title: '',
-  summary: '',
-  cover: '',
-  og: '',
-  published: false,
-  commentsEnabled: true,
-  webmentionsEnabled: true,
-  showToc: false,
-  showUpdated: false,
-  contentLanguage: '',
+  ...EMPTY_CONTENT_META_DRAFT,
   showFriends: false,
-  publishedAt: '',
 }
 
 const PAGE_META_DRAFT_KEYS = unsafeCast<Array<keyof PageMetaDraft>>(Object.keys(EMPTY_PAGE_META_DRAFT))

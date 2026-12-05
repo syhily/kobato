@@ -43,6 +43,12 @@ export const upsertMetaBaseSchema = z.object({
   contentLanguage: contentLanguageField,
   publishedAt: z.iso.datetime({ offset: true }).nullish(),
 })
+export type UpsertMetaBaseInput = z.output<typeof upsertMetaBaseSchema>
+export type UpsertMetaBaseSchemaInput = z.input<typeof upsertMetaBaseSchema>
+
+export type ContentMetaFieldKey = Exclude<keyof UpsertMetaBaseInput, 'id'>
+export type ContentMetaInputFields = Omit<UpsertMetaBaseInput, 'id'>
+export type ContentMetaDtoFields = Pick<AdminMetaBaseDto, ContentMetaFieldKey>
 
 export const adminMetaBaseDto = z.object({
   id: idString,

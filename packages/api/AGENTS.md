@@ -22,8 +22,12 @@ metadata of their own.
   `installZodMessageIds()` (the ONE Zod error map: the process-level `customError` hook that answers a
   `validation.zod.*` id for every message-less issue and records the interpolation values on the issue's `params`; it
   reads the issue and never the catalogs, because the client bundles load catalogs at runtime), and `splitMergePatch`
-  for multi-column field updates. PII-heavy admin rows keep their server-side model in `@kobato/server`; a UI-only
-  helper never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or
+  for multi-column field updates. The admin content base (`content-admin-base.ts`) holds the shared content metadata
+  declaration — the hand-authored `upsertMetaBaseSchema` / `adminMetaBaseDto` pair plus the field unions and parsed /
+  pre-parse shape types derived from them (`ContentMetaFieldKey`, `ContentMetaInputFields`, `ContentMetaDtoFields`, the
+  schema's `z.input` form); the backend's meta row/input types, the admin projection, and the editor meta drafts all
+  derive from them, never re-spell the fields. PII-heavy admin rows keep their server-side model in `@kobato/server`; a
+  UI-only helper never lives here, even when pure. `src/contracts/` imports no `@orpc/*` package and never `src/rpc/` or
   `src/client/` (`apps/kobato/tests/arch/base-react-free.test.ts`).
 - `src/rpc/` — one module per RPC domain grouped by audience, mirroring the contract tree. Procedures are declared only
   with `defineProcedure({ method, path })` — the single `oc.meta(routeMeta(...), kobatoMeta(...))` call site; a plain

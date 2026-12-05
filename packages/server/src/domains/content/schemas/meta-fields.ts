@@ -1,5 +1,19 @@
+import type {
+  ContentMetaDtoFields,
+  UpsertMetaBaseInput,
+  UpsertMetaBaseSchemaInput,
+} from '@kobato/api/contracts/admin/content-admin-base'
+
 import { canonicalContentLanguage } from '@kobato/api/floor/i18n/content-language'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
+
+export type ContentMetaWriteFields = Omit<UpsertMetaBaseSchemaInput, 'id' | 'publishedAt'> & {
+  id?: number
+  publishedAt?: Date | null
+}
+
+export type ContentMetaIdentityFields = Omit<ContentMetaDtoFields, 'publishedAt'>
+export type ContentMetaRowFields = ContentMetaIdentityFields & { publishedAt: Date }
 
 export function resolveContentLanguage(value: string | null | undefined): string | null | undefined {
   if (value === undefined || value === null || value.trim() === '') {
@@ -11,4 +25,29 @@ export function resolveContentLanguage(value: string | null | undefined): string
     throw new DomainError('BAD_REQUEST', descriptor, [{ ...descriptor, code: 'custom', path: ['contentLanguage'] }])
   }
   return canonical
+}
+
+export function metaDateFromWire(value: string | null | undefined): Date | null | undefined {
+  return value === undefined || value === null ? value : new Date(value)
+}
+
+export function metaWriteInputFromWire(input: UpsertMetaBaseInput): Omit<ContentMetaWriteFields, 'id'> {
+  const { id: _wireId, publishedAt, ...fields } = input
+  return { ...fields, publishedAt: metaDateFromWire(publishedAt) }
+}
+
+export function contentMetaDtoFields(row: ContentMetaRowFields): ContentMetaIdentityFields {
+  return {
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    cover: row.cover,
+    og: row.og,
+    published: row.published,
+    commentsEnabled: row.commentsEnabled,
+    webmentionsEnabled: row.webmentionsEnabled,
+    showToc: row.showToc,
+    showUpdated: row.showUpdated,
+    contentLanguage: row.contentLanguage,
+  }
 }

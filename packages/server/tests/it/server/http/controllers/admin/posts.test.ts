@@ -310,3 +310,129 @@ describe('adminPostsRouter.saveDraft', () => {
     expect(rows[0]).toMatchObject({ resourceType: 'post', resourceId: String(seeded.id), actorId: admin })
   })
 })
+
+describe('adminPostsRouter.upsertMeta — shared content metadata round trip', () => {
+  it('maps every shared metadata field through persistence to the admin dto on create', async () => {
+    const admin = await seedAdmin()
+
+    const res = await call(
+      adminPostsRouter.upsertMeta,
+      {
+        slug: 'metadata-round-trip',
+        title: 'Metadata Round Trip',
+        summary: 'The summary',
+        cover: '/images/cover.png',
+        og: '/images/og.png',
+        published: true,
+        commentsEnabled: false,
+        webmentionsEnabled: false,
+        showToc: true,
+        showUpdated: true,
+        contentLanguage: 'zh-Hant-TW',
+        publishedAt: '2030-06-01T08:00:00.000Z',
+        visible: false,
+        pinnedAt: '2026-06-01T08:00:00.000Z',
+        categoryId: null,
+        tags: ['meta'],
+        alias: ['meta-alias'],
+      },
+      { context: adminCtx(admin) },
+    )
+
+    expect(res.post).toMatchObject({
+      title: 'Metadata Round Trip',
+      summary: 'The summary',
+      cover: '/images/cover.png',
+      og: '/images/og.png',
+      published: false,
+      commentsEnabled: false,
+      webmentionsEnabled: false,
+      showToc: true,
+      showUpdated: true,
+      contentLanguage: 'zh-Hant-TW',
+      publishedAt: '2030-06-01T08:00:00.000Z',
+      visible: false,
+      pinnedAt: '2026-06-01T08:00:00.000Z',
+      tags: ['meta'],
+      alias: ['meta-alias'],
+    })
+
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.slug, 'metadata-round-trip'))
+    expect(row).toMatchObject({
+      title: 'Metadata Round Trip',
+      summary: 'The summary',
+      cover: '/images/cover.png',
+      og: '/images/og.png',
+      published: false,
+      commentsEnabled: false,
+      webmentionsEnabled: false,
+      showToc: true,
+      showUpdated: true,
+      contentLanguage: 'zh-Hant-TW',
+      visible: false,
+      alias: ['meta-alias'],
+    })
+    expect(row!.publishedAt!.toISOString()).toBe('2030-06-01T08:00:00.000Z')
+    expect(row!.pinnedAt!.toISOString()).toBe('2026-06-01T08:00:00.000Z')
+  })
+
+  it('applies the per-field update semantics over the created row', async () => {
+    const admin = await seedAdmin()
+    const created = await call(
+      adminPostsRouter.upsertMeta,
+      {
+        slug: 'metadata-update',
+        title: 'Metadata Update',
+        summary: 'The summary',
+        cover: '/images/cover.png',
+        og: '/images/og.png',
+        commentsEnabled: false,
+        webmentionsEnabled: false,
+        showToc: true,
+        showUpdated: true,
+        contentLanguage: 'zh-Hant-TW',
+        publishedAt: '2030-06-01T08:00:00.000Z',
+        visible: false,
+        pinnedAt: '2026-06-01T08:00:00.000Z',
+        tags: ['meta'],
+        alias: ['meta-alias'],
+      },
+      { context: adminCtx(admin) },
+    )
+
+    const updated = await call(
+      adminPostsRouter.upsertMeta,
+      {
+        id: created.post.id,
+        title: 'Metadata Update',
+        summary: 'Changed summary',
+        og: null,
+        commentsEnabled: true,
+        showToc: false,
+        contentLanguage: '',
+        publishedAt: null,
+        visible: true,
+        pinnedAt: null,
+        tags: [],
+        alias: [],
+      },
+      { context: adminCtx(admin) },
+    )
+
+    expect(updated.post).toMatchObject({
+      summary: 'Changed summary',
+      cover: '',
+      og: null,
+      commentsEnabled: true,
+      webmentionsEnabled: false,
+      showToc: false,
+      showUpdated: true,
+      contentLanguage: null,
+      published: false,
+      visible: true,
+      pinnedAt: null,
+      tags: [],
+      alias: [],
+    })
+  })
+})

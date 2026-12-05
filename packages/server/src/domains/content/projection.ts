@@ -7,6 +7,7 @@ import type { MetaRowBase } from '@kobato/server/domains/content/entities/descri
 
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { contentMetaDtoFields } from '@kobato/server/domains/content/schemas/meta-fields'
 import { readStringArray } from '@kobato/server/infra/coerce'
 
 function readLexicalBody(value: unknown): LexicalEditorState {
@@ -81,22 +82,12 @@ export function toAdminMetaDto(
 ): AdminMetaBaseDto {
   return {
     id: String(row.id),
-    slug: row.slug,
-    title: row.title,
-    summary: row.summary,
-    cover: row.cover,
-    og: row.og,
-    published: row.published,
-    commentsEnabled: row.commentsEnabled,
-    webmentionsEnabled: row.webmentionsEnabled,
-    showToc: row.showToc,
-    showUpdated: row.showUpdated,
-    contentLanguage: row.contentLanguage,
+    ...contentMetaDtoFields(row),
     publishedAt: row.publishedAt.toISOString(),
-    publishedRevisionId: row.publishedRevisionId === null ? null : String(row.publishedRevisionId),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     deletedAt: row.deletedAt === null ? null : row.deletedAt.toISOString(),
+    publishedRevisionId: row.publishedRevisionId === null ? null : String(row.publishedRevisionId),
     authorId: row.authorId === null ? null : String(row.authorId),
     authorName: row.authorName ?? null,
     commentCount: options.commentCount ?? 0,

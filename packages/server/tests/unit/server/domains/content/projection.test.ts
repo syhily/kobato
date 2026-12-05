@@ -1,10 +1,11 @@
 import type { ContentRow } from '@kobato/db/sqlite/types'
+import type { MetaRowBase } from '@kobato/server/domains/content/entities/descriptor'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { emptyLexicalBody, lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { describe, expect, it } from 'vitest'
 
-const { readHeadings, readRevisionProjection, toAdminRevisionDto } =
+const { readHeadings, readRevisionProjection, toAdminMetaDto, toAdminRevisionDto } =
   await import('@kobato/server/domains/content/projection')
 
 function revisionRow(overrides: Partial<ContentRow>): ContentRow {
@@ -162,5 +163,80 @@ describe('content/projection — toAdminRevisionDto', () => {
       revisionRow({ status: unsafeCast<ContentRow['status']>('somethingElse'), body: emptyLexicalBody() }),
     )
     expect(dto.status).toBe('draft')
+  })
+})
+
+describe('content/projection — toAdminMetaDto', () => {
+  const metaRow: MetaRowBase & { authorName?: string | null } = {
+    id: 7,
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-01-03T00:00:00.000Z'),
+    deletedAt: null,
+    slug: 'hello-world',
+    title: 'Hello World',
+    summary: 'The summary',
+    cover: '/images/cover.png',
+    og: '/images/og.png',
+    published: true,
+    commentsEnabled: true,
+    webmentionsEnabled: false,
+    showToc: true,
+    showUpdated: true,
+    contentLanguage: 'zh-Hant-TW',
+    publishedAt: new Date('2026-01-02T03:04:05.000Z'),
+    publishedRevisionId: 42,
+    firstPublishedAt: new Date('2026-01-02T03:04:05.000Z'),
+    authorId: 3,
+    authorName: 'Yufan',
+  }
+
+  it('projects every shared metadata field and stringifies the identity spine', () => {
+    expect(toAdminMetaDto(metaRow)).toEqual({
+      id: '7',
+      slug: 'hello-world',
+      title: 'Hello World',
+      summary: 'The summary',
+      cover: '/images/cover.png',
+      og: '/images/og.png',
+      published: true,
+      commentsEnabled: true,
+      webmentionsEnabled: false,
+      showToc: true,
+      showUpdated: true,
+      contentLanguage: 'zh-Hant-TW',
+      publishedAt: '2026-01-02T03:04:05.000Z',
+      publishedRevisionId: '42',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-03T00:00:00.000Z',
+      deletedAt: null,
+      authorId: '3',
+      authorName: 'Yufan',
+      commentCount: 0,
+      commentPublicId: '',
+    })
+  })
+
+  it('keeps nullable spine fields null and coalesces absent engagement, never carrying row-only fields', () => {
+    const dto = toAdminMetaDto(
+      {
+        ...metaRow,
+        deletedAt: new Date('2026-02-01T00:00:00.000Z'),
+        publishedRevisionId: null,
+        authorId: null,
+      },
+      { commentCount: 12, commentPublicId: 'c-1' },
+    )
+    expect(dto.deletedAt).toBe('2026-02-01T00:00:00.000Z')
+    expect(dto.publishedRevisionId).toBeNull()
+    expect(dto.authorId).toBeNull()
+    expect(dto.authorName).toBe('Yufan')
+    expect(dto.commentCount).toBe(12)
+    expect(dto.commentPublicId).toBe('c-1')
+    expect('firstPublishedAt' in dto).toBe(false)
+  })
+
+  it('defaults an absent authorName to null', () => {
+    const { authorName: _authorName, ...row } = metaRow
+    expect(toAdminMetaDto(row).authorName).toBeNull()
   })
 })

@@ -1,8 +1,8 @@
 import type { UpsertPostMetaInput } from '@kobato/api/contracts/admin/posts'
 
-import { isContentLanguageInput } from '@kobato/api/floor/i18n/content-language'
-
 import type { PostMetaDraft } from '@/ui/posts/post-meta'
+
+import { contentMetaPayloadFields } from '@/ui/editor-meta/build-content-meta-payload'
 
 export function buildPostUpsertPayload({
   meta,
@@ -13,21 +13,9 @@ export function buildPostUpsertPayload({
   id?: string
   publishedAt?: string | null
 }): UpsertPostMetaInput {
-  const contentLanguage = meta.contentLanguage.trim()
   return {
     ...(id !== undefined ? { id } : {}),
-    ...(meta.slug.trim() !== '' ? { slug: meta.slug.trim() } : {}),
-    title: meta.title.trim(),
-    summary: meta.summary.trim(),
-    cover: meta.cover.trim(),
-    og: meta.og.trim() === '' ? null : meta.og.trim(),
-    commentsEnabled: meta.commentsEnabled,
-    webmentionsEnabled: meta.webmentionsEnabled,
-    showToc: meta.showToc,
-    showUpdated: meta.showUpdated,
-    ...(isContentLanguageInput(contentLanguage)
-      ? { contentLanguage: contentLanguage === '' ? null : contentLanguage }
-      : {}),
+    ...contentMetaPayloadFields(meta),
     visible: meta.visible,
     pinnedAt: meta.pinned ? new Date().toISOString() : null,
     categoryId: meta.categoryId === '' ? null : Number(meta.categoryId),

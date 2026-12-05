@@ -17,6 +17,12 @@ legs), published (misses the revision)
 **Visible**: `visible=false` hides a post from the home page and random-post widgets only; it stays in archives, tags,
 search, sitemap, feeds, and direct links. Orthogonal to Live. _Avoid_: hidden (implies unreachable)
 
+**Content metadata**: the shared post/page field set — slug, title, summary, cover, og, published, commentsEnabled,
+webmentionsEnabled, showToc, showUpdated, contentLanguage, publishedAt — declared once in the admin contract base
+(`@kobato/api/contracts/admin/content-admin-base`); the server's meta row/input types and DTO projection, and the editor
+meta drafts, all derive from it, while entity extras (post visible/category/tags/alias/pinnedAt, page showFriends) stay
+explicit. _Avoid_: re-spelling the shared fields per layer; treating the row or draft shapes as the source of the wire
+
 **Content lifecycle**: the single draft→publish revision pipeline owned by content: every body save, publish, preview,
 and editor load flows through it. Entity behavior attaches via `posts/descriptor.ts` / `pages/descriptor.ts`, turned by
 `entities/` factories into the lifecycle adapter and meta CRUD/mutation skeleton. _Avoid_: post draft service / page

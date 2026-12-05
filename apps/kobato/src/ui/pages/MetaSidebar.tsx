@@ -10,27 +10,16 @@ import type {
 import type { PageMetaDraft } from '@/ui/pages/page-meta'
 
 import { BasicInfoCard } from '@/ui/editor-meta/BasicInfoCard'
+import { contentMetaDraftOf } from '@/ui/editor-meta/content-meta-draft'
 import { ContentLanguageField } from '@/ui/editor-meta/ContentLanguageField'
 import { CoverOgCard } from '@/ui/editor-meta/CoverOgCard'
 import { ToggleOptionsCard } from '@/ui/editor-meta/ToggleOptionsCard'
-import { futureLocalInputValueOrEmpty } from '@/ui/editor-shell/editor-datetime'
 import { PAGE_META_TOGGLE_FIELDS } from '@/ui/pages/page-meta'
 
 export function metaDraftFromPage(page: AdminPageDto): PageMetaDraft {
   return {
-    slug: page.slug,
-    title: page.title,
-    summary: page.summary,
-    cover: page.cover,
-    og: page.og ?? '',
-    published: page.published,
-    commentsEnabled: page.commentsEnabled,
-    webmentionsEnabled: page.webmentionsEnabled,
-    showToc: page.showToc,
-    showUpdated: page.showUpdated,
-    contentLanguage: page.contentLanguage ?? '',
+    ...contentMetaDraftOf(page),
     showFriends: page.showFriends,
-    publishedAt: futureLocalInputValueOrEmpty(page.publishedAt),
   }
 }
 

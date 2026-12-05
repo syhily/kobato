@@ -153,6 +153,16 @@ RPC error envelope. `request/public-read-rpc-path.ts` stays as the cookie-mintin
   with no helper — a nullable column is spelled `z.union([<column schema>, z.null()]).optional()` — and the handler
   splits it with `splitMergePatch(input)` from `@kobato/api/contracts/primitives` —
   `apps/kobato/tests/arch/merge-patch-controllers.test.ts`.
+- The shared content metadata fields (everything a post and a page row carry: slug through publishedAt) are declared
+  once in `@kobato/api/contracts/admin/content-admin-base`; `MetaRowBase` / `UpsertMetaInputBase` derive from its DTO
+  and schema-input shapes, so row/input optionality follows the wire. The `upsertMeta` controllers map wire → domain
+  structurally — `metaWriteInputFromWire` rests over the schema fields and transforms only `publishedAt` (with
+  `metaDateFromWire` for the entity date extras) — so a new shared field crosses that boundary automatically, pinned by
+  the shape-driven key-set test beside `domains/content/schemas/meta-fields.ts`. `toAdminMetaDto` projects rows through
+  the explicit `contentMetaDtoFields`, whose required DTO types fail compilation when a shared field is missing. Entity
+  extras (post visible/category/tags/alias/pinnedAt, page showFriends) stay explicit in their descriptors and
+  controllers; `entities/mutate.ts` keeps the explicit create/update write maps with their per-field defaults and
+  coalescing over the optional domain input.
 - No business logic in handlers: throw localized errors through `localizedOrpcError`, or build the envelope with
   `descriptorWireError`; services never throw `HTTPException`. The one error module is `infra/http/errors.ts`: throw
   sites speak its vocabulary — `DomainError`/`ActionFailure` carrying an `ErrorMessageDescriptor`

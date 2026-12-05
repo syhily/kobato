@@ -4,46 +4,21 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { RestoreEntityResult } from '@kobato/db/sqlite/operations/content/entity-lifecycle'
 import type { ContentRow } from '@kobato/db/sqlite/types'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
+import type { ContentMetaRowFields, ContentMetaWriteFields } from '@kobato/server/domains/content/schemas/meta-fields'
 import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
 import type { AdminListEngagement } from '@kobato/server/domains/content/services/admin-list'
 
-export interface MetaRowBase {
+export interface MetaRowBase extends ContentMetaRowFields {
   id: number
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
-  slug: string
-  title: string
-  summary: string
-  cover: string
-  og: string | null
-  published: boolean
-  commentsEnabled: boolean
-  webmentionsEnabled: boolean
-  showToc: boolean
-  showUpdated: boolean
-  contentLanguage: string | null
-  publishedAt: Date
   publishedRevisionId: number | null
   firstPublishedAt: Date | null
   authorId: number | null
 }
 
-export interface UpsertMetaInputBase {
-  id?: number
-  slug?: string
-  title: string
-  summary?: string
-  cover?: string
-  og?: string | null
-  published?: boolean
-  commentsEnabled?: boolean
-  webmentionsEnabled?: boolean
-  showToc?: boolean
-  showUpdated?: boolean
-  contentLanguage?: string | null
-  publishedAt?: Date | null
-}
+export type UpsertMetaInputBase = ContentMetaWriteFields
 
 export interface MetaCrud<TMeta extends MetaRowBase, TNew> {
   findMetaById: (db: Database, id: number) => TMeta | null
