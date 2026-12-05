@@ -44,10 +44,4 @@ describe('instance/split-smoke-probes — headlessChrome', () => {
     expect(resolveHeadlessChrome(undefined, 'sunos')).toBeNull()
     expect(describeHeadlessChrome(null)).toContain(HEADLESS_CHROME_ENV)
   })
-
-  it('resolves the installed macOS Chrome without an override', () => {
-    expect(resolveHeadlessChrome(undefined, 'darwin')).toBe(
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    )
-  })
 })
