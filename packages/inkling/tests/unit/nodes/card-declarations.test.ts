@@ -1,4 +1,7 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { LexicalNode } from 'lexical'
+import type { ReactNode } from 'react'
+
+import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
 import { AudioNode } from '@kobato/document/nodes/AudioNode'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
 import { BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
@@ -16,19 +19,59 @@ import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { ToggleNode } from '@kobato/document/nodes/ToggleNode'
 import { VideoNode } from '@kobato/document/nodes/VideoNode'
-import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling/labels/inkling-labels'
+import { renderHorizontalRuleCard } from '@kobato/inkling/components/ui/cards/HorizontalRuleCard'
+import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
+import { renderAudioCard } from '@kobato/inkling/nodes/AudioNodeComponent'
+import { renderBookmarkCard } from '@kobato/inkling/nodes/BookmarkNodeComponent'
+import { renderButtonCard } from '@kobato/inkling/nodes/ButtonNodeComponent'
+import { renderCalloutCard } from '@kobato/inkling/nodes/CalloutNodeComponent'
 import { CARD_DECORATE_TARGETS, getCardDecorateTarget } from '@kobato/inkling/nodes/cards/card-decorate'
 import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
 import { CARD_INSERT_COMMANDS, getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
+import { renderCodeBlockCard } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
+import { renderFileCard } from '@kobato/inkling/nodes/FileNodeComponent'
 import { FootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
+import { renderFootnoteDefinitionCard } from '@kobato/inkling/nodes/FootnoteDefinitionNodeComponent'
+import { renderGalleryCard } from '@kobato/inkling/nodes/GalleryNodeComponent'
+import { renderHeaderCard } from '@kobato/inkling/nodes/header/HeaderNodeComponent'
 import { HeaderNode } from '@kobato/inkling/nodes/HeaderNode'
+import { renderHtmlCard } from '@kobato/inkling/nodes/HtmlNodeComponent'
+import { renderImageCard } from '@kobato/inkling/nodes/ImageNodeComponent'
 import { MathNode } from '@kobato/inkling/nodes/MathNode'
-import { TABLE_MENU_SOURCE } from '@kobato/inkling/nodes/table/table-menu'
+import { renderMathCard } from '@kobato/inkling/nodes/MathNodeComponent'
+import { renderToggleCard } from '@kobato/inkling/nodes/ToggleNodeComponent'
+import { renderVideoCard } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
+import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
 import { createCommand } from 'lexical'
+import { isValidElement } from 'react'
 import { describe, expect, it } from 'vitest'
+
+interface ExpectedCardRender {
+  render(node: LexicalNode): ReactNode
+}
+
+const EXPECTED_DECORATE_RENDERS: Record<CardNodeType, ExpectedCardRender> = {
+  audio: { render: renderAudioCard },
+  bookmark: { render: renderBookmarkCard },
+  button: { render: renderButtonCard },
+  callout: { render: renderCalloutCard },
+  codeblock: { render: renderCodeBlockCard },
+  file: { render: renderFileCard },
+  footnotedefinition: { render: renderFootnoteDefinitionCard },
+  gallery: { render: renderGalleryCard },
+  header: { render: renderHeaderCard },
+  horizontalrule: { render: renderHorizontalRuleCard },
+  html: { render: renderHtmlCard },
+  image: { render: renderImageCard },
+  math: { render: renderMathCard },
+  toggle: { render: renderToggleCard },
+  video: { render: renderVideoCard },
+}
+
+const KNOWN_UNTRANSLATED_MENU_KEYS = ['menu.gif.desc', 'menu.gif.label']
 
 function collectFromConstructedCards<T>(
   collect: (node: InstanceType<(typeof CARD_WRAPPER_NODES)[number]['node']>) => T,
@@ -51,13 +94,30 @@ describe('card declarations as the single source of truth', () => {
     }
   })
 
-  it('pairs every declaration with a decorate render', () => {
+  it('pairs every declaration with its decorate render binding', () => {
     expect(CARD_DECORATE_TARGETS.map((target) => target.nodeType)).toEqual(
       CARD_DECLARATIONS.map((card) => card.nodeType),
     )
-    for (const target of CARD_DECORATE_TARGETS) {
-      expect(typeof target.render).toBe('function')
-    }
+
+    const editor = createTestEditor({ nodes: CARD_WRAPPER_NODES.map((card) => card.node) })
+    editor.update(() => {
+      for (const card of CARD_WRAPPER_NODES) {
+        const node = new card.node({})
+        const nestedEditors = 'nestedEditors' in card ? (card.nestedEditors ?? []) : []
+        for (const spec of nestedEditors) {
+          Reflect.set(node, `__${spec.name}`, {})
+        }
+        const target = CARD_DECORATE_TARGETS.find((candidate) => candidate.nodeType === card.nodeType)
+        expect(target, card.nodeType).toBeDefined()
+        const rendered = target?.render(node)
+        const expectedRender = EXPECTED_DECORATE_RENDERS[card.nodeType].render(node)
+        if (!isValidElement(rendered) || !isValidElement(expectedRender)) {
+          throw new Error(`${card.nodeType} decorate render did not produce a React element`)
+        }
+        expect(rendered.type, card.nodeType).toBe(expectedRender.type)
+        expect(rendered, card.nodeType).toEqual(expectedRender)
+      }
+    })
   })
 
   it('derives the insert command from the declaration node type', () => {
@@ -93,41 +153,30 @@ describe('card declarations as the single source of truth', () => {
     }
   })
 
-  it('resolves every menu entry labelKey against the labels table (C7)', () => {
-    for (const declaration of CARD_DECLARATIONS) {
-      const menu = 'menu' in declaration ? declaration.menu : undefined
-      for (const entry of menu ?? []) {
-        expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${entry.labelKey}.label`)]).toBe(entry.label)
-        if (entry.desc !== undefined) {
-          expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${entry.labelKey}.desc`)]).toBe(entry.desc)
-        }
-      }
-    }
+  it('derives every translatable menu label key, and leaves exactly the known untranslated GIF keys', () => {
+    const isCardMenuKey = (key: string): boolean =>
+      key.startsWith('menu.') && !key.startsWith('menu.section.') && !key.startsWith('menu.host.')
+    const derived = new Set(Object.keys(DEFAULT_LABELS).filter(isCardMenuKey))
+    const translatable = new Set(Object.keys(kobatoInklingLabelsEnUS).filter(isCardMenuKey))
 
-    const tableMenu = TABLE_MENU_SOURCE[1].cardMenu
-    const tableEntry = Array.isArray(tableMenu) ? tableMenu[0] : tableMenu
-    expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${tableEntry?.labelKey}.label`)]).toBe(
-      tableEntry?.label,
-    )
-    expect(DEFAULT_LABELS[unsafeCast<keyof InklingLabels>(`menu.${tableEntry?.labelKey}.desc`)]).toBe(tableEntry?.desc)
+    expect(
+      [...translatable].filter((key) => !derived.has(key)),
+      'a menu label key the overlays translate is no longer derived from any card menu',
+    ).toEqual([])
+    expect(
+      [...derived].filter((key) => !translatable.has(key)).sort(),
+      "these keys are declared in the editor's closed label type and derived from the image card's GIF menu entry, but no locale overlay carries them, so the GIF menu falls back to English in every locale until copy is authored in all four catalogs (ADR-0005)",
+    ).toEqual(KNOWN_UNTRANSLATED_MENU_KEYS)
   })
 
-  it('carries no menu.* labels-table key without a menu entry naming it (and vice versa)', () => {
-    const declaredLabelKeys = new Set<string>()
-    for (const declaration of CARD_DECLARATIONS) {
-      const menu = 'menu' in declaration ? declaration.menu : undefined
-      for (const entry of menu ?? []) {
-        declaredLabelKeys.add(entry.labelKey)
+  it('resolves every derived menu label key to a non-empty string', () => {
+    for (const key of Object.keys(DEFAULT_LABELS)) {
+      if (!key.startsWith('menu.') || key.startsWith('menu.section.')) {
+        continue
       }
+      const value: unknown = Reflect.get(DEFAULT_LABELS, key)
+      expect(value, key).toMatch(/\S/)
     }
-    declaredLabelKeys.add('table')
-    const tableLabelKeys = new Set(
-      Object.keys(DEFAULT_LABELS)
-        .filter((key) => key.startsWith('menu.') && !key.startsWith('menu.section.'))
-        .map((key) => /^menu\.([^.]+)\.(label|desc)$/.exec(key)?.[1]),
-    )
-
-    expect(tableLabelKeys).toEqual(declaredLabelKeys)
   })
 
   it('resolves a drag icon for every draggable card', () => {

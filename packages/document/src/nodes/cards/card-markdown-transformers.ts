@@ -8,7 +8,7 @@ import { $createBookmarkNode, type BookmarkNodeInstance } from '@kobato/document
 import { $createButtonNode, type ButtonNodeInstance } from '@kobato/document/nodes/ButtonNode'
 import { $createCalloutNode, type CalloutNodeInstance } from '@kobato/document/nodes/CalloutNode'
 import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'
-import { type CARD_DECLARATIONS, type CardNodeType } from '@kobato/document/nodes/cards/index'
+import { type CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
 import { $createFileNode, type FileNodeInstance } from '@kobato/document/nodes/FileNode'
 import { $createGalleryNode, type GalleryNodeInstance } from '@kobato/document/nodes/GalleryNode'
 import { $createHtmlNode, type HtmlNodeInstance } from '@kobato/document/nodes/HtmlNode'
@@ -139,6 +139,12 @@ function galleryImages(value: unknown, field: string): GalleryImage[] {
 }
 
 type FenceCardNodeType = Extract<(typeof CARD_DECLARATIONS)[number], { markdown: { kind: 'fence' } }>['nodeType']
+type CardWrapperDeclaration = (typeof CARD_WRAPPER_NODES)[number]
+type FenceCardWrapper = Extract<CardWrapperDeclaration, { markdown: { kind: 'fence' } }>
+
+function isFenceCard(card: CardWrapperDeclaration): card is FenceCardWrapper {
+  return 'markdown' in card && card.markdown.kind === 'fence'
+}
 
 const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
   audio: {
@@ -246,12 +252,7 @@ const CARD_FENCE_PAYLOADS: Record<FenceCardNodeType, CardFencePayload> = {
 export const CARD_MARKDOWN_DECLARATIONS = CARD_WRAPPER_NODES.map((card) => {
   const markdown = 'markdown' in card ? card.markdown : undefined
 
-  const payload = (CARD_FENCE_PAYLOADS as Partial<Record<CardNodeType, CardFencePayload>>)[card.nodeType]
-  if (markdown?.kind === 'fence' && payload === undefined) {
-    throw new Error(
-      `[card-markdown-transformers] '${card.nodeType}' is fence-eligible but has no fence payload in CARD_FENCE_PAYLOADS`,
-    )
-  }
+  const payload = isFenceCard(card) ? CARD_FENCE_PAYLOADS[card.nodeType] : undefined
   const markdownTransformer =
     markdown === undefined
       ? undefined

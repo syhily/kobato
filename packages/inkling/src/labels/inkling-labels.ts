@@ -1,3 +1,7 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
+import { TABLE_MENU_COPY } from '@kobato/inkling/nodes/table/table-menu-copy'
+
 export interface InklingLabels {
   'placeholder.editor': string
   'url.paste.placeholder': string
@@ -186,6 +190,32 @@ export interface InklingLabels {
   'alt.imageUploadProgress': string
 }
 
+type InklingMenuLabelKey = {
+  [Key in keyof InklingLabels]: Key extends `menu.${string}`
+    ? Key extends 'menu.section.primary' | 'menu.section.snippets'
+      ? never
+      : Key
+    : never
+}[keyof InklingLabels]
+
+type InklingMenuFallbackLabels = Pick<InklingLabels, InklingMenuLabelKey>
+
+function cardMenuFallbackLabels(): InklingMenuFallbackLabels {
+  const labels: Record<string, string> = {}
+  for (const declaration of CARD_DECLARATIONS) {
+    const menu = 'menu' in declaration ? declaration.menu : undefined
+    for (const entry of menu ?? []) {
+      labels[`menu.${entry.labelKey}.label`] = entry.label
+      if (entry.desc !== undefined) {
+        labels[`menu.${entry.labelKey}.desc`] = entry.desc
+      }
+    }
+  }
+  labels['menu.table.label'] = TABLE_MENU_COPY.label
+  labels['menu.table.desc'] = TABLE_MENU_COPY.desc
+  return unsafeCast<InklingMenuFallbackLabels>(labels)
+}
+
 export const DEFAULT_LABELS: InklingLabels = {
   'placeholder.editor': 'Begin writing your post...',
   'url.paste.placeholder': 'Paste URL...',
@@ -218,40 +248,6 @@ export const DEFAULT_LABELS: InklingLabels = {
 
   'menu.section.primary': 'Primary',
   'menu.section.snippets': 'Snippets',
-  'menu.image.label': 'Image',
-  'menu.image.desc': 'Upload, or embed with /image [url]',
-  'menu.gif.label': 'GIF',
-  'menu.gif.desc': 'Search and embed gifs',
-  'menu.html.label': 'HTML',
-  'menu.html.desc': 'Insert a HTML editor card',
-  'menu.file.label': 'File',
-  'menu.file.desc': 'Upload a downloadable file',
-  'menu.gallery.label': 'Gallery',
-  'menu.gallery.desc': 'Create an image gallery',
-  'menu.header.label': 'Header',
-  'menu.header.desc': 'Add a header',
-  'menu.bookmark.label': 'Bookmark',
-  'menu.bookmark.desc': 'Embed a link as a visual bookmark',
-  'menu.divider.label': 'Divider',
-  'menu.divider.desc': 'Insert a dividing line',
-  'menu.toggle.label': 'Toggle',
-  'menu.toggle.desc': 'Collapsible content block',
-  'menu.video.label': 'Video',
-  'menu.video.desc': 'Upload and play a video file',
-  'menu.button.label': 'Button',
-  'menu.button.desc': 'Call-to-action button',
-  'menu.audio.label': 'Audio',
-  'menu.audio.desc': 'Upload and play an audio file',
-  'menu.callout.label': 'Callout',
-  'menu.callout.desc': 'Info boxes that stand out',
-  'menu.math.label': 'Math',
-  'menu.math.desc': 'Block math (KaTeX)',
-  'menu.codeblock.label': 'Code',
-  'menu.codeblock.desc': 'Insert a code block',
-  'menu.table.label': 'Table',
-  'menu.table.desc': 'Insert a table',
-  'menu.imageLibrary.label': 'Image library',
-  'menu.imageLibrary.desc': 'Pick from your media library',
 
   'upload.image.desc': 'Click to select an image',
   'upload.gallery.desc': 'Click to select up to {max} images',
@@ -371,6 +367,8 @@ export const DEFAULT_LABELS: InklingLabels = {
   'alt.customThumbnail': 'Custom thumbnail',
   'alt.backgroundImage': 'Background image',
   'alt.imageUploadProgress': 'upload in progress, {progress}',
+
+  ...cardMenuFallbackLabels(),
 }
 
 export type InklingHostMenuLabelKey = `menu.host.${string}.label` | `menu.host.${string}.desc`

@@ -84,7 +84,6 @@ describe('markdown fence wiring agrees with the declaration markdown specs', () 
       const transformer = markdownByType.get(declaration.nodeType)?.markdownTransformer
 
       if (markdown?.kind === 'fence') {
-        expect(transformer, declaration.nodeType).toBeDefined()
         expect(
           transformer && 'regExpStart' in transformer ? transformer.regExpStart.source : undefined,
           declaration.nodeType,
