@@ -27,7 +27,7 @@ export function setupNestedEditor({
     return editor
   }
 
-  const createdEditor = createEditor({ nodes })
+  const createdEditor = createEditor({ namespace: 'InklingNestedEditor', nodes })
   const editorState = createdEditor.parseEditorState(initialEditorState)
   createdEditor.setEditorState(editorState, { tag: 'history-merge' })
   return createdEditor

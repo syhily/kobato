@@ -5,6 +5,7 @@ import type { GeneratedDecoratorNodeClass } from '@kobato/document/nodes/base/ge
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ensureLexicalNodeOwnMethods } from '@kobato/document/nodes/base/ensure-node-own-methods'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { populateNestedEditor } from '@kobato/document/nodes/nested-editors'
 import { dom } from '@kobato/inkling/tests/unit/nodes/base/test-helpers'
@@ -204,6 +205,7 @@ describe('Utils: generateDecoratorNode', function () {
           const node = new SpecAdoptingNode({ caption: '<p>Hello caption</p>' })
 
           expect(node.__captionEditor).toBeDefined()
+          expect(node.__captionEditor.hasNode(TKNode)).toBe(true)
           expect(node.__captionEditorInitialState).toBeDefined()
           expect(node.__captionEditor.getEditorState().read(() => $getRoot().getTextContent())).toBe('Hello caption')
         },

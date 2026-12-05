@@ -1,5 +1,6 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
+import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { ToggleNode, $createToggleNode } from '@kobato/document/nodes/ToggleNode'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
@@ -43,7 +44,7 @@ describe('ToggleNodeComponent', () => {
   beforeEach(() => {
     editor = createTestEditor({ nodes: [ToggleNode], headless: false })
     headingEditor = createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => undefined })
-    contentEditor = createEditor({ namespace: 'toggle-content', nodes: MINIMAL_NODES, onError: () => undefined })
+    contentEditor = createEditor({ namespace: 'toggle-content', nodes: BASIC_NODES, onError: () => undefined })
   })
 
   function addToggleNode(editor: LexicalEditor) {

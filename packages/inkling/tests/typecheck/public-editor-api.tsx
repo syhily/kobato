@@ -80,7 +80,6 @@ const _editor = <InklingEditor onChange={handleChange} registerAPI={handleApi} /
 
 const nestedComposerPropsLiteral = {
   initialEditor: nestedEditor,
-  initialNodes: BASIC_NODES,
   skipEditableListener: true,
 }
 const _nestedComposerProps: InklingNestedComposerProps =

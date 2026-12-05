@@ -59,12 +59,7 @@ function TwoColumnPane({
 }) {
   return (
     <TwoColumnPaneView side={side}>
-      <InklingNestedComposer
-        initialEditor={editor}
-        initialEditorState={initialState}
-        // oxlint-disable-next-line typescript/no-deprecated
-        initialNodes={EDITOR_BASE_NODES}
-      >
+      <InklingNestedComposer initialEditor={editor} initialEditorState={initialState}>
         <InklingComposableEditor
           corePlugins={CARDLESS_CORE_PLUGINS}
           inheritStyles={true}

@@ -1,9 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
+import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
 import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
 import { render, screen } from '@testing-library/react'
-import { createEditor, type LexicalEditor } from 'lexical'
+import { createEditor, type CreateEditorArgs, type LexicalEditor } from 'lexical'
 import React from 'react'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
@@ -19,8 +21,8 @@ afterAll(() => {
   vi.restoreAllMocks()
 })
 
-function createNestedEditor(): LexicalEditor {
-  return createEditor({ namespace: 'nested', nodes: [], onError: () => undefined })
+function createNestedEditor(nodes: CreateEditorArgs['nodes'] = BASIC_NODES): LexicalEditor {
+  return createEditor({ namespace: 'nested', nodes, onError: () => undefined })
 }
 
 describe('emoji surface gating (isEmojiEnabled)', () => {
@@ -47,7 +49,7 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
   it('InklingCaptionEditor mounts the emoji typeahead by default', async () => {
     render(
       <InklingComposer>
-        <InklingCaptionEditor captionEditor={createNestedEditor()} />
+        <InklingCaptionEditor captionEditor={createNestedEditor(MINIMAL_NODES)} />
       </InklingComposer>,
     )
 
@@ -57,7 +59,7 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
   it('InklingCaptionEditor omits the emoji typeahead when isEmojiEnabled is false', () => {
     render(
       <InklingComposer isEmojiEnabled={false}>
-        <InklingCaptionEditor captionEditor={createNestedEditor()} />
+        <InklingCaptionEditor captionEditor={createNestedEditor(MINIMAL_NODES)} />
       </InklingComposer>,
     )
 

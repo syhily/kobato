@@ -1,5 +1,4 @@
 import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import CardContext from '@kobato/inkling/context/CardContext'
@@ -90,12 +89,7 @@ const InklingCaptionEditor = ({
 
   const { isEmojiEnabled } = useContext(InklingUiPrefsContext)
   return (
-    <InklingNestedComposer
-      initialEditor={captionEditor}
-      initialEditorState={captionEditorInitialState}
-      // oxlint-disable-next-line typescript/no-deprecated
-      initialNodes={MINIMAL_NODES}
-    >
+    <InklingNestedComposer initialEditor={captionEditor} initialEditorState={captionEditorInitialState}>
       <InklingComposableEditor
         className={className}
         corePlugins={CARDLESS_CORE_PLUGINS}

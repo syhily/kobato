@@ -45,6 +45,8 @@ describe('InklingNestedComposer', () => {
 
     const editable = screen.getByTestId('nested-editable')
     expect(editable).toBeInTheDocument()
+    expect(nestedEditor.hasNode(ExtendedTextNode)).toBe(true)
+    expect(nestedEditor.hasNode(TKNode)).toBe(true)
     await waitFor(() => {
       expect(editable).toHaveTextContent('nested content')
     })

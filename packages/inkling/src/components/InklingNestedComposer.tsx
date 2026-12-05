@@ -20,7 +20,7 @@ const LazyNestedCollaborationPlugin = lazy(() =>
 )
 export interface InklingNestedComposerProps extends Pick<
   LexicalNestedComposerProps,
-  'initialEditor' | 'initialNodes' | 'initialTheme' | 'skipCollabChecks' | 'skipEditableListener' | 'children'
+  'initialEditor' | 'initialTheme' | 'skipCollabChecks' | 'skipEditableListener' | 'children'
 > {
   initialEditorState?: InitialEditorStateType
 }
@@ -28,8 +28,6 @@ export interface InklingNestedComposerProps extends Pick<
 const InklingNestedComposer = ({
   initialEditor,
   initialEditorState,
-  // oxlint-disable-next-line typescript/no-deprecated
-  initialNodes,
   initialTheme,
   skipCollabChecks,
   skipEditableListener,
@@ -45,8 +43,6 @@ const InklingNestedComposer = ({
   return (
     <LexicalNestedComposer
       initialEditor={initialEditor}
-      // oxlint-disable-next-line typescript/no-deprecated
-      initialNodes={initialNodes}
       initialTheme={initialTheme}
       skipCollabChecks={skipCollabChecks}
       skipEditableListener={skipEditableListener}

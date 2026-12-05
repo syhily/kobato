@@ -57,12 +57,7 @@ function SolutionCardComponent({ node }: { node: SolutionCardNode }) {
   }
   return (
     <SolutionCardView>
-      <InklingNestedComposer
-        initialEditor={node.__contentEditor}
-        initialEditorState={node.__contentEditorInitialState}
-        // oxlint-disable-next-line typescript/no-deprecated
-        initialNodes={EDITOR_BASE_NODES}
-      >
+      <InklingNestedComposer initialEditor={node.__contentEditor} initialEditorState={node.__contentEditorInitialState}>
         <InklingComposableEditor
           corePlugins={CARDLESS_CORE_PLUGINS}
           inheritStyles={true}

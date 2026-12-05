@@ -1,8 +1,6 @@
 import type { EditorThemeClasses, InitialEditorStateType, LexicalEditor } from 'lexical'
 
 import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
-import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
-import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
@@ -58,7 +56,6 @@ const InklingNestedEditor = ({
   dataTestId,
   children,
 }: InklingNestedEditorProps) => {
-  const initialNodes = nodes === 'minimal' ? MINIMAL_NODES : BASIC_NODES
   const markdownTransformers = nodes === 'minimal' ? MINIMAL_TRANSFORMERS : BASIC_TRANSFORMERS
   const { isEmojiEnabled } = useContext(InklingUiPrefsContext)
 
@@ -66,8 +63,6 @@ const InklingNestedEditor = ({
     <InklingNestedComposer
       initialEditor={initialEditor}
       initialEditorState={initialEditorState}
-      // oxlint-disable-next-line typescript/no-deprecated
-      initialNodes={initialNodes}
       initialTheme={initialTheme}
     >
       <InklingComposableEditor
