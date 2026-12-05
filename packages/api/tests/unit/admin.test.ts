@@ -77,7 +77,7 @@ import {
   adminCommentsPendingDashboardInput,
   adminPendingDashboardDto,
 } from '@kobato/api/contracts/admin/comments'
-import { contentRestoreResultDto } from '@kobato/api/contracts/admin/content-admin-base'
+import { contentRestoreResultDto } from '@kobato/api/contracts/admin/content-entity'
 import {
   adminCanvasFontUploadInput,
   adminCanvasFontUploadOutputDto,
@@ -238,6 +238,7 @@ import { adminBrandingContract } from '@kobato/api/rpc/admin/branding'
 import { adminCacheContract } from '@kobato/api/rpc/admin/cache'
 import { adminCategoriesContract } from '@kobato/api/rpc/admin/categories'
 import { adminCommentsContract } from '@kobato/api/rpc/admin/comments'
+import { contentEntityContract } from '@kobato/api/rpc/admin/content-entity'
 import { adminFontsContract } from '@kobato/api/rpc/admin/fonts'
 import { adminFriendsContract } from '@kobato/api/rpc/admin/friends'
 import { adminGeoipContract } from '@kobato/api/rpc/admin/geoip'
@@ -803,6 +804,73 @@ describe('revisionContract factory', () => {
     expectTypeOf(
       revisionContract('/admin/posts').saveDraft['~orpc'].meta.route.path,
     ).toEqualTypeOf<'/admin/posts/save-draft'>()
+  })
+})
+
+describe('contentEntityContract factory', () => {
+  it('mounts the shared entity verbs under the posts and pages base paths', () => {
+    const posts = contentEntityContract('/admin/posts', {
+      idInput: adminPostIdInput,
+      unpublishOutput: adminPostUnpublishOutputDto,
+      listRevisionsOutput: listPostRevisionsOutputDto,
+    })
+    const pages = contentEntityContract('/admin/pages', {
+      idInput: adminPageIdInput,
+      unpublishOutput: adminPageUnpublishOutputDto,
+      listRevisionsOutput: listPageRevisionsOutputDto,
+    })
+    expect(posts.delete['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/remove' })
+    expect(posts.restore['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/restore' })
+    expect(posts.unpublish['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/posts/unpublish' })
+    expect(posts.listRevisions['~orpc'].meta.route).toEqual({ method: 'GET', path: '/admin/posts/list-revisions' })
+    expect(pages.delete['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/remove' })
+    expect(pages.restore['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/restore' })
+    expect(pages.unpublish['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/pages/unpublish' })
+    expect(pages.listRevisions['~orpc'].meta.route).toEqual({ method: 'GET', path: '/admin/pages/list-revisions' })
+    for (const proc of [posts.delete, posts.restore, posts.unpublish, posts.listRevisions]) {
+      expect(proc['~orpc'].inputSchemas![0]).toBe(adminPostIdInput)
+    }
+    expect(posts.delete['~orpc'].outputSchemas![0]).toBe(voidOutput)
+    expect(posts.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
+    expect(posts.unpublish['~orpc'].outputSchemas![0]).toBe(adminPostUnpublishOutputDto)
+    expect(posts.listRevisions['~orpc'].outputSchemas![0]).toBe(listPostRevisionsOutputDto)
+    for (const proc of [pages.delete, pages.restore, pages.unpublish, pages.listRevisions]) {
+      expect(proc['~orpc'].inputSchemas![0]).toBe(adminPageIdInput)
+    }
+    expect(pages.delete['~orpc'].outputSchemas![0]).toBe(voidOutput)
+    expect(pages.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
+    expect(pages.unpublish['~orpc'].outputSchemas![0]).toBe(adminPageUnpublishOutputDto)
+    expect(pages.listRevisions['~orpc'].outputSchemas![0]).toBe(listPageRevisionsOutputDto)
+  })
+
+  it('composes the shared verb schemas by reference into the domain contracts', () => {
+    expect(adminPostsContract.delete['~orpc'].inputSchemas![0]).toBe(adminPostIdInput)
+    expect(adminPostsContract.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
+    expect(adminPostsContract.unpublish['~orpc'].outputSchemas![0]).toBe(adminPostUnpublishOutputDto)
+    expect(adminPostsContract.listRevisions['~orpc'].outputSchemas![0]).toBe(listPostRevisionsOutputDto)
+    expect(adminPagesContract.delete['~orpc'].inputSchemas![0]).toBe(adminPageIdInput)
+    expect(adminPagesContract.restore['~orpc'].outputSchemas![0]).toBe(contentRestoreResultDto)
+    expect(adminPagesContract.unpublish['~orpc'].outputSchemas![0]).toBe(adminPageUnpublishOutputDto)
+    expect(adminPagesContract.listRevisions['~orpc'].outputSchemas![0]).toBe(listPageRevisionsOutputDto)
+  })
+
+  it('keeps the base path literal in the type brand instead of widening it to a template', () => {
+    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.method).toEqualTypeOf<'POST'>()
+    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/remove'>()
+    expectTypeOf(adminPostsContract.unpublish['~orpc'].meta.route.path).toEqualTypeOf<'/admin/posts/unpublish'>()
+    expectTypeOf(adminPostsContract.listRevisions['~orpc'].meta.route.method).toEqualTypeOf<'GET'>()
+    expectTypeOf(
+      adminPostsContract.listRevisions['~orpc'].meta.route.path,
+    ).toEqualTypeOf<'/admin/posts/list-revisions'>()
+    expectTypeOf(adminPagesContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/remove'>()
+    type PostsRemovePath = (typeof adminPostsContract)['delete']['~orpc']['meta']['route']['path']
+    expectTypeOf<PostsRemovePath>().toEqualTypeOf<'/admin/posts/remove'>()
+    // @ts-expect-error — the posts remove path is not the pages remove path
+    expectTypeOf(adminPostsContract.delete['~orpc'].meta.route.path).toEqualTypeOf<'/admin/pages/remove'>()
+    // @ts-expect-error — the brand is the exact literal, not `/${string}/remove`
+    expectTypeOf(adminPagesContract.delete['~orpc'].meta.route.path).toEqualTypeOf<`/${string}/remove`>()
+    // @ts-expect-error — list-revisions is a GET route, not a POST one
+    const _crossMethod: 'POST' = adminPostsContract.listRevisions['~orpc'].meta.route.method
   })
 })
 

@@ -11,6 +11,7 @@ import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { likesContract } from '@kobato/api/rpc/public/likes'
 import { apiRouter } from '@kobato/server/http/api-router'
+import { adminPagesRouter } from '@kobato/server/http/controllers/admin/pages.controller'
 import { adminPostsRouter } from '@kobato/server/http/controllers/admin/posts.controller'
 import { likesRouter } from '@kobato/server/http/controllers/public/likes.controller'
 import { implementAuthed, implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
@@ -164,6 +165,22 @@ describe('template-path contracts (revision factory)', () => {
     expect(mounted.saveDraft['~orpc'].meta.route).toEqual(adminPostsContract.saveDraft['~orpc'].meta.route)
     expect(mounted.publishLatest['~orpc'].meta.route).toEqual(adminPostsContract.publishLatest['~orpc'].meta.route)
   })
+})
+
+describe('shared entity admin verbs over the posts and pages routers', () => {
+  it.each([
+    ['posts', adminPostsRouter, adminPostsContract],
+    ['pages', adminPagesRouter, adminPagesContract],
+  ] as const)(
+    '%s routers carry the contract route and schema identity for every shared verb',
+    (_domain, router, contract) => {
+      for (const key of ['delete', 'restore', 'unpublish', 'listRevisions'] as const) {
+        expect(router[key]['~orpc'].meta.route).toEqual(contract[key]['~orpc'].meta.route)
+        expect(router[key]['~orpc'].inputSchemas![0]).toBe(contract[key]['~orpc'].inputSchemas![0])
+        expect(router[key]['~orpc'].outputSchemas![0]).toBe(contract[key]['~orpc'].outputSchemas![0])
+      }
+    },
+  )
 })
 
 describe('declared procedure errors over the RPC handler', () => {

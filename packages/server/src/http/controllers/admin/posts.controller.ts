@@ -18,10 +18,9 @@ import {
 } from '@kobato/server/domains/posts/services/admin-query'
 import { findPostMetaById } from '@kobato/server/domains/posts/services/single'
 import { listTagNamesForPost } from '@kobato/server/domains/posts/services/taxonomy'
+import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
-import { implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { implementAuthor } from '@kobato/server/http/orpc-base'
 
 const impl = implementAuthor(adminPostsContract)
 
@@ -31,46 +30,18 @@ const get = impl.get.handler(({ input, context }) =>
   getPostDetailForAdmin(context.db, idFromString(input.id), context.viewer),
 )
 
-const remove = impl.delete.handler(async ({ input, context }) => {
-  const result = await postMutations.remove(context.db, idFromString(input.id), context.viewer)
-  if (!result.deleted) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'post' })
-  }
-  recordAuditEventFromContext(context, {
-    action: 'post_deleted',
-    resourceType: 'post',
-    resourceId: input.id,
-  })
+const verbs = makeContentEntityVerbs({
+  mutations: postMutations,
+  listRevisionsForAdmin: postAdminQuery.listRevisionsForAdmin,
+  passViewer: true,
+  projectUnpublish: (post) => ({ post }),
 })
 
-const restore = impl.restore.handler(async ({ input, context }) => {
-  const result = await postMutations.restore(context.db, idFromString(input.id), context.viewer)
-  if (!result.restored) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'post' })
-  }
-  recordAuditEventFromContext(context, {
-    action: 'post_restored',
-    resourceType: 'post',
-    resourceId: input.id,
-  })
-  return {
-    success: true,
-    warning: formatWarningDescriptors(
-      result.warningDescriptors ?? [],
-      createServerTranslator(context.localization.locale),
-    ),
-  }
-})
+const remove = impl.delete.handler(verbs.delete)
 
-const unpublish = impl.unpublish.handler(async ({ input, context }) => {
-  const post = await postMutations.unpublish(context.db, idFromString(input.id), context.viewer)
-  recordAuditEventFromContext(context, {
-    action: 'post_unpublished',
-    resourceType: 'post',
-    resourceId: input.id,
-  })
-  return { post }
-})
+const restore = impl.restore.handler(verbs.restore)
+
+const unpublish = impl.unpublish.handler(verbs.unpublish)
 
 const { saveDraft, publishLatest } = makeRevisionRouter({
   impl,

@@ -7,6 +7,7 @@ import type {
   MetaRowBase,
   UpsertMetaInputBase,
 } from '@kobato/server/domains/content/entities/descriptor'
+import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
@@ -23,6 +24,7 @@ import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { resolveSlug } from '@kobato/server/infra/slug/resolve'
 
 export interface EntityMutations<TInput extends UpsertMetaInputBase, TAdminDto> {
+  entityType: ContentType
   create: (db: Database, input: TInput, authorId: number | null, viewer?: ViewerIdentity) => Promise<TAdminDto>
   update: (db: Database, input: TInput & { id: number }, viewer?: ViewerIdentity) => Promise<TAdminDto>
   remove: (db: Database, id: number, viewer?: ViewerIdentity) => Promise<{ deleted: boolean }>
@@ -225,5 +227,5 @@ export function makeEntityMutations<
     return descriptor.adminDto.project(updated, extras)
   }
 
-  return { create, update, remove, restore, unpublish }
+  return { entityType: descriptor.entityType, create, update, remove, restore, unpublish }
 }

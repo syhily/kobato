@@ -130,7 +130,7 @@ describe('structure conventions', () => {
 
   it('suffixes every router-owning controller with .controller.ts', () => {
     const root = `${REPO_ROOT}/packages/server/src/http/controllers`
-    const sharedFactories = new Set(['admin/revision-shared.ts', 'account/auth-shared.ts'])
+    const sharedFactories = new Set(['admin/revision-shared.ts', 'admin/content-shared.ts', 'account/auth-shared.ts'])
     const offenders = walk(root)
       .map((file) => relative(root, file))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.controller.ts'))

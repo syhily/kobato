@@ -7,10 +7,9 @@ import {
   listPagesForAdmin,
   pageAdminQuery,
 } from '@kobato/server/domains/pages/services/admin-query'
+import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
-import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
-import { createServerTranslator } from '@kobato/server/infra/i18n'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(adminPagesContract)
 
@@ -18,46 +17,18 @@ const list = impl.list.handler(({ input, context }) => listPagesForAdmin(context
 
 const get = impl.get.handler(({ input, context }) => getPageDetailForAdmin(context.db, idFromString(input.id)))
 
-const remove = impl.delete.handler(async ({ input, context }) => {
-  const result = await pageMutations.remove(context.db, idFromString(input.id))
-  if (!result.deleted) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: 'page' })
-  }
-  recordAuditEventFromContext(context, {
-    action: 'page_deleted',
-    resourceType: 'page',
-    resourceId: input.id,
-  })
+const verbs = makeContentEntityVerbs({
+  mutations: pageMutations,
+  listRevisionsForAdmin: pageAdminQuery.listRevisionsForAdmin,
+  passViewer: false,
+  projectUnpublish: (page) => ({ page }),
 })
 
-const restore = impl.restore.handler(async ({ input, context }) => {
-  const result = await pageMutations.restore(context.db, idFromString(input.id))
-  if (!result.restored) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: 'page' })
-  }
-  recordAuditEventFromContext(context, {
-    action: 'page_restored',
-    resourceType: 'page',
-    resourceId: input.id,
-  })
-  return {
-    success: true,
-    warning: formatWarningDescriptors(
-      result.warningDescriptors ?? [],
-      createServerTranslator(context.localization.locale),
-    ),
-  }
-})
+const remove = impl.delete.handler(verbs.delete)
 
-const unpublish = impl.unpublish.handler(async ({ input, context }) => {
-  const page = await pageMutations.unpublish(context.db, idFromString(input.id))
-  recordAuditEventFromContext(context, {
-    action: 'page_unpublished',
-    resourceType: 'page',
-    resourceId: input.id,
-  })
-  return { page }
-})
+const restore = impl.restore.handler(verbs.restore)
+
+const unpublish = impl.unpublish.handler(verbs.unpublish)
 
 const { saveDraft, publishLatest } = makeRevisionRouter({
   impl,
@@ -100,10 +71,7 @@ const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
   return { page }
 })
 
-const listRevisions = impl.listRevisions.handler(async ({ input, context }) => {
-  const revisions = await pageAdminQuery.listRevisionsForAdmin(context.db, idFromString(input.id))
-  return { revisions }
-})
+const listRevisions = impl.listRevisions.handler(verbs.listRevisions)
 
 export const adminPagesRouter = impl.router({
   list,

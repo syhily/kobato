@@ -44,9 +44,6 @@ export const upsertMetaBaseSchema = z.object({
   publishedAt: z.iso.datetime({ offset: true }).nullish(),
 })
 
-export const contentRestoreResultDto = z.object({ success: z.boolean(), warning: z.string().trim().optional() })
-export type ContentRestoreResult = z.output<typeof contentRestoreResultDto>
-
 export const adminMetaBaseDto = z.object({
   id: idString,
   slug: z.string().trim(),

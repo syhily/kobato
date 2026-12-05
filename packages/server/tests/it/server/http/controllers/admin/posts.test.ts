@@ -36,6 +36,14 @@ async function seedAdmin(): Promise<number> {
   return row.id
 }
 
+async function seedAuthor(): Promise<number> {
+  const [row] = await sqliteOf(db)
+    .insert(user)
+    .values({ name: 'Author', email: `author-${++seq}@example.com`, password: 'hashed', role: 'author' })
+    .returning({ id: user.id })
+  return row.id
+}
+
 async function seedPost(overrides: Partial<typeof postTable.$inferInsert> = {}) {
   const [row] = await sqliteOf(db)
     .insert(postTable)
@@ -59,8 +67,25 @@ async function seedPublishedRevision(postId: number): Promise<number> {
   return rev.id
 }
 
+async function seedRevision(postId: number, revisionNo: number, status: 'draft' | 'published' = 'published') {
+  const [rev] = await sqliteOf(db)
+    .insert(contentTable)
+    .values({ type: 'post', ownerId: postId, revisionNo, status, body: emptyLexicalBody() })
+    .returning({ id: contentTable.id })
+  return rev.id
+}
+
 function adminCtx(userId: number) {
   return makeAuthedCtx({ userId: String(userId), role: 'admin', db })
+}
+
+function authorCtx(userId: number) {
+  return makeAuthedCtx({ userId: String(userId), role: 'author', db })
+}
+
+async function auditRowsFor(action: string) {
+  await flushAuditLog()
+  return sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, action))
 }
 
 describe('adminPostsRouter.get', () => {
@@ -115,6 +140,154 @@ describe('adminPostsRouter.delete', () => {
       actorId: admin,
       actorRole: 'admin',
     })
+  })
+})
+
+describe('adminPostsRouter.restore', () => {
+  it('restores a soft-deleted post and records a post_restored audit row', async () => {
+    const admin = await seedAdmin()
+    const seeded = await seedPost({ deletedAt: new Date() })
+
+    const res = await call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: adminCtx(admin) })
+
+    expect(res).toEqual({ success: true })
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    expect(row!.deletedAt).toBeNull()
+
+    const audits = await auditRowsFor('post_restored')
+    expect(audits).toHaveLength(1)
+    expect(audits[0]).toMatchObject({
+      resourceType: 'post',
+      resourceId: String(seeded.id),
+      actorId: admin,
+    })
+  })
+
+  it('throws NOT_FOUND for a missing post', async () => {
+    const admin = await seedAdmin()
+    await expect(call(adminPostsRouter.restore, { id: '999' }, { context: adminCtx(admin) })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    })
+  })
+
+  it('lets the owning author restore their own post', async () => {
+    const author = await seedAuthor()
+    const seeded = await seedPost({ authorId: author, deletedAt: new Date() })
+
+    const res = await call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: authorCtx(author) })
+
+    expect(res).toEqual({ success: true })
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    expect(row!.deletedAt).toBeNull()
+
+    const audits = await auditRowsFor('post_restored')
+    expect(audits).toHaveLength(1)
+    expect(audits[0]).toMatchObject({
+      resourceType: 'post',
+      resourceId: String(seeded.id),
+      actorId: author,
+      actorRole: 'author',
+    })
+  })
+
+  it('answers NOT_FOUND when another author restores the post, leaving it deleted and unaudited', async () => {
+    const author = await seedAuthor()
+    const other = await seedAuthor()
+    const seeded = await seedPost({ authorId: author, deletedAt: new Date() })
+
+    await expect(
+      call(adminPostsRouter.restore, { id: String(seeded.id) }, { context: authorCtx(other) }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    expect(row!.deletedAt).not.toBeNull()
+    expect(await auditRowsFor('post_restored')).toHaveLength(0)
+  })
+})
+
+describe('adminPostsRouter.unpublish', () => {
+  it('flips the published flag and records a post_unpublished audit row', async () => {
+    const admin = await seedAdmin()
+    const seeded = await seedPost({ published: true })
+
+    const res = await call(adminPostsRouter.unpublish, { id: String(seeded.id) }, { context: adminCtx(admin) })
+
+    expect(res.post.id).toBe(String(seeded.id))
+    expect(res.post.published).toBe(false)
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    expect(row!.published).toBe(false)
+
+    const audits = await auditRowsFor('post_unpublished')
+    expect(audits).toHaveLength(1)
+    expect(audits[0]).toMatchObject({
+      resourceType: 'post',
+      resourceId: String(seeded.id),
+      actorId: admin,
+    })
+  })
+
+  it('lets the owning author unpublish their own post', async () => {
+    const author = await seedAuthor()
+    const seeded = await seedPost({ authorId: author, published: true })
+
+    const res = await call(adminPostsRouter.unpublish, { id: String(seeded.id) }, { context: authorCtx(author) })
+
+    expect(res.post.published).toBe(false)
+    const audits = await auditRowsFor('post_unpublished')
+    expect(audits).toHaveLength(1)
+    expect(audits[0]).toMatchObject({ resourceType: 'post', resourceId: String(seeded.id), actorId: author })
+  })
+
+  it('answers NOT_FOUND when another author unpublishes the post, leaving it published and unaudited', async () => {
+    const author = await seedAuthor()
+    const other = await seedAuthor()
+    const seeded = await seedPost({ authorId: author, published: true })
+
+    await expect(
+      call(adminPostsRouter.unpublish, { id: String(seeded.id) }, { context: authorCtx(other) }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
+
+    const [row] = await sqliteOf(db).select().from(postTable).where(eq(postTable.id, seeded.id))
+    expect(row!.published).toBe(true)
+    expect(await auditRowsFor('post_unpublished')).toHaveLength(0)
+  })
+})
+
+describe('adminPostsRouter.listRevisions', () => {
+  it('returns the real revision rows for the post', async () => {
+    const seeded = await seedPost()
+    const rev1 = await seedRevision(seeded.id, 1)
+    const rev2 = await seedRevision(seeded.id, 2, 'draft')
+
+    const res = await call(
+      adminPostsRouter.listRevisions,
+      { id: String(seeded.id) },
+      { context: makeAuthedCtx({ db }) },
+    )
+
+    expect(res.revisions).toHaveLength(2)
+    expect(res.revisions.map((revision) => revision.id).sort()).toEqual([String(rev1), String(rev2)].sort())
+  })
+
+  it('lets the owning author list their own revisions', async () => {
+    const author = await seedAuthor()
+    const seeded = await seedPost({ authorId: author })
+    await seedRevision(seeded.id, 1)
+
+    const res = await call(adminPostsRouter.listRevisions, { id: String(seeded.id) }, { context: authorCtx(author) })
+
+    expect(res.revisions).toHaveLength(1)
+  })
+
+  it('answers NOT_FOUND when another author lists the post revisions', async () => {
+    const author = await seedAuthor()
+    const other = await seedAuthor()
+    const seeded = await seedPost({ authorId: author })
+    await seedRevision(seeded.id, 1)
+
+    await expect(
+      call(adminPostsRouter.listRevisions, { id: String(seeded.id) }, { context: authorCtx(other) }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 })
 
