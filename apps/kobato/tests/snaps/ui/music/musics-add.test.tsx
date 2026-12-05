@@ -129,8 +129,6 @@ vi.mock('motion/react', async () => {
   }
 })
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 function makeSearchHit(overrides: Partial<MetingSearchHit> = {}): MetingSearchHit {
   return {
     source: 'netease',

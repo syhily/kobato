@@ -19,8 +19,6 @@ queryMocks.mutation = {
   error: null,
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 function OpenDialog({ category }: { category: AdminCategoryDto | null }) {
   const [target, setTarget] = useState<AdminCategoryDto | null | undefined>(undefined)
   if (target === undefined) {

@@ -33,8 +33,12 @@ Everything that drives an instance as a real separate process, in two halves wit
   the front's own document, the forwarded bootstrap answering kobato's envelope alike beyond the volatile `csrfToken`,
   the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded asset miss answering
   kobato's 404, the webmention cap, the RUM relay's cap and compressed-batch veto, an in-range batch relayed `no-store`,
-  and an unreachable upstream answering 502). The checks share `split-smoke-support.ts`: the `SmokeContext` handed to
-  every phase, the `check()` helper with its results list, and the shared helpers the phases call.
+  and an unreachable upstream answering 502). The checks share four sibling modules a phase imports selectively:
+  `split-smoke-context.ts` (the `SmokeContext` handed to every phase and the `check()` helper with its results list),
+  `split-smoke-boot.ts` (boot and stop), `split-smoke-probes.ts` (HTTP, cookie jars, ETags, and the headless-Chrome DOM
+  probes), and `split-smoke-fixtures.ts` (the staged bytes, the plain-SQL settings rows, and the seeded post). The
+  headless Chrome behind the DOM dumps is resolved per platform by `headlessChrome()` — `KOBATO_SMOKE_CHROME` names an
+  explicit executable — and a machine with none skips those checks, saying so.
 - **`client/`** (what the live-instance suites speak) — `http.ts` (`E2eClient`, the `KOBATO_E2E_*` env contract:
   `KOBATO_E2E_BASE_URL` is kobato's origin for backend-direct checks, `KOBATO_E2E_PUBLIC_URL` is sayaka's origin for
   everything a browser reaches; the oRPC signin helpers over the auth flow), `rpc.ts` (`callE2eRpc`; `path` is the
@@ -43,14 +47,14 @@ Everything that drives an instance as a real separate process, in two halves wit
 
 Rules the driver keeps:
 
-- The layer reaches `@kobato/api/floor/settings` (the rate-limit defaults `seed.ts` and `split-smoke-support.ts` stage),
-  `@kobato/api/floor/utils`, `@kobato/test`, and its own modules. `apps/kobato/tests/arch/package-dag.test.ts` pins both
-  trees: the driver imports only `@kobato/api/floor/settings`, `@kobato/api/floor/utils`, `@kobato/test/repo-root`, and
-  its own modules — the exceptions are `reference-front.ts`, which imports `@kobato/sdk`'s `createKobatoHono`, `hono`,
-  and `@hono/node-server`, and `release-instance.ts`, which reads a release through `@kobato/server`'s
-  `infra/distribution/layout` and `tarball` (the same reader the self-update uses); the browser support imports
-  `@playwright/test`, `@kobato/api/floor/utils`, the driver's `client/`, and its own modules; the driver never reaches
-  the browser support, the release pipeline (`src/dist/`), or the Vite plugins.
+- The layer reaches `@kobato/api/floor/settings` (the rate-limit defaults `seed.ts` and `split-smoke-fixtures.ts`
+  stage), `@kobato/api/floor/utils`, `@kobato/test`, and its own modules. `apps/kobato/tests/arch/package-dag.test.ts`
+  pins both trees: the driver imports only `@kobato/api/floor/settings`, `@kobato/api/floor/utils`,
+  `@kobato/test/repo-root`, and its own modules — the exceptions are `reference-front.ts`, which imports `@kobato/sdk`'s
+  `createKobatoHono`, `hono`, and `@hono/node-server`, and `release-instance.ts`, which reads a release through
+  `@kobato/server`'s `infra/distribution/layout` and `tarball` (the same reader the self-update uses); the browser
+  support imports `@playwright/test`, `@kobato/api/floor/utils`, the driver's `client/`, and its own modules; the driver
+  never reaches the browser support, the release pipeline (`src/dist/`), or the Vite plugins.
 - The config file always lives inside the per-run temp root; config vars never come from the parent env (env > file
   would silently override the converged file); seeding only touches a STOPPED database; every boot pairs with a stop
   (`stopDevServer`, `stopSuiteInstance`) that SIGTERMs the child and removes the temp root — entry scripts call it from

@@ -1,13 +1,13 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
+import { check } from '@kobato/pack/instance/split-smoke-context'
 import {
-  check,
   SMOKE_FONT_BYTES,
   SMOKE_FONT_HASH,
   SMOKE_STORAGE_BYTES,
   SMOKE_SVG_BODY,
-} from '@kobato/pack/instance/split-smoke-support'
+} from '@kobato/pack/instance/split-smoke-fixtures'
 
 export async function runStoragePhase(ctx: SmokeContext): Promise<void> {
   await check(

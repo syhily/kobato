@@ -13,10 +13,16 @@ product helpers cross-package from `@kobato/server/tests/utils/`; React Router's
   app-fixture-driven cases that exercise the reuse families through a domain's `filter-fields.ts`. Each tree is one
   project, defined in `@kobato/test/projects/kobato-app-projects.ts`; `tests/arch/` is its own `app-arch` project;
   `app-unit` and `app-snaps` run on vmThreads. DOM-rendering tests declare their environment per file
-  (`@vitest-environment happy-dom` / `jsdom` — the projects default to node), and the runtime-`TZ` write test
-  (`unit/ui/analytics/time-labels.test.ts`) runs alone in the `app-tz-unit` forks project — never under `app-unit`. The
-  `ui/editor-shell/` suites run on real collaborators — a `QueryClientProvider`, the real autosave and drafts hooks over
-  `fake-indexeddb` (the static `use-editor-shell-state.test.tsx` render uses neither), the matchMedia stub from
+  (`@vitest-environment happy-dom` / `jsdom` — the projects default to node). The dialog: Base UI's `Dialog.Popup`
+  requires a `Dialog.Portal` ancestor and a portal never reaches server markup, so a server-rendered string can never
+  show a real dialog's content — the `app-snaps` setup registers `@tests/utils/dialog-content-mock`, which keeps the
+  real `Dialog` root, trigger, title, description, header, and footer and replaces only the portal-bound `DialogContent`
+  with an open-gated inline shell; no suite registers it itself. A dialog's portal, focus, variants, and close control
+  are pinned against the real module on the client (`tests/unit/ui/design/components/dialog.test.tsx`), and a
+  client-rendered suite never doubles the dialog. The runtime-`TZ` write test (`unit/ui/analytics/time-labels.test.ts`)
+  runs alone in the `app-tz-unit` forks project — never under `app-unit`. The `ui/editor-shell/` suites run on real
+  collaborators — a `QueryClientProvider`, the real autosave and drafts hooks over `fake-indexeddb` (the static
+  `use-editor-shell-state.test.tsx` render uses neither), the matchMedia stub from
   `@kobato/sdk/tests/utils/stub-match-media` — and inject deferred-promise fns from `@tests/utils/deferred-promise` with
   the draft-store resets of `@tests/utils/draft-db` instead of mocking TanStack Query or the hooks.
 - **`tests/it/`** — the route-level integration trees that drive the workspace route modules' `clientLoader` /

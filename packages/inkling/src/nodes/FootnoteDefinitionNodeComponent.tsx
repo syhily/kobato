@@ -5,6 +5,7 @@ import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
 import { useFootnoteHandle, useFootnoteHandleState } from '@kobato/inkling/context/FootnoteHandleContext'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
 import { $removeFootnote } from '@kobato/inkling/plugins/behaviour/footnotes'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { type MouseEvent, useCallback, useEffect } from 'react'
 export interface FootnoteDefinitionNodeComponentProps {
@@ -67,7 +68,7 @@ export function FootnoteDefinitionNodeComponent({
         onClick={handleDelete}
         type="button"
       >
-        ×
+        {UI_SYMBOLS.remove}
       </button>
     </div>
   )

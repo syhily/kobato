@@ -1,15 +1,17 @@
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
+
 function isMac() {
   return navigator.userAgent.includes('Mac')
 }
 
 export function ctrlOrCmdSymbol() {
-  return isMac() ? '⌘' : 'Ctrl'
+  return isMac() ? UI_SYMBOLS.keyCmd : UI_SYMBOLS.keyCtrl
 }
 
 export function ctrlOrSymbol() {
-  return isMac() ? '⌃' : 'Ctrl'
+  return isMac() ? UI_SYMBOLS.keyControl : UI_SYMBOLS.keyCtrl
 }
 
 export function altOrOption() {
-  return isMac() ? '⌥' : 'Alt'
+  return isMac() ? UI_SYMBOLS.keyOption : UI_SYMBOLS.keyAlt
 }

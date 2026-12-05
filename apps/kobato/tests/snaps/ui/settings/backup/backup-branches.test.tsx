@@ -1,4 +1,4 @@
-import type { BackupLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { typedQueryMocks } from '@tests/utils/query-mocks'

@@ -1,9 +1,15 @@
-import type { BundleKey, SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+import type { BundleKey } from '@kobato/api/floor/settings/sections/registry'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { BUNDLE_KEYS, SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
-import { sectionFromScope, SECTION_REGISTRY, SETTINGS_SCOPE_PREFIX } from '@kobato/api/floor/settings/sections/registry'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import {
+  BUNDLE_KEYS,
+  sectionFromScope,
+  SECTION_REGISTRY,
+  SETTINGS_SCOPE_PREFIX,
+} from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingsByScopePrefix, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { buildDefaultSectionPayloads } from '@kobato/server/domains/settings/sections/registry'

@@ -32,9 +32,24 @@ export const commentsDefaults = {
   },
 } as const
 
+export const commentsLoaderShapeSchema = z.object({
+  comments: z.object({
+    size: z.number(),
+    avatar: z.object({
+      mirror: z.string().trim(),
+      sources: z.array(z.enum(AVATAR_SOURCES)),
+    }),
+    githubTokenMask: z.string().trim().nullable(),
+    tokenTtlSeconds: z.number(),
+  }),
+})
+
+export type CommentsLoaderShape = z.output<typeof commentsLoaderShapeSchema>
+
 export const commentsSection = {
   scope: 'blog.comments',
   key: 'comments',
   schema: commentsSchema,
+  adminSchema: commentsLoaderShapeSchema,
   defaults: commentsDefaults,
 } as const

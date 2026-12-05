@@ -90,6 +90,15 @@ metadata of their own.
   `slugShapeSchema` — the one `slugify` configuration every slug in the workspace derives from, and the shape it must
   have), the private-address grammar. The server-only half (secrets, server catalogs, projections, telemetry protocol)
   is `@kobato/server/floor`.
+- `src/floor/settings/sections/` — the Section table. `sections.ts` is the import-free section list, the only settings
+  module a browser bundle may import without pulling the schemas; `sections/registry.ts` holds `SECTION_REGISTRY`, one
+  row per Section — scope, bundle key, stored schema, optional write and admin schemas, defaults — beside everything
+  derived from the rows and compile-pinned to them: `BundleKey`/`BUNDLE_KEYS`, the strict and nullable bundle shapes
+  (`settingsBundleShape`, `blogSettingsBundleShape`, each `satisfies Record<BundleKey, z.ZodType>`), and
+  `adminSchemaOf(section)`. A new Section is its module, its line in the list, its registry row, and the two shape rows
+  the pins force; the admin save union in `contracts/admin/settings.ts` is pinned to the rows the same way, so a missing
+  arm is a compile error. `settings/secret-masks.ts` is the mask-key vocabulary `SecretMasks` derives from — the secret
+  fields themselves are the server's (`@kobato/server/floor/settings/secrets`).
 - `src/floor/sanitize/` — the isomorphic DOMPurify stack: per-strategy allowlists, the node engine (jsdom, the one node
   exception in the package) and the browser engine, `sanitizeHtmlString`, and `escape-html`. The client bundle swaps the
   node engine through the sanitize engine alias (`tools/pack/src/vite/sanitize-engine-alias.ts`,

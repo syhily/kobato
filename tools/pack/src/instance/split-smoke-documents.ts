@@ -1,7 +1,7 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
-import { check } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
 
 export async function runDocumentsPhase(ctx: SmokeContext): Promise<void> {
   let homeEtag: string | null = null

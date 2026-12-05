@@ -1,4 +1,4 @@
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { type CommentsFormProps } from '@/ui/settings/comments/model'

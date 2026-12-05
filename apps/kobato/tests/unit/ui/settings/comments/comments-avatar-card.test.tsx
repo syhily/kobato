@@ -10,7 +10,7 @@ function renderUi(ui: ReactElement, locale: AppLocale = 'zh-CN') {
   return render(wrapWithI18n(ui, { locale }))
 }
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 
 import { projectCommentsForAdmin } from '@kobato/api/floor/settings/projection'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'

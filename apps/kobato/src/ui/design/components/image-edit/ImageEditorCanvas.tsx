@@ -1,3 +1,4 @@
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { MoveDiagonal2Icon } from 'lucide-react'
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -379,10 +380,10 @@ function clamp(value: number, min: number, max: number): number {
 
 function formatCropSize(crop: CropRect | null, locked: LockedAspect | undefined): string {
   if (locked !== undefined) {
-    return `${locked.width}×${locked.height}`
+    return `${locked.width}${UI_SYMBOLS.dimensionSeparator}${locked.height}`
   }
   if (crop !== null) {
-    return `${Math.round(crop.width)}×${Math.round(crop.height)}`
+    return `${Math.round(crop.width)}${UI_SYMBOLS.dimensionSeparator}${Math.round(crop.height)}`
   }
   return '—'
 }

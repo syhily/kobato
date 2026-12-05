@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderToHtml, stableHtml } from '@tests/utils/render'

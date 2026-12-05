@@ -214,7 +214,7 @@ describe('snapshot: Checkbox primitive', () => {
 })
 
 describe('snapshot: Dialog primitives', () => {
-  it('renders the dialog trigger on SSR; content is client-only', () => {
+  it('renders the trigger and the labelled content structure while open', () => {
     const html = renderToHtml(
       <Dialog defaultOpen>
         <DialogTrigger>Open</DialogTrigger>
@@ -228,9 +228,24 @@ describe('snapshot: Dialog primitives', () => {
         </DialogContent>
       </Dialog>,
     )
-    expect(html).toContain('Open')
     expect(html).toContain('data-slot="dialog-trigger"')
-    expect(html).not.toContain('Dialog Title')
+    expect(html).toContain('data-slot="dialog-content"')
+    expect(html).toContain('<h2')
+    expect(html).toContain('Dialog Title')
+    expect(html).toContain('Dialog description.')
+    expect(html).toContain('data-slot="dialog-header"')
+    expect(html).toContain('data-slot="dialog-footer"')
+  })
+
+  it('renders nothing while closed', () => {
+    const html = renderToHtml(
+      <Dialog open={false}>
+        <DialogContent>
+          <DialogTitle>Dialog Title</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    )
+    expect(html).toBe('')
   })
 })
 

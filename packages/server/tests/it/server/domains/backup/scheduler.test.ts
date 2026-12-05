@@ -2,18 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const createBackup = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue({ path: '/backup' })
 const cleanupOldBackups = vi.fn<(...args: unknown[]) => unknown>().mockResolvedValue(undefined)
-const registerShutdownHook = vi.fn<(...args: unknown[]) => unknown>()
 
 vi.mock('@kobato/server/domains/backup/services/backup', () => ({
   createBackup: (...args: Parameters<typeof createBackup>) => createBackup(...args),
   cleanupOldBackups: (...args: Parameters<typeof cleanupOldBackups>) => cleanupOldBackups(...args),
   wireBackupSnapshots: vi.fn(),
   wireBackupEncryption: vi.fn(),
-}))
-
-vi.mock('@kobato/server/infra/lifecycle', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@kobato/server/infra/lifecycle')>()),
-  registerShutdownHook: (...args: Parameters<typeof registerShutdownHook>) => registerShutdownHook(...args),
 }))
 
 vi.mock('@kobato/server/infra/scheduler-utils', async (importOriginal) => {
@@ -30,15 +24,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 
+const lifecycle = await import('@kobato/server/infra/lifecycle')
+const hooksBeforeScheduler = lifecycle.__getLifecycleContainer().hooks.length
 const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/server/infra/job-registry')
 const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')
 const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-utils')
+const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
 const { getTestDb } = await import('@kobato/server/tests/utils/integration-db')
 const testDb = getTestDb()
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: testDb }) })
-
-const sharedJobStopHook = unsafeCast<(() => void | Promise<void>) | undefined>(registerShutdownHook.mock.calls[0]?.[0])
 
 function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {
   return unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
@@ -135,7 +130,17 @@ describe('backup scheduler', () => {
     expect(createBackup).not.toHaveBeenCalled()
   })
 
-  it('registers the shared job-stop shutdown hook at import', () => {
-    expect(sharedJobStopHook).toBeDefined()
+  it('registers one shutdown hook at import, and that hook stops the armed scheduler', async () => {
+    expect(hooksRegisteredByTheScheduler).toHaveLength(1)
+    setBlogSettingsBundleForTests(
+      bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
+    )
+    scheduleRegisteredJob('backup.scheduler')
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+
+    await hooksRegisteredByTheScheduler[0]!.fn()
+    await vi.advanceTimersByTimeAsync(10 * 3_600_000)
+
+    expect(createBackup).not.toHaveBeenCalled()
   })
 })

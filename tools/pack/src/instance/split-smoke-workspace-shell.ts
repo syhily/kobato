@@ -1,9 +1,10 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
 import { waitForHttp } from '@kobato/pack/instance/release-instance'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
-import { bootKobato, check, stopServer } from '@kobato/pack/instance/split-smoke-support'
+import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { check } from '@kobato/pack/instance/split-smoke-context'
 import bcrypt from 'bcryptjs'
 
 export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {

@@ -80,9 +80,27 @@ export const backupDefaults = {
   encryption: { enabled: false, password: '' },
 } as const
 
+export const backupLoaderShapeSchema = z.object({
+  scheduled: z.object({
+    enabled: z.boolean(),
+    frequency: z.enum(['daily', 'weekly', 'monthly']),
+    hour: z.number(),
+    minute: z.union([z.literal(0), z.literal(30)]),
+    dayOfWeek: z.number().optional(),
+    dayOfMonth: z.number().optional(),
+  }),
+  retention: z.object({ enabled: z.boolean(), days: z.number() }),
+  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a stored passphrase keeps its exact bytes
+  encryption: z.object({ enabled: z.boolean(), password: z.string().optional() }),
+  passwordMask: z.string().trim().nullable(),
+})
+
+export type BackupLoaderShape = z.output<typeof backupLoaderShapeSchema>
+
 export const backupSection = {
   scope: 'blog.backup',
   key: 'backup',
   schema: backupSchema,
+  adminSchema: backupLoaderShapeSchema,
   defaults: backupDefaults,
 } as const

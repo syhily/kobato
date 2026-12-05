@@ -70,9 +70,30 @@ export const mailDefaults = {
   },
 } as const
 
+export const mailLoaderShapeSchema = z.object({
+  mail: z.object({
+    enabled: z.boolean(),
+    notificationEmails: z.boolean(),
+    sender: z.string().trim(),
+    transport: z.enum(['smtp', 'mailgun']),
+    smtpHost: z.string().trim(),
+    smtpPort: z.number(),
+    smtpUser: z.string().trim(),
+    smtpPassMask: z.string().trim().nullable(),
+    smtpSecure: z.boolean(),
+    smtpRequireTls: z.boolean(),
+    smtpRejectUnauthorized: z.boolean(),
+    mailgunDomain: z.string().trim(),
+    mailgunApiKeyMask: z.string().trim().nullable(),
+  }),
+})
+
+export type MailLoaderShape = z.output<typeof mailLoaderShapeSchema>
+
 export const mailSection = {
   scope: 'blog.mail',
   key: 'mail',
   schema: mailSchema,
+  adminSchema: mailLoaderShapeSchema,
   defaults: mailDefaults,
 } as const

@@ -1,5 +1,5 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import type { CommentsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'

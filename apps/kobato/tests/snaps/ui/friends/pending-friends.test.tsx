@@ -49,8 +49,6 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 function makePendingFriend(overrides: Partial<AdminFriendDto> = {}): AdminFriendDto {
   return {
     id: 'pending-1',

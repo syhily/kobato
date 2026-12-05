@@ -1,4 +1,5 @@
-import type { SecretMasks, SettingsBundle } from '@kobato/api/floor/settings/types'
+import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
+import type { SettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/sdk/browser/client'
 import { isRouteErrorResponse, Outlet, useOutletContext, useRouteError } from 'react-router'

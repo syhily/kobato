@@ -11,7 +11,6 @@ import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
 
 const queryMocks = typedQueryMocks()
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
 vi.mock('@/ui/design/components/image-edit/CoverInputRow', () => ({
   CoverInputRow: ({ onChange }: { onChange: (value: string) => void }) => (
     <button type="button" onClick={() => onChange('/storage/images/links/new.example.com.jpg?v=456')}>

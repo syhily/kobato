@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type {
   ConflictFreezeSource,
-  EditorShellLocalConflict,
   EditorShellStatus,
   EntityLike,
   RevisionLike,
@@ -17,7 +16,7 @@ import type {
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAutosave, type AutosaveFlushOutcome, type AutosaveStatus } from '@/ui/editor-shell/drafts/use-autosave'
-import { useLocalDraft, type StoredDraft } from '@/ui/editor-shell/drafts/use-local-draft'
+import { useLocalDraft } from '@/ui/editor-shell/drafts/use-local-draft'
 import {
   armBannerLegs,
   settleBannerLeg,
@@ -35,41 +34,7 @@ import {
   type SaveBodyVerdict,
 } from '@/ui/editor-shell/editor-shell-persist-plan'
 import { reduceStatus, errorMessageOf } from '@/ui/editor-shell/editor-shell-status'
-
-function useConflictLatch(args: {
-  loadedLocalDraft: StoredDraft<LexicalEditorState> | null
-  initialBody: LexicalEditorState
-}): { conflict: EditorShellLocalConflict | null; resolveConflict: () => void } {
-  const { loadedLocalDraft, initialBody } = args
-  const [conflict, setConflict] = useState<EditorShellLocalConflict | null>(null)
-  const [conflictResolved, setConflictResolved] = useState(false)
-  const [lastConflictCheck, setLastConflictCheck] = useState({
-    loadedLocalDraft,
-    initialBody,
-    conflictResolved,
-  })
-  if (
-    lastConflictCheck.loadedLocalDraft !== loadedLocalDraft ||
-    lastConflictCheck.initialBody !== initialBody ||
-    lastConflictCheck.conflictResolved !== conflictResolved
-  ) {
-    setLastConflictCheck({ loadedLocalDraft, initialBody, conflictResolved })
-    if (
-      !conflictResolved &&
-      loadedLocalDraft !== null &&
-      !areLexicalEditorStatesEquivalent(loadedLocalDraft.body, initialBody)
-    ) {
-      setConflict({ localBody: loadedLocalDraft.body, localSavedAt: loadedLocalDraft.savedAt })
-    }
-  }
-
-  const resolveConflict = useCallback(() => {
-    setConflict(null)
-    setConflictResolved(true)
-  }, [])
-
-  return { conflict, resolveConflict }
-}
+import { useConflictLatch } from '@/ui/editor-shell/use-conflict-latch'
 
 export function useEditorPersistence<
   TMeta extends { title: string; slug: string; published: boolean; publishedAt: string },

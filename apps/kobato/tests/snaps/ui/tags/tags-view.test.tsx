@@ -24,8 +24,6 @@ queryMocks.infinite = {
   refetch: vi.fn(),
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 describe('snapshot: TagsView', () => {
   beforeEach(() => {
     queryMocks.infinite = {

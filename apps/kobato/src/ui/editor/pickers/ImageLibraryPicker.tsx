@@ -1,6 +1,7 @@
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useQuery } from '@tanstack/react-query'
 import { ImageIcon, SearchIcon, UploadIcon } from 'lucide-react'
 import { type ReactNode, isValidElement, useState } from 'react'
@@ -140,7 +141,9 @@ function ImageTile({ image, onClick }: ImageTileProps) {
         className="size-full object-cover"
       />
       <span className="pointer-events-none absolute right-1 bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-badge text-white opacity-0 transition group-hover:opacity-100">
-        {image.width}×{image.height}
+        {image.width}
+        {UI_SYMBOLS.dimensionSeparator}
+        {image.height}
       </span>
     </button>
   )

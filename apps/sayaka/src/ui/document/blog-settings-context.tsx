@@ -1,4 +1,4 @@
-import type { BundleKey } from '@kobato/api/floor/settings/sections'
+import type { BundleKey } from '@kobato/api/floor/settings/sections/registry'
 import type {
   AssetsSettings,
   BlogSettingsBundle,
@@ -11,7 +11,6 @@ import type {
   SocialsSettings,
 } from '@kobato/api/floor/settings/types'
 
-import { BUNDLE_KEYS } from '@kobato/api/floor/settings/sections'
 import { createContext, type Context, type ReactNode, use } from 'react'
 
 function makeCtx<T>(displayName: string): Context<T | undefined> {
@@ -29,16 +28,16 @@ const sidebarContext = makeCtx<SidebarSettings>('sidebarContext')
 const seoContext = makeCtx<SeoSettings>('seoContext')
 const fontsContext = makeCtx<FontsSettings>('fontsContext')
 
-const SECTION_CONTEXTS_ANY: Partial<Record<BundleKey, Context<any>>> = {
-  siteIdentity: siteIdentityContext,
-  assets: assetsContext,
-  navigation: navigationContext,
-  socials: socialsContext,
-  content: contentContext,
-  sidebar: sidebarContext,
-  seo: seoContext,
-  fonts: fontsContext,
-}
+const SECTION_CONTEXTS: ReadonlyArray<readonly [BundleKey, Context<any>]> = [
+  ['siteIdentity', siteIdentityContext],
+  ['assets', assetsContext],
+  ['navigation', navigationContext],
+  ['socials', socialsContext],
+  ['content', contentContext],
+  ['sidebar', sidebarContext],
+  ['seo', seoContext],
+  ['fonts', fontsContext],
+]
 
 interface BlogSettingsProviderProps {
   value: BlogSettingsBundle | undefined
@@ -52,11 +51,7 @@ function getSlice(value: BlogSettingsBundle | undefined, key: BundleKey): Slice 
 
 export function BlogSettingsProvider({ value, children }: BlogSettingsProviderProps) {
   let tree: ReactNode = children
-  for (const key of BUNDLE_KEYS) {
-    const Context = SECTION_CONTEXTS_ANY[key]
-    if (Context === undefined) {
-      continue
-    }
+  for (const [key, Context] of SECTION_CONTEXTS) {
     const slice = getSlice(value, key)
     tree = (
       <Context key={key} value={slice}>

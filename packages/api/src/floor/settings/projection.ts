@@ -1,94 +1,8 @@
+import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/settings/sections/assets'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 import type { BackupSettings, CommentsSettings, MailSettings } from '@kobato/api/floor/settings/types'
-
-import { AVATAR_SOURCES } from '@kobato/api/floor/assets/avatar'
-import z from 'zod'
-
-export type BrandingSlotStatus = z.output<typeof brandingSlotStatusSchema>
-
-const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
-
-export const assetsLoaderShapeSchema = z.object({
-  asset: z.object({ host: z.string().trim(), scheme: z.enum(['http', 'https']) }),
-  storage: z.object({
-    enabled: z.boolean(),
-    endpoint: z.string().trim(),
-    region: z.string().trim(),
-    bucket: z.string().trim(),
-    accessKeyId: z.string().trim(),
-    forcePathStyle: z.boolean(),
-    urlTemplate: z.string().trim(),
-  }),
-  secretAccessKeyMask: z.string().trim().nullable(),
-  upload: z.object({ maxBytes: z.number(), jpegQuality: z.number() }),
-  branding: z.object({
-    faviconSvg: brandingSlotStatusSchema,
-    faviconIco: brandingSlotStatusSchema,
-    appleTouchIcon: brandingSlotStatusSchema,
-    icon192: brandingSlotStatusSchema,
-    icon512: brandingSlotStatusSchema,
-    logoSvg: brandingSlotStatusSchema,
-    logoDarkSvg: brandingSlotStatusSchema,
-    logoLargeSvg: brandingSlotStatusSchema,
-    logoLargeDarkSvg: brandingSlotStatusSchema,
-    openGraph: brandingSlotStatusSchema,
-    blogPoster: brandingSlotStatusSchema,
-    blogPosterDark: brandingSlotStatusSchema,
-    defaultAvatar: brandingSlotStatusSchema,
-    defaultMusicCover: brandingSlotStatusSchema,
-    robotsTxt: z.string().trim(),
-  }),
-})
-
-export const mailLoaderShapeSchema = z.object({
-  mail: z.object({
-    enabled: z.boolean(),
-    notificationEmails: z.boolean(),
-    sender: z.string().trim(),
-    transport: z.enum(['smtp', 'mailgun']),
-    smtpHost: z.string().trim(),
-    smtpPort: z.number(),
-    smtpUser: z.string().trim(),
-    smtpPassMask: z.string().trim().nullable(),
-    smtpSecure: z.boolean(),
-    smtpRequireTls: z.boolean(),
-    smtpRejectUnauthorized: z.boolean(),
-    mailgunDomain: z.string().trim(),
-    mailgunApiKeyMask: z.string().trim().nullable(),
-  }),
-})
-
-export const commentsLoaderShapeSchema = z.object({
-  comments: z.object({
-    size: z.number(),
-    avatar: z.object({
-      mirror: z.string().trim(),
-      sources: z.array(z.enum(AVATAR_SOURCES)),
-    }),
-    githubTokenMask: z.string().trim().nullable(),
-    tokenTtlSeconds: z.number(),
-  }),
-})
-
-export const backupLoaderShapeSchema = z.object({
-  scheduled: z.object({
-    enabled: z.boolean(),
-    frequency: z.enum(['daily', 'weekly', 'monthly']),
-    hour: z.number(),
-    minute: z.union([z.literal(0), z.literal(30)]),
-    dayOfWeek: z.number().optional(),
-    dayOfMonth: z.number().optional(),
-  }),
-  retention: z.object({ enabled: z.boolean(), days: z.number() }),
-  // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a stored passphrase keeps its exact bytes
-  encryption: z.object({ enabled: z.boolean(), password: z.string().optional() }),
-  passwordMask: z.string().trim().nullable(),
-})
-
-export type AssetsLoaderShape = z.output<typeof assetsLoaderShapeSchema>
-
-export type MailLoaderShape = z.output<typeof mailLoaderShapeSchema>
-
-export type CommentsLoaderShape = z.output<typeof commentsLoaderShapeSchema>
 
 interface RawBrandingRef {
   etag?: string
@@ -214,8 +128,6 @@ export function projectCommentsForAdmin(
     },
   }
 }
-
-export type BackupLoaderShape = z.output<typeof backupLoaderShapeSchema>
 
 export function projectBackupForAdmin(backup: BackupSettings, passwordMask?: string | null): BackupLoaderShape {
   const password = typeof backup.encryption.password === 'string' ? backup.encryption.password : ''

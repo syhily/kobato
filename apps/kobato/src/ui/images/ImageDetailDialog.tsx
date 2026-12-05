@@ -2,6 +2,7 @@ import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { formatBytes, formatDateTime } from '@kobato/api/floor/settings/format'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
@@ -116,7 +117,9 @@ export function ImageDetailDialog({
 
             <dl className="grid grid-cols-2 gap-2 sm:gap-3">
               <MetaField label={t('admin.images.detail.dimensions')}>
-                {image.width}×{image.height}
+                {image.width}
+                {UI_SYMBOLS.dimensionSeparator}
+                {image.height}
               </MetaField>
               <MetaField label={t('admin.images.detail.bytes')}>{formatBytes(image.byteSize, { locale })}</MetaField>
               <MetaField label={t('admin.images.detail.mime')}>{image.mimeType}</MetaField>

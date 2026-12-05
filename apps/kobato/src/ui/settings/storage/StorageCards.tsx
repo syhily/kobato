@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'

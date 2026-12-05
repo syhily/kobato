@@ -1,6 +1,7 @@
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { SECTION_TO_BUNDLE_KEY, type SettingsSection } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SECRET_FIELDS } from '@kobato/server/floor/settings/secrets'
 
@@ -92,7 +93,7 @@ function computeRevisions(bundle: BlogSettingsBundle | null): RepresentationRevi
     const cacheKey = dependencies.join('|')
     let revision = byDependencyList.get(cacheKey)
     if (revision === undefined) {
-      const payload = dependencies.map((section) => [section, bundle?.[SECTION_TO_BUNDLE_KEY[section]] ?? null])
+      const payload = dependencies.map((section) => [section, bundle?.[SECTION_REGISTRY[section].key] ?? null])
       revision = `${HASH_VERSION}-${fnv1a64(stableSerialize(payload))}`
       byDependencyList.set(cacheKey, revision)
     }

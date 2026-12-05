@@ -56,8 +56,6 @@ vi.mock('@dnd-kit/modifiers', () => ({
   restrictToVerticalAxis: () => ({}),
 }))
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 describe('snapshot: CategoriesView', () => {
   beforeEach(() => {
     queryMocks.query = {

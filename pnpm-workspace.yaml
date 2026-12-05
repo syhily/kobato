@@ -55,12 +55,12 @@ catalog:
   '@opentelemetry/sdk-logs': ^3.1.2
   '@opentelemetry/sdk-metrics': ^3.1.2
   '@opentelemetry/sdk-trace': ^3.1.2
-  '@orpc/client': ^2.0.0-beta.54
-  '@orpc/contract': ^2.0.0-beta.54
-  '@orpc/opentelemetry': ^2.0.0-beta.54
-  '@orpc/ratelimit': ^2.0.0-beta.54
-  '@orpc/server': ^2.0.0-beta.54
-  '@orpc/tanstack-query': ^2.0.0-beta.54
+  '@orpc/client': ^2.0.0-beta.55
+  '@orpc/contract': ^2.0.0-beta.55
+  '@orpc/opentelemetry': ^2.0.0-beta.55
+  '@orpc/ratelimit': ^2.0.0-beta.55
+  '@orpc/server': ^2.0.0-beta.55
+  '@orpc/tanstack-query': ^2.0.0-beta.55
   '@playwright/test': ^1.65.2
   '@react-router/dev': ^8.5.3
   '@react-router/node': ^8.5.3
@@ -72,7 +72,7 @@ catalog:
   '@tailwindcss/node': ^4.3.5
   '@tailwindcss/oxide': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
-  '@tanstack/react-query': ^5.108.4
+  '@tanstack/react-query': ^5.108.5
   '@testing-library/dom': ^10.4.2
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/react': ^16.3.3

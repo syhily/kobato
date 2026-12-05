@@ -1,7 +1,7 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { check } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
 
 const INVALID_WEBMENTION_BODY =
   '{"error":{"message":"Invalid webmention request: source and target must be valid http(s) URLs"}}'

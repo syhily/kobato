@@ -37,7 +37,7 @@ sdk's browser assembly's (`@kobato/sdk/browser`, `apps/kobato/tests/arch/base-re
   editor is its own fork.
 - `lib/` is flat and role-prefixed: `use-*.ts` hooks, `*Provider.tsx` providers, `kebab-case-context.tsx` contexts, pure
   helpers `*.ts`. Load-bearing members: `blog-settings-context.tsx` (one context per settings section, never one bundle
-  context — adding a section is a context plus a `SECTION_CONTEXTS_ANY` row), `LocaleSyncProvider` with its transport
+  context — adding a section is a context plus a `SECTION_CONTEXTS` row), `LocaleSyncProvider` with its transport
   (`lib/locale-sync.ts` — a `BroadcastChannel` notice, not state; peers flush their dirty cards and reload; a missing or
   blocked API degrades to a no-op), the chunk-recovery family (`lib/chunk-error.ts`, `lib/chunk-reload.ts`,
   `components/ChunkReloadOverlay.tsx`) the workspace's `use-chunk-error-recovery` drives, `lib/viewport-zoom-lock.ts`
@@ -67,3 +67,6 @@ sdk's browser assembly's (`@kobato/sdk/browser`, `apps/kobato/tests/arch/base-re
   only through the `EagerMotion*` elements under the root `MotionConfig`, with constants from `lib/motion`.
 - Tests mirror the source tree under `apps/kobato/tests/{unit,snaps}/ui/design/`; `apps/kobato/tests/utils/render.tsx`
   is the workspace web render helper (ThemeProvider → settings contexts → `DocumentFactsProvider` → `I18nProvider`).
+  `components/dialog.tsx` is only ever proven on the client — Base UI's popup requires its portal and a portal is
+  client-only — so its portal, focus, variants, and close control live in
+  `apps/kobato/tests/unit/ui/design/components/dialog.test.tsx`, never in a server-rendered string.

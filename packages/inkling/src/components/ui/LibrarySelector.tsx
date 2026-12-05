@@ -5,6 +5,7 @@ import SearchIcon from '@kobato/inkling/assets/icons/inkling-search.svg?react'
 import UploadIcon from '@kobato/inkling/assets/icons/inkling-upload-fill.svg?react'
 import { Loader } from '@kobato/inkling/components/ui/file-selectors/Gif/Loader'
 import { useInklingLabels } from '@kobato/inkling/hooks/useInklingLabels'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { type ChangeEvent, useEffect, useRef, useSyncExternalStore } from 'react'
 export interface LibrarySelectorProps {
   browser: LibraryBrowser<LibraryImageItem>
@@ -90,7 +91,9 @@ const LibrarySelector = ({ browser, onPick, onClickOutside, onUpload }: LibraryS
                   <img src={item.src} alt={item.alt ?? ''} className="size-full object-cover" />
                   {typeof item.width === 'number' && typeof item.height === 'number' && (
                     <span className="absolute right-1 bottom-1 rounded bg-black/60 px-1.5 py-0.5 font-sans text-xs text-white">
-                      {item.width}×{item.height}
+                      {item.width}
+                      {UI_SYMBOLS.dimensionSeparator}
+                      {item.height}
                     </span>
                   )}
                 </button>

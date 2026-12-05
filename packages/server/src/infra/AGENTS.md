@@ -14,7 +14,9 @@ and the Intl probe.
 - Paths: `db/paths.ts` resolves validated config into both engines' paths and `data-paths.ts` is its non-database twin;
   the engines themselves open in `@kobato/db`. `__setEnginePathsForTests` pins both for a test file.
 - `lifecycle.ts` installs the process-level `unhandledRejection` handler — streamed loader promises require it; do not
-  remove it. `restartServer` re-binds through `http/listener.ts`.
+  remove it. `restartServer` re-binds through `http/listener.ts`. Its inputs — `app`, `getDb`, `refreshSettings` — are
+  one record set once at boot by `startKobato` through `configureRestart()`, the single injection point: the phase and
+  the server handle are the only restart state read ambiently, and a restart before the record exists is a no-op.
 - `rate-limit.ts` is the one window counter (`tryKeyedRateLimit`, keys namespaced `rate-limit:`); `BucketRateLimiter`
   adapts it to oRPC's `RateLimiter` interface, and the exported limiter instances (`resourceRateLimiter`,
   `commentPostRateLimiter`, `notificationReplyRateLimiter`, `passThroughRateLimiter`) are module-level singletons on

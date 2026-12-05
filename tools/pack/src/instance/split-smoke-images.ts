@@ -1,7 +1,8 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
-import { check, postRpc } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { postRpc } from '@kobato/pack/instance/split-smoke-probes'
 import { createHash } from 'node:crypto'
 
 export async function runImagesPhase(ctx: SmokeContext): Promise<void> {

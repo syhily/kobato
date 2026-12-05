@@ -1,9 +1,16 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { pickFreePort, raceChildExit, writeLine } from '@kobato/pack/instance/process'
 import { waitForHttp } from '@kobato/pack/instance/release-instance'
+import { SHUTDOWN_TIMEOUT_MS, bootKobato, bootNode, stopServer } from '@kobato/pack/instance/split-smoke-boot'
 import { runCookieHygienePhase } from '@kobato/pack/instance/split-smoke-cookie-hygiene'
 import { runDocumentsPhase } from '@kobato/pack/instance/split-smoke-documents'
+import {
+  SMOKE_FONT_BYTES,
+  SMOKE_FONT_HASH,
+  SMOKE_STORAGE_BYTES,
+  SMOKE_SVG_BODY,
+} from '@kobato/pack/instance/split-smoke-fixtures'
 import { runForwardingPhase } from '@kobato/pack/instance/split-smoke-forwarding'
 import { runHydrationPhase } from '@kobato/pack/instance/split-smoke-hydration'
 import { runImagesPhase } from '@kobato/pack/instance/split-smoke-images'
@@ -11,16 +18,6 @@ import { runInboundPhase } from '@kobato/pack/instance/split-smoke-inbound'
 import { runRestrictedPhase } from '@kobato/pack/instance/split-smoke-restricted'
 import { runSeededPostPhase } from '@kobato/pack/instance/split-smoke-seeded-post'
 import { runStoragePhase } from '@kobato/pack/instance/split-smoke-storage'
-import {
-  bootKobato,
-  bootNode,
-  SHUTDOWN_TIMEOUT_MS,
-  SMOKE_FONT_BYTES,
-  SMOKE_FONT_HASH,
-  SMOKE_SVG_BODY,
-  SMOKE_STORAGE_BYTES,
-  stopServer,
-} from '@kobato/pack/instance/split-smoke-support'
 import { runSyndicationPhase } from '@kobato/pack/instance/split-smoke-syndication'
 import { runUninstalledPhase } from '@kobato/pack/instance/split-smoke-uninstalled'
 import { runWorkspaceShellPhase } from '@kobato/pack/instance/split-smoke-workspace-shell'

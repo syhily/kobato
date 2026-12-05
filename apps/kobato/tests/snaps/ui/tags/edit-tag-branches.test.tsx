@@ -19,8 +19,6 @@ queryMocks.mutation = {
   error: null,
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 describe('snapshot: EditTagDialog branches', () => {
   beforeEach(() => {
     queryMocks.mutation.mutate = vi.fn()

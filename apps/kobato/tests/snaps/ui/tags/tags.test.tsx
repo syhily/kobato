@@ -43,8 +43,6 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 function resetInfinite(): void {
   queryMocks.infinite = {
     data: undefined,

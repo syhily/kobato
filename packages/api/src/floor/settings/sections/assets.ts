@@ -143,10 +143,49 @@ export const assetsWriteSchema = assetsSchema.superRefine((value, ctx) => {
   }
 })
 
+export const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
+
+export type BrandingSlotStatus = z.output<typeof brandingSlotStatusSchema>
+
+export const assetsLoaderShapeSchema = z.object({
+  asset: z.object({ host: z.string().trim(), scheme: z.enum(['http', 'https']) }),
+  storage: z.object({
+    enabled: z.boolean(),
+    endpoint: z.string().trim(),
+    region: z.string().trim(),
+    bucket: z.string().trim(),
+    accessKeyId: z.string().trim(),
+    forcePathStyle: z.boolean(),
+    urlTemplate: z.string().trim(),
+  }),
+  secretAccessKeyMask: z.string().trim().nullable(),
+  upload: z.object({ maxBytes: z.number(), jpegQuality: z.number() }),
+  branding: z.object({
+    faviconSvg: brandingSlotStatusSchema,
+    faviconIco: brandingSlotStatusSchema,
+    appleTouchIcon: brandingSlotStatusSchema,
+    icon192: brandingSlotStatusSchema,
+    icon512: brandingSlotStatusSchema,
+    logoSvg: brandingSlotStatusSchema,
+    logoDarkSvg: brandingSlotStatusSchema,
+    logoLargeSvg: brandingSlotStatusSchema,
+    logoLargeDarkSvg: brandingSlotStatusSchema,
+    openGraph: brandingSlotStatusSchema,
+    blogPoster: brandingSlotStatusSchema,
+    blogPosterDark: brandingSlotStatusSchema,
+    defaultAvatar: brandingSlotStatusSchema,
+    defaultMusicCover: brandingSlotStatusSchema,
+    robotsTxt: z.string().trim(),
+  }),
+})
+
+export type AssetsLoaderShape = z.output<typeof assetsLoaderShapeSchema>
+
 export const assetsSection = {
   scope: 'blog.assets',
   key: 'assets',
   schema: assetsSchema,
   writeSchema: assetsWriteSchema,
+  adminSchema: assetsLoaderShapeSchema,
   defaults: null,
 } as const

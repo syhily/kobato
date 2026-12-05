@@ -1,31 +1,35 @@
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { queryExportCsv } from '@kobato/server/domains/analytics/services/export'
-import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/overview'
 import {
   analyticsCounters,
   analyticsHeatmap,
   analyticsMetric,
   analyticsViews,
-} from '@kobato/server/domains/analytics/services/query'
-import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
+  loadAnalyticsOverview,
+} from '@kobato/server/domains/analytics/services/queries'
+import { parseAnalyticsSearch, resolveAnalyticsQuery } from '@kobato/server/domains/analytics/services/query-input'
 import { realtimeEventBatches } from '@kobato/server/domains/analytics/services/realtime'
 import { realtimeConnectionKey } from '@kobato/server/domains/analytics/services/realtime-connections'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 
 const impl = implementAdmin(analyticsContract)
 
-const counters = impl.counters.handler(({ input }) => analyticsCounters(getAnalyticsReader(), input))
-
-const views = impl.views.handler(({ input }) => analyticsViews(getAnalyticsReader(), input))
-
-const heatmap = impl.heatmap.handler(({ input }) => analyticsHeatmap(getAnalyticsReader(), input))
-
-const metrics = impl.metrics.handler(({ input }) =>
-  analyticsMetric(getAnalyticsReader(), input, input.type, input.limit),
+const counters = impl.counters.handler(({ input }) =>
+  analyticsCounters(getAnalyticsReader(), resolveAnalyticsQuery(input)),
 )
 
-const exportCsv = impl.export.handler(({ input }) => queryExportCsv(getAnalyticsReader(), input))
+const views = impl.views.handler(({ input }) => analyticsViews(getAnalyticsReader(), resolveAnalyticsQuery(input)))
+
+const heatmap = impl.heatmap.handler(({ input }) =>
+  analyticsHeatmap(getAnalyticsReader(), resolveAnalyticsQuery(input)),
+)
+
+const metrics = impl.metrics.handler(({ input }) =>
+  analyticsMetric(getAnalyticsReader(), resolveAnalyticsQuery(input), input.type, input.limit),
+)
+
+const exportCsv = impl.export.handler(({ input }) => queryExportCsv(getAnalyticsReader(), resolveAnalyticsQuery(input)))
 
 const overview = impl.overview.handler(({ input }) =>
   loadAnalyticsOverview(getAnalyticsReader(), parseAnalyticsSearch(new URLSearchParams(input.search))),

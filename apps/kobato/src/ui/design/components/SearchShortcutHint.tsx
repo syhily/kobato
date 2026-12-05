@@ -1,3 +1,4 @@
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { Suspense, use } from 'react'
 import { browser } from 'react-dom'
 
@@ -11,9 +12,11 @@ function ShortcutKeys({ isMac }: { isMac: boolean }) {
       aria-label={isMac ? t('admin.shared.shortcut.ariaMac') : t('admin.shared.shortcut.ariaOther')}
     >
       <kbd className="rounded border bg-muted px-1.5 py-0.5 text-sm font-semibold text-foreground">
-        {isMac ? '⌘' : 'Ctrl'}
+        {isMac ? UI_SYMBOLS.keyCmd : UI_SYMBOLS.keyCtrl}
       </kbd>
-      <kbd className="rounded border bg-muted px-1.5 py-0.5 text-sm font-semibold text-foreground">K</kbd>
+      <kbd className="rounded border bg-muted px-1.5 py-0.5 text-sm font-semibold text-foreground">
+        {UI_SYMBOLS.searchShortcutKey}
+      </kbd>
     </span>
   )
 }

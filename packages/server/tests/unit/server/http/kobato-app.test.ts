@@ -1,4 +1,5 @@
 import type { ServerType } from '@hono/node-server'
+import type { Database } from '@kobato/db/sqlite/database'
 import type { AddressInfo } from 'node:net'
 
 import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
@@ -18,7 +19,7 @@ vi.mock('@kobato/server/http/middleware-pipeline', () => ({
 const { serve } = await import('@hono/node-server')
 const { configureMiddleware } = await import('@kobato/server/http/middleware-pipeline')
 const { createKobatoApp, listenKobato } = await import('@kobato/server/http/kobato-app')
-const { restartServer, setRestartApp } = await import('@kobato/server/infra/lifecycle')
+const { configureRestart, restartServer } = await import('@kobato/server/infra/lifecycle')
 
 const serveMock = vi.mocked(serve)
 const configureMiddlewareMock = vi.mocked(configureMiddleware)
@@ -97,7 +98,11 @@ describe('listenKobato', () => {
   it('serves a cold boot and a restart through the same listener options', async () => {
     const app = createKobatoApp()
     listenKobato(app)
-    setRestartApp(app)
+    configureRestart({
+      app,
+      getDb: () => unsafeCast<Database>({}),
+      refreshSettings: () => Promise.resolve(undefined),
+    })
     await restartServer()
 
     expect(serveMock).toHaveBeenCalledTimes(2)

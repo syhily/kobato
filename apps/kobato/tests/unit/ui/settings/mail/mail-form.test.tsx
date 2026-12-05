@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { wrapWithI18n } from '@tests/utils/i18n-render'

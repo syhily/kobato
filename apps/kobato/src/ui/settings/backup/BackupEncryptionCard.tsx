@@ -1,4 +1,4 @@
-import type { BackupLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { Controller, useWatch } from 'react-hook-form'
 

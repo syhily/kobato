@@ -21,7 +21,7 @@ import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/se
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
-import { setHttpServer, setRestartApp, setServerPhase } from '@kobato/server/infra/lifecycle'
+import { configureRestart, setHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger, root } from '@kobato/server/infra/logger'
 import '@kobato/server/domains/analytics/geoip/scheduler'
 import '@kobato/server/domains/audit/services/scheduler'
@@ -149,7 +149,7 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
     root.info('🚧 Dev server started')
   }
 
-  setRestartApp(app)
+  configureRestart({ app, getDb, refreshSettings: refreshBlogSettings })
 
   await runBootSteps(BOOT_STEPS, { db: getDb() })
 

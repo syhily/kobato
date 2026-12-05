@@ -1,4 +1,4 @@
-import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
 import { renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'

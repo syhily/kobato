@@ -1,7 +1,7 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { adminPostsContract } from '@kobato/api/rpc/admin/posts'
 import { getAnalyticsReader } from '@kobato/server/bootstrap/analytics-lifecycle'
-import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/overview'
+import { loadAnalyticsOverview } from '@kobato/server/domains/analytics/services/queries'
 import { parseAnalyticsSearch } from '@kobato/server/domains/analytics/services/query-input'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import {

@@ -27,9 +27,10 @@ explicit-props — no reads from sessions, route params, request objects, or env
 - `editor-shell/` — draft/publish orchestration: `useEditorShellState` orchestrates both shells (extend it, never add
   shared state); `use-editor-persistence.ts` is the one persistence module — it owns the save status, the revision
   token, the conflict freeze, the autosave hookup, and the four mutations; its planners and the status and banner seams
-  are pure modules beside it, while `editor-shell-derived` serves both the persistence module and the shell;
-  `useAutosave` is still the sole baseline owner behind `setBaseline`; `Post/PageEditorShell.tsx` are config-only;
-  `Post/PageEditorRoute.tsx` delegate to `EditorRouteLoader`.
+  are pure modules beside it, the local-draft conflict latch is the `use-conflict-latch.ts` hook beside it, while
+  `editor-shell-derived` serves both the persistence module and the shell; `useAutosave` is still the sole baseline
+  owner behind `setBaseline`; `Post/PageEditorShell.tsx` are config-only; `Post/PageEditorRoute.tsx` delegate to
+  `EditorRouteLoader`.
 - `editor-meta/` — the post/page meta form family; `account/`, `music/` (+ `music/player/`), `branding/` — product
   domains; `settings/` has its own AGENTS.md. Token rules (merge groups, dark tiers) live in
   `apps/kobato/src/ui/design/styles/AGENTS.md`.

@@ -1,8 +1,9 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { fetchManual } from '@kobato/pack/instance/process'
-import { check, postRpc, strongEtag } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { postRpc, strongEtag } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
   let feedEtag: string | null = null

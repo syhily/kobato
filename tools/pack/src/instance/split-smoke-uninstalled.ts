@@ -1,8 +1,13 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual, writeLine } from '@kobato/pack/instance/process'
-import { assertHydratedSetupForm, check, dumpDom, HEADLESS_CHROME } from '@kobato/pack/instance/split-smoke-support'
-import { existsSync } from 'node:fs'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import {
+  assertHydratedSetupForm,
+  describeHeadlessChrome,
+  dumpDom,
+  headlessChrome,
+} from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
   await check(ctx, 'uninstalled: sayaka / redirects to /admin/setup', async () => {
@@ -61,13 +66,14 @@ export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
     },
   )
 
-  if (existsSync(HEADLESS_CHROME)) {
+  const chrome = headlessChrome()
+  if (chrome !== null) {
     await check(ctx, 'browser: uninstalled sayaka /admin/setup hydrates into the setup-token form', async () => {
-      const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/setup')
+      const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/setup', chrome)
       return assertHydratedSetupForm(dom, 'uninstalled sayaka /admin/setup')
     })
     await check(ctx, 'browser: uninstalled sayaka /admin/setup renders the brand logo images', async () => {
-      const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/setup')
+      const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/setup', chrome)
       if (!dom.includes('src="/logo-large.svg"')) {
         throw new Error('no /logo-large.svg <img> in the hydrated setup DOM')
       }
@@ -77,18 +83,18 @@ export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
       return 'both logo imgs rendered in the hydrated setup DOM'
     })
     await check(ctx, 'browser: uninstalled kobato /admin/setup hydrates into the setup-token form', async () => {
-      const dom = await dumpDom(ctx, ctx.kobatoOrigin, '/admin/setup')
+      const dom = await dumpDom(ctx, ctx.kobatoOrigin, '/admin/setup', chrome)
       return assertHydratedSetupForm(dom, 'uninstalled kobato /admin/setup')
     })
     await check(
       ctx,
       'browser: uninstalled /admin/signin ends on the setup-token form, not a redirect loop',
       async () => {
-        const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/signin')
+        const dom = await dumpDom(ctx, ctx.sayakaOrigin, '/admin/signin', chrome)
         return assertHydratedSetupForm(dom, 'uninstalled /admin/signin')
       },
     )
   } else {
-    writeLine(`  SKIP  uninstalled-instance browser checks — no headless Chrome at ${HEADLESS_CHROME}`)
+    writeLine(`  SKIP  uninstalled-instance browser checks — headless Chrome: ${describeHeadlessChrome(null)}`)
   }
 }

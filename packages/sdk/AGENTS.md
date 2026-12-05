@@ -39,6 +39,15 @@ imports the contract, the client, and TanStack Query — never a UI package, nev
 data** (`apps/kobato/tests/arch/base-react-free.test.ts` proves every entry of the ban list, type-only imports
 included).
 
+## Language-neutral glyphs (`src/ui-symbols.ts`)
+
+The one table of symbols the editor and the workspace both render — the dimension separator, the remove glyph, the
+revision prefix, the keycap labels (`⌘`, `⌃`, `⌥`, `Ctrl`, `Alt`), the search shortcut key — as `UI_SYMBOLS`, imported
+as `@kobato/sdk/ui-symbols`. A symbol is never written as a literal at its render site, which is what keeps it out of
+the workspace's hardcoded-copy scan; the table is the only place these literals exist and
+`tests/unit/ui-symbols.test.ts` pins its exact contents, so adding an entry is a deliberate act and interface copy never
+hides behind it.
+
 ## Testing kit (`src/testing/`)
 
 A published entry — the fixtures a front-end's tests need to run without a backend and to track the contract:

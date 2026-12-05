@@ -104,8 +104,6 @@ vi.mock('@dnd-kit/modifiers', () => ({
   restrictToVerticalAxis: () => ({}),
 }))
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 function makeCategory(overrides: Partial<AdminCategoryDto> = {}): AdminCategoryDto {
   return {
     id: 'cat-1',

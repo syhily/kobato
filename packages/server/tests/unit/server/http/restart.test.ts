@@ -1,11 +1,13 @@
 import type { ServerType } from '@hono/node-server'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
+  configureRestart,
   getServerPhase,
   restartServer,
   setHttpServer,
-  setRestartApp,
   setServerPhase,
 } from '@kobato/server/infra/lifecycle'
 import { Server as NodeHttpServer } from 'node:http'
@@ -28,6 +30,14 @@ vi.mock('@hono/node-server', async (importOriginal) => {
 const { serve } = await import('@hono/node-server')
 const serveMock = vi.mocked(serve)
 
+function fakeRestartInputs(app: RestartInputs['app']): RestartInputs {
+  return {
+    app,
+    getDb: () => unsafeCast<Database>({}),
+    refreshSettings: () => Promise.resolve(undefined),
+  }
+}
+
 describe('server/http/restart — restartServer', () => {
   beforeEach(() => {
     serveMock.mockClear()
@@ -38,8 +48,8 @@ describe('server/http/restart — restartServer', () => {
   })
 
   it('sets phase to running even when httpServer is null (dev mode)', async () => {
-    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
-    setRestartApp(fakeApp)
+    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
+    configureRestart(fakeRestartInputs(fakeApp))
     setServerPhase('restarting')
     await restartServer()
     expect(getServerPhase()).toBe('running')
@@ -53,10 +63,10 @@ describe('server/http/restart — restartServer', () => {
       closeIdleConnections: vi.fn(),
     })
 
-    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
+    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
 
     setHttpServer(unsafeCast<ServerType>(fakeServer))
-    setRestartApp(fakeApp)
+    configureRestart(fakeRestartInputs(fakeApp))
     setServerPhase('restarting')
 
     const p1 = restartServer()
@@ -79,9 +89,9 @@ describe('server/http/restart — restartServer', () => {
       throw new Error('port in use')
     })
 
-    const fakeApp = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
+    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
     setHttpServer(unsafeCast<ServerType>(fakeServer))
-    setRestartApp(fakeApp)
+    configureRestart(fakeRestartInputs(fakeApp))
     setServerPhase('restarting')
 
     await expect(restartServer()).rejects.toThrow('port in use')

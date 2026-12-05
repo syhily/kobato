@@ -55,7 +55,7 @@ afterAll(async () => {
   await stopScheduledJobsForTests()
   const container = __getLifecycleContainer()
   container.serverPhase = 'booting'
-  container.currentApp = null
+  container.restartInputs = null
   __resetDevHostStateForTests()
 })
 

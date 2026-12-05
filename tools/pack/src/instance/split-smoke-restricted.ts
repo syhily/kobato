@@ -1,14 +1,10 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { waitForHttp } from '@kobato/pack/instance/release-instance'
-import {
-  bootKobato,
-  check,
-  disableWebmentionReceive,
-  postRpc,
-  restrictResourceRateLimit,
-  stopServer,
-} from '@kobato/pack/instance/split-smoke-support'
+import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { disableWebmentionReceive, restrictResourceRateLimit } from '@kobato/pack/instance/split-smoke-fixtures'
+import { postRpc } from '@kobato/pack/instance/split-smoke-probes'
 
 const DISABLED_WEBMENTION_BODY = '{"error":{"message":"This endpoint no longer accepts webmentions"}}'
 

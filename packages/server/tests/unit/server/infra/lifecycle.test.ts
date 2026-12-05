@@ -1,4 +1,6 @@
 import type { ServerType } from '@hono/node-server'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import type { AddressInfo } from 'node:net'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -19,14 +21,32 @@ const {
   requestShutdown,
   getServerPhase,
   setServerPhase,
-  setRestartApp,
-  setRestartGetDb,
-  setRestartRefreshSettings,
+  configureRestart,
   restartServer,
   handleUnhandledRejection,
 } = await import('@kobato/server/infra/lifecycle')
 const { __logCaptureForTests: logCapture, __clearLogCaptureForTests: clearLogCapture } =
   await import('@kobato/server/infra/logger')
+
+function fakeNodeServer(onClose: () => void): NodeHttpServer {
+  const server = new NodeHttpServer()
+  Object.assign(server, {
+    close: (cb: (err?: Error) => void) => {
+      onClose()
+      cb()
+    },
+    closeIdleConnections: vi.fn(),
+  })
+  return server
+}
+
+function restartInputs(): RestartInputs {
+  return {
+    app: unsafeCast<RestartInputs['app']>({ fetch: { bind: vi.fn(() => vi.fn()) } }),
+    getDb: () => unsafeCast<Database>({ id: 'db' }),
+    refreshSettings: vi.fn(() => Promise.resolve(undefined)),
+  }
+}
 
 describe('lifecycle', () => {
   beforeEach(() => {
@@ -34,11 +54,16 @@ describe('lifecycle', () => {
     c.serverPhase = 'booting'
     c.hooks = []
     c.httpServer = null
-    c.currentApp = null
+    c.restartInputs = null
     c.restartPromise = null
-    c.refreshSettingsFn = null
-    c.getDbFn = null
     vi.clearAllMocks()
+  })
+
+  it('a restart without configured inputs is a no-op', async () => {
+    setServerPhase('running')
+    await expect(restartServer()).resolves.toBeUndefined()
+    expect(getServerPhase()).toBe('running')
+    expect(serveMock).not.toHaveBeenCalled()
   })
 
   afterEach(() => {
@@ -88,17 +113,10 @@ describe('lifecycle', () => {
     expect(getContainer().hooks).toHaveLength(0)
   })
 
-  it('sets DI references', () => {
-    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: vi.fn() })
-    const db = { id: 'db' }
-    const getDb = unsafeCast<Parameters<typeof setRestartGetDb>[0]>(vi.fn(() => db))
-    const refresh = vi.fn()
-    setRestartApp(app)
-    setRestartGetDb(getDb)
-    setRestartRefreshSettings(refresh)
-    expect(getContainer().currentApp).toBe(app)
-    expect(getContainer().getDbFn).toBe(getDb)
-    expect(getContainer().refreshSettingsFn).toBe(refresh)
+  it('stores the restart inputs as one record set once', () => {
+    const inputs = restartInputs()
+    configureRestart(inputs)
+    expect(getContainer().restartInputs).toBe(inputs)
   })
 
   it('closes an http server and resolves when callback fires', async () => {
@@ -148,27 +166,44 @@ describe('lifecycle', () => {
     vi.useRealTimers()
   })
 
-  it('restarts the server when an app is available', async () => {
-    const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
-    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: { bind: vi.fn(() => vi.fn()) } })
-    setRestartApp(app)
-    setHttpServer(fakeServer)
+  it('restarts the server through the configured inputs in order', async () => {
+    const order: string[] = []
+    const fakeServer = fakeNodeServer(() => {
+      order.push('close')
+    })
+    const app = unsafeCast<RestartInputs['app']>({
+      fetch: {
+        bind: vi.fn(() => {
+          order.push('listen')
+          return vi.fn()
+        }),
+      },
+    })
+    const db = unsafeCast<Database>({ id: 'db' })
+    const refresh = vi.fn(() => {
+      order.push('refresh')
+      return Promise.resolve(undefined)
+    })
+    configureRestart({ app, getDb: () => db, refreshSettings: refresh })
+    setHttpServer(unsafeCast<ServerType>(fakeServer))
     const info = unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 3000 })
     serveMock.mockImplementation((_options, listeningListener) => {
       listeningListener?.(info)
       return unsafeCast<ServerType>({ close: vi.fn() })
     })
+    setServerPhase('running')
     await restartServer()
+    expect(order).toEqual(['close', 'listen', 'refresh'])
+    expect(refresh).toHaveBeenCalledWith(db)
     expect(getServerPhase()).toBe('running')
+    expect(getContainer().httpServer).not.toBe(fakeServer)
   })
 
-  it('returns early from restart when shutting down', async () => {
+  it('returns early from restart when shutting down, whatever is configured', async () => {
+    configureRestart(restartInputs())
     getContainer().serverPhase = 'shutting-down'
     await expect(restartServer()).resolves.toBeUndefined()
-  })
-
-  it('returns early from restart when no app is registered', async () => {
-    await expect(restartServer()).resolves.toBeUndefined()
+    expect(serveMock).not.toHaveBeenCalled()
   })
 
   it('does not request shutdown twice', async () => {
@@ -184,17 +219,33 @@ describe('lifecycle', () => {
 
   it('runs refresh settings during restart and continues on failure', async () => {
     const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
-    const app = unsafeCast<Parameters<typeof setRestartApp>[0]>({ fetch: { bind: vi.fn(() => vi.fn()) } })
     const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'))
-    const db = { id: 'db' }
-    setRestartApp(app)
-    setRestartGetDb(unsafeCast<Parameters<typeof setRestartGetDb>[0]>(vi.fn(() => db)))
-    setRestartRefreshSettings(refresh)
+    const db = unsafeCast<Database>({ id: 'db' })
+    configureRestart({ app: restartInputs().app, getDb: () => db, refreshSettings: refresh })
     setHttpServer(fakeServer)
     serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    setServerPhase('running')
     await restartServer()
     expect(refresh).toHaveBeenCalledWith(db)
     expect(getServerPhase()).toBe('running')
+  })
+
+  it('coalesces concurrent restarts into one close and one listen', async () => {
+    let closed = 0
+    setHttpServer(
+      unsafeCast<ServerType>(
+        fakeNodeServer(() => {
+          closed += 1
+        }),
+      ),
+    )
+    const inputs = restartInputs()
+    configureRestart(inputs)
+    serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    setServerPhase('running')
+    await Promise.all([restartServer(), restartServer()])
+    expect(closed).toBe(1)
+    expect(serveMock).toHaveBeenCalledOnce()
   })
 
   it('logs unhandled rejections loudly instead of crashing', () => {

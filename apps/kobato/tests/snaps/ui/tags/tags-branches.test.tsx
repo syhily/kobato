@@ -43,8 +43,6 @@ vi.mock('@/ui/design/lib/use-debounced-search', () => ({
   useDebouncedSearch: () => [debouncedSearch.value, debouncedSearch.setInput],
 }))
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 const debouncedSearch = vi.hoisted(() => ({
   value: '',
   setInput: vi.fn(),

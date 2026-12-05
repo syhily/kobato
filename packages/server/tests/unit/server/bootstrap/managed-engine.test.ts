@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/server/infra/lifecycle', () => ({
-  registerShutdownHook: vi.fn(),
-  unregisterShutdownHook: vi.fn(),
-}))
-
 interface Handle {
   id: string
 }
@@ -24,7 +19,8 @@ function adapter(opened: Handle[]) {
 async function load() {
   const engine = await import('@kobato/server/bootstrap/managed-engine')
   const state = await import('@kobato/server/infra/dev-host-state')
-  return { ManagedEngine: engine.ManagedEngine, state }
+  const lifecycle = await import('@kobato/server/infra/lifecycle')
+  return { ManagedEngine: engine.ManagedEngine, state, lifecycle }
 }
 
 describe('bootstrap/managed-engine', () => {
@@ -64,24 +60,25 @@ describe('bootstrap/managed-engine', () => {
     first.state.__installDevHostStateForTests()
     const opened: Handle[] = []
     const engineAdapter = adapter(opened)
+    const firstContainer = first.lifecycle.__getLifecycleContainer()
+    const hooksBefore = firstContainer.hooks.length
     const firstEngine = new first.ManagedEngine<Handle>(engineAdapter, 'db-handle')
     const handle = await firstEngine.init()
-    const firstHooks = await import('@kobato/server/infra/lifecycle')
-    const register = vi.mocked(firstHooks.registerShutdownHook)
-    const unregister = vi.mocked(firstHooks.unregisterShutdownHook)
-    expect(register).toHaveBeenCalledTimes(1)
-    const previousHook = register.mock.calls[0]![0]
+    expect(firstContainer.hooks).toHaveLength(hooksBefore + 1)
 
     vi.resetModules()
     const next = await load()
+    const nextContainer = next.lifecycle.__getLifecycleContainer()
     const nextEngine = new next.ManagedEngine<Handle>(engineAdapter, 'db-handle')
 
     expect(await nextEngine.init()).toBe(handle)
     expect(engineAdapter.open).toHaveBeenCalledTimes(1)
     expect(opened).toEqual([handle])
     expect(next.state.readDevHostValue('db-handle')).toBe(handle)
-    expect(unregister, 'the re-evaluation retired the previous engine’s shutdown hook').toHaveBeenCalledTimes(1)
-    expect(unregister.mock.calls[0]![0]).toBe(previousHook)
+    expect(firstContainer.hooks, 'the re-evaluation retired the previous engine’s shutdown hook').toHaveLength(
+      hooksBefore,
+    )
+    expect(nextContainer.hooks, 'the re-evaluation registered its own engine’s hook').toHaveLength(1)
 
     await nextEngine.closeForSwap()
     expect(engineAdapter.close).toHaveBeenCalledTimes(1)

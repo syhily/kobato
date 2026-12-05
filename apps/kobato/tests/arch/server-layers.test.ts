@@ -307,7 +307,7 @@ describe('server layers', () => {
   it('domains, loaders, and controllers know no frontend framework and throw no Response control flow', () => {
     const inScope = (path: string) =>
       path.startsWith('domains/') || path.startsWith('http/loaders/') || path.startsWith('http/controllers/')
-    const bannedSpecifiers = new Set(['react-router', '@kobato/server/infra/http/status'])
+    const bannedSpecifiers = new Set(['react-router'])
     const bannedImports = offendersOf(
       scanned.filter((entry) => inScope(entry.path) && bannedSpecifiers.has(entry.specifier)),
     )

@@ -9,7 +9,7 @@ import { wrapWithI18n } from '@tests/utils/i18n-render'
 function renderUi(ui: ReactElement) {
   return render(wrapWithI18n(ui))
 }
-import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { projectMailForAdmin } from '@kobato/api/floor/settings/projection'
 import { mailDefaults } from '@kobato/api/floor/settings/sections/mail'

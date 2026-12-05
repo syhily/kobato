@@ -1,5 +1,6 @@
+import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { SecretMasks, SettingsBundle } from '@kobato/api/floor/settings/types'
+import type { SettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import {

@@ -1,5 +1,5 @@
 import type { BackupFileDto } from '@kobato/api/contracts/admin/backup'
-import type { BackupLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
 
 import { apiErrorDescriptorKey } from '@kobato/api/client/error'
 import { orpc } from '@kobato/sdk/browser/client'

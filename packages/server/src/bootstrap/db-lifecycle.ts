@@ -31,7 +31,6 @@ import { notifyAdmins } from '@kobato/server/domains/notifications/service'
 import { syncObservabilityRetention } from '@kobato/server/domains/observability/retention'
 import { syncObservabilityRuntime } from '@kobato/server/domains/observability/runtime-manager'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
-import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { registerSectionChangeHandler } from '@kobato/server/domains/settings/services/section-changes'
 import { wireS3Migration } from '@kobato/server/domains/storage/s3-migration'
 import { wireWebmentionPostPublishHook } from '@kobato/server/domains/webmentions/enqueue'
@@ -58,12 +57,7 @@ import '@kobato/server/domains/analytics/services/batcher'
 import '@kobato/server/domains/analytics/services/pv-batcher'
 import '@kobato/server/domains/audit/services/batcher'
 import { setJobHandleGetter } from '@kobato/server/infra/job-registry'
-import {
-  closeHttpServer,
-  setRestartGetDb,
-  setRestartRefreshSettings,
-  setServerPhase,
-} from '@kobato/server/infra/lifecycle'
+import { closeHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const MIGRATIONS_RAN = 'migrationsRan'
@@ -87,8 +81,6 @@ async function migrateContentDatabase(db: Database): Promise<void> {
 }
 
 function wireDatabase(handle: DatabaseHandle): DatabaseHandle {
-  setRestartGetDb(getDb)
-  setRestartRefreshSettings(refreshBlogSettings)
   wireSessionStorageDb({ getDb })
   wireJobRunRecorder({ getDb })
   wireJobFailureNotifier(({ taskKey, error }) => {

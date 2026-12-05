@@ -1,7 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { SecretFieldConfig } from '@kobato/server/floor/settings/secrets'
 
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
@@ -33,9 +33,9 @@ describe('SECRET_FIELDS declarations', () => {
     }
   })
 
-  it('derives bundleKey from the shared SECTION_TO_BUNDLE_KEY mapping', () => {
+  it('derives bundleKey from its Section row', () => {
     for (const config of SECRET_FIELDS) {
-      expect(config.bundleKey).toBe(SECTION_TO_BUNDLE_KEY[config.section])
+      expect(config.bundleKey).toBe(SECTION_REGISTRY[config.section].key)
     }
   })
 

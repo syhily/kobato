@@ -1,4 +1,6 @@
-import type { AssetsLoaderShape, CommentsLoaderShape, MailLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
+import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 import type {
   AnalyticsSettings,
   ContentSettings,

@@ -1,7 +1,8 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
-import { check, SMOKE_FONT_HASH } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { SMOKE_FONT_HASH } from '@kobato/pack/instance/split-smoke-fixtures'
 
 export async function runCookieHygienePhase(ctx: SmokeContext): Promise<void> {
   await check(

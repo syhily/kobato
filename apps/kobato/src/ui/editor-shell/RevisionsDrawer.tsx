@@ -3,6 +3,7 @@ import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { formatDateTime } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, CheckIcon, HistoryIcon, RefreshCcwIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -211,7 +212,8 @@ function RevisionRow({ revision, isCurrent, onClick }: RevisionRowProps) {
       >
         <div className="flex items-center gap-2">
           <Badge variant={revision.status === 'published' ? 'default' : 'secondary'}>
-            R{revision.revisionNo} ·{' '}
+            {UI_SYMBOLS.revisionPrefix}
+            {revision.revisionNo} ·{' '}
             {revision.status === 'published'
               ? t('admin.editor.revisions.statusPublished')
               : t('admin.editor.revisions.statusDraft')}
@@ -259,7 +261,8 @@ function RevisionDetailView({ revision, currentBody, isCurrent, onAdopt }: Revis
     <div className="flex min-h-0 grow flex-col gap-3 overflow-hidden px-4 pb-4">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant={revision.status === 'published' ? 'default' : 'secondary'}>
-          R{revision.revisionNo} ·{' '}
+          {UI_SYMBOLS.revisionPrefix}
+          {revision.revisionNo} ·{' '}
           {revision.status === 'published'
             ? t('admin.editor.revisions.statusPublished')
             : t('admin.editor.revisions.statusDraft')}

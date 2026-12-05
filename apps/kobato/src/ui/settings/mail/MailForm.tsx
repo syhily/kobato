@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { useState } from 'react'
 

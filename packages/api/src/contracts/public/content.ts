@@ -13,6 +13,7 @@ import type {
   SidebarPostLink,
 } from '@kobato/api/floor/catalog/model'
 import type { KobatoInklingLabelTable } from '@kobato/api/floor/i18n/inkling-labels/en-US'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { detailPageCommentsSchema } from '@kobato/api/contracts/public/comments'
 import {
@@ -29,7 +30,7 @@ import {
   sidebarPostLinkSchema,
 } from '@kobato/api/floor/catalog/schema'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
-import { blogSettingsBundleSchema } from '@kobato/api/floor/settings/bundle-schema'
+import { blogSettingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
 import { frontendRumBootstrapSchema } from '@kobato/api/floor/settings/telemetry/rum'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
@@ -104,6 +105,8 @@ const resolvedFontsSchema: z.ZodType<ResolvedFonts> = z.looseObject({
   post: z.array(resolvedFontSchema),
   code: z.array(resolvedFontSchema),
 })
+
+const blogSettingsBundleSchema: z.ZodType<BlogSettingsBundle> = z.object(blogSettingsBundleShape)
 
 export const contentBootstrapOutputSchema = z.object({
   admin: z.boolean(),

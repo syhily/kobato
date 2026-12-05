@@ -1,6 +1,6 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 // @vitest-environment happy-dom
-import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
 import { ORPCError } from '@orpc/server'
 import { fireEvent, screen, waitFor } from '@testing-library/react'

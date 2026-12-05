@@ -1,8 +1,9 @@
-import type { SmokeContext } from '@kobato/pack/instance/split-smoke-support'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { fetchManual } from '@kobato/pack/instance/process'
-import { check, createCookieJar, postRpc, stripCsrfTokens } from '@kobato/pack/instance/split-smoke-support'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { createCookieJar, postRpc, stripCsrfTokens } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
   await check(ctx, 'bootstrap RPC through sayaka matches kobato direct', async () => {

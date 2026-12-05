@@ -1,7 +1,8 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
+import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import {
@@ -21,10 +22,7 @@ const clone = (overrides: Partial<BlogSettingsBundle>): BlogSettingsBundle => ({
 
 const ALL_DEP_SECTIONS = new Set(Object.values(REPRESENTATION_SECTION_DEPS).flat())
 const SECTION_BY_BUNDLE_KEY = new Map<string, SettingsSection>(
-  Object.entries(SECTION_TO_BUNDLE_KEY).map(([section, bundleKey]) => [
-    bundleKey,
-    unsafeCast<SettingsSection>(section),
-  ]),
+  SETTINGS_SECTIONS.map((section) => [SECTION_REGISTRY[section].key, section]),
 )
 const ADMIN_ONLY = [
   'mail',

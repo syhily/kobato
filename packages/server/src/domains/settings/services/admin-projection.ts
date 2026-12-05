@@ -1,28 +1,16 @@
+import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { BlogSettingsBundle, SecretMasks } from '@kobato/api/floor/settings/types'
-import type z from 'zod'
+import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import {
-  assetsLoaderShapeSchema,
-  backupLoaderShapeSchema,
-  commentsLoaderShapeSchema,
-  mailLoaderShapeSchema,
   projectAssetsForAdmin,
   projectBackupForAdmin,
   projectCommentsForAdmin,
   projectMailForAdmin,
 } from '@kobato/api/floor/settings/projection'
-import { SECTION_TO_BUNDLE_KEY } from '@kobato/api/floor/settings/sections'
-import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
+import { adminSchemaOf, SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { redactSecretsFromBundle } from '@kobato/server/domains/settings/services/masks'
 import { descriptorFor, DomainError, zodIssueText } from '@kobato/server/infra/http/errors'
-
-const SECTION_OUTPUT_SCHEMAS: Partial<Record<SettingsSection, z.ZodType>> = {
-  assets: assetsLoaderShapeSchema,
-  mail: mailLoaderShapeSchema,
-  comments: commentsLoaderShapeSchema,
-  backup: backupLoaderShapeSchema,
-}
 
 function requireBundleSection<K extends keyof BlogSettingsBundle>(
   bundle: BlogSettingsBundle,
@@ -57,11 +45,10 @@ export function projectSectionForAdmin(
   } else if (section === 'backup') {
     projected = projectBackupForAdmin(requireBundleSection(redacted, 'backup'), masks.backupEncryptionPasswordMask)
   } else {
-    projected = redacted[SECTION_TO_BUNDLE_KEY[section]]
+    projected = redacted[SECTION_REGISTRY[section].key]
   }
 
-  const schema = SECTION_OUTPUT_SCHEMAS[section] ?? SECTION_REGISTRY[section].schema
-  const result = schema.safeParse(projected)
+  const result = adminSchemaOf(section).safeParse(projected)
   if (!result.success) {
     const first = result.error.issues[0]
     throw new DomainError(

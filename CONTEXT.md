@@ -65,12 +65,15 @@ KEY inside `editor.update()`, never through a captured node. _Avoid_: per-card b
 
 ## Settings
 
-**Section**: one named slice of the settings bundle (general, assets, mail, security, …); the section list is the single
-source for bundle keys, API DTOs, and secret masks — adding one must not require a second enumeration. _Avoid_: tab,
-card, category
+**Section**: one named slice of the settings bundle (general, assets, mail, security, …); the Section registry
+(`SECTION_REGISTRY`) is the single source — a Section is one row carrying its scope, bundle key, stored schema, optional
+write and admin schemas, and defaults, and the bundle keys, bundle shapes, admin save union, and API DTOs derive from
+the rows under compile-time pins, so a new Section cannot be half-registered. Adding one is its module, its line in the
+section list, and its registry row. _Avoid_: tab, card, category
 
-**Secret field**: a settings field stored encrypted (mail API keys, storage secret, search API key), declared once;
-decrypt-on-load, preserve-on-omit, and masking all derive from it. _Avoid_: password, credential
+**Secret field**: a settings field stored encrypted (mail API keys, storage secret, search API key), declared once as
+one `SECRET_FIELDS` row naming a mask key of the shared `SECRET_MASK_KEYS` vocabulary; decrypt-on-load,
+preserve-on-omit, and masking all derive from the rows. _Avoid_: password, credential
 
 **Section patch**: the unit of a settings write — a partial Section payload with the fields one card owns; the server
 merges it into the stored section (objects merge, lists replace) and rejects unknown fields. _Avoid_: full-section

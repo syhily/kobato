@@ -1,4 +1,4 @@
-import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'

@@ -1,3 +1,9 @@
+import type { ServerType } from '@hono/node-server'
+import type { Database } from '@kobato/db/sqlite/database'
+import type { RestartInputs } from '@kobato/server/infra/lifecycle'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { Server as NodeHttpServer } from 'node:http'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const calls = vi.hoisted(() => {
@@ -9,10 +15,12 @@ const childRef = vi.hoisted(() => ({
   errorListener: undefined as ((err: Error) => void) | undefined,
 }))
 
-const lifecycleMocks = vi.hoisted(() => ({
-  closeHttpServer: vi.fn(),
-  requestShutdown: vi.fn(),
-  restartServer: vi.fn(),
+const requestShutdown = vi.hoisted(() => vi.fn())
+
+const serve = vi.hoisted(() => vi.fn())
+
+const realLifecycle = vi.hoisted(() => ({
+  module: null as null | typeof import('@kobato/server/infra/lifecycle'),
 }))
 
 const childProcessMocks = vi.hoisted(() => ({ spawn: vi.fn() }))
@@ -24,7 +32,14 @@ const restartMocks = vi.hoisted(() => ({
   restartManagedServices: vi.fn((): Promise<boolean> => Promise.resolve(false)),
 }))
 
-vi.mock('@kobato/server/infra/lifecycle', () => lifecycleMocks)
+vi.mock('@kobato/server/infra/lifecycle', async (importOriginal) => {
+  realLifecycle.module ??= await importOriginal<typeof import('@kobato/server/infra/lifecycle')>()
+  return { ...realLifecycle.module, requestShutdown }
+})
+vi.mock('@hono/node-server', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@hono/node-server')>()
+  return { ...actual, serve }
+})
 vi.mock('node:child_process', () => ({ spawn: childProcessMocks.spawn }))
 vi.mock('@kobato/server/domains/update/pipeline', () => ({ runSelfUpdate: pipelineMocks.runSelfUpdate }))
 vi.mock('@kobato/server/infra/distribution/restart', async (importOriginal) => {
@@ -43,8 +58,23 @@ vi.mock('@kobato/server/infra/distribution/release-store', async (importOriginal
   return { ...actual, managedInstall: storeMocks.managedInstall }
 })
 
+const lifecycle = await import('@kobato/server/infra/lifecycle')
+const container = lifecycle.__getLifecycleContainer()
+
 async function loadJob() {
   return import('@kobato/server/domains/update/job')
+}
+
+function listeningServer(): NodeHttpServer {
+  const server = new NodeHttpServer()
+  Object.assign(server, {
+    close: (cb: (err?: Error) => void) => {
+      calls.order.push('close')
+      cb()
+    },
+    closeIdleConnections: vi.fn(),
+  })
+  return server
 }
 
 describe('update/job scheduleSelfRestart (default restart)', () => {
@@ -56,13 +86,19 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     restartMocks.managedServices.mockReset().mockReturnValue([])
     restartMocks.restartManagedServices.mockReset().mockResolvedValue(false)
     storeMocks.managedInstall.mockReset().mockReturnValue(null)
-    lifecycleMocks.closeHttpServer.mockReset().mockImplementation(async () => {
-      calls.order.push('close')
-    })
-    lifecycleMocks.requestShutdown.mockReset().mockImplementation(() => {
+    requestShutdown.mockReset().mockImplementation(() => {
       calls.order.push('shutdown')
     })
-    lifecycleMocks.restartServer.mockReset().mockResolvedValue(undefined)
+    serve.mockReset().mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
+    container.serverPhase = 'running'
+    container.hooks = []
+    container.restartPromise = null
+    container.httpServer = listeningServer()
+    container.restartInputs = {
+      app: unsafeCast<RestartInputs['app']>({ fetch: vi.fn() }),
+      getDb: () => unsafeCast<Database>({}),
+      refreshSettings: () => Promise.resolve(undefined),
+    }
     childProcessMocks.spawn.mockReset().mockImplementation(() => {
       calls.order.push('spawn')
       return {
@@ -83,12 +119,14 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
 
     await vi.waitFor(
       () => {
-        expect(lifecycleMocks.requestShutdown).toHaveBeenCalledOnce()
+        expect(requestShutdown).toHaveBeenCalledOnce()
       },
       { timeout: 2_000 },
     )
 
     expect(calls.order).toEqual(['close', 'spawn', 'shutdown'])
+    expect(container.httpServer, 'the listen socket is closed before the replacement starts').toBeNull()
+    expect(serve, 'a respawn never re-binds inside this process').not.toHaveBeenCalled()
     expect(childProcessMocks.spawn).toHaveBeenCalledWith(process.execPath, process.argv.slice(1), {
       detached: true,
       stdio: 'inherit',
@@ -130,7 +168,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
 
     await vi.waitFor(
       () => {
-        expect(lifecycleMocks.requestShutdown).toHaveBeenCalledOnce()
+        expect(requestShutdown).toHaveBeenCalledOnce()
       },
       { timeout: 2_000 },
     )
@@ -138,6 +176,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     expect(restartMocks.restartManagedServices).toHaveBeenCalledWith(['kobato.service'])
     expect(calls.order).toEqual(['close', 'shutdown'])
     expect(childProcessMocks.spawn).not.toHaveBeenCalled()
+    expect(serve).not.toHaveBeenCalled()
   })
 
   it('exits without respawning when systemd refuses the restart, so the unit alone restarts the service', async () => {
@@ -148,7 +187,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
 
     await vi.waitFor(
       () => {
-        expect(lifecycleMocks.requestShutdown).toHaveBeenCalledOnce()
+        expect(requestShutdown).toHaveBeenCalledOnce()
       },
       { timeout: 2_000 },
     )
@@ -156,7 +195,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
     expect(restartMocks.restartManagedServices).toHaveBeenCalledWith(['kobato.service'])
     expect(calls.order).toEqual(['close', 'shutdown'])
     expect(childProcessMocks.spawn).not.toHaveBeenCalled()
-    expect(lifecycleMocks.restartServer).not.toHaveBeenCalled()
+    expect(serve, 'the listener is not restored — the unit alone restarts the service').not.toHaveBeenCalled()
   })
 
   it('recovers when the spawned child emits an async error', async () => {
@@ -179,7 +218,10 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
       { timeout: 2_000 },
     )
 
-    expect(lifecycleMocks.restartServer).toHaveBeenCalledOnce()
+    expect(serve, 'the real restart re-binds the listener once the respawn fails').toHaveBeenCalledOnce()
+    expect(calls.order).toEqual(['close', 'spawn', 'shutdown'])
+    expect(lifecycle.getServerPhase()).toBe('running')
+    expect(container.httpServer).not.toBeNull()
     expect(job.getUpdateJobStatus()).toMatchObject({
       state: 'failed',
       error: 'spawn ENOENT',
@@ -199,13 +241,14 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
 
     await vi.waitFor(
       () => {
-        expect(lifecycleMocks.restartServer).toHaveBeenCalledOnce()
+        expect(serve).toHaveBeenCalledOnce()
       },
       { timeout: 2_000 },
     )
 
     expect(calls.order).toEqual(['close', 'spawn'])
-    expect(lifecycleMocks.requestShutdown).not.toHaveBeenCalled()
+    expect(lifecycle.getServerPhase()).toBe('running')
+    expect(requestShutdown).not.toHaveBeenCalled()
     expect(job.getUpdateJobStatus()).toMatchObject({
       state: 'failed',
       error: 'spawn ENOENT',
@@ -220,7 +263,9 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
       calls.order.push('spawn')
       throw new Error('spawn ENOENT')
     })
-    lifecycleMocks.restartServer.mockRejectedValue(new Error('bind EADDRINUSE'))
+    serve.mockImplementationOnce(() => {
+      throw new Error('bind EADDRINUSE')
+    })
 
     job.startUpdateJob('v9.9.9')
 
@@ -231,6 +276,9 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
       { timeout: 2_000 },
     )
 
+    expect(serve).toHaveBeenCalledOnce()
+    expect(lifecycle.getServerPhase()).toBe('failed')
+    expect(requestShutdown).not.toHaveBeenCalled()
     expect(() => job.startUpdateJob('v9.9.10')).not.toThrow()
   })
 })

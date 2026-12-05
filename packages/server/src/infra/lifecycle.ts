@@ -18,27 +18,26 @@ interface ShutdownHook {
   priority: number
 }
 
-type RefreshSettingsFn = (db: Database) => Promise<unknown>
-type GetDbFn = () => Database
+export interface RestartInputs {
+  app: Hono<any>
+  getDb: () => Database
+  refreshSettings: (db: Database) => Promise<unknown>
+}
 
 export interface LifecycleContainer {
   serverPhase: ServerPhase
   httpServer: ServerType | null
   hooks: ShutdownHook[]
-  currentApp: Hono<any> | null
+  restartInputs: RestartInputs | null
   restartPromise: Promise<void> | null
-  refreshSettingsFn: RefreshSettingsFn | null
-  getDbFn: GetDbFn | null
 }
 
 const container: LifecycleContainer = {
   serverPhase: 'booting',
   httpServer: null,
   hooks: [],
-  currentApp: null,
+  restartInputs: null,
   restartPromise: null,
-  refreshSettingsFn: null,
-  getDbFn: null,
 }
 
 export function __getLifecycleContainer(): LifecycleContainer {
@@ -167,16 +166,8 @@ export function setServerPhase(newPhase: ServerPhase): void {
   log.info('Server phase changed', { phase: newPhase })
 }
 
-export function setRestartApp(app: Hono<any>): void {
-  container.currentApp = app
-}
-
-export function setRestartGetDb(fn: GetDbFn): void {
-  container.getDbFn = fn
-}
-
-export function setRestartRefreshSettings(fn: RefreshSettingsFn): void {
-  container.refreshSettingsFn = fn
+export function configureRestart(inputs: RestartInputs): void {
+  container.restartInputs = inputs
 }
 
 export async function restartServer(): Promise<void> {
@@ -184,14 +175,13 @@ export async function restartServer(): Promise<void> {
     log.warn('Restart requested during shutdown; ignoring')
     return
   }
-  if (!container.currentApp) {
+  const inputs = container.restartInputs
+  if (!inputs) {
     return
   }
   if (container.restartPromise) {
     return container.restartPromise
   }
-
-  const app = container.currentApp
 
   const queued = (async () => {
     const restartLog = log.child({ component: 'restart' })
@@ -202,21 +192,19 @@ export async function restartServer(): Promise<void> {
       await closeHttpServer()
 
       const newServer = listenHono({
-        app,
+        app: inputs.app,
         onListening: (info) => {
           restartLog.info('Server restarted', { port: info.port })
         },
       })
       setHttpServer(newServer)
 
-      if (container.getDbFn && container.refreshSettingsFn) {
-        try {
-          await container.refreshSettingsFn(container.getDbFn())
-        } catch (err) {
-          restartLog.warn('refreshBlogSettings failed during restart; continuing', {
-            err: err instanceof Error ? err.message : String(err),
-          })
-        }
+      try {
+        await inputs.refreshSettings(inputs.getDb())
+      } catch (err) {
+        restartLog.warn('refreshBlogSettings failed during restart; continuing', {
+          err: err instanceof Error ? err.message : String(err),
+        })
       }
 
       setServerPhase('running')

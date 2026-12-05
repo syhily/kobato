@@ -16,9 +16,10 @@ kit (`@kobato/sdk/testing/{stub-kobato,notifications}`), `@kobato/document/tests
 document-model fixture), `@kobato/sdk/tests/utils/host.tsx` (the inkling host-context wrapper), the workspace's own web
 render helpers under `apps/kobato/tests/utils/` (`render.tsx` mounts the whole provider stack so a test using it mounts
 no provider itself; `i18n-render`, `hook`, and the `DocumentFacts` fixture), and the server harnesses under
-`@kobato/server/tests/utils/` (session, mail capture, integration DBs, request context). The settings-mutation mock is
-the kobato app's own (`apps/kobato/tests/utils/settings-mutation-mock.ts`), registered at module scope the way
-`mock-react-query` registers TanStack Query.
+`@kobato/server/tests/utils/` (session, mail capture, integration DBs, request context). The settings-mutation mock and
+the dialog content shell are the kobato app's own (`apps/kobato/tests/utils/settings-mutation-mock.ts`,
+`apps/kobato/tests/utils/dialog-content-mock.tsx`), registered at module scope the way `mock-react-query` registers
+TanStack Query.
 
 ## Import surface
 

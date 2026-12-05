@@ -42,8 +42,6 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@/ui/design/components/dialog', () => import('@tests/utils/dialog'))
-
 describe('snapshot: FriendsView', () => {
   beforeEach(() => {
     queryMocks.infinite = {

@@ -1,8 +1,7 @@
 import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
-import type { AnalyticsQueryInput } from '@kobato/server/domains/analytics/services/query-input'
+import type { ResolvedAnalyticsQuery } from '@kobato/db/duckdb/queries/types'
 
-import { queryExportRows } from '@kobato/db/duckdb/queries/export'
-import { resolveAnalyticsQuery } from '@kobato/server/domains/analytics/services/query-input'
+import { analyticsExportRows } from '@kobato/server/domains/analytics/services/queries'
 
 const CSV_COLUMNS = ['path', 'views', 'visitors', 'referers'] as const
 
@@ -16,8 +15,8 @@ export function csvCell(value: string | number | null | undefined): string {
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
-export async function queryExportCsv(reader: AnalyticsReader, input: AnalyticsQueryInput): Promise<string> {
-  const rows = await queryExportRows(reader, resolveAnalyticsQuery(input))
+export async function queryExportCsv(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<string> {
+  const rows = await analyticsExportRows(reader, input)
   const lines = [CSV_COLUMNS.join(',')]
   for (const row of rows) {
     lines.push(CSV_COLUMNS.map((column) => csvCell(row[column])).join(','))
