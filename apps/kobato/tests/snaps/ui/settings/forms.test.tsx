@@ -11,7 +11,8 @@ import type {
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CacheView } from '@/ui/settings/cache/CacheView'
 import { FontsForm } from '@/ui/settings/FontsForm'
@@ -47,20 +48,11 @@ vi.mock('react-router', async () => {
   }
 })
 
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      cache: {
-        getStats: vi.fn(async () => ({})),
-        clear: vi.fn(async () => ({})),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
+beforeEach(() => {
+  installStubKobato({
+    'admin.cache.getStats': () => ({}),
+    'admin.cache.clear': () => ({}),
+  })
 })
 
 const populatedFonts: FontsSettings = {

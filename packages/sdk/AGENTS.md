@@ -46,8 +46,10 @@ A published entry — the fixtures a front-end's tests need to run without a bac
 behind a real oRPC `RPCHandler` over `os.handler`, the bootstrap fixture, the call log; the install seam swaps
 `globalThis.fetch` so a consumer's real `createKobatoServerClient` transport rides the stub) and `notifications.ts` (the
 notification cache fixture, driving the browser assembly's `QueryClient` cache — the one sdk module outside `browser/`
-that touches TanStack Query). Consumers import them as `@kobato/sdk/testing/<name>`; the sdk's own relay tests and
-sayaka's resource/protocol pins are the reference users.
+that touches TanStack Query). The handler maps are keyed by `StubRoute`, the dotted leaf paths derived from
+`apiContract`, so a misspelled or renamed procedure path fails to compile; the install seam's request log carries each
+relayed request's forwarded-for and CSRF (`x-csrf-token`) headers. Consumers import them as
+`@kobato/sdk/testing/<name>`; the sdk's own relay tests and sayaka's resource/protocol pins are the reference users.
 
 ## Contract
 

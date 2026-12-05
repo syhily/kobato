@@ -49,7 +49,7 @@ export function PageBodyEditor(props: PageBodyEditorProps) {
 function PageBodyEditorClient({ initialBody, bodyKey, onBodyChange, disabled, header }: PageBodyEditorProps) {
   const { t, localizeMessage } = useI18n()
   const inklingLabels = useKobatoInklingLabels()
-  const cardConfig = useMemo(() => makePageEditorCardConfig(t, localizeMessage), [t, localizeMessage])
+  const cardConfig = useMemo(() => makePageEditorCardConfig(localizeMessage), [localizeMessage])
   const [focusMode, toggleFocusMode] = useFocusModePreference()
   const { editorInstance, registerAPI, mountedInitialState, handleChange } = useEditorSurface({
     initialBody,

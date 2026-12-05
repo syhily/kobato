@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
 
 import type { UpdateCheckResult, UpdateJobStatus } from '@kobato/api/contracts/admin/update'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { installFetch, jsonResponse } from '@kobato/test/fetch'
+import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const mockFetch = installFetch()
 
 vi.mock('@/lib/app-identity', () => ({
   APP_NAME: 'kobato',
@@ -25,6 +25,19 @@ const { orpcQuery } = await import('@kobato/sdk/browser/orpc-query')
 const { VersionDialog } = await import('@/ui/shell/VersionDialog')
 
 const noop = () => undefined
+const CHECK_FAILED: ErrorMessageDescriptor = {
+  messageKey: 'error.api.internal',
+  fallbackMessage: 'network down',
+}
+const START_CONFLICT: ErrorMessageDescriptor = {
+  messageKey: 'error.api.conflict',
+  fallbackMessage: 'an update job is already running',
+}
+
+let seam: StubbedKobato
+let checkAnswer: () => unknown
+let startAnswer: () => unknown
+let statusAnswer: () => unknown
 
 function checkResult(overrides: Partial<UpdateCheckResult> = {}): UpdateCheckResult {
   return {
@@ -39,20 +52,21 @@ function checkResult(overrides: Partial<UpdateCheckResult> = {}): UpdateCheckRes
   }
 }
 
+beforeEach(() => {
+  checkAnswer = () => checkResult()
+  startAnswer = () => ({ fromVersion: '6.4.0', toVersion: '6.5.0' })
+  statusAnswer = (): UpdateJobStatus => ({ state: 'idle' })
+  seam = installStubKobato({
+    'admin.update.check': () => checkAnswer(),
+    'admin.update.start': () => startAnswer(),
+    'admin.update.status': () => statusAnswer(),
+  })
+})
+
 describe('ui/admin/shell/VersionDialog', () => {
   let queryClient: QueryClient
-  const statusNow = { current: unsafeCast<UpdateJobStatus>({ state: 'idle', targetVersion: null }) }
 
   beforeEach(() => {
-    mockFetch.reset()
-    statusNow.current = { state: 'idle' }
-    globalThis.fetch = unsafeCast<typeof globalThis.fetch>(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
-      if (url.endsWith('/rpc/admin/update/status')) {
-        return jsonResponse({ json: statusNow.current })
-      }
-      return mockFetch.fetch(input, init)
-    })
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
     queryClient.setQueryData(
       orpcQuery.public.github.avatar.queryOptions().queryKey,
@@ -68,20 +82,13 @@ describe('ui/admin/shell/VersionDialog', () => {
     )
   }
 
-  function enqueueCheck(result: UpdateCheckResult) {
-    mockFetch.enqueue(/\/rpc\/admin\/update\/check$/, jsonResponse({ json: result }))
-  }
-
   it('renders the idle prompt before any check', () => {
     renderDialog()
     expect(screen.getByText('点击上方按钮检查是否有新版本')).toBeInTheDocument()
   })
 
   it('shows up-to-date after a check with no newer release', async () => {
-    mockFetch.enqueue(
-      /\/rpc\/admin\/update\/check$/,
-      jsonResponse({ json: checkResult({ updateAvailable: false, latestVersion: '6.4.0', tagName: 'v6.4.0' }) }),
-    )
+    checkAnswer = () => checkResult({ updateAvailable: false, latestVersion: '6.4.0', tagName: 'v6.4.0' })
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
@@ -89,7 +96,9 @@ describe('ui/admin/shell/VersionDialog', () => {
   })
 
   it('shows an error when the check fails', async () => {
-    enqueueCheckError(() => new Response('network down', { status: 500 }))
+    checkAnswer = () => {
+      throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'network down', data: { descriptor: CHECK_FAILED } })
+    }
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
@@ -97,7 +106,6 @@ describe('ui/admin/shell/VersionDialog', () => {
   })
 
   it('offers 立即更新 with the confirm line when the deployment can self-update', async () => {
-    enqueueCheck(checkResult())
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
@@ -107,7 +115,7 @@ describe('ui/admin/shell/VersionDialog', () => {
   })
 
   it('shows the gate reasons instead of 立即更新 when self-update is refused', async () => {
-    enqueueCheck(
+    checkAnswer = () =>
       checkResult({
         canSelfUpdate: false,
         reasons: [
@@ -116,8 +124,7 @@ describe('ui/admin/shell/VersionDialog', () => {
             fallbackMessage: 'Docker deployments must pull a new image to upgrade.',
           },
         ],
-      }),
-    )
+      })
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
@@ -126,24 +133,18 @@ describe('ui/admin/shell/VersionDialog', () => {
   })
 
   it('runs the apply flow and renders every job state', async () => {
-    enqueueCheck(checkResult())
-    mockFetch.enqueue(
-      /\/rpc\/admin\/update\/start$/,
-      jsonResponse({ json: { fromVersion: '6.4.0', toVersion: '6.5.0' } }),
-    )
     const view = renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
     await waitFor(() => expect(screen.getByRole('button', { name: /立即更新/ })).toBeInTheDocument())
 
     fireEvent.click(screen.getByRole('button', { name: /立即更新/ }))
-    await waitFor(() => expect(mockFetch.calls.some(({ url }) => url.endsWith('/rpc/admin/update/start'))).toBe(true))
+    await waitFor(() => expect(seam.callsFor('admin.update.start')).toHaveLength(1))
 
     await waitFor(() => expect(screen.getByText('正在下载更新包…')).toBeInTheDocument())
 
     const statusKey = orpcQuery.admin.update.status.queryOptions({ input: {} }).queryKey
     const setJob = (status: UpdateJobStatus) => {
-      statusNow.current = status
       queryClient.setQueryData(statusKey, status)
       view.rerender(
         wrapWithI18n(
@@ -168,8 +169,12 @@ describe('ui/admin/shell/VersionDialog', () => {
   })
 
   it('shows an apply error when the job cannot start', async () => {
-    enqueueCheck(checkResult())
-    mockFetch.enqueue(/\/rpc\/admin\/update\/start$/, () => new Response('conflict', { status: 409 }))
+    startAnswer = () => {
+      throw new ORPCError('CONFLICT', {
+        message: 'an update job is already running',
+        data: { descriptor: START_CONFLICT },
+      })
+    }
     renderDialog()
 
     fireEvent.click(screen.getByRole('button', { name: /检查更新/ }))
@@ -179,7 +184,3 @@ describe('ui/admin/shell/VersionDialog', () => {
     await waitFor(() => expect(screen.getByText(/启动更新失败/)).toBeInTheDocument())
   })
 })
-
-function enqueueCheckError(response: () => Response) {
-  mockFetch.enqueue(/\/rpc\/admin\/update\/check$/, response)
-}

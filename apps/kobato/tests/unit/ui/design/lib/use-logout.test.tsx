@@ -2,27 +2,16 @@
 
 import type { ReactNode } from 'react'
 
+import { ORPCError } from '@orpc/server'
 import { renderHook } from '@testing-library/react'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { DocumentFacts } from '@/ui/design/lib/document-facts-context'
 
 import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
-
-type LogoutResponse = { type: 'redirect'; to: string } | { type: 'error'; message: string }
-
-const { logoutMock, setCsrfTokenMock } = vi.hoisted(() => ({
-  logoutMock: vi.fn<(redirectTo: { redirectTo: string }) => Promise<LogoutResponse>>(),
-  setCsrfTokenMock: vi.fn<(token: string | undefined) => void>(),
-}))
-
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: { account: { auth: { logout: (redirectTo: { redirectTo: string }) => logoutMock(redirectTo) } } },
-  setCsrfToken: (token: string | undefined) => setCsrfTokenMock(token),
-}))
-
-const { useLogout } = await import('@/ui/design/lib/use-logout')
+import { useLogout } from '@/ui/design/lib/use-logout'
 
 const assignMock = vi.fn()
 Object.defineProperty(window.location, 'assign', { configurable: true, writable: true, value: assignMock })
@@ -37,41 +26,35 @@ function renderLogout(csrfToken: string | undefined) {
 }
 
 afterEach(() => {
-  logoutMock.mockReset()
-  setCsrfTokenMock.mockReset()
   assignMock.mockReset()
-  vi.unstubAllGlobals()
 })
 
 describe('ui/shared/auth/useLogout', () => {
   it('calls account.auth.logout and navigates to the server-sanitized target', async () => {
-    logoutMock.mockResolvedValue({ type: 'redirect', to: '/admin' })
-    const fetchSpy = vi.fn()
-    vi.stubGlobal('fetch', fetchSpy)
+    const stub = installStubKobato({ 'account.auth.logout': () => ({ type: 'redirect', to: '/admin' }) })
 
     const { result } = renderLogout('root-csrf-token')
     await result.current('https://evil.example/phish')
 
-    expect(setCsrfTokenMock).toHaveBeenCalledWith('root-csrf-token')
-    expect(setCsrfTokenMock.mock.invocationCallOrder[0]!).toBeLessThan(logoutMock.mock.invocationCallOrder[0]!)
-    expect(logoutMock).toHaveBeenCalledWith({ redirectTo: 'https://evil.example/phish' })
+    expect(stub.callsFor('account.auth.logout')).toEqual([{ redirectTo: 'https://evil.example/phish' }])
+    expect(stub.requests).toHaveLength(1)
+    expect(stub.requests[0]?.csrfToken).toBe('root-csrf-token')
     expect(assignMock).toHaveBeenCalledWith('/admin')
-    expect(fetchSpy).not.toHaveBeenCalled()
   })
 
   it('still calls the procedure when the document carries no token yet', async () => {
-    logoutMock.mockResolvedValue({ type: 'redirect', to: '/' })
+    const stub = installStubKobato({ 'account.auth.logout': () => ({ type: 'redirect', to: '/' }) })
 
     const { result } = renderLogout(undefined)
     await result.current('/posts/hello')
 
-    expect(setCsrfTokenMock).not.toHaveBeenCalled()
-    expect(logoutMock).toHaveBeenCalledWith({ redirectTo: '/posts/hello' })
+    expect(stub.callsFor('account.auth.logout')).toEqual([{ redirectTo: '/posts/hello' }])
+    expect(stub.requests[0]?.csrfToken).toBeNull()
     expect(assignMock).toHaveBeenCalledWith('/')
   })
 
   it('falls back to the requested target when the answer is not a redirect', async () => {
-    logoutMock.mockResolvedValue({ type: 'error', message: 'nope' })
+    installStubKobato({ 'account.auth.logout': () => ({ type: 'error', message: 'nope' }) })
 
     const { result } = renderLogout('root-csrf-token')
     await result.current('/posts/hello')
@@ -80,12 +63,19 @@ describe('ui/shared/auth/useLogout', () => {
   })
 
   it('never rejects: a failed procedure call still navigates to the requested target', async () => {
-    logoutMock.mockRejectedValue(new Error('403 csrf'))
+    const stub = installStubKobato({
+      'account.auth.logout': () => {
+        throw new ORPCError('FORBIDDEN', {
+          data: { descriptor: { messageKey: 'error.api.csrfFailed', fallbackMessage: 'CSRF check failed' } },
+        })
+      },
+    })
 
     const { result } = renderLogout('root-csrf-token')
     await expect(result.current('/posts/hello')).resolves.toBeUndefined()
 
-    expect(setCsrfTokenMock).toHaveBeenCalledWith('root-csrf-token')
+    expect(stub.callsFor('account.auth.logout')).toHaveLength(1)
+    expect(stub.requests[0]?.csrfToken).toBe('root-csrf-token')
     expect(assignMock).toHaveBeenCalledWith('/posts/hello')
   })
 })

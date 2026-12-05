@@ -1,21 +1,11 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: {
-    public: {
-      content: {
-        bootstrap: vi.fn(),
-      },
-    },
-  },
-  setCsrfToken: vi.fn(),
-}))
-
-const { orpc } = await import('@kobato/sdk/browser/client')
+import { loadRootBootstrap, awaitRootBootstrap } from '@/lib/root-bootstrap'
+import { clientLoader } from '@/root'
 
 function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): ContentBootstrapOutput {
   return unsafeCast<ContentBootstrapOutput>({
@@ -32,11 +22,7 @@ function bootstrapStub(overrides: Partial<ContentBootstrapOutput> = {}): Content
   })
 }
 
-async function importRoot() {
-  return import('@/root')
-}
-
-type RootClientLoaderArgs = Parameters<Awaited<ReturnType<typeof importRoot>>['clientLoader']>[0]
+type RootClientLoaderArgs = Parameters<typeof clientLoader>[0]
 
 function loaderArgs(path: string): RootClientLoaderArgs {
   return unsafeCast<RootClientLoaderArgs>({
@@ -49,8 +35,7 @@ function loaderArgs(path: string): RootClientLoaderArgs {
 
 describe('root clientLoader', () => {
   it('returns the bootstrap shape minus the server-only fields', async () => {
-    vi.mocked(orpc.public.content.bootstrap).mockResolvedValue(bootstrapStub())
-    const { clientLoader } = await importRoot()
+    const stub = installStubKobato({ 'public.content.bootstrap': () => bootstrapStub() })
 
     const result = await clientLoader(loaderArgs('/admin'))
 
@@ -64,12 +49,12 @@ describe('root clientLoader', () => {
       installState: 'installed',
       i18n: { locale: 'en-US', revision: 'root-loader-test', messages: {} },
     })
-    expect(vi.mocked(setCsrfToken)).toHaveBeenCalledWith('root-loader-csrf-token')
+    await clientLoader(loaderArgs('/admin'))
+    expect(stub.requests.map((request) => request.csrfToken)).toEqual([null, 'root-loader-csrf-token'])
   })
 
   it('redirects to /admin/setup with 303 while no admin exists', async () => {
-    vi.mocked(orpc.public.content.bootstrap).mockResolvedValue(bootstrapStub({ installState: 'noAdmin' }))
-    const { clientLoader } = await importRoot()
+    installStubKobato({ 'public.content.bootstrap': () => bootstrapStub({ installState: 'noAdmin' }) })
 
     await expect(clientLoader(loaderArgs('/admin/signin'))).rejects.toMatchObject({
       status: 303,
@@ -84,53 +69,45 @@ describe('root clientLoader', () => {
   })
 
   it('stays on /admin/setup without redirecting while no admin exists', async () => {
-    vi.mocked(orpc.public.content.bootstrap).mockResolvedValue(bootstrapStub({ installState: 'noAdmin' }))
-    const { clientLoader } = await importRoot()
+    const stub = installStubKobato({ 'public.content.bootstrap': () => bootstrapStub({ installState: 'noAdmin' }) })
 
     const result = await clientLoader(loaderArgs('/admin/setup'))
 
     expect(result).toMatchObject({ installState: 'noAdmin', csrfToken: 'root-loader-csrf-token' })
-    expect(vi.mocked(setCsrfToken)).toHaveBeenCalledWith('root-loader-csrf-token')
+    await clientLoader(loaderArgs('/admin/setup'))
+    expect(stub.requests.map((request) => request.csrfToken)).toEqual([null, 'root-loader-csrf-token'])
   })
 
   it('issues ONE bootstrap for concurrent callers through the shared memo', async () => {
     const waiters: Array<(value: ContentBootstrapOutput) => void> = []
-    vi.mocked(orpc.public.content.bootstrap).mockImplementation(
-      () =>
+    const stub = installStubKobato({
+      'public.content.bootstrap': () =>
         new Promise<ContentBootstrapOutput>((resolve) => {
           waiters.push(resolve)
         }),
-    )
-    const { clientLoader } = await importRoot()
-    const { loadRootBootstrap } = await import('@/lib/root-bootstrap')
+    })
 
     const first = clientLoader(loaderArgs('/admin'))
     const second = loadRootBootstrap()
-    expect(vi.mocked(orpc.public.content.bootstrap)).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1))
     for (const resolve of waiters) {
       resolve(bootstrapStub())
     }
     await Promise.all([first, second])
-    expect(vi.mocked(orpc.public.content.bootstrap)).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1)
   })
 
   it('re-freshens the root data on a later navigation through the same memoized call the children use', async () => {
-    vi.mocked(orpc.public.content.bootstrap).mockResolvedValueOnce(
-      bootstrapStub({ theme: 'light', csrfToken: 'first-navigation' }),
-    )
-    const { clientLoader } = await importRoot()
-    const { awaitRootBootstrap } = await import('@/lib/root-bootstrap')
+    const boots = [bootstrapStub({ theme: 'light', csrfToken: 'first-navigation' })]
+    const stub = installStubKobato({ 'public.content.bootstrap': () => boots.at(-1)! })
 
     const first = await clientLoader(loaderArgs('/admin'))
     expect(first.theme).toBe('light')
     expect(first.csrfToken).toBe('first-navigation')
 
-    vi.mocked(orpc.public.content.bootstrap).mockResolvedValue(
-      bootstrapStub({ theme: 'dark', csrfToken: 'second-navigation' }),
-    )
+    boots.push(bootstrapStub({ theme: 'dark', csrfToken: 'second-navigation' }))
     const navigation = clientLoader(loaderArgs('/admin/dashboard'))
     const child = awaitRootBootstrap()
-    expect(vi.mocked(orpc.public.content.bootstrap)).toHaveBeenCalledTimes(2)
 
     const data = await navigation
     const childBoot = await child
@@ -140,6 +117,6 @@ describe('root clientLoader', () => {
       theme: data.theme,
       csrfToken: data.csrfToken,
     })
-    expect(vi.mocked(orpc.public.content.bootstrap)).toHaveBeenCalledTimes(2)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(2)
   })
 })

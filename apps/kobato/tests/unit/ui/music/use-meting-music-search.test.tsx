@@ -1,34 +1,26 @@
 import type { MetingSearchHit, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
+import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const searchMock = vi.hoisted(() =>
-  vi.fn<(input: { source?: string; keyword: string; limit?: number; offset?: number }) => Promise<SearchMusicOutput>>(),
-)
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      music: {
-        search: (input: { source?: string; keyword: string; limit?: number; offset?: number }) => searchMock(input),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 const { dedupeSearchHits, useMetingMusicSearch } = await import('@/ui/music/use-meting-music-search')
 
-import { wrapWithI18n } from '@tests/utils/i18n-render'
+type SearchInput = { source?: string; keyword: string; limit?: number; offset?: number }
+
+let searchAnswer: (input: SearchInput) => Promise<SearchMusicOutput>
+
+function searchSeam(): StubbedKobato {
+  return installStubKobato({ 'admin.music.search': (input) => searchAnswer(unsafeCast<SearchInput>(input)) })
+}
 
 function makeWrapper() {
   const queryClient = new QueryClient({
@@ -81,37 +73,43 @@ describe('dedupeSearchHits', () => {
 
 describe('useMetingMusicSearch', () => {
   beforeEach(() => {
-    searchMock.mockReset()
+    searchAnswer = () => Promise.resolve(makePage([], false))
   })
 
-  it('starts idle: empty results, no hasMore, not searching, no fetch fired', () => {
+  it('starts idle: empty results, no hasMore, not searching, no fetch fired', async () => {
+    const stub = searchSeam()
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
+    await act(async () => {
+      await flushMacrotask()
+    })
     expect(result.current.results).toEqual([])
     expect(result.current.hasMore).toBe(false)
     expect(result.current.isSearching).toBe(false)
     expect(result.current.isLoadingMore).toBe(false)
     expect(result.current.error).toBeNull()
-    expect(searchMock).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.music.search')).toHaveLength(0)
   })
 
   it('search() fetches page 1, exposes its hits, and is true on isSearching in flight', async () => {
     const hitA = makeHit({ sourceId: 'a' })
     const hitB = makeHit({ sourceId: 'b' })
     let resolveSearch!: (page: SearchMusicOutput) => void
-    searchMock.mockImplementation(
-      () =>
-        new Promise<SearchMusicOutput>((resolve) => {
-          resolveSearch = resolve
-        }),
-    )
+    searchAnswer = () =>
+      new Promise<SearchMusicOutput>((resolve) => {
+        resolveSearch = resolve
+      })
+    const stub = searchSeam()
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
 
     act(() => {
       result.current.search({ source: 'netease', keyword: '  hello  ' })
     })
     expect(result.current.isSearching).toBe(true)
-    expect(searchMock).toHaveBeenCalledTimes(1)
-    expect(searchMock).toHaveBeenCalledWith({ source: 'netease', keyword: 'hello', limit: 2, offset: 0 })
+    await waitFor(() =>
+      expect(stub.callsFor('admin.music.search')).toEqual([
+        { source: 'netease', keyword: 'hello', limit: 2, offset: 0 },
+      ]),
+    )
 
     act(() => {
       resolveSearch(makePage([hitA, hitB], true))
@@ -122,21 +120,22 @@ describe('useMetingMusicSearch', () => {
   })
 
   it('search() trims and no-ops on an empty keyword', () => {
+    const stub = searchSeam()
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
     act(() => {
       result.current.search({ source: 'netease', keyword: '   ' })
     })
     expect(result.current.results).toEqual([])
-    expect(searchMock).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.music.search')).toHaveLength(0)
   })
 
   it('loadMore() appends page 2, dedupes the overlap, and stops firing once hasMore is false', async () => {
     const hitA = makeHit({ sourceId: 'a' })
     const hitB = makeHit({ sourceId: 'b' })
     const hitC = makeHit({ sourceId: 'c' })
-    searchMock.mockImplementation(({ offset = 0 }) =>
-      Promise.resolve(offset === 0 ? makePage([hitA, hitB], true) : makePage([hitB, hitC], false)),
-    )
+    const stub = searchSeam()
+    searchAnswer = ({ offset = 0 }) =>
+      Promise.resolve(offset === 0 ? makePage([hitA, hitB], true) : makePage([hitB, hitC], false))
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
 
     act(() => {
@@ -148,26 +147,29 @@ describe('useMetingMusicSearch', () => {
       result.current.loadMore()
     })
     await waitFor(() => expect(result.current.results).toEqual([hitA, hitB, hitC]))
-    expect(searchMock).toHaveBeenCalledTimes(2)
-    expect(searchMock).toHaveBeenLastCalledWith({ source: 'netease', keyword: 'hello', limit: 2, offset: 2 })
+    expect(stub.callsFor('admin.music.search')).toEqual([
+      { source: 'netease', keyword: 'hello', limit: 2, offset: 0 },
+      { source: 'netease', keyword: 'hello', limit: 2, offset: 2 },
+    ])
     expect(result.current.hasMore).toBe(false)
 
     act(() => {
       result.current.loadMore()
     })
-    expect(searchMock).toHaveBeenCalledTimes(2)
+    expect(stub.callsFor('admin.music.search')).toHaveLength(2)
   })
 
   it('reset() clears results and the cache — a repeat search() refetches from offset 0', async () => {
     const hitA = makeHit({ sourceId: 'a' })
-    searchMock.mockResolvedValue(makePage([hitA], false))
+    searchAnswer = () => Promise.resolve(makePage([hitA], false))
+    const stub = searchSeam()
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
 
     act(() => {
       result.current.search({ source: 'netease', keyword: 'hello' })
     })
     await waitFor(() => expect(result.current.results).toEqual([hitA]))
-    expect(searchMock).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('admin.music.search')).toHaveLength(1)
 
     act(() => {
       result.current.reset()
@@ -180,12 +182,25 @@ describe('useMetingMusicSearch', () => {
       result.current.search({ source: 'netease', keyword: 'hello' })
     })
     await waitFor(() => expect(result.current.results).toEqual([hitA]))
-    expect(searchMock).toHaveBeenCalledTimes(2)
-    expect(searchMock).toHaveBeenLastCalledWith({ source: 'netease', keyword: 'hello', limit: 2, offset: 0 })
+    expect(stub.callsFor('admin.music.search')).toHaveLength(2)
+    expect(stub.callsFor('admin.music.search').at(-1)).toEqual({
+      source: 'netease',
+      keyword: 'hello',
+      limit: 2,
+      offset: 0,
+    })
   })
 
   it('rejected fetch surfaces its message on error', async () => {
-    searchMock.mockRejectedValue(new Error('upstream exploded'))
+    const descriptor: ErrorMessageDescriptor = {
+      messageKey: 'error.api.serviceUnavailable',
+      fallbackMessage: 'upstream exploded',
+    }
+    installStubKobato({
+      'admin.music.search': () => {
+        throw new ORPCError('SERVICE_UNAVAILABLE', { message: 'upstream exploded', data: { descriptor } })
+      },
+    })
     const { result } = renderHook(() => useMetingMusicSearch({ limit: 2 }), { wrapper: makeWrapper() })
 
     act(() => {

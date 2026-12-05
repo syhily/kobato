@@ -50,6 +50,7 @@ import {
 } from '@kobato/inkling/host-cards'
 import { lookupLabel, resolveLabels } from '@kobato/inkling/labels/inkling-labels'
 import { wrapWithInklingHost } from '@kobato/sdk/tests/utils/host'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { createHeadlessEditor } from '@lexical/headless'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'
@@ -332,7 +333,7 @@ describe('music-player pick seam', () => {
           lyric: '[00:01.00]hi',
         }),
       )
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await flushMacrotask()
     })
 
     expect(readMusicMeta(nodeKey)).toEqual({

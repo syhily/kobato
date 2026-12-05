@@ -1,18 +1,15 @@
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 import type { Role } from '@kobato/api/floor/auth/roles'
 
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it, vi } from 'vitest'
+import { ORPCError } from '@orpc/server'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { describe, expect, it } from 'vitest'
 
 import { awaitRootBootstrap, loadRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
-
-const bootstrap = vi.hoisted(() => vi.fn())
-
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: { public: { content: { bootstrap } } },
-}))
 
 function makeBoot(
   role: Role | null,
@@ -50,50 +47,62 @@ function makeDeferred(): { promise: Promise<void>; resolve: () => void } {
 
 describe('loadRootBootstrap / awaitRootBootstrap', () => {
   it('issues one call shared by the root and children when the root starts first', async () => {
-    bootstrap.mockImplementation(() => Promise.resolve(makeBoot('admin')))
+    const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('admin') })
     const root = loadRootBootstrap()
     const childA = awaitRootBootstrap()
     const childB = awaitRootBootstrap()
     expect(childA).toBe(root)
     expect(childB).toBe(root)
     await Promise.all([root, childA, childB])
-    expect(bootstrap).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
   })
 
   it('issues one call shared by root and children when a child starts first', async () => {
     const deferred = makeDeferred()
-    bootstrap.mockImplementation(() => deferred.promise.then(() => makeBoot('admin')))
+    const stub = installStubKobato({ 'public.content.bootstrap': () => deferred.promise.then(() => makeBoot('admin')) })
     const child = awaitRootBootstrap()
     const root = loadRootBootstrap()
     expect(root).toBe(child)
     deferred.resolve()
     await root
-    expect(bootstrap).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
   })
 
   it('issues a fresh call once the previous bootstrap settled', async () => {
-    bootstrap.mockImplementation(() => Promise.resolve(makeBoot('visitor')))
+    const stub = installStubKobato({ 'public.content.bootstrap': () => makeBoot('visitor') })
     const first = await loadRootBootstrap()
     expect(first.currentUser?.role).toBe('visitor')
     const second = loadRootBootstrap()
     expect(second).not.toBe(first)
     await second
-    expect(bootstrap).toHaveBeenCalledTimes(2)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(2)
   })
 
   it('shares the rejection across root and children, then issues fresh afterwards', async () => {
-    bootstrap.mockImplementationOnce(() => Promise.reject(new Error('bootstrap unavailable')))
+    let failures = 0
+    const descriptor: ErrorMessageDescriptor = {
+      messageKey: 'error.api.serviceUnavailable',
+      fallbackMessage: 'bootstrap unavailable',
+    }
+    const stub = installStubKobato({
+      'public.content.bootstrap': () => {
+        if (failures === 0) {
+          failures += 1
+          throw new ORPCError('SERVICE_UNAVAILABLE', { message: 'bootstrap unavailable', data: { descriptor } })
+        }
+        return makeBoot('admin')
+      },
+    })
     const root = loadRootBootstrap()
     const child = awaitRootBootstrap()
     expect(child).toBe(root)
     await expect(root).rejects.toThrow('bootstrap unavailable')
     await expect(child).rejects.toThrow('bootstrap unavailable')
-    expect(bootstrap).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1)
 
-    bootstrap.mockImplementation(() => Promise.resolve(makeBoot('admin')))
     const fresh = await loadRootBootstrap()
     expect(fresh.currentUser?.role).toBe('admin')
-    expect(bootstrap).toHaveBeenCalledTimes(2)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(2)
   })
 })
 

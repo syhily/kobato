@@ -1,10 +1,12 @@
-import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 // @vitest-environment happy-dom
+import type { AssetsLoaderShape } from '@kobato/api/floor/settings/projection'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { ORPCError } from '@orpc/server'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BrandingView } from '@/ui/branding/BrandingView'
 
@@ -26,24 +28,16 @@ vi.mock('sonner', () => {
 import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
 
-const api = vi.hoisted(() => ({
-  clear: vi.fn<(input: unknown) => unknown>(),
-}))
+const clearDescriptor: ErrorMessageDescriptor = {
+  messageKey: 'error.api.badRequest',
+  fallbackMessage: 'Unknown brand-asset slot',
+}
 
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      branding: {
-        clear: (input: unknown) => api.clear(input),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+function clearSeam() {
+  return installStubKobato({
+    'admin.branding.clear': () => ({ slot: 'logoSvg', success: true }),
+  })
+}
 
 function buildBranding(overrides: Partial<AssetsLoaderShape['branding']>): AssetsLoaderShape['branding'] {
   const base: AssetsLoaderShape['branding'] = {
@@ -72,19 +66,26 @@ beforeEach(() => {
 
 describe('BrandingView clear over oRPC', () => {
   it('clears a configured slot through admin.branding.clear, toasts, and revalidates', async () => {
-    api.clear.mockResolvedValue({ slot: 'logoSvg', success: true })
+    const stub = clearSeam()
     renderWithI18n(<BrandingView branding={buildBranding({ logoSvg: { etag: 'sha-1' } })} />)
 
     fireEvent.click(screen.getByRole('button', { name: '清除' }))
 
-    await waitFor(() => expect(api.clear).toHaveBeenCalledWith({ slot: 'logoSvg' }))
+    await waitFor(() => expect(stub.callsFor('admin.branding.clear')).toEqual([{ slot: 'logoSvg' }]))
     await waitFor(() => expect(revalidate).toHaveBeenCalled())
     expect(toastMock.success).toHaveBeenCalledWith('Logo SVG（浅色主题） 已清除')
     expect(toastMock.error).not.toHaveBeenCalled()
   })
 
   it('toasts the wire error and never revalidates when the clear fails', async () => {
-    api.clear.mockRejectedValue(Object.assign(new Error('Unknown brand-asset slot'), { status: 400 }))
+    installStubKobato({
+      'admin.branding.clear': () => {
+        throw new ORPCError('BAD_REQUEST', {
+          message: 'Unknown brand-asset slot',
+          data: { descriptor: clearDescriptor },
+        })
+      },
+    })
     renderWithI18n(<BrandingView branding={buildBranding({ logoSvg: { etag: 'sha-1' } })} />)
 
     fireEvent.click(screen.getByRole('button', { name: '清除' }))

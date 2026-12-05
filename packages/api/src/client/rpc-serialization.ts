@@ -7,6 +7,13 @@ export function commonErrorStatus(code: string): number | undefined {
   return COMMON_ERROR_STATUS_BY_CODE[code]
 }
 
+export function errorHttpStatus(error: unknown): number | undefined {
+  if (error instanceof ORPCError) {
+    return commonErrorStatus(String(error.code))
+  }
+  return undefined
+}
+
 function serializer(): RPCSerializer {
   return new RPCSerializer()
 }

@@ -25,9 +25,12 @@ the kobato app's own (`apps/kobato/tests/utils/settings-mutation-mock.ts`), regi
 Import generic helpers as `@kobato/test/<name>` — every module in `src/` is a product-free double or fake; reach for an
 existing one before writing a new one. Load-bearing modules: `repo-root` (the single `REPO_ROOT` anchor — never
 hand-count `../` hops), `vitest-base` (`vitestTestBase`, the pool/worker/isolation defaults every project spreads),
-`web-streams` and `dom-globals` (the vmThreads shims), and `vitest.define` (`testDefine`, the compile-time `__APP_*__`
-constants). No file-list scanners here and none may be added: project membership is expressed by include globs alone
-(directory purpose plus the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
+`flush-macrotask` (`flushMacrotask`, the zero-delay yield that drains pending microtasks before an absence assertion),
+`web-streams` (the vmThreads shims: base streams install per missing global, and a missing codec stream replaces the
+whole set with the consistent Node one — Node's codec streams do not interoperate with a DOM realm's own streams),
+`dom-globals` (the vmThreads shim), and `vitest.define` (`testDefine`, the compile-time `__APP_*__` constants). No
+file-list scanners here and none may be added: project membership is expressed by include globs alone (directory purpose
+plus the `*.duckdb.test.ts` / `*.iso.test.ts` suffixes).
 
 ## Project registry
 

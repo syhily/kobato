@@ -1,17 +1,27 @@
 import type { KobatoServerClient } from '@kobato/api/client/create-server-client'
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
+import type { AnyProcedureContract } from '@orpc/contract'
 
 import { createKobatoServerClient } from '@kobato/api/client/create-server-client'
+import { apiContract } from '@kobato/api/contract'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { os } from '@orpc/server'
 import { RPCHandler } from '@orpc/server/fetch'
 
+type ContractLeafPaths<T> = {
+  [K in keyof T & string]: NonNullable<T[K]> extends AnyProcedureContract
+    ? K
+    : `${K}.${ContractLeafPaths<NonNullable<T[K]>>}`
+}[keyof T & string]
+
+export type StubRoute = ContractLeafPaths<typeof apiContract>
+
 export interface StubCall {
-  path: string
+  path: StubRoute
   input: Record<string, unknown>
 }
 
-type StubHandler = (input: Record<string, unknown>) => unknown
+export type StubHandler = (input: Record<string, unknown>) => unknown
 
 export const STUB_BOOTSTRAP = unsafeCast<ContentBootstrapOutput>({
   admin: false,
@@ -31,7 +41,7 @@ export interface StubKobato {
   calls: StubCall[]
 }
 
-function buildStubRpcHandler(routes: Record<string, StubHandler>, calls: StubCall[]) {
+function buildStubRpcHandler(routes: Partial<Record<StubRoute, StubHandler>>, calls: StubCall[]) {
   const root: Record<string, unknown> = {}
   for (const [path, handle] of Object.entries(routes)) {
     const segments = path.split('.')
@@ -42,21 +52,21 @@ function buildStubRpcHandler(routes: Record<string, StubHandler>, calls: StubCal
       node = unsafeCast<Record<string, unknown>>(next)
     }
     node[segments[segments.length - 1]!] = os.handler(({ input }) => {
-      calls.push({ path, input: unsafeCast<Record<string, unknown>>(input) })
-      return handle(unsafeCast<Record<string, unknown>>(input))
+      calls.push({ path: unsafeCast<StubRoute>(path), input: unsafeCast<Record<string, unknown>>(input) })
+      return handle!(unsafeCast<Record<string, unknown>>(input))
     })
   }
   return new RPCHandler(unsafeCast<never>(root))
 }
 
-function stubRoutes(handlers: Record<string, StubHandler>): Record<string, StubHandler> {
+function stubRoutes(handlers: Partial<Record<StubRoute, StubHandler>>): Partial<Record<StubRoute, StubHandler>> {
   return {
     'public.content.bootstrap': () => STUB_BOOTSTRAP,
     ...handlers,
   }
 }
 
-export function createStubKobato(handlers: Record<string, StubHandler>): StubKobato {
+export function createStubKobato(handlers: Partial<Record<StubRoute, StubHandler>>): StubKobato {
   const calls: StubCall[] = []
   const rpcHandler = buildStubRpcHandler(stubRoutes(handlers), calls)
   const { client, takeResourceStream } = createKobatoServerClient({
@@ -73,6 +83,7 @@ export function createStubKobato(handlers: Record<string, StubHandler>): StubKob
 export interface StubRelayRequest {
   url: string
   forwardedFor: string | null
+  csrfToken: string | null
 }
 
 export interface InstalledStubKobatoFetch {
@@ -81,7 +92,7 @@ export interface InstalledStubKobatoFetch {
   restore(): void
 }
 
-export function installStubKobatoFetch(handlers: Record<string, StubHandler>): InstalledStubKobatoFetch {
+export function installStubKobatoFetch(handlers: Partial<Record<StubRoute, StubHandler>>): InstalledStubKobatoFetch {
   const calls: StubCall[] = []
   const requests: StubRelayRequest[] = []
   const rpcHandler = buildStubRpcHandler(stubRoutes(handlers), calls)
@@ -90,6 +101,7 @@ export function installStubKobatoFetch(handlers: Record<string, StubHandler>): I
     requests.push({
       url: request.url,
       forwardedFor: request.headers.get('x-forwarded-for'),
+      csrfToken: request.headers.get('x-csrf-token'),
     })
     const result = await rpcHandler.handle(request, { prefix: '/rpc' })
     return result.response ?? new Response('no matching stub procedure', { status: 404 })
@@ -114,6 +126,6 @@ export function loaderHeaders(result: unknown): Record<string, string> {
   return unsafeCast<{ init?: { headers?: Record<string, string> } }>(result).init?.headers ?? {}
 }
 
-export function stubCallsFor(stub: StubKobato, path: string): StubCall[] {
+export function stubCallsFor(stub: StubKobato, path: StubRoute): StubCall[] {
   return stub.calls.filter((call) => call.path === path)
 }

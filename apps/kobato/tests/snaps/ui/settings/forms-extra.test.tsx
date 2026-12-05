@@ -1,9 +1,9 @@
 import type { MailLoaderShape } from '@kobato/api/floor/settings/projection'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderToHtml, stableHtml } from '@tests/utils/render'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MailForm } from '@/ui/settings/mail/MailForm'
 
@@ -18,17 +18,10 @@ queryMocks.mutation = {
   error: null,
 }
 
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      mail: { sendTest: vi.fn(async () => ({})) },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
+beforeEach(() => {
+  installStubKobato({
+    'admin.mail.sendTest': () => ({}),
+  })
 })
 
 const smtpPopulated: MailLoaderShape = {

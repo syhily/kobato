@@ -5,34 +5,27 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
-const api = vi.hoisted(() => ({
-  searchPages: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
-  searchAuthors: vi.fn<(input: { key?: string; q?: string }) => unknown>(),
-}))
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      comments: {
-        searchPages: (input: { key?: string; q?: string }) => api.searchPages(input),
-        searchAuthors: (input: { key?: string; q?: string }) => api.searchAuthors(input),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
-
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
+
+type SearchInput = { key?: string; q?: string }
+
+let seam: StubbedKobato
+let searchPagesAnswer: (input: SearchInput) => unknown
+
+beforeEach(() => {
+  searchPagesAnswer = () => ({ pages: [] })
+  seam = installStubKobato({
+    'admin.comments.searchPages': (input) => searchPagesAnswer(unsafeCast<SearchInput>(input)),
+    'admin.comments.searchAuthors': () => ({ authors: [] }),
+  })
+})
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 
@@ -48,11 +41,6 @@ function makeWrapper() {
 function renderPills(options: Parameters<typeof useFilterPills<CommentFilterFieldKey>>[0]) {
   return renderHook(() => useFilterPills(options), { wrapper: makeWrapper() })
 }
-
-beforeEach(() => {
-  api.searchPages.mockReset()
-  api.searchAuthors.mockReset()
-})
 
 describe('useFilterPills — uncontrolled reducer', () => {
   it('adds, replaces (one pill per field), removes and clears filters', () => {
@@ -190,25 +178,39 @@ describe('useFilterPills — codec fallbacks', () => {
 
 describe('useFilterPills — async search', () => {
   it('debounces the search input before re-firing the field query', async () => {
-    api.searchPages.mockResolvedValue({ pages: [{ key: 'p1', title: 'Hello' }] })
-    const { result } = renderPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
+    vi.useFakeTimers()
+    try {
+      searchPagesAnswer = () => ({ pages: [{ key: 'p1', title: 'Hello' }] })
+      const { result } = renderPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
 
-    await waitFor(() => expect(result.current.bar.search.page?.items).toEqual([{ value: 'p1', label: 'Hello' }]))
-    expect(api.searchPages).toHaveBeenCalledWith({})
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300)
+      })
+      expect(result.current.bar.search.page?.items).toEqual([{ value: 'p1', label: 'Hello' }])
+      expect(seam.callsFor('admin.comments.searchPages')).toContainEqual({})
 
-    act(() => result.current.bar.search.page?.setQuery('sec'))
-    expect(api.searchPages).not.toHaveBeenCalledWith({ q: 'sec' })
-    await waitFor(() => expect(api.searchPages).toHaveBeenCalledWith({ q: 'sec' }))
+      act(() => result.current.bar.search.page?.setQuery('sec'))
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(50)
+      })
+      expect(seam.callsFor('admin.comments.searchPages')).not.toContainEqual({ q: 'sec' })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500)
+      })
+      expect(seam.callsFor('admin.comments.searchPages')).toContainEqual({ q: 'sec' })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('pins the selected value into the search items when it is not in the fetched window', async () => {
-    api.searchPages.mockImplementation((input: { key?: string }) =>
+    searchPagesAnswer = (input) =>
       Promise.resolve(
         input.key === 'pinned'
           ? { pages: [{ key: 'pinned', title: 'Pinned Page' }] }
           : { pages: [{ key: 'p1', title: 'Hello' }] },
-      ),
-    )
+      )
     const { result } = renderPills({
       fields: COMMENT_FILTER_FIELDS,
       initial: [{ field: 'page', value: 'pinned', label: 'Pinned Page' }],
@@ -223,22 +225,19 @@ describe('useFilterPills — async search', () => {
   })
 
   it('rehydrates a URL-restored pill label via resolveOptions → renameFilter', async () => {
-    api.searchPages.mockImplementation((input: { key?: string }) =>
-      Promise.resolve(input.key ? { pages: [{ key: 'p1', title: 'Hello World' }] } : { pages: [] }),
-    )
+    searchPagesAnswer = (input) =>
+      Promise.resolve(input.key ? { pages: [{ key: 'p1', title: 'Hello World' }] } : { pages: [] })
     const { result } = renderPills({
       fields: COMMENT_FILTER_FIELDS,
       initial: [{ field: 'page', value: 'p1', label: 'p1' }],
     })
 
     await waitFor(() => expect(result.current.filters[0]?.label).toBe('Hello World'))
-    expect(api.searchPages).toHaveBeenCalledWith({ key: 'p1' })
+    expect(seam.callsFor('admin.comments.searchPages')).toContainEqual({ key: 'p1' })
   })
 
   it('falls back to the raw value when the title is empty (无标题)', async () => {
-    api.searchPages.mockImplementation((input: { key?: string }) =>
-      Promise.resolve(input.key ? { pages: [{ key: 'p1', title: null }] } : { pages: [] }),
-    )
+    searchPagesAnswer = (input) => Promise.resolve(input.key ? { pages: [{ key: 'p1', title: null }] } : { pages: [] })
     const { result } = renderPills({
       fields: COMMENT_FILTER_FIELDS,
       initial: [{ field: 'page', value: 'p1', label: 'p1' }],

@@ -21,7 +21,6 @@ export function resolveMathError(descriptor: ErrorMessageDescriptor, localizeMes
 
 interface PendingMathRender {
   timer: ReturnType<typeof setTimeout>
-  fallbackMessage: string
   resolveError: MathErrorResolver
   waiters: Array<(result: MathRenderResult) => void>
 }
@@ -43,17 +42,14 @@ function fireMathRender(key: string, tex: string, display: boolean): void {
       }
     })
     .catch((error: unknown) => {
-      const message = error instanceof Error ? error.message : pending.fallbackMessage
+      const message = error instanceof Error ? error.message : String(error)
       for (const resolve of pending.waiters) {
         resolve({ error: message })
       }
     })
 }
 
-export function makeRenderMath(
-  resolveError: MathErrorResolver,
-  fallbackMessage: string,
-): NonNullable<CardConfig['renderMath']> {
+export function makeRenderMath(resolveError: MathErrorResolver): NonNullable<CardConfig['renderMath']> {
   return ({ tex, display }) => {
     const key = `${display ? '1' : '0'}${tex}`
     const existing = pendingMathRenders.get(key)
@@ -67,7 +63,6 @@ export function makeRenderMath(
     return new Promise<MathRenderResult>((resolve) => {
       pendingMathRenders.set(key, {
         waiters: [resolve],
-        fallbackMessage,
         resolveError,
         timer: setTimeout(() => fireMathRender(key, tex, display), MATH_RENDER_DEBOUNCE_MS),
       })

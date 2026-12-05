@@ -9,22 +9,13 @@ import { toast } from 'sonner'
 import type { ToastTranslator } from '@/ui/design/lib/toast-api-error'
 import type { RestoreStep } from '@/ui/settings/backup/RestoreProgressPanel'
 
+import { isOrpcError } from '@/lib/orpc-error'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 const PROGRESS_POLL_MS = 500
 const READY_POLL_MS = 2000
 const READY_MAX_ATTEMPTS = 150
-
-function orpcErrorStatus(error: unknown): number | undefined {
-  if (error instanceof Error && 'status' in error) {
-    const status: unknown = error.status
-    if (typeof status === 'number') {
-      return status
-    }
-  }
-  return undefined
-}
 
 interface XhrResult {
   status: number
@@ -348,10 +339,9 @@ export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | unde
             return
           }
           stopPolling()
-          const wireStatus = orpcErrorStatus(error)
-          if (wireStatus !== undefined) {
+          if (isOrpcError(error)) {
             toastApiError(error, 'admin.toast.restoreFailed', t)
-            if (wireStatus === 410) {
+            if (error.code === 'GONE') {
               reset()
               return
             }

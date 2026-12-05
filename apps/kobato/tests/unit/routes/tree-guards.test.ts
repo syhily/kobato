@@ -1,36 +1,8 @@
 import type { ContentBootstrapOutput } from '@kobato/api/contracts/public/content'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: {
-    public: {
-      content: {
-        bootstrap: vi.fn(),
-      },
-    },
-    account: {
-      auth: {
-        status: vi.fn(),
-      },
-    },
-    admin: {
-      comments: {
-        pendingCount: vi.fn(),
-      },
-      webmentions: {
-        pendingCount: vi.fn(),
-      },
-      users: {
-        count: vi.fn(),
-      },
-    },
-  },
-  setCsrfToken: vi.fn(),
-}))
-
-const { orpc: stub } = await import('@kobato/sdk/browser/client')
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { describe, expect, it } from 'vitest'
 
 function bootWith(
   currentUser: ContentBootstrapOutput['currentUser'],
@@ -65,19 +37,20 @@ async function catchThrown(promise: Promise<unknown>): Promise<unknown> {
 
 describe('route-tree guards', () => {
   it('admin layout lets any signed-in viewer through and reads the shell data over orpc', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(
-      bootWith(
-        user('admin'),
-        unsafeCast<ContentBootstrapOutput>({
-          blogSettings: {
-            siteIdentity: { title: 'Layout Site' },
-          },
-        }),
-      ),
-    )
-    vi.mocked(stub.admin.comments.pendingCount).mockResolvedValue({ all: 2 })
-    vi.mocked(stub.admin.webmentions.pendingCount).mockResolvedValue(3)
-    vi.mocked(stub.admin.users.count).mockResolvedValue(4)
+    const stub = installStubKobato({
+      'public.content.bootstrap': () =>
+        bootWith(
+          user('admin'),
+          unsafeCast<ContentBootstrapOutput>({
+            blogSettings: {
+              siteIdentity: { title: 'Layout Site' },
+            },
+          }),
+        ),
+      'admin.comments.pendingCount': () => ({ all: 2 }),
+      'admin.webmentions.pendingCount': () => 3,
+      'admin.users.count': () => 4,
+    })
 
     const { clientLoader } = await import('@/routes/admin/layout')
     const result = await clientLoader(
@@ -93,24 +66,30 @@ describe('route-tree guards', () => {
         userCount: 4,
       },
     })
+    expect(stub.callsFor('public.content.bootstrap')).toEqual([{ scope: 'workspace' }])
   })
 
   it('admin layout skips the admin-only counters for an author', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(user('author')))
+    const stub = installStubKobato({
+      'public.content.bootstrap': () => bootWith(user('author')),
+      'admin.comments.pendingCount': () => ({ all: 2 }),
+      'admin.webmentions.pendingCount': () => 3,
+      'admin.users.count': () => 4,
+    })
 
     const { clientLoader } = await import('@/routes/admin/layout')
     const result = await clientLoader(
       unsafeCast<Parameters<typeof clientLoader>[0]>({ request: new Request('http://localhost/admin') }),
     )
 
-    expect(stub.admin.comments.pendingCount).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.comments.pendingCount')).toHaveLength(0)
     expect(result).toMatchObject({
       data: { pendingCommentCount: 0, pendingWebmentionCount: 0, userCount: 0 },
     })
   })
 
   it('admin layout redirects an anonymous viewer to signin', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(null))
+    installStubKobato({ 'public.content.bootstrap': () => bootWith(null) })
 
     const { clientLoader } = await import('@/routes/admin/layout')
     const thrown = await catchThrown(
@@ -126,7 +105,7 @@ describe('route-tree guards', () => {
   })
 
   it('editor layout exposes the bootstrap user for an author', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(user('author')))
+    installStubKobato({ 'public.content.bootstrap': () => bootWith(user('author')) })
 
     const { clientLoader } = await import('@/routes/editor/layout')
     const result = await clientLoader(
@@ -137,16 +116,18 @@ describe('route-tree guards', () => {
   })
 
   it('auth signin stays reachable for an anonymous viewer and passes install state through', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(null))
-    vi.mocked(stub.account.auth.status).mockResolvedValue({
-      kind: 'view',
-      redirectTo: '/',
-      action: 'login',
-      tokenError: null,
-      resetToken: null,
-      magicToken: null,
-      authError: null,
-      csrfToken: null,
+    const stub = installStubKobato({
+      'public.content.bootstrap': () => bootWith(null),
+      'account.auth.status': () => ({
+        kind: 'view',
+        redirectTo: '/',
+        action: 'login',
+        tokenError: null,
+        resetToken: null,
+        magicToken: null,
+        authError: null,
+        csrfToken: null,
+      }),
     })
 
     const { clientLoader } = await import('@/routes/auth/signin')
@@ -157,11 +138,11 @@ describe('route-tree guards', () => {
     expect(result).toMatchObject({
       data: { action: 'login', redirectTo: '/' },
     })
-    expect(stub.public.content.bootstrap).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.content.bootstrap')).toHaveLength(1)
   })
 
   it('auth setup redirects to signin once installed', async () => {
-    vi.mocked(stub.public.content.bootstrap).mockResolvedValue(bootWith(null))
+    installStubKobato({ 'public.content.bootstrap': () => bootWith(null) })
 
     const { clientLoader } = await import('@/routes/auth/setup/index')
     const thrown = await catchThrown(clientLoader())

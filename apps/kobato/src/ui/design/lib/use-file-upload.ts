@@ -1,5 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { errorHttpStatus } from '@kobato/api/client/rpc-serialization'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -34,13 +35,6 @@ export interface UseFileUploadOptions<TOutput = unknown> {
 export interface UseFileUploadResult {
   upload: (input: File | FormData) => Promise<boolean>
   pending: boolean
-}
-
-function errorStatus(error: unknown): number | undefined {
-  if (typeof error !== 'object' || error === null || !('status' in error)) {
-    return undefined
-  }
-  return typeof error.status === 'number' ? error.status : undefined
 }
 
 function formValues(input: FormData, t: ToastTranslator): { file: File; fields: Record<string, string> } {
@@ -97,7 +91,7 @@ export function useFileUpload<TOutput>(options: UseFileUploadOptions<TOutput>): 
         await onSuccess?.(body)
         return true
       } catch (error) {
-        const status = errorStatus(error)
+        const status = errorHttpStatus(error)
         const statusMessage = status === undefined ? undefined : messages?.httpFailure?.(status)
         if (onError) {
           onError(statusMessage ?? (error instanceof Error ? error.message : t('admin.toast.uploadFailed')))

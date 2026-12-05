@@ -1,44 +1,18 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 // @vitest-environment happy-dom
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { MemoryRouter } from 'react-router'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const api = vi.hoisted(() => ({
-  loadAll: vi.fn<(input: unknown) => unknown>(),
-  approve: vi.fn<(input: unknown) => unknown>(),
-  deleteComment: vi.fn<(input: unknown) => unknown>(),
-  approveCommentDeletion: vi.fn<(input: unknown) => unknown>(),
-  searchPages: vi.fn<(input: unknown) => unknown>(),
-  searchAuthors: vi.fn<(input: unknown) => unknown>(),
-}))
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      comments: {
-        loadAll: (input: unknown) => api.loadAll(input),
-        approve: (input: unknown) => api.approve(input),
-        delete: (input: unknown) => api.deleteComment(input),
-        approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
-        searchPages: (input: unknown) => api.searchPages(input),
-        searchAuthors: (input: unknown) => api.searchAuthors(input),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
@@ -46,8 +20,11 @@ import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-commen
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
 const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 
-import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
+
+let approveAnswer: () => unknown
+let deleteAnswer: () => unknown
+let resolveDeletionAnswer: () => unknown
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 
@@ -75,11 +52,18 @@ async function setupController(pageComments: AdminComment[], statusCounts?: Admi
     approved: pageComments.filter((c) => !c.isPending && !c.deleteRequestedAt).length,
     deleteRequested: pageComments.filter((c) => c.deleteRequestedAt).length,
   }
-  api.loadAll.mockResolvedValue({
-    comments: pageComments,
-    total: pageComments.length,
-    hasMore: false,
-    statusCounts: counts,
+  const stub = installStubKobato({
+    'admin.comments.loadAll': () => ({
+      comments: pageComments,
+      total: pageComments.length,
+      hasMore: false,
+      statusCounts: counts,
+    }),
+    'admin.comments.approve': () => approveAnswer(),
+    'admin.comments.delete': () => deleteAnswer(),
+    'admin.comments.approveCommentDeletion': () => resolveDeletionAnswer(),
+    'admin.comments.searchPages': () => ({ pages: [] }),
+    'admin.comments.searchAuthors': () => ({ authors: [] }),
   })
   const intents = makeIntents()
   const view = renderHook(
@@ -96,16 +80,13 @@ async function setupController(pageComments: AdminComment[], statusCounts?: Admi
     { wrapper: makeWrapper() },
   )
   await waitFor(() => expect(view.result.current.comments).toHaveLength(pageComments.length))
-  return { ...view, intents }
+  return { ...view, intents, stub }
 }
 
 beforeEach(() => {
-  api.loadAll.mockReset()
-  api.approve.mockReset()
-  api.deleteComment.mockReset()
-  api.approveCommentDeletion.mockReset()
-  api.searchPages.mockReset()
-  api.searchAuthors.mockReset()
+  approveAnswer = () => undefined
+  deleteAnswer = () => undefined
+  resolveDeletionAnswer = () => undefined
   toastMock.error.mockClear()
   Object.defineProperty(window, 'scrollTo', { value: vi.fn(), writable: true, configurable: true })
 })
@@ -113,7 +94,7 @@ beforeEach(() => {
 describe('useCommentsController comment actions — confirm choreography', () => {
   it('approve(comment) opens the 通过 confirm; confirming fires the mutation and patches the cache', async () => {
     const comment = makeAdminComment({ isPending: true })
-    const { result } = await setupController([comment])
+    const { result, stub } = await setupController([comment])
 
     expect(result.current.confirm).toBeNull()
     act(() => result.current.actions.approve(comment))
@@ -124,19 +105,18 @@ describe('useCommentsController comment actions — confirm choreography', () =>
       actionLabel: '通过',
       destructive: false,
     })
-    expect(api.approve).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.comments.approve')).toHaveLength(0)
 
-    api.approve.mockResolvedValue(undefined)
     await act(async () => result.current.confirm?.onConfirm())
 
-    expect(api.approve).toHaveBeenCalledWith({ commentId: comment.id })
+    expect(stub.callsFor('admin.comments.approve')).toEqual([{ commentId: comment.id }])
     await waitFor(() => expect(result.current.comments[0]?.isPending).toBe(false))
     expect(result.current.statusCounts).toEqual({ all: 1, pending: 0, approved: 1, deleteRequested: 0 })
   })
 
   it('remove(comment) opens the destructive 删除 confirm; confirming deletes and drops the row from the cache', async () => {
     const comment = makeAdminComment()
-    const { result } = await setupController([comment])
+    const { result, stub } = await setupController([comment])
 
     act(() => result.current.actions.remove(comment))
 
@@ -147,17 +127,16 @@ describe('useCommentsController comment actions — confirm choreography', () =>
       destructive: true,
     })
 
-    api.deleteComment.mockResolvedValue(undefined)
     await act(async () => result.current.confirm?.onConfirm())
 
-    expect(api.deleteComment).toHaveBeenCalledWith({ commentId: comment.id })
+    expect(stub.callsFor('admin.comments.delete')).toEqual([{ commentId: comment.id }])
     await waitFor(() => expect(result.current.comments).toHaveLength(0))
     expect(result.current.statusCounts).toEqual({ all: 0, pending: 0, approved: 0, deleteRequested: 0 })
   })
 
   it('approveDeletion(comment) confirms with approve: true and drops the row from the cache', async () => {
     const comment = makeAdminComment({ deleteRequestedAt: '2024-01-02T00:00:00.000Z' })
-    const { result } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
+    const { result, stub } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
 
     act(() => result.current.actions.approveDeletion(comment))
 
@@ -168,16 +147,15 @@ describe('useCommentsController comment actions — confirm choreography', () =>
       destructive: true,
     })
 
-    api.approveCommentDeletion.mockResolvedValue(undefined)
     await act(async () => result.current.confirm?.onConfirm())
 
-    expect(api.approveCommentDeletion).toHaveBeenCalledWith({ commentId: comment.id, approve: true })
+    expect(stub.callsFor('admin.comments.approveCommentDeletion')).toEqual([{ commentId: comment.id, approve: true }])
     await waitFor(() => expect(result.current.comments).toHaveLength(0))
   })
 
   it('rejectDeletion(comment) confirms with approve: false and restores the pending state of a pending comment', async () => {
     const comment = makeAdminComment({ isPending: true, deleteRequestedAt: '2024-01-02T00:00:00.000Z' })
-    const { result } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
+    const { result, stub } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
 
     act(() => result.current.actions.rejectDeletion(comment))
 
@@ -188,10 +166,9 @@ describe('useCommentsController comment actions — confirm choreography', () =>
       destructive: false,
     })
 
-    api.approveCommentDeletion.mockResolvedValue(undefined)
     await act(async () => result.current.confirm?.onConfirm())
 
-    expect(api.approveCommentDeletion).toHaveBeenCalledWith({ commentId: comment.id, approve: false })
+    expect(stub.callsFor('admin.comments.approveCommentDeletion')).toEqual([{ commentId: comment.id, approve: false }])
     await waitFor(() => expect(result.current.comments[0]?.deleteRequestedAt).toBeNull())
     expect(result.current.statusCounts).toEqual({ all: 1, pending: 1, approved: 0, deleteRequested: 0 })
   })
@@ -199,9 +176,12 @@ describe('useCommentsController comment actions — confirm choreography', () =>
   it('surfaces the 处理删除申请失败 toast when the deletion resolution fails', async () => {
     const comment = makeAdminComment({ deleteRequestedAt: '2024-01-02T00:00:00.000Z' })
     const { result } = await setupController([comment], { all: 1, pending: 0, approved: 0, deleteRequested: 1 })
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: 'boom' }
 
     act(() => result.current.actions.rejectDeletion(comment))
-    api.approveCommentDeletion.mockRejectedValue(new Error('boom'))
+    resolveDeletionAnswer = () => {
+      throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } })
+    }
     await act(async () => result.current.confirm?.onConfirm())
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('处理删除申请失败', { description: 'boom' }))
@@ -211,14 +191,14 @@ describe('useCommentsController comment actions — confirm choreography', () =>
 
   it('closeConfirm dismisses the open dialog without firing the mutation', async () => {
     const comment = makeAdminComment({ isPending: true })
-    const { result } = await setupController([comment])
+    const { result, stub } = await setupController([comment])
 
     act(() => result.current.actions.approve(comment))
     expect(result.current.confirm).not.toBeNull()
 
     act(() => result.current.closeConfirm())
     expect(result.current.confirm).toBeNull()
-    expect(api.approve).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.comments.approve')).toHaveLength(0)
   })
 })
 
@@ -229,12 +209,10 @@ describe('useCommentsController comment actions — pending gates and intents', 
     const { result } = await setupController([a, b], { all: 2, pending: 2, approved: 0, deleteRequested: 0 })
 
     let resolveApprove!: () => void
-    api.approve.mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveApprove = resolve
-        }),
-    )
+    approveAnswer = () =>
+      new Promise<void>((resolve) => {
+        resolveApprove = resolve
+      })
 
     act(() => result.current.actions.approve(a))
     await act(async () => result.current.confirm?.onConfirm())

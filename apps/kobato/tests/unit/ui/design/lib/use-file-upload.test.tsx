@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
+import { ORPCError } from '@orpc/server'
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -144,7 +145,21 @@ describe('useFileUpload — submit lifecycle', () => {
 })
 
 describe('useFileUpload — failures', () => {
-  it('uses httpFailure for wire status errors in onError mode', async () => {
+  it('uses httpFailure for the mapped status of a wire ORPCError', async () => {
+    const onError = vi.fn()
+    const opts = options({
+      submit: vi.fn(async () => {
+        throw new ORPCError('PAYLOAD_TOO_LARGE', { message: 'file too large' })
+      }),
+      messages: { httpFailure: (status) => `服务器错误 (${status})` },
+      onError,
+    })
+    const { result } = renderHook(() => useFileUpload(opts))
+    expect(await act(() => result.current.upload(makeFile('x.svg')))).toBe(false)
+    expect(onError).toHaveBeenCalledWith('服务器错误 (413)')
+  })
+
+  it('leaves a non-ORPCError rejection to the raw message, never httpFailure', async () => {
     const onError = vi.fn()
     const opts = options({
       submit: vi.fn(async () => {
@@ -155,7 +170,7 @@ describe('useFileUpload — failures', () => {
     })
     const { result } = renderHook(() => useFileUpload(opts))
     expect(await act(() => result.current.upload(makeFile('x.svg')))).toBe(false)
-    expect(onError).toHaveBeenCalledWith('服务器错误 (502)')
+    expect(onError).toHaveBeenCalledWith('upstream')
   })
 
   it('toasts transport errors', async () => {

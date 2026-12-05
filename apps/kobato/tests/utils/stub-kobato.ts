@@ -1,0 +1,34 @@
+import type { InstalledStubKobatoFetch, StubHandler, StubRoute } from '@kobato/sdk/testing/stub-kobato'
+
+import { setCsrfToken } from '@kobato/sdk/browser/client'
+import { installStubKobatoFetch } from '@kobato/sdk/testing/stub-kobato'
+import { afterEach } from 'vitest'
+
+let installed: InstalledStubKobatoFetch | null = null
+
+afterEach(() => {
+  if (installed !== null) {
+    installed.restore()
+    installed = null
+  }
+})
+
+export interface StubbedKobato {
+  calls: InstalledStubKobatoFetch['calls']
+  requests: InstalledStubKobatoFetch['requests']
+  callsFor(path: StubRoute): Record<string, unknown>[]
+}
+
+export function installStubKobato(handlers: Partial<Record<StubRoute, StubHandler>>): StubbedKobato {
+  installed?.restore()
+  setCsrfToken('')
+  const session = installStubKobatoFetch(handlers)
+  installed = session
+  return {
+    calls: session.calls,
+    requests: session.requests,
+    callsFor(path) {
+      return session.calls.filter((call) => call.path === path).map((call) => call.input)
+    },
+  }
+}

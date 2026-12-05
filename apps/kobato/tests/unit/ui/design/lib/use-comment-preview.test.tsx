@@ -1,14 +1,13 @@
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
+import { ORPCError } from '@orpc/server'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { describe, expect, it } from 'vitest'
 
 // @vitest-environment happy-dom
 import { useCommentPreview } from '@/ui/design/lib/use-comment-preview'
-
-const previewCall = vi.hoisted(() => ({ fn: vi.fn() }))
-
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: { public: { comments: { preview: previewCall.fn } } },
-}))
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => undefined
@@ -20,18 +19,22 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-describe('comment/use-comment-preview', () => {
-  beforeEach(() => {
-    previewCall.fn.mockReset()
-  })
+function errorMessageOf(error: unknown): string {
+  return error instanceof Error ? error.message : ''
+}
 
-  it('does not fetch before refresh is called', () => {
+describe('comment/use-comment-preview', () => {
+  it('does not fetch before refresh is called', async () => {
+    const stub = installStubKobato({ 'public.comments.preview': () => ({ content: '' }) })
     renderHook(() => useCommentPreview('**hello**'))
-    expect(previewCall.fn).not.toHaveBeenCalled()
+    await act(async () => {
+      await flushMacrotask()
+    })
+    expect(stub.callsFor('public.comments.preview')).toHaveLength(0)
   })
 
   it('resolves the rendered content after refresh', async () => {
-    previewCall.fn.mockResolvedValue({ content: '<p><strong>hello</strong></p>' })
+    const stub = installStubKobato({ 'public.comments.preview': () => ({ content: '<p><strong>hello</strong></p>' }) })
     const { result } = renderHook(() => useCommentPreview('**hello**'))
     act(() => {
       result.current.refresh()
@@ -39,13 +42,22 @@ describe('comment/use-comment-preview', () => {
     expect(result.current.isPending).toBe(true)
     await waitFor(() => expect(result.current.content).toBe('<p><strong>hello</strong></p>'))
     expect(result.current.isPending).toBe(false)
-    expect(previewCall.fn).toHaveBeenCalledWith({ body: '**hello**' })
+    expect(stub.callsFor('public.comments.preview')).toEqual([{ body: '**hello**' }])
   })
 
   it('ignores a stale answer superseded by a newer refresh', async () => {
     const first = deferred<{ content: string }>()
     const second = deferred<{ content: string }>()
-    previewCall.fn.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    const pending = [first.promise, second.promise]
+    installStubKobato({
+      'public.comments.preview': () => {
+        const next = pending.shift()
+        if (next === undefined) {
+          throw new Error('no queued preview')
+        }
+        return next
+      },
+    })
     const { result } = renderHook(() => useCommentPreview('one'))
     act(() => {
       result.current.refresh()
@@ -63,13 +75,22 @@ describe('comment/use-comment-preview', () => {
   })
 
   it('surfaces the rejection as the error state', async () => {
-    const failure = new Error('rate limited')
-    previewCall.fn.mockRejectedValue(failure)
+    const descriptor: ErrorMessageDescriptor = {
+      messageKey: 'error.api.rateLimited',
+      fallbackMessage: 'rate limited',
+    }
+    installStubKobato({
+      'public.comments.preview': () => {
+        throw new ORPCError('TOO_MANY_REQUESTS', { message: 'rate limited', data: { descriptor } })
+      },
+    })
     const { result } = renderHook(() => useCommentPreview('hello'))
     act(() => {
       result.current.refresh()
     })
-    await waitFor(() => expect(result.current.error).toBe(failure))
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(ORPCError))
+    expect(result.current.error).toMatchObject({ code: 'TOO_MANY_REQUESTS' })
+    expect(errorMessageOf(result.current.error)).toBe('rate limited')
     expect(result.current.isPending).toBe(false)
     expect(result.current.content).toBeNull()
   })

@@ -1,17 +1,16 @@
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+
+import { ORPCError } from '@orpc/server'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // @vitest-environment happy-dom
 import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEditor'
 
-const previewCall = vi.hoisted(() => ({ fn: vi.fn() }))
 const toastSpy = vi.hoisted(() => ({ toastApiError: vi.fn() }))
-
-vi.mock('@kobato/sdk/browser/client', () => ({
-  orpc: { public: { comments: { preview: previewCall.fn } } },
-}))
 
 vi.mock('@/ui/design/lib/toast-api-error', () => ({
   toastApiError: toastSpy.toastApiError,
@@ -27,7 +26,6 @@ function Harness({ initial, disabled }: { initial: string; disabled?: boolean })
 
 describe('comment/CommentMarkdownEditor', () => {
   beforeEach(() => {
-    previewCall.fn.mockReset()
     toastSpy.toastApiError.mockReset()
   })
 
@@ -61,7 +59,7 @@ describe('comment/CommentMarkdownEditor', () => {
   })
 
   it('disables the toolbar while the preview tab is active', async () => {
-    previewCall.fn.mockResolvedValue({ content: '<p>hello</p>' })
+    installStubKobato({ 'public.comments.preview': () => ({ content: '<p>hello</p>' }) })
     render(<Harness initial="hello" />)
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
     await screen.findByText('hello')
@@ -73,26 +71,34 @@ describe('comment/CommentMarkdownEditor', () => {
   })
 
   it('renders the fetched content when the preview tab opens', async () => {
-    previewCall.fn.mockResolvedValue({ content: '<p><strong>hello</strong></p>' })
+    const stub = installStubKobato({ 'public.comments.preview': () => ({ content: '<p><strong>hello</strong></p>' }) })
     render(<Harness initial="**hello**" />)
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
-    await waitFor(() => expect(previewCall.fn).toHaveBeenCalledWith({ body: '**hello**' }))
+    await waitFor(() => expect(stub.callsFor('public.comments.preview')).toEqual([{ body: '**hello**' }]))
     await screen.findByText('hello')
     expect(document.querySelector('.comment-content')?.innerHTML).toContain('<strong>hello</strong>')
   })
 
   it('does not fetch again when the body did not change since the last preview', async () => {
-    previewCall.fn.mockResolvedValue({ content: '<p>hello</p>' })
+    const stub = installStubKobato({ 'public.comments.preview': () => ({ content: '<p>hello</p>' }) })
     render(<Harness initial="hello" />)
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
     await screen.findByText('hello')
     fireEvent.click(screen.getByRole('tab', { name: 'Write' }))
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
-    expect(previewCall.fn).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('public.comments.preview')).toHaveLength(1)
   })
 
   it('toasts and falls back to the write tab when the preview fails', async () => {
-    previewCall.fn.mockRejectedValue(new Error('boom'))
+    const descriptor: ErrorMessageDescriptor = {
+      messageKey: 'error.api.rateLimited',
+      fallbackMessage: 'rate limited',
+    }
+    installStubKobato({
+      'public.comments.preview': () => {
+        throw new ORPCError('TOO_MANY_REQUESTS', { message: 'rate limited', data: { descriptor } })
+      },
+    })
     render(<Harness initial="hello" />)
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }))
     await waitFor(() => expect(toastSpy.toastApiError).toHaveBeenCalled())

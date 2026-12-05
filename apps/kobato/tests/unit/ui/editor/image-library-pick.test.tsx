@@ -4,6 +4,7 @@ import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { KobatoImageNode } from '@kobato/inkling/host-cards'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { createHeadlessEditor } from '@lexical/headless'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { act, render } from '@testing-library/react'
@@ -122,7 +123,7 @@ describe('ImageLibraryCardPicker', () => {
 
     await act(async () => {
       onPick?.(makeImage())
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      await flushMacrotask()
     })
 
     expect(readImageFields(nodeKey)).toEqual({

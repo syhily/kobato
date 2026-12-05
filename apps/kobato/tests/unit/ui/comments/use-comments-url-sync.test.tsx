@@ -2,43 +2,14 @@
 
 import type { ReactElement, ReactNode } from 'react'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render as rtlRender } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { useEffect, useState } from 'react'
 import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const api = vi.hoisted(() => ({
-  loadAll: vi.fn<(input: unknown) => unknown>(),
-  approve: vi.fn<(input: unknown) => unknown>(),
-  deleteComment: vi.fn<(input: unknown) => unknown>(),
-  approveCommentDeletion: vi.fn<(input: unknown) => unknown>(),
-  searchPages: vi.fn<(input: unknown) => unknown>(),
-  searchAuthors: vi.fn<(input: unknown) => unknown>(),
-}))
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      comments: {
-        loadAll: (input: unknown) => api.loadAll(input),
-        approve: (input: unknown) => api.approve(input),
-        delete: (input: unknown) => api.deleteComment(input),
-        approveCommentDeletion: (input: unknown) => api.approveCommentDeletion(input),
-        searchPages: (input: unknown) => api.searchPages(input),
-        searchAuthors: (input: unknown) => api.searchAuthors(input),
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
 const { parseCommentFiltersFromSearchParams, useCommentsController } =
@@ -70,6 +41,19 @@ function Harness({ sinkRef }: { sinkRef: Sink }) {
 }
 
 function setup(initialPath: string) {
+  installStubKobato({
+    'admin.comments.loadAll': () => ({
+      comments: [],
+      total: 0,
+      hasMore: false,
+      statusCounts: { all: 0, pending: 0, approved: 0, deleteRequested: 0 },
+    }),
+    'admin.comments.approve': () => undefined,
+    'admin.comments.delete': () => undefined,
+    'admin.comments.approveCommentDeletion': () => undefined,
+    'admin.comments.searchPages': () => ({ pages: [] }),
+    'admin.comments.searchAuthors': () => ({ authors: [] }),
+  })
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   })
@@ -91,17 +75,6 @@ const settleUrlSync = () => act(async () => vi.advanceTimersByTimeAsync(400))
 
 beforeEach(() => {
   vi.useFakeTimers()
-  api.loadAll.mockReset()
-  api.loadAll.mockResolvedValue({
-    comments: [],
-    total: 0,
-    hasMore: false,
-    statusCounts: { all: 0, pending: 0, approved: 0, deleteRequested: 0 },
-  })
-  api.searchPages.mockReset()
-  api.searchPages.mockResolvedValue({ pages: [] })
-  api.searchAuthors.mockReset()
-  api.searchAuthors.mockResolvedValue({ authors: [] })
 })
 
 afterEach(() => {

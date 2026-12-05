@@ -1,18 +1,8 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const mathMock = vi.hoisted(() => vi.fn())
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({ admin: { renders: { math: mathMock } } }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+import { ORPCError } from '@orpc/server'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { makeRenderMath, resolveMathError } = await import('@/ui/editor/render-math')
 
@@ -24,7 +14,6 @@ const RENDER_FAILED: ErrorMessageDescriptor = {
 describe('ui/admin/editor/render-math — descriptor resolution', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    mathMock.mockReset()
   })
 
   afterEach(() => {
@@ -32,9 +21,9 @@ describe('ui/admin/editor/render-math — descriptor resolution', () => {
   })
 
   it('resolves the wire descriptor through the caller locale', async () => {
-    mathMock.mockResolvedValue({ mathml: '', error: RENDER_FAILED })
+    installStubKobato({ 'admin.renders.math': () => ({ mathml: '', error: RENDER_FAILED }) })
     const resolveError = vi.fn(() => '无法渲染公式')
-    const renderMath = makeRenderMath(resolveError, '渲染失败，请重试')
+    const renderMath = makeRenderMath(resolveError)
 
     const result = renderMath({ tex: 'x^2', display: false })
     await vi.advanceTimersByTimeAsync(200)
@@ -43,14 +32,19 @@ describe('ui/admin/editor/render-math — descriptor resolution', () => {
     expect(resolveError).toHaveBeenCalledWith(RENDER_FAILED)
   })
 
-  it('keeps the translated fallback for a non-Error rejection', async () => {
-    mathMock.mockRejectedValue('boom')
-    const renderMath = makeRenderMath(() => 'unused', '渲染失败，请重试')
+  it('surfaces a rejected render as its error message', async () => {
+    const descriptor: ErrorMessageDescriptor = { messageKey: 'error.api.internal', fallbackMessage: '内部错误' }
+    installStubKobato({
+      'admin.renders.math': () => {
+        throw new ORPCError('INTERNAL_SERVER_ERROR', { message: 'boom', data: { descriptor } })
+      },
+    })
+    const renderMath = makeRenderMath(() => 'unused')
 
     const result = renderMath({ tex: 'x^2', display: false })
     await vi.advanceTimersByTimeAsync(200)
 
-    await expect(result).resolves.toEqual({ error: '渲染失败，请重试' })
+    await expect(result).resolves.toEqual({ error: 'boom' })
   })
 })
 

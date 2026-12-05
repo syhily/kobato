@@ -6,13 +6,15 @@ helpers through `@tests/...` (the web render helpers under `tests/utils/` are th
 product helpers cross-package from `@kobato/server/tests/utils/`; React Router's `./+types/*` stays relative.
 
 - **`tests/{unit,snaps}/`** — tests mirroring `apps/kobato/src/` (`routes/`, `ui/`, `seo/`, `document/`, `lib/`,
-  `server/`). The design system's own tests mirror it under `tests/{unit,snaps}/ui/design/`;
-  `tests/{unit,snaps}/ui/shared/` keeps only the app-fixture-driven cases that exercise the reuse families through a
-  domain's `filter-fields.ts`. Each tree is one project, defined in `@kobato/test/projects/kobato-app-projects.ts`;
-  `tests/arch/` is its own `app-arch` project; `app-unit` and `app-snaps` run on vmThreads. DOM-rendering tests declare
-  their environment per file (`@vitest-environment happy-dom` / `jsdom` — the projects default to node), and the
-  runtime-`TZ` write test (`unit/ui/analytics/time-labels.test.ts`) runs alone in the `app-tz-unit` forks project —
-  never under `app-unit`.
+  `server/`). Unit and snapshot suites reach the backend only through `@tests/utils/stub-kobato`, pinned by
+  `tests/arch/workspace-stub-seam.test.ts`; the route `it` suites keep the in-process router helper
+  (`@tests/utils/orpc-client-mock`) because they drive the real router against a real database. The design system's own
+  tests mirror it under `tests/{unit,snaps}/ui/design/`; `tests/{unit,snaps}/ui/shared/` keeps only the
+  app-fixture-driven cases that exercise the reuse families through a domain's `filter-fields.ts`. Each tree is one
+  project, defined in `@kobato/test/projects/kobato-app-projects.ts`; `tests/arch/` is its own `app-arch` project;
+  `app-unit` and `app-snaps` run on vmThreads. DOM-rendering tests declare their environment per file
+  (`@vitest-environment happy-dom` / `jsdom` — the projects default to node), and the runtime-`TZ` write test
+  (`unit/ui/analytics/time-labels.test.ts`) runs alone in the `app-tz-unit` forks project — never under `app-unit`.
 - **`tests/it/`** — the route-level integration trees that drive the workspace route modules' `clientLoader` /
   `clientAction` against a real database through `@kobato/server`'s test harnesses, plus the cross-package Hono-layer
   test (`hono-forward.test.ts` — the real `@kobato/sdk` forwarder in front of the real `@kobato/server` RPC app over two

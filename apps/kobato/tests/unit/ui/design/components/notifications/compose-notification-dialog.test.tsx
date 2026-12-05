@@ -1,54 +1,31 @@
 // @vitest-environment happy-dom
 
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 import type { ReactElement, ReactNode } from 'react'
 
-import { mockTanstackQuery } from '@kobato/test/mock-react-query'
-import { act, fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
+import { ORPCError } from '@orpc/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { beforeEach, describe, expect, it } from 'vitest'
 
-const control = mockTanstackQuery()
+import { ComposeNotificationDialog } from '@/ui/design/components/notifications/ComposeNotificationDialog'
+
+let userSearch: { users: AdminUserDto[]; total: number }
+let userSearchFailure: string | null
 
 function render(ui: ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
   return rtlRender(ui, {
-    wrapper: ({ children }: { children: ReactNode }) => wrapWithI18n(children),
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{wrapWithI18n(children)}</QueryClientProvider>
+    ),
   })
 }
-
-const captured = vi.hoisted(() => ({
-  queryInputs: [] as { q?: string; limit: number; offset: number }[],
-  onDirectSuccess: [] as (() => void)[],
-}))
-
-vi.mock('@kobato/sdk/browser/orpc-query', () => ({
-  orpcQuery: {
-    public: { notifications: { key: () => ['public', 'notifications'] } },
-    admin: {
-      users: {
-        list: {
-          queryOptions: (options: { input: { q?: string; limit: number; offset: number } }) => {
-            captured.queryInputs.push(options.input)
-            return { queryKey: ['admin', 'users', 'list', options.input] }
-          },
-        },
-      },
-      notifications: {
-        sendDirect: {
-          mutationOptions: (options: { onSuccess?: () => void }) => {
-            if (options.onSuccess !== undefined) {
-              captured.onDirectSuccess.push(options.onSuccess)
-            }
-            return {}
-          },
-        },
-        sendBroadcast: { mutationOptions: () => ({}) },
-      },
-    },
-  },
-}))
-
-const { ComposeNotificationDialog } = await import('@/ui/design/components/notifications/ComposeNotificationDialog')
 
 function makeUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
   return {
@@ -73,13 +50,26 @@ function makeUser(overrides: Partial<AdminUserDto> = {}): AdminUserDto {
   }
 }
 
+function openDialog() {
+  return installStubKobato({
+    'admin.users.list': () => {
+      if (userSearchFailure !== null) {
+        const descriptor: ErrorMessageDescriptor = {
+          messageKey: 'error.api.serviceUnavailable',
+          fallbackMessage: userSearchFailure,
+        }
+        throw new ORPCError('SERVICE_UNAVAILABLE', { message: userSearchFailure, data: { descriptor } })
+      }
+      return userSearch
+    },
+    'admin.notifications.sendDirect': () => ({ id: 'n1' }),
+    'admin.notifications.sendBroadcast': () => ({ id: 'n1' }),
+  })
+}
+
 beforeEach(() => {
-  control.query.data = { users: [], total: 0 }
-  control.query.isPending = false
-  control.query.isError = false
-  control.mutation.mutate.mockClear()
-  captured.queryInputs.length = 0
-  captured.onDirectSuccess.length = 0
+  userSearch = { users: [], total: 0 }
+  userSearchFailure = null
 })
 
 function fill(title: string, body: string) {
@@ -87,12 +77,9 @@ function fill(title: string, body: string) {
   fireEvent.change(screen.getByLabelText('内容'), { target: { value: body } })
 }
 
-function lastQueryInput() {
-  return captured.queryInputs[captured.queryInputs.length - 1]
-}
-
 describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   it('defaults to broadcast mode and reveals the recipient picker in direct mode', () => {
+    openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
 
     expect(screen.getByLabelText('允许回复')).toBeTruthy()
@@ -104,6 +91,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('gates the submit button on title and body', () => {
+    openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     const submit = screen.getByRole('button', { name: '发布公告' }) as HTMLButtonElement
     expect(submit.disabled).toBe(true)
@@ -116,6 +104,7 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
   })
 
   it('keeps the direct submit disabled without a recipient', () => {
+    const stub = openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     fill('你好', '在吗')
@@ -123,65 +112,82 @@ describe('ui/shared/notifications/ComposeNotificationDialog', () => {
     const submit = screen.getByRole('button', { name: '发送私信' }) as HTMLButtonElement
     expect(submit.disabled).toBe(true)
     fireEvent.click(submit)
-    expect(control.mutation.mutate).not.toHaveBeenCalled()
+    expect(stub.callsFor('admin.notifications.sendDirect')).toHaveLength(0)
   })
 
-  it('sends a direct message to the picked recipient', () => {
-    control.query.data = { users: [makeUser()], total: 1 }
+  it('sends a direct message to the picked recipient', async () => {
+    const stub = openDialog()
+    userSearch = { users: [makeUser()], total: 1 }
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
+    await screen.findByText('小明')
     fireEvent.click(screen.getByText('小明'))
     fill('合作邀请', '有兴趣吗')
 
     fireEvent.click(screen.getByRole('button', { name: '发送私信' }))
 
-    expect(control.mutation.mutate).toHaveBeenCalledWith({ userId: '7', title: '合作邀请', body: '有兴趣吗' })
+    await waitFor(() =>
+      expect(stub.callsFor('admin.notifications.sendDirect')).toEqual([
+        { userId: '7', title: '合作邀请', body: '有兴趣吗' },
+      ]),
+    )
   })
 
   it('sends the debounced keyword to the recipient search', async () => {
+    const stub = openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
     fireEvent.change(screen.getByLabelText('收件人'), { target: { value: '小明' } })
 
     await waitFor(() => {
-      expect(lastQueryInput()).toEqual({ q: '小明', limit: 8, offset: 0 })
+      expect(stub.callsFor('admin.users.list').at(-1)).toEqual({ q: '小明', limit: 8, offset: 0 })
     })
   })
 
   it('clears the keyword from the recipient search when the input is emptied', async () => {
+    const stub = openDialog()
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
     const input = screen.getByLabelText('收件人')
     fireEvent.change(input, { target: { value: '小明' } })
     await waitFor(() => {
-      expect(lastQueryInput()).toEqual({ q: '小明', limit: 8, offset: 0 })
+      expect(stub.callsFor('admin.users.list').at(-1)).toEqual({ q: '小明', limit: 8, offset: 0 })
     })
 
     fireEvent.change(input, { target: { value: '' } })
     await waitFor(() => {
-      expect(lastQueryInput()).toEqual({ q: undefined, limit: 8, offset: 0 })
+      expect(stub.callsFor('admin.users.list').at(-1)).toEqual({ q: undefined, limit: 8, offset: 0 })
     })
   })
 
-  it('resets to broadcast mode after a successful direct send', () => {
+  it('resets to broadcast mode after a successful direct send', async () => {
+    const stub = openDialog()
+    userSearch = { users: [makeUser()], total: 1 }
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
     expect(screen.getByLabelText('收件人')).toBeTruthy()
+    await screen.findByText('小明')
+    fireEvent.click(screen.getByText('小明'))
+    fill('合作邀请', '有兴趣吗')
 
-    act(() => captured.onDirectSuccess.at(-1)?.())
+    fireEvent.click(screen.getByRole('button', { name: '发送私信' }))
 
-    expect(screen.getByLabelText('允许回复')).toBeTruthy()
-    expect(screen.queryByLabelText('收件人')).toBeNull()
+    await waitFor(() => expect(screen.getByLabelText('允许回复')).toBeTruthy())
+    await waitFor(() => expect(screen.queryByLabelText('收件人')).toBeNull())
+    expect(stub.callsFor('admin.notifications.sendDirect')).toEqual([
+      { userId: '7', title: '合作邀请', body: '有兴趣吗' },
+    ])
   })
 
-  it('shows a retry message when the recipient search fails', () => {
-    control.query.isError = true
+  it('shows a retry message when the recipient search fails', async () => {
+    openDialog()
+    userSearchFailure = 'search down'
     render(<ComposeNotificationDialog open onOpenChange={() => undefined} />)
     fireEvent.click(screen.getByRole('tab', { name: '私信' }))
 
-    expect(screen.getByText('搜索失败，请重试')).toBeTruthy()
+    await screen.findByText('搜索失败，请重试')
     expect(screen.queryByText('没有匹配的用户')).toBeNull()
   })
 })

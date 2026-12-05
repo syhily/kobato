@@ -2,6 +2,7 @@ import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/
 import type { RumBeforeSend, RumEvent } from '@openobserve/browser-rum-slim'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { makeResourceEvent, makeViewEvent, RUM_TEST_SESSION_ID, RUM_TEST_TRACE_ID } from '@tests/utils/rum-events'
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
@@ -298,7 +299,7 @@ describe('runtime status polling', () => {
       vi.fn(async () => statusResponse(false)),
     )
     await startRum(BOOTSTRAP, ROUTE)
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await flushMacrotask()
     expect(sdk.setTrackingConsent).toHaveBeenLastCalledWith('not-granted')
     expect(sdk.startView).not.toHaveBeenCalled()
     expect(sdk.init).toHaveBeenCalledOnce()

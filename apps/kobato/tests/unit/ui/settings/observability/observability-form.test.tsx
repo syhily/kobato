@@ -2,55 +2,18 @@
 
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
-import type { Mock } from 'vitest'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { installStubKobato } from '@tests/utils/stub-kobato'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const api = vi.hoisted(() => {
-  const state: {
-    status: ObservabilityStatusOutput | undefined
-    testConnection: Mock<(input?: unknown) => unknown>
-    provision: Mock<(input?: unknown) => unknown>
-  } = {
-    status: undefined,
-    testConnection: vi.fn(),
-    provision: vi.fn(),
-  }
-  return state
-})
 
 const commit = vi.hoisted(() => vi.fn())
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }))
-
-vi.mock('@kobato/sdk/browser/orpc-query', () => {
-  const statusKey = ['test', 'observability', 'status'] as const
-  return {
-    orpcQuery: {
-      admin: {
-        observability: {
-          status: {
-            key: () => statusKey,
-            queryOptions: () => ({
-              queryKey: statusKey,
-              queryFn: () => Promise.resolve(api.status),
-            }),
-          },
-          testConnection: {
-            mutationOptions: () => ({ mutationFn: () => api.testConnection() }),
-          },
-          provision: {
-            mutationOptions: () => ({ mutationFn: () => api.provision() }),
-          },
-        },
-      },
-    },
-  }
-})
 
 vi.mock('@/ui/settings/use-settings-mutation', () => ({
   useSettingsMutation: () => ({ commit, isPending: false, status: 'idle' }),
@@ -68,6 +31,9 @@ const TOKEN_MASK = 'tok3'
 let server: ObservabilitySettings
 let payloads: Array<Record<string, unknown>>
 let calls: string[]
+let status: ObservabilityStatusOutput | undefined
+let provisionAnswer: Record<string, unknown>
+let testConnectionAnswer: () => Record<string, unknown>
 
 function makeStatus(overrides: Partial<ObservabilityStatusOutput> = {}): ObservabilityStatusOutput {
   return {
@@ -81,16 +47,25 @@ function makeStatus(overrides: Partial<ObservabilityStatusOutput> = {}): Observa
 }
 
 function renderForm() {
+  const stub = installStubKobato({
+    'admin.observability.status': () => status,
+    'admin.observability.testConnection': () => {
+      calls.push('test')
+      return testConnectionAnswer()
+    },
+    'admin.observability.provision': () => provisionAnswer,
+  })
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
-  return render(
+  render(
     wrapWithI18n(
       <QueryClientProvider client={queryClient}>
         <ObservabilityForm observability={server} passwordMask={PASSWORD_MASK} rumClientTokenMask={TOKEN_MASK} />
       </QueryClientProvider>,
     ),
   )
+  return stub
 }
 
 function endpointInput(): HTMLInputElement {
@@ -121,9 +96,7 @@ beforeEach(() => {
   server = structuredClone(INITIAL)
   payloads = []
   calls = []
-  api.status = undefined
-  api.testConnection.mockReset()
-  api.provision.mockReset()
+  status = undefined
   commit.mockReset()
   for (const fn of [toast.error, toast.success, toast.warning]) {
     fn.mockReset()
@@ -134,15 +107,19 @@ beforeEach(() => {
     server = mergeSectionPatch(server, payload)
     return { ok: true, section: server }
   })
-  api.testConnection.mockImplementation(async () => {
-    calls.push('test')
-    return successfulTestConnection
-  })
+  provisionAnswer = {
+    organization: 'exists',
+    rumToken: 'exists',
+    pipeline: 'installed',
+    dashboards: 4,
+    provisionedFingerprint: 'asset-fp',
+  }
+  testConnectionAnswer = () => successfulTestConnection
 })
 
 describe('ui/admin/settings/observability/ObservabilityForm', () => {
   it('renders the three cards, the stored masks and the saved endpoint', async () => {
-    api.status = makeStatus({ verified: true, version: '0.14.0' })
+    status = makeStatus({ verified: true, version: '0.14.0' })
     renderForm()
 
     expect(screen.getByText('OpenObserve 连接')).toBeTruthy()
@@ -156,7 +133,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('disables every switch and the resync action until the connection is verified', async () => {
-    api.status = makeStatus({ verified: false, provisioned: true })
+    status = makeStatus({ verified: false, provisioned: true })
     renderForm()
 
     expect(await screen.findByText('先完成连接测试后才能修改上报设置。')).toBeTruthy()
@@ -170,7 +147,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('commits the dirty connection card BEFORE testing', async () => {
-    api.status = makeStatus({ verified: true })
+    status = makeStatus({ verified: true })
     renderForm()
     await screen.findByText('连接已验证')
 
@@ -186,7 +163,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('commits a retention-days edit as a sparse patch on blur', async () => {
-    api.status = makeStatus({ verified: true })
+    status = makeStatus({ verified: true })
     renderForm()
     await screen.findByText('连接已验证')
 
@@ -201,21 +178,24 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('skips the connection test when the pending save is rejected', async () => {
-    api.status = makeStatus({ verified: true })
+    status = makeStatus({ verified: true })
+    const stub = renderForm()
     commit.mockResolvedValueOnce({ ok: false })
-    renderForm()
     await screen.findByText('连接已验证')
 
     fireEvent.change(endpointInput(), { target: { value: 'https://obs.example.com' } })
     fireEvent.click(testButton())
 
     expect(await screen.findByText('连接设置尚未保存成功，请修正后再测试。')).toBeTruthy()
-    expect(api.testConnection).not.toHaveBeenCalled()
+    await act(async () => {
+      await flushMacrotask()
+    })
+    expect(stub.callsFor('admin.observability.testConnection')).toHaveLength(0)
   })
 
   it('localizes a provision failure descriptor and points at the resync entry', async () => {
-    api.status = makeStatus({ verified: true })
-    api.testConnection.mockResolvedValueOnce({
+    status = makeStatus({ verified: true })
+    testConnectionAnswer = () => ({
       ...successfulTestConnection,
       provision: {
         status: 'failed',
@@ -236,7 +216,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('shows the runtime lastError as selectable text', async () => {
-    api.status = makeStatus({
+    status = makeStatus({
       verified: true,
       runtime: { phase: 'failed', lastError: 'OBS_CONFIG_INVALID:endpoint', lastExportError: null },
     })
@@ -247,7 +227,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('warns about the latest OTLP export failure while the runtime stays running', async () => {
-    api.status = makeStatus({
+    status = makeStatus({
       verified: true,
       runtime: {
         phase: 'running',
@@ -264,32 +244,24 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
   })
 
   it('runs the manual resync once verified and reports the created dashboards', async () => {
-    api.status = makeStatus({ verified: true, provisioned: true, provisionedCurrent: false })
-    api.provision.mockResolvedValue({
-      organization: 'exists',
-      rumToken: 'exists',
-      pipeline: 'installed',
-      dashboards: 4,
-      provisionedFingerprint: 'asset-fp',
-    })
-    renderForm()
-
-    expect(await screen.findByText('资产版本已过期，将随下次启动自动升级，或点击「重新同步」手动升级')).toBeTruthy()
+    status = makeStatus({ verified: true, provisioned: true, provisionedCurrent: false })
+    const stub = renderForm()
+    await screen.findByText('资产版本已过期，将随下次启动自动升级，或点击「重新同步」手动升级')
     fireEvent.click(screen.getByRole('button', { name: '重新同步' }))
 
     expect(await screen.findByText('监控面板：4 个已就绪')).toBeTruthy()
-    expect(api.provision).toHaveBeenCalledTimes(1)
+    expect(stub.callsFor('admin.observability.provision')).toHaveLength(1)
   })
 
   it('keeps the switches usable after a successful test flips the status', async () => {
-    api.status = makeStatus({ verified: false })
-    api.testConnection.mockImplementation(async () => {
-      api.status = makeStatus({ verified: true })
-      return successfulTestConnection
-    })
+    status = makeStatus({ verified: false })
     renderForm()
+    await screen.findByText('先完成连接测试后才能修改上报设置。')
 
-    expect(await screen.findByText('先完成连接测试后才能修改上报设置。')).toBeTruthy()
+    testConnectionAnswer = () => {
+      status = makeStatus({ verified: true })
+      return successfulTestConnection
+    }
     fireEvent.click(testButton())
 
     await waitFor(() => expect(screen.queryByText('先完成连接测试后才能修改上报设置。')).toBeNull())

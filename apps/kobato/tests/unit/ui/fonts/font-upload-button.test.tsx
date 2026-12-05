@@ -29,10 +29,6 @@ vi.mock('react-router', async () => {
   }
 })
 
-vi.mock('@kobato/sdk/browser/orpc-query', () => ({
-  orpcQuery: { admin: { fonts: { list: { key: () => ['admin', 'fonts', 'list'] } } } },
-}))
-
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 
 import { FontUploadButton } from '@/ui/fonts/FontUploadButton'

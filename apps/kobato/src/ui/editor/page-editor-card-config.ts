@@ -25,13 +25,10 @@ async function searchLibraryImages(query: string): Promise<LibraryImageItem[] | 
   }))
 }
 
-export function makePageEditorCardConfig(t: I18nValue['t'], localizeMessage: I18nValue['localizeMessage']): CardConfig {
+export function makePageEditorCardConfig(localizeMessage: I18nValue['localizeMessage']): CardConfig {
   return {
     image: { allowedWidths: ['regular'] },
     imageLibrary: { search: searchLibraryImages },
-    renderMath: makeRenderMath(
-      (descriptor) => resolveMathError(descriptor, localizeMessage),
-      t('admin.editor.math.renderFailed'),
-    ),
+    renderMath: makeRenderMath((descriptor) => resolveMathError(descriptor, localizeMessage)),
   }
 }

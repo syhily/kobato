@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { renderHook as renderDomHook } from '@testing-library/react'
 import { renderHook } from '@tests/utils/hook'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
@@ -338,7 +339,7 @@ describe('useAutosave — overlapping in-flight triggers (V3-02)', () => {
 
     resolveFlush()
     await first
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await flushMacrotask()
 
     expect(flush).toHaveBeenCalledTimes(1)
   })

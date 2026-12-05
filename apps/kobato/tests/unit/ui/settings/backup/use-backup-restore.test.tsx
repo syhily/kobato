@@ -1,9 +1,13 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 // @vitest-environment happy-dom
+
+import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { ORPCError } from '@orpc/server'
 import { act, waitFor } from '@testing-library/react'
 import { renderHookWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { waitForRestartAndReport, useBackupUploadRestore } from '@/ui/settings/backup/use-backup-restore'
 
@@ -15,28 +19,30 @@ vi.mock('sonner', () => {
 import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
 
-const api = vi.hoisted(() => ({
-  restoreProgress: vi.fn<(input: unknown, options?: unknown) => unknown>(),
-  restoreStatus: vi.fn<(input: unknown, options?: unknown) => unknown>(),
-  uploadRestoreDecrypt: vi.fn<(input: unknown, options?: unknown) => unknown>(),
-}))
+const EXPIRED: ErrorMessageDescriptor = {
+  messageKey: 'admin.settings.backup.restore.expired',
+  fallbackMessage: 'The backup expired; upload it again',
+}
+const WRONG_PASSWORD: ErrorMessageDescriptor = {
+  messageKey: 'error.api.badRequest',
+  fallbackMessage: 'Invalid request parameters.',
+}
 
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    admin: {
-      backup: {
-        restoreProgress: (input: unknown, options?: unknown) => api.restoreProgress(input, options),
-        restoreStatus: (input: unknown, options?: unknown) => api.restoreStatus(input, options),
-        uploadRestoreDecrypt: (input: unknown, options?: unknown) => api.uploadRestoreDecrypt(input, options),
-      },
-    },
-  }),
-)
+let decryptAnswer: () => unknown
+let restoreProgressAnswer: () => unknown
+let restoreStatusAnswer: () => unknown
 
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+function requestUrl(input: RequestInfo | URL): string {
+  return typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+}
+
+function restoreSeam(): StubbedKobato {
+  return installStubKobato({
+    'admin.backup.uploadRestoreDecrypt': () => decryptAnswer(),
+    'admin.backup.restoreProgress': () => restoreProgressAnswer(),
+    'admin.backup.restoreStatus': () => restoreStatusAnswer(),
+  })
+}
 
 class FakeXhr {
   status = 0
@@ -77,17 +83,21 @@ async function parkedHook() {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  api.restoreProgress.mockResolvedValue({ stage: 'idle', percent: null })
+  decryptAnswer = () => ({ accepted: true })
+  restoreProgressAnswer = () => ({ stage: 'idle', percent: null })
+  restoreStatusAnswer = () => ({ phase: 'idle', startedAt: '', configApplied: false })
   vi.stubGlobal('XMLHttpRequest', FakeXhr)
 })
 
 afterEach(() => {
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
 describe('useBackupUploadRestore.submitPassword over oRPC', () => {
   it('hands the parked token to uploadRestoreDecrypt and enters the restart tail on acceptance', async () => {
-    api.uploadRestoreDecrypt.mockResolvedValue({ accepted: true })
+    const seam = restoreSeam()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
     const hook = await parkedHook()
 
     await act(async () => {
@@ -95,20 +105,25 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     })
 
     await waitFor(() => expect(hook.result.current.state.step).toBe('switching'))
-    expect(api.uploadRestoreDecrypt).toHaveBeenCalledWith(
-      { token: 'tok-1', password: 'right-password' },
-      { signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)) },
-    )
+    const decryptCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('uploadRestoreDecrypt'))
+    expect(seam.callsFor('admin.backup.uploadRestoreDecrypt')).toEqual([{ token: 'tok-1', password: 'right-password' }])
+    expect(decryptCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
     expect(hook.result.current.state.pendingToken).toBeNull()
     expect(toastMock.error).not.toHaveBeenCalled()
     hook.unmount()
   })
 
-  it('resets the whole flow on a 410 wire rejection without probing the machine', async () => {
-    api.uploadRestoreDecrypt.mockRejectedValue(
-      Object.assign(new Error('上传会话已过期，请重新上传备份文件。'), { status: 410 }),
-    )
-    api.restoreProgress.mockRejectedValue(new Error('poll failed'))
+  it('resets the whole flow on a GONE wire rejection without probing the machine', async () => {
+    restoreSeam()
+    restoreProgressAnswer = () => {
+      throw new Error('poll failed')
+    }
+    decryptAnswer = () => {
+      throw new ORPCError('GONE', {
+        message: '上传会话已过期，请重新上传备份文件。',
+        data: { descriptor: EXPIRED },
+      })
+    }
     const hook = await parkedHook()
 
     await act(async () => {
@@ -123,9 +138,17 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     hook.unmount()
   })
 
-  it('keeps the flow retryable on a wrong-password 400 — passwordPending clears, state stays active', async () => {
-    api.uploadRestoreDecrypt.mockRejectedValue(Object.assign(new Error('备份密码错误或文件已损坏'), { status: 400 }))
-    api.restoreProgress.mockRejectedValue(new Error('poll failed'))
+  it('keeps the flow retryable on a wrong-password BAD_REQUEST — passwordPending clears, state stays active', async () => {
+    restoreSeam()
+    restoreProgressAnswer = () => {
+      throw new Error('poll failed')
+    }
+    decryptAnswer = () => {
+      throw new ORPCError('BAD_REQUEST', {
+        message: '备份密码错误或文件已损坏',
+        data: { descriptor: WRONG_PASSWORD },
+      })
+    }
     const hook = await parkedHook()
 
     await act(async () => {
@@ -141,9 +164,16 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     hook.unmount()
   })
 
-  it('recovers into the restart tail when the decrypt call drops without a wire status and the machine is already restoring', async () => {
-    api.uploadRestoreDecrypt.mockRejectedValue(new Error('Failed to fetch'))
-    api.restoreProgress.mockResolvedValue({ stage: 'draining', percent: null })
+  it('recovers into the restart tail when the decrypt call fails as a network error and the machine is already restoring', async () => {
+    const seam = restoreSeam()
+    restoreProgressAnswer = () => ({ stage: 'draining', percent: null })
+    const stubFetch = globalThis.fetch
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      if (requestUrl(input).includes('uploadRestoreDecrypt')) {
+        return Promise.reject(new TypeError('Failed to fetch'))
+      }
+      return stubFetch(input, init)
+    })
     const hook = await parkedHook()
 
     await act(async () => {
@@ -151,10 +181,35 @@ describe('useBackupUploadRestore.submitPassword over oRPC', () => {
     })
 
     await waitFor(() => expect(hook.result.current.state.step).toBe('switching'))
-    expect(api.restoreProgress).toHaveBeenCalledWith(undefined, {
-      signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)),
-    })
+    const decryptCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('uploadRestoreDecrypt'))
+    const progressCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('restoreProgress'))
+    expect(decryptCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
+    expect(progressCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
+    expect(seam.callsFor('admin.backup.restoreProgress')).toContainEqual(undefined)
     expect(toastMock.error).not.toHaveBeenCalled()
+    hook.unmount()
+  })
+
+  it('cancelPending aborts the in-flight decrypt request', async () => {
+    restoreSeam()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    decryptAnswer = () => new Promise(() => undefined)
+    const hook = await parkedHook()
+
+    act(() => {
+      hook.result.current.submitPassword('right-password')
+    })
+    await waitFor(() =>
+      expect(fetchSpy.mock.calls.some(([input]) => requestUrl(input).includes('uploadRestoreDecrypt'))).toBe(true),
+    )
+    const decryptCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('uploadRestoreDecrypt'))
+
+    act(() => {
+      hook.result.current.cancelPending()
+    })
+
+    expect(decryptCall?.[1]?.signal?.aborted).toBe(true)
+    expect(hook.result.current.state.active).toBe(false)
     hook.unmount()
   })
 })
@@ -164,29 +219,40 @@ describe('waitForRestartAndReport over oRPC', () => {
 
   beforeEach(() => {
     Object.defineProperty(window.location, 'reload', { configurable: true, writable: true, value: reload })
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('ok', { status: 200 })),
-    )
   })
 
+  function restartSeamWithReady(): StubbedKobato {
+    const seam = restoreSeam()
+    const stubFetch = globalThis.fetch
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      if (requestUrl(input).endsWith('/ready')) {
+        return Promise.resolve(new Response('ok', { status: 200 }))
+      }
+      return stubFetch(input, init)
+    })
+    return seam
+  }
+
   it('reports the completed restore with the applied-config copy and reloads', async () => {
-    api.restoreStatus.mockResolvedValue({ phase: 'completed', startedAt: '2026-01-01T00:00:00Z', configApplied: true })
+    restoreStatusAnswer = () => ({ phase: 'completed', startedAt: '2026-01-01T00:00:00Z', configApplied: true })
+    const seam = restartSeamWithReady()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
 
     await expect(waitForRestartAndReport(new AbortController().signal, tZhCN)).resolves.toBe(true)
+    const statusCall = fetchSpy.mock.calls.find(([input]) => requestUrl(input).includes('restoreStatus'))
     expect(toastMock.success).toHaveBeenCalledWith('备份已还原；配置文件已替换，将在下次重启后生效')
     expect(reload).toHaveBeenCalled()
-    expect(api.restoreStatus).toHaveBeenCalledWith(undefined, {
-      signal: unsafeCast<AbortSignal>(expect.any(AbortSignal)),
-    })
+    expect(statusCall?.[1]?.signal).toEqual(expect.any(AbortSignal))
+    expect(seam.callsFor('admin.backup.restoreStatus')).toEqual([undefined])
   })
 
   it('reports a failed restore through the error toast', async () => {
-    api.restoreStatus.mockResolvedValue({
+    restoreStatusAnswer = () => ({
       phase: 'failed',
       startedAt: '2026-01-01T00:00:00Z',
       error: 'disk exploded',
     })
+    restartSeamWithReady()
 
     await expect(waitForRestartAndReport(new AbortController().signal, tZhCN)).resolves.toBe(true)
     expect(toastMock.error).toHaveBeenCalledWith('还原失败', { description: 'disk exploded' })
@@ -196,7 +262,8 @@ describe('waitForRestartAndReport over oRPC', () => {
   it('falls back to the service-recovered notice after five non-terminal status reads', async () => {
     vi.useFakeTimers()
     try {
-      api.restoreStatus.mockResolvedValue({ phase: 'idle', startedAt: '' })
+      restoreStatusAnswer = () => ({ phase: 'idle', startedAt: '' })
+      const seam = restartSeamWithReady()
       const pending = waitForRestartAndReport(new AbortController().signal, tZhCN)
       await vi.advanceTimersByTimeAsync(0)
       for (let read = 0; read < 5; read++) {
@@ -204,7 +271,7 @@ describe('waitForRestartAndReport over oRPC', () => {
       }
       await expect(pending).resolves.toBe(true)
       expect(toastMock).toHaveBeenCalledWith('服务已恢复，正在刷新页面')
-      expect(api.restoreStatus).toHaveBeenCalledTimes(5)
+      expect(seam.callsFor('admin.backup.restoreStatus')).toHaveLength(5)
       expect(reload).toHaveBeenCalled()
     } finally {
       vi.useRealTimers()

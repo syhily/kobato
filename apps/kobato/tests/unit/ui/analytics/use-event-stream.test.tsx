@@ -2,29 +2,24 @@
 
 import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook, waitFor } from '@testing-library/react'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installStubKobato } from '@tests/utils/stub-kobato'
+import { describe, expect, it } from 'vitest'
 
 import { useEventStream } from '@/ui/analytics/use-event-stream'
 
-const api = vi.hoisted(() => ({ events: vi.fn() }))
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({ admin: { analytics: { events: api.events } } }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+interface EventStreamIterator extends AsyncIterator<RealtimeEvent[]> {
+  closed: boolean
+  [Symbol.asyncIterator](): EventStreamIterator
+}
 
 function makeEvent(ts: string, path: string): RealtimeEvent {
   return { ts, path, country: null, city: null, browser: null, os: null, deviceType: null, isBot: false }
 }
 
-function iteratorOf(batches: RealtimeEvent[][]) {
+function iteratorOf(batches: RealtimeEvent[][]): EventStreamIterator {
   let index = 0
-  const iterator = {
+  const iterator: EventStreamIterator = {
     closed: false,
     async next(): Promise<IteratorResult<RealtimeEvent[]>> {
       if (index >= batches.length) {
@@ -43,21 +38,18 @@ function iteratorOf(batches: RealtimeEvent[][]) {
   return iterator
 }
 
-beforeEach(() => {
-  api.events.mockReset()
-})
-
 describe('useEventStream', () => {
   it('dedupes the resent tail and keeps distinct events that share a timestamp', async () => {
     const e1 = makeEvent('2026-08-01T00:00:01.000Z', '/a')
     const e2 = makeEvent('2026-08-01T00:00:01.000Z', '/b')
     const e3 = makeEvent('2026-08-01T00:00:02.000Z', '/c')
-    api.events.mockResolvedValue(
-      iteratorOf([
-        [e1, e2],
-        [e2, e3],
-      ]),
-    )
+    installStubKobato({
+      'admin.analytics.events': () =>
+        iteratorOf([
+          [e1, e2],
+          [e2, e3],
+        ]),
+    })
     const { result } = renderHook(() => useEventStream({ bufferSize: 10 }))
 
     await waitFor(() => expect(result.current.events).toEqual([e1, e2, e3]))
@@ -70,16 +62,17 @@ describe('useEventStream', () => {
       [makeEvent('2026-08-01T00:00:01.000Z', '/a'), makeEvent('2026-08-01T00:00:02.000Z', '/b')],
     ])
     const second = iteratorOf([])
-    api.events.mockResolvedValueOnce(first).mockResolvedValueOnce(second)
+    const streams = [first, second]
+    const stub = installStubKobato({ 'admin.analytics.events': () => streams.shift() ?? iteratorOf([]) })
     const { result, rerender } = renderHook(({ enabled }) => useEventStream({ bufferSize: 10, enabled }), {
       initialProps: { enabled: true },
     })
     await waitFor(() => expect(result.current.events).toHaveLength(2))
 
     rerender({ enabled: false })
-    expect(first.closed).toBe(true)
+    await waitFor(() => expect(first.closed).toBe(true))
     rerender({ enabled: true })
-    await waitFor(() => expect(api.events).toHaveBeenCalledTimes(2))
-    expect(api.events.mock.calls[1]![0]).toEqual({ since: '2026-08-01T00:00:02.000Z' })
+    await waitFor(() => expect(stub.callsFor('admin.analytics.events')).toHaveLength(2))
+    expect(stub.callsFor('admin.analytics.events')[1]).toEqual({ since: '2026-08-01T00:00:02.000Z' })
   })
 })

@@ -1,29 +1,14 @@
 // @vitest-environment happy-dom
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
 import { createMemoryRouter, RouterProvider, useActionData } from 'react-router'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  authBegin: vi.fn(),
   startAuthentication: vi.fn(),
   cancelCeremony: vi.fn(),
 }))
-
-const apiClientMod = await import('@kobato/sdk/browser/client')
-vi.spyOn(apiClientMod, 'orpc', 'get').mockImplementation(() =>
-  unsafeCast<typeof apiClientMod.orpc>({
-    account: {
-      passkey: {
-        authBegin: mocks.authBegin,
-      },
-    },
-  }),
-)
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const { LoginForm } = await import('@/ui/auth/AdminCredentialsForm')
 
@@ -33,7 +18,10 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+
+let seam: StubbedKobato
 
 function renderLoginForm(actionData?: { method: 'passkey' | 'password' }) {
   const routes = [
@@ -74,8 +62,10 @@ describe('LoginForm passkey chain', () => {
         available = true
       },
     )
-    mocks.authBegin.mockResolvedValue({
-      options: { challenge: 'Y2hhbGxlbmdl', rpId: 'yufan.me', userVerification: 'required' },
+    seam = installStubKobato({
+      'account.passkey.authBegin': () => ({
+        options: { challenge: 'Y2hhbGxlbmdl', rpId: 'yufan.me', userVerification: 'required' },
+      }),
     })
     mocks.startAuthentication.mockResolvedValue({ id: 'cred-1', type: 'public-key', response: {} })
   })
@@ -88,10 +78,13 @@ describe('LoginForm passkey chain', () => {
     renderLoginForm({ method: 'passkey' })
 
     expect(screen.getByLabelText('邮箱')).toBeDisabled()
-    expect(screen.getByText('此账号已启用 Passkey 验证，请点击上方按钮完成登陆。')).toBeInTheDocument()
-
+    expect(screen.getByText('此账号已启用 Passkey 验证，请点击上方按钮完成登陆。'))
     expect(verifyButton()).toBeInTheDocument()
-    expect(mocks.authBegin).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await flushMacrotask()
+    })
+    expect(seam.callsFor('account.passkey.authBegin')).toHaveLength(0)
     expect(mocks.startAuthentication).not.toHaveBeenCalled()
   })
 
@@ -101,7 +94,7 @@ describe('LoginForm passkey chain', () => {
     renderLoginForm({ method: 'passkey' })
     fireEvent.click(verifyButton())
 
-    await waitFor(() => expect(mocks.authBegin).toHaveBeenCalled())
+    await waitFor(() => expect(seam.callsFor('account.passkey.authBegin')).toHaveLength(1))
     await waitFor(() => expect(mocks.startAuthentication).toHaveBeenCalled())
     await waitFor(() => expect(submitSpy).toHaveBeenCalled())
 
@@ -124,11 +117,14 @@ describe('LoginForm passkey chain', () => {
     fireEvent.submit(screen.getByLabelText('邮箱').closest('form')!)
 
     await waitFor(() => expect(verifyButton()).toBeInTheDocument())
-    expect(mocks.authBegin).not.toHaveBeenCalled()
+    await act(async () => {
+      await flushMacrotask()
+    })
+    expect(seam.callsFor('account.passkey.authBegin')).toHaveLength(0)
 
     fireEvent.click(verifyButton())
 
-    await waitFor(() => expect(mocks.authBegin).toHaveBeenCalledWith({ email: 'admin@yufan.me' }))
+    await waitFor(() => expect(seam.callsFor('account.passkey.authBegin')).toEqual([{ email: 'admin@yufan.me' }]))
     await waitFor(() => expect(mocks.startAuthentication).toHaveBeenCalled())
     await waitFor(() => expect(submitSpy).toHaveBeenCalled())
 
