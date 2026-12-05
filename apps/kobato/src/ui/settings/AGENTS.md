@@ -5,8 +5,9 @@
 Cross-section framework files stay at the root (`SettingsSection`, `useSettingsMutation`, `use-locale-switch`, …). Every
 multi-card section owns a subdirectory (entry form, one file per card, kebab-case `model.ts` / `form-schema.ts`); a
 section stays at the root only while genuinely single-card — do not flatten cards back into the root.
-`shell/SettingsWorkspace.tsx` owns the section registry and the workspace shell; a route module only passes `bundle` /
-`timeZones` / `masks` / `onClose`.
+`section-registry.tsx` owns the Section registry — one row per Section: label, description, nav group, icon, and its
+form's render — and `shell/SettingsWorkspace.tsx` reads it into the workspace shell; a route module only passes `bundle`
+/ `timeZones` / `masks` / `onClose`.
 
 ## Save triggers
 

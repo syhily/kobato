@@ -1,31 +1,5 @@
-import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { ComponentType } from 'react'
-
-import {
-  Activity,
-  Archive,
-  AtSign,
-  BarChart3,
-  Database,
-  FileText,
-  Globe,
-  HardDrive,
-  Mail,
-  Mails,
-  MessageSquare,
-  Navigation,
-  PanelLeft,
-  Search,
-  SearchCode,
-  Settings,
-  Share2,
-  Shield,
-  ShieldCheck,
-  SlidersHorizontal,
-  Type,
-} from 'lucide-react'
-
 import type { SettingsNavGroup } from '@/ui/settings/display'
+import type { SectionNavItem } from '@/ui/settings/section-registry'
 
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -33,44 +7,12 @@ import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
 import { useScrollSpyContext, useScrollSpyNav } from '@/ui/settings/shell/use-settings-scroll-spy'
 import { useSettingsSearch } from '@/ui/settings/shell/use-settings-search'
 
-export const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {
-  Settings,
-  HardDrive,
-  Type,
-  FileText,
-  PanelLeft,
-  MessageSquare,
-  AtSign,
-  Search,
-  Navigation,
-  Share2,
-  Mail,
-  Mails,
-  SearchCode,
-  Database,
-  Globe,
-  Shield,
-  ShieldCheck,
-  SlidersHorizontal,
-  Archive,
-  BarChart3,
-  Activity,
-}
-
-interface SettingsNavItemProps {
-  id: string
-  label: string
-  icon: string
-  keywords: string[]
-}
-
-function SettingsNavItem({ id, label, icon, keywords }: SettingsNavItemProps) {
+function SettingsNavItem({ id, label, icon: Icon, keywords }: SectionNavItem) {
   const { ref, props } = useScrollSpyNav(id)
   const { currentSection, scrollToSection } = useScrollSpyContext()
   const { checkVisible } = useSettingsSearch()
   const isCurrent = currentSection === id
   const isVisible = checkVisible(keywords)
-  const Icon = ICON_MAP[icon]
 
   if (!isVisible) {
     return null
@@ -91,7 +33,7 @@ function SettingsNavItem({ id, label, icon, keywords }: SettingsNavItemProps) {
         )}
         {...props}
       >
-        {Icon ? <Icon className="mr-1.75 size-4 shrink-0" /> : null}
+        <Icon className="mr-1.75 size-4 shrink-0" />
         <span className="truncate">{label}</span>
       </button>
     </li>
@@ -100,7 +42,7 @@ function SettingsNavItem({ id, label, icon, keywords }: SettingsNavItemProps) {
 
 interface NavGroupProps {
   group: SettingsNavGroup
-  items: Array<{ id: SettingsSection; label: string; icon: string; keywords: string[] }>
+  items: SectionNavItem[]
 }
 
 function NavGroup({ group, items }: NavGroupProps) {
@@ -119,7 +61,7 @@ function NavGroup({ group, items }: NavGroupProps) {
       </h2>
       <ul className="-mt-1 mb-7">
         {visibleItems.map((item) => (
-          <SettingsNavItem key={item.id} id={item.id} label={item.label} icon={item.icon} keywords={item.keywords} />
+          <SettingsNavItem key={item.id} {...item} />
         ))}
       </ul>
       <hr className="mx-2 mb-7 border-border" />
@@ -128,20 +70,14 @@ function NavGroup({ group, items }: NavGroupProps) {
 }
 
 interface SettingsNavProps {
-  items: Array<{
-    id: SettingsSection
-    label: string
-    icon: string
-    group: SettingsNavGroup
-    keywords: string[]
-  }>
+  items: SectionNavItem[]
 }
 
 export function SettingsNav({ items }: SettingsNavProps) {
   const { t } = useI18n()
   const { noResult } = useSettingsSearch()
 
-  const groups = items.reduce<Record<SettingsNavGroup, typeof items>>(
+  const groups = items.reduce<Record<SettingsNavGroup, SectionNavItem[]>>(
     (acc, item) => {
       if (!acc[item.group]) {
         acc[item.group] = []

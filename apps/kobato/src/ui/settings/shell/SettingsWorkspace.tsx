@@ -1,175 +1,38 @@
 import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
-import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsBundle } from '@kobato/api/floor/settings/types'
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+import type { ReactNode } from 'react'
 
-import {
-  projectAssetsForAdmin,
-  projectBackupForAdmin,
-  projectCommentsForAdmin,
-  projectMailForAdmin,
-} from '@kobato/api/floor/settings/projection'
-import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
-import { type ReactNode, Children, Fragment, useCallback, useEffect, useRef } from 'react'
+import { Children, Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useMediaQuery } from '@/ui/design/lib/use-media-query'
-import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
-import { AssetsForm } from '@/ui/settings/AssetsForm'
-import { BackupView } from '@/ui/settings/backup/BackupView'
-import { CacheView } from '@/ui/settings/cache/CacheView'
-import { CommentsForm } from '@/ui/settings/comments/CommentsForm'
-import { ContentForm } from '@/ui/settings/content/ContentForm'
-import { NAV_GROUP_LABEL_KEYS, SECTION_DISPLAY } from '@/ui/settings/display'
-import { FontsForm } from '@/ui/settings/FontsForm'
-import { GeneralForm } from '@/ui/settings/general/GeneralForm'
-import { LimitsForm } from '@/ui/settings/LimitsForm'
-import { MailForm } from '@/ui/settings/mail/MailForm'
-import { NavigationEditor } from '@/ui/settings/navigation/NavigationEditor'
-import { NewsletterForm } from '@/ui/settings/NewsletterForm'
-import { ObservabilityForm } from '@/ui/settings/observability/ObservabilityForm'
-import { ThresholdForm } from '@/ui/settings/rate-limit/ThresholdForm'
-import { SecurityForm } from '@/ui/settings/security/SecurityForm'
-import { SeoForm } from '@/ui/settings/SeoForm'
+import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
+import { SECTION_SCREENS, sectionNavItems, type SectionIcon } from '@/ui/settings/section-registry'
 import { SettingsFlushProvider, useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsCloseButton } from '@/ui/settings/shell/SettingsHeader'
 import { SettingsMobileBar } from '@/ui/settings/shell/SettingsMobileBar'
-import { ICON_MAP, SettingsNav } from '@/ui/settings/shell/SettingsNav'
+import { SettingsNav } from '@/ui/settings/shell/SettingsNav'
 import { SettingsPanel } from '@/ui/settings/shell/SettingsPanel'
 import { SettingsSearchInput } from '@/ui/settings/shell/SettingsSearchInput'
 import { ScrollSpyProvider, useScrollSpy } from '@/ui/settings/shell/use-settings-scroll-spy'
 import { SettingsSearchProvider, useSettingsSearchContext } from '@/ui/settings/shell/use-settings-search'
-import { SidebarForm } from '@/ui/settings/sidebar/SidebarForm'
-import { SocialsEditor } from '@/ui/settings/SocialsEditor'
-import { WebmentionsForm } from '@/ui/settings/WebmentionsForm'
-interface SectionConfig {
-  id: SettingsSection
-  render: (bundle: SettingsBundle, tz: readonly string[], masks: SecretMasks) => ReactNode
-}
-
-const SECTION_CONFIGS = [
-  {
-    id: 'general',
-    render: (bundle, tz) => <GeneralForm siteIdentity={bundle.siteIdentity} timeZones={tz} />,
-  },
-  {
-    id: 'assets',
-    render: (bundle, _tz, masks) => (
-      <AssetsForm assets={projectAssetsForAdmin(bundle.assets, masks.assetsSecretAccessKeyMask)} />
-    ),
-  },
-  {
-    id: 'fonts',
-    render: (bundle) => <FontsForm fonts={bundle.fonts} />,
-  },
-  {
-    id: 'content',
-    render: (bundle) => <ContentForm content={bundle.content} />,
-  },
-  {
-    id: 'sidebar',
-    render: (bundle) => <SidebarForm sidebar={bundle.sidebar} />,
-  },
-  {
-    id: 'comments',
-    render: (bundle, _tz, masks) => (
-      <CommentsForm comments={projectCommentsForAdmin(bundle.comments, masks.commentsGithubTokenMask)} />
-    ),
-  },
-  {
-    id: 'webmentions',
-    render: (bundle) => <WebmentionsForm webmentions={bundle.webmentions} />,
-  },
-  {
-    id: 'seo',
-    render: (bundle) => <SeoForm seo={bundle.seo} />,
-  },
-  {
-    id: 'navigation',
-    render: (bundle) => <NavigationEditor navigation={bundle.navigation} socials={bundle.socials.socials} />,
-  },
-  {
-    id: 'socials',
-    render: (bundle) => <SocialsEditor socials={bundle.socials} />,
-  },
-  {
-    id: 'mail',
-    render: (bundle, _tz, masks) => (
-      <MailForm
-        mail={projectMailForAdmin(bundle.mail, {
-          smtpPassMask: masks.mailSmtpPassMask,
-          mailgunApiKeyMask: masks.mailMailgunApiKeyMask,
-        })}
-      />
-    ),
-  },
-  {
-    id: 'newsletter',
-    render: (bundle) => <NewsletterForm newsletter={bundle.newsletter} />,
-  },
-  {
-    id: 'cache',
-    render: (bundle) => <CacheView cache={bundle.cache.cache} />,
-  },
-  {
-    id: 'rateLimit',
-    render: (bundle) => <ThresholdForm rateLimit={bundle.rateLimit} />,
-  },
-  {
-    id: 'limits',
-    render: (bundle) => <LimitsForm limits={bundle.limits} />,
-  },
-  {
-    id: 'analytics',
-    render: (bundle) => <AnalyticsForm analytics={bundle.analytics} />,
-  },
-  {
-    id: 'observability',
-    render: (bundle, _tz, masks) => (
-      <ObservabilityForm
-        observability={bundle.observability}
-        passwordMask={masks.observabilityPasswordMask}
-        rumClientTokenMask={masks.observabilityRumClientTokenMask}
-      />
-    ),
-  },
-  {
-    id: 'security',
-    render: (bundle) => <SecurityForm security={bundle.security} />,
-  },
-  {
-    id: 'backup',
-    render: (bundle, _tz, masks) => (
-      <BackupView
-        backup={projectBackupForAdmin(bundle.backup, masks.backupEncryptionPasswordMask)}
-        timeZone={bundle.siteIdentity.timeZone}
-      />
-    ),
-  },
-] as const satisfies readonly SectionConfig[]
-
-type _sectionConfigsCoverAllSections = Assert<Equals<(typeof SECTION_CONFIGS)[number]['id'], SettingsSection>>
-type _sectionConfigsHaveNoDuplicates = Assert<
-  Equals<(typeof SECTION_CONFIGS)['length'], (typeof SETTINGS_SECTIONS)['length']>
->
 
 const MOBILE_QUERY = '(max-width: 1023px)'
 
 function SectionWrapper({
   id,
   title,
-  icon,
+  icon: Icon,
   children,
 }: {
   id: string
   title: string
-  icon: string
+  icon: SectionIcon
   children: ReactNode
 }) {
   const { ref } = useScrollSpy(id)
   const { flushSection } = useSettingsFlushContext()
   const hasBeenVisibleRef = useRef(false)
-  const Icon = ICON_MAP[icon]
 
   useEffect(() => {
     const fragment = ref.current
@@ -202,7 +65,7 @@ function SectionWrapper({
   return (
     <Fragment ref={ref}>
       <h3 className="flex items-center gap-2 font-semibold text-foreground">
-        {Icon && <Icon className="size-4" />}
+        <Icon className="size-4" />
         {title}
       </h3>
       <div className="flex flex-col gap-5">{children}</div>
@@ -290,30 +153,20 @@ function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorksp
     }
   }, [flushAll])
 
-  const navItems = SECTION_CONFIGS.map((s) => ({
-    id: s.id,
-    label: t(SECTION_DISPLAY[s.id].labelId),
-    icon: SECTION_DISPLAY[s.id].icon,
-    group: SECTION_DISPLAY[s.id].group,
-    keywords: [t(SECTION_DISPLAY[s.id].labelId), t(SECTION_DISPLAY[s.id].descriptionId), s.id],
-  }))
+  const navItems = useMemo(() => sectionNavItems(t), [t])
 
   const isSectionVisible = useCallback(
     (id: string) => {
       if (!isMobile || !filter) {
         return true
       }
-      const s = SECTION_CONFIGS.find((sec) => sec.id === id)
-      if (!s) {
+      const item = navItems.find((nav) => nav.id === id)
+      if (!item) {
         return true
       }
-      return checkVisible([
-        t(SECTION_DISPLAY[s.id as keyof typeof SECTION_DISPLAY].labelId),
-        t(SECTION_DISPLAY[s.id as keyof typeof SECTION_DISPLAY].descriptionId),
-        s.id,
-      ])
+      return checkVisible(item.keywords)
     },
-    [isMobile, filter, checkVisible, t],
+    [isMobile, filter, checkVisible, navItems],
   )
 
   return (
@@ -340,18 +193,15 @@ function SettingsPageInner({ bundle, timeZones, masks, onClose }: SettingsWorksp
           <div className="flex flex-col gap-16">
             {(['site', 'content', 'service', 'system'] as const).map((group) => (
               <SettingsGroup key={group} title={t(NAV_GROUP_LABEL_KEYS[group])}>
-                {SECTION_CONFIGS.filter((s) => SECTION_DISPLAY[s.id].group === group).map((s) =>
-                  isSectionVisible(s.id) ? (
-                    <SectionWrapper
-                      key={s.id}
-                      id={s.id}
-                      title={t(SECTION_DISPLAY[s.id].labelId)}
-                      icon={SECTION_DISPLAY[s.id].icon}
-                    >
-                      {s.render(settings, tz, masks)}
-                    </SectionWrapper>
-                  ) : null,
-                )}
+                {Object.entries(SECTION_SCREENS)
+                  .filter(([, screen]) => screen.group === group)
+                  .map(([id, screen]) =>
+                    isSectionVisible(id) ? (
+                      <SectionWrapper key={id} id={id} title={t(screen.labelId)} icon={screen.icon}>
+                        {screen.render(settings, tz, masks)}
+                      </SectionWrapper>
+                    ) : null,
+                  )}
               </SettingsGroup>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
+import { Database, FileText, Mail, Settings } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 
 import { Input } from '@/ui/design/components/input'
@@ -121,28 +122,28 @@ describe('snapshot: SettingsNav', () => {
     {
       id: 'general' as const,
       label: '基本信息',
-      icon: 'Settings',
+      icon: Settings,
       group: 'site' as const,
       keywords: ['title', 'description'],
     },
     {
       id: 'content' as const,
       label: '内容与分页',
-      icon: 'FileText',
+      icon: FileText,
       group: 'content' as const,
       keywords: ['pagination'],
     },
     {
       id: 'mail' as const,
       label: '邮件服务',
-      icon: 'Mail',
+      icon: Mail,
       group: 'service' as const,
       keywords: ['smtp', 'mailgun'],
     },
     {
       id: 'cache' as const,
       label: '缓存管理',
-      icon: 'Database',
+      icon: Database,
       group: 'system' as const,
       keywords: ['kv'],
     },

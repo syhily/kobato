@@ -76,7 +76,8 @@ KEY inside `editor.update()`, never through a captured node. _Avoid_: per-card b
 write and admin schemas, and defaults, and the bundle keys, bundle shapes, admin save union, and API DTOs derive from
 the rows under compile-time pins, so a new Section cannot be half-registered. Adding one is its module, its line in the
 section list, and its registry row; server behaviour it needs (an admin projector, write checks, a stored merge, a write
-schema) is one row of the server's Section behaviour table. _Avoid_: tab, card, category
+schema) is one row of the server's Section behaviour table, and the Section's screen (label, description, nav group,
+icon, form) is one row of the workspace's Section registry. _Avoid_: tab, card, category
 
 **Secret field**: a settings field stored encrypted (mail API keys, storage secret, search API key), declared once as
 one `SECRET_FIELDS` row naming a mask key of the shared `SECRET_MASK_KEYS` vocabulary; decrypt-on-load,

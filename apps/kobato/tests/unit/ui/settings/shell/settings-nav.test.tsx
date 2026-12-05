@@ -9,7 +9,7 @@ import { renderWithI18n, wrapWithI18n } from '@tests/utils/i18n-render'
 import { useEffect } from 'react'
 import { describe, expect, it } from 'vitest'
 
-import { SECTION_DISPLAY } from '@/ui/settings/display'
+import { sectionNavItems } from '@/ui/settings/section-registry'
 import { SettingsNav } from '@/ui/settings/shell/SettingsNav'
 import { SettingsSearchInput } from '@/ui/settings/shell/SettingsSearchInput'
 import {
@@ -18,17 +18,10 @@ import {
   useSettingsSearchFilter,
 } from '@/ui/settings/shell/use-settings-search'
 
-const SECTIONS: readonly SettingsSection[] = ['general', 'assets', 'fonts']
+const NAV_SECTIONS = new Set<SettingsSection>(['general', 'assets', 'fonts'])
 
 function navItems(locale: AppLocale) {
-  const t = makeTranslator(locale)
-  return SECTIONS.map((id) => ({
-    id,
-    label: t(SECTION_DISPLAY[id].labelId),
-    icon: SECTION_DISPLAY[id].icon,
-    group: SECTION_DISPLAY[id].group,
-    keywords: [t(SECTION_DISPLAY[id].labelId), t(SECTION_DISPLAY[id].descriptionId), id],
-  }))
+  return sectionNavItems(makeTranslator(locale)).filter((item) => NAV_SECTIONS.has(item.id))
 }
 
 function renderNav(locale: AppLocale) {
