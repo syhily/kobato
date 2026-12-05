@@ -35,6 +35,7 @@ import {
   through,
   wipeCacheForRestore,
 } from '@kobato/server/infra/cache/registry'
+import { rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 
 const REVISIONS = representationRevisionsFor(TEST_BLOG_SETTINGS_BUNDLE)
 
@@ -639,10 +640,14 @@ describe('cache registry — L1 memory tier', () => {
 
   it('wipeCacheForRestore drops every memory entry', async () => {
     await set('sitemap', { settingsRevision: 'rev' }, ['cat'])
+    const rpcLoader = vi.fn(async () => 'filled')
+    await rpcCacheStore().getOrSet('rpc-restore-probe', rpcLoader, { tags: ['content'] })
 
     await wipeCacheForRestore()
 
     await expect(get('sitemap', { settingsRevision: 'rev' })).resolves.toBeNull()
     expect(fileStoreMock.wipeCache).toHaveBeenCalledTimes(1)
+    await rpcCacheStore().getOrSet('rpc-restore-probe', rpcLoader, { tags: ['content'] })
+    expect(rpcLoader).toHaveBeenCalledTimes(2)
   })
 })

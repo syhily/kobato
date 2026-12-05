@@ -6,6 +6,7 @@ import { bootDatabase, getDatabaseHandle } from '@kobato/server/bootstrap/db-lif
 import { wipeCache } from '@kobato/server/infra/cache/file-store'
 import { __resetMemoryCacheForTests } from '@kobato/server/infra/cache/memory-store'
 import { resetCacheCounterMemo } from '@kobato/server/infra/cache/registry'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { sql } from 'drizzle-orm'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -73,6 +74,7 @@ export async function clearAllTables(db: Database): Promise<void> {
   await wipeCache()
   __resetMemoryCacheForTests()
   resetCacheCounterMemo()
+  resetRpcCacheStore()
 }
 
 await ensureTestDatabase()

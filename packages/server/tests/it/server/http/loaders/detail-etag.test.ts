@@ -15,6 +15,7 @@ import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
@@ -322,17 +323,20 @@ describe('detail representation ETags', () => {
     const base = await readPost('etag-post')
 
     await seedPost('sidebar-filler')
+    resetRpcCacheStore()
     const withSidebar = await readPost('etag-post', { ifNoneMatch: base.etag! })
     expect(withSidebar.kind).toBe('ok')
     expect(withSidebar.etag).not.toBe(base.etag)
 
     const metricWhere = and(eq(metricTable.type, 'post'), eq(metricTable.ownerId, postId))
     await sqliteOf(db).update(metricTable).set({ voteUp: 4 }).where(metricWhere)
+    resetRpcCacheStore()
     const withLikes = await readPost('etag-post', { ifNoneMatch: withSidebar.etag! })
     expect(withLikes.kind).toBe('ok')
     expect(withLikes.etag).not.toBe(withSidebar.etag)
 
     await sqliteOf(db).update(metricTable).set({ publicId: randomUUID() }).where(metricWhere)
+    resetRpcCacheStore()
     const withNewKey = await readPost('etag-post', { ifNoneMatch: withLikes.etag! })
     expect(withNewKey.kind).toBe('ok')
     expect(withNewKey.etag).not.toBe(withLikes.etag)
@@ -348,6 +352,7 @@ describe('detail representation ETags', () => {
     const base = await readPost('etag-post-comments', { settings: bundle, localization })
 
     await seedComment(postId)
+    resetRpcCacheStore()
     const afterReply = await readPost('etag-post-comments', {
       ifNoneMatch: base.etag!,
       settings: bundle,
@@ -369,6 +374,7 @@ describe('detail representation ETags', () => {
     const base = await readPost('etag-post-comment-edit', { settings: bundle, localization })
 
     await updateCommentBodyAndContent(db, commentId, 'after moderation', 'after moderation')
+    resetRpcCacheStore()
     const afterEdit = await readPost('etag-post-comment-edit', {
       ifNoneMatch: base.etag!,
       settings: bundle,
@@ -474,6 +480,7 @@ describe('detail representation ETags', () => {
       .values({ type: 'page', ownerId: pageId, revisionNo: 2, status: 'published', body: [] })
       .returning({ id: contentTable.id })
     await sqliteOf(db).update(pageTable).set({ publishedRevisionId: revisions[0]!.id }).where(eq(pageTable.id, pageId))
+    resetRpcCacheStore()
 
     const republished = await readPage('etag-page', { ifNoneMatch: base.etag! })
     expect(republished.kind).toBe('ok')

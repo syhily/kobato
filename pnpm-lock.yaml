@@ -333,6 +333,9 @@ catalogs:
     '@orpc/contract':
       specifier: ^2.0.0-beta.55
       version: 2.0.0-beta.55
+    '@orpc/experimental-cache':
+      specifier: ^2.0.0-beta.55
+      version: 2.0.0-beta.55
     '@orpc/opentelemetry':
       specifier: ^2.0.0-beta.55
       version: 2.0.0-beta.55
@@ -1622,6 +1625,9 @@ importers:
       '@orpc/contract':
         specifier: 'catalog:'
         version: 2.0.0-beta.55
+      '@orpc/experimental-cache':
+        specifier: 'catalog:'
+        version: 2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.5))(@tanstack/query-core@5.108.5)
       '@orpc/opentelemetry':
         specifier: 'catalog:'
         version: 2.0.0-beta.55(@opentelemetry/api@1.10.0)(@opentelemetry/instrumentation@0.302.0(@opentelemetry/api@1.10.0))
@@ -3454,6 +3460,40 @@ packages:
 
   '@orpc/contract@2.0.0-beta.55':
     resolution: {integrity: sha512-94P7NoggJnyGeSlVoBdhleUikdvRKc0EqHmAJJY+mjVtgxOnVhARoYY6iyBJ80N+4S3dZUfwsT5xg+ef4Dejtg==}
+
+  '@orpc/experimental-cache@2.0.0-beta.55':
+    resolution: {integrity: sha512-Fvvo0kdmHAvtfxbDcfvecrDTqJ1tW7YDlyxrY8lrJiU2qZjoVrwt+YguzCfBEfN1XjMv6m5rf6DfEq8ZFHF9rw==}
+    peerDependencies:
+      '@orpc/tanstack-query': 2.0.0-beta.55
+      '@tanstack/query-core': '>=5.105.0'
+      '@upstash/redis': '>=1.35.6'
+      '@vercel/functions': '>=2.1.0'
+      cacheable: '>=2.5.0'
+      redis: '>=6.0.0'
+    peerDependenciesMeta:
+      '@orpc/tanstack-query':
+        optional: true
+      '@tanstack/query-core':
+        optional: true
+      '@upstash/redis':
+        optional: true
+      '@vercel/functions':
+        optional: true
+      cacheable:
+        optional: true
+      redis:
+        optional: true
+
+  '@orpc/experimental-lock@2.0.0-beta.55':
+    resolution: {integrity: sha512-/WZ5aRJMjAVe0gKYFXYcEQQMGKAhv8/I1lS+yaE8OHnc7urhWsWPTtAipFYvCaw/vgJVVEe09vWuJky4lrMxLw==}
+    peerDependencies:
+      '@upstash/redis': '>=1.35.6'
+      redis: '>=6.0.0'
+    peerDependenciesMeta:
+      '@upstash/redis':
+        optional: true
+      redis:
+        optional: true
 
   '@orpc/json-schema@2.0.0-beta.55':
     resolution: {integrity: sha512-TtYRfrPOdtm5mLdVpFkCcGo2TEqPIxNYfHPZBg2lC60/SU9gFLmjIOTdXsWIYXW2t8/B6DDSBkR3NvnNBCEKEg==}
@@ -8633,6 +8673,28 @@ snapshots:
       '@orpc/client': 2.0.0-beta.55
       '@orpc/shared': 2.0.0-beta.55
       '@standard-schema/spec': 1.1.0
+
+  '@orpc/experimental-cache@2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.5))(@tanstack/query-core@5.108.5)':
+    dependencies:
+      '@orpc/client': 2.0.0-beta.55
+      '@orpc/experimental-lock': 2.0.0-beta.55
+      '@orpc/server': 2.0.0-beta.55
+      '@orpc/shared': 2.0.0-beta.55
+      '@standard-server/core': 0.16.0
+    optionalDependencies:
+      '@orpc/tanstack-query': 2.0.0-beta.55(@tanstack/query-core@5.108.5)
+      '@tanstack/query-core': 5.108.5
+    transitivePeerDependencies:
+      - crossws
+      - fastify
+
+  '@orpc/experimental-lock@2.0.0-beta.55':
+    dependencies:
+      '@orpc/server': 2.0.0-beta.55
+      '@orpc/shared': 2.0.0-beta.55
+    transitivePeerDependencies:
+      - crossws
+      - fastify
 
   '@orpc/json-schema@2.0.0-beta.55':
     dependencies:

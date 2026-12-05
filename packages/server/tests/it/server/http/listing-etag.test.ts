@@ -9,6 +9,7 @@ import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -203,6 +204,7 @@ describe('listing representation ETags — a changed representation is 200', () 
     const base = await read<OkListing>('/public/content/home', {})
 
     await seedPost({ slug: 'second', firstPublishedAt: new Date('2026-02-01') })
+    resetRpcCacheStore()
     const after = await read<OkListing>('/public/content/home', { ifNoneMatch: base.etag })
 
     expect(after.kind).toBe('ok')
@@ -237,6 +239,7 @@ describe('listing representation ETags — a changed representation is 200', () 
     const base = await read<OkListing>('/public/content/posts/list', { scope: { type: 'category', slug: 'general' } })
 
     await sqliteOf(db).update(categoryTable).set({ name: 'renamed' }).where(eq(categoryTable.id, categoryId))
+    resetRpcCacheStore()
     const after = await read<OkListing>('/public/content/posts/list', {
       scope: { type: 'category', slug: 'general' },
       ifNoneMatch: base.etag,
@@ -318,6 +321,7 @@ describe('listing representation ETags — redirects and page views', () => {
     expect(trackPageView).toHaveBeenCalledTimes(1)
 
     await seedPost({ slug: 'second', firstPublishedAt: new Date('2026-02-01') })
+    resetRpcCacheStore()
     await read<OkListing>('/public/content/home', { ifNoneMatch: first.etag })
     expect(trackPageView).toHaveBeenCalledTimes(2)
   })

@@ -22,6 +22,7 @@ import { loadHomeData } from '@kobato/server/http/loaders/home'
 import { listingLoader } from '@kobato/server/http/loaders/listing'
 import { searchLoader } from '@kobato/server/http/loaders/search'
 import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { LISTING_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
 import {
   etagHeaderMatches,
   listingCalendarDay,
@@ -122,57 +123,65 @@ async function scopedPostsListing({
 
 const home = impl.home.handler(async ({ input, context }) => {
   return runListing(context, input.ifNoneMatch, () =>
-    loadHomeData({
-      db: context.db,
-      session: context.session,
-      num: input.num,
-      locale: context.localization.locale,
-      settings: context.settings,
-      revision: context.localization.revisions.listing,
-    }),
+    rpcReadCache(context, 'listing', ['content.home', input.num ?? null], LISTING_READ_CACHE, () =>
+      loadHomeData({
+        db: context.db,
+        session: context.session,
+        num: input.num,
+        locale: context.localization.locale,
+        settings: context.settings,
+        revision: context.localization.revisions.listing,
+      }),
+    ),
   )
 })
 
 const postsList = impl.postsList.handler(async ({ input, context }) => {
   const db = context.db
 
-  if (input.scope.type === 'tag') {
-    const tag = await findTagBySlug(db, input.scope.slug)
-    if (!tag) {
-      contentNotFound()
-    }
-
-    return runListing(context, input.ifNoneMatch, () =>
-      scopedPostsListing({
-        db,
-        num: input.num,
-        filters: { includeHidden: true, includeScheduled: false, tag: tag.name },
-        rootPath: `/tags/${tag.slug}`,
-        title: tag.name,
-        locale: context.localization.locale,
-        settings: context.settings,
-        ogImageUrl: tag.ogImage || undefined,
-      }),
-    )
-  }
-
-  const category = await findCategoryBySlug(db, input.scope.slug)
-  if (!category) {
-    contentNotFound()
-  }
-
   return runListing(context, input.ifNoneMatch, () =>
-    scopedPostsListing({
-      db,
-      num: input.num,
-      filters: { includeHidden: true, includeScheduled: false, categoryId: category.id },
-      rootPath: `/cats/${category.slug}`,
-      title: category.name,
-      description: category.description,
-      locale: context.localization.locale,
-      settings: context.settings,
-      ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
-    }),
+    rpcReadCache(
+      context,
+      'listing',
+      ['content.posts.list', input.scope.type, input.scope.slug, input.num ?? null],
+      LISTING_READ_CACHE,
+      async () => {
+        if (input.scope.type === 'tag') {
+          const tag = await findTagBySlug(db, input.scope.slug)
+          if (!tag) {
+            contentNotFound()
+          }
+
+          return scopedPostsListing({
+            db,
+            num: input.num,
+            filters: { includeHidden: true, includeScheduled: false, tag: tag.name },
+            rootPath: `/tags/${tag.slug}`,
+            title: tag.name,
+            locale: context.localization.locale,
+            settings: context.settings,
+            ogImageUrl: tag.ogImage || undefined,
+          })
+        }
+
+        const category = await findCategoryBySlug(db, input.scope.slug)
+        if (!category) {
+          contentNotFound()
+        }
+
+        return scopedPostsListing({
+          db,
+          num: input.num,
+          filters: { includeHidden: true, includeScheduled: false, categoryId: category.id },
+          rootPath: `/cats/${category.slug}`,
+          title: category.name,
+          description: category.description,
+          locale: context.localization.locale,
+          settings: context.settings,
+          ogImageUrl: category.og ?? `/images/og/cats/${category.slug}.png`,
+        })
+      },
+    ),
   )
 })
 
@@ -194,24 +203,28 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
 })
 
 const categoriesList = impl.categoriesList.handler(async ({ input, context }) => {
-  return runListingPayload(context, input.ifNoneMatch, async () => ({
-    categories: await listAllCategories(context.db),
-  }))
+  return runListingPayload(context, input.ifNoneMatch, () =>
+    rpcReadCache(context, 'listing', ['content.categories.list'], LISTING_READ_CACHE, async () => ({
+      categories: await listAllCategories(context.db),
+    })),
+  )
 })
 
 const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, context }) => {
-  return runListingPayload(context, input.ifNoneMatch, async () => {
-    const db = context.db
-    const listingNowIso = new Date().toISOString()
-    const rawPosts = await listClientPosts(db, { includeHidden: true, includeScheduled: false, limit: 10_000 })
-    const posts = rawPosts.map(toListingPostCard)
-    const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
-      likes: true,
-      views: true,
-      comments: false,
-    })
-    return { resolvedPosts, listingNowIso }
-  })
+  return runListingPayload(context, input.ifNoneMatch, () =>
+    rpcReadCache(context, 'listing', ['content.archives'], LISTING_READ_CACHE, async () => {
+      const db = context.db
+      const listingNowIso = new Date().toISOString()
+      const rawPosts = await listClientPosts(db, { includeHidden: true, includeScheduled: false, limit: 10_000 })
+      const posts = rawPosts.map(toListingPostCard)
+      const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
+        likes: true,
+        views: true,
+        comments: false,
+      })
+      return { resolvedPosts, listingNowIso }
+    }),
+  )
 })
 
 export const contentListingsRouter = impl.router({

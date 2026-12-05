@@ -7,6 +7,7 @@ import { session } from '@kobato/db/sqlite/schema/session'
 import { clearAdminCache, getAdminCacheStats } from '@kobato/server/infra/cache/admin-ops'
 import { countEntryFiles, readGeneration, resolveCacheRoot, setItem } from '@kobato/server/infra/cache/file-store'
 import { bumpCounter, get, getCounter, set, through } from '@kobato/server/infra/cache/registry'
+import { rpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { readdir, stat } from 'node:fs/promises'
@@ -158,6 +159,16 @@ describe('service: cache admin', () => {
     expect(await countEntryFiles('avatar')).toBe(0)
     expect(await countEntryFiles('calendar')).toBe(0)
     expect(result.refreshedStats.reserved.find((bucket) => bucket.id === 'session')?.keyCount).toBe(1)
+  })
+
+  it('clearing all buckets also resets the rpc read cache', async () => {
+    const loader = vi.fn(async () => ({ value: 1 }))
+    await rpcCacheStore().getOrSet('rpc-admin-clear', loader, { tags: ['content'] })
+
+    await clearAdminCache(db, 'all')
+
+    await rpcCacheStore().getOrSet('rpc-admin-clear', loader, { tags: ['content'] })
+    expect(loader).toHaveBeenCalledTimes(2)
   })
 
   it.each([0, 1])(

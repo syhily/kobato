@@ -26,6 +26,7 @@ import {
   setMemoryItem,
   wipeMemoryCache,
 } from '@kobato/server/infra/cache/memory-store'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { getLogger } from '@kobato/server/infra/logger'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
@@ -423,6 +424,7 @@ export function isCounterBucket(id: CacheBucketId): boolean {
 
 export async function wipeCacheForRestore(): Promise<void> {
   wipeMemoryCache()
+  resetRpcCacheStore()
   try {
     await wipeFileCache()
   } finally {

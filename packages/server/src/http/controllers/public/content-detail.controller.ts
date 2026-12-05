@@ -1,4 +1,6 @@
+import type { ContentRedirectSignal, PageDetailPayload, PostDetailPayload } from '@kobato/api/contracts/public/content'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
+import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -13,16 +15,26 @@ import { loadPagePreview } from '@kobato/server/http/loaders/page-preview'
 import { loadPostPreview } from '@kobato/server/http/loaders/post-detail'
 import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/loaders/sidebar-select'
 import { implementPublic } from '@kobato/server/http/orpc-base'
+import { DETAIL_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
 import { etagHeaderMatches, pageEtag, postEtag, representationFromLocalization } from '@kobato/server/infra/http/etag'
 
 const impl = implementPublic(contentDetailContract)
 
-const postBySlug = impl.postBySlug.handler(async ({ input, context }) => {
+interface CachedDetailEntry<T> {
+  etag: string | null
+  payload: T
+  target: EntityTarget
+}
+
+async function loadPostDetailEntry(
+  context: HandlerContext,
+  slug: string,
+): Promise<ContentRedirectSignal | CachedDetailEntry<PostDetailPayload>> {
   const db = context.db
 
   const preview = await loadPostPreview({
     db,
-    slug: input.slug,
+    slug,
     viewer: context.viewer,
   })
   if (isContentRedirectSignal(preview)) {
@@ -46,7 +58,7 @@ const postBySlug = impl.postBySlug.handler(async ({ input, context }) => {
     loadDetailCritical(context, target),
   ])
 
-  const payload = {
+  const payload: PostDetailPayload = {
     post: preview.post,
     bodyHtml,
     visibleTags,
@@ -67,22 +79,37 @@ const postBySlug = impl.postBySlug.handler(async ({ input, context }) => {
         })
       : null
 
-  if (etag !== null && etagHeaderMatches(input.ifNoneMatch, etag)) {
-    return { kind: 'not-modified' as const, etag }
+  return { etag, payload, target }
+}
+
+const postBySlug = impl.postBySlug.handler(async ({ input, context }) => {
+  const entry = await rpcReadCache(context, 'detail', ['content.posts.bySlug', input.slug], DETAIL_READ_CACHE, () =>
+    loadPostDetailEntry(context, input.slug),
+  )
+  if (isContentRedirectSignal(entry)) {
+    return entry
   }
 
-  trackDetailPageView(context, target)
+  if (entry.etag !== null && etagHeaderMatches(input.ifNoneMatch, entry.etag)) {
+    return { kind: 'not-modified' as const, etag: entry.etag }
+  }
 
-  return { kind: 'ok' as const, etag, payload }
+  trackDetailPageView(context, entry.target)
+
+  return { kind: 'ok' as const, etag: entry.etag, payload: entry.payload }
 })
 
-const pageBySlug = impl.pageBySlug.handler(async ({ input, context }) => {
+async function loadPageDetailEntry(
+  context: HandlerContext,
+  slug: string,
+  wantsDraftPreview: boolean,
+): Promise<ContentRedirectSignal | CachedDetailEntry<PageDetailPayload>> {
   const db = context.db
 
   const preview = await loadPagePreview({
     db,
-    slug: input.slug,
-    wantsDraftPreview: input.draft === true,
+    slug,
+    wantsDraftPreview,
     viewer: context.viewer,
   })
   if (isContentRedirectSignal(preview)) {
@@ -97,7 +124,7 @@ const pageBySlug = impl.pageBySlug.handler(async ({ input, context }) => {
     loadDetailCritical(context, target),
   ])
 
-  const payload = {
+  const payload: PageDetailPayload = {
     page: preview.page,
     bodyHtml,
     friends,
@@ -117,13 +144,28 @@ const pageBySlug = impl.pageBySlug.handler(async ({ input, context }) => {
         })
       : null
 
-  if (etag !== null && etagHeaderMatches(input.ifNoneMatch, etag)) {
-    return { kind: 'not-modified' as const, etag }
+  return { etag, payload, target }
+}
+
+const pageBySlug = impl.pageBySlug.handler(async ({ input, context }) => {
+  const entry = await rpcReadCache(
+    context,
+    'detail',
+    ['content.pages.bySlug', input.slug, input.draft ?? false],
+    DETAIL_READ_CACHE,
+    () => loadPageDetailEntry(context, input.slug, input.draft === true),
+  )
+  if (isContentRedirectSignal(entry)) {
+    return entry
   }
 
-  trackDetailPageView(context, target)
+  if (entry.etag !== null && etagHeaderMatches(input.ifNoneMatch, entry.etag)) {
+    return { kind: 'not-modified' as const, etag: entry.etag }
+  }
 
-  return { kind: 'ok' as const, etag, payload }
+  trackDetailPageView(context, entry.target)
+
+  return { kind: 'ok' as const, etag: entry.etag, payload: entry.payload }
 })
 
 export const contentDetailRouter = impl.router({

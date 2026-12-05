@@ -22,6 +22,8 @@ import { listTagNamesForPost } from '@kobato/server/domains/posts/services/taxon
 import { makeContentEntityVerbs } from '@kobato/server/http/controllers/admin/content-shared'
 import { makeRevisionRouter } from '@kobato/server/http/controllers/admin/revision-shared'
 import { implementAuthor } from '@kobato/server/http/orpc-base'
+import { CONTENT_CACHE_TAG, rpcCacheContext } from '@kobato/server/http/rpc-cache'
+import { revalidate } from '@orpc/experimental-cache'
 
 const impl = implementAuthor(adminPostsContract)
 
@@ -38,11 +40,20 @@ const verbs = makeContentEntityVerbs({
   projectUnpublish: (post) => ({ post }),
 })
 
-const remove = impl.delete.handler(verbs.delete)
+const remove = impl.delete
+  .use(rpcCacheContext)
+  .use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
+  .handler(verbs.delete)
 
-const restore = impl.restore.handler(verbs.restore)
+const restore = impl.restore
+  .use(rpcCacheContext)
+  .use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
+  .handler(verbs.restore)
 
-const unpublish = impl.unpublish.handler(verbs.unpublish)
+const unpublish = impl.unpublish
+  .use(rpcCacheContext)
+  .use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
+  .handler(verbs.unpublish)
 
 const { saveDraft, publishLatest } = makeRevisionRouter({
   impl,
@@ -55,27 +66,30 @@ const { saveDraft, publishLatest } = makeRevisionRouter({
   passViewerToSaveBody: true,
 })
 
-const upsertMeta = impl.upsertMeta.handler(async ({ input, context }) => {
-  const meta = {
-    ...metaWriteInputFromWire(input),
-    visible: input.visible,
-    categoryId: input.categoryId,
-    tags: input.tags,
-    alias: input.alias,
-    pinnedAt: metaDateFromWire(input.pinnedAt),
-  }
-  const sessionUserId = idFromString(context.viewer.id)
-  const post =
-    input.id === undefined
-      ? await postMutations.create(context.db, meta, sessionUserId, context.viewer)
-      : await postMutations.update(context.db, { ...meta, id: idFromString(input.id) }, context.viewer)
-  recordAuditEventFromContext(context, {
-    action: input.id === undefined ? 'post_created' : 'post_meta_updated',
-    resourceType: 'post',
-    resourceId: post.id,
+const upsertMeta = impl.upsertMeta
+  .use(rpcCacheContext)
+  .use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
+  .handler(async ({ input, context }) => {
+    const meta = {
+      ...metaWriteInputFromWire(input),
+      visible: input.visible,
+      categoryId: input.categoryId,
+      tags: input.tags,
+      alias: input.alias,
+      pinnedAt: metaDateFromWire(input.pinnedAt),
+    }
+    const sessionUserId = idFromString(context.viewer.id)
+    const post =
+      input.id === undefined
+        ? await postMutations.create(context.db, meta, sessionUserId, context.viewer)
+        : await postMutations.update(context.db, { ...meta, id: idFromString(input.id) }, context.viewer)
+    recordAuditEventFromContext(context, {
+      action: input.id === undefined ? 'post_created' : 'post_meta_updated',
+      resourceType: 'post',
+      resourceId: post.id,
+    })
+    return { post }
   })
-  return { post }
-})
 
 const listRevisions = impl.listRevisions.handler(verbs.listRevisions)
 

@@ -10,6 +10,7 @@ import {
   snapshotAllBuckets,
   snapshotReservedBuckets,
 } from '@kobato/server/infra/cache/buckets'
+import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
 export async function getAdminCacheStats(db: Database): Promise<AdminCacheStatsDto> {
@@ -21,6 +22,7 @@ export async function getAdminCacheStats(db: Database): Promise<AdminCacheStatsD
 export async function clearAdminCache(db: Database, target: ClearCacheTarget): Promise<ClearCacheResultDto> {
   if (target === 'all') {
     const removed = await clearAllBuckets()
+    resetRpcCacheStore()
     const cleared = getCacheBuckets().map((bucket) => ({
       bucketId: bucket.id,
       label: bucket.label,

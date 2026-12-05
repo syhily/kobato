@@ -46,6 +46,7 @@
     "@opentelemetry/sdk-trace": "catalog:",
     "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
+    "@orpc/experimental-cache": "catalog:",
     "@orpc/opentelemetry": "catalog:",
     "@orpc/ratelimit": "catalog:",
     "@orpc/server": "catalog:",
