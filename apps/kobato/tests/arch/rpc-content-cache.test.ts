@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const PROJECT_ROOT = process.cwd()
 const CONTROLLERS = 'packages/server/src/http/controllers'
+const HTTP = 'packages/server/src/http'
 
 function readSource(rel: string): string {
   return readFileSync(join(PROJECT_ROOT, rel), 'utf-8')
@@ -13,7 +14,16 @@ function countOccurrences(source: string, needle: string): number {
   return source.split(needle).length - 1
 }
 
-const REVALIDATED_WRITERS: [string, number][] = [
+function httpSources(dir: string): { rel: string; source: string }[] {
+  return readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+    .map((entry) => {
+      const rel = join(entry.parentPath, entry.name)
+      return { rel, source: readSource(rel) }
+    })
+}
+
+const CONTENT_WRITERS: [string, number][] = [
   [`${CONTROLLERS}/admin/posts.controller.ts`, 4],
   [`${CONTROLLERS}/admin/pages.controller.ts`, 4],
   [`${CONTROLLERS}/admin/categories.controller.ts`, 3],
@@ -23,10 +33,18 @@ const REVALIDATED_WRITERS: [string, number][] = [
 ]
 
 describe('rpc content cache wiring', () => {
-  it.each(REVALIDATED_WRITERS)('%s revalidates the content tag on %i write procedures', (rel, count) => {
-    const source = readSource(rel)
-    expect(countOccurrences(source, '.use(rpcCacheContext)')).toBe(count)
-    expect(countOccurrences(source, 'revalidate({ tags: [CONTENT_CACHE_TAG] })')).toBe(count)
+  it.each(CONTENT_WRITERS)('%s crosses the contentWrite seam on %i write procedures', (rel, count) => {
+    expect(countOccurrences(readSource(rel), '.use(contentWrite)')).toBe(count)
+  })
+
+  it('contentWrite is the only composer under http/ — no module restates the cache middlewares', () => {
+    for (const { rel, source } of httpSources(HTTP)) {
+      if (rel === `${HTTP}/rpc-cache.ts`) {
+        continue
+      }
+      expect(source, rel).not.toContain('rpcCacheContext')
+      expect(source, rel).not.toContain('revalidate(')
+    }
   })
 
   it('draft saves never revalidate the public read cache', () => {

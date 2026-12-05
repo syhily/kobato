@@ -6,6 +6,7 @@ import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { rpcCacheStore, rpcCacheWaitUntil } from '@kobato/server/infra/cache/rpc-store'
 import { listingRepresentation, representationFromLocalization } from '@kobato/server/infra/http/etag'
+import { revalidate } from '@orpc/experimental-cache'
 import { os } from '@orpc/server'
 
 export const CONTENT_CACHE_TAG = 'content'
@@ -17,7 +18,7 @@ export interface RpcCacheContextExtra {
 
 const base = os.$context<HandlerContext>()
 
-export const rpcCacheContext = base.middleware(({ next }) =>
+const rpcCacheContext = base.middleware(({ next }) =>
   next({
     context: {
       'cache/store': rpcCacheStore(),
@@ -25,6 +26,8 @@ export const rpcCacheContext = base.middleware(({ next }) =>
     } satisfies RpcCacheContextExtra,
   }),
 )
+
+export const contentWrite = rpcCacheContext.use(revalidate({ tags: [CONTENT_CACHE_TAG] }))
 
 export interface RpcReadCachePolicy {
   tags: readonly [string, ...string[]]

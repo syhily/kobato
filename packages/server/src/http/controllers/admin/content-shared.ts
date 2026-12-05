@@ -23,30 +23,40 @@ type ContentEntityVerbHandler<TInput, TOutput> = ProcedureHandler<
   ORPCErrorConstructorMap<KobatoProcedureErrors>
 >
 
-export interface ContentEntityVerbs<TAdminDto extends object, TKey extends string> {
+export interface ContentEntityVerbs<
+  TWireInput extends { id?: string },
+  TAdminDto extends { id: string },
+  TKey extends string,
+> {
   delete: ContentEntityVerbHandler<{ id: string }, void>
   restore: ContentEntityVerbHandler<{ id: string }, ContentRestoreResult>
   unpublish: ContentEntityVerbHandler<{ id: string }, { [K in TKey]: TAdminDto }>
   listRevisions: ContentEntityVerbHandler<{ id: string }, { revisions: AdminRevisionDto[] }>
+  upsertMeta: ContentEntityVerbHandler<TWireInput, { [K in TKey]: TAdminDto }>
 }
 
 export interface MakeContentEntityVerbsOptions<
+  TWireInput extends { id?: string },
   TInput extends UpsertMetaInputBase,
-  TAdminDto extends object,
+  TAdminDto extends { id: string },
   TKey extends string,
 > {
   mutations: EntityMutations<TInput, TAdminDto>
   listRevisionsForAdmin: (db: Database, id: number, viewer?: ViewerIdentity) => Promise<AdminRevisionDto[]>
   passViewer: boolean
-  projectUnpublish: (dto: TAdminDto) => { [K in TKey]: TAdminDto }
+  project: (dto: TAdminDto) => { [K in TKey]: TAdminDto }
+  metaFromWire: (input: TWireInput) => TInput
 }
 
 export function makeContentEntityVerbs<
+  TWireInput extends { id?: string },
   TInput extends UpsertMetaInputBase,
-  TAdminDto extends object,
+  TAdminDto extends { id: string },
   TKey extends string,
->(options: MakeContentEntityVerbsOptions<TInput, TAdminDto, TKey>): ContentEntityVerbs<TAdminDto, TKey> {
-  const { mutations, listRevisionsForAdmin, passViewer, projectUnpublish } = options
+>(
+  options: MakeContentEntityVerbsOptions<TWireInput, TInput, TAdminDto, TKey>,
+): ContentEntityVerbs<TWireInput, TAdminDto, TKey> {
+  const { mutations, listRevisionsForAdmin, passViewer, project, metaFromWire } = options
   const { entityType } = mutations
   const viewerOf = (context: ContentEntityVerbContext): ViewerIdentity | undefined =>
     passViewer ? context.viewer : undefined
@@ -88,11 +98,25 @@ export function makeContentEntityVerbs<
         resourceType: entityType,
         resourceId: input.id,
       })
-      return projectUnpublish(dto)
+      return project(dto)
     },
     listRevisions: async ({ context, input }) => {
       const revisions = await listRevisionsForAdmin(context.db, idFromString(input.id), viewerOf(context))
       return { revisions }
+    },
+    upsertMeta: async ({ context, input }) => {
+      const meta = metaFromWire(input)
+      const sessionUserId = idFromString(context.viewer.id)
+      const dto =
+        input.id === undefined
+          ? await mutations.create(context.db, meta, sessionUserId, viewerOf(context))
+          : await mutations.update(context.db, { ...meta, id: idFromString(input.id) }, viewerOf(context))
+      recordAuditEventFromContext(context, {
+        action: input.id === undefined ? `${entityType}_created` : `${entityType}_meta_updated`,
+        resourceType: entityType,
+        resourceId: dto.id,
+      })
+      return project(dto)
     },
   }
 }

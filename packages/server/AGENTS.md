@@ -116,9 +116,9 @@ static-asset `cache` middleware; there is no per-request dynamic CSP — kobato 
   representation revision, and the site calendar day (midnight rotation stays exact), tagged `content`, TTL 60 s
   (listings carry a 120 s stale-while-revalidate window), bypassed for signed-in viewers; page-view tracking and the
   ETag/304 decision stay OUTSIDE the cached segment, and search, bootstrap, and comments never enter it.
-  Content-mutating admin procedures (post/page delete/restore/unpublish/ upsertMeta, `publishLatest` — never `saveDraft`
-  — and the taxonomy/friend writes) revalidate the `content` tag through oRPC's `revalidate` middleware over the
-  `rpcCacheContext`-injected store, and `wipeCacheForRestore` plus the admin clear-all reset it
+  Content-mutating admin procedures (post/page delete/restore/unpublish/upsertMeta, `publishLatest` — never `saveDraft`
+  — and the taxonomy/friend writes) cross the one `contentWrite` seam from `http/rpc-cache.ts`, which injects the cache
+  store and revalidates the `content` tag, and `wipeCacheForRestore` plus the admin clear-all reset it
   (`apps/kobato/tests/arch/rpc-content-cache.test.ts`). The `through()` bucket cache is untouched.
 - `buildCspHeader` (`@kobato/api/floor/settings/csp`) is the single CSP builder and never widens `connect-src`; the
   OpenObserve origin appears in no policy, document, or CORS entry — the browser RUM relays through sayaka's same-origin

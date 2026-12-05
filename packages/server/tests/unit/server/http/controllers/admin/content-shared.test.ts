@@ -22,6 +22,11 @@ interface FakeEntity {
   title: string
 }
 
+interface FakeWireInput {
+  id?: string
+  title: string
+}
+
 const entity: FakeEntity = { id: '7', title: 'Seeded' }
 
 function fakeMutations(
@@ -38,25 +43,35 @@ function fakeMutations(
   }
 }
 
+function fakeDomainInput(input: FakeWireInput): UpsertMetaInputBase {
+  return { title: input.title, summary: '', cover: '', og: null }
+}
+
 function makeVerbs(
   overrides: Partial<{
     mutations: EntityMutations<UpsertMetaInputBase, FakeEntity>
     passViewer: boolean
     listRevisionsForAdmin: () => Promise<AdminRevisionDto[]>
   }> = {},
-): ContentEntityVerbs<FakeEntity, 'post'> {
+): ContentEntityVerbs<FakeWireInput, FakeEntity, 'post'> {
   return makeContentEntityVerbs({
     mutations: overrides.mutations ?? fakeMutations(),
     listRevisionsForAdmin: overrides.listRevisionsForAdmin ?? (async () => []),
     passViewer: overrides.passViewer ?? true,
-    projectUnpublish: (published) => ({ post: published }),
+    project: (published) => ({ post: published }),
+    metaFromWire: fakeDomainInput,
   })
 }
 
-type VerbOptions = Parameters<ContentEntityVerbs<FakeEntity, 'post'>['delete']>[0]
+type VerbOptions = Parameters<ContentEntityVerbs<FakeWireInput, FakeEntity, 'post'>['delete']>[0]
+type UpsertVerbOptions = Parameters<ContentEntityVerbs<FakeWireInput, FakeEntity, 'post'>['upsertMeta']>[0]
 
 function verbOptions(context: HandlerContext, input: { id: string }): VerbOptions {
   return unsafeCast<VerbOptions>({ context, input })
+}
+
+function upsertVerbOptions(context: HandlerContext, input: FakeWireInput): UpsertVerbOptions {
+  return unsafeCast<UpsertVerbOptions>({ context, input })
 }
 
 function slugConflictWarning(): ErrorMessageDescriptor {
@@ -211,14 +226,65 @@ describe('makeContentEntityVerbs.listRevisions', () => {
   })
 })
 
+describe('makeContentEntityVerbs.upsertMeta', () => {
+  it('creates through the mapped wire input, passes the viewer, and audits the created action', async () => {
+    const create = vi.fn(async () => entity)
+    const update = vi.fn(async () => entity)
+    const verbs = makeVerbs({ mutations: fakeMutations({ create, update }) })
+    const context = makeAuthedCtx({ userId: '3' })
+
+    const result = await verbs.upsertMeta(upsertVerbOptions(context, { title: 'Seeded' }), { title: 'Seeded' })
+
+    expect(result).toEqual({ post: entity })
+    expect(create).toHaveBeenCalledExactlyOnceWith(
+      context.db,
+      { title: 'Seeded', summary: '', cover: '', og: null },
+      3,
+      context.viewer,
+    )
+    expect(update).not.toHaveBeenCalled()
+    expect(recordAuditEventFromContext).toHaveBeenCalledExactlyOnceWith(context, {
+      action: 'post_created',
+      resourceType: 'post',
+      resourceId: '7',
+    })
+  })
+
+  it('updates with the parsed wire id and audits the meta-updated action for the entity type', async () => {
+    const create = vi.fn(async () => entity)
+    const update = vi.fn(async () => entity)
+    const verbs = makeVerbs({ mutations: fakeMutations({ create, update, entityType: 'page' }) })
+    const context = makeAuthedCtx({ userId: '3' })
+
+    const result = await verbs.upsertMeta(upsertVerbOptions(context, { id: '9', title: 'Seeded' }), {
+      id: '9',
+      title: 'Seeded',
+    })
+
+    expect(result).toEqual({ post: entity })
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      context.db,
+      { title: 'Seeded', summary: '', cover: '', og: null, id: 9 },
+      context.viewer,
+    )
+    expect(create).not.toHaveBeenCalled()
+    expect(recordAuditEventFromContext).toHaveBeenCalledExactlyOnceWith(context, {
+      action: 'page_meta_updated',
+      resourceType: 'page',
+      resourceId: '7',
+    })
+  })
+})
+
 describe('makeContentEntityVerbs viewer passing', () => {
   it('hands no viewer to the mutations when passViewer is off', async () => {
     const remove = vi.fn(async () => ({ deleted: true }))
     const restore = vi.fn(async () => ({ restored: true }))
     const unpublish = vi.fn(async () => entity)
+    const create = vi.fn(async () => entity)
     const listRevisionsForAdmin = vi.fn(async () => [])
     const verbs = makeVerbs({
-      mutations: fakeMutations({ remove, restore, unpublish }),
+      mutations: fakeMutations({ remove, restore, unpublish, create }),
       passViewer: false,
       listRevisionsForAdmin,
     })
@@ -228,10 +294,17 @@ describe('makeContentEntityVerbs viewer passing', () => {
     await verbs.restore(verbOptions(context, { id: '9' }), { id: '9' })
     await verbs.unpublish(verbOptions(context, { id: '9' }), { id: '9' })
     await verbs.listRevisions(verbOptions(context, { id: '9' }), { id: '9' })
+    await verbs.upsertMeta(upsertVerbOptions(context, { title: 'Seeded' }), { title: 'Seeded' })
 
     expect(remove).toHaveBeenCalledExactlyOnceWith(context.db, 9, undefined)
     expect(restore).toHaveBeenCalledExactlyOnceWith(context.db, 9, undefined)
     expect(unpublish).toHaveBeenCalledExactlyOnceWith(context.db, 9, undefined)
     expect(listRevisionsForAdmin).toHaveBeenCalledExactlyOnceWith(context.db, 9, undefined)
+    expect(create).toHaveBeenCalledExactlyOnceWith(
+      context.db,
+      { title: 'Seeded', summary: '', cover: '', og: null },
+      3,
+      undefined,
+    )
   })
 })
