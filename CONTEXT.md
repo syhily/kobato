@@ -160,6 +160,11 @@ re-deriving session / URL / client address in a controller, hand-built audit lit
 anonymous). Permission predicates in `packages/server/src/domains/auth/rbac.ts` take `ViewerIdentity { id, role }`,
 which a `SessionUser` satisfies; audit reads the same shape. _Avoid_: `viewer.userId` (the field is `id`)
 
+**Content read pipeline**: the server-side assembly of one public content read model behind a `public.content.*`
+procedure (`packages/server/src/http/pipelines/`): orchestration over the content, posts, pages, taxonomies and comments
+domains, returning the wire signal union. _Avoid_: loader (React Router's — the front-ends' route loaders), controller
+logic
+
 ## Structure
 
 **Core domain**: one of the language-backed concepts — `content`, `posts`, `pages`, `settings` — whose terms appear

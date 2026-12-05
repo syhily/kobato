@@ -7,16 +7,16 @@ import type { AuditContext } from '@kobato/server/domains/audit/types'
 
 import { SEARCH_KEYWORD_MAX_LENGTH, isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { pagePath, searchRootPath } from '@kobato/server/domains/content/urls'
+import { searchRootPath } from '@kobato/server/domains/content/urls'
 import { getClientPostsWithMetadata, getPostsBySlugs } from '@kobato/server/domains/posts/services/public-query'
 import { searchPostOptions, searchPosts } from '@kobato/server/domains/posts/services/search-query'
 import { toClientPost, toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { parseListingPage } from '@kobato/server/http/loaders/pagination'
+import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
-export interface SearchLoaderOptions {
+export interface SearchPipelineOptions {
   keyword: string | undefined
   num: string | undefined
   locale: AppLocale
@@ -24,9 +24,9 @@ export interface SearchLoaderOptions {
   forceNoindex?: boolean
   auditContext?: AuditContext
 }
-export async function searchLoader(
+export async function searchPipeline(
   db: Database,
-  { keyword, num, locale, settings, forceNoindex = true, auditContext }: SearchLoaderOptions,
+  { keyword, num, locale, settings, forceNoindex = true, auditContext }: SearchPipelineOptions,
 ): Promise<ListingPageLoaderData | ContentRedirectSignal> {
   const listingNowIso = new Date().toISOString()
   const query = keyword?.trim() ?? ''
@@ -52,8 +52,9 @@ export async function searchLoader(
     if (totalPages === 0) {
       return { kind: 'redirect', to: '/', status: 302 }
     }
-    if (pageNum > totalPages) {
-      return { kind: 'redirect', to: pagePath(rootPath, totalPages), status: 302 }
+    const overflow = listingOverflowSignal(num, pageNum, totalPages, rootPath, true)
+    if (overflow !== null) {
+      return overflow
     }
   }
   const hitPosts = await getPostsBySlugs(db, hits, searchPostOptions())

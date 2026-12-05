@@ -18,10 +18,10 @@ import { findCategoryBySlug, listAllCategories } from '@kobato/server/domains/ta
 import { findTagBySlug } from '@kobato/server/domains/taxonomies/tags/service'
 import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
-import { loadHomeData } from '@kobato/server/http/loaders/home'
-import { listingLoader } from '@kobato/server/http/loaders/listing'
-import { searchLoader } from '@kobato/server/http/loaders/search'
 import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { loadHomeData } from '@kobato/server/http/pipelines/home'
+import { listingPipeline } from '@kobato/server/http/pipelines/listing'
+import { searchPipeline } from '@kobato/server/http/pipelines/search'
 import { LISTING_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
 import {
   etagHeaderMatches,
@@ -106,7 +106,7 @@ async function scopedPostsListing({
   settings: BlogSettingsBundle | null
   ogImageUrl?: string
 }) {
-  return listingLoader(db, {
+  return listingPipeline(db, {
     rawNum: num,
     totalPosts: await countPublicPosts(db, filters),
     fetchPage: ({ pageNum, limit, offset }) => listPublicPostCardsPaginated(db, pageNum, limit, { ...filters, offset }),
@@ -192,7 +192,7 @@ const search = impl.use(resourceRateLimit).search.handler(async ({ input, contex
     requestFacts: context.requestFacts,
   }
   return runListing(context, input.ifNoneMatch, () =>
-    searchLoader(context.db, {
+    searchPipeline(context.db, {
       keyword: input.keyword,
       num: input.num,
       locale: context.localization.locale,

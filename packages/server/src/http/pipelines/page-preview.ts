@@ -8,6 +8,7 @@ import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { pageLifecycleAdapter } from '@kobato/server/domains/pages/descriptor'
 import { findPageBySlug } from '@kobato/server/domains/pages/services/public-query'
 import { findPublicPostMetaBySlug } from '@kobato/server/domains/posts/services/single'
+import { toDetailPageShell } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 
 export interface PagePreviewResult {
@@ -63,25 +64,7 @@ export async function loadPagePreview({
     contentNotFound()
   }
 
-  const pageProjection: DetailPageShell = {
-    id: sourcePage.id,
-    slug: sourcePage.slug,
-    title: sourcePage.title,
-    summary: sourcePage.summary,
-    cover: sourcePage.cover,
-    coverThumbhash: sourcePage.coverThumbhash,
-    coverWidth: sourcePage.coverWidth,
-    coverHeight: sourcePage.coverHeight,
-    permalink: sourcePage.permalink,
-    date: sourcePage.date,
-    updated: sourcePage.updated,
-    og: sourcePage.og,
-    comments: sourcePage.comments,
-    toc: sourcePage.toc,
-    showUpdated: sourcePage.showUpdated,
-    contentLanguage: sourcePage.contentLanguage,
-    headings: sourcePage.headings,
-  }
+  const pageProjection = toDetailPageShell(sourcePage)
 
   return {
     page: pageProjection,

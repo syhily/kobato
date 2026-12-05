@@ -9,7 +9,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { getClientPostsWithMetadata } from '@kobato/server/domains/posts/services/public-query'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/loaders/pagination'
+import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { listingSeo } from '@kobato/server/render/seo/listing-seo'
 
 export interface ListingMetadataFlags {
@@ -44,7 +44,7 @@ function calculateTotalPages(postCount: number, pageSize: number, mergeTailThres
   return naturalTotalPage
 }
 
-export async function listingLoader<TExtra = undefined>(
+export async function listingPipeline<TExtra = undefined>(
   db: Database,
   {
     rawNum,

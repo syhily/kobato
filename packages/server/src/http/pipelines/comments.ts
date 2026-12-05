@@ -14,7 +14,7 @@ import {
   parseComments,
 } from '@kobato/server/domains/comments/services/public-query'
 import { ensureCommentPage } from '@kobato/server/domains/comments/services/shared'
-import { loadSidebarData } from '@kobato/server/http/loaders/sidebar'
+import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
 
 function toCommentFormUser(user: SessionUser | undefined): CommentFormUser | undefined {
   if (user === undefined) {

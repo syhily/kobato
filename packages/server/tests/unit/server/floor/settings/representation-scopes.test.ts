@@ -140,7 +140,7 @@ describe('settings/representation-scopes — dependency table', () => {
   it('covers every settings read on a public render surface', () => {
     const roots = [
       'packages/server/src/render',
-      'packages/server/src/http/loaders',
+      'packages/server/src/http/pipelines',
       'apps/sayaka/src/server/site-files.ts',
       'apps/kobato/src/root.tsx',
     ]

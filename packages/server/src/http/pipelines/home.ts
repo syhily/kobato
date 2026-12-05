@@ -13,9 +13,9 @@ import { countPublicPosts, listPublicPostCardsPaginated } from '@kobato/server/d
 import { getCategoryLinks } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { listingLoader } from '@kobato/server/http/loaders/listing'
-import { loadSidebarData } from '@kobato/server/http/loaders/sidebar'
-import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/loaders/sidebar-select'
+import { listingPipeline } from '@kobato/server/http/pipelines/listing'
+import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
+import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/pipelines/sidebar-select'
 
 function homeMergeTailWhenLessThan(homePageSize: number): number {
   return Math.max(0, homePageSize - 2)
@@ -77,7 +77,7 @@ export async function loadHomeData({
   const sidebarPostsPromise = recentPostsEnabled ? selectSidebarPosts(db, sidebarSelection) : Promise.resolve([])
   const tagsPromise = randomTagsEnabled ? listAllTags(db) : Promise.resolve([])
 
-  return listingLoader<HomeExtra>(db, {
+  return listingPipeline<HomeExtra>(db, {
     rawNum: num,
     totalPosts,
     fetchPage: ({ pageNum, limit, offset }) =>

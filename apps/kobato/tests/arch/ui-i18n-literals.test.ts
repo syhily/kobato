@@ -296,7 +296,7 @@ describe('production sources', () => {
         'packages/server/src/http/controllers/public/likes.controller.ts',
         'packages/server/src/http/controllers/admin/audit.controller.ts',
         'packages/server/src/http/controllers/admin/users-admin.controller.ts',
-        'packages/server/src/http/loaders/search.ts',
+        'packages/server/src/http/pipelines/search.ts',
 
         'packages/server/src/domains/analytics/geoip/update.ts',
         'packages/server/src/domains/update/pipeline.ts',

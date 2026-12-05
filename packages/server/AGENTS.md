@@ -27,13 +27,14 @@ never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`
   settings-bundle snapshot store and its readers are `floor/settings/snapshot.ts`; the pure readers that take an
   explicit bundle are the contract's (`@kobato/api/floor/settings/getters`).
 - `infra/*` imports nothing from `domains/`, `http/`, or `render/`; `domains/*` import nothing from `bootstrap/*` —
-  wiring goes through `wire*` seams and background jobs self-register on `infra/job-registry`. Controllers and loaders
+  wiring goes through `wire*` seams and background jobs self-register on `infra/job-registry`. Controllers and pipelines
   orchestrate only — logic stays in `domains/<x>/service.ts`, and their `@kobato/db/*` imports are type-only, never
   values (`apps/kobato/tests/arch/server-layers.test.ts`); `render/*` never persists. A domain's `repos/**` is private
   (`apps/kobato/tests/arch/server-public-surface.test.ts`); domain imports stay acyclic — a cycle resolves through an
   injected parameter wired by the caller. A file belongs to exactly one root.
 - `drizzle-orm` is a test-only devDependency. No barrel `index.ts`, no `*.server.ts` suffix; `*.controller.ts` only for
-  router-owning controllers; every `http/loaders/*.ts` exports a loader.
+  router-owning controllers; every module under `http/pipelines/` is a content read pipeline or a rule the pipelines
+  share.
 - `infra/` conventions live in `src/infra/AGENTS.md`; `src/domains/{backup,storage,fonts,observability}/AGENTS.md` cover
   their domains.
 
@@ -58,8 +59,8 @@ listen socket before spawning its replacement.
 
 ## http/
 
-The perimeter only: the middleware pipeline, the oRPC mount, the controllers, and the loaders. There is no `resources/`
-directory and kobato serves no Hono resource — the `/api` registry is empty and stays empty
+The perimeter only: the middleware pipeline, the oRPC mount, the controllers, and the content pipelines. There is no
+`resources/` directory and kobato serves no Hono resource — the `/api` registry is empty and stays empty
 (`apps/kobato/tests/arch/api-resource-surface.test.ts`).
 `createKobatoApp({ mount?, installGate?, cookieExemptPrefixes? })` runs the pipeline (install gate, CSRF, body limits,
 request context) and hands the app to `mount`; with no mount it is a bare API shell serving `/rpc/*`, `/health`, and
@@ -105,9 +106,9 @@ static-asset `cache` middleware; there is no per-request dynamic CSP — kobato 
   `context.responseHeaders` — never the wire output. CSRF failures surface as FORBIDDEN with `error.api.csrfFailed`.
   `authFlowValidationError` surfaces the first issue carrying an authored catalog id and answers the flow's own copy for
   a Zod default issue (`isZodMessageId`): a tampered request never trades the flow's wording for validation detail.
-- Content loaders orchestrate; pipelines return the wire signal union (`ContentRedirectSignal` for 301/302) and throw
+- The content pipelines orchestrate; they return the wire signal union (`ContentRedirectSignal` for 301/302) and throw
   `ORPCError('NOT_FOUND')` through `http/content-not-found.ts` (`contentNotFound()`, the single definition). Nothing
-  under `domains/**`, `http/loaders/**`, or `http/controllers/**` imports `react-router` or throws a `Response` for
+  under `domains/**`, `http/pipelines/**`, or `http/controllers/**` imports `react-router` or throws a `Response` for
   control flow. A served document records exactly one page view, a 304 never; sidebar "random" widgets are DETERMINISTIC
   per representation (a per-request CSPRNG would break the ETag).
 - The six anonymous document reads (`content.home`, `posts.list`, `categories.list`, `archives`, `posts.bySlug`,

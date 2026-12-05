@@ -5,7 +5,7 @@ import type { AppLocalization } from '@kobato/server/floor/settings/app-localiza
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makePost, makeTag } from '@kobato/api/tests/utils/catalog'
 import { representationRevisionsFor } from '@kobato/server/floor/settings/representation-scopes'
-import { selectSidebarTags, sidebarSelection, sidebarSelectionSeed } from '@kobato/server/http/loaders/sidebar-select'
+import { selectSidebarTags, sidebarSelection, sidebarSelectionSeed } from '@kobato/server/http/pipelines/sidebar-select'
 import { describe, expect, it } from 'vitest'
 
 const SIDEBAR_SETTINGS = TEST_BLOG_SETTINGS_BUNDLE.sidebar!

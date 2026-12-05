@@ -1,20 +1,26 @@
-import type { ContentRedirectSignal, PageDetailPayload, PostDetailPayload } from '@kobato/api/contracts/public/content'
+import type {
+  ContentRedirectSignal,
+  DetailCriticalPayload,
+  PageDetailPayload,
+  PostDetailPayload,
+} from '@kobato/api/contracts/public/content'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { contentDetailContract } from '@kobato/api/rpc/public/content'
+import { trackPageView } from '@kobato/server/domains/analytics/track'
 import { resolveBodyHtml } from '@kobato/server/domains/content/services/body-html'
 import { listAllFriends } from '@kobato/server/domains/friends/service'
 import { selectSidebarPosts } from '@kobato/server/domains/posts/services/featured'
 import { getTagsByNames, listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
-import { loadDetailCritical, trackDetailPageView } from '@kobato/server/http/loaders/detail-critical'
-import { loadPagePreview } from '@kobato/server/http/loaders/page-preview'
-import { loadPostPreview } from '@kobato/server/http/loaders/post-detail'
-import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/loaders/sidebar-select'
 import { implementPublic } from '@kobato/server/http/orpc-base'
+import { loadDetailPageCritical } from '@kobato/server/http/pipelines/comments'
+import { loadPagePreview } from '@kobato/server/http/pipelines/page-preview'
+import { loadPostPreview } from '@kobato/server/http/pipelines/post-detail'
+import { selectSidebarTags, sidebarSelection } from '@kobato/server/http/pipelines/sidebar-select'
 import { DETAIL_READ_CACHE, rpcReadCache } from '@kobato/server/http/rpc-cache'
 import { etagHeaderMatches, pageEtag, postEtag, representationFromLocalization } from '@kobato/server/infra/http/etag'
 
@@ -24,6 +30,17 @@ interface CachedDetailEntry<T> {
   etag: string | null
   payload: T
   target: EntityTarget
+}
+
+function loadDetailCritical(context: HandlerContext, target: EntityTarget): Promise<DetailCriticalPayload> {
+  return loadDetailPageCritical(context.db, context.session, target, context.settings)
+}
+
+function trackDetailPageView(context: HandlerContext, target: EntityTarget): void {
+  trackPageView(context.requestFacts, target, {
+    isAdmin: context.viewer?.role === 'admin',
+    clientAddress: context.clientAddress,
+  })
 }
 
 async function loadPostDetailEntry(

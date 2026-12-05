@@ -4,7 +4,7 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postTable } from '@kobato/db/sqlite/schema/post'
 import { listPublicPostCardsPaginated } from '@kobato/server/domains/posts/services/public-query'
-import { listingLoader } from '@kobato/server/http/loaders/listing'
+import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -55,11 +55,11 @@ function baseArgs(overrides: {
   }
 }
 
-describe('listingLoader', () => {
+describe('listingPipeline', () => {
   it('owns the stable offset when a tail merge expands the final page limit', async () => {
     const fetchPage = vi.fn(async () => [])
 
-    const result = await listingLoader(db, {
+    const result = await listingPipeline(db, {
       ...baseArgs({ rawNum: '2', totalPosts: 13, pageSize: 5, mergeTailWhenLessThan: 4 }),
       fetchPage,
     })
@@ -79,7 +79,7 @@ describe('listingLoader', () => {
       content: { ...content, pagination: { ...content.pagination, posts: 4 } },
     }
 
-    const result = await listingLoader(db, { ...baseArgs({ rawNum: undefined, totalPosts: 13 }), settings: pinned })
+    const result = await listingPipeline(db, { ...baseArgs({ rawNum: undefined, totalPosts: 13 }), settings: pinned })
     if (isContentRedirectSignal(result)) {
       expect.unreachable('expected a listing result, got a redirect signal')
     }
@@ -90,7 +90,7 @@ describe('listingLoader', () => {
   it('serves the merged tail as real rows through the paginated query', async () => {
     await seedLivePosts(13)
 
-    const result = await listingLoader(db, {
+    const result = await listingPipeline(db, {
       ...baseArgs({ rawNum: '2', totalPosts: 13, pageSize: 5, mergeTailWhenLessThan: 4 }),
       fetchPage: ({ pageNum, limit, offset }) =>
         listPublicPostCardsPaginated(db, pageNum, limit, { includeHidden: false, includeScheduled: false, offset }),
@@ -106,27 +106,27 @@ describe('listingLoader', () => {
   })
 })
 
-describe('listingLoader — signal contract', () => {
+describe('listingPipeline — signal contract', () => {
   it('returns a redirect signal to the root path when the page number collapses to 1', async () => {
-    const result = await listingLoader(db, baseArgs({ rawNum: '1', totalPosts: 13 }))
+    const result = await listingPipeline(db, baseArgs({ rawNum: '1', totalPosts: 13 }))
 
     expect(result).toEqual({ kind: 'redirect', to: '/example', status: 302 })
   })
 
   it('returns a redirect signal to the last page when the page number overflows', async () => {
-    const result = await listingLoader(db, baseArgs({ rawNum: '9999', totalPosts: 13, pageSize: 5 }))
+    const result = await listingPipeline(db, baseArgs({ rawNum: '9999', totalPosts: 13, pageSize: 5 }))
 
     expect(result).toEqual({ kind: 'redirect', to: '/example/page/3', status: 302 })
   })
 
   it('throws NOT_FOUND for an empty listing that is not allowed to be empty', async () => {
-    await expect(listingLoader(db, baseArgs({ rawNum: undefined, totalPosts: 0 }))).rejects.toMatchObject({
+    await expect(listingPipeline(db, baseArgs({ rawNum: undefined, totalPosts: 0 }))).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
   })
 
   it('serves an empty listing that is allowed to be empty', async () => {
-    const result = await listingLoader(db, baseArgs({ rawNum: undefined, totalPosts: 0, allowEmpty: true }))
+    const result = await listingPipeline(db, baseArgs({ rawNum: undefined, totalPosts: 0, allowEmpty: true }))
     if (isContentRedirectSignal(result)) {
       expect.unreachable('expected a listing result, got a redirect signal')
     }
@@ -136,7 +136,7 @@ describe('listingLoader — signal contract', () => {
   })
 
   it('throws NOT_FOUND for a non-numeric page number', async () => {
-    await expect(listingLoader(db, baseArgs({ rawNum: 'abc', totalPosts: 13 }))).rejects.toMatchObject({
+    await expect(listingPipeline(db, baseArgs({ rawNum: 'abc', totalPosts: 13 }))).rejects.toMatchObject({
       code: 'NOT_FOUND',
     })
   })

@@ -105,7 +105,7 @@ function makeArgs(slug: string, viewer: SessionUser | null = null) {
   }
 }
 
-const { loadPagePreview } = await import('@kobato/server/http/loaders/page-preview')
+const { loadPagePreview } = await import('@kobato/server/http/pipelines/page-preview')
 
 describe('loadPagePreview — slug redirect logic', () => {
   it('returns a 301 redirect signal to /posts/slug when a published post matches', async () => {

@@ -1,7 +1,7 @@
 import { contentCommentsContract } from '@kobato/api/rpc/public/content'
 import { resolveMetricTarget } from '@kobato/server/domains/comments/services/shared'
-import { loadCommentsAndItems } from '@kobato/server/http/loaders/comments'
 import { implementPublic } from '@kobato/server/http/orpc-base'
+import { loadCommentsAndItems } from '@kobato/server/http/pipelines/comments'
 
 export const contentCommentsByKey = implementPublic(contentCommentsContract).byKey.handler(
   async ({ input, context }) => {

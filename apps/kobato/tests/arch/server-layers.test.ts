@@ -304,16 +304,16 @@ describe('server layers', () => {
     expect(missing, 'drop the stale allowlist row').toEqual([])
   })
 
-  it('domains, loaders, and controllers know no frontend framework and throw no Response control flow', () => {
+  it('domains, pipelines, and controllers know no frontend framework and throw no Response control flow', () => {
     const inScope = (path: string) =>
-      path.startsWith('domains/') || path.startsWith('http/loaders/') || path.startsWith('http/controllers/')
+      path.startsWith('domains/') || path.startsWith('http/pipelines/') || path.startsWith('http/controllers/')
     const bannedSpecifiers = new Set(['react-router'])
     const bannedImports = offendersOf(
       scanned.filter((entry) => inScope(entry.path) && bannedSpecifiers.has(entry.specifier)),
     )
     expect(
       bannedImports,
-      'domains, http/loaders, and http/controllers are framework-free (ADR-0008 §11) — loaders return the content signal union instead of throwing Response control flow',
+      'domains, http/pipelines, and http/controllers are framework-free (ADR-0008 §11) — pipelines return the content signal union instead of throwing Response control flow',
     ).toEqual([])
 
     const bannedPatterns = [/throw\s+redirect\(/, /throw\s+new\s+Response\(/, /\bnotFound\(/, /\bredirectPermanent\(/]
@@ -349,11 +349,11 @@ describe('server layers', () => {
     ).toEqual([])
   })
 
-  it('controllers and loaders reach persistence only through their domain', () => {
+  it('controllers and pipelines reach persistence only through their domain', () => {
     const offenders: string[] = []
     for (const file of walk(SERVER_SRC, [])) {
       const path = relative(SERVER_SRC, file)
-      if (!path.startsWith('http/controllers/') && !path.startsWith('http/loaders/')) {
+      if (!path.startsWith('http/controllers/') && !path.startsWith('http/pipelines/')) {
         continue
       }
       for (const site of dbValueImports(stripComments(readFileSync(file, 'utf8')))) {
@@ -362,7 +362,7 @@ describe('server layers', () => {
     }
     expect(
       offenders,
-      'controllers and loaders reach persistence only through their domain — an @kobato/db value import bypasses the domain logic the layer graph is built on',
+      'controllers and pipelines reach persistence only through their domain — an @kobato/db value import bypasses the domain logic the layer graph is built on',
     ).toEqual([])
   })
 
