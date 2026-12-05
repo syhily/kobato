@@ -6,7 +6,7 @@ import type { ContentMetaDraftFields } from '@/ui/editor-meta/content-meta-draft
 
 export function contentMetaPayloadFields(
   meta: ContentMetaDraftFields,
-): Omit<ContentMetaInputFields, 'id' | 'publishedAt'> {
+): Omit<ContentMetaInputFields, 'id' | 'publishedAt' | 'published'> {
   const contentLanguage = meta.contentLanguage.trim()
   return {
     ...(meta.slug.trim() !== '' ? { slug: meta.slug.trim() } : {}),

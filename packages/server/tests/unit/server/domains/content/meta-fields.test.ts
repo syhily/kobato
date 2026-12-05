@@ -1,4 +1,5 @@
 import type { UpsertMetaBaseInput } from '@kobato/api/contracts/admin/content-admin-base'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { upsertMetaBaseSchema } from '@kobato/api/contracts/admin/content-admin-base'
 import {
@@ -7,6 +8,7 @@ import {
   metaWriteInputFromWire,
   type ContentMetaIdentityFields,
   type ContentMetaRowFields,
+  type ContentMetaWriteFields,
 } from '@kobato/server/domains/content/schemas/meta-fields'
 import { describe, expect, it } from 'vitest'
 
@@ -114,6 +116,45 @@ describe('content/meta-fields — metaDateFromWire', () => {
     expect(metaDateFromWire(undefined)).toBeUndefined()
     expect(metaDateFromWire(null)).toBeNull()
     expect(metaDateFromWire('2026-06-01T08:00:00.000Z')).toEqual(new Date('2026-06-01T08:00:00.000Z'))
+  })
+})
+
+describe('content/meta-fields — ContentMetaWriteFields', () => {
+  it('derives parsed output values under the wire-input optionality keys', () => {
+    const booleansParseToPlainBooleans: Assert<
+      Equals<
+        [
+          ContentMetaWriteFields['published'],
+          ContentMetaWriteFields['commentsEnabled'],
+          ContentMetaWriteFields['webmentionsEnabled'],
+          ContentMetaWriteFields['showToc'],
+          ContentMetaWriteFields['showUpdated'],
+        ],
+        [boolean | undefined, boolean | undefined, boolean | undefined, boolean | undefined, boolean | undefined]
+      >
+    > = true
+    const transformedTextStaysOptionalAndPrecise: Assert<
+      Equals<
+        [
+          ContentMetaWriteFields['summary'],
+          ContentMetaWriteFields['cover'],
+          ContentMetaWriteFields['og'],
+          ContentMetaWriteFields['contentLanguage'],
+        ],
+        [string | undefined, string | undefined, string | null | undefined, string | null | undefined]
+      >
+    > = true
+    const identityKeysKeepTheirShapes: Assert<
+      Equals<
+        [ContentMetaWriteFields['slug'], ContentMetaWriteFields['title'], ContentMetaWriteFields['id']],
+        [string | undefined, string, number | undefined]
+      >
+    > = true
+    const dateSpineStaysExplicit: Assert<Equals<ContentMetaWriteFields['publishedAt'], Date | null | undefined>> = true
+    expect(booleansParseToPlainBooleans).toBe(true)
+    expect(transformedTextStaysOptionalAndPrecise).toBe(true)
+    expect(identityKeysKeepTheirShapes).toBe(true)
+    expect(dateSpineStaysExplicit).toBe(true)
   })
 })
 

@@ -13,6 +13,11 @@ const draftCarriesEveryMetadataField: ContentMetaFieldKey extends keyof ContentM
 const draftBooleansAreBooleans: ContentMetaDraftFields['commentsEnabled'] extends boolean ? true : never = true
 const draftStringsAreStrings: ContentMetaDraftFields['og'] extends string ? true : never = true
 
+type ContentMetaPayloadFields = ReturnType<typeof contentMetaPayloadFields>
+const payloadOmitsId: 'id' extends keyof ContentMetaPayloadFields ? never : true = true
+const payloadOmitsPublished: 'published' extends keyof ContentMetaPayloadFields ? never : true = true
+const payloadOmitsPublishedAt: 'publishedAt' extends keyof ContentMetaPayloadFields ? never : true = true
+
 const WIRE_META_FIELDS = Object.keys(upsertMetaBaseSchema.shape)
   .filter((key) => key !== 'id')
   .sort()
@@ -146,6 +151,9 @@ describe('editor-meta/build-content-meta-payload — contentMetaPayloadFields', 
 
   it('never carries the entity extras or the publish state', () => {
     const payload = contentMetaPayloadFields({ ...EMPTY_CONTENT_META_DRAFT, published: true })
+    expect(payloadOmitsId).toBe(true)
+    expect(payloadOmitsPublished).toBe(true)
+    expect(payloadOmitsPublishedAt).toBe(true)
     expect('published' in payload).toBe(false)
     expect('id' in payload).toBe(false)
     expect('publishedAt' in payload).toBe(false)

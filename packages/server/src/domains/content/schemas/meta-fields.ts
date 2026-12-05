@@ -7,10 +7,21 @@ import type {
 import { canonicalContentLanguage } from '@kobato/api/floor/i18n/content-language'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 
-export type ContentMetaWriteFields = Omit<UpsertMetaBaseSchemaInput, 'id' | 'publishedAt'> & {
-  id?: number
-  publishedAt?: Date | null
-}
+type OptionalKeys<T> = {
+  [K in keyof T]-?: undefined extends T[K] ? K : never
+}[keyof T]
+
+type ContentMetaWriteValueKeys = Exclude<keyof UpsertMetaBaseInput, 'id' | 'publishedAt'>
+type ContentMetaWriteOptionalKeys = Extract<ContentMetaWriteValueKeys, OptionalKeys<UpsertMetaBaseSchemaInput>>
+
+export type ContentMetaWriteFields = Pick<
+  UpsertMetaBaseInput,
+  Exclude<ContentMetaWriteValueKeys, ContentMetaWriteOptionalKeys>
+> &
+  Partial<Pick<UpsertMetaBaseInput, ContentMetaWriteOptionalKeys>> & {
+    id?: number
+    publishedAt?: Date | null
+  }
 
 export type ContentMetaIdentityFields = Omit<ContentMetaDtoFields, 'publishedAt'>
 export type ContentMetaRowFields = ContentMetaIdentityFields & { publishedAt: Date }

@@ -216,7 +216,7 @@ describe('makeContentEntityVerbs viewer passing', () => {
     const remove = vi.fn(async () => ({ deleted: true }))
     const restore = vi.fn(async () => ({ restored: true }))
     const unpublish = vi.fn(async () => entity)
-    const listRevisionsForAdmin = vi.fn(async () => [] as AdminRevisionDto[])
+    const listRevisionsForAdmin = vi.fn(async () => [])
     const verbs = makeVerbs({
       mutations: fakeMutations({ remove, restore, unpublish }),
       passViewer: false,

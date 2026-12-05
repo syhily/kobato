@@ -1,7 +1,11 @@
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+
 import {
   adminMetaBaseDto,
   upsertMetaBaseSchema,
   type ContentMetaFieldKey,
+  type UpsertMetaBaseInput,
+  type UpsertMetaBaseSchemaInput,
 } from '@kobato/api/contracts/admin/content-admin-base'
 import { adminPageDto, upsertPageMetaSchema } from '@kobato/api/contracts/admin/pages'
 import { adminPostDto, upsertPostMetaSchema } from '@kobato/api/contracts/admin/posts'
@@ -51,5 +55,21 @@ describe('contracts/admin/content-admin-base — the shared content metadata dec
       expect(adminPostDto.shape[key]).toBe(adminMetaBaseDto.shape[key])
       expect(adminPageDto.shape[key]).toBe(adminMetaBaseDto.shape[key])
     }
+  })
+
+  it('parses the safe booleans to plain booleans and settles every transformed text value', () => {
+    const parsedBooleansArePlainBooleans: Assert<Equals<UpsertMetaBaseInput['published'], boolean | undefined>> = true
+    const preParseBooleansCarryTheWireLiterals: Assert<
+      Equals<UpsertMetaBaseSchemaInput['published'], 'true' | 'false' | boolean | undefined>
+    > = true
+    const parsedTransformedTextSettles: Assert<
+      Equals<
+        [UpsertMetaBaseInput['summary'], UpsertMetaBaseInput['cover'], UpsertMetaBaseInput['og']],
+        [string, string, string | null]
+      >
+    > = true
+    expect(parsedBooleansArePlainBooleans).toBe(true)
+    expect(preParseBooleansCarryTheWireLiterals).toBe(true)
+    expect(parsedTransformedTextSettles).toBe(true)
   })
 })
