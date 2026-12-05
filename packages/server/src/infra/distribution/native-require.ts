@@ -10,25 +10,14 @@ type ModuleLoad = (request: string, parent: Module | undefined, isMain: boolean)
 
 const BINDING_HOOK_SLOT = Symbol.for('kobato.server.native-binding-locator')
 
-const BINDING_FAMILIES: readonly { prefix: string; require: () => NodeJS.Require }[] = [
-  {
-    prefix: '@img/sharp-',
-    require: () => createRequire(nodeRequire.resolve('sharp/package.json')),
-  },
-  {
-    prefix: '@napi-rs/canvas-',
-    require: () => createRequire(nodeRequire.resolve('@napi-rs/canvas/package.json')),
-  },
+const BINDING_FAMILIES: readonly { prefix: string; wrapper: () => string }[] = [
+  { prefix: '@img/sharp-', wrapper: () => nodeRequire.resolve('sharp') },
+  { prefix: '@napi-rs/canvas-', wrapper: () => nodeRequire.resolve('@napi-rs/canvas') },
   {
     prefix: '@duckdb/node-bindings-',
-    require: () => {
-      const apiRequire = createRequire(nodeRequire.resolve('@duckdb/node-api/package.json'))
-      return createRequire(apiRequire.resolve('@duckdb/node-bindings/package.json'))
-    },
+    wrapper: () => createRequire(nodeRequire.resolve('@duckdb/node-api')).resolve('@duckdb/node-bindings'),
   },
 ]
-
-const familyRequires = new Map<string, NodeJS.Require>()
 
 function familyFor(request: string): string | null {
   for (const { prefix } of BINDING_FAMILIES) {
@@ -39,22 +28,41 @@ function familyFor(request: string): string | null {
   return null
 }
 
-function familyRequire(prefix: string): NodeJS.Require | null {
-  const existing = familyRequires.get(prefix)
-  if (existing !== undefined) {
-    return existing
-  }
+function wrapperEntryOf(prefix: string): string | null {
   const family = BINDING_FAMILIES.find((entry) => entry.prefix === prefix)
   if (family === undefined) {
     return null
   }
   try {
-    const created = family.require()
-    familyRequires.set(prefix, created)
-    return created
+    return family.wrapper()
   } catch {
     return null
   }
+}
+
+export interface NativeBindingFamily {
+  readonly prefix: string
+  readonly wrapperEntry: string | null
+}
+
+export function nativeBindingFamilies(): readonly NativeBindingFamily[] {
+  return BINDING_FAMILIES.map((family) => ({ prefix: family.prefix, wrapperEntry: wrapperEntryOf(family.prefix) }))
+}
+
+const familyRequires = new Map<string, NodeJS.Require>()
+
+function familyRequire(prefix: string): NodeJS.Require | null {
+  const existing = familyRequires.get(prefix)
+  if (existing !== undefined) {
+    return existing
+  }
+  const wrapperEntry = wrapperEntryOf(prefix)
+  if (wrapperEntry === null) {
+    return null
+  }
+  const created = createRequire(wrapperEntry)
+  familyRequires.set(prefix, created)
+  return created
 }
 
 let releaseRoutes: Map<string, string> | null | undefined
@@ -75,9 +83,29 @@ function releaseRouteMap(): Map<string, string> | null {
   return releaseRoutes
 }
 
+function locateNative(request: string): string | undefined {
+  const target = releaseRouteMap()?.get(request)
+  if (target !== undefined) {
+    return target
+  }
+  const prefix = familyFor(request)
+  const anchored = prefix === null ? null : familyRequire(prefix)
+  if (anchored === null) {
+    return undefined
+  }
+  try {
+    return anchored.resolve(request)
+  } catch {
+    return undefined
+  }
+}
+
+function nativeRequirePath(specifier: string): string {
+  return locateNative(specifier) ?? nodeRequire.resolve(specifier)
+}
+
 export function nativeRequire(specifier: string): unknown {
-  const target = releaseRouteMap()?.get(specifier)
-  return target === undefined ? nodeRequire(specifier) : nodeRequire(target)
+  return nodeRequire(nativeRequirePath(specifier))
 }
 
 const moduleInternals = unsafeCast<{ _load: ModuleLoad }>(Module)
@@ -89,23 +117,8 @@ function installNativeBindingLocator(): void {
     return
   }
   slots[BINDING_HOOK_SLOT] = true
-  moduleInternals._load = (request, parent, isMain) => {
-    const routes = releaseRouteMap()
-    if (routes !== null) {
-      const target = routes.get(request)
-      return originalLoad.call(Module, target ?? request, parent, isMain)
-    }
-    const prefix = familyFor(request)
-    if (prefix !== null) {
-      const anchored = familyRequire(prefix)
-      if (anchored !== null) {
-        try {
-          return anchored(request)
-        } catch {}
-      }
-    }
-    return originalLoad.call(Module, request, parent, isMain)
-  }
+  moduleInternals._load = (request, parent, isMain) =>
+    originalLoad.call(Module, locateNative(request) ?? request, parent, isMain)
 }
 
 installNativeBindingLocator()

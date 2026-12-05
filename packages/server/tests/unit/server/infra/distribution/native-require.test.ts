@@ -7,8 +7,11 @@ import {
   requiredPlatformPackages,
   sharpPlatform,
 } from '@kobato/server/infra/distribution/native-bindings'
-import { nativeRequire } from '@kobato/server/infra/distribution/native-require'
+import { nativeBindingFamilies, nativeRequire } from '@kobato/server/infra/distribution/native-require'
+import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
+
+const here = createRequire(import.meta.url)
 
 describe('infra/distribution/native-bindings', () => {
   it('names the fonts addon by its package specifier', () => {
@@ -56,14 +59,28 @@ describe('infra/distribution/native-require', () => {
 
   it('throws when the specifier resolves to nothing', () => {
     expect(() => nativeRequire('@kobato/fonts/does-not-exist.node')).toThrow()
-  })
-
-  it('resolves a platform binding require through the installed wrapper packages', () => {
-    const binding = nativeRequire(`@img/sharp-${sharpPlatform()}/sharp.node`)
-    expect(typeof binding).toBe('object')
-  })
-
-  it('leaves requires outside the binding families untouched', () => {
     expect(() => nativeRequire('@img/does-not-exist-sharp-thing')).toThrow()
+  })
+
+  it('anchors every binding family on the entry of its wrapper package, whatever that wrapper exports', () => {
+    expect(nativeBindingFamilies()).toEqual([
+      { prefix: '@img/sharp-', wrapperEntry: here.resolve('sharp') },
+      { prefix: '@napi-rs/canvas-', wrapperEntry: here.resolve('@napi-rs/canvas') },
+      {
+        prefix: '@duckdb/node-bindings-',
+        wrapperEntry: createRequire(here.resolve('@duckdb/node-api')).resolve('@duckdb/node-bindings'),
+      },
+    ])
+  })
+
+  it('loads every platform binding of the machine beside its wrapper package', () => {
+    const bindings = [
+      `@img/sharp-${sharpPlatform()}/sharp.node`,
+      `@napi-rs/canvas-${canvasTriple()}`,
+      `@duckdb/node-bindings-${duckdbPlatformArch()}/duckdb.node`,
+    ]
+    for (const specifier of bindings) {
+      expect(typeof nativeRequire(specifier), specifier).toBe('object')
+    }
   })
 })

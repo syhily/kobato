@@ -69,9 +69,13 @@ are the inliner's contract; an unknown rule or dark name throws at render time.
   import. The wrappers' JavaScript is bundled into the server bundle; their platform `require(...)` sites stay runtime
   calls, and `infra/distribution/native-require` owns the loading: in a release a `Module._load` locator routes the
   binding specifiers to absolute paths under the release's `natives/` (`native-bindings.ts` is the route table both the
-  locator and the packaging pipeline share), outside a release it resolves them beside the installed wrapper packages.
-  The composition entries (`start-kobato`, the CLI, the image worker) import the locator before any native wrapper —
-  pinned by `apps/kobato/tests/arch/native-binding-load-order.test.ts`.
+  locator and the packaging pipeline share), outside a release it resolves them beside the installed wrapper packages,
+  anchored on each wrapper's entry (`sharp`, `@napi-rs/canvas`, `@duckdb/node-bindings` through `@duckdb/node-api`) —
+  never on `<wrapper>/package.json`, which an `exports` map may withhold. `native-require.test.ts` asserts every anchor
+  through `nativeBindingFamilies()`: the test runner's `NODE_PATH` resolves a dead anchor's fallback through pnpm's
+  hoisted copy, so loading a binding alone proves nothing. The composition entries (`start-kobato`, the CLI, the image
+  worker) import the locator before any native wrapper — pinned by
+  `apps/kobato/tests/arch/native-binding-load-order.test.ts`.
 - Every runtime reader of a shipped resource (the client tree, the migrations, the observability assets, the worker)
   goes through `releaseResource(RELEASE_LAYOUT.<path>)` and keeps a non-release fallback; the layout paths are owned by
   `distribution/layout.ts` — never hardcode one (`apps/kobato/tests/arch/distribution-layout.test.ts`). A new resource
