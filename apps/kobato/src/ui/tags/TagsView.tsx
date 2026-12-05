@@ -4,13 +4,14 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { Input } from '@/ui/design/components/input'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -144,23 +145,16 @@ export function TagsView() {
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.map((row, index) => {
-                  const tagRow = (
+                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+                  {(row) => (
                     <TagRow
                       tag={row}
                       disabled={isDialogOpen}
                       onEdit={() => setEditTarget(row)}
                       onDelete={() => handleDelete(row)}
                     />
-                  )
-                  return index === rows.length - 1 ? (
-                    <Fragment key={row.id} ref={sentinelRef}>
-                      {tagRow}
-                    </Fragment>
-                  ) : (
-                    <Fragment key={row.id}>{tagRow}</Fragment>
-                  )
-                })
+                  )}
+                </AdminInfiniteRows>
               )}
             </TableBody>
           </Table>

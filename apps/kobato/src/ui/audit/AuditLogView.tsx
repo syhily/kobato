@@ -1,7 +1,7 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { DownloadIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
 import { type AuditFilterQuery, buildAuditFilterFields } from '@/ui/audit/filter-fields'
@@ -20,6 +20,7 @@ import { Checkbox } from '@/ui/design/components/checkbox'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -146,15 +147,9 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
         ) : (
           <>
             <div className="divide-y">
-              {rows.map((row, index) =>
-                index === rows.length - 1 ? (
-                  <Fragment key={row.id} ref={sentinelRef}>
-                    <AuditLogRow row={row} />
-                  </Fragment>
-                ) : (
-                  <AuditLogRow key={row.id} row={row} />
-                ),
-              )}
+              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+                {(row) => <AuditLogRow row={row} />}
+              </AdminInfiniteRows>
             </div>
             <AdminInfiniteListFooter
               noun={t('admin.list.noun.auditLogs')}

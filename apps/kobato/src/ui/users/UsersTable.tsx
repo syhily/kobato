@@ -6,11 +6,12 @@ import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate, formatShowDate } from '@kobato/api/floor/settings/site-date'
 import { SearchIcon } from 'lucide-react'
-import { Fragment, memo } from 'react'
+import { memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { cn } from '@/ui/design/lib/cn'
@@ -24,7 +25,7 @@ interface UsersTableProps {
   rows: AdminUserDto[]
   config: SiteIdentitySettings
   isLoading: boolean
-  sentinelRef?: Ref<FragmentInstance>
+  sentinelRef: Ref<FragmentInstance>
 }
 
 export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableProps) {
@@ -57,15 +58,9 @@ export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableP
             </TableCell>
           </TableRow>
         ) : (
-          rows.map((user, index) =>
-            index === rows.length - 1 ? (
-              <Fragment key={user.id} ref={sentinelRef}>
-                <UserRow user={user} config={config} now={now} />
-              </Fragment>
-            ) : (
-              <UserRow key={user.id} user={user} config={config} now={now} />
-            ),
-          )
+          <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(user) => user.id}>
+            {(user) => <UserRow user={user} config={config} now={now} />}
+          </AdminInfiniteRows>
         )}
       </TableBody>
     </Table>

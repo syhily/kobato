@@ -247,6 +247,7 @@ describe('snapshot: JustifiedImageGrid (component)', () => {
           images={[makeImage({ id: 'a' }), makeImage({ id: 'b' })]}
           assetHost="cdn.example.com"
           onSelect={() => undefined}
+          sentinelRef={() => undefined}
         />,
       ),
     )

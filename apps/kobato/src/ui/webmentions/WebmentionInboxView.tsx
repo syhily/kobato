@@ -7,12 +7,13 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, type InfiniteData } from '@tanstack/react-query'
 import { AtSignIcon, CheckIcon, CircleAlertIcon, RefreshCwIcon, XIcon } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 
 import { Badge, type BadgeProps } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { Tooltip } from '@/ui/design/components/tooltip'
@@ -284,8 +285,8 @@ export function WebmentionInboxView() {
           </Empty>
         ) : (
           <div className="divide-y">
-            {rows.map((mention, index) => {
-              const row = (
+            <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(mention) => mention.id}>
+              {(mention) => (
                 <InboxRow
                   mention={mention}
                   onApprove={(m) => approveMutation.mutate({ id: m.id })}
@@ -293,15 +294,8 @@ export function WebmentionInboxView() {
                   onReverify={(m) => reverifyMutation.mutate({ id: m.id })}
                   isBusy={isBusy}
                 />
-              )
-              return index === rows.length - 1 ? (
-                <Fragment key={mention.id} ref={sentinelRef}>
-                  {row}
-                </Fragment>
-              ) : (
-                <Fragment key={mention.id}>{row}</Fragment>
-              )
-            })}
+              )}
+            </AdminInfiniteRows>
           </div>
         )}
         <AdminInfiniteListFooter

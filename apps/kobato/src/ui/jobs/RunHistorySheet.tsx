@@ -3,12 +3,13 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatDuration } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@/ui/design/components/empty'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import {
   Sheet,
   SheetContent,
@@ -93,15 +94,9 @@ export function RunHistorySheet({ taskKey, taskLabel }: { taskKey: JobHistoryInp
             </Empty>
           ) : (
             <div className="divide-y">
-              {rows.map((run, index) =>
-                index === rows.length - 1 ? (
-                  <Fragment key={run.id} ref={sentinelRef}>
-                    <RunHistoryRow run={run} />
-                  </Fragment>
-                ) : (
-                  <RunHistoryRow key={run.id} run={run} />
-                ),
-              )}
+              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(run) => run.id}>
+                {(run) => <RunHistoryRow run={run} />}
+              </AdminInfiniteRows>
             </div>
           )}
           <AdminInfiniteListFooter

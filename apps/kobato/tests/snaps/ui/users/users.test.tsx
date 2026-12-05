@@ -42,7 +42,14 @@ describe('snapshot: UsersTable', () => {
       }),
     ]
     const html = stableHtml(
-      renderInRouter(<UsersTable rows={rows} config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!} isLoading={false} />),
+      renderInRouter(
+        <UsersTable
+          rows={rows}
+          config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
+          isLoading={false}
+          sentinelRef={() => undefined}
+        />,
+      ),
     )
     expect(html).toContain('Alice')
     expect(html).toContain('Bob')
@@ -54,14 +61,28 @@ describe('snapshot: UsersTable', () => {
 
   it('renders loading skeleton', () => {
     const html = stableHtml(
-      renderInRouter(<UsersTable rows={[]} config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!} isLoading={true} />),
+      renderInRouter(
+        <UsersTable
+          rows={[]}
+          config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
+          isLoading={true}
+          sentinelRef={() => undefined}
+        />,
+      ),
     )
     expect(html).toContain('skeleton')
   })
 
   it('renders empty state', () => {
     const html = stableHtml(
-      renderInRouter(<UsersTable rows={[]} config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!} isLoading={false} />),
+      renderInRouter(
+        <UsersTable
+          rows={[]}
+          config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
+          isLoading={false}
+          sentinelRef={() => undefined}
+        />,
+      ),
     )
     expect(html).toContain('未找到用户')
   })

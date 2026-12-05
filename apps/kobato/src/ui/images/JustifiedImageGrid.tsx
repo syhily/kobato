@@ -2,8 +2,9 @@ import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { FragmentInstance, Ref } from 'react'
 
 import { getImageUrl } from '@kobato/api/floor/assets/images'
-import { Fragment, useMemo } from 'react'
+import { useMemo } from 'react'
 
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { transitions } from '@/ui/design/lib/motion'
@@ -23,7 +24,7 @@ export interface JustifiedImageGridProps {
   gap?: number
   onSelect: (image: AdminImageDto) => void
   className?: string
-  sentinelRef?: Ref<FragmentInstance>
+  sentinelRef: Ref<FragmentInstance>
 }
 
 interface RowItem {
@@ -168,66 +169,60 @@ export function JustifiedImageGrid({
       {width <= 0 ? (
         <JustifiedImageGridSkeleton targetRowHeight={targetHeight} gap={gap} />
       ) : (
-        rows.map((row, rowIndex) => {
-          const rowStyle: { [key: `--${string}`]: string } = { '--row-h': `${row.height}px` }
-          const rowElement = (
-            <div className="flex h-(--row-h) gap-(--grid-gap)" style={rowStyle}>
-              {row.items.map((item, itemIndex) => {
-                const thumbUrl = getImageUrl({
-                  src: item.image.publicUrl,
-                  width: Math.ceil(item.width * dpr),
-                  height: Math.ceil(item.height * dpr),
-                  quality: 80,
-                  assetHost,
-                  urlTemplate,
-                  siteOrigin,
-                  localTransforms,
-                })
+        <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.items[0]!.image.id}>
+          {(row, rowIndex) => {
+            const rowStyle: { [key: `--${string}`]: string } = { '--row-h': `${row.height}px` }
+            return (
+              <div className="flex h-(--row-h) gap-(--grid-gap)" style={rowStyle}>
+                {row.items.map((item, itemIndex) => {
+                  const thumbUrl = getImageUrl({
+                    src: item.image.publicUrl,
+                    width: Math.ceil(item.width * dpr),
+                    height: Math.ceil(item.height * dpr),
+                    quality: 80,
+                    assetHost,
+                    urlTemplate,
+                    siteOrigin,
+                    localTransforms,
+                  })
 
-                const itemStyle: { [key: `--${string}`]: string } = {
-                  '--item-w': `${item.width}px`,
-                  '--item-h': `${item.height}px`,
-                }
+                  const itemStyle: { [key: `--${string}`]: string } = {
+                    '--item-w': `${item.width}px`,
+                    '--item-h': `${item.height}px`,
+                  }
 
-                return (
-                  <EagerMotionButton
-                    key={item.image.id}
-                    type="button"
-                    onClick={() => onSelect(item.image)}
-                    initial={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
-                    animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-                    transition={
-                      prefersReducedMotion
-                        ? undefined
-                        : {
-                            ...transitions.fade,
-                            delay: (rowIndex * 0.02 + itemIndex * 0.01) % 0.2,
-                          }
-                    }
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-                    className={cn(
-                      'group relative block h-(--item-h) w-(--item-w) overflow-hidden rounded-xl border bg-muted',
-                      'focus-visible:shadow-focus focus-visible:outline-none',
-                    )}
-                    style={itemStyle}
-                    aria-label={t('admin.images.grid.viewImage', { path: item.image.storagePath })}
-                  >
-                    <img src={thumbUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-                  </EagerMotionButton>
-                )
-              })}
-            </div>
-          )
-          const key = row.items[0]!.image.id
-          return rowIndex === rows.length - 1 ? (
-            <Fragment key={key} ref={sentinelRef}>
-              {rowElement}
-            </Fragment>
-          ) : (
-            <Fragment key={key}>{rowElement}</Fragment>
-          )
-        })
+                  return (
+                    <EagerMotionButton
+                      key={item.image.id}
+                      type="button"
+                      onClick={() => onSelect(item.image)}
+                      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 8 }}
+                      animate={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                      transition={
+                        prefersReducedMotion
+                          ? undefined
+                          : {
+                              ...transitions.fade,
+                              delay: (rowIndex * 0.02 + itemIndex * 0.01) % 0.2,
+                            }
+                      }
+                      whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                      className={cn(
+                        'group relative block h-(--item-h) w-(--item-w) overflow-hidden rounded-xl border bg-muted',
+                        'focus-visible:shadow-focus focus-visible:outline-none',
+                      )}
+                      style={itemStyle}
+                      aria-label={t('admin.images.grid.viewImage', { path: item.image.storagePath })}
+                    >
+                      <img src={thumbUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+                    </EagerMotionButton>
+                  )
+                })}
+              </div>
+            )
+          }}
+        </AdminInfiniteRows>
       )}
     </div>
   )

@@ -4,12 +4,13 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { GlobeIcon } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { Badge, type BadgeProps } from '@/ui/design/components/badge'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
@@ -124,15 +125,9 @@ export function WebmentionOutboxView() {
           </Empty>
         ) : (
           <div className="divide-y">
-            {rows.map((row, index) =>
-              index === rows.length - 1 ? (
-                <Fragment key={row.id} ref={sentinelRef}>
-                  <OutboxRow row={row} />
-                </Fragment>
-              ) : (
-                <OutboxRow key={row.id} row={row} />
-              ),
-            )}
+            <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+              {(row) => <OutboxRow row={row} />}
+            </AdminInfiniteRows>
           </div>
         )}
         <AdminInfiniteListFooter

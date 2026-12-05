@@ -3,7 +3,7 @@ import type { AdminMusicDto, MetingSearchHit, MetingSource } from '@kobato/api/c
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation } from '@tanstack/react-query'
 import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
@@ -17,6 +17,7 @@ import {
 } from '@/ui/design/components/dialog'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/ui/design/components/input-group'
 import { Label } from '@/ui/design/components/label'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -234,27 +235,22 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
             ) : results.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('admin.musics.addDialog.emptyHint')}</p>
             ) : (
-              results.map((hit, index) => {
-                const previewId = `preview:${hit.sourceId}`
-                const item = (
+              <AdminInfiniteRows
+                rows={results}
+                sentinelRef={sentinelRef}
+                rowKey={(hit) => `${hit.source}:${hit.sourceId}`}
+              >
+                {(hit) => (
                   <SearchResultItem
                     hit={hit}
-                    previewActive={currentTrack?.id === previewId && isPlaying}
+                    previewActive={currentTrack?.id === `preview:${hit.sourceId}` && isPlaying}
                     adding={addingSourceId === hit.sourceId}
                     added={addedSourceIds.has(hit.sourceId)}
                     onPreview={onPreview}
                     onAdd={onAdd}
                   />
-                )
-                const key = `${hit.source}:${hit.sourceId}`
-                return index === results.length - 1 ? (
-                  <Fragment key={key} ref={sentinelRef}>
-                    {item}
-                  </Fragment>
-                ) : (
-                  <Fragment key={key}>{item}</Fragment>
-                )
-              })
+                )}
+              </AdminInfiniteRows>
             )}
             {isLoadingMore ? (
               <div className="flex justify-center py-2">

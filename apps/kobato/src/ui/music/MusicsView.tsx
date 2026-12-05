@@ -13,7 +13,7 @@ import {
   Plus,
   Search,
 } from 'lucide-react'
-import { Fragment, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import {
@@ -22,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/ui/design/components/dropdown-menu'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
@@ -230,20 +231,13 @@ export function MusicsView() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {allMusics.map((row, index) => {
-              const card = (
+            <AdminInfiniteRows rows={allMusics} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+              {(row) => (
                 <div onClick={() => handleNavigateToDetail(row.id)} className="cursor-pointer">
                   <AlbumCard music={row} />
                 </div>
-              )
-              return index === allMusics.length - 1 ? (
-                <Fragment key={row.id} ref={sentinelRef}>
-                  {card}
-                </Fragment>
-              ) : (
-                <Fragment key={row.id}>{card}</Fragment>
-              )
-            })}
+              )}
+            </AdminInfiniteRows>
           </div>
 
           <div className="mt-8 flex items-center justify-center">

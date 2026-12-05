@@ -1,13 +1,14 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
@@ -159,23 +160,16 @@ export function PostsView() {
           ) : (
             <>
               <div className="divide-y">
-                {rows.map((row, index) => {
-                  const postRow = (
+                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+                  {(row) => (
                     <PostRow
                       post={row}
                       onFilterCategory={(categoryId, categoryName) =>
                         pills.dispatch({ type: 'addFilter', field: 'category', value: categoryId, label: categoryName })
                       }
                     />
-                  )
-                  return index === rows.length - 1 ? (
-                    <Fragment key={row.id} ref={sentinelRef}>
-                      {postRow}
-                    </Fragment>
-                  ) : (
-                    <Fragment key={row.id}>{postRow}</Fragment>
-                  )
-                })}
+                  )}
+                </AdminInfiniteRows>
               </div>
               <AdminInfiniteListFooter
                 noun={t('admin.list.noun.posts')}

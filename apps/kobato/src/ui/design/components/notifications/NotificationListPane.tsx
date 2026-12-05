@@ -5,9 +5,10 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { ChevronRightIcon, InboxIcon, Loader2Icon, MailIcon } from 'lucide-react'
-import { Fragment, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { Button } from '@/ui/design/components/button'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { formatNotificationTime, notificationMeta } from '@/ui/design/components/notifications/notification-meta'
 import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { cn } from '@/ui/design/lib/cn'
@@ -91,15 +92,9 @@ export function NotificationListPane({ tab, onOpen, focusItemId, onFocusHandled 
   return (
     <div ref={listRef} tabIndex={-1} className="flex-1 overflow-y-auto outline-none">
       <ul className="flex flex-col">
-        {items.map((item, index) =>
-          index === items.length - 1 ? (
-            <Fragment ref={sentinelRef} key={item.id}>
-              <NotificationRow item={item} now={now} onOpen={onOpen} />
-            </Fragment>
-          ) : (
-            <NotificationRow key={item.id} item={item} now={now} onOpen={onOpen} />
-          ),
-        )}
+        <AdminInfiniteRows rows={items} sentinelRef={sentinelRef} rowKey={(item) => item.id}>
+          {(item) => <NotificationRow item={item} now={now} onOpen={onOpen} />}
+        </AdminInfiniteRows>
       </ul>
       {query.isFetchingNextPage ? (
         <div className="flex justify-center py-3">

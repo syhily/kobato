@@ -4,7 +4,7 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
@@ -13,6 +13,7 @@ import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/Confirm
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { Input } from '@/ui/design/components/input'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
@@ -186,23 +187,16 @@ export function FriendsView() {
             </Empty>
           ) : (
             <div className="divide-y rounded-xl border">
-              {rows.map((row, index) => {
-                const friendRow = (
+              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+                {(row) => (
                   <FriendRow
                     friend={row}
                     disabled={isDialogOpen}
                     onEdit={() => setEditTarget(row)}
                     onDelete={() => handleDelete(row)}
                   />
-                )
-                return index === rows.length - 1 ? (
-                  <Fragment key={row.id} ref={sentinelRef}>
-                    {friendRow}
-                  </Fragment>
-                ) : (
-                  <Fragment key={row.id}>{friendRow}</Fragment>
-                )
-              })}
+                )}
+              </AdminInfiniteRows>
             </div>
           )}
 

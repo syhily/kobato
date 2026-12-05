@@ -3,10 +3,11 @@ import type { MetingSearchHit, MetingSource } from '@kobato/api/contracts/admin/
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Search, X } from 'lucide-react'
-import { Fragment, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/ui/design/components/select'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { transitions } from '@/ui/design/lib/motion'
@@ -224,28 +225,26 @@ export function AddMusicView() {
         ) : (
           <>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              {results.map((hit, index) => {
-                const isCurrent = currentPreviewSourceId === hit.sourceId
-                const card = (
-                  <SearchAlbumCard
-                    hit={hit}
-                    adding={addingSourceId === hit.sourceId}
-                    added={addedSourceIds.has(hit.sourceId)}
-                    isCurrent={isCurrent}
-                    isPlaying={isCurrent && isPlaying}
-                    onAdd={handleAdd}
-                    onPreview={onPreview}
-                  />
-                )
-                const key = `${hit.source}:${hit.sourceId}`
-                return index === results.length - 1 ? (
-                  <Fragment key={key} ref={sentinelRef}>
-                    {card}
-                  </Fragment>
-                ) : (
-                  <Fragment key={key}>{card}</Fragment>
-                )
-              })}
+              <AdminInfiniteRows
+                rows={results}
+                sentinelRef={sentinelRef}
+                rowKey={(hit) => `${hit.source}:${hit.sourceId}`}
+              >
+                {(hit) => {
+                  const isCurrent = currentPreviewSourceId === hit.sourceId
+                  return (
+                    <SearchAlbumCard
+                      hit={hit}
+                      adding={addingSourceId === hit.sourceId}
+                      added={addedSourceIds.has(hit.sourceId)}
+                      isCurrent={isCurrent}
+                      isPlaying={isCurrent && isPlaying}
+                      onAdd={handleAdd}
+                      onPreview={onPreview}
+                    />
+                  )
+                }}
+              </AdminInfiniteRows>
             </div>
             {isLoadingMore ? (
               <div className="flex justify-center py-4">

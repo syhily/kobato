@@ -29,7 +29,7 @@ function tree(nowIso: string) {
       element: (
         <DocumentFactsProvider value={documentFactsFor({ nowIso })}>
           <I18nProvider locale="zh-CN" messages={uiMessagesZhCN}>
-            <UsersTable rows={rows} config={config} isLoading={false} />
+            <UsersTable rows={rows} config={config} isLoading={false} sentinelRef={() => undefined} />
           </I18nProvider>
         </DocumentFactsProvider>
       ),

@@ -2,7 +2,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 
 import { idStr } from '@kobato/api/floor/utils/id'
 import { SearchIcon } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
@@ -20,6 +20,7 @@ import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -92,20 +93,9 @@ export function CommentsView({ currentUserName, currentUserEmail, initialFilters
                 </EmptyHeader>
               </Empty>
             ) : (
-              comments.map((comment, index) =>
-                index === comments.length - 1 ? (
-                  <Fragment key={idStr(comment.id)} ref={sentinelRef}>
-                    <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />
-                  </Fragment>
-                ) : (
-                  <AdminCommentRow
-                    key={idStr(comment.id)}
-                    comment={comment}
-                    parentLookup={parentLookup}
-                    actions={actions}
-                  />
-                ),
-              )
+              <AdminInfiniteRows rows={comments} sentinelRef={sentinelRef} rowKey={(comment) => idStr(comment.id)}>
+                {(comment) => <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />}
+              </AdminInfiniteRows>
             )}
           </div>
 

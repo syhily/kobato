@@ -1,13 +1,14 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { Fragment, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
@@ -75,15 +76,9 @@ export function PagesView() {
           ) : (
             <>
               <div className="divide-y">
-                {rows.map((row, index) =>
-                  index === rows.length - 1 ? (
-                    <Fragment key={row.id} ref={sentinelRef}>
-                      <PageRow page={row} />
-                    </Fragment>
-                  ) : (
-                    <PageRow key={row.id} page={row} />
-                  ),
-                )}
+                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
+                  {(row) => <PageRow page={row} />}
+                </AdminInfiniteRows>
               </div>
               <AdminInfiniteListFooter
                 noun={t('admin.list.noun.pages')}

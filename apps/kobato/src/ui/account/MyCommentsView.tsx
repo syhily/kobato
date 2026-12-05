@@ -6,7 +6,7 @@ import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
-import { Fragment, useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
@@ -26,6 +26,7 @@ import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
@@ -224,8 +225,8 @@ export function MyCommentsView({ status, q, entity, entityOptions, currentUser }
               </EmptyHeader>
             </Empty>
           ) : (
-            items.map((item, index) => {
-              const row = (
+            <AdminInfiniteRows rows={items} sentinelRef={sentinelRef} rowKey={(item) => item.id}>
+              {(item) => (
                 <MyCommentRow
                   item={item}
                   currentUser={currentUser}
@@ -234,15 +235,8 @@ export function MyCommentsView({ status, q, entity, entityOptions, currentUser }
                   onRequestDelete={onRequestDelete}
                   onCancelDelete={onCancelDelete}
                 />
-              )
-              return index === items.length - 1 ? (
-                <Fragment key={item.id} ref={sentinelRef}>
-                  {row}
-                </Fragment>
-              ) : (
-                <Fragment key={item.id}>{row}</Fragment>
-              )
-            })
+              )}
+            </AdminInfiniteRows>
           )}
         </div>
 
