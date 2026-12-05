@@ -9,12 +9,12 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/componen
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
+import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 import { buildPageFilterFields, type PagesFilterQuery } from '@/ui/pages/filter-fields'
 import { PageRow } from '@/ui/pages/PageRow'
-import { PagesSkeleton } from '@/ui/pages/PagesSkeleton'
 
 const PAGE_SIZE = 10
 
@@ -62,7 +62,7 @@ export function PagesView() {
 
         <AdminListPage.Body>
           {isLoading ? (
-            <PagesSkeleton />
+            <ContentEntityRowsSkeleton rows={5} />
           ) : rows.length === 0 ? (
             <Empty>
               <EmptyHeader>

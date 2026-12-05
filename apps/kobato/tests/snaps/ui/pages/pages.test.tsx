@@ -3,7 +3,6 @@ import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { PageRow } from '@/ui/pages/PageRow'
-import { PagesSkeleton } from '@/ui/pages/PagesSkeleton'
 import { PagesView } from '@/ui/pages/PagesView'
 
 describe('snapshot: PagesView', () => {
@@ -60,12 +59,5 @@ describe('snapshot: PageRow', () => {
     const html = stableHtml(renderInRouter(<PageRow page={page} />))
     expect(html).toContain('No Cover')
     expect(html).toContain('lucide-image')
-  })
-})
-
-describe('snapshot: PagesSkeleton', () => {
-  it('renders skeleton rows', () => {
-    const html = stableHtml(renderInRouter(<PagesSkeleton />))
-    expect(html).toContain('skeleton')
   })
 })

@@ -1,106 +1,44 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { formatDate } from '@kobato/api/floor/settings/format'
-import { ImageIcon, MessageSquareIcon, PinIcon, SquarePenIcon } from 'lucide-react'
-import { Link } from 'react-router'
+import { PinIcon } from 'lucide-react'
 
-import { Image } from '@/ui/design/components/Image'
+import { formatContentEntityDate } from '@/ui/design/components/list/content-entity-date'
+import { ContentEntityRow } from '@/ui/design/components/list/ContentEntityRow'
+import { ContentEntityRowStatusPill } from '@/ui/design/components/list/ContentEntityRowStatusPill'
 import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
-import { cn } from '@/ui/design/lib/cn'
-import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface PostRowProps {
   post: AdminPostDto
   onFilterCategory?: (categoryId: string, categoryName: string) => void
 }
 
-function formatPostDate(post: AdminPostDto, options: { locale: AppLocale; timeZone: string }): string {
-  const date = post.published ? new Date(post.firstPublishedAt ?? post.publishedAt) : new Date(post.updatedAt)
-  return formatDate(date, {
-    locale: options.locale,
-    timeZone: options.timeZone,
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
-function formatPostDateLabel(post: AdminPostDto, t: I18nValue['t']): string {
-  return post.published ? t('admin.content.publishedAt') : t('admin.content.updatedAt')
-}
-
-function PostStatusText({ post }: { post: AdminPostDto }) {
-  const { t } = useI18n()
-  if (post.deletedAt !== null) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-destructive">
-        <span className="size-1.5 rounded-full bg-destructive" />
-        {t('admin.content.status.deleted')}
-      </span>
-    )
-  }
-  if (!post.published) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-draft-fg">
-        <span className="size-1.5 rounded-full bg-status-draft-fg" />
-        {t('admin.content.status.draft')}
-      </span>
-    )
-  }
-  if (post.publishedRevisionId === null) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-warn-fg">
-        <span className="size-1.5 rounded-full bg-status-warn-fg" />
-        {t('admin.content.status.draftOnly')}
-      </span>
-    )
-  }
-  if (!post.visible) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-warn-fg">
-        <span className="size-1.5 rounded-full bg-status-warn-fg" />
-        {t('admin.content.status.unlisted')}
-      </span>
-    )
-  }
-  return <span className="text-admin-sm text-muted-foreground">{t('admin.content.status.published')}</span>
-}
-
 export function PostRow({ post, onFilterCategory }: PostRowProps) {
   const { locale, t, tRich } = useI18n()
   const { timeZone } = useSiteIdentity()
-  const isDeleted = post.deletedAt !== null
 
-  const dateText = `${formatPostDateLabel(post, t)} ${formatPostDate(post, { locale, timeZone })}`
+  const dateText = formatContentEntityDate({
+    published: post.published,
+    dateIso: post.published ? (post.firstPublishedAt ?? post.publishedAt) : post.updatedAt,
+    locale,
+    timeZone,
+    t,
+  })
 
   return (
-    <div
-      className={cn(
-        'group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50',
-        isDeleted && 'opacity-60',
-      )}
-      data-deleted={isDeleted || undefined}
-    >
-      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
-        {post.cover ? (
-          <Image src={post.cover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
-        ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground">
-            <ImageIcon className="size-5" />
-          </div>
-        )}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <Link to={`/editor/post/${post.id}`} className="truncate text-admin-base font-semibold hover:underline">
-            {post.title}
-          </Link>
-          {post.pinnedAt !== null && <PinIcon className="size-3.5 shrink-0 text-status-warn-fg" />}
-        </div>
-
-        <p className="mt-0.5 truncate text-admin-sm text-muted-foreground">
+    <ContentEntityRow
+      row={post}
+      editTo={`/editor/post/${post.id}`}
+      titleAdornment={
+        post.pinnedAt !== null ? <PinIcon className="size-3.5 shrink-0 text-status-warn-fg" /> : undefined
+      }
+      publishedStatus={
+        post.visible ? undefined : (
+          <ContentEntityRowStatusPill tone="warn">{t('admin.content.status.unlisted')}</ContentEntityRowStatusPill>
+        )
+      }
+      subtitle={
+        <>
           {tRich('admin.posts.row.authorIn', {
             author: post.authorName || '—',
             categoryName: post.category || t('admin.posts.row.noCategory'),
@@ -120,28 +58,8 @@ export function PostRow({ post, onFilterCategory }: PostRowProps) {
           })}
           {' · '}
           {dateText}
-        </p>
-
-        <div className="mt-1">
-          <PostStatusText post={post} />
-        </div>
-      </div>
-
-      <Link
-        to={`/admin/comments?pageKey=${encodeURIComponent(post.commentPublicId)}`}
-        className="hidden w-admin-col-narrow shrink-0 items-center gap-1 text-admin-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
-      >
-        <MessageSquareIcon className="size-4" />
-        <span className="tabular-nums">{post.commentCount}</span>
-      </Link>
-
-      <Link
-        to={`/editor/post/${post.id}`}
-        className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-        title={t('common.action.edit')}
-      >
-        <SquarePenIcon className="size-4" />
-      </Link>
-    </div>
+        </>
+      }
+    />
   )
 }

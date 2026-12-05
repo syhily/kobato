@@ -1,121 +1,39 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
-import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { formatDate } from '@kobato/api/floor/settings/format'
-import { ImageIcon, MessageSquareIcon, SquarePenIcon } from 'lucide-react'
-import { Link } from 'react-router'
-
-import { Image } from '@/ui/design/components/Image'
+import { formatContentEntityDate } from '@/ui/design/components/list/content-entity-date'
+import { ContentEntityRow } from '@/ui/design/components/list/ContentEntityRow'
 import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
-import { cn } from '@/ui/design/lib/cn'
-import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface PageRowProps {
   page: AdminPageDto
 }
 
-function formatPageDate(page: AdminPageDto, options: { locale: AppLocale; timeZone: string }): string {
-  const date = page.published ? new Date(page.publishedAt) : new Date(page.updatedAt)
-  return formatDate(date, {
-    locale: options.locale,
-    timeZone: options.timeZone,
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
-function formatPageDateLabel(page: AdminPageDto, t: I18nValue['t']): string {
-  return page.published ? t('admin.content.publishedAt') : t('admin.content.updatedAt')
-}
-
-function PageStatusText({ page }: { page: AdminPageDto }) {
-  const { t } = useI18n()
-  if (page.deletedAt !== null) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-destructive">
-        <span className="size-1.5 rounded-full bg-destructive" />
-        {t('admin.content.status.deleted')}
-      </span>
-    )
-  }
-  if (!page.published) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-draft-fg">
-        <span className="size-1.5 rounded-full bg-status-draft-fg" />
-        {t('admin.content.status.draft')}
-      </span>
-    )
-  }
-  if (page.publishedRevisionId === null) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-admin-sm font-medium text-status-warn-fg">
-        <span className="size-1.5 rounded-full bg-status-warn-fg" />
-        {t('admin.content.status.draftOnly')}
-      </span>
-    )
-  }
-  return <span className="text-admin-sm text-muted-foreground">{t('admin.content.status.published')}</span>
-}
-
 export function PageRow({ page }: PageRowProps) {
   const { locale, t } = useI18n()
   const { timeZone } = useSiteIdentity()
-  const isDeleted = page.deletedAt !== null
 
-  const dateText = `${formatPageDateLabel(page, t)} ${formatPageDate(page, { locale, timeZone })}`
+  const dateText = formatContentEntityDate({
+    published: page.published,
+    dateIso: page.published ? page.publishedAt : page.updatedAt,
+    locale,
+    timeZone,
+    t,
+  })
 
   return (
-    <div
-      className={cn(
-        'group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50',
-        isDeleted && 'opacity-60',
-      )}
-      data-deleted={isDeleted || undefined}
-    >
-      <div className="relative aspect-16/10 w-admin-thumb shrink-0 overflow-hidden rounded-xl bg-muted">
-        {page.cover ? (
-          <Image src={page.cover} alt="" width={200} height={125} fill fit="cover" loading="lazy" />
-        ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground">
-            <ImageIcon className="size-5" />
-          </div>
-        )}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <Link to={`/editor/page/${page.id}`} className="truncate text-admin-base font-semibold hover:underline">
-          {page.title}
-        </Link>
-
-        <p className="mt-0.5 truncate text-admin-sm text-muted-foreground">
+    <ContentEntityRow
+      row={page}
+      editTo={`/editor/page/${page.id}`}
+      subtitle={
+        <>
           <span className="font-mono">/{page.slug}</span>
           {' · '}
           {page.authorName || '—'}
           {' · '}
           {dateText}
-        </p>
-
-        <div className="mt-1">
-          <PageStatusText page={page} />
-        </div>
-      </div>
-
-      <Link
-        to={`/admin/comments?pageKey=${encodeURIComponent(page.commentPublicId)}`}
-        className="hidden w-admin-col-narrow shrink-0 items-center gap-1 text-admin-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
-      >
-        <MessageSquareIcon className="size-4" />
-        <span className="tabular-nums">{page.commentCount}</span>
-      </Link>
-
-      <Link
-        to={`/editor/page/${page.id}`}
-        className="inline-flex h-sidebar-item w-admin-col-narrow shrink-0 items-center justify-center rounded-xl border border-line-muted text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-        title={t('common.action.edit')}
-      >
-        <SquarePenIcon className="size-4" />
-      </Link>
-    </div>
+        </>
+      }
+    />
   )
 }

@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { ImageField } from '@/ui/editor-meta/ImageField'
 import { PublishStatusRow } from '@/ui/editor-meta/PublishStatusRow'
-import { PostsSkeleton } from '@/ui/posts/PostsSkeleton'
 import { PostsView } from '@/ui/posts/PostsView'
 
 const queryMocks = typedQueryMocks()
@@ -53,13 +52,6 @@ describe('snapshot: PostsView', () => {
     expect(html).toContain('草稿')
     expect(html).toContain('添加筛选')
     expect(html).toContain('清除')
-  })
-})
-
-describe('snapshot: PostsSkeleton', () => {
-  it('renders placeholder rows', () => {
-    const html = stableHtml(renderToHtml(<PostsSkeleton />))
-    expect(html).toContain('skeleton')
   })
 })
 

@@ -9,6 +9,7 @@ import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/componen
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
+import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
@@ -21,7 +22,6 @@ import {
   syncPostFiltersFromUrl,
 } from '@/ui/posts/filter-fields'
 import { PostRow } from '@/ui/posts/PostRow'
-import { PostsSkeleton } from '@/ui/posts/PostsSkeleton'
 
 const SORT_OPTIONS = [
   { value: 'publishedAt-desc', labelId: 'admin.posts.sort.latestPublished' },
@@ -146,7 +146,7 @@ export function PostsView() {
 
         <AdminListPage.Body>
           {isLoading ? (
-            <PostsSkeleton />
+            <ContentEntityRowsSkeleton rows={4} />
           ) : rows.length === 0 ? (
             <Empty>
               <EmptyHeader>
