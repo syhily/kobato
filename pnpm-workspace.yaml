@@ -4,7 +4,7 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@aws-sdk/client-s3': ^3.1184.0
+  '@aws-sdk/client-s3': ^3.1185.0
   '@base-ui/react': ^1.9.0
   '@chenglou/pretext': ^1.0.0
   '@codemirror/autocomplete': ^6.20.4
@@ -100,7 +100,7 @@ catalog:
   drizzle-orm: ^1.0.0-rc.6
   emoji-picker-react: ^5.1.4
   eslint-plugin-zod: ^5.4.0
-  fake-indexeddb: ^6.2.8
+  fake-indexeddb: ^6.2.9
   fast-average-color: ^9.6.0
   feed: ^6.0.0
   happy-dom: ^21.0.4
@@ -114,7 +114,7 @@ catalog:
   katex: ^0.19.1
   lexical: ^0.54.0
   lint-staged: ^17.6.3
-  lucide-react: ^1.87.0
+  lucide-react: ^1.88.0
   lunar-typescript: ^1.8.7
   markdown-it: ^15.0.3
   markdown-it-footnote: ^4.0.0
@@ -123,7 +123,7 @@ catalog:
   markdown-it-sub: ^2.0.0
   markdown-it-sup: ^2.0.0
   medium-zoom: ^1.1.2
-  motion: ^15.0.0
+  motion: ^15.0.1
   node-device-detector: ^2.2.9
   nodemailer: ^10.6.3
   opencc-js: ^1.4.2
@@ -174,7 +174,6 @@ minimumReleaseAge: 0
 peerDependencyRules:
   allowedVersions:
     '@duckdb/node-api': '^2.0.1-r.1'
-    oxc-transform-react: '^0.158.0'
 permissions:
   drizzle-kit:
     skills: false
