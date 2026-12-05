@@ -1,7 +1,6 @@
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content } from '@kobato/db/sqlite/schema/content'
 import { page as pageMetaTable } from '@kobato/db/sqlite/schema/page'
-import { user } from '@kobato/db/sqlite/schema/user'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminUser } from '@kobato/server/tests/utils/session'
@@ -11,12 +10,10 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
 
-const repo = await import('@kobato/server/domains/pages/repo')
-const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
+const { pageDescriptor, pageLifecycleAdapter, pageMutations } = await import('@kobato/server/domains/pages/descriptor')
 const publicQuery = await import('@kobato/server/domains/pages/services/public-query')
-const { pageLifecycleAdapter, pageMutations } = await import('@kobato/server/domains/pages/descriptor')
 const adminQuery = await import('@kobato/server/domains/pages/services/admin-query')
-const entityList = await import('@kobato/db/sqlite/operations/content/entity-list')
+const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
 const lifecycle = await import('@kobato/server/domains/content/lifecycle')
 
 const db = getTestDb()
@@ -54,130 +51,30 @@ async function seedRevision(ownerId: number, status: 'draft' | 'published' = 'pu
   return rows[0]
 }
 
-async function seedAuthor() {
-  const rows = await sqliteOf(db)
-    .insert(user)
-    .values({ name: 'Author', email: `a${Math.random().toString(36).slice(2)}@example.com`, password: 'x' })
-    .returning()
-  return rows[0]
-}
-
-describe('pages/repo — listPageMetas', () => {
-  it('returns empty array when no pages', async () => {
-    expect(await entityList.listPageMetas(db, {})).toHaveLength(0)
-  })
-
-  it('returns pages joined with authorName', async () => {
-    const author = await seedAuthor()
-    const p = await seedPage({ title: 'With Author', authorId: author.id })
-
-    const rows = await entityList.listPageMetas(db, {})
-    expect(rows).toHaveLength(1)
-    expect(rows[0].id).toBe(p.id)
-    expect(rows[0].authorName).toBe('Author')
-  })
-
-  it('filters by deletedStatus=deleted', async () => {
-    await seedPage({ title: 'A', deletedAt: new Date() })
-    await seedPage({ title: 'B' })
-
-    const rows = await entityList.listPageMetas(db, { deletedStatus: 'deleted' })
-    expect(rows).toHaveLength(1)
-    expect(rows[0].title).toBe('A')
-  })
-
-  it('filters by deletedStatus=normal', async () => {
-    await seedPage({ title: 'A', deletedAt: new Date() })
-    await seedPage({ title: 'B' })
-
-    const rows = await entityList.listPageMetas(db, { deletedStatus: 'normal' })
-    expect(rows).toHaveLength(1)
-    expect(rows[0].title).toBe('B')
-  })
-
-  it('filters by published flag', async () => {
-    await seedPage({ title: 'Published', published: true })
-    await seedPage({ title: 'Unpublished', published: false })
-
-    const rows = await entityList.listPageMetas(db, { published: false })
-    expect(rows).toHaveLength(1)
-    expect(rows[0].title).toBe('Unpublished')
-  })
-
-  it('filters by authorId', async () => {
-    const a = await seedAuthor()
-    await seedPage({ title: 'By A', authorId: a.id })
-    await seedPage({ title: 'By Nobody' })
-
-    const rows = await entityList.listPageMetas(db, { authorId: a.id })
-    expect(rows).toHaveLength(1)
-    expect(rows[0].title).toBe('By A')
-  })
-
-  it('filters by q on slug', async () => {
-    await seedPage({ slug: 'about-me', title: 'About' })
-    await seedPage({ slug: 'contact', title: 'Contact' })
-
-    const rows = await entityList.listPageMetas(db, { q: 'about' })
-    expect(rows).toHaveLength(1)
-    expect(rows[0].slug).toBe('about-me')
-  })
-
-  it('applies limit and offset', async () => {
-    await seedPage({ title: 'A' })
-    await seedPage({ title: 'B' })
-    await seedPage({ title: 'C' })
-
-    const rows = await entityList.listPageMetas(db, { limit: 1, offset: 1 })
-    expect(rows).toHaveLength(1)
-  })
-})
-
-describe('pages/repo — countPageMetas', () => {
-  it('counts rows', async () => {
-    await seedPage({ title: 'A' })
-    await seedPage({ title: 'B' })
-    expect(await entityList.countPageMetas(db, {})).toBe(2)
-  })
-
-  it('respects filters', async () => {
-    await seedPage({ title: 'A', published: true })
-    await seedPage({ title: 'B', published: false })
-    expect(await entityList.countPageMetas(db, { published: true })).toBe(1)
-  })
-
-  it('respects the deletedStatus filter', async () => {
-    await seedPage({ title: 'A', deletedAt: new Date() })
-    await seedPage({ title: 'B' })
-    expect(await entityList.countPageMetas(db, { deletedStatus: 'deleted' })).toBe(1)
-    expect(await entityList.countPageMetas(db, { deletedStatus: 'normal' })).toBe(1)
-  })
-})
-
-describe('pages/repo — findPageMetaById / findPageMetaBySlug', () => {
+describe('pages/descriptor — repos.findMetaById / repos.findMetaBySlug', () => {
   it('returns null for unknown id', async () => {
-    expect(repo.findPageMetaById(db, 9999)).toBeNull()
+    expect(pageDescriptor.repos.findMetaById(db, 9999)).toBeNull()
   })
 
   it('returns null for unknown slug', async () => {
-    expect(repo.findPageMetaBySlug(db, 'nope')).toBeNull()
+    expect(pageDescriptor.repos.findMetaBySlug(db, 'nope')).toBeNull()
   })
 
   it('returns row by id', async () => {
     const p = await seedPage({ title: 'Hi' })
-    const r = repo.findPageMetaById(db, p.id)
+    const r = pageDescriptor.repos.findMetaById(db, p.id)
     expect(r?.title).toBe('Hi')
   })
 
   it('returns row by slug', async () => {
     const p = await seedPage({ slug: 'find-me', title: 'Hi' })
-    const r = repo.findPageMetaBySlug(db, 'find-me')
+    const r = pageDescriptor.repos.findMetaBySlug(db, 'find-me')
     expect(r?.id).toBe(p.id)
   })
 
-  it('returns row by slug for update', async () => {
+  it('findMetaBySlugForUpdate resolves the row by slug', async () => {
     const p = await seedPage({ slug: 'lock-me', title: 'Hi' })
-    const r = repo.findPageMetaBySlugForUpdate(db, 'lock-me')
+    const r = pageDescriptor.repos.findMetaBySlugForUpdate(db, 'lock-me')
     expect(r?.id).toBe(p.id)
   })
 })
@@ -216,36 +113,36 @@ describe('pages/services/public-query — listSitemapPages', () => {
   })
 })
 
-describe('pages/repo — insert/update/softDelete/restore', () => {
+describe('pages/descriptor — repos.insertMeta / updateMetaById / softDeleteMeta / restoreMeta', () => {
   it('inserts a new row', async () => {
-    const r = repo.insertPageMeta(db, { slug: 'new', title: 'New' })
+    const r = pageDescriptor.repos.insertMeta(db, { slug: 'new', title: 'New' })
     expect(r.id).toBeDefined()
     expect(r.title).toBe('New')
   })
 
   it('updates by id', async () => {
     const p = await seedPage({ title: 'Old' })
-    const r = repo.updatePageMetaById(db, p.id, { title: 'New' })
+    const r = pageDescriptor.repos.updateMetaById(db, p.id, { title: 'New' })
     expect(r?.title).toBe('New')
   })
 
   it('soft-deletes a row', async () => {
     const p = await seedPage()
-    expect(repo.softDeletePageMeta(db, p.id)).toBe(true)
-    const after = repo.findPageMetaById(db, p.id)
+    expect(pageDescriptor.repos.softDeleteMeta(db, p.id)).toBe(true)
+    const after = pageDescriptor.repos.findMetaById(db, p.id)
     expect(after?.deletedAt).not.toBeNull()
   })
 
   it('soft-delete is idempotent (returns false on second call)', async () => {
     const p = await seedPage()
-    expect(repo.softDeletePageMeta(db, p.id)).toBe(true)
-    expect(repo.softDeletePageMeta(db, p.id)).toBe(false)
+    expect(pageDescriptor.repos.softDeleteMeta(db, p.id)).toBe(true)
+    expect(pageDescriptor.repos.softDeleteMeta(db, p.id)).toBe(false)
   })
 
   it('restores a soft-deleted row', async () => {
     const p = await seedPage({ deletedAt: new Date() })
-    expect(repo.restorePageMeta(db, p.id)).toBe(true)
-    const after = repo.findPageMetaById(db, p.id)
+    expect(pageDescriptor.repos.restoreMeta(db, p.id)).toBe(true)
+    const after = pageDescriptor.repos.findMetaById(db, p.id)
     expect(after?.deletedAt).toBeNull()
   })
 })

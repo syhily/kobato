@@ -56,8 +56,8 @@ newline inside a paragraph imports as a `linebreak` node and exports as `\n`.
   own and never imports `pinyin-pro` (server-only romanisation, `apps/kobato/tests/arch/client-bundle.test.ts`). The
   export options and `collectLexicalHeadings` take a caller's `toSlug`; the engine alone drops Han, so a caller that
   persists heading ids injects a derivation.
-- Six internal `index.ts` alias seams are load-bearing module entries (`nodes/base/nodes/at-link`, `nodes/cards`,
-  `markdown`, `html/clean-basic-html`, `html/renderer/transformers`, `utils`) — keep them and import through them.
+- Five internal `index.ts` alias seams are load-bearing module entries (`nodes/base/nodes/at-link`, `nodes/cards`,
+  `html/clean-basic-html`, `html/renderer/transformers`, `utils`) — keep them and import through them.
 - A module that needs the editor (a React plugin, the decorate adapter, a host card's canvas) belongs in
   `@kobato/inkling`; a module the backend's save/projection pipeline needs belongs here.
 - Tests mirror `src/` under `tests/unit/` in the `document-unit` project (jsdom, vmThreads). `tests/utils/lexical.ts` is

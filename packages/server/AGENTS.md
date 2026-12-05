@@ -39,11 +39,11 @@ never the sdk). It owns the backend's boot sequence (`bootstrap/start-kobato.ts`
 
 ## domains/
 
-One folder per business domain with the base vocabulary `schema.ts / repo.ts / service.ts / projection.ts / cache.ts`;
-once a subdirectory exists (`services/`, `repos/`) the root file must not coexist. Strata: Core (`content`, `posts`,
-`pages`, `settings`), Feature (`auth`, `users`, `comments`, `taxonomies`, `images`, `assets`, `fonts`, `music`,
-`friends`, `newsletter`, `webmentions`, `notifications`), Platform (`analytics`, `audit`, `backup`, `update`, `storage`)
-— Platform services are leaves, and `update/` must close the listen socket before spawning its replacement.
+One folder per business domain: cohesive modules at the domain root, with `services/` and `repos/` subdirectories where
+a domain has them. Strata: Core (`content`, `posts`, `pages`, `settings`), Feature (`auth`, `users`, `comments`,
+`taxonomies`, `images`, `assets`, `fonts`, `music`, `friends`, `newsletter`, `webmentions`, `notifications`), Platform
+(`analytics`, `audit`, `backup`, `update`, `storage`) — Platform services are leaves, and `update/` must close the
+listen socket before spawning its replacement.
 
 - `notifications/`: creation fans out `notification_recipient` rows (unread = `readAt IS NULL`); recall is a soft delete
   (stamps only where NULL, every read filters it, audits fire only on the first call); `direct` is always replyable,

@@ -99,17 +99,8 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
 
 const SRC_IMPORT_EXCEPTIONS: readonly { file: string; specifier: string }[] = []
 
-const RELATIVE_ESCAPE_EXCEPTIONS = new Set([
-  'tools/pack/src/sea/server-entry.ts:../../../../apps/kobato/build/server/index.js',
-  'tools/pack/src/sea/sayaka-entry.ts:./sayaka-sea-cli',
-  'tools/pack/src/sea/sayaka-entry.ts:../../../../apps/sayaka/build/server/index.js',
-
-  'tools/pack/src/sea/vfs-capabilities.ts:./lib/greet.mjs',
-])
-
 const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/arch/client-bundle.test.ts',
-  'apps/kobato/tests/arch/comment-closure.test.ts',
   'apps/kobato/tests/arch/module-cycles.test.ts',
   'packages/inkling/tests/unit/nodes/card-layering-imports.test.ts',
   'packages/document/tests/unit/nodes/card-layering-imports.test.ts',
@@ -125,7 +116,7 @@ function isAllowedRelativeImport(file: string, specifier: string): boolean {
   if (specifier.startsWith('./+types/')) {
     return true
   }
-  return RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file) || RELATIVE_ESCAPE_EXCEPTIONS.has(`${file}:${specifier}`)
+  return RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file)
 }
 function collectTsconfigs(dir: string, out: string[]): void {
   if (!existsSync(dir)) {
@@ -749,10 +740,7 @@ describe('package DAG', () => {
         }
         const resolved = posixNormalize(`${posixDirname(file)}/${specifier}`)
         if (resolved !== pkgDir && !resolved.startsWith(`${pkgDir}/`)) {
-          const key = `${file}:${specifier}`
-          if (!RELATIVE_ESCAPE_EXCEPTIONS.has(key)) {
-            offenders.push(`${file}: ${specifier} escapes ${pkgDir}`)
-          }
+          offenders.push(`${file}: ${specifier} escapes ${pkgDir}`)
         }
       }
     }
@@ -1037,10 +1025,7 @@ describe('package DAG', () => {
           if (!specifier.startsWith('.') || specifier.startsWith('./+types/')) {
             continue
           }
-          const key = `${file}:${specifier}`
-          if (!RELATIVE_ESCAPE_EXCEPTIONS.has(key)) {
-            offenders.push(key)
-          }
+          offenders.push(`${file}:${specifier}`)
         }
       }
     }

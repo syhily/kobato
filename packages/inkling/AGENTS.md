@@ -33,10 +33,8 @@
   re-run `pnpm run lint` once.
 - `hooks/` and `services/` at the source root are real editor-island layers (the root ban does not apply).
   `nodes/base/nodes/<card>/` mirrors upstream Lexical (the doubled `nodes/` is intentional). `$`-prefixed helpers are
-  Lexical idioms; `.declaration.ts` is the card-declaration suffix. Six internal `index.ts` alias seams
-  (`nodes/base/nodes/at-link`, `nodes/cards`, `markdown`, `html/clean-basic-html`, `html/renderer/transformers`,
-  `utils`) are load-bearing module entries — keep them and import through them. No `utils/` module may runtime-import
-  `nodes/` (except pure leaves under `nodes/base/utils/`), `components`, `hooks`, or `plugins`.
+  Lexical idioms; `.declaration.ts` is the card-declaration suffix. No `utils/` module may runtime-import `nodes/`
+  (except pure leaves under `nodes/base/utils/`), `components`, `hooks`, or `plugins`.
 
 ## Architecture
 

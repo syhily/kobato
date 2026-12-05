@@ -2,8 +2,8 @@
 
 `apps/kobato/src/routes/` holds route modules — client loader / client action / meta / component orchestration. Every
 loader and action runs in the BROWSER (SPA mode): data reaches the backend through the `orpc` singleton
-(`@kobato/sdk/browser/client`) only — never `@kobato/server` (`tests/arch/route-server-surface.test.ts`), no DB imports,
-no inline business logic. Render with `@/ui` (features) and `@/ui/design`. `routes.ts` is the URL contract; URLs and
+(`@kobato/sdk/browser/client`) only — never `@kobato/server` (`tests/arch/web-direction.test.ts`), no DB imports, no
+inline business logic. Render with `@/ui` (features) and `@/ui/design`. `routes.ts` is the URL contract; URLs and
 physical paths stay stable. Non-page requests are Hono routes in the backend; components take plain props, never
 `server/*` in JSX.
 
