@@ -1,35 +1,10 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, relative } from 'node:path/posix'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { diffAuditedEdges, importSpecifiers, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
-const SERVER_SRC = `${REPO_ROOT}/packages/server/src`
+const SERVER_DIR = 'packages/server/src'
 const SERVER_SPECIFIER = '@kobato/server/'
-
-function walk(dir: string, out: string[]): string[] {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx|mts)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-  return out
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
 
 function isTypeOnlyDbImportClause(clause: string): boolean {
   const trimmed = clause.trim()
@@ -75,18 +50,16 @@ function classify(serverPath: string): Classified {
   return layer === undefined ? { layer: null, domain: null } : { layer, domain: null }
 }
 
-const scanned = walk(SERVER_SRC, [])
-  .sort()
-  .flatMap((file) => {
-    const path = relative(SERVER_SRC, file)
-    const source = classify(path)
-    return importSpecifiers(stripComments(readFileSync(file, 'utf8'))).map((specifier) => ({
-      path,
-      specifier,
-      source,
-      target: specifier.startsWith(SERVER_SPECIFIER) ? classify(specifier.slice(SERVER_SPECIFIER.length)) : null,
-    }))
-  })
+const scanned = walkFiles(SERVER_DIR).flatMap((file) => {
+  const path = file.slice(SERVER_DIR.length + 1)
+  const source = classify(path)
+  return importSpecifiers(readSource(file)).map((specifier) => ({
+    path,
+    specifier,
+    source,
+    target: specifier.startsWith(SERVER_SPECIFIER) ? classify(specifier.slice(SERVER_SPECIFIER.length)) : null,
+  }))
+})
 
 function offendersOf(entries: typeof scanned): string[] {
   return entries.map((entry) => `packages/server/src/${entry.path}: ${entry.specifier}`)
@@ -139,9 +112,7 @@ describe('server layers', () => {
   })
 
   it('reads no import.meta.hot — the dev host loads the graph through ssrLoadModule, whose runner has hmr: false, so the run-once state lives in the dev-host store', () => {
-    const offenders = walk(SERVER_SRC, [])
-      .filter((file) => readFileSync(file, 'utf8').includes('import.meta.hot'))
-      .map((file) => `packages/server/src/${relative(SERVER_SRC, file)}`)
+    const offenders = walkFiles(SERVER_DIR).filter((file) => readRaw(file).includes('import.meta.hot'))
     expect(
       offenders,
       'an HMR boundary or hot.data carrier in the server graph is dead code; use infra/dev-host-state',
@@ -149,10 +120,9 @@ describe('server layers', () => {
   })
 
   it('references rawMessageDescriptor only in infra/http/errors', () => {
-    const files = walk(SERVER_SRC, [])
-      .filter((file) => stripComments(readFileSync(file, 'utf8')).includes('rawMessageDescriptor'))
-      .map((file) => relative(SERVER_SRC, file))
-      .sort()
+    const files = walkFiles(SERVER_DIR)
+      .filter((file) => readSource(file).includes('rawMessageDescriptor'))
+      .map((file) => file.slice(SERVER_DIR.length + 1))
     expect(
       files,
       "the raw passthrough wraps text kobato did not author — a throw site carries descriptorFor(…) or the code's default descriptor; drop a row once its file stops referencing the passthrough",
@@ -258,7 +228,7 @@ describe('server layers', () => {
   })
 
   it('every domain folder carries an allowlist line', () => {
-    const folders = readdirSync(`${SERVER_SRC}/domains`, { withFileTypes: true })
+    const folders = readdirSync(`${REPO_ROOT}/${SERVER_DIR}/domains`, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort()
@@ -269,6 +239,7 @@ describe('server layers', () => {
   })
 
   it('cross-domain edges equal the audited allowlist exactly', () => {
+    const edgeKey = (from: string, to: string): string => `${from}->${to}`
     const actual = new Map<string, string[]>()
     for (const entry of scanned) {
       if (entry.source.domain === null) {
@@ -278,30 +249,24 @@ describe('server layers', () => {
       if (targetDomain === null || targetDomain === entry.source.domain) {
         continue
       }
-      const key = `${entry.source.domain}->${targetDomain}`
+      const key = edgeKey(entry.source.domain, targetDomain)
       const sites = actual.get(key) ?? []
       sites.push(`packages/server/src/${entry.path}: ${entry.specifier}`)
       actual.set(key, sites)
     }
 
-    const unexpected: string[] = []
-    for (const [key, sites] of [...actual.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-      const [from, to] = key.split('->')
-      if (!ALLOWED_CROSS_DOMAIN_IMPORTS[from]?.includes(to)) {
-        unexpected.push(...sites.map((site) => `${site} — domains/${from} → domains/${to} is not allowlisted`))
-      }
-    }
-    expect(unexpected, 'extend ALLOWED_CROSS_DOMAIN_IMPORTS only after auditing the new edge').toEqual([])
-
-    const missing: string[] = []
-    for (const [from, targets] of Object.entries(ALLOWED_CROSS_DOMAIN_IMPORTS)) {
-      for (const to of targets) {
-        if (!actual.has(`${from}->${to}`)) {
-          missing.push(`domains/${from} → domains/${to}: allowlisted but no import site exists`)
-        }
-      }
-    }
-    expect(missing, 'drop the stale allowlist row').toEqual([])
+    const { unexpected, stale } = diffAuditedEdges(actual, ALLOWED_CROSS_DOMAIN_IMPORTS, edgeKey)
+    expect(
+      unexpected.flatMap(({ key, sites }) => {
+        const [from, to] = key.split('->')
+        return sites.map((site) => `${site} — domains/${from} → domains/${to} is not allowlisted`)
+      }),
+      'extend ALLOWED_CROSS_DOMAIN_IMPORTS only after auditing the new edge',
+    ).toEqual([])
+    expect(
+      stale.map(({ from, to }) => `domains/${from} → domains/${to}: allowlisted but no import site exists`),
+      'drop the stale allowlist row',
+    ).toEqual([])
   })
 
   it('domains, pipelines, and controllers know no frontend framework and throw no Response control flow', () => {
@@ -331,12 +296,12 @@ describe('server layers', () => {
     }
 
     const controlFlow: string[] = []
-    for (const file of walk(SERVER_SRC, [])) {
-      const path = relative(SERVER_SRC, file)
+    for (const file of walkFiles(SERVER_DIR)) {
+      const path = file.slice(SERVER_DIR.length + 1)
       if (!inScope(path)) {
         continue
       }
-      const source = stripComments(readFileSync(file, 'utf8'))
+      const source = readSource(file)
       for (const pattern of bannedPatterns) {
         if (pattern.test(source)) {
           controlFlow.push(`packages/server/src/${path}: matches ${pattern.source}`)
@@ -351,12 +316,12 @@ describe('server layers', () => {
 
   it('controllers and pipelines reach persistence only through their domain', () => {
     const offenders: string[] = []
-    for (const file of walk(SERVER_SRC, [])) {
-      const path = relative(SERVER_SRC, file)
+    for (const file of walkFiles(SERVER_DIR)) {
+      const path = file.slice(SERVER_DIR.length + 1)
       if (!path.startsWith('http/controllers/') && !path.startsWith('http/pipelines/')) {
         continue
       }
-      for (const site of dbValueImports(stripComments(readFileSync(file, 'utf8')))) {
+      for (const site of dbValueImports(readSource(file))) {
         offenders.push(`packages/server/src/${path}: ${site}`)
       }
     }

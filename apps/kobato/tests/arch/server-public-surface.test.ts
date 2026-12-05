@@ -1,8 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path/posix'
+import { importSpecifiers, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const CONSUMING_TREES = [
   'apps/kobato/src',
@@ -55,47 +52,17 @@ const SERVER_PUBLIC_SURFACE: readonly string[] = [
 const KOBATO_ENTRY = 'apps/kobato/src/server.ts'
 const KOBATO_CLI = 'apps/kobato/src/cli.ts'
 
-function walk(root: string, out: string[]): void {
-  if (!existsSync(root)) {
-    return
-  }
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    const full = join(root, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx|mts)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
 function serverSpecifiers(source: string): string[] {
   return importSpecifiers(stripComments(source)).filter(
     (specifier) => specifier === '@kobato/server' || specifier.startsWith('@kobato/server/'),
   )
 }
 
-const scanned = CONSUMING_TREES.flatMap((tree) => {
-  const files: string[] = []
-  walk(join(REPO_ROOT, tree), files)
-  return files.sort().map((file) => {
-    const rel = file.slice(REPO_ROOT.length + 1)
-    return importSpecifiers(stripComments(readFileSync(file, 'utf8'))).map((specifier) => ({ file: rel, specifier }))
-  })
-}).flat()
+const scanned = CONSUMING_TREES.flatMap((tree) =>
+  walkFiles(tree, { missing: 'skip' }).map((file) =>
+    importSpecifiers(readSource(file)).map((specifier) => ({ file, specifier })),
+  ),
+).flat()
 
 describe('server public surface', () => {
   it('non-server product trees import exactly the audited @kobato/server surface', () => {
@@ -129,7 +96,7 @@ describe('server public surface', () => {
   })
 
   it('the kobato app boots through startKobato and reaches the server package only through the composition root, the release layout seam, and the server-side modules its workspace mount needs', () => {
-    const entry = readFileSync(join(REPO_ROOT, KOBATO_ENTRY), 'utf8')
+    const entry = readRaw(KOBATO_ENTRY)
     expect(entry).toContain("from '@kobato/server/bootstrap/start-kobato'")
     expect(entry).toMatch(/await startKobato\(\{\s*listener:/)
     expect(entry).toContain("{ mode: 'bind' }")
@@ -150,7 +117,7 @@ describe('server public surface', () => {
     expect([...new Set(entryServerImports)].sort()).toEqual([...KOBATO_ENTRY_SERVER_SEAM].sort())
     expect([...new Set(entryImports)].sort()).not.toContain('@kobato/server/infra/config')
 
-    const cli = readFileSync(join(REPO_ROOT, KOBATO_CLI), 'utf8')
+    const cli = readRaw(KOBATO_CLI)
     expect(cli).toContain("import('@/server')")
     expect(
       cli,
@@ -172,11 +139,8 @@ describe('server public surface', () => {
     const trees = [...CONSUMING_TREES, 'packages/server/src'] as const
     const offenders: string[] = []
     for (const tree of trees) {
-      const files: string[] = []
-      walk(join(REPO_ROOT, tree), files)
-      for (const file of files.sort()) {
-        const rel = file.slice(REPO_ROOT.length + 1)
-        for (const specifier of importSpecifiers(stripComments(readFileSync(file, 'utf8')))) {
+      for (const rel of walkFiles(tree, { missing: 'skip' })) {
+        for (const specifier of importSpecifiers(readSource(rel))) {
           const domain = /^@kobato\/server\/domains\/([a-z-]+)\/repos\//.exec(specifier)?.[1]
           if (domain !== undefined && !rel.startsWith(`packages/server/src/domains/${domain}/`)) {
             offenders.push(`${rel}: ${specifier} — repos are private to domains/${domain}`)

@@ -1,9 +1,7 @@
+import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
 const DB_SRC = 'packages/db/src'
 const IGNORE_DIRS = new Set(['node_modules', 'build', 'dist', 'coverage', 'tmp', '.react-router'])
 const BANNED_IMPORTS = ['node:sqlite', 'drizzle-orm', '@duckdb/node-api', '@duckdbfan/drizzle-duckdb'] as const
@@ -12,19 +10,6 @@ const BANNED_QUERY_CALL =
   /\b(?:db|tx|client|handle)\.(?:select|insert|update|delete|transaction|prepare|exec|run|runAndReadAll)\s*\(/
 const INDEXEDDB_OWNERS = new Set(['apps/kobato/src/ui/editor-shell/drafts/draft-store.ts'])
 const BANNED_NATIVE_ACCESS = /\.(?:writer|reader)\.(?:run|runAndReadAll)\s*\(|\.client\.(?:prepare|exec)\s*\(/
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
 
 function sourceOffenders(file: string, source: string): string[] {
   const offenders: string[] = []
@@ -54,38 +39,18 @@ function sourceOffenders(file: string, source: string): string[] {
   return offenders
 }
 
-function walk(dir: string, out: string[]): void {
-  if (!existsSync(dir)) {
-    return
-  }
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory() && IGNORE_DIRS.has(entry.name)) {
-      continue
-    }
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx|mts)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
-
 function productionOffenders(): string[] {
   const files: string[] = []
   for (const pkg of REPO_PACKAGES) {
     if (!pkg.dir.startsWith('apps/') && !pkg.dir.startsWith('packages/')) {
       continue
     }
-    const src = join(REPO_ROOT, pkg.dir, 'src')
-    if (src !== join(REPO_ROOT, DB_SRC)) {
-      walk(src, files)
+    if (`${pkg.dir}/src` === DB_SRC) {
+      continue
     }
+    files.push(...walkFiles(`${pkg.dir}/src`, { ignore: IGNORE_DIRS, missing: 'skip' }))
   }
-  return files.flatMap((file) => {
-    const relativeFile = relative(REPO_ROOT, file)
-    return sourceOffenders(relativeFile, stripComments(readFileSync(file, 'utf8')))
-  })
+  return files.flatMap((file) => sourceOffenders(file, readSource(file)))
 }
 
 describe('persistence ownership', () => {

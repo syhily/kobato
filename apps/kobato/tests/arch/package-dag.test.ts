@@ -1,4 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import {
   ASSET_SPECIFIER,
@@ -10,8 +12,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, relative, sep } from 'node:path'
 import { dirname as posixDirname, normalize as posixNormalize } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const APP_DIRS = ['apps/kobato', 'apps/sayaka', 'apps/inkling-demo'] as const
 
@@ -118,70 +118,9 @@ function isAllowedRelativeImport(file: string, specifier: string): boolean {
   }
   return RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file)
 }
-function collectTsconfigs(dir: string, out: string[]): void {
-  if (!existsSync(dir)) {
-    return
-  }
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (IGNORE_DIRS.has(entry.name)) {
-      continue
-    }
-    const full = `${dir}/${entry.name}`
-    if (entry.isDirectory()) {
-      collectTsconfigs(full, out)
-    } else if (/^tsconfig(?:\..+)?\.json$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
-
-function walk(root: string, out: string[]): void {
-  if (!existsSync(root)) {
-    return
-  }
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (IGNORE_DIRS.has(entry.name)) {
-      continue
-    }
-    const full = `${root}/${entry.name}`
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx|mts)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
 
 function sourceFiles(...roots: string[]): string[] {
-  const files: string[] = []
-  for (const root of roots) {
-    walk(root, files)
-  }
-  return files.sort()
-}
-
-function stylesheetFiles(...roots: string[]): string[] {
-  const files: string[] = []
-  const visit = (dir: string): void => {
-    if (!existsSync(dir)) {
-      return
-    }
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (IGNORE_DIRS.has(entry.name)) {
-        continue
-      }
-      const full = `${dir}/${entry.name}`
-      if (entry.isDirectory()) {
-        visit(full)
-      } else if (entry.isFile() && entry.name.endsWith('.css')) {
-        files.push(full)
-      }
-    }
-  }
-  for (const root of roots) {
-    visit(root)
-  }
-  return files.sort()
+  return roots.flatMap((root) => walkFiles(root, { ignore: IGNORE_DIRS, missing: 'skip' })).sort()
 }
 
 function cssImportSpecifiers(source: string): string[] {
@@ -190,23 +129,6 @@ function cssImportSpecifiers(source: string): string[] {
     specifiers.push(match[1]!)
   }
   return specifiers
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
-
-function readSource(file: string): string {
-  return stripComments(readFileSync(`${REPO_ROOT}/${file}`, 'utf8'))
 }
 
 function isTypeOnlyImport(source: string, specifier: string): boolean {
@@ -337,7 +259,7 @@ describe('package DAG', () => {
           }
         }
       }
-      for (const file of stylesheetFiles(pkg.dir)) {
+      for (const file of walkFiles(pkg.dir, { extensions: ['.css'], ignore: IGNORE_DIRS, missing: 'skip' })) {
         for (const specifier of cssImportSpecifiers(readFileSync(`${REPO_ROOT}/${file}`, 'utf8'))) {
           const target = resolveInternalScope(specifier)
           if (target !== undefined) {
@@ -789,11 +711,9 @@ describe('package DAG', () => {
       'apps/sayaka/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
       'apps/inkling-demo/tsconfig.json': { '@/*': ['./src/*'] },
     }
-    const tsconfigs: string[] = []
-    collectTsconfigs(REPO_ROOT, tsconfigs)
-    const pathOwners = tsconfigs
-      .filter((file) => /"paths"\s*:/.test(readFileSync(file, 'utf8')))
-      .map((file) => file.slice(REPO_ROOT.length + 1))
+    const pathOwners = walkFiles('.', { extensions: null, ignore: IGNORE_DIRS, missing: 'skip' })
+      .filter((file) => /(?:^|\/)tsconfig(?:\..+)?\.json$/.test(file))
+      .filter((file) => /"paths"\s*:/.test(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
       .sort()
     expect(pathOwners, 'an app owns its own aliases; nothing else declares paths').toEqual(Object.keys(expected).sort())
     for (const [file, paths] of Object.entries(expected)) {

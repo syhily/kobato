@@ -1,21 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
-
-function walk(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile()) {
-      out.push(full)
-    }
-  }
-  return out
-}
 
 function dirsOf(root: string): string[] {
   const out: string[] = []
@@ -31,10 +19,6 @@ function dirsOf(root: string): string[] {
   }
   visit(root)
   return out
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
 
 const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
@@ -71,15 +55,11 @@ const WEB_SRC_ROOTS = [
 const RE_EXPORT_FREE_ROOTS = ['packages/server/src', 'packages/api/src', 'packages/db/src', 'packages/sdk/src']
 
 function packageDirs(): string[] {
-  const out: string[] = []
-  for (const root of ['apps', 'packages', 'tools']) {
-    for (const file of walk(`${REPO_ROOT}/${root}`)) {
-      if (file.endsWith('/package.json') && !file.includes('/node_modules/')) {
-        out.push(file.slice(0, -'/package.json'.length))
-      }
-    }
-  }
-  return out.sort()
+  return ['apps', 'packages', 'tools']
+    .flatMap((root) => walkFiles(root, { extensions: null }))
+    .filter((file) => file.endsWith('/package.json') && !file.includes('/node_modules/'))
+    .map((file) => `${REPO_ROOT}/${file.slice(0, -'/package.json'.length)}`)
+    .sort()
 }
 
 describe('structure conventions', () => {
@@ -98,15 +78,13 @@ describe('structure conventions', () => {
 
   it('keeps configuration and test files out of src', () => {
     const offenders: string[] = []
-    for (const root of ['apps', 'packages', 'tools']) {
-      for (const file of walk(`${REPO_ROOT}/${root}`)) {
-        if (!file.includes('/src/') || file.includes('/node_modules/')) {
-          continue
-        }
-        const name = file.slice(file.lastIndexOf('/') + 1)
-        if (/\.test\.tsx?$/.test(name) || ['vite.config.ts', 'vitest.config.ts', 'tsconfig.json'].includes(name)) {
-          offenders.push(relative(REPO_ROOT, file))
-        }
+    for (const file of ['apps', 'packages', 'tools'].flatMap((root) => walkFiles(root, { extensions: null }))) {
+      if (!file.includes('/src/') || file.includes('/node_modules/')) {
+        continue
+      }
+      const name = file.slice(file.lastIndexOf('/') + 1)
+      if (/\.test\.tsx?$/.test(name) || ['vite.config.ts', 'vitest.config.ts', 'tsconfig.json'].includes(name)) {
+        offenders.push(file)
       }
     }
     expect(offenders, 'config lives at the package root; tests live under tests/').toEqual([])
@@ -114,25 +92,20 @@ describe('structure conventions', () => {
 
   it('names every hook use-kebab-case across the web packages and the api browser assembly', () => {
     const offenders: string[] = []
-    for (const root of WEB_SRC_ROOTS) {
-      for (const file of walk(`${REPO_ROOT}/${root}`)) {
-        if (!/\.tsx?$/.test(file)) {
-          continue
-        }
-        const name = file.slice(file.lastIndexOf('/') + 1)
-        if (/^use[A-Z]/.test(name) || /^use_[a-z]/.test(name)) {
-          offenders.push(relative(REPO_ROOT, file))
-        }
+    for (const file of WEB_SRC_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
+      const name = file.slice(file.lastIndexOf('/') + 1)
+      if (/^use[A-Z]/.test(name) || /^use_[a-z]/.test(name)) {
+        offenders.push(file)
       }
     }
     expect(offenders, `a hook file is \`use-kebab-case.ts(x)\` under ${WEB_SRC_ROOTS.join(', ')}`).toEqual([])
   })
 
   it('suffixes every router-owning controller with .controller.ts', () => {
-    const root = `${REPO_ROOT}/packages/server/src/http/controllers`
+    const controllerDir = 'packages/server/src/http/controllers'
     const sharedFactories = new Set(['admin/revision-shared.ts', 'admin/content-shared.ts', 'account/auth-shared.ts'])
-    const offenders = walk(root)
-      .map((file) => relative(root, file))
+    const offenders = walkFiles(controllerDir, { extensions: null })
+      .map((file) => file.slice(controllerDir.length + 1))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.controller.ts'))
       .filter((file) => !sharedFactories.has(file))
     expect(offenders, 'only a documented shared factory may omit the .controller.ts suffix (add it here)').toEqual([])
@@ -163,21 +136,17 @@ describe('structure conventions', () => {
   })
 
   it('keeps UI primitives free of hook definitions', () => {
-    const root = `${REPO_ROOT}/apps/kobato/src/ui/design/components`
-    const offenders = walk(root)
-      .filter((file) => /\.tsx?$/.test(file))
-      .filter((file) => /(?:export\s+)?function\s+use[A-Z]/.test(readFileSync(file, 'utf8')))
-      .map((file) => relative(REPO_ROOT, file))
+    const offenders = walkFiles('apps/kobato/src/ui/design/components', { extensions: ['.ts', '.tsx'] }).filter(
+      (file) => /(?:export\s+)?function\s+use[A-Z]/.test(readRaw(file)),
+    )
     expect(offenders, 'a context/hook pair lives in apps/kobato/src/ui/design/lib, never in components/').toEqual([])
   })
 
   it('keeps inkling test helpers out of test trees and tests out of helper dirs', () => {
-    const helperRoot = `${REPO_ROOT}/packages/inkling/tests/utils`
-    const testFiles = walk(helperRoot).filter((file) => /\.test\.tsx?$/.test(file))
-    expect(
-      testFiles.map((file) => relative(REPO_ROOT, file)),
-      'tests/utils/ holds helpers only',
-    ).toEqual([])
+    const testFiles = walkFiles('packages/inkling/tests/utils', { extensions: ['.ts', '.tsx'] }).filter((file) =>
+      /\.test\.tsx?$/.test(file),
+    )
+    expect(testFiles, 'tests/utils/ holds helpers only').toEqual([])
 
     const strayTestDirs = dirsOf(`${REPO_ROOT}/packages/inkling/tests`).filter((dir) =>
       /(?:^|\/)(?:test-utils|utils\/utils)$/.test(dir),
@@ -186,7 +155,7 @@ describe('structure conventions', () => {
   })
 
   it('prefixes every admin route metadata path with /admin', () => {
-    const root = `${REPO_ROOT}/packages/api/src/rpc/admin`
+    const adminRpcDir = 'packages/api/src/rpc/admin'
     const legacyAnalyticsRoutes = new Set([
       '/analytics/counters',
       '/analytics/views',
@@ -198,16 +167,16 @@ describe('structure conventions', () => {
       '/analytics/events',
     ])
     const offenders: string[] = []
-    for (const file of walk(root).filter((entry) => entry.endsWith('.ts'))) {
-      const source = readFileSync(file, 'utf8')
+    for (const file of walkFiles(adminRpcDir, { extensions: ['.ts'] })) {
+      const source = readRaw(file)
       for (const match of source.matchAll(/path:\s*'([^']+)'/g)) {
         if (match[1].startsWith('/admin/')) {
           continue
         }
-        if (relative(root, file) === 'analytics.ts' && legacyAnalyticsRoutes.has(match[1])) {
+        if (file.slice(adminRpcDir.length + 1) === 'analytics.ts' && legacyAnalyticsRoutes.has(match[1])) {
           continue
         }
-        offenders.push(`${relative(REPO_ROOT, file)}: ${match[1]}`)
+        offenders.push(`${file}: ${match[1]}`)
       }
     }
     expect(
@@ -290,7 +259,6 @@ describe('structure conventions', () => {
   })
 
   it('keeps the contracts dependency direction — audiences reach only downward; root primitives stay audience-free', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
     const layers = ['public', 'account', 'admin'] as const
     const allowed: Record<string, readonly string[]> = {
       root: [],
@@ -299,13 +267,13 @@ describe('structure conventions', () => {
       admin: ['public', 'account', 'admin'],
     }
     const offenders: string[] = []
-    for (const file of walk(contractRoot).filter((entry) => entry.endsWith('.ts'))) {
-      const first = relative(contractRoot, file).split('/')[0]
+    for (const file of walkFiles('packages/api/src/contracts', { extensions: ['.ts'] })) {
+      const first = file.slice('packages/api/src/contracts/'.length).split('/')[0]
       const layer = unsafeCast<readonly string[]>(layers).includes(first) ? first : 'root'
-      const source = readFileSync(file, 'utf8')
+      const source = readRaw(file)
       for (const match of source.matchAll(/@kobato\/api\/contracts\/(public|account|admin)\/[a-z0-9-]+/g)) {
         if (!allowed[layer].includes(match[1])) {
-          offenders.push(`${relative(REPO_ROOT, file)} → ${match[0]}`)
+          offenders.push(`${file} → ${match[0]}`)
         }
       }
     }
@@ -318,14 +286,11 @@ describe('structure conventions', () => {
   })
 
   it('pins no orphan contract modules — every module has at least one importer', () => {
-    const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
     const referenced = new Set<string>()
     const specifier = /@kobato\/api\/contracts\/(?:(?:public|account|admin)\/)?[a-z0-9-]+/g
-    const sourceFiles = ['packages', 'apps'].flatMap((root) =>
-      walk(`${REPO_ROOT}/${root}`).filter((file) => /\.tsx?$/.test(file)),
-    )
+    const sourceFiles = ['packages', 'apps'].flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))
     for (const file of sourceFiles) {
-      const source = readFileSync(file, 'utf8')
+      const source = readRaw(file)
       if (!source.includes('@kobato/api/contracts/')) {
         continue
       }
@@ -333,45 +298,37 @@ describe('structure conventions', () => {
         referenced.add(match[0])
       }
     }
-    const orphans = walk(contractRoot)
-      .filter((file) => file.endsWith('.ts'))
-      .map((file) => relative(REPO_ROOT, file))
-      .filter((rel) => {
-        const id = rel.replace('packages/api/src', '@kobato/api').replace(/\.ts$/, '')
-        return !referenced.has(id)
-      })
+    const orphans = walkFiles('packages/api/src/contracts', { extensions: ['.ts'] }).filter((rel) => {
+      const id = rel.replace('packages/api/src', '@kobato/api').replace(/\.ts$/, '')
+      return !referenced.has(id)
+    })
     expect(orphans, 'every contracts module has at least one importer — no dead wire vocabulary').toEqual([])
   })
 
   it('bans re-exports across the server, api, db, and sdk source trees', () => {
     const offenders: string[] = []
-    for (const root of RE_EXPORT_FREE_ROOTS) {
-      for (const file of walk(`${REPO_ROOT}/${root}`)) {
-        if (!/\.tsx?$/.test(file)) {
-          continue
-        }
-        const source = stripComments(readFileSync(file, 'utf8'))
-        const rel = relative(REPO_ROOT, file)
-        if (
-          /\bexport\s+(?:type\s+)?\*(?:\s+as\s+\w+)?\s*from\s*['"]/.test(source) ||
-          /\bexport\s+(?:type\s+)?\{[^{};]*\}\s*from\s*['"]/.test(source)
-        ) {
-          offenders.push(`${rel} — re-export with a \`from\` clause`)
-          continue
-        }
-        const imported = importedNamesOf(source)
-        for (const match of source.matchAll(/\bexport\s+(?:type\s+)?\{([^{};]*)\}(?!\s*from)/g)) {
-          for (const item of match[1].split(',')) {
-            const parsed = LIST_ITEM_NAME.exec(item.trim())
-            if (parsed && imported.has(parsed[1])) {
-              offenders.push(`${rel} — from-less re-export of imported binding \`${parsed[1]}\``)
-            }
+    for (const file of RE_EXPORT_FREE_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
+      const source = readSource(file)
+      const rel = file
+      if (
+        /\bexport\s+(?:type\s+)?\*(?:\s+as\s+\w+)?\s*from\s*['"]/.test(source) ||
+        /\bexport\s+(?:type\s+)?\{[^{};]*\}\s*from\s*['"]/.test(source)
+      ) {
+        offenders.push(`${rel} — re-export with a \`from\` clause`)
+        continue
+      }
+      const imported = importedNamesOf(source)
+      for (const match of source.matchAll(/\bexport\s+(?:type\s+)?\{([^{};]*)\}(?!\s*from)/g)) {
+        for (const item of match[1].split(',')) {
+          const parsed = LIST_ITEM_NAME.exec(item.trim())
+          if (parsed && imported.has(parsed[1])) {
+            offenders.push(`${rel} — from-less re-export of imported binding \`${parsed[1]}\``)
           }
         }
-        for (const match of source.matchAll(/\bexport\s+default\s+(?!(?:function|class|async)\b)(\w+)\s*;?\s*$/gm)) {
-          if (imported.has(match[1])) {
-            offenders.push(`${rel} — \`export default\` of imported binding \`${match[1]}\``)
-          }
+      }
+      for (const match of source.matchAll(/\bexport\s+default\s+(?!(?:function|class|async)\b)(\w+)\s*;?\s*$/gm)) {
+        if (imported.has(match[1])) {
+          offenders.push(`${rel} — \`export default\` of imported binding \`${match[1]}\``)
         }
       }
     }

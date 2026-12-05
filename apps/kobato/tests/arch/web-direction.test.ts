@@ -1,8 +1,7 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { relative } from 'node:path'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const UI_ROOT = 'apps/kobato/src/ui/design'
 const WORKSPACE_UI_ROOT = 'apps/kobato/src/ui'
@@ -18,49 +17,15 @@ const CLIENT_TREES = [
   'apps/kobato/src/root.tsx',
 ] as const
 
-function walk(root: string, out: string[]): void {
-  if (!existsSync(root)) {
-    return
-  }
-  if (statSync(root).isFile()) {
-    out.push(root)
-    return
-  }
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    const full = `${root}/${entry.name}`
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
-
 function offendersImporting(roots: string[], banned: readonly string[], skip?: (file: string) => boolean): string[] {
-  const files: string[] = []
-  for (const root of roots) {
-    walk(`${REPO_ROOT}/${root}`, files)
-  }
+  const files = roots.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }))
   const scanned = skip === undefined ? files : files.filter((file) => !skip(file))
 
   expect(scanned.length).toBeGreaterThan(0)
 
   const offenders: string[] = []
   for (const file of scanned.sort()) {
-    for (const specifier of importSpecifiers(stripComments(readFileSync(file, 'utf8')))) {
+    for (const specifier of importSpecifiers(readSource(file))) {
       if (banned.some((scope) => specifier === scope || specifier.startsWith(`${scope}/`))) {
         offenders.push(`${file}: ${specifier}`)
       }
@@ -70,19 +35,15 @@ function offendersImporting(roots: string[], banned: readonly string[], skip?: (
 }
 
 function isServerSideModule(file: string): boolean {
-  const rel = relative(REPO_ROOT, file)
-  return APP_SERVER_SIDE.some((entry) => rel === entry || rel.startsWith(`${entry}/`))
+  return APP_SERVER_SIDE.some((entry) => file === entry || file.startsWith(`${entry}/`))
 }
 
 describe('web direction', () => {
   it('keeps the design system below the product layer: no design module imports a workspace feature, a route, the app lib, or a backend package', () => {
-    const files: string[] = []
-    walk(`${REPO_ROOT}/${UI_ROOT}`, files)
-    const designAlias = '@/ui/design/'
-    const offenders = files.sort().flatMap((file) =>
-      importSpecifiers(stripComments(readFileSync(file, 'utf8')))
+    const offenders = walkFiles(UI_ROOT, { extensions: ['.ts', '.tsx'], missing: 'skip' }).flatMap((file) =>
+      importSpecifiers(readSource(file))
         .filter((specifier) => {
-          if (specifier.startsWith(designAlias)) {
+          if (specifier.startsWith('@/ui/design/')) {
             return false
           }
           return (
@@ -107,14 +68,12 @@ describe('web direction', () => {
         true,
       )
     }
-    const appSource: string[] = []
-    walk(`${REPO_ROOT}/${APP_SOURCE_ROOT}`, appSource)
+    const appSource = walkFiles(APP_SOURCE_ROOT, { extensions: ['.ts', '.tsx'], missing: 'skip' })
     const serverSide = appSource.filter(isServerSideModule)
     expect(serverSide.length, 'the server-side exception covers real modules').toBeGreaterThan(0)
 
     for (const tree of CLIENT_TREES) {
-      const treeFiles: string[] = []
-      walk(`${REPO_ROOT}/${tree}`, treeFiles)
+      const treeFiles = walkFiles(tree, { extensions: ['.ts', '.tsx'], missing: 'skip' })
       expect(treeFiles.length, `${tree} must hold scanned modules`).toBeGreaterThan(0)
       for (const file of treeFiles) {
         expect(appSource, `${tree} is scanned by the client-tree pin`).toContain(file)
@@ -134,14 +93,9 @@ describe('web direction', () => {
   })
 
   it('keeps root route data behind the document shell: no web package module or api browser hook reads useRouteLoaderData', () => {
-    const files: string[] = []
-    for (const root of [UI_ROOT, SDK_BROWSER_ROOT]) {
-      walk(`${REPO_ROOT}/${root}`, files)
-    }
-
-    const offenders = files
-      .filter((file) => /\buseRouteLoaderData\b/.test(stripComments(readFileSync(file, 'utf8'))))
-      .map((file) => relative(REPO_ROOT, file))
+    const offenders = [UI_ROOT, SDK_BROWSER_ROOT]
+      .flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }))
+      .filter((file) => /\buseRouteLoaderData\b/.test(readSource(file)))
       .sort()
 
     expect(

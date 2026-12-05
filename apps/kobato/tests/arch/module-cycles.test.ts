@@ -1,10 +1,10 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { stripComments, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const IGNORE_DIRS = new Set([
   'node_modules',
@@ -23,24 +23,6 @@ const IGNORE_DIRS = new Set([
 
 type ModuleGraph = ReadonlyMap<string, readonly string[]>
 
-function walk(root: string, out: string[]): string[] {
-  if (!existsSync(root)) {
-    return out
-  }
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (IGNORE_DIRS.has(entry.name)) {
-      continue
-    }
-    const full = join(root, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx|mts)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
-      out.push(full)
-    }
-  }
-  return out
-}
-
 const unresolved = new Map<string, number>()
 
 function resolveSpecifier(fromFile: string, specifier: string): string | null {
@@ -49,10 +31,6 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
     unresolved.set(specifier, (unresolved.get(specifier) ?? 0) + 1)
   }
   return hit
-}
-
-function stripComments(source: string): string {
-  return source.replace(/(?:^|(?<=[\s;{}(]))\/\*[\s\S]*?\*\//g, '').replace(/(?:^|(?<=[\s;{}(]))\/\/.*$/gm, '')
 }
 
 function typeOnlyClause(clause: string): boolean {
@@ -188,11 +166,10 @@ function renderCycle(graph: ModuleGraph, component: readonly string[]): string {
 }
 
 function sourceFiles(): string[] {
-  const files: string[] = []
-  for (const pkg of REPO_PACKAGES) {
-    walk(join(REPO_ROOT, pkg.dir, 'src'), files)
-  }
-  return files.sort()
+  return REPO_PACKAGES.flatMap((pkg) => walkFiles(`${pkg.dir}/src`, { ignore: IGNORE_DIRS, missing: 'skip' }))
+    .filter((file) => !file.endsWith('.d.ts'))
+    .map((file) => join(REPO_ROOT, file))
+    .sort()
 }
 
 function buildGraph(files: readonly string[]): ModuleGraph {

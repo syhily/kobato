@@ -1,9 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { diffAuditedEdges, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
-const ADMIN_UI = join(REPO_ROOT, 'apps/kobato/src/ui')
+const UI_DIR = 'apps/kobato/src/ui'
+const ADMIN_UI = join(REPO_ROOT, UI_DIR)
 const UI_PREFIX = '@/ui/'
 const STYLES_PREFIX = '@/ui/styles/'
 
@@ -35,31 +37,6 @@ const ALLOWED_FEATURE_IMPORTS: Record<string, readonly string[]> = {
   webmentions: [],
 }
 
-function walk(root: string, out: string[]): string[] {
-  for (const entry of readdirSync(root, { withFileTypes: true })) {
-    const full = join(root, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.(?:ts|tsx)$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-  return out
-}
-
-function stripComments(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-}
-
-function importSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const specifierRe = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|\bvi\.mock\(\s*)['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(specifierRe)) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
-
 function targetFeatureOf(specifier: string): string | null {
   if (specifier.startsWith(STYLES_PREFIX)) {
     return specifier.slice('@/ui/'.length)
@@ -71,17 +48,15 @@ function targetFeatureOf(specifier: string): string | null {
   return null
 }
 
-const scanned = walk(ADMIN_UI, [])
-  .sort()
-  .flatMap((file) => {
-    const feature = file.slice(ADMIN_UI.length + 1).split('/')[0]
-    return importSpecifiers(stripComments(readFileSync(file, 'utf8'))).map((specifier) => ({
-      file: file.slice(REPO_ROOT.length + 1),
-      feature,
-      specifier,
-      target: targetFeatureOf(specifier),
-    }))
-  })
+const scanned = walkFiles(UI_DIR, { extensions: ['.ts', '.tsx'] }).flatMap((file) => {
+  const feature = file.slice(UI_DIR.length + 1).split('/')[0]
+  return importSpecifiers(readSource(file)).map((specifier) => ({
+    file,
+    feature,
+    specifier,
+    target: targetFeatureOf(specifier),
+  }))
+})
 
 describe('admin feature graph', () => {
   it('every ui feature folder carries an allowlist line', () => {
@@ -96,35 +71,27 @@ describe('admin feature graph', () => {
   })
 
   it('cross-feature edges equal the audited allowlist exactly', () => {
+    const edgeKey = (from: string, to: string): string => `${from} -> ${to}`
     const actual = new Map<string, string[]>()
     for (const { file, feature, specifier, target } of scanned) {
       if (target === null || target === feature) {
         continue
       }
-      const key = `${feature} -> ${target}`
+      const key = edgeKey(feature, target)
       const sites = actual.get(key) ?? []
       sites.push(`${file}: ${specifier}`)
       actual.set(key, sites)
     }
 
-    const unexpected: string[] = []
-    for (const [key, sites] of [...actual.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-      const [from, to] = key.split(' -> ')
-      if (!ALLOWED_FEATURE_IMPORTS[from]?.includes(to)) {
-        unexpected.push(...sites.map((site) => `${site} — ui/${key} is not allowlisted`))
-      }
-    }
-    expect(unexpected, 'a new intra-admin feature seam needs an audited allowlist row').toEqual([])
-
-    const stale: string[] = []
-    for (const [from, targets] of Object.entries(ALLOWED_FEATURE_IMPORTS)) {
-      for (const to of targets) {
-        if (!actual.has(`${from} -> ${to}`)) {
-          stale.push(`ui/${from} -> ${to}: allowlisted but no import site exists`)
-        }
-      }
-    }
-    expect(stale, 'drop the stale allowlist row').toEqual([])
+    const { unexpected, stale } = diffAuditedEdges(actual, ALLOWED_FEATURE_IMPORTS, edgeKey)
+    expect(
+      unexpected.flatMap(({ key, sites }) => sites.map((site) => `${site} — ui/${key} is not allowlisted`)),
+      'a new intra-admin feature seam needs an audited allowlist row',
+    ).toEqual([])
+    expect(
+      stale.map(({ from, to }) => `ui/${from} -> ${to}: allowlisted but no import site exists`),
+      'drop the stale allowlist row',
+    ).toEqual([])
   })
 
   it('the shared tier stays a hub, not a dependent of features', () => {
