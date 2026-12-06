@@ -64,18 +64,18 @@ describe('requestContextMiddleware', () => {
   it('sets c.var.requestContext with the derived fields', async () => {
     const { app, session, user } = await buildApp()
     let captured: RequestContext | undefined
-    app.get('/posts.data', (c) => {
+    app.get('/posts/x', (c) => {
       captured = c.var.requestContext
       return c.json({ ok: true })
     })
-    const res = await app.request('/posts.data?_routes=routes%2Fposts&index', { headers: sessionCookie })
+    const res = await app.request('/posts/x?tab=2', { headers: sessionCookie })
     expect(res.status).toBe(200)
     expect(captured?.session).toBe(session)
     expect(captured?.viewer).toEqual(user)
     expect(captured?.clientAddress).toBe('192.168.1.1')
-    expect(captured?.url.pathname).toBe('/posts')
-    expect(captured?.url.search).toBe('')
-    expect(captured?.requestFacts).toMatchObject({ path: '/posts', isDataRequest: true })
+    expect(captured?.url.pathname).toBe('/posts/x')
+    expect(captured?.url.search).toBe('?tab=2')
+    expect(captured?.requestFacts).toMatchObject({ path: '/posts/x' })
     expect(captured?.db).toBe(fakeDb)
     expect(captured?.cspNonce).toEqual(expect.any(String))
     expect(typeof captured?.markSessionDirty).toBe('function')

@@ -42,7 +42,6 @@ function makeFacts(overrides: Partial<RequestFacts> = {}): RequestFacts {
   return {
     analyticsEventId: '00000000-0000-4000-8000-0000000000ab',
     path: '/post/1',
-    isDataRequest: false,
     userAgent: null,
     referer: null,
     acceptLanguage: null,

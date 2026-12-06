@@ -10,23 +10,6 @@ function analyticsEventId(headers: Headers): string {
   return inbound !== null && ANALYTICS_EVENT_ID_PATTERN.test(inbound) ? inbound : randomUUID()
 }
 
-export function normalizeDocumentUrl(url: URL): URL {
-  const normalized = new URL(url.href)
-  const { pathname } = normalized
-  if (pathname.endsWith('/_.data')) {
-    normalized.pathname = `${pathname.slice(0, -'/_.data'.length)}/`
-  } else if (pathname.endsWith('.data')) {
-    normalized.pathname = pathname.slice(0, -'.data'.length)
-  }
-  normalized.searchParams.delete('_routes')
-  normalized.searchParams.delete('index')
-  return normalized
-}
-
-export function isDataRequestUrl(url: URL): boolean {
-  return url.pathname.endsWith('.data')
-}
-
 export function extractRequestFacts(request: Request): RequestFacts {
   const headers = request.headers
   const rawUrl = new URL(request.url)
@@ -43,8 +26,7 @@ export function extractRequestFacts(request: Request): RequestFacts {
   }
   return {
     analyticsEventId: analyticsEventId(headers),
-    path: normalizeDocumentUrl(rawUrl).pathname,
-    isDataRequest: isDataRequestUrl(rawUrl),
+    path: rawUrl.pathname,
     userAgent: headers.get('user-agent'),
     referer: headers.get('referer'),
     acceptLanguage: headers.get('accept-language'),

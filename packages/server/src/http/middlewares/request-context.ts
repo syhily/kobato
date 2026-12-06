@@ -16,7 +16,7 @@ import { resolveSessionContext } from '@kobato/server/domains/auth/primitives'
 import { commitSessionWithMaxAge, SESSION_COOKIE_NAME } from '@kobato/server/domains/auth/session-storage'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc-path'
-import { extractRequestFacts, normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
+import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { serverConfig } from '@kobato/server/infra/config'
 import { parseCookieValue } from '@kobato/server/infra/http/cookie'
 import { createMiddleware } from 'hono/factory'
@@ -65,7 +65,7 @@ export async function deriveRequestContext(input: {
     session: sessionCtx.session,
     viewer: sessionCtx.user ?? null,
     clientAddress: getClientAddress(request, input.directRemoteAddress, serverConfig.security.trustedProxies),
-    url: normalizeDocumentUrl(rawUrl),
+    url: rawUrl,
     requestFacts: extractRequestFacts(request),
     db,
     cspNonce: randomBytes(16).toString('base64'),

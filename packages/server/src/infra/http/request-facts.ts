@@ -1,7 +1,6 @@
 export interface RequestFacts {
   analyticsEventId: string
   path: string
-  isDataRequest: boolean
   userAgent: string | null
   referer: string | null
   acceptLanguage: string | null

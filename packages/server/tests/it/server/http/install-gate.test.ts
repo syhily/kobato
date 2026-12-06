@@ -3,7 +3,6 @@ import type { Env } from '@kobato/server/http/hono-env'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { user } from '@kobato/db/sqlite/schema/user'
-import { normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
@@ -25,7 +24,6 @@ const EXEMPT_CASES = [
   { path: '/rpc/public/observability/rumStatus', desc: 'frontend RUM status RPC' },
   { path: '/rpc/public/observability/rumIntake', desc: 'frontend RUM intake RPC' },
   { path: '/rpc/public/webmentions/receive', desc: 'webmention receive RPC' },
-  { path: '/admin/signin.data',     desc: 'RR data suffix' },
 ]
 
 // oxfmt-ignore
@@ -75,7 +73,7 @@ describe('honoInstallGateMiddleware', () => {
       c.set(
         'requestContext',
         unsafeCast<Env['Variables']['requestContext']>({
-          url: normalizeDocumentUrl(new URL(c.req.url)),
+          url: new URL(c.req.url),
           db,
         }),
       )

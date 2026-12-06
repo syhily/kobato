@@ -67,13 +67,9 @@ describe('extractRequestFacts', () => {
     expect(facts.clientHints).toBeNull()
   })
 
-  it('normalizes the documented path and flags data requests', () => {
-    const page = extractRequestFacts(request({}, 'https://example.com/posts/x?index&_routes=y'))
-    const data = extractRequestFacts(request({}, 'https://example.com/posts/x.data'))
+  it('keeps the request path as the bare pathname, excluding the query', () => {
+    const facts = extractRequestFacts(request({}, 'https://example.com/posts/x?tab=2'))
 
-    expect(page.path).toBe('/posts/x')
-    expect(page.isDataRequest).toBe(false)
-    expect(data.path).toBe('/posts/x')
-    expect(data.isDataRequest).toBe(true)
+    expect(facts.path).toBe('/posts/x')
   })
 })

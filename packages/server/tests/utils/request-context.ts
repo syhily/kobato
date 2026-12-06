@@ -6,7 +6,7 @@ import type { RequestContext } from '@kobato/server/http/request-context'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
-import { extractRequestFacts, normalizeDocumentUrl } from '@kobato/server/http/request/request-facts'
+import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { regularSession } from '@kobato/server/tests/utils/session'
 
 type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
@@ -41,7 +41,7 @@ export function makeRequestContext({
     session,
     viewer: resolvedUser,
     clientAddress,
-    url: normalizeDocumentUrl(new URL(request.url)),
+    url: new URL(request.url),
     requestFacts: extractRequestFacts(request),
     db: unsafeCast<Database>(db ?? {}),
     cspNonce,
