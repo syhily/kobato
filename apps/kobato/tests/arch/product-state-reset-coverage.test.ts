@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
 
-const RESET_HOOK = /export (?:async )?(?:function|const) (__(?:reset|clear)[A-Za-z]+ForTests)\b/g
-const REGISTERED_HOOK = /^registerProductStateReset\((__[A-Za-z]+ForTests)\)/gm
+const RESET_HOOK = /export (?:async )?(?:function|const) (__(?:reset|clear)[A-Za-z0-9]+ForTests)\b/g
+const REGISTERED_HOOK = /^registerProductStateReset\((__[A-Za-z0-9]+ForTests)\)/gm
 
 interface ExcludedHook {
   readonly file: string
@@ -17,6 +17,11 @@ const EXCLUDED: readonly ExcludedHook[] = [
     file: 'packages/server/src/domains/settings/services/section-changes.ts',
     hook: '__clearSectionChangeHandlersForTests',
     reason: 'handlers are installed once per worker by the memoized boot and never rebuilt',
+  },
+  {
+    file: 'packages/server/src/domains/storage/s3-migration.ts',
+    hook: '__resetS3MigrationForTests',
+    reason: 'wired hooks are installed by the memoized boot and never rebuilt',
   },
   {
     file: 'packages/server/src/infra/dev-host-state.ts',
@@ -133,8 +138,18 @@ describe('product state reset coverage', () => {
         'export function __clearThingForTests(\n  first: string,\n): void {}',
         '__clearThingForTests',
       ],
+      [
+        'reset function with digits counts',
+        'export function __resetS3MigrationForTests(): void {}',
+        '__resetS3MigrationForTests',
+      ],
       ['install function is ignored', 'export function __installThingForTests(): void {}', null],
       ['set function is ignored', 'export function __setThingForTests(value: number): void {}', null],
+      [
+        'digit-named set function is ignored',
+        'export function __setS3MigrationTargetFactoryForTests(value: number): void {}',
+        null,
+      ],
       ['getter is ignored', 'export function __rateLimitKeysForTests(): string[] {\n  return []\n}', null],
       ['non-exported reset is ignored', 'function __resetThingForTests(): void {}', null],
     ]
@@ -147,6 +162,11 @@ describe('product state reset coverage', () => {
   it('detector self-test: registrations satisfy the door only at column 0 beside their definition', () => {
     const registrationCases: Array<[string, string, string | null]> = [
       ['registration at column 0 counts', 'registerProductStateReset(__resetThingForTests)', '__resetThingForTests'],
+      [
+        'digit-named registration counts',
+        'registerProductStateReset(__resetS3MigrationForTests)',
+        '__resetS3MigrationForTests',
+      ],
       [
         'registration above the definition counts',
         'registerProductStateReset(__resetThingForTests)\nexport function __resetThingForTests(): void {}',
