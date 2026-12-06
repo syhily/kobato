@@ -1,4 +1,4 @@
-import { installZodMessageIds, isZodMessageId, zodMessageIdErrorMap } from '@kobato/api/contracts/primitives'
+import { installZodMessageIds, isZodMessageId, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it, vi } from 'vitest'
 import z from 'zod'

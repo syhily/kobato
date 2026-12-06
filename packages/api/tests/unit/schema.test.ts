@@ -1,5 +1,5 @@
-import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/primitives'
 import { commentReplySchema } from '@kobato/api/contracts/public/comments'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
 import { newsletterSubscribeSchema } from '@kobato/api/contracts/public/newsletter'
 import { describe, expect, it } from 'vitest'
 

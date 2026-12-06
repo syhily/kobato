@@ -1,4 +1,4 @@
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { describe, expect, it } from 'vitest'
 
 describe('zodIssueParams', () => {

@@ -1,6 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH, okDto } from '@kobato/api/contracts/primitives'
+import { okDto } from '@kobato/api/contracts/primitives'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
 import z from 'zod'
 
 const newsletterValidationMessages = {

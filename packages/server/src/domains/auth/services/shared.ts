@@ -1,15 +1,11 @@
+import type { ErrorMessageDescriptor, ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type z from 'zod'
 
-import {
-  type ErrorMessageDescriptor,
-  type ErrorMessageParams,
-  isZodMessageId,
-  zodIssueParams,
-} from '@kobato/api/contracts/primitives'
+import { isZodMessageId, zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { checkMailReady } from '@kobato/server/infra/email/sender'
 import { descriptorFor, isUiMessageId, messageDescriptor } from '@kobato/server/infra/http/errors'

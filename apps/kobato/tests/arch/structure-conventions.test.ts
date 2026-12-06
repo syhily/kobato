@@ -154,23 +154,25 @@ describe('structure conventions', () => {
     ).toEqual([])
   })
 
-  it('groups every contract module into an audience layer — only generic primitives sit at the root', () => {
+  it('groups every contract module into an audience layer — only the generic wire vocabulary and the zod message-id engine sit at the root', () => {
     const contractRoot = `${REPO_ROOT}/packages/api/src/contracts`
     const layers = new Set(['public', 'account', 'admin'])
+    const rootModules = new Set(['primitives.ts', 'zod-message-ids.ts'])
     const offenders: string[] = []
     for (const entry of readdirSync(contractRoot, { withFileTypes: true })) {
       if (entry.isDirectory()) {
         if (!layers.has(entry.name)) {
           offenders.push(entry.name)
         }
-      } else if (entry.name !== 'primitives.ts') {
+      } else if (!rootModules.has(entry.name)) {
         offenders.push(entry.name)
       }
     }
     expect(
       offenders,
       'packages/api/src/contracts holds exactly the three audience layers — public/, account/, admin/ — plus the ' +
-        'audience-free generic wire vocabulary in primitives.ts at the root, and nothing else',
+        'audience-free generic wire vocabulary in primitives.ts and the zod message-id engine in zod-message-ids.ts ' +
+        'at the root, and nothing else',
     ).toEqual([])
   })
 
@@ -203,7 +205,7 @@ describe('structure conventions', () => {
     const groups = ['public', 'account', 'admin'] as const
 
     const BASES: Record<(typeof groups)[number], string[]> = {
-      public: [],
+      public: ['honeypot.ts'],
       account: [],
       admin: ['content-admin-base.ts'],
     }
@@ -226,7 +228,7 @@ describe('structure conventions', () => {
     ).toEqual([])
   })
 
-  it('keeps the contracts dependency direction — audiences reach only downward; root primitives stay audience-free', () => {
+  it('keeps the contracts dependency direction — audiences reach only downward; root modules stay audience-free', () => {
     const layers = ['public', 'account', 'admin'] as const
     const allowed: Record<string, readonly string[]> = {
       root: [],
@@ -247,7 +249,7 @@ describe('structure conventions', () => {
     }
     expect(
       offenders,
-      'the root primitives module imports no audience layer; public imports only itself; account may reach public; ' +
+      'the root modules import no audience layer; public imports only itself; account may reach public; ' +
         'admin may reach public and account — cross-audience vocabulary lives in the lower layer, never duplicated ' +
         'and never shimmed',
     ).toEqual([])

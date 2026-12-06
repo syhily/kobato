@@ -1,6 +1,6 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
-import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/primitives'
+import { zodIssueParams, zodMessageIdErrorMap } from '@kobato/api/contracts/zod-message-ids'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'

@@ -1,5 +1,5 @@
 import { adminBackupCreateInput } from '@kobato/api/contracts/admin/backup'
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { signInSchema, signUpAdminSchema, updateUserSchema } from '@kobato/server/domains/auth/schema'
 import { describe, expect, it } from 'vitest'
 

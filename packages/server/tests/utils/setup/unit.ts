@@ -1,5 +1,5 @@
 import '@kobato/test/setup/node'
-import { installZodMessageIds } from '@kobato/api/contracts/primitives'
+import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'

@@ -2,7 +2,7 @@ import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 import type z from 'zod'
 
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {

@@ -14,7 +14,7 @@ const SPA_ENTRY = 'apps/kobato/src/root.tsx'
 
 const API_SRC = 'packages/api/src'
 
-const INSTALLER = 'packages/api/src/contracts/primitives.ts'
+const INSTALLER = 'packages/api/src/contracts/zod-message-ids.ts'
 
 const INSTALLER_BODY = /export function installZodMessageIds\([^)]*\)[^\n{]*\{[\s\S]*?\n\}\n/
 

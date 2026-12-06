@@ -4,7 +4,7 @@ import type { Env } from '@kobato/server/http/hono-env'
 import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
 import type { Hono } from 'hono'
 
-import { installZodMessageIds } from '@kobato/api/contracts/primitives'
+import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { runBootSteps, type BootStep } from '@kobato/server/bootstrap/boot-steps'
 import { bootDatabase, getDb } from '@kobato/server/bootstrap/db-lifecycle'
 import { getSetupToken } from '@kobato/server/domains/auth/setup-token'

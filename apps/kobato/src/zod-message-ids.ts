@@ -1,3 +1,3 @@
-import { installZodMessageIds } from '@kobato/api/contracts/primitives'
+import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 
 installZodMessageIds()

@@ -2,7 +2,7 @@ import type { ErrorIssueWire, ErrorMessageDescriptor, ErrorMessageParams } from 
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ServerTranslator } from '@kobato/server/infra/i18n'
 
-import { zodIssueParams } from '@kobato/api/contracts/primitives'
+import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

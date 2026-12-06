@@ -1,6 +1,4 @@
 import {
-  HONEYPOT_INVALID_MESSAGE,
-  HONEYPOT_MAX_LENGTH,
   idString,
   isoDateTime,
   nullableIdString,
@@ -8,6 +6,7 @@ import {
   nullishIsoDateTime,
   successDto,
 } from '@kobato/api/contracts/primitives'
+import { HONEYPOT_INVALID_MESSAGE, HONEYPOT_MAX_LENGTH } from '@kobato/api/contracts/public/honeypot'
 import { optionalHttpUrlOrEmptyStringSchema } from '@kobato/api/floor/utils/url-schema'
 import { nullableVerbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
