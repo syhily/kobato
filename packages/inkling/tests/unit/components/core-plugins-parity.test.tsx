@@ -1,7 +1,8 @@
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -46,18 +47,18 @@ describe('core plugin list parity', () => {
 
   it('a consumer passing CORE_PLUGINS gets exactly that list rendered at the top level', () => {
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingComposableEditor corePlugins={CORE_PLUGINS} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
     expect(captured.plugins).toBe(CORE_PLUGINS)
   })
 
   it('InklingEditor defaults to the full CORE_PLUGINS list', () => {
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingEditor />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
     expect(captured.plugins).toBe(CORE_PLUGINS)
   })

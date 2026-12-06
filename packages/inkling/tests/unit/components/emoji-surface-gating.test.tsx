@@ -2,8 +2,9 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import InklingCaptionEditor from '@kobato/inkling/components/InklingCaptionEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingNestedEditor from '@kobato/inkling/components/InklingNestedEditor'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { render, screen } from '@testing-library/react'
 import { createEditor, type CreateEditorArgs, type LexicalEditor } from 'lexical'
 import React from 'react'
@@ -28,9 +29,9 @@ function createNestedEditor(nodes: CreateEditorArgs['nodes'] = BASIC_NODES): Lex
 describe('emoji surface gating (isEmojiEnabled)', () => {
   it('InklingNestedEditor mounts the emoji typeahead by default', async () => {
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingNestedEditor initialEditor={createNestedEditor()} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(await screen.findByTestId('emoji-picker-plugin')).not.toBeNull()
@@ -38,9 +39,9 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
 
   it('InklingNestedEditor omits the emoji typeahead when isEmojiEnabled is false', () => {
     render(
-      <InklingComposer isEmojiEnabled={false}>
+      <InklingComposerBase isEmojiEnabled={false} nodes={TEST_COMPOSER_NODES}>
         <InklingNestedEditor initialEditor={createNestedEditor()} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(screen.queryByTestId('emoji-picker-plugin')).toBeNull()
@@ -48,9 +49,9 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
 
   it('InklingCaptionEditor mounts the emoji typeahead by default', async () => {
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingCaptionEditor captionEditor={createNestedEditor(MINIMAL_NODES)} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(await screen.findByTestId('emoji-picker-plugin')).not.toBeNull()
@@ -58,9 +59,9 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
 
   it('InklingCaptionEditor omits the emoji typeahead when isEmojiEnabled is false', () => {
     render(
-      <InklingComposer isEmojiEnabled={false}>
+      <InklingComposerBase isEmojiEnabled={false} nodes={TEST_COMPOSER_NODES}>
         <InklingCaptionEditor captionEditor={createNestedEditor(MINIMAL_NODES)} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(screen.queryByTestId('emoji-picker-plugin')).toBeNull()

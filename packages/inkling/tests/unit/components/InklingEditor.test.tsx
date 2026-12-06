@@ -1,11 +1,12 @@
 import { DEFAULT_TRANSFORMERS } from '@kobato/document/markdown/transformers'
 import { MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import InklingSurface from '@kobato/inkling/components/InklingSurface'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import MarkdownShortcutPlugin from '@kobato/inkling/plugins/MarkdownShortcutPlugin'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { MarkdownShortcutPlugin as LexicalMarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin'
 import { render } from '@testing-library/react'
 import React from 'react'
@@ -46,9 +47,9 @@ describe('InklingEditor markdown shortcut defaults', () => {
 
   it('mounts DEFAULT_TRANSFORMERS on the full-editor surface', () => {
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingEditor />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(lastTransformersArg()).toEqual(DEFAULT_TRANSFORMERS)
@@ -56,9 +57,9 @@ describe('InklingEditor markdown shortcut defaults', () => {
 
   it('mounts MINIMAL_TRANSFORMERS on a bare InklingSurface', () => {
     render(
-      <InklingComposer nodes={MINIMAL_NODES}>
+      <InklingComposerBase nodes={MINIMAL_NODES}>
         <InklingSurface corePlugins={CARDLESS_CORE_PLUGINS} />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(lastTransformersArg()).toEqual(MINIMAL_TRANSFORMERS)

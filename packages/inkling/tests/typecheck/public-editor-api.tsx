@@ -10,10 +10,10 @@ import type {
   SnippetSettings,
   UploadSettings,
 } from '@kobato/document/types/host-integration-config'
+import type { InklingInitialEditorState } from '@kobato/document/utils/initial-document'
 import type { InklingComposableEditorProps } from '@kobato/inkling/components/InklingComposableEditor'
-import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposer'
-import type { InklingInitialEditorState } from '@kobato/inkling/components/InklingComposerBase'
 import type { InklingEditorProps } from '@kobato/inkling/components/InklingEditor'
+import type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'
 import type { InklingNestedComposerProps } from '@kobato/inkling/components/InklingNestedComposer'
 import type { InklingSurfaceProps } from '@kobato/inkling/components/InklingSurface'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
@@ -24,8 +24,8 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { BASIC_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
+import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import InklingSurface from '@kobato/inkling/components/InklingSurface'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
@@ -45,16 +45,16 @@ const _stateFromObject: InklingInitialEditorState = serializedState
 const _stateFromNull: InklingInitialEditorState = null
 const _stateFromInitializer: InklingInitialEditorState = () => undefined
 
-const _composerProps: InklingComposerProps = {
-  darkMode: true,
+const _hostComposerProps: InklingHostComposerProps = {
   fileUploader: { fileTypes: { image: { mimeTypes: ['image/png'] } } },
   initialEditorState: serializedState,
+  nodes: BASIC_NODES,
 }
 
-const _composer = (
-  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
+const _hostComposer = (
+  <InklingHostComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
     {null}
-  </InklingComposer>
+  </InklingHostComposer>
 )
 
 const _composableEditorProps: InklingComposableEditorProps = {
@@ -94,15 +94,15 @@ const _nestedComposer = (
 const _surfaceProps: InklingSurfaceProps = { corePlugins: CORE_PLUGINS, onChange: handleChange, readOnly: true }
 
 const _customSurface = (
-  <InklingComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
+  <InklingHostComposer initialEditorState={serializedState} nodes={BASIC_NODES} onError={(_error) => undefined}>
     <InklingSurface corePlugins={CORE_PLUGINS} onChange={handleChange} placeholderText="Start writing">
       <DefaultFeaturePlugins />
     </InklingSurface>
-  </InklingComposer>
+  </InklingHostComposer>
 )
 
 // @ts-expect-error - node lists must contain Lexical node classes or replacements
-const _invalidNodes = <InklingComposer nodes={[42]} />
+const _invalidNodes = <InklingHostComposer nodes={[42]} />
 
 // @ts-expect-error - markdown transformers must be Lexical Transformers
 const _invalidTransformer = <InklingComposableEditor markdownTransformers={[{ notATransformer: true }]} />
@@ -156,11 +156,11 @@ const cardConfig: CardConfig = {
   ...snippetSettings,
   ...uploadSettings,
 }
-const _composerWithConfig = (
-  <InklingComposer cardConfig={cardConfig} fileUploader={fileUploader}>
+const _hostComposerWithConfig = (
+  <InklingHostComposer cardConfig={cardConfig} fileUploader={fileUploader} nodes={BASIC_NODES}>
     {null}
-  </InklingComposer>
+  </InklingHostComposer>
 )
 
 // @ts-expect-error - unknown cardConfig keys are rejected by the closed type
-const _composerWithUnknownKey = <InklingComposer cardConfig={{ membersEnabled: true }} />
+const _hostComposerWithUnknownKey = <InklingHostComposer cardConfig={{ membersEnabled: true }} />

@@ -1,6 +1,7 @@
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { render, screen } from '@testing-library/react'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
@@ -8,13 +9,13 @@ import { describe, expect, it } from 'vitest'
 describe('InklingComposableEditor', () => {
   it('renders an editable surface with the default wrapper classes', () => {
     const { container } = render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingComposableEditor
           corePlugins={CARDLESS_CORE_PLUGINS}
           dataTestId="editor"
           placeholderText="Start writing"
         />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     const wrapper = screen.getByTestId('editor')
@@ -26,9 +27,9 @@ describe('InklingComposableEditor', () => {
 
   it('marks the editable surface readonly when readOnly is set', () => {
     const { container } = render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingComposableEditor corePlugins={CARDLESS_CORE_PLUGINS} readOnly />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     expect(container.querySelector('[contenteditable]')).toHaveAttribute('readonly')

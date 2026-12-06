@@ -123,7 +123,7 @@ describe('createWebsocketProviderFactory', function () {
       const factory = createWebsocketProviderFactory(config)
 
       expect(() => factory('card-1', new Map())).toThrow(
-        '<InklingComposer> enableMultiplayer requires both multiplayerEndpoint and multiplayerDocId',
+        '<InklingComposerBase> enableMultiplayer requires both multiplayerEndpoint and multiplayerDocId',
       )
     },
   )

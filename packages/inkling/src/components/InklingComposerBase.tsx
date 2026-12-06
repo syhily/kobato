@@ -18,7 +18,6 @@ import { LexicalCollaboration } from '@lexical/react/LexicalCollaborationContext
 import { LexicalExtensionComposer } from '@lexical/react/LexicalExtensionComposer'
 import { type CreateEditorArgs } from 'lexical'
 import { type ErrorInfo, type ReactNode, lazy, Suspense, useEffect, useMemo, useState } from 'react'
-export type { InklingInitialEditorState }
 
 const LazyCollaborationPlugin = lazy(() => import('@kobato/inkling/components/InklingCollaborationPlugin'))
 

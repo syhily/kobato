@@ -3,7 +3,8 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
+import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { type ComponentProps, type ReactNode, useCallback, useRef, useState } from 'react'
 
@@ -14,9 +15,15 @@ import { useSnippets } from '@/hooks/use-snippets'
 import { klipyConfig, tenorConfig } from '@/utils/gifConfig'
 const cardConfig: CardConfig = { tenor: tenorConfig ?? undefined, klipy: klipyConfig ?? undefined }
 
-type InklingComposerNodes = ComponentProps<typeof InklingComposer>['nodes']
+type InklingComposerNodes = ComponentProps<typeof InklingComposerBase>['nodes']
 
-export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNodes; children: ReactNode }) {
+export function DemoEditorShell({
+  nodes = [...DEFAULT_NODES],
+  children,
+}: {
+  nodes?: InklingComposerNodes
+  children: ReactNode
+}) {
   const [editorAPI, setEditorAPI] = useState<ExternalControlAPI | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const { snippets, createSnippet, deleteSnippet } = useSnippets()
@@ -29,8 +36,8 @@ export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNo
 
   return (
     <div className="inkling-lexical relative flex size-full overflow-x-hidden">
-      <InklingComposer
-        {...(nodes ? { nodes } : {})}
+      <InklingComposerBase
+        nodes={nodes}
         cardConfig={{ ...cardConfig, snippets, createSnippet, deleteSnippet }}
         fileUploader={{ useFileUpload: useFileUpload(), fileTypes }}
       >
@@ -44,7 +51,7 @@ export function DemoEditorShell({ nodes, children }: { nodes?: InklingComposerNo
           </div>
         </div>
         <DemoChrome sidebar={sidebar} />
-      </InklingComposer>
+      </InklingComposerBase>
     </div>
   )
 }

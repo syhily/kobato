@@ -44,7 +44,7 @@ export function normalizeFileUploader(fileUploader: FileUploaderInput): FileUplo
     ? fileUploader.useFileUpload
     : (): ReturnType<FileUploader['useFileUpload']> => {
         console.error(
-          '<InklingComposer> requires a `fileUploader` prop object to be passed containing a `useFileUpload` custom hook',
+          '<InklingComposerBase> requires a `fileUploader` prop object to be passed containing a `useFileUpload` custom hook',
         )
         return { upload: () => Promise.resolve(undefined) }
       }

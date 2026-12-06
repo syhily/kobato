@@ -1,9 +1,10 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin'
@@ -32,7 +33,7 @@ describe('InklingNestedComposer', () => {
     )
 
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <InklingNestedComposer initialEditor={nestedEditor}>
           <RichTextPlugin
             contentEditable={<ContentEditable data-testid="nested-editable" />}
@@ -40,7 +41,7 @@ describe('InklingNestedComposer', () => {
             placeholder={null}
           />
         </InklingNestedComposer>
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     const editable = screen.getByTestId('nested-editable')
@@ -78,9 +79,9 @@ describe('InklingNestedComposer', () => {
     })
 
     render(
-      <InklingComposer initialEditorState={initialEditorState}>
+      <InklingComposerBase initialEditorState={initialEditorState} nodes={TEST_COMPOSER_NODES}>
         <InklingEditor />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
 
     fireEvent.click(await screen.findByTestId('image-card-populated'))

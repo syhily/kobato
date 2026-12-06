@@ -7,7 +7,7 @@ import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import EarthIcon from '@kobato/inkling/assets/icons/inkling-earth.svg?react'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingEditor from '@kobato/inkling/components/InklingEditor'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
@@ -354,7 +354,7 @@ function DemoComposer({
   )
 
   return (
-    <InklingComposer
+    <InklingComposerBase
       cardConfig={cardConfig}
       darkMode={darkMode}
       enableMultiplayer={isMultiplayer}
@@ -377,7 +377,7 @@ function DemoComposer({
         />,
       )}
       {demoChrome}
-    </InklingComposer>
+    </InklingComposerBase>
   )
 }
 

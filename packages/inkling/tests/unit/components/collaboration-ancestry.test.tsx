@@ -1,7 +1,8 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { render, screen } from '@testing-library/react'
 import { createEditor } from 'lexical'
@@ -97,11 +98,16 @@ describe('collaboration context ancestry', () => {
     })
     render(
       <>
-        <InklingComposer enableMultiplayer multiplayerDocId="doc-1" multiplayerEndpoint="wss://collab.example">
+        <InklingComposerBase
+          enableMultiplayer
+          multiplayerDocId="doc-1"
+          multiplayerEndpoint="wss://collab.example"
+          nodes={TEST_COMPOSER_NODES}
+        >
           <InklingNestedComposer initialEditor={nestedEditor}>
             <NestedCollabProbe />
           </InklingNestedComposer>
-        </InklingComposer>
+        </InklingComposerBase>
         {renderOutsideProbe()}
       </>,
     )
@@ -127,9 +133,9 @@ describe('collaboration context ancestry', () => {
   it('never loads the collaboration plugin chunk when multiplayer is off', async () => {
     const factoryCallsBefore = collabMock.factoryCalls
     render(
-      <InklingComposer>
+      <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
         <div data-testid="plain-child" />
-      </InklingComposer>,
+      </InklingComposerBase>,
     )
     await screen.findByTestId('plain-child')
     await flushMicrotasks()

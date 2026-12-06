@@ -1,7 +1,7 @@
 import { ExtendedTextNode, extendedTextNodeReplacement } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
-import InklingComposer from '@kobato/inkling/components/InklingComposer'
+import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import InklingSurface from '@kobato/inkling/components/InklingSurface'
 import {
@@ -9,6 +9,7 @@ import {
   type SharedEditorStateContextValue,
 } from '@kobato/inkling/context/SharedEditorStateContext'
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
@@ -82,7 +83,7 @@ function SurfaceHarness({
     nestedSharedState = shared
   }
   return (
-    <InklingComposer>
+    <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
       <InklingSurface corePlugins={CARDLESS_CORE_PLUGINS} onChange={onChange} placeholderText="top level">
         <TopEditorProbe onProbe={captureTop} />
         <InklingNestedComposer initialEditor={nestedEditor}>
@@ -95,7 +96,7 @@ function SurfaceHarness({
           </InklingComposableEditor>
         </InklingNestedComposer>
       </InklingSurface>
-    </InklingComposer>
+    </InklingComposerBase>
   )
 }
 
@@ -108,7 +109,7 @@ function BareHarness({ nestedEditor }: { nestedEditor: LexicalEditor }) {
     nestedSharedState = shared
   }
   return (
-    <InklingComposer>
+    <InklingComposerBase nodes={TEST_COMPOSER_NODES}>
       <InklingComposableEditor corePlugins={CARDLESS_CORE_PLUGINS} placeholderText="top level">
         <TopEditorProbe onProbe={captureTop} />
         <InklingNestedComposer initialEditor={nestedEditor}>
@@ -121,7 +122,7 @@ function BareHarness({ nestedEditor }: { nestedEditor: LexicalEditor }) {
           </InklingComposableEditor>
         </InklingNestedComposer>
       </InklingComposableEditor>
-    </InklingComposer>
+    </InklingComposerBase>
   )
 }
 
