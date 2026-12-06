@@ -1,13 +1,17 @@
-import { getKobatoMeta } from '@kobato/api/rpc/define-procedure'
+import { getKobatoMeta, type RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
 
 function isContractTree(node: unknown): node is Record<string, unknown> {
   return typeof node === 'object' && node !== null && !(node instanceof ProcedureContract)
 }
 
+export type RpcProcedureTrueFlagKey = {
+  [K in keyof RpcProcedureMeta]-?: NonNullable<RpcProcedureMeta[K]> extends true ? K : never
+}[keyof RpcProcedureMeta]
+
 export function collectRpcMetadataFromContracts<T>(
   contract: Record<string, unknown>,
-  select: (meta: unknown, path: string) => T | undefined,
+  select: (meta: RpcProcedureMeta | undefined, path: string) => T | undefined,
 ): T[] {
   const selected: T[] = []
   function walk(tree: Record<string, unknown>, prefix: string): void {
@@ -25,4 +29,11 @@ export function collectRpcMetadataFromContracts<T>(
   }
   walk(contract, '')
   return selected
+}
+
+export function rpcPathsForMetaFlagIn(
+  contract: Record<string, unknown>,
+  flag: RpcProcedureTrueFlagKey,
+): ReadonlySet<string> {
+  return new Set(collectRpcMetadataFromContracts(contract, (meta, path) => (meta?.[flag] === true ? path : undefined)))
 }

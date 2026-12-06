@@ -1,6 +1,18 @@
-import { apiContract } from '@kobato/api/contract'
-import { collectRpcMetadataFromContracts } from '@kobato/api/rpc/metadata-from-contract'
+import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 
-export function collectRpcMetadata<T>(select: (meta: unknown, path: string) => T | undefined): T[] {
+import { apiContract } from '@kobato/api/contract'
+import {
+  collectRpcMetadataFromContracts,
+  rpcPathsForMetaFlagIn,
+  type RpcProcedureTrueFlagKey,
+} from '@kobato/api/rpc/metadata-from-contract'
+
+export function collectRpcMetadata<T>(
+  select: (meta: RpcProcedureMeta | undefined, path: string) => T | undefined,
+): T[] {
   return collectRpcMetadataFromContracts(apiContract, select)
+}
+
+export function rpcPathsForMetaFlag(flag: RpcProcedureTrueFlagKey): ReadonlySet<string> {
+  return rpcPathsForMetaFlagIn(apiContract, flag)
 }

@@ -1,5 +1,7 @@
+import { accountContract } from '@kobato/api/account-contract'
 import { apiContract } from '@kobato/api/contract'
-import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
+import { collectRpcMetadata, rpcPathsForMetaFlag } from '@kobato/api/rpc/metadata'
+import { rpcPathsForMetaFlagIn } from '@kobato/api/rpc/metadata-from-contract'
 import { TELEMETRY_EXCLUDED_RPC_PATHS } from '@kobato/api/rpc/telemetry'
 import { describe, expect, it } from 'vitest'
 
@@ -43,5 +45,23 @@ describe('install-gate and telemetry metadata', () => {
       installGateExempt: true,
       telemetryExcluded: true,
     })
+  })
+})
+
+describe('rpcPathsForMetaFlag and rpcPathsForMetaFlagIn', () => {
+  it('yields exactly the /rpc/<group>/… paths of every procedure whose boolean meta flag is true', () => {
+    expect([...rpcPathsForMetaFlag('installGateExempt')].sort()).toEqual(markedPaths('installGateExempt'))
+    expect([...rpcPathsForMetaFlag('telemetryExcluded')].sort()).toEqual(markedPaths('telemetryExcluded'))
+  })
+
+  it('yields an empty set when the walked contract tree sets the flag on no procedure', () => {
+    expect(rpcPathsForMetaFlagIn(accountContract, 'publicRead').size).toBe(0)
+  })
+
+  it('answers only boolean-true flag keys', () => {
+    // @ts-expect-error — requestTimeoutMs is a number override, not a boolean-true flag
+    expect(rpcPathsForMetaFlag('requestTimeoutMs').size).toBe(0)
+    // @ts-expect-error — requestTimeoutMs is a number override, not a boolean-true flag
+    expect(rpcPathsForMetaFlagIn(accountContract, 'requestTimeoutMs').size).toBe(0)
   })
 })

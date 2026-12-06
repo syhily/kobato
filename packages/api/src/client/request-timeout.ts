@@ -3,10 +3,11 @@ import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 
 const REQUEST_TIMEOUT_OVERRIDES = collectRpcMetadata((meta, prefix) => {
-  if (typeof meta !== 'object' || meta === null || !('requestTimeoutMs' in meta)) {
+  const timeoutMs = meta?.requestTimeoutMs
+  if (timeoutMs === undefined) {
     return undefined
   }
-  return typeof meta.requestTimeoutMs === 'number' ? { prefix, timeoutMs: meta.requestTimeoutMs } : undefined
+  return { prefix, timeoutMs }
 })
 
 export function requestTimeoutMsForUrl(urlPath: string, defaultMs: number): number {
