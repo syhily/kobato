@@ -1,8 +1,8 @@
 import { runScheduledGeoipUpdate } from '@kobato/server/domains/analytics/geoip/update'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { registerJob, scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
+import { registerJob, startJob } from '@kobato/server/infra/job-registry'
+import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
-import { computeNextRun } from '@kobato/server/infra/scheduler-utils'
 
 const log = getLogger('analytics.geoip-scheduler')
 
@@ -29,5 +29,5 @@ registerJob({
 
 export async function rescheduleGeoipUpdate(): Promise<void> {
   log.info('Rescheduling GeoIP auto-update due to settings change')
-  scheduleRegisteredJob('analytics.geoip-scheduler')
+  startJob('analytics.geoip-scheduler')
 }

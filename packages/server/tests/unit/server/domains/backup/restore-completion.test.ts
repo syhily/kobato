@@ -12,7 +12,7 @@ const jobRegistryModule = await import('@kobato/server/infra/job-registry')
 const restoreModule = await import('@kobato/server/domains/backup/services/restore')
 
 const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(unsafeCast<never>(undefined))
-const scheduleRegisteredJob = vi.spyOn(jobRegistryModule, 'scheduleRegisteredJob')
+const startJob = vi.spyOn(jobRegistryModule, 'startJob')
 const rollbackPreRestoreFiles = vi.spyOn(restoreModule, 'rollbackPreRestoreFiles')
 const cleanupPreRestoreFiles = vi.spyOn(restoreModule, 'cleanupPreRestoreFiles')
 
@@ -34,14 +34,14 @@ afterEach(() => {
   __setEnginePathsForTests(null)
   rmSync(join(enginePaths.database, '..'), { recursive: true, force: true })
   restartServer.mockClear()
-  scheduleRegisteredJob.mockClear()
+  startJob.mockClear()
   rollbackPreRestoreFiles.mockClear()
   cleanupPreRestoreFiles.mockClear()
 })
 
 afterAll(() => {
   restartServer.mockRestore()
-  scheduleRegisteredJob.mockRestore()
+  startJob.mockRestore()
   rollbackPreRestoreFiles.mockRestore()
   cleanupPreRestoreFiles.mockRestore()
 })
@@ -160,7 +160,7 @@ describe('backup/restore-completion', () => {
 
     await createRestoreCompletion(deps)(true, undefined)
 
-    expect(scheduleRegisteredJob).toHaveBeenCalledWith('audit.scheduler')
+    expect(startJob).toHaveBeenCalledWith('audit.scheduler')
   })
 
   it('never restarts into a dead handle when the reopen fails', async () => {
@@ -169,7 +169,7 @@ describe('backup/restore-completion', () => {
 
     await createRestoreCompletion(deps)(true, undefined)
 
-    expect(scheduleRegisteredJob).not.toHaveBeenCalled()
+    expect(startJob).not.toHaveBeenCalled()
     expect(deps.migrateDatabase).not.toHaveBeenCalled()
     expect(restartServer).not.toHaveBeenCalled()
     expect(cleanupPreRestoreFiles).not.toHaveBeenCalled()

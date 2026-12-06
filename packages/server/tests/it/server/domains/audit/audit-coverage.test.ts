@@ -17,8 +17,7 @@ import {
 import { flushAuditLog, pushAuditEvent } from '@kobato/server/domains/audit/services/batcher'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
-import { stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
+import { startJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -255,21 +254,21 @@ describe('audit/services/scheduler — the registered archive job', () => {
   it('retries every 30s when settings are not hydrated', () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(null)
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 
   it('schedules the next run when settings are hydrated', () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 
   it('stopAllScheduledJobs clears the pending timer', () => {
     vi.useFakeTimers()
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)
   })

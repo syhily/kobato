@@ -1,9 +1,9 @@
 import { createBackup, cleanupOldBackups } from '@kobato/server/domains/backup/services/backup'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { DomainError } from '@kobato/server/infra/http/errors'
-import { jobDb, registerJob, scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
+import { jobDb, registerJob, startJob } from '@kobato/server/infra/job-registry'
+import { computeNextRun } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
-import { computeNextRun } from '@kobato/server/infra/scheduler-utils'
 
 const log = getLogger('backup.scheduler')
 
@@ -65,5 +65,5 @@ registerJob({
 
 export async function rescheduleBackup(): Promise<void> {
   log.info('Rescheduling backup due to settings change')
-  scheduleRegisteredJob('backup.scheduler')
+  startJob('backup.scheduler')
 }

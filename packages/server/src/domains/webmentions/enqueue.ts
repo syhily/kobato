@@ -7,7 +7,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { entityCommentUrl } from '@kobato/server/domains/content/urls'
 import { wirePostPublishHook } from '@kobato/server/domains/posts/publish-hooks'
-import { rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/outbox-scheduler'
+import { rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/scheduler'
 import { normalizeForMatch } from '@kobato/server/domains/webmentions/verify'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 

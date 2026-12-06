@@ -1,6 +1,6 @@
 import { findNextScheduledPublishAt } from '@kobato/db/sqlite/operations/content/post-schedule'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { jobDb, nudgeRegisteredJob, registerJob } from '@kobato/server/infra/job-registry'
+import { jobDb, registerJob, rescheduleJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content.scheduled-publish')
@@ -27,5 +27,5 @@ registerJob({
 })
 
 export function rescheduleScheduledPublish(): void {
-  nudgeRegisteredJob('content.scheduled-publish')
+  rescheduleJob('content.scheduled-publish')
 }

@@ -6,13 +6,13 @@ const {
   __resetJobRegistrationsForTests,
   jobDb,
   jobHandle,
-  nudgeRegisteredJob,
   registerJob,
-  scheduleRegisteredJob,
+  rescheduleJob,
   setJobHandleGetter,
   startAllRegisteredJobs,
+  startJob,
+  stopAllScheduledJobs,
 } = await import('@kobato/server/infra/job-registry')
-const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-utils')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
   await import('@kobato/server/infra/dev-host-state')
 
@@ -66,28 +66,28 @@ describe('job registry', () => {
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('nudge is a no-op before boot start — it never creates the job', () => {
+  it('reschedule is a no-op before boot start — it never creates the job', () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     registerJob({ name: 'test.nudged', nextDelayMs: () => 1_000, run: vi.fn() })
 
-    nudgeRegisteredJob('test.nudged')
+    rescheduleJob('test.nudged')
     expect(vi.getTimerCount()).toBe(0)
 
-    scheduleRegisteredJob('test.nudged')
+    startJob('test.nudged')
     expect(vi.getTimerCount()).toBe(1)
   })
 
-  it('scheduleRegisteredJob creates-or-reschedules a single registered job', () => {
+  it('startJob creates-or-reschedules a single registered job', () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
     registerJob({ name: 'test.single', nextDelayMs: () => 5_000, run })
 
-    scheduleRegisteredJob('test.single')
+    startJob('test.single')
     expect(vi.getTimerCount()).toBe(1)
 
-    expect(() => scheduleRegisteredJob('test.never-registered')).not.toThrow()
+    expect(() => startJob('test.never-registered')).not.toThrow()
     expect(vi.getTimerCount()).toBe(1)
   })
 

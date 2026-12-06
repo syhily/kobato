@@ -2,7 +2,7 @@ import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { analyzeDatabase } from '@kobato/db/sqlite/operations/system/maintenance'
 import { cleanupPreRestoreFiles, rollbackPreRestoreFiles } from '@kobato/server/domains/backup/services/restore'
-import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
+import { startJob } from '@kobato/server/infra/job-registry'
 import { restartServer } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -45,7 +45,7 @@ export function createRestoreCompletion(
 
     if (recreated) {
       try {
-        scheduleRegisteredJob('audit.scheduler')
+        startJob('audit.scheduler')
       } catch (schedErr) {
         log.warn('Failed to reschedule archive after restore', {
           err: schedErr instanceof Error ? schedErr.message : String(schedErr),

@@ -12,7 +12,7 @@ import { getStorageMigrationStatus } from '@kobato/server/domains/storage/s3-mig
 import { queueTaskStats } from '@kobato/server/domains/webmentions/queue-stats'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { latestJobRunsByTask, listJobRuns } from '@kobato/server/infra/db/job-run-recorder'
-import { getSchedulerTaskState } from '@kobato/server/infra/scheduler-utils'
+import { getSchedulerTaskState } from '@kobato/server/infra/job-registry'
 
 const impl = implementAdmin(adminJobsContract)
 

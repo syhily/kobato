@@ -6,7 +6,7 @@ import {
   countQueuedWebmentionInboxBySourceHost,
   upsertWebmentionInbox,
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
-import { rescheduleWebmentionInbox } from '@kobato/server/domains/webmentions/inbox-scheduler'
+import { rescheduleWebmentionInbox } from '@kobato/server/domains/webmentions/scheduler'
 import { resolveWebmentionTargetOrThrow } from '@kobato/server/domains/webmentions/target'
 import { requireSourceKey } from '@kobato/server/domains/webmentions/verify'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'

@@ -10,7 +10,7 @@ const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => u
 const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => unsafeCast<never>(undefined))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { scheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
+import { scheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'

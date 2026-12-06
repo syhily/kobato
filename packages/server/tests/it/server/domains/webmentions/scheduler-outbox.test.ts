@@ -3,10 +3,9 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/webmention-outbox'
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/webmentions/outbox'
-import { OUTBOX_MIN_DELAY_MS, rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/outbox-scheduler'
-import { scheduleRegisteredJob } from '@kobato/server/infra/job-registry'
+import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/scheduler'
+import { startJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
-import { stopAllScheduledJobs } from '@kobato/server/infra/scheduler-utils'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
 import { eq } from 'drizzle-orm'
@@ -57,9 +56,9 @@ afterEach(() => {
 describe('webmentions/outbox scheduler throttle', () => {
   it('fires a send-now row at the throttle floor — never before', async () => {
     await seedDueRow()
-    scheduleRegisteredJob('webmentions.outbox')
+    startJob('webmentions.outbox')
 
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS - 1)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
     expect(statusCount('pending')).toBe(1)
 
@@ -69,20 +68,20 @@ describe('webmentions/outbox scheduler throttle', () => {
   })
 
   it('clamps a sub-floor waterline up to the floor', async () => {
-    await seedDueRow(new Date(Date.now() + OUTBOX_MIN_DELAY_MS / 2))
-    scheduleRegisteredJob('webmentions.outbox')
+    await seedDueRow(new Date(Date.now() + WEBMENTION_MIN_DELAY_MS / 2))
+    startJob('webmentions.outbox')
 
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS / 2 + 100)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS / 2 + 100)
     expect(mockFetch.calls).toHaveLength(0)
     expect(statusCount('pending')).toBe(1)
 
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS)
     expect(statusCount('no-endpoint')).toBe(1)
   })
 
   it('waits for a far-future waterline instead of firing early', async () => {
     await seedDueRow(new Date(Date.now() + HOUR_MS))
-    scheduleRegisteredJob('webmentions.outbox')
+    startJob('webmentions.outbox')
 
     await vi.advanceTimersByTimeAsync(HOUR_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
@@ -93,7 +92,7 @@ describe('webmentions/outbox scheduler throttle', () => {
   })
 
   it('stays suspended with nothing pending — the enqueue nudge arms the timer promptly', async () => {
-    scheduleRegisteredJob('webmentions.outbox')
+    startJob('webmentions.outbox')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
 
     await seedDueRow()
@@ -102,7 +101,7 @@ describe('webmentions/outbox scheduler throttle', () => {
     expect(statusCount('pending')).toBe(1)
 
     rescheduleWebmentionOutbox()
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS)
     expect(statusCount('no-endpoint')).toBe(1)
   })
 
@@ -110,13 +109,13 @@ describe('webmentions/outbox scheduler throttle', () => {
     for (let i = 0; i < OUTBOX_BATCH_SIZE + 1; i++) {
       await seedDueRow()
     }
-    scheduleRegisteredJob('webmentions.outbox')
+    startJob('webmentions.outbox')
 
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS)
     expect(mockFetch.calls).toHaveLength(OUTBOX_BATCH_SIZE)
     expect(statusCount('pending')).toBe(1)
 
-    await vi.advanceTimersByTimeAsync(OUTBOX_MIN_DELAY_MS - 1)
+    await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS - 1)
     expect(mockFetch.calls).toHaveLength(OUTBOX_BATCH_SIZE)
 
     await vi.advanceTimersByTimeAsync(1)

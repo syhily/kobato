@@ -9,11 +9,7 @@ import {
   pickDueWebmentionInbox,
 } from '@kobato/db/sqlite/operations/engagement/webmention-inbox'
 import { upsertWebmentionVerificationFailure } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
-import {
-  runDueRows,
-  truncateFailureMessage,
-  webmentionBackoffMs,
-} from '@kobato/server/domains/webmentions/queue-scheduler'
+import { runDueRows, truncateFailureMessage, webmentionBackoffMs } from '@kobato/server/domains/webmentions/queue-run'
 import { receiveWebmention } from '@kobato/server/domains/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'

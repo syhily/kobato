@@ -13,7 +13,7 @@ import {
   pickWebmentionsDueForReverify,
   WEBMENTION_HIDE_STREAK,
 } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
-import { runDueRows } from '@kobato/server/domains/webmentions/queue-scheduler'
+import { runDueRows } from '@kobato/server/domains/webmentions/queue-run'
 import { verifyWebmentionSource } from '@kobato/server/domains/webmentions/receive'
 import { resolveWebmentionTarget } from '@kobato/server/domains/webmentions/target'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'

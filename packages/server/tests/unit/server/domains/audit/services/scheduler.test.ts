@@ -12,8 +12,7 @@ const db = {}
 const ADVANCE_TO_NEXT_RUN_MS = 86_400_000 + 1_000
 
 const { rescheduleArchive } = await import('@kobato/server/domains/audit/services/scheduler')
-const { scheduleRegisteredJob, setJobHandleGetter } = await import('@kobato/server/infra/job-registry')
-const { stopAllScheduledJobs } = await import('@kobato/server/infra/scheduler-utils')
+const { setJobHandleGetter, startJob, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 
 let currentDb = db
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
@@ -40,21 +39,21 @@ describe('audit scheduler', () => {
   })
 
   it('retries shortly when settings are not hydrated', () => {
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     expect(vi.getTimerCount()).toBe(1)
     expect(runArchiveJob).not.toHaveBeenCalled()
   })
 
   it('schedules the next 04:00 run when settings are hydrated', () => {
     seedHydratedSettings()
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     expect(vi.getTimerCount()).toBe(1)
     expect(runArchiveJob).not.toHaveBeenCalled()
   })
 
   it('runs the archive job with the lazily-resolved db when the timer fires', async () => {
     seedHydratedSettings()
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
 
     const freshDb = {}
     currentDb = freshDb
@@ -66,7 +65,7 @@ describe('audit scheduler', () => {
 
   it('reschedules the next run after the job completes', async () => {
     seedHydratedSettings()
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)
     expect(runArchiveJob).toHaveBeenCalledTimes(1)
     expect(vi.getTimerCount()).toBe(1)
@@ -77,7 +76,7 @@ describe('audit scheduler', () => {
   it('logs an error when the archive job fails', async () => {
     runArchiveJob.mockRejectedValueOnce(new Error('archive failed'))
     seedHydratedSettings()
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     await vi.advanceTimersByTimeAsync(ADVANCE_TO_NEXT_RUN_MS)
     expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
   })
@@ -90,7 +89,7 @@ describe('audit scheduler', () => {
 
   it('stops the scheduler', () => {
     seedHydratedSettings()
-    scheduleRegisteredJob('audit.scheduler')
+    startJob('audit.scheduler')
     expect(vi.getTimerCount()).toBe(1)
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)

@@ -12,7 +12,7 @@ import {
   __resetSchedulerTaskStatesForTests,
   scheduleJob,
   stopAllScheduledJobs,
-} from '@kobato/server/infra/scheduler-utils'
+} from '@kobato/server/infra/job-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
