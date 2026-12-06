@@ -1,6 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { expectLivePaths, importDeclarations, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
+
+const model = createWorkspaceModel(REPO_ROOT)
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
@@ -134,10 +138,7 @@ describe('trace SDK source boundary', () => {
   })
 
   it('depends on the slim RUM package only — never the full RUM, browser-logs, or Replay recorder', () => {
-    const packageJson = unsafeCast<{
-      dependencies?: Record<string, string>
-      devDependencies?: Record<string, string>
-    }>(JSON.parse(readRaw('apps/sayaka/package.json')))
+    const packageJson = model.manifestOf('apps/sayaka')
     const allDependencies = { ...packageJson.dependencies, ...packageJson.devDependencies }
 
     expect(allDependencies['@openobserve/browser-rum-slim']).toBe('catalog:')

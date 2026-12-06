@@ -1,3 +1,5 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import {
   PRODUCTION_WALK_IGNORE_DIRS,
   expectLivePaths,
@@ -5,8 +7,9 @@ import {
   readSource,
   walkFiles,
 } from '@tests/arch/repo-scan'
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { describe, expect, it } from 'vitest'
+
+const model = createWorkspaceModel(REPO_ROOT)
 
 const DB_SRC = 'packages/db/src'
 const BANNED_IMPORTS = ['node:sqlite', 'drizzle-orm', '@duckdb/node-api', '@duckdbfan/drizzle-duckdb'] as const
@@ -46,7 +49,7 @@ function sourceOffenders(file: string, source: string): string[] {
 
 function productionOffenders(): string[] {
   const files: string[] = []
-  for (const pkg of REPO_PACKAGES) {
+  for (const pkg of model.packages) {
     if (!pkg.dir.startsWith('apps/') && !pkg.dir.startsWith('packages/')) {
       continue
     }

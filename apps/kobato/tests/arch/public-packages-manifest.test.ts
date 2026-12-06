@@ -1,6 +1,9 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
+
+const model = createWorkspaceModel(REPO_ROOT)
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
@@ -19,19 +22,9 @@ const API_CONTRACT_EXTERNALS = [
 
 const PUBLIC_PACKAGE_DIRS = ['packages/api', 'packages/sdk']
 
-interface Manifest {
-  name: string
-  dependencies?: Record<string, string>
-  peerDependencies?: Record<string, string>
-}
-
 interface ImportHit {
   typeOnly: boolean
   name: string
-}
-
-function readManifest(dir: string): Manifest {
-  return unsafeCast<Manifest>(JSON.parse(readRaw(`${dir}/package.json`)))
 }
 
 function packageName(specifier: string): string {
@@ -76,13 +69,13 @@ function runtimeImports(dir: string): Map<string, ImportHit[]> {
 describe('arch: the public packages publish a truthful manifest', () => {
   it('the contract imports no framework, not even as a type — its external specifiers are exactly the allow-list', () => {
     const imported = runtimeImports('packages/api')
-    const external = [...imported.keys()].filter((name) => name !== readManifest('packages/api').name).sort()
+    const external = [...imported.keys()].filter((name) => name !== model.manifestOf('packages/api').name).sort()
     expect(external).toEqual(API_CONTRACT_EXTERNALS)
   })
 
   for (const dir of PUBLIC_PACKAGE_DIRS) {
     it(`${dir}: dependencies and peerDependencies name every package src imports at runtime`, () => {
-      const manifest = readManifest(dir)
+      const manifest = model.manifestOf(dir)
       const declared = new Set([
         ...Object.keys(manifest.dependencies ?? {}),
         ...Object.keys(manifest.peerDependencies ?? {}),

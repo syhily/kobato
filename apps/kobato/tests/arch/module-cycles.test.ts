@@ -1,12 +1,13 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { SRC_WALK_IGNORE_DIRS, importDeclarations, readSource, walkFiles } from '@tests/arch/repo-scan'
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
-import { existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 type ModuleGraph = ReadonlyMap<string, readonly string[]>
+
+const model = createWorkspaceModel(REPO_ROOT)
 
 const unresolved = new Map<string, number>()
 
@@ -125,7 +126,8 @@ function renderCycle(graph: ModuleGraph, component: readonly string[]): string {
 }
 
 function sourceFiles(): string[] {
-  return REPO_PACKAGES.flatMap((pkg) => walkFiles(`${pkg.dir}/src`, { ignore: SRC_WALK_IGNORE_DIRS, missing: 'skip' }))
+  return model.packages
+    .flatMap((pkg) => walkFiles(`${pkg.dir}/src`, { ignore: SRC_WALK_IGNORE_DIRS, missing: 'skip' }))
     .filter((file) => !file.endsWith('.d.ts'))
     .map((file) => join(REPO_ROOT, file))
     .sort()
@@ -152,9 +154,7 @@ describe('module cycles', () => {
     const files = sourceFiles()
     expect(files.length, 'the graph must cover every workspace src tree').toBeGreaterThan(1500)
     const coveredPackageDirs = new Set(files.map((file) => relative(REPO_ROOT, file).split('/src/')[0]))
-    const packagesWithSrc = REPO_PACKAGES.filter((pkg) => existsSync(join(REPO_ROOT, pkg.dir, 'src'))).map(
-      (pkg) => pkg.dir,
-    )
+    const packagesWithSrc = model.packages.filter((pkg) => model.hasSourceTree(pkg)).map((pkg) => pkg.dir)
     expect([...coveredPackageDirs].sort()).toEqual(packagesWithSrc.sort())
 
     const graph = buildGraph(files)

@@ -1,8 +1,14 @@
+import type { ExportTarget } from '@tests/arch/repo-graph'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+
+const model = createWorkspaceModel(REPO_ROOT)
+
+const REPO_PACKAGES = model.packages
 
 export const ASSET_SPECIFIER = /\.(?:css|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|json|txt|md)(?:\?.*)?$/
 
@@ -13,8 +19,6 @@ const NODE_CONDITIONS = ['node', 'import', 'default'] as const
 const PROBE_EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.json', '.d.ts']
 
 const PROBE_INDEXES = ['index.ts', 'index.tsx']
-
-type ExportTarget = string | ExportTarget[] | { readonly [condition: string]: ExportTarget }
 
 interface Pattern {
   readonly prefix: string
@@ -82,12 +86,9 @@ function probe(path: string): string | null {
 }
 
 function readExports(dir: string): PackageExports {
-  const manifest = unsafeCast<{
-    exports?: Record<string, ExportTarget>
-  }>(JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8')))
   const exact = new Map<string, ExportTarget>()
   const patterns: ExportPattern[] = []
-  for (const [key, target] of Object.entries(manifest.exports ?? {})) {
+  for (const [key, target] of Object.entries(model.exportsOf(dir))) {
     if (key.includes('*')) {
       patterns.push({ ...splitPattern(key), target })
     } else {
@@ -99,19 +100,23 @@ function readExports(dir: string): PackageExports {
 
 const PACKAGE_EXPORTS = new Map<string, PackageExports>(REPO_PACKAGES.map((pkg) => [pkg.name, readExports(pkg.dir)]))
 
+function isExportRecord(target: ExportTarget): target is { readonly [condition: string]: ExportTarget } {
+  return typeof target !== 'string' && !Array.isArray(target)
+}
+
 function conditionTargets(target: ExportTarget, conditions: readonly string[]): readonly string[] {
   if (typeof target === 'string') {
     return [target]
   }
-  if (Array.isArray(target)) {
-    return target.flatMap((entry) => conditionTargets(entry, conditions))
-  }
-  for (const condition of conditions) {
-    if (condition in target) {
-      return conditionTargets(target[condition]!, conditions)
+  if (isExportRecord(target)) {
+    for (const condition of conditions) {
+      if (condition in target) {
+        return conditionTargets(target[condition]!, conditions)
+      }
     }
+    return []
   }
-  return []
+  return target.flatMap((entry) => conditionTargets(entry, conditions))
 }
 
 interface ExportMatch {

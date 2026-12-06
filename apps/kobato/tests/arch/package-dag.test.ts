@@ -1,13 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel, DEPENDENCY_KINDS } from '@tests/arch/repo-graph'
 import {
   MONOREPO_WALK_IGNORE_DIRS,
   expectLivePaths,
+  importDeclarations,
   importSpecifiers,
   readSource,
   walkFiles,
 } from '@tests/arch/repo-scan'
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import {
   ASSET_SPECIFIER,
   isWorkspaceSpecifier,
@@ -19,31 +20,23 @@ import { dirname, relative, sep } from 'node:path'
 import { dirname as posixDirname, normalize as posixNormalize } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
+const model = createWorkspaceModel(REPO_ROOT)
+
+const INTERNAL_SCOPES = model.scopes
+
+const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
+
 const APP_DIRS = ['apps/kobato', 'apps/sayaka', 'apps/inkling-demo'] as const
 
 const APP_TEST_DIRS = ['apps/kobato/tests', 'apps/sayaka/tests'] as const
 
 const CONFIG_FILE = /(?:^|\/)(?:vite(?:\.[a-z]+)?|vitest|playwright)\.config\.ts$/
 
-type ExportTarget = string | readonly ExportTarget[] | { readonly [condition: string]: ExportTarget }
-
 const NODE_LOADED_PACKAGES = new Set(['@kobato/test', '@kobato/pack', '@kobato/api', '@kobato/warmup'])
-
-function packageExports(dir: string): Record<string, ExportTarget> {
-  return (
-    unsafeCast<{ exports?: Record<string, ExportTarget> }>(
-      JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')),
-    ).exports ?? {}
-  )
-}
 
 function conditional(dir: string): { types: string[]; default: string } {
   return { types: [`${dir}/*.ts`, `${dir}/*.tsx`], default: `${dir}/*` }
 }
-
-const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
-
-const PACK_INTERNAL_SCOPES = INTERNAL_SCOPES.filter((scope) => scope !== 'sayaka')
 
 const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   '@kobato/document': ['@kobato/api', '@kobato/test'],
@@ -95,10 +88,6 @@ const RELATIVE_IMPORT_FILE_EXCEPTIONS = new Set([
   'apps/kobato/tests/unit/ui/design/contract/dark-variant.test.ts',
 ])
 
-function resolveInternalScope(specifier: string): string | undefined {
-  return INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
-}
-
 function isAllowedRelativeImport(file: string, specifier: string): boolean {
   if (specifier.startsWith('./+types/')) {
     return true
@@ -106,110 +95,26 @@ function isAllowedRelativeImport(file: string, specifier: string): boolean {
   return RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file)
 }
 
-function sourceFiles(...roots: string[]): string[] {
-  return roots.flatMap((root) => walkFiles(root, { ignore: MONOREPO_WALK_IGNORE_DIRS, missing: 'skip' })).sort()
-}
-
-function cssImportSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  for (const match of source.matchAll(/@import\s+['"]([^'"]+)['"]/g)) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
-function isTypeOnlyImport(source: string, specifier: string): boolean {
-  const escaped = specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`import\\s+type\\s+[\\s\\S]{0,400}?from\\s+['"]${escaped}['"]`).test(source)
-}
-
-function packageDirOf(file: string): string | null {
-  return REPO_PACKAGES.find((pkg) => file === pkg.dir || file.startsWith(`${pkg.dir}/`))?.dir ?? null
-}
-
-const DEPENDENCY_KINDS = ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'] as const
-
-type DependencyKinds = Record<(typeof DEPENDENCY_KINDS)[number], Record<string, string> | undefined>
-
-function readManifest(pkgName: string): DependencyKinds {
-  const dir = REPO_PACKAGES.find((pkg) => pkg.name === pkgName)!.dir
-  return unsafeCast<DependencyKinds>(JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')))
-}
-
-function declaredInternalDeps(pkgName: string): string[] {
-  const manifest = readManifest(pkgName)
-  const declared = new Set<string>()
-  for (const kind of DEPENDENCY_KINDS) {
-    for (const dep of Object.keys(manifest[kind] ?? {})) {
-      declared.add(dep)
-    }
-  }
-  return [...declared].filter((dep) => dep.startsWith('@kobato/') || INTERNAL_SCOPES.includes(dep))
-}
-
-function workspaceEdges(pkgName: string): string[] {
-  const edges = new Set<string>()
-  for (const kind of DEPENDENCY_KINDS) {
-    for (const dep of Object.keys(readManifest(pkgName)[kind] ?? {})) {
-      if (dep !== pkgName && INTERNAL_SCOPES.includes(dep)) {
-        edges.add(dep)
-      }
-    }
-  }
-  return [...edges].sort()
-}
-
-const DRIVER_FILES = sourceFiles('tools/pack/src/instance').filter(
-  (file) => !file.startsWith('tools/pack/src/instance/browser/'),
-)
+const DRIVER_FILES = model
+  .sourceFiles('tools/pack/src/instance')
+  .filter((file) => !file.startsWith('tools/pack/src/instance/browser/'))
 const DRIVER_BROWSER_SPECIFIER = /^@kobato\/pack\/instance\/browser\//
 const DRIVER_RELEASE_SEAM = new Set([
   '@kobato/server/infra/distribution/layout',
   '@kobato/server/infra/distribution/tarball',
 ])
 
+function rootConfigFiles(): string[] {
+  return readdirSync(REPO_ROOT).filter((name) => name.endsWith('.config.ts'))
+}
+
 function workspaceTargetsOf(file: string): Array<readonly [string, string | undefined]> {
-  return importSpecifiers(readSource(file)).map((specifier) => [
-    specifier,
-    INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`)),
-  ])
-}
-
-function canonicalCycle(loop: string[]): string[] {
-  const start = loop.indexOf([...loop].sort()[0]!)
-  const rotated = loop.slice(start).concat(loop.slice(0, start))
-  rotated.push(rotated[0]!)
-  return rotated
-}
-
-function workspaceDependencyCycles(): string[][] {
-  const state = new Map<string, 'visiting' | 'done'>()
-  const cycles: string[][] = []
-  const visit = (pkg: string, path: string[]): void => {
-    const current = state.get(pkg)
-    if (current === 'visiting') {
-      cycles.push(canonicalCycle(path.slice(path.indexOf(pkg))))
-      return
-    }
-    if (current === 'done') {
-      return
-    }
-    state.set(pkg, 'visiting')
-    const deeper = path.concat(pkg)
-    for (const dep of workspaceEdges(pkg)) {
-      visit(dep, deeper)
-    }
-    state.set(pkg, 'done')
-  }
-  for (const pkg of REPO_PACKAGES) {
-    visit(pkg.name, [])
-  }
-  return cycles
+  return importSpecifiers(readSource(file)).map((specifier) => [specifier, model.targetsOf(specifier)])
 }
 
 describe('package DAG', () => {
   it('the workspace dependency graph has no cycle', () => {
-    const cycles = workspaceDependencyCycles()
+    const cycles = model.workspaceDependencyCycles()
     expect(
       cycles,
       `workspace dependency cycles (${DEPENDENCY_KINDS.join(', ')} edges together):\n${cycles.map((cycle) => cycle.join(' -> ')).join('\n')}`,
@@ -218,9 +123,9 @@ describe('package DAG', () => {
 
   it('every package declares only DAG-allowed @kobato/* dependencies', () => {
     const offenders: string[] = []
-    for (const pkg of REPO_PACKAGES) {
+    for (const pkg of model.packages) {
       const allowed = ALLOWED_DECLARED_INTERNAL_DEPS[pkg.name]!
-      for (const dep of declaredInternalDeps(pkg.name)) {
+      for (const dep of model.internalDependencies(pkg.name)) {
         if (dep === pkg.name) {
           offenders.push(`${pkg.dir}/package.json declares itself`)
         } else if (!allowed.includes(dep)) {
@@ -235,24 +140,20 @@ describe('package DAG', () => {
     const missing: string[] = []
     const unused: string[] = []
 
-    for (const pkg of REPO_PACKAGES) {
-      const declared = new Set(declaredInternalDeps(pkg.name))
+    for (const pkg of model.packages) {
+      const declared = new Set(model.internalDependencies(pkg.name))
       const actual = new Set<string>()
-      for (const file of sourceFiles(pkg.dir)) {
+      for (const file of model.sourceFiles(pkg.dir)) {
         for (const specifier of importSpecifiers(readSource(file))) {
-          const target = resolveInternalScope(specifier)
+          const target = model.targetsOf(specifier)
           if (target !== undefined) {
             actual.add(target)
           }
         }
       }
-      for (const file of walkFiles(pkg.dir, {
-        extensions: ['.css'],
-        ignore: MONOREPO_WALK_IGNORE_DIRS,
-        missing: 'skip',
-      })) {
-        for (const specifier of cssImportSpecifiers(readFileSync(`${REPO_ROOT}/${file}`, 'utf8'))) {
-          const target = resolveInternalScope(specifier)
+      for (const file of model.sourceFiles(pkg.dir, { extensions: ['.css'] })) {
+        for (const specifier of model.cssImportSpecifiers(readFileSync(`${REPO_ROOT}/${file}`, 'utf8'))) {
+          const target = model.targetsOf(specifier)
           if (target !== undefined) {
             actual.add(target)
           }
@@ -278,14 +179,14 @@ describe('package DAG', () => {
   it('src trees import @kobato/* only along the DAG, only as declared targets', () => {
     const offenders: string[] = []
     const exceptionKeys = new Set(SRC_IMPORT_EXCEPTIONS.map((entry) => `${entry.file}:${entry.specifier}`))
-    const srcTrees = REPO_PACKAGES.filter((pkg) => existsSync(`${REPO_ROOT}/${pkg.dir}/src`))
+    const srcTrees = model.packages.filter((pkg) => model.hasSourceTree(pkg))
 
     for (const pkg of srcTrees) {
       const allowedTargets = SRC_TARGETS[pkg.name]!
-      const declared = new Set([...declaredInternalDeps(pkg.name), pkg.name])
-      for (const file of sourceFiles(`${pkg.dir}/src`)) {
+      const declared = new Set([...model.internalDependencies(pkg.name), pkg.name])
+      for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of importSpecifiers(readSource(file))) {
-          const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
+          const target = model.targetsOf(specifier)
           if (target === undefined) {
             continue
           }
@@ -312,10 +213,10 @@ describe('package DAG', () => {
     expectLivePaths(Object.keys(expectations), 'the self-contained contract expectations')
     const offenders: string[] = []
     for (const [dir, allowed] of Object.entries(expectations)) {
-      const own = REPO_PACKAGES.find((pkg) => pkg.dir === dir)!.name
-      for (const file of sourceFiles(`${dir}/src`)) {
+      const own = model.packages.find((pkg) => pkg.dir === dir)!.name
+      for (const file of model.sourceFiles(`${dir}/src`)) {
         for (const specifier of importSpecifiers(readSource(file))) {
-          const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
+          const target = model.targetsOf(specifier)
           if (target !== undefined && target !== own && !allowed.includes(target)) {
             offenders.push(`${file}: ${specifier}`)
           }
@@ -384,7 +285,7 @@ describe('package DAG', () => {
     ).toEqual([])
 
     const browserOffenders: string[] = []
-    for (const file of sourceFiles('tools/pack/src/instance/browser')) {
+    for (const file of model.sourceFiles('tools/pack/src/instance/browser')) {
       for (const [specifier, target] of workspaceTargetsOf(file)) {
         const driverClient = /^@kobato\/pack\/instance\/client\/(?:browser-env|http|rpc)$/
         if (
@@ -409,7 +310,7 @@ describe('package DAG', () => {
 
   it('nothing under tools/test imports another tools package', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('tools/test')) {
+    for (const file of model.sourceFiles('tools/test')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (
           specifier === '@kobato/pack' ||
@@ -426,7 +327,7 @@ describe('package DAG', () => {
 
   it('@kobato/test is product-free', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('tools/test')) {
+    for (const file of model.sourceFiles('tools/test')) {
       for (const [specifier, target] of workspaceTargetsOf(file)) {
         if (target !== undefined && target !== '@kobato/test') {
           offenders.push(`${file}: ${specifier}`)
@@ -442,11 +343,11 @@ describe('package DAG', () => {
 
   it('no source tree imports the fonts addon package', () => {
     const offenders: string[] = []
-    for (const pkg of REPO_PACKAGES) {
+    for (const pkg of model.packages) {
       if (pkg.name === '@kobato/fonts') {
         continue
       }
-      for (const file of sourceFiles(`${pkg.dir}/src`)) {
+      for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (specifier === '@kobato/fonts' || specifier.startsWith('@kobato/fonts/')) {
             offenders.push(`${file}: ${specifier}`)
@@ -461,7 +362,7 @@ describe('package DAG', () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
     for (const tree of ['packages/api/src', 'packages/inkling/src', 'packages/sdk/src']) {
-      for (const file of sourceFiles(tree)) {
+      for (const file of model.sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
             offenders.push(`${file}: ${specifier}`)
@@ -480,14 +381,14 @@ describe('package DAG', () => {
       existsSync(`${REPO_ROOT}/${['sdk', 's'].join('')}`),
       'the retired sdk root directory is gone: the contract moved to packages/api',
     ).toBe(false)
-    const roots = new Set(REPO_PACKAGES.map((pkg) => pkg.dir.split('/')[0]))
+    const roots = new Set(model.packages.map((pkg) => pkg.dir.split('/')[0]))
     expect([...roots].sort(), 'every workspace package sits under apps/, packages/, or tools/').toEqual([
       'apps',
       'packages',
       'tools',
     ])
     expect(
-      REPO_PACKAGES.filter((pkg) => pkg.dir === 'packages/api').map((pkg) => pkg.name),
+      model.packages.filter((pkg) => pkg.dir === 'packages/api').map((pkg) => pkg.name),
       'the contract the server implements is a package under packages/',
     ).toEqual(['@kobato/api'])
     expect(
@@ -500,7 +401,7 @@ describe('package DAG', () => {
     ).toBe(false)
     for (const dir of ['packages/inkling']) {
       expect(
-        REPO_PACKAGES.some((pkg) => pkg.dir === dir),
+        model.packages.some((pkg) => pkg.dir === dir),
         `${dir} is kobato's own front-end package`,
       ).toBe(true)
     }
@@ -508,7 +409,7 @@ describe('package DAG', () => {
 
   it('@kobato/sdk takes its facts as options and never reads an environment variable', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('packages/sdk/src')) {
+    for (const file of model.sourceFiles('packages/sdk/src')) {
       const source = readSource(file)
       if (source.includes('process.env') || source.includes('import.meta.env')) {
         offenders.push(file)
@@ -525,7 +426,7 @@ describe('package DAG', () => {
     const trees = ['packages/server/src', 'packages/server/tests', 'packages/db/src', 'packages/db/tests']
     expectLivePaths(trees, 'the backend trees')
     for (const tree of trees) {
-      for (const file of sourceFiles(tree)) {
+      for (const file of model.sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
             offenders.push(`${file}: ${specifier}`)
@@ -538,7 +439,7 @@ describe('package DAG', () => {
 
   it('packages/server never imports @kobato/sdk', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('packages/server')) {
+    for (const file of model.sourceFiles('packages/server')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/sdk' || specifier.startsWith('@kobato/sdk/')) {
           offenders.push(`${file}: ${specifier}`)
@@ -553,7 +454,7 @@ describe('package DAG', () => {
 
   it('only the front-ends, the editor, the test trees, and the tools import @kobato/sdk — never a backend package', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier !== '@kobato/sdk' && !specifier.startsWith('@kobato/sdk/')) {
           continue
@@ -581,8 +482,8 @@ describe('package DAG', () => {
   it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction', () => {
     const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/fonts']
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
-      const importer = packageDirOf(file)
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
+      const importer = model.packageDirOf(file)
       for (const specifier of importSpecifiers(readSource(file))) {
         const target = privateTargets.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
         if (target === undefined) {
@@ -591,7 +492,7 @@ describe('package DAG', () => {
         if (file.startsWith('apps/kobato/') || file.startsWith('tools/')) {
           continue
         }
-        const targetDir = REPO_PACKAGES.find((pkg) => pkg.name === target)!.dir
+        const targetDir = model.packages.find((pkg) => pkg.name === target)!.dir
         if (importer === targetDir) {
           continue
         }
@@ -615,19 +516,23 @@ describe('package DAG', () => {
     for (const { file, specifier } of SRC_IMPORT_EXCEPTIONS) {
       const source = readSource(file)
       expect(importSpecifiers(source), `${file} no longer imports ${specifier}`).toContain(specifier)
-      expect(isTypeOnlyImport(source, specifier), `${file}: ${specifier} must stay type-only`).toBe(true)
+      const occurrences = importDeclarations(source).filter((occurrence) => occurrence.specifier === specifier)
+      expect(
+        occurrences.length > 0 && occurrences.every((occurrence) => occurrence.typeOnly),
+        `${file}: ${specifier} must stay type-only`,
+      ).toBe(true)
     }
 
     const exceptionFiles = new Set(SRC_IMPORT_EXCEPTIONS.map((entry) => entry.file))
     const strays: string[] = []
-    for (const pkg of REPO_PACKAGES.filter((p) => existsSync(`${REPO_ROOT}/${p.dir}/src`))) {
+    for (const pkg of model.packages.filter((p) => model.hasSourceTree(p))) {
       const allowedTargets = SRC_TARGETS[pkg.name]!
-      for (const file of sourceFiles(`${pkg.dir}/src`)) {
+      for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         if (exceptionFiles.has(file)) {
           continue
         }
         for (const specifier of importSpecifiers(readSource(file))) {
-          const target = INTERNAL_SCOPES.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
+          const target = model.targetsOf(specifier)
           if (target !== undefined && !allowedTargets.includes(target)) {
             strays.push(`${file}: ${specifier}`)
           }
@@ -639,14 +544,14 @@ describe('package DAG', () => {
 
   it('no relative import escapes its package boundary', () => {
     const offenders: string[] = []
-    const trees = REPO_PACKAGES.flatMap((pkg) =>
+    const trees = model.packages.flatMap((pkg) =>
       (['src', 'tests'] as const)
         .filter((tree) => existsSync(`${REPO_ROOT}/${pkg.dir}/${tree}`))
         .map((tree) => `${pkg.dir}/${tree}`),
     )
 
-    for (const file of sourceFiles(...trees)) {
-      const pkgDir = packageDirOf(file)
+    for (const file of model.sourceFiles(...trees)) {
+      const pkgDir = model.packageDirOf(file)
       if (pkgDir === null) {
         continue
       }
@@ -666,7 +571,7 @@ describe('package DAG', () => {
 
   it('the @/ app alias appears only inside the three app packages', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       if (APP_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
@@ -681,7 +586,7 @@ describe('package DAG', () => {
 
   it('the @tests alias appears only inside the app test trees', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       if (APP_TEST_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
@@ -726,9 +631,7 @@ describe('package DAG', () => {
 
   it('every workspace specifier in source, test, and config trees resolves through package exports or its app tsconfig aliases', () => {
     const offenders: string[] = []
-    const files = sourceFiles('apps', 'packages', 'tools').concat(
-      readdirSync(REPO_ROOT).filter((name) => name.endsWith('.config.ts')),
-    )
+    const files = model.sourceFiles('apps', 'packages', 'tools').concat(rootConfigFiles())
     for (const file of files) {
       const absolute = `${REPO_ROOT}/${file}`
       for (const specifier of importSpecifiers(readSource(file))) {
@@ -752,8 +655,9 @@ describe('package DAG', () => {
   })
 
   it('every package a Vite, Vitest, or Playwright config reaches resolves under plain Node', () => {
-    const configs = sourceFiles('apps', 'packages', 'tools')
-      .concat(readdirSync(REPO_ROOT).filter((name) => CONFIG_FILE.test(name)))
+    const configs = model
+      .sourceFiles('apps', 'packages', 'tools')
+      .concat(rootConfigFiles())
       .filter((file) => CONFIG_FILE.test(file))
     expect(configs.length, 'the walk must find the real config files').toBeGreaterThan(5)
     const seen = new Set<string>()
@@ -790,7 +694,7 @@ describe('package DAG', () => {
   })
 
   it('inkling exposes no exact-file lean entries beside the source wildcard', () => {
-    const exports = packageExports('packages/inkling')
+    const exports = model.exportsOf('packages/inkling')
     const structural = Object.keys(exports)
       .filter((key) => !key.includes('*'))
       .sort()
@@ -799,8 +703,8 @@ describe('package DAG', () => {
   })
 
   it('every code-tree wildcard export is the types/default conditional, except the packages a config loader hands to Node', () => {
-    for (const pkg of REPO_PACKAGES) {
-      const exports = packageExports(pkg.dir)
+    for (const pkg of model.packages) {
+      const exports = model.exportsOf(pkg.dir)
       for (const [key, target] of Object.entries(exports)) {
         if (!key.includes('*')) {
           continue
@@ -844,7 +748,7 @@ describe('package DAG', () => {
 
     expectLivePaths([...governedRoots], 'governedRoots')
     const offenders: string[] = []
-    for (const file of sourceFiles(...governedRoots)) {
+    for (const file of model.sourceFiles(...governedRoots)) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier.startsWith('.') && !isAllowedRelativeImport(file, specifier)) {
           offenders.push(`${file}: ${specifier}`)
@@ -855,9 +759,9 @@ describe('package DAG', () => {
   })
 
   it('nothing imports the playground', () => {
-    expect(packageExports('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
+    expect(model.exportsOf('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/inkling-demo' || specifier.startsWith('@kobato/inkling-demo/')) {
           offenders.push(`${file}: ${specifier}`)
@@ -869,14 +773,14 @@ describe('package DAG', () => {
 
   it('package test aliases stay in their own tree, or reach only cross-package tests/utils helpers', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       const importingFromTestTree = file.includes('/tests/')
       for (const specifier of importSpecifiers(readSource(file))) {
         const match = /^@kobato\/([^/]+)\/tests(?:\/(.+))?$/.exec(specifier)
         if (!match) {
           continue
         }
-        const pkg = REPO_PACKAGES.find((entry) => entry.name === `@kobato/${match[1]}`)
+        const pkg = model.packages.find((entry) => entry.name === `@kobato/${match[1]}`)
         if (!pkg) {
           offenders.push(`${file}: ${specifier}`)
           continue
@@ -894,30 +798,24 @@ describe('package DAG', () => {
   })
 
   it('workspace package versions stay synchronized', () => {
-    const source = unsafeCast<{ version: string }>(
-      JSON.parse(readFileSync(`${REPO_ROOT}/apps/kobato/package.json`, 'utf8')),
-    )
-    for (const pkg of REPO_PACKAGES) {
-      const manifest = unsafeCast<{ version: string }>(
-        JSON.parse(readFileSync(`${REPO_ROOT}/${pkg.dir}/package.json`, 'utf8')),
-      )
+    const source = model.manifestOf('apps/kobato')
+    for (const pkg of model.packages) {
+      const manifest = model.manifestOf(pkg.dir)
       expect(manifest.version, `${pkg.dir}/package.json version`).toBe(source.version)
     }
   })
 
   it('db exposes a bounded package surface', () => {
     for (const dir of ['packages/db']) {
-      const manifest = unsafeCast<{
-        exports: Record<string, string>
-      }>(JSON.parse(readFileSync(`${REPO_ROOT}/${dir}/package.json`, 'utf8')))
-      expect(manifest.exports, `${dir} must not expose every source file`).not.toHaveProperty('./*')
+      const exports = model.exportsOf(dir)
+      expect(exports, `${dir} must not expose every source file`).not.toHaveProperty('./*')
     }
   })
 
   it('canonical test-helper owners expose their test trees through package exports', () => {
-    expect(packageExports('packages/api')['./tests/*'], 'packages/api').toEqual('./tests/*.ts')
+    expect(model.exportsOf('packages/api')['./tests/*'], 'packages/api').toEqual('./tests/*.ts')
     for (const dir of ['packages/server', 'packages/inkling']) {
-      expect(packageExports(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
+      expect(model.exportsOf(dir)['./tests/*'], dir).toEqual(conditional('./tests'))
     }
   })
 
@@ -936,8 +834,8 @@ describe('package DAG', () => {
       '@kobato/warmup',
     ])
     const offenders: string[] = []
-    for (const pkg of REPO_PACKAGES.filter((entry) => rootAnchored.has(entry.name))) {
-      for (const file of sourceFiles(`${pkg.dir}/src`)) {
+    for (const pkg of model.packages.filter((entry) => rootAnchored.has(entry.name))) {
+      for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (!specifier.startsWith('.') || specifier.startsWith('./+types/')) {
             continue
@@ -952,7 +850,7 @@ describe('package DAG', () => {
   it('no private inkling alias remains: the editor imports itself through its own package specifier', () => {
     const needle = ['inkling', 'internal'].join('-')
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       if (file !== 'apps/kobato/tests/arch/package-dag.test.ts' && readSource(file).includes(needle)) {
         offenders.push(file)
       }
@@ -962,7 +860,7 @@ describe('package DAG', () => {
 
   it('sayaka and every package reach inkling only through host-cards or styles entries, or test-tree helper imports', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps', 'packages', 'tools')) {
+    for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       if (
         file.startsWith('apps/inkling-demo/') ||
         file.startsWith('apps/kobato/') ||
@@ -993,7 +891,7 @@ describe('package DAG', () => {
 
   it("the design system imports no inkling — the host bridge context is the sdk's", () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('apps/kobato/src/ui/design')) {
+    for (const file of model.sourceFiles('apps/kobato/src/ui/design')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
           offenders.push(`${file}: ${specifier} (the design system reaches inkling through nothing)`)
@@ -1005,7 +903,7 @@ describe('package DAG', () => {
 
   it('server never reaches the React inkling graph', () => {
     const offenders: string[] = []
-    for (const file of sourceFiles('packages/server/src')) {
+    for (const file of model.sourceFiles('packages/server/src')) {
       for (const specifier of importSpecifiers(readSource(file))) {
         if (
           specifier === '@kobato/inkling' ||

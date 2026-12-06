@@ -1,7 +1,10 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { createWorkspaceModel } from '@tests/arch/repo-graph'
 import { expectLivePaths, importDeclarations, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
-import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { isAbsolute, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
+
+const model = createWorkspaceModel(REPO_ROOT)
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
@@ -17,7 +20,7 @@ const DEFAULT_FETCH_ADAPTERS = new Set([
   'packages/api/src/client/create-client.ts',
   'packages/api/src/client/create-server-client.ts',
 ])
-const WORKSPACE_SRC_ROOTS = REPO_PACKAGES.map((pkg) => `${pkg.dir}/src`).filter((srcDir) => pathExists(srcDir))
+const WORKSPACE_SRC_ROOTS = model.packages.map((pkg) => `${pkg.dir}/src`).filter((srcDir) => pathExists(srcDir))
 const NON_BROWSER_CONSUMER_ROOTS = ['packages/server/src', 'packages/db/src']
 
 function isInside(root: string, filePath: string): boolean {
