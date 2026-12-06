@@ -466,7 +466,7 @@ describe('package DAG', () => {
     expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
   })
 
-  it("the public packages and kobato's own front-end packages never import a private backend package or an app (ADR-0008 §12)", () => {
+  it("the public packages and kobato's own front-end packages never import a private backend package or an app", () => {
     const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
     const offenders: string[] = []
     for (const tree of ['packages/api/src', 'packages/inkling/src', 'packages/sdk/src']) {
@@ -501,11 +501,11 @@ describe('package DAG', () => {
     ).toEqual(['@kobato/api'])
     expect(
       existsSync(`${REPO_ROOT}/packages/ui`),
-      'packages/ui is gone: the design system is apps/kobato/src/ui/design (ADR-0008 §13)',
+      'packages/ui is gone: the design system is apps/kobato/src/ui/design',
     ).toBe(false)
     expect(
       existsSync(`${REPO_ROOT}/packages/base`),
-      'packages/base is gone: its modules sit in api/floor, server, and the apps (ADR-0008 §12)',
+      'packages/base is gone: its modules sit in api/floor, server, and the apps',
     ).toBe(false)
     for (const dir of ['packages/inkling']) {
       expect(
@@ -515,7 +515,7 @@ describe('package DAG', () => {
     }
   })
 
-  it('@kobato/sdk takes its facts as options and never reads an environment variable (ADR-0008 §15)', () => {
+  it('@kobato/sdk takes its facts as options and never reads an environment variable', () => {
     const offenders: string[] = []
     for (const file of sourceFiles('packages/sdk/src')) {
       const source = readSource(file)
@@ -542,10 +542,7 @@ describe('package DAG', () => {
         }
       }
     }
-    expect(
-      offenders,
-      'the backend projects through the document model, never through the editor (ADR-0008 §16)',
-    ).toEqual([])
+    expect(offenders, 'the backend projects through the document model, never through the editor').toEqual([])
   })
 
   it('packages/server never imports @kobato/sdk', () => {
@@ -590,7 +587,7 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction (ADR-0008 §12)', () => {
+  it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction', () => {
     const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/fonts']
     const offenders: string[] = []
     for (const file of sourceFiles('apps', 'packages', 'tools')) {

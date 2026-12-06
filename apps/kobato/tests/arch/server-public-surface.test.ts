@@ -132,7 +132,7 @@ describe('server public surface', () => {
       .filter((specifier) => specifier === '@kobato/server' || specifier.startsWith('@kobato/server/'))
     expect(
       [...new Set(appServerImports)].sort(),
-      'the app composes the backend through startKobato, mounts its workspace, and runs the kobato command through the distribution modules (ADR-0008 §14)',
+      'the app composes the backend through startKobato, mounts its workspace, and runs the kobato command through the distribution modules',
     ).toEqual([...new Set([...KOBATO_ENTRY_SERVER_SEAM, ...KOBATO_CLI_SERVER_SEAM])].sort())
   })
 

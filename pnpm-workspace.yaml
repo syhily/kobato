@@ -140,7 +140,7 @@ catalog:
   react-colorful: ^5.9.0
   react-day-picker: ^10.0.2
   react-dom: ^19.3.1
-  react-hook-form: ^7.92.0
+  react-hook-form: ^7.93.0
   react-intl: ^12.2.3
   react-router: ^8.5.3
   rolldown: ^1.4.0

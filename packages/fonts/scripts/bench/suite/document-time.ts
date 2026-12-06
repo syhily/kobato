@@ -142,7 +142,7 @@ export function decisionBlock(results: BenchmarkResults, sweep: readonly SweepPo
     return (
       `**λ=${SHIPPED_LAMBDA_KB} KB, μ=${MU_KB} KB.** From λ=45 KB to λ=${SHIPPED_LAMBDA_KB} KB a cold page takes ` +
       `${kb(bytes)} KB (${bytesChange}) more bytes for ${one(requests)} fewer requests (${requestCounts}); the loading-time ` +
-      'ranges need a full run, this one is `--quick`. The rationale and the rejected alternatives are recorded in AGENTS.md.'
+      'ranges need a full run, this one is `--quick`. The rationale and the rejected alternatives are recorded in BENCHMARK.md.'
     )
   }
   const move = (from: number, to: number, kind: 'cold' | 'next'): string =>
@@ -160,7 +160,7 @@ export function decisionBlock(results: BenchmarkResults, sweep: readonly SweepPo
     `${kb(bytes)} KB (${bytesChange}) more bytes. From ` +
     `λ=${SHIPPED_LAMBDA_KB} KB to 80 KB the cold page moves by ${move(SHIPPED_LAMBDA_KB, 80, 'cold')} and the next page by ` +
     `${move(SHIPPED_LAMBDA_KB, 80, 'next')}; from 80 KB to 120 KB by ${move(80, 120, 'cold')} and ${move(80, 120, 'next')}. ` +
-    'The rationale and the rejected alternatives are recorded in AGENTS.md.'
+    'The rationale and the rejected alternatives are recorded in BENCHMARK.md.'
   )
 }
 

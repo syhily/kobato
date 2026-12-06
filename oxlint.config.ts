@@ -10,7 +10,7 @@ export default defineConfig({
     node: true,
     es2022: true,
   },
-  ignorePatterns: ['.agents/skills/*', 'packages/db/drizzle/**/*'],
+  ignorePatterns: ['packages/db/drizzle/**/*'],
   settings: {
     react: {
       version: '19.2.8',

@@ -154,10 +154,10 @@ describe('dist/payload — static files', () => {
 })
 
 describe('dist/payload — stagePayload', () => {
-  it('copies the app payload with executable launchers and scripts, the licence, the manual, and an ESM package.json', async () => {
+  it('copies the app payload with executable launchers and scripts, the licence, and an ESM package.json', async () => {
     await stagePayload(dir, 'kobato', { version: '1.2.3' })
 
-    expect(await sorted(dir)).toEqual(['DEPLOYMENT.md', 'LICENSE', 'bin', 'package.json', 'scripts', 'systemd'])
+    expect(await sorted(dir)).toEqual(['LICENSE', 'bin', 'package.json', 'scripts', 'systemd'])
     expect(await modeOf(join(dir, 'bin', 'kobato'))).toBe(0o755)
     expect(await modeOf(join(dir, 'scripts', 'install.sh'))).toBe(0o755)
     expect(await modeOf(join(dir, 'scripts', 'uninstall.sh'))).toBe(0o755)
@@ -168,8 +168,6 @@ describe('dist/payload — stagePayload', () => {
       private: true,
       type: 'module',
     })
-    const manual = await text(join(dir, 'DEPLOYMENT.md'))
-    expect(manual.length).toBeGreaterThan(100)
   })
 
   it('stages the sayaka payload beside its own unit', async () => {

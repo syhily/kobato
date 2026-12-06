@@ -1,4 +1,3 @@
-import { deploymentManualPath } from '@kobato/pack/dist/paths'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { chmod, copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -41,7 +40,6 @@ export async function stagePayload(
   await copyFile(join(PAYLOAD_DIR, PAYLOAD_FILES.systemd, `${app}.service`), join(systemdDir, `${app}.service`))
 
   await copyFile(join(REPO_ROOT, 'LICENSE'), join(stageDir, 'LICENSE'))
-  await copyFile(deploymentManualPath(), join(stageDir, 'DEPLOYMENT.md'))
 
   await writeFile(
     join(stageDir, 'package.json'),

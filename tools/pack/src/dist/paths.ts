@@ -8,8 +8,6 @@ export const OBSERVABILITY_SOURCE_ASSETS_DIR = 'packages/server/src/domains/obse
 const STAGE_DIR = 'stage'
 const WORKSPACE_CLIENT_BUILD_DIR = 'apps/kobato/build/workspace/client'
 const DRIZZLE_SOURCE_DIR = 'packages/db/drizzle'
-const DEPLOYMENT_MANUAL = 'docs/manual/Deployment.md'
-
 export function distStageDir(app: string): string {
   return join(DIST_DIR, STAGE_DIR, app)
 }
@@ -32,10 +30,6 @@ export function workspaceClientBuildDir(): string {
 
 export function drizzleSourceDir(): string {
   return join(REPO_ROOT, DRIZZLE_SOURCE_DIR)
-}
-
-export function deploymentManualPath(): string {
-  return join(REPO_ROOT, DEPLOYMENT_MANUAL)
 }
 
 export const RELEASE_APPS = ['kobato', 'sayaka'] as const

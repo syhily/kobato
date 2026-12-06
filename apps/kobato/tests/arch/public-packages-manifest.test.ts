@@ -73,7 +73,7 @@ function runtimeImports(dir: string): Map<string, ImportHit[]> {
   return imported
 }
 
-describe('arch: the public packages publish a truthful manifest (ADR-0008 §12)', () => {
+describe('arch: the public packages publish a truthful manifest', () => {
   it('the contract imports no framework, not even as a type — its external specifiers are exactly the allow-list', () => {
     const imported = runtimeImports('packages/api')
     const external = [...imported.keys()].filter((name) => name !== readManifest('packages/api').name).sort()

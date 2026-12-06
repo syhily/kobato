@@ -181,7 +181,7 @@ describe('repo-scan', () => {
   })
 
   it('asserts every listed repository path is live and names the missing ones', () => {
-    expect(() => expectLivePaths(['package.json', 'README.md'], 'the pinned paths')).not.toThrow()
+    expect(() => expectLivePaths(['package.json', 'AGENTS.md'], 'the pinned paths')).not.toThrow()
     expect(() => expectLivePaths(['package.json', 'gone/row.ts'], 'the pinned paths')).toThrow(
       /drop the stale row.*gone\/row\.ts/s,
     )

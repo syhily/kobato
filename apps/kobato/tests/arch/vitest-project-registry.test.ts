@@ -101,7 +101,7 @@ const ISOLATED_PROJECTS = [
 const PATH_CONFIG_THREAD_PROJECTS = ['pack-unit', 'fonts-unit', 'warmup-unit'] as const
 
 const ISOLATE_CONSTRAINT =
-  'isolate: false is a hard constraint (AGENTS.md): rename the file to *.iso.test.ts instead of flipping the default'
+  'isolate: false is the default: rename the file to *.iso.test.ts instead of flipping the default'
 const ISO_OVERRIDE = /\bisolate\s*:/
 
 const OUT_OF_DEFAULT_TEST_TREES = [

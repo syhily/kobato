@@ -109,7 +109,7 @@ describe('folder migrations (sqlite)', () => {
     expect(migrationSql).not.toMatch(/ALTER TABLE|^\s*UPDATE/im)
   })
 
-  it('guards every CREATE statement with IF NOT EXISTS (drizzle/AGENTS.md)', () => {
+  it('guards every CREATE statement with IF NOT EXISTS (migration contract)', () => {
     const statements = soleMigrationSql()
       .split('--> statement-breakpoint')
       .map((statement) => statement.trim())
@@ -132,7 +132,7 @@ describe('folder migrations (sqlite)', () => {
     expect(after.migrations.length).toBe(before.migrations.length)
   })
 
-  it('keeps only the latest snapshot.json (drizzle/AGENTS.md)', () => {
+  it('keeps only the latest snapshot.json (migration contract)', () => {
     const snapshots = readdirSync(MIGRATIONS_FOLDER, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => join(MIGRATIONS_FOLDER, entry.name, 'snapshot.json'))

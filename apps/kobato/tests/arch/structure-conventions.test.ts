@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { listDirectories, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
 import { readdirSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path/posix'
+import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
 const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
@@ -38,28 +38,7 @@ const WEB_SRC_ROOTS = [
 
 const RE_EXPORT_FREE_ROOTS = ['packages/server/src', 'packages/api/src', 'packages/db/src', 'packages/sdk/src']
 
-function packageDirs(): string[] {
-  return ['apps', 'packages', 'tools']
-    .flatMap((root) => walkFiles(root, { extensions: null }))
-    .filter((file) => file.endsWith('/package.json') && !file.includes('/node_modules/'))
-    .map((file) => `${REPO_ROOT}/${file.slice(0, -'/package.json'.length)}`)
-    .sort()
-}
-
 describe('structure conventions', () => {
-  it('gives every workspace package an AGENTS.md', () => {
-    const missing = packageDirs()
-      .filter((dir) => {
-        try {
-          return !statSync(`${dir}/AGENTS.md`).isFile()
-        } catch {
-          return true
-        }
-      })
-      .map((dir) => relative(REPO_ROOT, dir))
-    expect(missing, 'a workspace package documents its own conventions in AGENTS.md').toEqual([])
-  })
-
   it('keeps configuration and test files out of src', () => {
     const offenders: string[] = []
     for (const file of ['apps', 'packages', 'tools'].flatMap((root) => walkFiles(root, { extensions: null }))) {

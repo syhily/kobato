@@ -308,7 +308,7 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
     ).toEqual([])
   })
 
-  it('imports no UI package (the Inkling barrel and every entry included), no message copy, and no React Router — a browser hook takes the contract, the client, and TanStack Query only (ADR-0008 §15)', () => {
+  it('imports no UI package (the Inkling barrel and every entry included), no message copy, and no React Router — a browser hook takes the contract, the client, and TanStack Query only', () => {
     expect(
       importViolations(
         walkFiles(SDK_BROWSER_ASSEMBLY_ROOT, { extensions: SCANNED_EXTENSIONS }),
