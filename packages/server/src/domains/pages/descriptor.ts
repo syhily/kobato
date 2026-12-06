@@ -4,7 +4,6 @@ import type { NewPageMeta, ContentRow, PageMetaRow } from '@kobato/db/sqlite/typ
 import type { MetaEntityDescriptor, UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
 import type { OgWarmTarget } from '@kobato/server/domains/content/render-warmup'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
   findEntityMetaById,
   findEntityMetaBySlug,
@@ -100,12 +99,12 @@ export const pageDescriptor: MetaEntityDescriptor<
 > = {
   entityType: 'page',
   repos: {
-    findMetaById: (db, id) => unsafeCast<PageMetaRow | null>(findEntityMetaById(db, 'page', id)),
-    findMetaBySlug: (db, slug) => unsafeCast<PageMetaRow | null>(findEntityMetaBySlug(db, 'page', slug)),
-    findMetaBySlugForUpdate: (db, slug) => unsafeCast<PageMetaRow | null>(findEntityMetaBySlug(db, 'page', slug)),
-    findPublicMetaBySlug: (db, slug) => unsafeCast<PageMetaRow | null>(findPublicEntityMetaBySlug(db, 'page', slug)),
-    insertMeta: (db, values) => unsafeCast<PageMetaRow>(insertEntityMeta(db, 'page', values)),
-    updateMetaById: (db, id, patch) => unsafeCast<PageMetaRow | null>(updateEntityMetaById(db, 'page', id, patch)),
+    findMetaById: (db, id) => findEntityMetaById(db, 'page', id),
+    findMetaBySlug: (db, slug) => findEntityMetaBySlug(db, 'page', slug),
+    findMetaBySlugForUpdate: (db, slug) => findEntityMetaBySlug(db, 'page', slug),
+    findPublicMetaBySlug: (db, slug) => findPublicEntityMetaBySlug(db, 'page', slug),
+    insertMeta: (db, values) => insertEntityMeta(db, 'page', values),
+    updateMetaById: (db, id, patch) => updateEntityMetaById(db, 'page', id, patch),
     softDeleteMeta: (db, id) => softDeleteEntityMeta(db, 'page', id),
     restoreMeta: (db, id) => restoreEntityMeta(db, 'page', id),
   },

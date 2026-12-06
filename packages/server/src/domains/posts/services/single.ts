@@ -1,33 +1,20 @@
 import type { Post } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import {
-  findEntityMetaById,
-  findEntityMetaBySlug,
-  findPublicEntityMetaBySlug,
-} from '@kobato/db/sqlite/operations/content/entity-meta'
 import {
   findLivePostBySlug as findLivePostBySlugOp,
   findLivePostWithRevisionBySlugOrAlias,
 } from '@kobato/db/sqlite/operations/content/post'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostId } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { toCmsPost } from '@kobato/server/domains/posts/descriptor'
+import { postDescriptor, toCmsPost } from '@kobato/server/domains/posts/descriptor'
 import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
 
-export const findPostMetaById = (db: Database, id: number): PostMetaRow | null =>
-  unsafeCast<PostMetaRow | null>(findEntityMetaById(db, 'post', id))
+export const findPostMetaById = postDescriptor.repos.findMetaById
 
-export const findPostMetaBySlug = (db: Database, slug: string): PostMetaRow | null =>
-  unsafeCast<PostMetaRow | null>(findEntityMetaBySlug(db, 'post', slug))
+export const findPostMetaBySlug = postDescriptor.repos.findMetaBySlug
 
-export const findPostMetaBySlugForUpdate = (db: Database, slug: string): PostMetaRow | null =>
-  unsafeCast<PostMetaRow | null>(findEntityMetaBySlug(db, 'post', slug))
-
-export const findPublicPostMetaBySlug = (db: Database, slug: string): PostMetaRow | null =>
-  unsafeCast<PostMetaRow | null>(findPublicEntityMetaBySlug(db, 'post', slug))
+export const findPublicPostMetaBySlug = postDescriptor.repos.findPublicMetaBySlug
 
 export async function findLivePostBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
   return findLivePostBySlugOp(db, slug)

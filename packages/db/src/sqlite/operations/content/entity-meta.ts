@@ -46,18 +46,27 @@ export function metaTableFor(entityType: EntityType) {
   return entityType === 'page' ? pageMetaTable : postMetaTable
 }
 
+export function findEntityMetaById(db: Database, entityType: 'post', id: number): PostMetaRow | null
+export function findEntityMetaById(db: Database, entityType: 'page', id: number): PageMetaRow | null
+export function findEntityMetaById(db: Database, entityType: EntityType, id: number): AnyMetaRow | null
 export function findEntityMetaById(db: Database, entityType: EntityType, id: number): AnyMetaRow | null {
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db).select().from(table).where(eq(table.id, id)).limit(1).all()
   return rows[0] ?? null
 }
 
+export function findEntityMetaBySlug(db: Database, entityType: 'post', slug: string): PostMetaRow | null
+export function findEntityMetaBySlug(db: Database, entityType: 'page', slug: string): PageMetaRow | null
+export function findEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null
 export function findEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null {
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db).select().from(table).where(eq(table.slug, slug)).limit(1).all()
   return rows[0] ?? null
 }
 
+export function findPublicEntityMetaBySlug(db: Database, entityType: 'post', slug: string): PostMetaRow | null
+export function findPublicEntityMetaBySlug(db: Database, entityType: 'page', slug: string): PageMetaRow | null
+export function findPublicEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null
 export function findPublicEntityMetaBySlug(db: Database, entityType: EntityType, slug: string): AnyMetaRow | null {
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db)
@@ -69,6 +78,9 @@ export function findPublicEntityMetaBySlug(db: Database, entityType: EntityType,
   return rows[0] ?? null
 }
 
+export function insertEntityMeta(db: Database, entityType: 'post', values: NewPostMeta): PostMetaRow
+export function insertEntityMeta(db: Database, entityType: 'page', values: NewPageMeta): PageMetaRow
+export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow
 export function insertEntityMeta(db: Database, entityType: EntityType, values: NewPostMeta | NewPageMeta): AnyMetaRow {
   const table = metaTableFor(entityType)
   const rows = sqliteOf(db)
@@ -79,6 +91,24 @@ export function insertEntityMeta(db: Database, entityType: EntityType, values: N
   return rows[0]!
 }
 
+export function updateEntityMetaById(
+  db: Database,
+  entityType: 'post',
+  id: number,
+  patch: Partial<NewPostMeta>,
+): PostMetaRow | null
+export function updateEntityMetaById(
+  db: Database,
+  entityType: 'page',
+  id: number,
+  patch: Partial<NewPageMeta>,
+): PageMetaRow | null
+export function updateEntityMetaById(
+  db: Database,
+  entityType: EntityType,
+  id: number,
+  patch: Partial<NewPostMeta> | Partial<NewPageMeta>,
+): AnyMetaRow | null
 export function updateEntityMetaById(
   db: Database,
   entityType: EntityType,

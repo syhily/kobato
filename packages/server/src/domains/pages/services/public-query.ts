@@ -1,9 +1,6 @@
 import type { Page } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { PageMetaRow } from '@kobato/db/sqlite/types'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { findPublicEntityMetaBySlug } from '@kobato/db/sqlite/operations/content/entity-meta'
 import { findContentById } from '@kobato/db/sqlite/operations/content/entity-revision'
 import {
   findLivePageBySlug as findLivePageBySlugOp,
@@ -12,10 +9,9 @@ import {
 } from '@kobato/db/sqlite/operations/content/page'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
 import { hydrateImageRefs } from '@kobato/server/domains/images/services/enhance'
-import { toCmsPage } from '@kobato/server/domains/pages/descriptor'
+import { pageDescriptor, toCmsPage } from '@kobato/server/domains/pages/descriptor'
 
-export const findPublicPageMetaBySlug = (db: Database, slug: string): PageMetaRow | null =>
-  unsafeCast<PageMetaRow | null>(findPublicEntityMetaBySlug(db, 'page', slug))
+export const findPublicPageMetaBySlug = pageDescriptor.repos.findPublicMetaBySlug
 
 export async function findLivePageBySlug(db: Database, slug: string): Promise<{ id: number; title: string } | null> {
   return findLivePageBySlugOp(db, slug)

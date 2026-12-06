@@ -376,7 +376,7 @@ describe('posts/services/search-index — indexPostFromRevision', () => {
   })
 })
 
-describe('posts/services/single — findPostMetaById / BySlug / BySlugForUpdate / PublicBySlug', () => {
+describe('posts/services/single — findPostMetaById / BySlug / PublicBySlug', () => {
   it('finds a row by id', async () => {
     const id = await seedPost({ slug: 'find-id' })
     const { findPostMetaById } = await import('@kobato/server/domains/posts/services/single')
@@ -387,12 +387,6 @@ describe('posts/services/single — findPostMetaById / BySlug / BySlugForUpdate 
     await seedPost({ slug: 'find-slug' })
     const { findPostMetaBySlug } = await import('@kobato/server/domains/posts/services/single')
     const r = findPostMetaBySlug(db, 'find-slug')
-    expect(r).not.toBeNull()
-  })
-  it('finds a row by slug with FOR UPDATE', async () => {
-    await seedPost({ slug: 'for-update' })
-    const { findPostMetaBySlugForUpdate } = await import('@kobato/server/domains/posts/services/single')
-    const r = findPostMetaBySlugForUpdate(db, 'for-update')
     expect(r).not.toBeNull()
   })
   it('skips soft-deleted rows in the public lookup', async () => {

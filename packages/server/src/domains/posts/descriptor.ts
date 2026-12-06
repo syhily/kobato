@@ -164,12 +164,12 @@ export const postDescriptor: MetaEntityDescriptor<
 > = {
   entityType: 'post',
   repos: {
-    findMetaById: (db, id) => unsafeCast<PostMetaRow | null>(findEntityMetaById(db, 'post', id)),
-    findMetaBySlug: (db, slug) => unsafeCast<PostMetaRow | null>(findEntityMetaBySlug(db, 'post', slug)),
-    findMetaBySlugForUpdate: (db, slug) => unsafeCast<PostMetaRow | null>(findEntityMetaBySlug(db, 'post', slug)),
-    findPublicMetaBySlug: (db, slug) => unsafeCast<PostMetaRow | null>(findPublicEntityMetaBySlug(db, 'post', slug)),
-    insertMeta: (db, values) => unsafeCast<PostMetaRow>(insertEntityMeta(db, 'post', values)),
-    updateMetaById: (db, id, patch) => unsafeCast<PostMetaRow | null>(updateEntityMetaById(db, 'post', id, patch)),
+    findMetaById: (db, id) => findEntityMetaById(db, 'post', id),
+    findMetaBySlug: (db, slug) => findEntityMetaBySlug(db, 'post', slug),
+    findMetaBySlugForUpdate: (db, slug) => findEntityMetaBySlug(db, 'post', slug),
+    findPublicMetaBySlug: (db, slug) => findPublicEntityMetaBySlug(db, 'post', slug),
+    insertMeta: (db, values) => insertEntityMeta(db, 'post', values),
+    updateMetaById: (db, id, patch) => updateEntityMetaById(db, 'post', id, patch),
     softDeleteMeta: (db, id) => softDeleteEntityMeta(db, 'post', id),
     restoreMeta: (db, id) => restoreEntityMeta(db, 'post', id),
   },
