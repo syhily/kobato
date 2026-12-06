@@ -1,8 +1,8 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { pickFreePort, raceChildExit, writeLine } from '@kobato/pack/instance/process'
-import { waitForHttp } from '@kobato/pack/instance/release-instance'
-import { SHUTDOWN_TIMEOUT_MS, bootKobato, bootNode, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { bootKobato, bootNode, stopServer } from '@kobato/pack/instance/split-smoke-boot'
 import { runCookieHygienePhase } from '@kobato/pack/instance/split-smoke-cookie-hygiene'
 import { runDocumentsPhase } from '@kobato/pack/instance/split-smoke-documents'
 import {
@@ -188,7 +188,7 @@ async function main(): Promise<void> {
       { mode: 0o600 },
     )
     const kobato = await bootKobato(ctx)
-    const kobatoGate = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
+    const kobatoGate = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
     if (kobatoGate.status !== 303) {
       throw new Error(`expected kobato /health 303 on a fresh instance, got ${kobatoGate.status}`)
     }
@@ -205,7 +205,7 @@ async function main(): Promise<void> {
       sayakaLog,
     )
     ctx.sayaka = sayaka
-    const sayakaGate = await waitForHttp(`${sayakaOrigin}/`, sayaka.exitState)
+    const sayakaGate = await waitForServerHttp(`${sayakaOrigin}/`, sayaka.exitState)
     if (sayakaGate.status !== 303) {
       throw new Error(`expected sayaka / 303 on a fresh instance, got ${sayakaGate.status}`)
     }

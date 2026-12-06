@@ -8,17 +8,14 @@ import {
   prepareRelease,
   releaseInstanceEnv,
   sayakaInstanceEnv,
-  waitForExit,
-  waitForHttp,
 } from '@kobato/pack/instance/release-instance'
 import { relaxRateLimits, seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { stopServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-
-const SHUTDOWN_TIMEOUT_MS = 15_000
 
 export interface SuiteInstance {
   dirs: TempDirs
@@ -47,9 +44,8 @@ function healthUrl(server: SmokeServer): string {
 }
 
 async function stopServer(server: SmokeServer | null): Promise<void> {
-  if (server !== null && !server.exitState.exited) {
-    server.child.kill('SIGTERM')
-    await waitForExit(server, SHUTDOWN_TIMEOUT_MS)
+  if (server !== null) {
+    await stopServerProcess(server)
   }
 }
 
@@ -83,7 +79,7 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
     const fresh = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
     kobato = fresh
     log(`    waiting for ${healthUrl(fresh)} (log: ${serverLogPath})`)
-    const gate = await waitForHttp(healthUrl(fresh), fresh.exitState)
+    const gate = await waitForServerHttp(healthUrl(fresh), fresh.exitState)
     if (gate.status !== 303) {
       throw new Error(`expected /health 303 → /admin/setup on a fresh instance, got ${gate.status}`)
     }
@@ -96,7 +92,7 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
     )
     sayaka = freshSayaka
     log(`    waiting for ${publicBaseUrl}/ (sayaka install gate; log: ${sayakaLogPath})`)
-    const sayakaGate = await waitForHttp(`${publicBaseUrl}/`, freshSayaka.exitState)
+    const sayakaGate = await waitForServerHttp(`${publicBaseUrl}/`, freshSayaka.exitState)
     if (
       sayakaGate.status !== 303 ||
       new URL(sayakaGate.headers.get('location') ?? '', publicBaseUrl).pathname !== '/admin/setup'
@@ -118,11 +114,11 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
     const seeded = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
     kobato = seeded
     log(`    waiting for ${healthUrl(seeded)} (seeded restart behind the running sayaka)`)
-    const health = await waitForHttp(healthUrl(seeded), seeded.exitState)
+    const health = await waitForServerHttp(healthUrl(seeded), seeded.exitState)
     if (health.status !== 200) {
       throw new Error(`expected /health 200 on the seeded instance, got ${health.status}`)
     }
-    const home = await waitForHttp(`${publicBaseUrl}/`, sayaka.exitState)
+    const home = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
     if (home.status !== 200) {
       throw new Error(`expected sayaka / 200 on the seeded instance, got ${home.status}`)
     }

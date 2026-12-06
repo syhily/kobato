@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { waitForHttp } from '@kobato/pack/instance/release-instance'
+import { waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { disableWebmentionReceive, restrictResourceRateLimit } from '@kobato/pack/instance/split-smoke-fixtures'
@@ -17,7 +17,7 @@ export async function runRestrictedPhase(ctx: SmokeContext): Promise<void> {
   restrictResourceRateLimit(ctx.databases.database)
   disableWebmentionReceive(ctx.databases.database)
   const kobato = await bootKobato(ctx)
-  const restrictedHealth = await waitForHttp(`${ctx.kobatoOrigin}/health`, kobato.exitState)
+  const restrictedHealth = await waitForServerHttp(`${ctx.kobatoOrigin}/health`, kobato.exitState)
   if (restrictedHealth.status !== 200) {
     throw new Error(`expected kobato /health 200 after rate-limit restart, got ${restrictedHealth.status}`)
   }

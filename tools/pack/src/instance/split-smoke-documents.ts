@@ -2,6 +2,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
+import { extractAssetUrls, extractCspNonces } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runDocumentsPhase(ctx: SmokeContext): Promise<void> {
   let homeEtag: string | null = null
@@ -18,11 +19,10 @@ export async function runDocumentsPhase(ctx: SmokeContext): Promise<void> {
       if (csp === null) {
         throw new Error('no content-security-policy header')
       }
-      const headerNonce = /'nonce-([^']+)'/.exec(csp)?.[1]
-      if (headerNonce === undefined) {
+      const { headerNonce, scriptNonces } = extractCspNonces(csp, body)
+      if (headerNonce === null) {
         throw new Error(`no nonce in CSP: ${csp}`)
       }
-      const scriptNonces = [...body.matchAll(/<script[^>]*\snonce="([^"]+)"/g)].map((match) => match[1])
       if (scriptNonces.length === 0) {
         throw new Error('no nonce-bearing <script> tag in the document')
       }
@@ -48,9 +48,7 @@ export async function runDocumentsPhase(ctx: SmokeContext): Promise<void> {
       if (ctx.homeHtml === null) {
         throw new Error('skipped: no home document captured')
       }
-      const urls = [
-        ...new Set([...ctx.homeHtml.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((match) => match[1]!)),
-      ]
+      const urls = extractAssetUrls(ctx.homeHtml, /(?:src|href)="(\/assets\/[^"]+)"/g)
       if (urls.length === 0) {
         throw new Error('no /assets/* references found in the home document')
       }

@@ -1,54 +1,27 @@
-import type { ExitState } from '@kobato/pack/instance/process'
 import type { RunningReferenceFront } from '@kobato/pack/instance/reference-front'
-import type { ChildProcess } from 'node:child_process'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import {
-  pickFreePort,
-  raceChildExit,
-  scrubbedParentEnv,
-  watchChildExit,
-  writeLine,
-} from '@kobato/pack/instance/process'
+import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
+import { pickFreePort, scrubbedParentEnv, writeLine } from '@kobato/pack/instance/process'
 import { REFERENCE_FRONT_DOCUMENT, startReferenceFront } from '@kobato/pack/instance/reference-front'
-import { waitForHttp } from '@kobato/pack/instance/release-instance'
+import {
+  SHUTDOWN_TIMEOUT_MS,
+  bootServerProcess,
+  stopServerProcess,
+  waitForServerHttp,
+  type BootedServer,
+} from '@kobato/pack/instance/server-process'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { createWriteStream, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-interface CheckResult {
-  name: string
-  ok: boolean
-}
-
-interface RunningServer {
-  child: ChildProcess
-  exitState: ExitState
-  port: number
-  logPath: string
-}
-
-const SHUTDOWN_TIMEOUT_MS = 15_000
 const kobatoNodeEntry = join(REPO_ROOT, 'apps/kobato/build/server/cli.js')
 
 const results: CheckResult[] = []
-
-async function check(name: string, fn: () => string | undefined | Promise<string | undefined>): Promise<boolean> {
-  try {
-    const detail = (await fn()) ?? ''
-    results.push({ name, ok: true })
-    writeLine(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
-    return true
-  } catch (error) {
-    results.push({ name, ok: false })
-    writeLine(`  FAIL  ${name} — ${error instanceof Error ? error.message : String(error)}`)
-    return false
-  }
-}
+const { check } = createCheckRunner({ results, write: writeLine })
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -61,25 +34,20 @@ function normalizeBootstrap(envelope: Record<string, unknown>): Record<string, u
   return isRecord(output) ? { ...envelope, json: { ...output, csrfToken: 'normalized' } } : envelope
 }
 
-async function bootKobato(args: string[], cwd: string, port: number, logPath: string): Promise<RunningServer> {
-  const logStream = createWriteStream(logPath, { flags: 'a' })
-  const child = spawn(process.execPath, [kobatoNodeEntry, ...args], {
+async function bootKobato(args: string[], cwd: string, port: number, logPath: string): Promise<BootedServer> {
+  return bootServerProcess({
+    command: process.execPath,
+    args: [kobatoNodeEntry, ...args],
     cwd,
     env: { ...scrubbedParentEnv(), NODE_ENV: 'production' },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    port,
+    logPath,
+    flags: 'a',
   })
-  child.stdout?.pipe(logStream)
-  child.stderr?.pipe(logStream)
-  return { child, exitState: watchChildExit(child), port, logPath }
 }
 
-async function stopServer(server: RunningServer): Promise<void> {
-  if (server.exitState.exited) {
-    return
-  }
-  server.child.kill('SIGTERM')
-  const outcome = await raceChildExit(server.child, server.exitState, SHUTDOWN_TIMEOUT_MS)
-  if (outcome.timeout) {
+async function stopServer(server: BootedServer): Promise<void> {
+  if ((await stopServerProcess(server)) === 'timeout') {
     throw new Error(`kobato on port ${server.port} did not stop within ${SHUTDOWN_TIMEOUT_MS / 1000}s`)
   }
 }
@@ -101,7 +69,7 @@ async function main(): Promise<void> {
   writeLine(`    reference front: http://127.0.0.1:${frontPort}`)
   writeLine(`    temp dir: ${dirs.root}`)
 
-  let kobato: RunningServer | null = null
+  let kobato: BootedServer | null = null
   let front: RunningReferenceFront | null = null
   const extraFronts: RunningReferenceFront[] = []
   let keepTemp = false
@@ -130,7 +98,7 @@ async function main(): Promise<void> {
       { mode: 0o600 },
     )
     kobato = await bootKobato(['--config', configPath], dirs.cwd, kobatoPort, kobatoLog)
-    const gate = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
+    const gate = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
     if (gate.status !== 303) {
       throw new Error(`expected kobato /health 303 on a fresh instance, got ${gate.status}`)
     }
@@ -264,8 +232,9 @@ async function main(): Promise<void> {
     })
   } catch (error) {
     keepTemp = true
-    results.push({ name: 'boot', ok: false })
-    writeLine(`  FAIL  boot — ${error instanceof Error ? error.message : String(error)}`)
+    const bootDetail = error instanceof Error ? error.message : String(error)
+    results.push({ name: 'boot', ok: false, detail: bootDetail })
+    writeLine(`  FAIL  boot — ${bootDetail}`)
   } finally {
     for (const extra of extraFronts) {
       extra.server.close()

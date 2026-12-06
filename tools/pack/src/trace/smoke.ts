@@ -2,6 +2,7 @@ import type { O2Context, TraceState } from '@kobato/pack/trace/lib'
 import type { BrowserContext, Page } from '@playwright/test'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
 import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
 import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
 import {
@@ -9,10 +10,10 @@ import {
   bootSayakaDevServer,
   stopDevServer,
   writeDevConfig,
-  type DevServer,
 } from '@kobato/pack/instance/dev-instance'
 import { pickFreePort, sleep } from '@kobato/pack/instance/process'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { type BootedServer } from '@kobato/pack/instance/server-process'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/pack/trace/lexical-fixtures'
 import {
   buildState,
@@ -52,29 +53,10 @@ import process from 'node:process'
 import sharp from 'sharp'
 
 const DATA_TIMEOUT_MS = 60_000
-const SHUTDOWN_TIMEOUT_MS = 20_000
+const DEV_SHUTDOWN_TIMEOUT_MS = 20_000
 
-interface Check {
-  name: string
-  ok: boolean
-  detail: string
-}
-
-const checks: Check[] = []
-
-async function check(name: string, fn: () => string | undefined | Promise<string | undefined>): Promise<boolean> {
-  try {
-    const detail = (await fn()) ?? ''
-    checks.push({ name, ok: true, detail })
-    log(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
-    return true
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    checks.push({ name, ok: false, detail })
-    log(`  FAIL  ${name} — ${detail}`)
-    return false
-  }
-}
+const checks: CheckResult[] = []
+const { check } = createCheckRunner({ results: checks, write: log })
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -82,9 +64,9 @@ function assert(condition: unknown, message: string): asserts condition {
   }
 }
 
-async function stopDevServerOrFail(server: DevServer): Promise<void> {
-  if ((await stopDevServer(server, SHUTDOWN_TIMEOUT_MS)) === 'timeout') {
-    fail(`DEV server did not stop within ${SHUTDOWN_TIMEOUT_MS / 1000}s`)
+async function stopDevServerOrFail(server: BootedServer): Promise<void> {
+  if ((await stopDevServer(server, DEV_SHUTDOWN_TIMEOUT_MS)) === 'timeout') {
+    fail(`DEV server did not stop within ${DEV_SHUTDOWN_TIMEOUT_MS / 1000}s`)
   }
 }
 
@@ -819,8 +801,8 @@ async function main(): Promise<void> {
     applicationId: `kobato-smoke-${suffix}`,
   })
 
-  let server: DevServer | null = null
-  let sayaka: DevServer | null = null
+  let server: BootedServer | null = null
+  let sayaka: BootedServer | null = null
   let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null
 
   try {

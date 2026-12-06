@@ -1,10 +1,8 @@
-import type { ExitState } from '@kobato/pack/instance/process'
-import type { ChildProcess } from 'node:child_process'
+import type { BootedServer } from '@kobato/pack/instance/server-process'
 
-import { raceChildExit, scrubbedParentEnv, sleep, watchChildExit } from '@kobato/pack/instance/process'
-import { spawn } from 'node:child_process'
+import { scrubbedParentEnv, sleep } from '@kobato/pack/instance/process'
+import { bootServerProcess, stopServerProcess } from '@kobato/pack/instance/server-process'
 import { randomBytes } from 'node:crypto'
-import { createWriteStream } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -13,13 +11,6 @@ const POLL_INTERVAL_MS = 400
 const HEALTH_FETCH_TIMEOUT_MS = 1_500
 const KOBATO_PACKAGE = 'kobato'
 const SAYAKA_PACKAGE = 'sayaka'
-
-export interface DevServer {
-  child: ChildProcess
-  exitState: ExitState
-  port: number
-  logPath: string
-}
 
 export interface BootKobatoDevServerOptions {
   repoRoot: string
@@ -56,10 +47,10 @@ function spawnDevServer(
   port: number,
   env: Record<string, string>,
   logPath: string,
-): DevServer {
-  const child = spawn(
-    'pnpm',
-    [
+): Promise<BootedServer> {
+  return bootServerProcess({
+    command: 'pnpm',
+    args: [
       '--filter',
       packageName,
       'run',
@@ -72,24 +63,19 @@ function spawnDevServer(
       '--logLevel',
       'warn',
     ],
-    {
-      cwd: repoRoot,
-      env: {
-        ...scrubbedParentEnv({ drop: ['VITEST', 'NODE_ENV'] }),
-        CI: '',
-        ...env,
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: repoRoot,
+    env: {
+      ...scrubbedParentEnv({ drop: ['VITEST', 'NODE_ENV'] }),
+      CI: '',
+      ...env,
     },
-  )
-  const stream = createWriteStream(logPath, { flags: 'w' })
-  child.stdout?.pipe(stream)
-  child.stderr?.pipe(stream)
-  const exitState = watchChildExit(child)
-  return { child, exitState, port, logPath }
+    port,
+    logPath,
+    flags: 'w',
+  })
 }
 
-async function waitForDevServer(server: DevServer, probePath: string): Promise<DevServer> {
+async function waitForDevServer(server: BootedServer, probePath: string): Promise<BootedServer> {
   const deadline = Date.now() + BOOT_TIMEOUT_MS
   while (Date.now() < deadline) {
     if (server.exitState.exited) {
@@ -108,8 +94,8 @@ async function waitForDevServer(server: DevServer, probePath: string): Promise<D
   throw new Error(`DEV server did not answer ${probePath} within ${BOOT_TIMEOUT_MS / 1000}s; see ${server.logPath}`)
 }
 
-export async function bootKobatoDevServer(options: BootKobatoDevServerOptions): Promise<DevServer> {
-  const server = spawnDevServer(
+export async function bootKobatoDevServer(options: BootKobatoDevServerOptions): Promise<BootedServer> {
+  const server = await spawnDevServer(
     options.repoRoot,
     KOBATO_PACKAGE,
     'dev',
@@ -120,8 +106,8 @@ export async function bootKobatoDevServer(options: BootKobatoDevServerOptions): 
   return waitForDevServer(server, '/health')
 }
 
-export async function bootSayakaDevServer(options: BootSayakaDevServerOptions): Promise<DevServer> {
-  const server = spawnDevServer(
+export async function bootSayakaDevServer(options: BootSayakaDevServerOptions): Promise<BootedServer> {
+  const server = await spawnDevServer(
     options.repoRoot,
     SAYAKA_PACKAGE,
     'dev',
@@ -136,11 +122,6 @@ export async function bootSayakaDevServer(options: BootSayakaDevServerOptions): 
   return waitForDevServer(server, '/')
 }
 
-export async function stopDevServer(server: DevServer, timeoutMs: number): Promise<'stopped' | 'timeout'> {
-  if (server.exitState.exited) {
-    return 'stopped'
-  }
-  server.child.kill('SIGTERM')
-  const outcome = await raceChildExit(server.child, server.exitState, timeoutMs)
-  return outcome.timeout ? 'timeout' : 'stopped'
+export async function stopDevServer(server: BootedServer, timeoutMs: number): Promise<'stopped' | 'timeout'> {
+  return stopServerProcess(server, timeoutMs)
 }

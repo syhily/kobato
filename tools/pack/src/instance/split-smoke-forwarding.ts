@@ -3,7 +3,14 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { createCookieJar, postRpc, stripCsrfTokens } from '@kobato/pack/instance/split-smoke-probes'
+import {
+  bootstrapCsrfToken,
+  createCookieJar,
+  extractAssetUrls,
+  extractCspNonces,
+  postRpc,
+  stripCsrfTokens,
+} from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
   await check(ctx, 'bootstrap RPC through sayaka matches kobato direct', async () => {
@@ -45,10 +52,7 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
     }
     const boot = await promotedSend('/public/content/bootstrap', {}, {})
     const bootEnvelope: unknown = await boot.json()
-    promotedCsrf =
-      isRecord(bootEnvelope) && isRecord(bootEnvelope.json) && typeof bootEnvelope.json.csrfToken === 'string'
-        ? bootEnvelope.json.csrfToken
-        : null
+    promotedCsrf = bootstrapCsrfToken(bootEnvelope)
     if (promotedCsrf === null) {
       throw new Error('bootstrap carried no csrfToken')
     }
@@ -155,9 +159,8 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
       if ((csp.match(/default-src/g) ?? []).length !== 1) {
         throw new Error(`expected exactly one CSP policy, got: ${csp}`)
       }
-      const headerNonce = /'nonce-([^']+)'/.exec(csp)?.[1]
-      const scriptNonces = [...body.matchAll(/<script[^>]*\snonce="([^"]+)"/g)].map((match) => match[1])
-      if (headerNonce === undefined || scriptNonces.length === 0) {
+      const { headerNonce, scriptNonces } = extractCspNonces(csp, body)
+      if (headerNonce === null || scriptNonces.length === 0) {
         throw new Error('no CSP nonce or no nonce-bearing <script> tag in the document')
       }
       if (!scriptNonces.every((nonce) => nonce === headerNonce)) {
@@ -170,9 +173,7 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
           throw new Error(`duplicated Link header entries: ${link}`)
         }
       }
-      const entryChunks = [
-        ...new Set([...body.matchAll(/(?:src|href)="(\/admin\/assets\/[^"]*entry\.client[^"]*)"/g)].map((m) => m[1]!)),
-      ]
+      const entryChunks = extractAssetUrls(body, /(?:src|href)="(\/admin\/assets\/[^"]*entry\.client[^"]*)"/g)
       if (entryChunks.length === 0) {
         throw new Error('no entry.client chunk referenced by the signin document')
       }

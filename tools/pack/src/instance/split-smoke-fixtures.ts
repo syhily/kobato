@@ -2,7 +2,7 @@ import type { SeededPost } from '@kobato/pack/instance/split-smoke-context'
 
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { createCookieJar } from '@kobato/pack/instance/split-smoke-probes'
+import { createCookieJar, bootstrapCsrfToken } from '@kobato/pack/instance/split-smoke-probes'
 import { randomBytes } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -68,10 +68,7 @@ export async function seedSmokePost(origin: string, email: string, password: str
     throw new Error(`bootstrap returned ${bootstrap.status}`)
   }
   const bootEnvelope: unknown = await bootstrap.json()
-  const csrfToken =
-    isRecord(bootEnvelope) && isRecord(bootEnvelope.json) && typeof bootEnvelope.json.csrfToken === 'string'
-      ? bootEnvelope.json.csrfToken
-      : null
+  const csrfToken = bootstrapCsrfToken(bootEnvelope)
   if (csrfToken === null) {
     throw new Error('bootstrap carried no csrfToken')
   }
@@ -96,10 +93,7 @@ export async function seedSmokePost(origin: string, email: string, password: str
     throw new Error(`post-login bootstrap returned ${reBootstrap.status}`)
   }
   const reBootEnvelope: unknown = await reBootstrap.json()
-  const adminCsrf =
-    isRecord(reBootEnvelope) && isRecord(reBootEnvelope.json) && typeof reBootEnvelope.json.csrfToken === 'string'
-      ? reBootEnvelope.json.csrfToken
-      : null
+  const adminCsrf = bootstrapCsrfToken(reBootEnvelope)
   if (adminCsrf === null) {
     throw new Error('post-login bootstrap carried no csrfToken')
   }

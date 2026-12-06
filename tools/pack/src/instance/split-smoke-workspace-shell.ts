@@ -1,10 +1,11 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
-import { waitForHttp } from '@kobato/pack/instance/release-instance'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
 import { check } from '@kobato/pack/instance/split-smoke-context'
+import { extractAssetUrls, extractCspNonces } from '@kobato/pack/instance/split-smoke-probes'
 import bcrypt from 'bcryptjs'
 
 export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {
@@ -18,7 +19,7 @@ export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {
     passwordHash: bcrypt.hashSync(ctx.adminPassword, 10),
   })
   const kobato = await bootKobato(ctx)
-  const seededHealth = await waitForHttp(`${ctx.kobatoOrigin}/health`, kobato.exitState)
+  const seededHealth = await waitForServerHttp(`${ctx.kobatoOrigin}/health`, kobato.exitState)
   if (seededHealth.status !== 200) {
     throw new Error(`expected kobato /health 200 after seeding, got ${seededHealth.status}`)
   }
@@ -59,20 +60,17 @@ export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {
       }
       const body = await res.text()
       const csp = res.headers.get('content-security-policy')
-      const headerNonce = /'nonce-([^']+)'/.exec(csp ?? '')?.[1]
-      if (headerNonce === undefined) {
+      const { headerNonce, scriptNonces } = extractCspNonces(csp, body)
+      if (headerNonce === null) {
         throw new Error(`no nonce in CSP: ${csp ?? '(none)'}`)
       }
-      const scriptNonces = [...body.matchAll(/<script[^>]*\snonce="([^"]+)"/g)].map((match) => match[1])
       if (scriptNonces.length === 0) {
         throw new Error('no nonce-bearing <script> tag in the shell document')
       }
       if (!scriptNonces.every((nonce) => nonce === headerNonce)) {
         throw new Error(`script nonces ${scriptNonces.join(',')} do not match CSP nonce ${headerNonce}`)
       }
-      const urls = [
-        ...new Set([...body.matchAll(/(?:src|href)="(\/admin\/assets\/[^"]+)"/g)].map((match) => match[1]!)),
-      ]
+      const urls = extractAssetUrls(body, /(?:src|href)="(\/admin\/assets\/[^"]+)"/g)
       if (urls.length === 0) {
         throw new Error('no /admin/assets/* references in the shell document')
       }
@@ -107,9 +105,7 @@ export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {
       if (!/<!DOCTYPE html>/i.test(body)) {
         throw new Error('sayaka-forwarded /admin/signin did not answer an HTML shell')
       }
-      const urls = [
-        ...new Set([...body.matchAll(/(?:src|href)="(\/admin\/assets\/[^"]+)"/g)].map((match) => match[1]!)),
-      ]
+      const urls = extractAssetUrls(body, /(?:src|href)="(\/admin\/assets\/[^"]+)"/g)
       if (urls.length === 0) {
         throw new Error('no /admin/assets/* references in the forwarded shell')
       }

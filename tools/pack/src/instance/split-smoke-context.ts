@@ -1,21 +1,10 @@
-import type { ExitState } from '@kobato/pack/instance/process'
+import type { CheckFn, CheckResult } from '@kobato/pack/instance/check'
+import type { BootedServer } from '@kobato/pack/instance/server-process'
 import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 import type { ChildProcess } from 'node:child_process'
 
+import { createCheckRunner } from '@kobato/pack/instance/check'
 import { writeLine } from '@kobato/pack/instance/process'
-
-export interface CheckResult {
-  name: string
-  ok: boolean
-  detail: string
-}
-
-export interface RunningServer {
-  child: ChildProcess
-  exitState: ExitState
-  port: number
-  logPath: string
-}
 
 export interface SeededPost {
   id: string
@@ -38,27 +27,12 @@ export interface SmokeContext {
   kobatoLog: string
   adminEmail: string
   adminPassword: string
-  kobato: RunningServer | null
-  sayaka: RunningServer | null
+  kobato: BootedServer | null
+  sayaka: BootedServer | null
   chrome: ChildProcess | null
   homeHtml: string | null
   seededPost: SeededPost | null
 }
 
-export async function check(
-  ctx: SmokeContext,
-  name: string,
-  fn: () => string | undefined | Promise<string | undefined>,
-): Promise<boolean> {
-  try {
-    const detail = (await fn()) ?? ''
-    ctx.results.push({ name, ok: true, detail })
-    writeLine(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
-    return true
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    ctx.results.push({ name, ok: false, detail })
-    writeLine(`  FAIL  ${name} — ${detail}`)
-    return false
-  }
-}
+export const check = (ctx: SmokeContext, name: string, fn: CheckFn): Promise<boolean> =>
+  createCheckRunner({ results: ctx.results, write: writeLine }).check(name, fn)

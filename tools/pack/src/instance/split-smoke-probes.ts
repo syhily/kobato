@@ -1,5 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { accessSync, constants, statSync } from 'node:fs'
@@ -90,6 +91,28 @@ export async function postRpc(
     body: JSON.stringify({ json: input }),
     signal: AbortSignal.timeout(10_000),
   })
+}
+
+export interface CspNoncePair {
+  headerNonce: string | null
+  scriptNonces: string[]
+}
+
+export function extractCspNonces(csp: string | null, body: string): CspNoncePair {
+  return {
+    headerNonce: /'nonce-([^']+)'/.exec(csp ?? '')?.[1] ?? null,
+    scriptNonces: [...body.matchAll(/<script[^>]*\snonce="([^"]+)"/g)].map((match) => match[1]),
+  }
+}
+
+export function extractAssetUrls(body: string, assetPattern: RegExp): string[] {
+  return [...new Set([...body.matchAll(assetPattern)].map((match) => match[1]!))]
+}
+
+export function bootstrapCsrfToken(envelope: unknown): string | null {
+  return isRecord(envelope) && isRecord(envelope.json) && typeof envelope.json.csrfToken === 'string'
+    ? envelope.json.csrfToken
+    : null
 }
 
 export function stripCsrfTokens(value: unknown): unknown {

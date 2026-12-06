@@ -3,6 +3,7 @@ import type { SmokeServer } from '@kobato/pack/instance/release-instance'
 import { TARBALL_MAX_BYTES } from '@kobato/pack/dist/budget'
 import { describeSource, parseReleaseSources, type ReleaseSources } from '@kobato/pack/dist/sources'
 import { scanAccessEvents } from '@kobato/pack/instance/analytics'
+import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
 import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep, writeLine } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
@@ -14,22 +15,15 @@ import {
   sayakaInstanceEnv,
   verifyTarballSidecar,
   waitForExit,
-  waitForHttp,
 } from '@kobato/pack/instance/release-instance'
 import { readConvergedConfig, seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { makeTempDirs, smokeDatabases, type SmokeDatabases, type TempDirs } from '@kobato/pack/instance/temp'
 import { verifyReleaseIntegrity } from '@kobato/server/infra/distribution/layout'
 import { spawnSync } from 'node:child_process'
 import { readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
-interface CheckResult {
-  name: string
-  ok: boolean
-  detail: string
-}
-
-const SHUTDOWN_TIMEOUT_MS = 15_000
 const NATIVES_TIMEOUT_MS = 120_000
 const LOG_TAIL_LINES = 50
 
@@ -37,21 +31,8 @@ const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47]
 const CALENDAR_MIN_BYTES = 2_048
 
 const results: CheckResult[] = []
+const { check } = createCheckRunner({ results, write: writeLine })
 let serverLogPath: string | null = null
-
-async function check(name: string, fn: () => string | undefined | Promise<string | undefined>) {
-  try {
-    const detail = (await fn()) ?? ''
-    results.push({ name, ok: true, detail })
-    writeLine(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
-    return true
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    results.push({ name, ok: false, detail })
-    writeLine(`  FAIL  ${name} — ${detail}`)
-    return false
-  }
-}
 
 function tailLines(text: string, count: number) {
   return text.trim().split('\n').slice(-count).join('\n')
@@ -328,7 +309,7 @@ async function runManaged(sources: ReleaseSources) {
         })
         writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
         const started = Date.now()
-        kobato.healthResponse = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
+        kobato.healthResponse = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
         return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
       })
 
@@ -353,7 +334,7 @@ async function runManaged(sources: ReleaseSources) {
           )
           writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
           const started = Date.now()
-          sayaka.healthResponse = await waitForHttp(`${publicBaseUrl}/`, sayaka.exitState)
+          sayaka.healthResponse = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
           return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${sayakaPort}`
         })
 
@@ -428,7 +409,7 @@ async function runManaged(sources: ReleaseSources) {
           )
           writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
           const started = Date.now()
-          kobato.healthResponse = await waitForHttp(`${kobatoOrigin}/health`, kobato.exitState)
+          kobato.healthResponse = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
           return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
         })
 
@@ -443,7 +424,7 @@ async function runManaged(sources: ReleaseSources) {
             )
             writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
             const started = Date.now()
-            sayaka.healthResponse = await waitForHttp(`${publicBaseUrl}/`, sayaka.exitState)
+            sayaka.healthResponse = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
             return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s`
           })
 

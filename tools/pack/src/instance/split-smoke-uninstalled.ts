@@ -6,6 +6,7 @@ import {
   assertHydratedSetupForm,
   describeHeadlessChrome,
   dumpDom,
+  extractAssetUrls,
   headlessChrome,
 } from '@kobato/pack/instance/split-smoke-probes'
 
@@ -26,7 +27,7 @@ export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
       throw new Error(`got ${res.status}`)
     }
     const body = await res.text()
-    const urls = [...new Set([...body.matchAll(/(?:src|href)="(\/admin\/assets\/[^"]+)"/g)].map((match) => match[1]!))]
+    const urls = extractAssetUrls(body, /(?:src|href)="(\/admin\/assets\/[^"]+)"/g)
     if (urls.length === 0) {
       throw new Error('no /admin/assets/* references in the setup shell')
     }

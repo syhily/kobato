@@ -2,7 +2,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { postRpc } from '@kobato/pack/instance/split-smoke-probes'
+import { extractAssetUrls, postRpc } from '@kobato/pack/instance/split-smoke-probes'
 import { createHash } from 'node:crypto'
 
 export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
@@ -13,13 +13,7 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (ctx.homeHtml === null) {
         throw new Error('skipped: no home document captured')
       }
-      const urls = [
-        ...new Set(
-          [...ctx.homeHtml.matchAll(/(?:src|href)="(\/(?:favicon|logo|apple-touch|images\/icon)[^"]*)"/g)].map(
-            (match) => match[1]!,
-          ),
-        ),
-      ]
+      const urls = extractAssetUrls(ctx.homeHtml, /(?:src|href)="(\/(?:favicon|logo|apple-touch|images\/icon)[^"]*)"/g)
       if (urls.length === 0) {
         throw new Error('no branding asset references in the home document')
       }

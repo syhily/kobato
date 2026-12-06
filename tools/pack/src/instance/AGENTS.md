@@ -13,32 +13,36 @@ imports this layer. Keep every module importable with zero side effects.
 
 Everything that drives an instance as a real separate process, in two halves with no dependencies between them:
 
-- **Lifecycle** (CLI entry scripts only) — `temp.ts` (per-run temp roots and smoke databases), `release-instance.ts`
-  (unpacked releases as HTTP instances: `prepareRelease` extracts a tarball through the server's own reader or takes a
-  release directory, `bootServer` runs `server/cli.js --config`, `bootSayakaServer` runs `server/index.js`,
-  `runLauncher`/`runDoctor` go through the shipped launcher and the CLI), `dev-instance.ts` (the repository DEV servers:
-  kobato — one server, the API and the workspace — and sayaka, each through the app's own `dev` script with the Vite
-  passthrough flags `--host`, `--port`, `--strictPort`, `--logLevel`), `seed.ts` (plain-SQL state for STOPPED
-  instances), `suite-instance.ts` (the PAIR boot: fresh kobato proves the `/health` 303 gate → fresh sayaka proves the
-  `/` 303 gate through sayaka → stop kobato → seed → restart kobato behind the RUNNING sayaka; `stopSuiteInstance`
-  SIGTERMs both and removes the temp root), `analytics.ts` (the DuckDB sidecar AFTER shutdown), `split-smoke.ts` (the
-  `split:smoke` entry: it owns the prelude — the temp root becomes reachable to the signal/exit handlers the moment it
-  exists, then the smoke files are staged and the ports picked — the ordered `PHASES` table with each phase name logged
-  as a section header, the config write and the pair boot inside the `try`, the `finally` shutdown, and the summary; a
-  setup error inside a phase aborts the run as the `boot` failure), the `split-smoke-<phase>.ts` modules — one per
-  concern, each exporting a `(ctx: SmokeContext) => Promise<void>` run function; a new check goes into the phase owning
-  its concern, appended in order, and keeps its name (the 54-check count is stated in the Live-instance suites section
-  below) — and `sdk-smoke.ts` (the `sdk:smoke` entry: boots kobato alone behind `reference-front.ts` — a Hono app
-  composing the four `createKobatoHono` middlewares, the one driver module that imports the sdk — and runs ten checks:
-  the front's own document, the forwarded bootstrap answering kobato's envelope alike beyond the volatile `csrfToken`,
-  the forwarded workspace shell with its nonce CSP, the forwarded `/editor/*` shell, a forwarded asset miss answering
-  kobato's 404, the webmention cap, the RUM relay's cap and compressed-batch veto, an in-range batch relayed `no-store`,
-  and an unreachable upstream answering 502). The checks share four sibling modules a phase imports selectively:
-  `split-smoke-context.ts` (the `SmokeContext` handed to every phase and the `check()` helper with its results list),
-  `split-smoke-boot.ts` (boot and stop), `split-smoke-probes.ts` (HTTP, cookie jars, ETags, and the headless-Chrome DOM
-  probes), and `split-smoke-fixtures.ts` (the staged bytes, the plain-SQL settings rows, and the seeded post). The
-  headless Chrome behind the DOM dumps is resolved per platform by `headlessChrome()` — `KOBATO_SMOKE_CHROME` names an
-  explicit executable — and a machine with none skips those checks, saying so.
+- **Lifecycle** (CLI entry scripts only) — `server-process.ts` (the one booted-server seam over `process.ts`: the
+  `BootedServer` record, `bootServerProcess` / `stopServerProcess` / `waitForServerHttp`, and the one
+  `SHUTDOWN_TIMEOUT_MS`; every suite boots, waits for, and stops its servers through it), `check.ts` (the one check
+  harness: `CheckResult` + `createCheckRunner`, which `split-smoke-context.ts`'s `check()` wraps), `temp.ts` (per-run
+  temp roots and smoke databases), `release-instance.ts` (unpacked releases as HTTP instances: `prepareRelease` extracts
+  a tarball through the server's own reader or takes a release directory, `bootServer` runs `server/cli.js --config`,
+  `bootSayakaServer` runs `server/index.js`, `runLauncher`/`runDoctor` go through the shipped launcher and the CLI),
+  `dev-instance.ts` (the repository DEV servers: kobato — one server, the API and the workspace — and sayaka, each
+  through the app's own `dev` script with the Vite passthrough flags `--host`, `--port`, `--strictPort`, `--logLevel`),
+  `seed.ts` (plain-SQL state for STOPPED instances), `suite-instance.ts` (the PAIR boot: fresh kobato proves the
+  `/health` 303 gate → fresh sayaka proves the `/` 303 gate through sayaka → stop kobato → seed → restart kobato behind
+  the RUNNING sayaka; `stopSuiteInstance` SIGTERMs both and removes the temp root), `analytics.ts` (the DuckDB sidecar
+  AFTER shutdown), `split-smoke.ts` (the `split:smoke` entry: it owns the prelude — the temp root becomes reachable to
+  the signal/exit handlers the moment it exists, then the smoke files are staged and the ports picked — the ordered
+  `PHASES` table with each phase name logged as a section header, the config write and the pair boot inside the `try`,
+  the `finally` shutdown, and the summary; a setup error inside a phase aborts the run as the `boot` failure), the
+  `split-smoke-<phase>.ts` modules — one per concern, each exporting a `(ctx: SmokeContext) => Promise<void>` run
+  function; a new check goes into the phase owning its concern, appended in order, and keeps its name (the 54-check
+  count is stated in the Live-instance suites section below) — and `sdk-smoke.ts` (the `sdk:smoke` entry: boots kobato
+  alone behind `reference-front.ts` — a Hono app composing the four `createKobatoHono` middlewares, the one driver
+  module that imports the sdk — and runs ten checks: the front's own document, the forwarded bootstrap answering
+  kobato's envelope alike beyond the volatile `csrfToken`, the forwarded workspace shell with its nonce CSP, the
+  forwarded `/editor/*` shell, a forwarded asset miss answering kobato's 404, the webmention cap, the RUM relay's cap
+  and compressed-batch veto, an in-range batch relayed `no-store`, and an unreachable upstream answering 502). The
+  checks share four sibling modules a phase imports selectively: `split-smoke-context.ts` (the `SmokeContext` handed to
+  every phase and the `check()` helper with its results list), `split-smoke-boot.ts` (boot and stop),
+  `split-smoke-probes.ts` (HTTP, cookie jars, ETags, the CSP-nonce / asset-URL / bootstrap-`csrfToken` extraction rules,
+  and the headless-Chrome DOM probes), and `split-smoke-fixtures.ts` (the staged bytes, the plain-SQL settings rows, and
+  the seeded post). The headless Chrome behind the DOM dumps is resolved per platform by `headlessChrome()` —
+  `KOBATO_SMOKE_CHROME` names an explicit executable — and a machine with none skips those checks, saying so.
 - **`client/`** (what the live-instance suites speak) — `http.ts` (`E2eClient`, the `KOBATO_E2E_*` env contract:
   `KOBATO_E2E_BASE_URL` is kobato's origin for backend-direct checks, `KOBATO_E2E_PUBLIC_URL` is sayaka's origin for
   everything a browser reaches; the oRPC signin helpers over the auth flow), `rpc.ts` (`callE2eRpc`; `path` is the

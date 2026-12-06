@@ -1,10 +1,8 @@
-import type { RunningServer, SmokeContext } from '@kobato/pack/instance/split-smoke-context'
+import type { BootedServer } from '@kobato/pack/instance/server-process'
+import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { raceChildExit, scrubbedParentEnv, watchChildExit } from '@kobato/pack/instance/process'
-import { spawn } from 'node:child_process'
-import { createWriteStream } from 'node:fs'
-
-export const SHUTDOWN_TIMEOUT_MS = 15_000
+import { scrubbedParentEnv } from '@kobato/pack/instance/process'
+import { SHUTDOWN_TIMEOUT_MS, bootServerProcess, stopServerProcess } from '@kobato/pack/instance/server-process'
 
 export async function bootNode(
   entry: string,
@@ -13,19 +11,19 @@ export async function bootNode(
   cwd: string,
   port: number,
   logPath: string,
-): Promise<RunningServer> {
-  const logStream = createWriteStream(logPath, { flags: 'a' })
-  const child = spawn(process.execPath, [entry, ...args], {
+): Promise<BootedServer> {
+  return bootServerProcess({
+    command: process.execPath,
+    args: [entry, ...args],
     cwd,
     env: { ...scrubbedParentEnv(), NODE_ENV: 'production', ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    port,
+    logPath,
+    flags: 'a',
   })
-  child.stdout?.pipe(logStream)
-  child.stderr?.pipe(logStream)
-  return { child, exitState: watchChildExit(child), port, logPath }
 }
 
-export async function bootKobato(ctx: SmokeContext): Promise<RunningServer> {
+export async function bootKobato(ctx: SmokeContext): Promise<BootedServer> {
   const server = await bootNode(
     ctx.kobatoEntry,
     ['--config', ctx.configPath],
@@ -38,13 +36,8 @@ export async function bootKobato(ctx: SmokeContext): Promise<RunningServer> {
   return server
 }
 
-export async function stopServer(server: RunningServer): Promise<void> {
-  if (server.exitState.exited) {
-    return
-  }
-  server.child.kill('SIGTERM')
-  const outcome = await raceChildExit(server.child, server.exitState, SHUTDOWN_TIMEOUT_MS)
-  if (outcome.timeout) {
+export async function stopServer(server: BootedServer): Promise<void> {
+  if ((await stopServerProcess(server)) === 'timeout') {
     throw new Error(`server on port ${server.port} did not stop within ${SHUTDOWN_TIMEOUT_MS / 1000}s`)
   }
 }

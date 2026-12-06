@@ -1,18 +1,10 @@
-import type { ExitOutcome, ExitState } from '@kobato/pack/instance/process'
+import type { ExitOutcome } from '@kobato/pack/instance/process'
+import type { BootedServer } from '@kobato/pack/instance/server-process'
 import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 import type { ReleaseApp, ReleaseManifest } from '@kobato/server/infra/distribution/layout'
-import type { ChildProcess } from 'node:child_process'
-import type { WriteStream } from 'node:fs'
 
-import {
-  fail,
-  fetchManual,
-  pickFreePort,
-  raceChildExit,
-  scrubbedParentEnv,
-  sleep,
-  watchChildExit,
-} from '@kobato/pack/instance/process'
+import { fail, pickFreePort, raceChildExit, scrubbedParentEnv } from '@kobato/pack/instance/process'
+import { bootServerProcess } from '@kobato/pack/instance/server-process'
 import {
   RELEASE_LAYOUT,
   RELEASE_LAYOUT_ID,
@@ -21,15 +13,11 @@ import {
   sha256File,
 } from '@kobato/server/infra/distribution/layout'
 import { extractTarGz } from '@kobato/server/infra/distribution/tarball'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { createWriteStream } from 'node:fs'
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import z from 'zod'
-
-export const BOOT_TIMEOUT_MS = 90_000
-const POLL_INTERVAL_MS = 500
 
 export const RELEASE_ARCHIVE_SUFFIX = '.tar.gz'
 
@@ -49,12 +37,7 @@ export function kobatoServerEntry(releaseDir: string): string {
   return join(releaseDir, RELEASE_LAYOUT.serverCli)
 }
 
-export interface SmokeServer {
-  child: ChildProcess
-  exitState: ExitState
-  port: number
-  logStream: WriteStream
-  logClosed: Promise<void>
+export interface SmokeServer extends BootedServer {
   healthResponse: Response | null
   releaseDir: string
 }
@@ -200,22 +183,16 @@ export async function bootServer(
   options: BootServerOptions = {},
 ): Promise<SmokeServer> {
   const port = options.port ?? (await pickFreePort())
-  const logStream = createWriteStream(logPath, { flags: 'w' })
-  const logClosed = new Promise<void>((resolve) => logStream.once('close', resolve))
-  const parentEnv = scrubbedParentEnv()
-  const child = spawn(
-    process.execPath,
-    [kobatoServerEntry(releaseDir), '--config', join(dirs.root, 'kobato.config.json')],
-    {
-      cwd: dirs.cwd,
-      env: { ...parentEnv, ...env, server__port: String(port) },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  )
-  child.stdout?.pipe(logStream)
-  child.stderr?.pipe(logStream)
-  const exitState = watchChildExit(child)
-  return { child, exitState, port, logStream, logClosed, healthResponse: null, releaseDir }
+  const booted = await bootServerProcess({
+    command: process.execPath,
+    args: [kobatoServerEntry(releaseDir), '--config', join(dirs.root, 'kobato.config.json')],
+    cwd: dirs.cwd,
+    env: { ...scrubbedParentEnv(), ...env, server__port: String(port) },
+    port,
+    logPath,
+    flags: 'w',
+  })
+  return { ...booted, healthResponse: null, releaseDir }
 }
 
 export interface BootSayakaServerOptions {
@@ -232,36 +209,16 @@ export async function bootSayakaServer(
   if (!Number.isInteger(port) || port <= 0) {
     fail(`sayaka needs SAYAKA_PORT in its environment, got ${env.SAYAKA_PORT}`)
   }
-  const logStream = createWriteStream(logPath, { flags: 'w' })
-  const logClosed = new Promise<void>((resolve) => logStream.once('close', resolve))
-  const child = spawn(process.execPath, [releaseServerEntry(releaseDir, 'sayaka')], {
+  const booted = await bootServerProcess({
+    command: process.execPath,
+    args: [releaseServerEntry(releaseDir, 'sayaka')],
     cwd: options.cwd ?? process.cwd(),
     env: { ...scrubbedParentEnv(), ...env },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    port,
+    logPath,
+    flags: 'w',
   })
-  child.stdout?.pipe(logStream)
-  child.stderr?.pipe(logStream)
-  const exitState = watchChildExit(child)
-  return { child, exitState, port, logStream, logClosed, healthResponse: null, releaseDir }
-}
-
-export async function waitForHttp(url: string, exitState: ExitState): Promise<Response> {
-  const deadline = Date.now() + BOOT_TIMEOUT_MS
-  let lastError = 'no attempt completed'
-  while (Date.now() < deadline) {
-    if (exitState.exited) {
-      throw new Error(
-        `server exited during boot (code ${exitState.code ?? 'null'}, signal ${exitState.signal ?? 'none'})`,
-      )
-    }
-    try {
-      return await fetchManual(url)
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error)
-      await sleep(POLL_INTERVAL_MS)
-    }
-  }
-  throw new Error(`no HTTP response within ${BOOT_TIMEOUT_MS / 1000}s (last error: ${lastError})`)
+  return { ...booted, healthResponse: null, releaseDir }
 }
 
 export function waitForExit(server: SmokeServer, timeoutMs: number): Promise<ExitOutcome> {
