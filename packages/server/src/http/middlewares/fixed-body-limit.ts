@@ -1,8 +1,4 @@
-// Adapted from hono/src/middleware/body-limit (MIT, https://github.com/honojs/hono):
-// the buffered chunked path rebuilds the request from its URL — never from the
-// request object, which fails undici's brand check on @hono/node-server's
-// lightweight requests — preserves the inbound signal, and rejects a malformed
-// content-length instead of passing it through.
+// Adapted from hono/src/middleware/body-limit (MIT, https://github.com/honojs/hono)
 
 import type { Env } from '@kobato/server/http/hono-env'
 import type { Context, MiddlewareHandler } from 'hono'

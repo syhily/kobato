@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 
-// Adapted from lexical-react/src/LexicalTypeaheadMenuPlugin: matching on
+// Adapted from lexical-react/src/LexicalTypeaheadMenuPlugin
 
 export interface TypeaheadTriggerMatchResult {
   leadOffset: number

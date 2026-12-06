@@ -23,11 +23,6 @@ type ChainableImplementer = {
   use(middleware: AnyMiddleware): ChainableImplementer
 }
 
-// oRPC v2's `.router()` prepends the implementer's middlewares onto every procedure, while the
-// children already embed them at `.handler()` time — mounting both ways runs each shared guard
-// twice. The composed implementer keeps the chained children (handlers embed the middlewares) but
-// takes `.router()` from a middleware-free implementer over the same contract, which mounts
-// nothing and composes the tree as built.
 function composeSingleMountImplementer(chain: ChainableImplementer, bare: ChainableImplementer): ChainableImplementer {
   const composed: Record<string, unknown> = { ...unsafeCast<Record<string, unknown>>(chain) }
   const bareTree = unsafeCast<Record<string, unknown>>(bare)

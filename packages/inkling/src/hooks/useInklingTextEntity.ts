@@ -1,4 +1,4 @@
-// Adapted from lexical's useLexicalTextEntity: upstream binds to TextNode, this
+// Adapted from lexical's useLexicalTextEntity
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { mergeRegister, $createTextNode, $isTextNode, type LexicalEditor, type LexicalNode, TextNode } from 'lexical'
