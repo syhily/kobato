@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import {
   ASSET_SPECIFIER,
@@ -318,6 +318,7 @@ describe('package DAG', () => {
       'packages/api': [],
       'packages/sdk': ['@kobato/api'],
     }
+    expectLivePaths(Object.keys(expectations), 'the self-contained contract expectations')
     const offenders: string[] = []
     for (const [dir, allowed] of Object.entries(expectations)) {
       const own = REPO_PACKAGES.find((pkg) => pkg.dir === dir)!.name
@@ -530,7 +531,9 @@ describe('package DAG', () => {
 
   it('the backend reaches the document model through @kobato/document and never imports the editor', () => {
     const offenders: string[] = []
-    for (const tree of ['packages/server/src', 'packages/server/tests', 'packages/db/src', 'packages/db/tests']) {
+    const trees = ['packages/server/src', 'packages/server/tests', 'packages/db/src', 'packages/db/tests']
+    expectLivePaths(trees, 'the backend trees')
+    for (const tree of trees) {
       for (const file of sourceFiles(tree)) {
         for (const specifier of importSpecifiers(readSource(file))) {
           if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
@@ -617,8 +620,11 @@ describe('package DAG', () => {
   })
 
   it('the documented src-import exceptions are exactly the pinned list, each type-only', () => {
+    expectLivePaths(
+      SRC_IMPORT_EXCEPTIONS.map(({ file }) => file),
+      'SRC_IMPORT_EXCEPTIONS',
+    )
     for (const { file, specifier } of SRC_IMPORT_EXCEPTIONS) {
-      expect(existsSync(`${REPO_ROOT}/${file}`), `${file} no longer exists`).toBe(true)
       const source = readSource(file)
       expect(importSpecifiers(source), `${file} no longer imports ${specifier}`).toContain(specifier)
       expect(isTypeOnlyImport(source, specifier), `${file}: ${specifier} must stay type-only`).toBe(true)
@@ -711,6 +717,7 @@ describe('package DAG', () => {
       'apps/sayaka/tsconfig.json': { '@/*': ['./src/*'], '@tests/*': ['./tests/*'] },
       'apps/inkling-demo/tsconfig.json': { '@/*': ['./src/*'] },
     }
+    expectLivePaths(Object.keys(expected), 'the alias-owning tsconfig table')
     const pathOwners = walkFiles('.', { extensions: null, ignore: IGNORE_DIRS, missing: 'skip' })
       .filter((file) => /(?:^|\/)tsconfig(?:\..+)?\.json$/.test(file))
       .filter((file) => /"paths"\s*:/.test(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
@@ -836,6 +843,7 @@ describe('package DAG', () => {
   })
 
   it('source and test trees contain no unregistered relative module imports', () => {
+    expectLivePaths([...RELATIVE_IMPORT_FILE_EXCEPTIONS], 'RELATIVE_IMPORT_FILE_EXCEPTIONS')
     const governedRoots = [
       'apps/kobato/src',
       'apps/kobato/tests',
@@ -846,6 +854,7 @@ describe('package DAG', () => {
       'tools',
     ] as const
 
+    expectLivePaths([...governedRoots], 'governedRoots')
     const offenders: string[] = []
     for (const file of sourceFiles(...governedRoots)) {
       for (const specifier of importSpecifiers(readSource(file))) {

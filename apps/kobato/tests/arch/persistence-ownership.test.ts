@@ -1,4 +1,4 @@
-import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { describe, expect, it } from 'vitest'
 
@@ -55,6 +55,7 @@ function productionOffenders(): string[] {
 
 describe('persistence ownership', () => {
   it('keeps every SQLite/DuckDB driver, unwrap seam, and statement inside @kobato/db', () => {
+    expectLivePaths([...INDEXEDDB_OWNERS], 'INDEXEDDB_OWNERS')
     expect(productionOffenders()).toEqual([])
   })
 

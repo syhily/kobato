@@ -1,3 +1,4 @@
+import { expectLivePaths } from '@tests/arch/repo-scan'
 import {
   applyAllowlist,
   scanI18nLiterals,
@@ -137,55 +138,18 @@ describe('production sources', () => {
   it('carry no hardcoded UI copy anywhere in the production tree', { timeout: 300_000 }, () => {
     const result = scanProduction()
 
+    expectLivePaths([...SCAN_ROOTS], 'SCAN_ROOTS')
+
     expect(result.scannedFiles.length).toBeGreaterThan(0)
     expect(result.violations).toEqual([])
 
     expect(result.allowlisted.length).toBeGreaterThan(0)
+    expectLivePaths(
+      ALLOWLIST.map(({ path }) => path),
+      'the i18n literal ALLOWLIST',
+    )
     expect(new Set(result.allowlisted.map((violation) => violation.file))).toEqual(
-      new Set([
-        'packages/api/src/floor/i18n/locales.ts',
-        'packages/api/src/floor/i18n/catalog.ts',
-        'packages/api/src/floor/settings/format.ts',
-        'apps/sayaka/src/ui/LikeActions.tsx',
-        'apps/sayaka/src/ui/comments/CommentReplyForm.tsx',
-        'apps/sayaka/src/ui/friends/FriendApplyForm.tsx',
-        'apps/kobato/src/ui/auth/AdminInstallForm.tsx',
-        'apps/kobato/src/ui/auth/SetupTokenVerifyForm.tsx',
-        'apps/kobato/src/ui/settings/comments/CommentsAvatarCard.tsx',
-        'apps/kobato/src/ui/settings/general/GeneralIdentityCard.tsx',
-        'apps/kobato/src/ui/settings/general/GeneralAuthorCard.tsx',
-        'apps/kobato/src/ui/settings/security/CorsPolicyCard.tsx',
-        'apps/kobato/src/ui/settings/security/CsrfExemptPathsCard.tsx',
-        'apps/kobato/src/ui/settings/storage/StorageCards.tsx',
-        'apps/kobato/src/ui/shell/AdminSearchDialog.tsx',
-        'apps/kobato/src/ui/shell/VersionDialog.tsx',
-        'apps/kobato/src/ui/analytics/LocationsMap.tsx',
-        'apps/kobato/src/ui/analytics/PostAnalyticsView.tsx',
-        'apps/kobato/src/ui/categories/CategoryRow.tsx',
-        'apps/kobato/src/ui/comments/EditUserDialog.tsx',
-        'apps/kobato/src/ui/music/MusicDetailView.tsx',
-        'apps/kobato/src/ui/account/MyProfileView.tsx',
-        'apps/kobato/src/ui/users/UserDetailView.tsx',
-        'apps/kobato/src/ui/users/UserEditForm.tsx',
-
-        'packages/api/src/floor/i18n/inkling-labels.ts',
-        'packages/inkling/src/labels/load-inkling-labels.ts',
-
-        'packages/server/src/render/calendar/locale.ts',
-        'apps/kobato/src/ui/design/lib/font-stacks.ts',
-        'apps/sayaka/src/ui/document/font-stacks.ts',
-        'packages/inkling/src/plugins/TKPlugin.tsx',
-        'packages/inkling/src/plugins/behaviour/emoji-search-index.ts',
-        'packages/inkling/src/components/ui/EmojiPickerPortal.tsx',
-        'packages/server/src/floor/i18n/server-catalog.ts',
-        'packages/server/src/infra/distribution/intl-probe.ts',
-        'packages/server/src/infra/config.ts',
-        'packages/inkling/src/host-cards/menu-matches.ts',
-        'packages/document/src/headless/cards/solution.ts',
-        'packages/document/src/headless/cards/music-player.ts',
-        'packages/api/src/floor/settings/presentation.ts',
-        'packages/api/src/floor/settings/socials.ts',
-      ]),
+      new Set(ALLOWLIST.map(({ path }) => path)),
     )
   })
 
@@ -206,123 +170,20 @@ describe('production sources', () => {
 
     expect(scannedFiles).toEqual(
       expect.arrayContaining([
-        'apps/kobato/src/ui/settings/display.ts',
-        'packages/api/src/floor/settings/cache-bucket.ts',
-        'packages/api/src/floor/settings/cache-registry.ts',
-        'packages/api/src/floor/auth/roles.ts',
-        'packages/api/src/floor/settings/site-date.ts',
-        'apps/kobato/src/ui/analytics/time-labels.ts',
-        'apps/kobato/src/ui/editor-shell/wall-clock.ts',
-        'apps/kobato/src/ui/settings/cache/cache-formatters.ts',
-        'apps/kobato/src/ui/jobs/meta.ts',
-        'apps/kobato/src/ui/design/components/notifications/notification-meta.ts',
-
-        'apps/kobato/src/ui/shell/AdminShell.tsx',
-        'apps/kobato/src/ui/settings/storage/StorageCards.tsx',
-        'apps/kobato/src/ui/settings/cache/BucketCard.tsx',
-        'apps/kobato/src/routes/admin/settings/layout.tsx',
-        'apps/kobato/src/routes/admin/layout.tsx',
-        'apps/kobato/src/ui/design/components/pagination.tsx',
-        'apps/kobato/src/ui/design/components/combobox.tsx',
-
-        'apps/kobato/src/routes/editor/layout.tsx',
-        'apps/kobato/src/routes/editor/post/analytics.tsx',
-        'apps/kobato/src/ui/editor/PageBodyEditor.tsx',
-        'apps/kobato/src/ui/editor-shell/EditorToolbar.tsx',
-        'apps/kobato/src/ui/editor-meta/BasicInfoCard.tsx',
-        'apps/kobato/src/ui/editor/page-editor-card-config.ts',
-
-        'packages/server/src/infra/http/errors.ts',
-        'packages/server/src/http/errors.ts',
-        'packages/server/src/http/orpc-base.ts',
-
-        'packages/server/src/domains/auth/services/credential.ts',
-        'packages/server/src/domains/auth/services/password-reset.ts',
-        'packages/server/src/domains/auth/services/magic-link.ts',
-        'packages/server/src/domains/auth/services/setup.ts',
-        'packages/server/src/domains/auth/passkey/service.ts',
-        'packages/server/src/domains/auth/session-guard.ts',
-        'packages/server/src/domains/auth/schema.ts',
-        'packages/api/src/floor/settings/sections/assets.ts',
-        'packages/api/src/floor/settings/sections/security.ts',
-        'packages/server/src/domains/settings/services/section-patch.ts',
-        'packages/server/src/http/middlewares/hono-rbac.ts',
-        'packages/server/src/http/middlewares/request-timeout.ts',
-        'packages/server/src/http/controllers/admin/settings.controller.ts',
-
-        'packages/api/src/floor/settings/sections/assets.ts',
-        'packages/api/src/floor/settings/sections/comments.ts',
-        'packages/api/src/floor/settings/sections/security.ts',
-        'packages/api/src/floor/settings/sections/backup.ts',
-        'packages/server/src/domains/taxonomies/shared.ts',
-        'packages/server/src/domains/taxonomies/categories/services/mutate.ts',
-        'packages/server/src/domains/content/lifecycle.ts',
-        'packages/db/src/sqlite/operations/content/entity-meta.ts',
-        'packages/server/src/domains/posts/descriptor.ts',
-        'packages/server/src/domains/pages/descriptor.ts',
-        'packages/server/src/domains/content/services/lexical/canonicalize.ts',
-        'packages/server/src/infra/slug/resolve.ts',
-        'packages/server/src/http/controllers/admin/revision-shared.ts',
-
-        'packages/server/src/domains/comments/services/moderate.ts',
-        'packages/server/src/domains/comments/services/policy.ts',
-        'packages/server/src/domains/webmentions/reverify.ts',
-        'packages/server/src/http/controllers/public/comments-public.controller.ts',
-        'packages/server/src/http/controllers/admin/webmentions.controller.ts',
-
-        'packages/server/src/domains/backup/services/restore.ts',
-        'packages/server/src/domains/backup/services/backup.ts',
-        'packages/server/src/domains/backup/pending-uploads.ts',
-        'packages/server/src/http/controllers/admin/backup.controller.ts',
-        'packages/server/src/http/controllers/account/setup.controller.ts',
-
-        'packages/server/src/domains/storage/s3-migration.ts',
-        'packages/server/src/domains/images/services/upload.ts',
-        'packages/server/src/domains/images/key.ts',
-        'packages/server/src/domains/music/services/write/shared.ts',
-        'packages/server/src/domains/fonts/services/upload.ts',
-        'packages/server/src/domains/assets/services/storage.ts',
-        'packages/server/src/infra/storage/backends/s3.ts',
-        'packages/server/src/infra/image/process-worker.ts',
-        'packages/server/src/http/controllers/admin/images.controller.ts',
-
-        'packages/server/src/domains/users/services/admin.ts',
-        'packages/server/src/domains/users/services/account.ts',
-        'packages/server/src/domains/friends/service.ts',
-        'packages/server/src/domains/newsletter/service.ts',
-        'packages/server/src/domains/notifications/service.ts',
-        'packages/server/src/domains/update/service.ts',
-        'packages/server/src/domains/update/job.ts',
-        'packages/server/src/http/controllers/public/likes.controller.ts',
-        'packages/server/src/http/controllers/admin/audit.controller.ts',
-        'packages/server/src/http/controllers/admin/users-admin.controller.ts',
-        'packages/server/src/http/pipelines/search.ts',
-
-        'packages/server/src/domains/analytics/geoip/update.ts',
-        'packages/server/src/domains/update/pipeline.ts',
-        'packages/api/src/floor/utils/url-schema.ts',
-
-        'apps/kobato/src/ui/settings/comments/CommentsAvatarCard.tsx',
-        'packages/server/src/infra/email/sender.ts',
-        'packages/server/src/infra/email/templates/layout/EmailLayout.tsx',
-        'packages/server/src/infra/email/templates/AdminNotificationEmail.tsx',
-        'packages/server/src/infra/email/templates/NewReply.tsx',
-        'packages/server/src/domains/comments/services/email.ts',
-        'packages/server/src/domains/friends/email.ts',
-        'packages/server/src/domains/newsletter/email.ts',
-        'packages/server/src/domains/notifications/email.ts',
-        'packages/server/src/domains/webmentions/email.ts',
-
-        'packages/server/src/domains/notifications/message.ts',
-        'packages/server/src/domains/notifications/email.ts',
-        'packages/server/src/domains/notifications/service.ts',
-        'packages/server/src/bootstrap/db-lifecycle.ts',
-
-        'packages/server/src/render/calendar/render.ts',
-        'packages/server/src/render/calendar/locale.ts',
-        'packages/server/src/http/middleware-pipeline.ts',
-        'apps/kobato/src/ui/design/lib/font-stacks.ts',
+        'packages/api/src/floor/i18n/messages/ui/en-US.ts',
+        'packages/server/src/floor/i18n/messages/server/zh-TW.ts',
         'apps/kobato/src/root.tsx',
+        'apps/kobato/src/ui/design/lib/font-stacks.ts',
+        'apps/sayaka/src/ui/document/font-stacks.ts',
+        'packages/inkling/src/plugins/TKPlugin.tsx',
+        'packages/document/src/headless/cards/solution.ts',
+        'packages/db/src/sqlite/operations/content/entity-meta.ts',
+        'packages/server/src/bootstrap/db-lifecycle.ts',
+        'packages/api/src/contracts/primitives.ts',
+        'packages/sdk/src/browser/client.ts',
+        'packages/api/src/floor/auth/roles.ts',
+        'packages/server/src/domains/auth/session-guard.ts',
+        'apps/kobato/src/routes/admin/settings/layout.tsx',
       ]),
     )
   })

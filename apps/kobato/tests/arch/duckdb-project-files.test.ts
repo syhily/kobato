@@ -2,11 +2,13 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { dbProjects } from '@kobato/test/projects/db-projects'
 import { kobatoAppProjects } from '@kobato/test/projects/kobato-app-projects'
 import { serverProjects } from '@kobato/test/projects/server-projects'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
+const TEST_FILE_EXTENSIONS: readonly string[] = ['.test.ts', '.test.tsx']
 
 const ENGINE_MARKERS = [
   'createTestAnalyticsDb',
@@ -27,26 +29,6 @@ const TEST_TREES = [
   'packages/server/tests/it',
   'packages/server/tests/unit',
 ] as const
-
-function walk(dir: string): string[] {
-  const files: string[] = []
-  if (!existsSync(dir)) {
-    return files
-  }
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    if (statSync(fullPath).isDirectory()) {
-      files.push(...walk(fullPath))
-    } else if (entry.endsWith('.test.ts') || entry.endsWith('.test.tsx')) {
-      files.push(fullPath)
-    }
-  }
-  return files
-}
-
-function repoRelative(file: string): string {
-  return relative(REPO_ROOT, file).replace(/\\/g, '/')
-}
 
 function isDuckdbNamed(file: string): boolean {
   return /\.duckdb\.test\.tsx?$/.test(file)
@@ -74,17 +56,17 @@ function projectByName(projects: unknown[], name: string) {
 
 describe('duckdb test naming', () => {
   it('every test touching the real DuckDB engine is a tests/it *.duckdb.test.ts file', () => {
+    expectLivePaths([...TEST_TREES], 'TEST_TREES')
     const offenders: string[] = []
     for (const tree of TEST_TREES) {
-      for (const filePath of walk(join(REPO_ROOT, tree))) {
-        if (filePath.endsWith('arch/duckdb-project-files.test.ts')) {
+      for (const file of walkFiles(tree, { extensions: TEST_FILE_EXTENSIONS, missing: 'skip' })) {
+        if (file.endsWith('arch/duckdb-project-files.test.ts')) {
           continue
         }
-        const source = readFileSync(filePath, 'utf8')
+        const source = readRaw(file)
         if (fullyMocksDuckdbModule(source) || !touchesRealEngine(source)) {
           continue
         }
-        const file = repoRelative(filePath)
         if (!isDuckdbNamed(file) || !isUnderIntegrationTree(file)) {
           offenders.push(file)
         }
@@ -96,13 +78,13 @@ describe('duckdb test naming', () => {
   it('every *.duckdb.test.ts file really spins up the engine', () => {
     const offenders: string[] = []
     for (const testsRoot of walkTestRoots()) {
-      for (const filePath of walk(testsRoot)) {
-        if (!isDuckdbNamed(filePath)) {
+      for (const file of walkFiles(testsRoot, { extensions: TEST_FILE_EXTENSIONS, missing: 'skip' })) {
+        if (!isDuckdbNamed(file)) {
           continue
         }
-        const source = readFileSync(filePath, 'utf8')
+        const source = readRaw(file)
         if (fullyMocksDuckdbModule(source) || !touchesRealEngine(source)) {
-          offenders.push(repoRelative(filePath))
+          offenders.push(file)
         }
       }
     }

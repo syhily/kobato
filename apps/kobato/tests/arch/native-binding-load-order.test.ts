@@ -1,8 +1,7 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const BINDING_LOCATOR = 'infra/distribution/native-require'
 const NATIVE_WRAPPERS = ['sharp', '@napi-rs/canvas', '@duckdb/node-api'] as const

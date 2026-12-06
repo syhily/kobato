@@ -6,11 +6,11 @@ import {
   releaseTarget,
 } from '@kobato/server/infra/distribution/layout'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
 const LAYOUT_MODULE = 'packages/server/src/infra/distribution/layout.ts'
 
 interface Party {

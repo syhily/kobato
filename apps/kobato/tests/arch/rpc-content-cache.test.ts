@@ -1,26 +1,11 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { countOccurrences, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
-const PROJECT_ROOT = process.cwd()
 const CONTROLLERS = 'packages/server/src/http/controllers'
 const HTTP = 'packages/server/src/http'
 
-function readSource(rel: string): string {
-  return readFileSync(join(PROJECT_ROOT, rel), 'utf-8')
-}
-
-function countOccurrences(source: string, needle: string): number {
-  return source.split(needle).length - 1
-}
-
 function httpSources(dir: string): { rel: string; source: string }[] {
-  return readdirSync(dir, { withFileTypes: true, recursive: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
-    .map((entry) => {
-      const rel = join(entry.parentPath, entry.name)
-      return { rel, source: readSource(rel) }
-    })
+  return walkFiles(dir, { extensions: ['.ts'] }).map((rel) => ({ rel, source: readRaw(rel) }))
 }
 
 const CONTENT_WRITERS: [string, number][] = [
@@ -33,8 +18,15 @@ const CONTENT_WRITERS: [string, number][] = [
 ]
 
 describe('rpc content cache wiring', () => {
+  it('pins CONTENT_WRITERS rows to files that exist', () => {
+    expectLivePaths(
+      CONTENT_WRITERS.map(([rel]) => rel),
+      'CONTENT_WRITERS',
+    )
+  })
+
   it.each(CONTENT_WRITERS)('%s crosses the contentWrite seam on %i write procedures', (rel, count) => {
-    expect(countOccurrences(readSource(rel), '.use(contentWrite)')).toBe(count)
+    expect(countOccurrences(readRaw(rel), '.use(contentWrite)')).toBe(count)
   })
 
   it('contentWrite is the only composer under http/ — no module restates the cache middlewares', () => {
@@ -48,26 +40,24 @@ describe('rpc content cache wiring', () => {
   })
 
   it('draft saves never revalidate the public read cache', () => {
-    const source = readSource(`${CONTROLLERS}/admin/revision-shared.ts`)
+    const source = readRaw(`${CONTROLLERS}/admin/revision-shared.ts`)
     expect(source).toContain('const saveDraft = impl.saveDraft.handler(')
   })
 
   it('the public document reads run through rpcReadCache', () => {
-    expect(countOccurrences(readSource(`${CONTROLLERS}/public/content-listings.controller.ts`), 'rpcReadCache(')).toBe(
-      4,
-    )
-    expect(countOccurrences(readSource(`${CONTROLLERS}/public/content-detail.controller.ts`), 'rpcReadCache(')).toBe(2)
+    expect(countOccurrences(readRaw(`${CONTROLLERS}/public/content-listings.controller.ts`), 'rpcReadCache(')).toBe(4)
+    expect(countOccurrences(readRaw(`${CONTROLLERS}/public/content-detail.controller.ts`), 'rpcReadCache(')).toBe(2)
   })
 
   it('bootstrap and comments stay uncached', () => {
-    const content = readSource(`${CONTROLLERS}/public/content-bootstrap.controller.ts`)
-    const comments = readSource(`${CONTROLLERS}/public/content-comments.controller.ts`)
+    const content = readRaw(`${CONTROLLERS}/public/content-bootstrap.controller.ts`)
+    const comments = readRaw(`${CONTROLLERS}/public/content-comments.controller.ts`)
     expect(countOccurrences(content, 'rpcReadCache(')).toBe(0)
     expect(countOccurrences(comments, 'rpcReadCache(')).toBe(0)
   })
 
   it('restore and admin clear-all reset the rpc read cache', () => {
-    expect(readSource('packages/server/src/infra/cache/registry.ts')).toContain('resetRpcCacheStore()')
-    expect(readSource('packages/server/src/infra/cache/admin-ops.ts')).toContain('resetRpcCacheStore()')
+    expect(readRaw('packages/server/src/infra/cache/registry.ts')).toContain('resetRpcCacheStore()')
+    expect(readRaw('packages/server/src/infra/cache/admin-ops.ts')).toContain('resetRpcCacheStore()')
   })
 })

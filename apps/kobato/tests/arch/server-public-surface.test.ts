@@ -1,4 +1,4 @@
-import { importSpecifiers, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importSpecifiers, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const CONSUMING_TREES = [
@@ -66,6 +66,7 @@ const scanned = CONSUMING_TREES.flatMap((tree) =>
 
 describe('server public surface', () => {
   it('non-server product trees import exactly the audited @kobato/server surface', () => {
+    expectLivePaths([...CONSUMING_TREES], 'CONSUMING_TREES')
     const actual = new Map<string, string[]>()
     for (const { file, specifier } of scanned) {
       if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
@@ -137,6 +138,7 @@ describe('server public surface', () => {
 
   it('a domain repos tree is private to its domain', () => {
     const trees = [...CONSUMING_TREES, 'packages/server/src'] as const
+    expectLivePaths([...trees], 'the domain-repos scan trees')
     const offenders: string[] = []
     for (const tree of trees) {
       for (const rel of walkFiles(tree, { missing: 'skip' })) {

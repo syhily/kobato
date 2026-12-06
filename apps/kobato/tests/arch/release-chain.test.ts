@@ -1,11 +1,14 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readFileSync, readdirSync } from 'node:fs'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { readRaw } from '@tests/arch/repo-scan'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const release = readFileSync('.github/workflows/release.yml', 'utf-8')
-const releaseTs = readFileSync('tools/pack/src/release.ts', 'utf-8')
-const buildTs = readFileSync('tools/pack/src/dist/build.ts', 'utf-8')
-const manifestTs = readFileSync('tools/pack/src/dist/manifest.ts', 'utf-8')
+const release = readRaw('.github/workflows/release.yml')
+const releaseTs = readRaw('tools/pack/src/release.ts')
+const buildTs = readRaw('tools/pack/src/dist/build.ts')
+const manifestTs = readRaw('tools/pack/src/dist/manifest.ts')
 
 function jobBlock(name: string): string {
   const jobBlocks = release.slice(release.indexOf('jobs:')).split(/\n  (?=\S)/)
@@ -118,11 +121,11 @@ describe('release chain: the draft-release flow stays triggerable', () => {
   })
 
   it('no workflow consumes the `published` release event — the chain ends at release-upload (M2: the ghcr chain is gone)', () => {
-    for (const file of readdirSync('.github/workflows')) {
+    for (const file of readdirSync(join(REPO_ROOT, '.github/workflows'))) {
       if (!file.endsWith('.yml') && !file.endsWith('.yaml')) {
         continue
       }
-      const workflow = readFileSync(`.github/workflows/${file}`, 'utf-8')
+      const workflow = readRaw(`.github/workflows/${file}`)
       expect(workflow, `${file} must not trigger on release published`).not.toMatch(
         /release:[\s\S]*?types: \[[^\]]*\bpublished\b/,
       )

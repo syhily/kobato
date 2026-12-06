@@ -1,16 +1,15 @@
+import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { isAbsolute, join, relative } from 'node:path'
+import { isAbsolute, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const PROJECT_ROOT = process.cwd()
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
-const API_SRC_ROOT = join(PROJECT_ROOT, 'packages/api/src')
-const SDK_SRC_ROOT = join(PROJECT_ROOT, 'packages/sdk/src')
-const SDK_BROWSER_ASSEMBLY_ROOT = join(SDK_SRC_ROOT, 'browser')
-const SDK_TESTING_KIT_ROOT = join(SDK_SRC_ROOT, 'testing')
-const sdkNonBrowserFiles = listSourceFiles(SDK_SRC_ROOT).filter(
+const API_SRC_ROOT = 'packages/api/src'
+const SDK_SRC_ROOT = 'packages/sdk/src'
+const SDK_BROWSER_ASSEMBLY_ROOT = `${SDK_SRC_ROOT}/browser`
+const SDK_TESTING_KIT_ROOT = `${SDK_SRC_ROOT}/testing`
+const sdkNonBrowserFiles = walkFiles(SDK_SRC_ROOT, { extensions: SCANNED_EXTENSIONS }).filter(
   (filePath) => !isInside(SDK_BROWSER_ASSEMBLY_ROOT, filePath),
 )
 const sdkRuntimeFiles = sdkNonBrowserFiles.filter((filePath) => !isInside(SDK_TESTING_KIT_ROOT, filePath))
@@ -18,42 +17,17 @@ const DEFAULT_FETCH_ADAPTERS = new Set([
   'packages/api/src/client/create-client.ts',
   'packages/api/src/client/create-server-client.ts',
 ])
-const WORKSPACE_SRC_ROOTS = REPO_PACKAGES.map((pkg) => join(PROJECT_ROOT, pkg.dir, 'src')).filter((srcDir) =>
-  existsSync(srcDir),
-)
-const NON_BROWSER_CONSUMER_ROOTS = ['packages/server/src', 'packages/db/src'].map((dir) => join(PROJECT_ROOT, dir))
-
-function walk(dir: string, callback: (filePath: string) => void): void {
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    const stat = statSync(fullPath)
-    if (stat.isDirectory()) {
-      walk(fullPath, callback)
-    } else if (stat.isFile() && (entry.endsWith('.ts') || entry.endsWith('.tsx'))) {
-      callback(fullPath)
-    }
-  }
-}
-
-function listSourceFiles(root: string): string[] {
-  const files: string[] = []
-  walk(root, (filePath) => files.push(filePath))
-  return files
-}
+const WORKSPACE_SRC_ROOTS = REPO_PACKAGES.map((pkg) => `${pkg.dir}/src`).filter((srcDir) => pathExists(srcDir))
+const NON_BROWSER_CONSUMER_ROOTS = ['packages/server/src', 'packages/db/src']
 
 function isInside(root: string, filePath: string): boolean {
   const rel = relative(root, filePath)
   return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
 }
 
-const apiSourceFiles = listSourceFiles(API_SRC_ROOT)
-const apiUiRuntimeFreeFiles = apiSourceFiles
+const apiUiRuntimeFreeFiles = walkFiles(API_SRC_ROOT, { extensions: SCANNED_EXTENSIONS })
 
 const sourceFiles: string[] = [...apiUiRuntimeFreeFiles]
-
-function relativePath(absolutePath: string): string {
-  return relative(PROJECT_ROOT, absolutePath).replace(/\\/g, '/')
-}
 
 function isTypeOnlyImportClause(clause: string): boolean {
   const trimmed = clause.trim()
@@ -130,24 +104,23 @@ function isPackageOrSubpath(specifier: string, pkg: string): boolean {
 function importViolations(files: readonly string[], matches: (specifier: string) => boolean): string[] {
   const violations: string[] = []
   for (const filePath of files) {
-    for (const specifier of collectImportSpecifiers(readFileSync(filePath, 'utf8'))) {
+    for (const specifier of collectImportSpecifiers(readRaw(filePath))) {
       if (matches(specifier)) {
-        violations.push(`${relativePath(filePath)} -> ${specifier}`)
+        violations.push(`${filePath} -> ${specifier}`)
       }
     }
   }
   return violations
 }
 
-const contractsFiles: string[] = []
-walk(join(PROJECT_ROOT, 'packages/api/src/contracts'), (filePath) => contractsFiles.push(filePath))
+const contractsFiles = walkFiles('packages/api/src/contracts', { extensions: SCANNED_EXTENSIONS })
 
 describe('arch: the api SDK is UI-runtime-free end to end', () => {
   it('has no .tsx source files', () => {
     const tsxFiles = sourceFiles.filter((filePath) => filePath.endsWith('.tsx'))
     expect(
-      tsxFiles.map(relativePath),
-      `React components found in the api SDK (move them to apps/kobato/src/ui):\n${tsxFiles.map(relativePath).join('\n')}`,
+      tsxFiles,
+      `React components found in the api SDK (move them to apps/kobato/src/ui):\n${tsxFiles.join('\n')}`,
     ).toEqual([])
   })
 
@@ -195,30 +168,15 @@ function isForbiddenBrowserHookImport(specifier: string): boolean {
 }
 
 const BROWSER_HOOK_TRIPWIRE_CASES = [
-  { file: 'ui.ts', specifier: '@/ui/design/components/button', typeOnly: false, banned: true },
-  { file: 'ui-use-logout.ts', specifier: '@/ui/design/lib/use-logout', typeOnly: false, banned: true },
-  { file: 'inkling-barrel.ts', specifier: '@kobato/inkling', typeOnly: false, banned: true },
-  {
-    file: 'comments-surface.ts',
-    specifier: '@/ui/design/components/CommentMarkdownEditor',
-    typeOnly: false,
-    banned: true,
-  },
-  { file: 'inkling-headless.ts', specifier: '@kobato/document/headless/collect', typeOnly: true, banned: true },
-  { file: 'i18n-messages.ts', specifier: '@kobato/api/floor/i18n/messages/ui/en-US', typeOnly: true, banned: true },
-  {
-    file: 'i18n-fallback-messages.ts',
-    specifier: '@kobato/api/floor/i18n/fallback-messages',
-    typeOnly: false,
-    banned: true,
-  },
-  {
-    file: 'i18n-inkling-labels.ts',
-    specifier: '@kobato/api/floor/i18n/inkling-labels/zh-CN',
-    typeOnly: false,
-    banned: true,
-  },
-  { file: 'react-router.ts', specifier: 'react-router', typeOnly: false, banned: true },
+  { specifier: '@/ui/design/components/button', typeOnly: false, banned: true },
+  { specifier: '@/ui/design/lib/use-logout', typeOnly: false, banned: true },
+  { specifier: '@kobato/inkling', typeOnly: false, banned: true },
+  { specifier: '@/ui/design/components/CommentMarkdownEditor', typeOnly: false, banned: true },
+  { specifier: '@kobato/document/headless/collect', typeOnly: true, banned: true },
+  { specifier: '@kobato/api/floor/i18n/messages/ui/en-US', typeOnly: true, banned: true },
+  { specifier: '@kobato/api/floor/i18n/fallback-messages', typeOnly: false, banned: true },
+  { specifier: '@kobato/api/floor/i18n/inkling-labels/zh-CN', typeOnly: false, banned: true },
+  { specifier: 'react-router', typeOnly: false, banned: true },
 ] as const
 
 function maskStringLiterals(source: string): string {
@@ -301,38 +259,39 @@ function maskStringLiterals(source: string): string {
   return chars.join('')
 }
 
-function ambientViolations(files: readonly string[]): string[] {
+function ambientViolationsIn(source: string, rel: string): string[] {
   const violations: string[] = []
-  for (const filePath of files) {
-    const rel = relativePath(filePath)
-    const source = maskStringLiterals(readFileSync(filePath, 'utf8'))
-    for (const match of source.matchAll(GLOBAL_THIS_ACCESS)) {
-      if (DEFAULT_FETCH_ADAPTERS.has(rel) && match[1] === 'fetch') {
-        continue
-      }
-      violations.push(`${rel} -> globalThis.${match[1]}`)
+  const masked = maskStringLiterals(source)
+  for (const match of masked.matchAll(GLOBAL_THIS_ACCESS)) {
+    if (DEFAULT_FETCH_ADAPTERS.has(rel) && match[1] === 'fetch') {
+      continue
     }
-    for (const match of source.matchAll(BROWSER_GLOBAL_MEMBER_ACCESS)) {
-      violations.push(`${rel} -> ${match[0]}`)
-    }
+    violations.push(`${rel} -> globalThis.${match[1]}`)
   }
-  return violations.sort()
+  for (const match of masked.matchAll(BROWSER_GLOBAL_MEMBER_ACCESS)) {
+    violations.push(`${rel} -> ${match[0]}`)
+  }
+  return violations
+}
+
+function ambientViolations(files: readonly string[]): string[] {
+  return files.flatMap((filePath) => ambientViolationsIn(readRaw(filePath), filePath)).sort()
 }
 
 describe("arch: the browser assembly is the sdk's one UI-bound, ambient part — none of it stays in the api SDK", () => {
   it('holds exactly the four browser-assembly modules and the two testing-kit modules under packages/sdk/src', () => {
-    const exempt = listSourceFiles(SDK_BROWSER_ASSEMBLY_ROOT).map(relativePath).sort()
+    const exempt = walkFiles(SDK_BROWSER_ASSEMBLY_ROOT, { extensions: SCANNED_EXTENSIONS })
     expect(exempt).toEqual([
       'packages/sdk/src/browser/client.ts',
       'packages/sdk/src/browser/orpc-query.ts',
       'packages/sdk/src/browser/query-client.ts',
       'packages/sdk/src/browser/use-notifications.ts',
     ])
-    expect(listSourceFiles(SDK_TESTING_KIT_ROOT).map(relativePath).sort()).toEqual([
+    expect(walkFiles(SDK_TESTING_KIT_ROOT, { extensions: SCANNED_EXTENSIONS })).toEqual([
       'packages/sdk/src/testing/notifications.ts',
       'packages/sdk/src/testing/stub-kobato.ts',
     ])
-    expect(existsSync(join(API_SRC_ROOT, 'browser')), 'the api SDK keeps no browser assembly').toBe(false)
+    expect(pathExists(`${API_SRC_ROOT}/browser`), 'the api SDK keeps no browser assembly').toBe(false)
   })
 
   it('imports no @orpc/tanstack-query outside the browser assembly', () => {
@@ -351,32 +310,31 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
 
   it('imports no UI package (the Inkling barrel and every entry included), no message copy, and no React Router — a browser hook takes the contract, the client, and TanStack Query only (ADR-0008 §15)', () => {
     expect(
-      importViolations(listSourceFiles(SDK_BROWSER_ASSEMBLY_ROOT), isForbiddenBrowserHookImport),
+      importViolations(
+        walkFiles(SDK_BROWSER_ASSEMBLY_ROOT, { extensions: SCANNED_EXTENSIONS }),
+        isForbiddenBrowserHookImport,
+      ),
       "packages/sdk/src/browser holds the contract's data hooks: never a UI package, never message copy, never a consumer's route data",
     ).toEqual([])
   })
 
   it('tripwire: one fixture file per entry of the ban list is reported, type-only imports included', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'api-browser-hook-boundary-'))
-    try {
-      const provenScopes = new Set<string | undefined>()
-      for (const { file, specifier, typeOnly, banned } of BROWSER_HOOK_TRIPWIRE_CASES) {
-        writeFileSync(join(fixtureRoot, file), `import ${typeOnly ? 'type ' : ''}{ Probe } from '${specifier}'\n`)
-        const violations = importViolations([join(fixtureRoot, file)], isForbiddenBrowserHookImport)
-        expect(violations, specifier).toHaveLength(banned ? 1 : 0)
-        if (banned) {
-          provenScopes.add(forbiddenBrowserHookImportRule(specifier)?.scope)
-        }
+    const provenScopes = new Set<string | undefined>()
+    for (const { specifier, typeOnly, banned } of BROWSER_HOOK_TRIPWIRE_CASES) {
+      const source = `import ${typeOnly ? 'type ' : ''}{ Probe } from '${specifier}'\n`
+      const violations = collectImportSpecifiers(source).filter(isForbiddenBrowserHookImport)
+      expect(violations, specifier).toHaveLength(banned ? 1 : 0)
+      if (banned) {
+        provenScopes.add(forbiddenBrowserHookImportRule(specifier)?.scope)
       }
-      for (const rule of BROWSER_HOOK_FORBIDDEN_IMPORTS) {
-        expect(provenScopes.has(rule.scope), `no tripwire fixture proves the ban on ${rule.scope}`).toBe(true)
-      }
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
+    }
+    for (const rule of BROWSER_HOOK_FORBIDDEN_IMPORTS) {
+      expect(provenScopes.has(rule.scope), `no tripwire fixture proves the ban on ${rule.scope}`).toBe(true)
     }
   })
 
   it('is ambient-free outside the browser assembly — the only globalThis access is the default fetch adapter', () => {
+    expectLivePaths([...DEFAULT_FETCH_ADAPTERS], 'DEFAULT_FETCH_ADAPTERS')
     expect(
       ambientViolations(apiUiRuntimeFreeFiles),
       'module-level ambient state and browser globals belong in packages/sdk/src/browser only',
@@ -384,16 +342,7 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
   })
 
   it('maskStringLiterals self-test: blanks string data, keeps template ${...} expressions', () => {
-    const scan = (source: string): string[] => {
-      const fixtureRoot = mkdtempSync(join(tmpdir(), 'mask-string-literals-'))
-      try {
-        const filePath = join(fixtureRoot, 'fixture.ts')
-        writeFileSync(filePath, source)
-        return ambientViolations([filePath])
-      } finally {
-        rmSync(fixtureRoot, { recursive: true, force: true })
-      }
-    }
+    const scan = (source: string): string[] => ambientViolationsIn(source, 'fixture.ts')
 
     const templateExpression = scan('const url = `${window.location.href}`\n')
     expect(templateExpression).toHaveLength(1)
@@ -410,7 +359,10 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
   })
 
   it('is a leaf in the workspace graph: the rest of the api SDK, the server, and the db never import it', () => {
-    const consumers = [...sourceFiles, ...NON_BROWSER_CONSUMER_ROOTS.flatMap((root) => listSourceFiles(root))]
+    const consumers = [
+      ...sourceFiles,
+      ...NON_BROWSER_CONSUMER_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS })),
+    ]
     expect(
       importViolations(consumers, isBrowserAssemblySpecifier),
       'only the built-in frontends import @kobato/sdk/browser — the server, the db, and the document model never do',
@@ -418,13 +370,12 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
   })
 
   it('keeps @orpc/tanstack-query at exactly one runtime import site in workspace source', () => {
-    const importSites = WORKSPACE_SRC_ROOTS.flatMap((root) => listSourceFiles(root))
+    const importSites = WORKSPACE_SRC_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS }))
       .filter((filePath) =>
-        collectRuntimeImportSpecifiers(readFileSync(filePath, 'utf8')).some((specifier) =>
+        collectRuntimeImportSpecifiers(readRaw(filePath)).some((specifier) =>
           isPackageOrSubpath(specifier, '@orpc/tanstack-query'),
         ),
       )
-      .map(relativePath)
       .sort()
     expect(importSites, 'the TanStack Query binding of the oRPC client runs in one module').toEqual([
       'packages/sdk/src/browser/orpc-query.ts',

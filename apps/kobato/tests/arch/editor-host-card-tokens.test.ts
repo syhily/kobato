@@ -1,11 +1,12 @@
 import { KOBATO_HOST_CARD_NODE_TYPES } from '@kobato/api/floor/lexical/node-whitelist'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const editorCss = readFileSync(resolve(process.cwd(), 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
-const inklingCss = readFileSync(resolve(process.cwd(), 'packages/inkling/src/styles/index.css'), 'utf8')
-const tailwindCss = readFileSync(resolve(process.cwd(), 'apps/kobato/src/ui/design/styles/tailwind.css'), 'utf8')
+const editorCss = readFileSync(resolve(REPO_ROOT, 'apps/kobato/src/ui/styles/inkling-editor.css'), 'utf8')
+const inklingCss = readFileSync(resolve(REPO_ROOT, 'packages/inkling/src/styles/index.css'), 'utf8')
+const tailwindCss = readFileSync(resolve(REPO_ROOT, 'apps/kobato/src/ui/design/styles/tailwind.css'), 'utf8')
 
 const restoreRule = /\.kobato-page-editor\s+\[data-inkling-card='[^']+'\][^{]*\{([^}]*)\}/.exec(editorCss)
 

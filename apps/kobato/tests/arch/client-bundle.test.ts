@@ -1,9 +1,8 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
-const PROJECT_ROOT = process.cwd()
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
+
 const CLIENT_LAYERS = [
   'apps/kobato/src/ui',
   'apps/kobato/src/document',
@@ -11,7 +10,6 @@ const CLIENT_LAYERS = [
   'apps/kobato/src/ui/design',
   'apps/kobato/src/routes',
   'apps/sayaka/src/document',
-  'apps/sayaka/src/route-warmup',
   'apps/sayaka/src/routes',
   'apps/sayaka/src/ui',
   'apps/sayaka/src/rum',
@@ -106,23 +104,18 @@ const NODE_ONLY_PACKAGES: readonly NodeOnlyPackage[] = [
   { name: 'lunar-typescript', reason: 'server-side calendar computation' },
 ]
 
-function walk(dir: string, callback: (filePath: string) => void) {
-  if (!existsSync(dir)) {
-    return
-  }
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    const stat = statSync(fullPath)
-    if (stat.isDirectory()) {
-      walk(fullPath, callback)
-    } else if (stat.isFile() && (entry.endsWith('.ts') || entry.endsWith('.tsx'))) {
-      callback(fullPath)
-    }
-  }
-}
+const WARMUP_SRC_ROOT = 'packages/warmup/src'
 
-function relativePath(absolutePath: string): string {
-  return relative(PROJECT_ROOT, absolutePath).replace(/\\/g, '/')
+const WARMUP_NON_BROWSER_FILES: readonly string[] = [
+  'packages/warmup/src/client-manifest.ts',
+  'packages/warmup/src/manifest-reader.ts',
+  'packages/warmup/src/plugin.ts',
+]
+
+function warmupBrowserFiles(): string[] {
+  return walkFiles(WARMUP_SRC_ROOT, { extensions: SCANNED_EXTENSIONS }).filter(
+    (file) => !WARMUP_NON_BROWSER_FILES.includes(file),
+  )
 }
 
 function getValueSpecifiers(source: string): string[] {
@@ -158,73 +151,75 @@ function findNodeOnlyPackage(specifier: string): NodeOnlyPackage | undefined {
   return NODE_ONLY_PACKAGES.find((pkg) => specifier === pkg.name || specifier.startsWith(`${pkg.name}/`))
 }
 
-function collectViolations(rootDir: string): string[] {
+function nodeOnlyViolationsIn(source: string, rel: string): string[] {
   const violations: string[] = []
-  walk(rootDir, (filePath) => {
-    const rel = relativePath(filePath)
-    const source = readFileSync(filePath, 'utf-8')
-    for (const specifier of getValueSpecifiers(source)) {
-      if (isNodeBuiltin(specifier)) {
-        violations.push(
-          `${rel} imports node builtin '${specifier}' — node-only imports cannot ship in the client bundle`,
-        )
-        continue
-      }
-      const pkg = findNodeOnlyPackage(specifier)
-      if (pkg && !(pkg.allowedIn ?? []).includes(rel)) {
-        violations.push(
-          `${rel} imports node-only package '${specifier}' (${pkg.reason}) — not allowed in the client bundle`,
-        )
-      }
+  for (const specifier of getValueSpecifiers(source)) {
+    if (isNodeBuiltin(specifier)) {
+      violations.push(`${rel} imports node builtin '${specifier}' — node-only imports cannot ship in the client bundle`)
+      continue
     }
-  })
-  return violations.sort()
+    const pkg = findNodeOnlyPackage(specifier)
+    if (pkg && !(pkg.allowedIn ?? []).includes(rel)) {
+      violations.push(
+        `${rel} imports node-only package '${specifier}' (${pkg.reason}) — not allowed in the client bundle`,
+      )
+    }
+  }
+  return violations
+}
+
+function collectViolations(rootDir: string): string[] {
+  return walkFiles(rootDir, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })
+    .flatMap((rel) => nodeOnlyViolationsIn(readRaw(rel), rel))
+    .sort()
 }
 
 describe('client bundle guard', () => {
+  it('scans live trees and pins its exemption rows to files that exist', () => {
+    expectLivePaths(CLIENT_LAYERS, 'CLIENT_LAYERS')
+    expectLivePaths(
+      NODE_ONLY_PACKAGES.flatMap((pkg) => pkg.allowedIn ?? []),
+      'the allowedIn rows of NODE_ONLY_PACKAGES',
+    )
+    expectLivePaths([...WARMUP_NON_BROWSER_FILES], 'WARMUP_NON_BROWSER_FILES')
+  })
+
   for (const layer of CLIENT_LAYERS) {
     it(`${layer}/ ships no node-only imports to the browser`, () => {
-      expect(collectViolations(join(PROJECT_ROOT, layer))).toEqual([])
+      expect(collectViolations(layer)).toEqual([])
     })
   }
 
+  it('packages/warmup/src ships no node-only imports in its browser runtime — only its build-time files may touch node', () => {
+    const scanned = warmupBrowserFiles()
+    expect(scanned.length, 'the warmup browser runtime scan must not come back empty').toBeGreaterThan(0)
+    expect(scanned.flatMap((rel) => nodeOnlyViolationsIn(readRaw(rel), rel)).sort()).toEqual([])
+  })
+
   it('tripwire: reports banned value imports with file, specifier and reason', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'client-bundle-guard-'))
-    try {
-      writeFileSync(
-        join(fixtureRoot, 'leak.ts'),
-        [
-          "import { readFileSync } from 'node:fs'",
-          "import nodemailer from 'nodemailer'",
-          "import 'drizzle-orm'",
-          "export const load = () => import('shiki')",
-          'export const x = () => readFileSync(String(nodemailer))',
-        ].join('\n'),
-      )
-      const violations = collectViolations(fixtureRoot)
-      expect(violations).toHaveLength(4)
-      for (const specifier of ['node:fs', 'nodemailer', 'drizzle-orm', 'shiki']) {
-        expect(
-          violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
-          `expected a violation naming leak.ts and '${specifier}'`,
-        ).toBe(true)
-      }
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
+    const violations = nodeOnlyViolationsIn(
+      [
+        "import { readFileSync } from 'node:fs'",
+        "import nodemailer from 'nodemailer'",
+        "import 'drizzle-orm'",
+        "export const load = () => import('shiki')",
+        'export const x = () => readFileSync(String(nodemailer))',
+      ].join('\n'),
+      'leak.ts',
+    )
+    expect(violations).toHaveLength(4)
+    for (const specifier of ['node:fs', 'nodemailer', 'drizzle-orm', 'shiki']) {
+      expect(
+        violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
+        `expected a violation naming leak.ts and '${specifier}'`,
+      ).toBe(true)
     }
   })
 
   it('tripwire: type-only imports of denied specifiers are ignored', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'client-bundle-guard-'))
-    try {
-      writeFileSync(
-        join(fixtureRoot, 'types-only.ts'),
-        ["import type { Options } from 'nodemailer'", 'export type { Options }'].join('\n'),
-      )
-      expect(collectViolations(fixtureRoot)).toEqual([])
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
-    }
+    expect(
+      nodeOnlyViolationsIn("import type { Options } from 'nodemailer'\nexport type { Options }", 'types-only.ts'),
+    ).toEqual([])
   })
 })
 
@@ -233,14 +228,15 @@ interface ServerOnlyImportRule {
   patterns: readonly RegExp[]
   owners: readonly string[]
 }
-function collectServerOnlyImportViolations(filePaths: readonly string[], rule: ServerOnlyImportRule): string[] {
+function serverOnlyImportViolationsIn(
+  sources: readonly { rel: string; source: string }[],
+  rule: ServerOnlyImportRule,
+): string[] {
   const violations: string[] = []
-  for (const filePath of filePaths) {
-    const rel = relativePath(filePath)
+  for (const { rel, source } of sources) {
     if (rule.owners.includes(rel)) {
       continue
     }
-    const source = readFileSync(filePath, 'utf-8')
     for (const specifier of getValueSpecifiers(source)) {
       if (rule.patterns.some((pattern) => pattern.test(specifier))) {
         violations.push(`${rel} value-imports ${rule.label} '${specifier}'`)
@@ -255,7 +251,6 @@ const I18N_SCANNED_ROOTS = [
   'apps/kobato/src/document',
   'apps/kobato/src/lib',
   'apps/sayaka/src/document',
-  'apps/sayaka/src/route-warmup',
   'apps/sayaka/src/routes',
   'apps/sayaka/src/ui',
   'apps/kobato/src/ui/design',
@@ -275,15 +270,12 @@ const I18N_SCANNED_ROOTS = [
 
 const I18N_SCANNED_ROOT_FILES = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx']
 
-function collectScannedFiles(): string[] {
-  const files: string[] = []
-  for (const root of I18N_SCANNED_ROOTS) {
-    walk(join(PROJECT_ROOT, root), (filePath) => files.push(filePath))
-  }
-  for (const rel of I18N_SCANNED_ROOT_FILES) {
-    files.push(join(PROJECT_ROOT, rel))
-  }
-  return files
+function collectScannedSources(): { rel: string; source: string }[] {
+  return [
+    ...I18N_SCANNED_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })),
+    ...I18N_SCANNED_ROOT_FILES,
+    ...warmupBrowserFiles(),
+  ].map((rel) => ({ rel, source: readRaw(rel) }))
 }
 
 const I18N_CATALOG_RULE: ServerOnlyImportRule = {
@@ -298,52 +290,52 @@ const I18N_CATALOG_RULE: ServerOnlyImportRule = {
   owners: ['packages/api/src/floor/i18n/catalog.ts'],
 }
 
-function collectI18nViolations(filePaths: readonly string[]): string[] {
-  return collectServerOnlyImportViolations(filePaths, I18N_CATALOG_RULE)
+function collectI18nViolations(sources: readonly { rel: string; source: string }[]): string[] {
+  return serverOnlyImportViolationsIn(sources, I18N_CATALOG_RULE)
 }
 
 describe('i18n bundle boundary', () => {
+  it('scans live roots and pins its owner exemptions to files that exist', () => {
+    expectLivePaths(I18N_SCANNED_ROOTS, 'I18N_SCANNED_ROOTS')
+    expectLivePaths(I18N_SCANNED_ROOT_FILES, 'I18N_SCANNED_ROOT_FILES')
+    expectLivePaths(I18N_CATALOG_RULE.owners, 'the I18N catalog rule owners')
+    expectLivePaths(INKLING_LABEL_RULE.owners, 'the Inkling label rule owners')
+  })
+
   it('client layers and the root route never value-import the catalogs or the server translator', () => {
-    expect(collectI18nViolations(collectScannedFiles())).toEqual([])
+    expect(collectI18nViolations(collectScannedSources())).toEqual([])
   })
   it('tripwire: reports catalog/translator value imports and ignores type-only ones', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'client-bundle-i18n-'))
-    try {
-      const leak = join(fixtureRoot, 'leak.ts')
-      const typesOnly = join(fixtureRoot, 'types-only.ts')
-      writeFileSync(
-        leak,
-        [
+    const violations = collectI18nViolations([
+      {
+        rel: 'leak.ts',
+        source: [
           "import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'",
           "import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'",
           "import { createServerTranslator } from '@kobato/server/infra/i18n'",
           'export const send = () => import("@kobato/api/floor/i18n/catalog")',
         ].join('\n'),
-      )
-      writeFileSync(
-        typesOnly,
-        [
+      },
+      {
+        rel: 'types-only.ts',
+        source: [
           "import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'",
           'export type Id = UiMessageId',
         ].join('\n'),
-      )
-
-      const violations = collectI18nViolations([leak, typesOnly])
-      expect(violations).toHaveLength(4)
-      for (const specifier of [
-        '@kobato/api/floor/i18n/catalog',
-        '@kobato/api/floor/i18n/messages/ui/zh-CN',
-        '@kobato/server/infra/i18n',
-      ]) {
-        expect(
-          violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
-          `expected a violation naming leak.ts and '${specifier}'`,
-        ).toBe(true)
-      }
-      expect(violations.some((v) => v.includes('types-only.ts'))).toBe(false)
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
+      },
+    ])
+    expect(violations).toHaveLength(4)
+    for (const specifier of [
+      '@kobato/api/floor/i18n/catalog',
+      '@kobato/api/floor/i18n/messages/ui/zh-CN',
+      '@kobato/server/infra/i18n',
+    ]) {
+      expect(
+        violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
+        `expected a violation naming leak.ts and '${specifier}'`,
+      ).toBe(true)
     }
+    expect(violations.some((v) => v.includes('types-only.ts'))).toBe(false)
   })
 })
 
@@ -368,11 +360,11 @@ const ROOT_LABEL_READER = 'apps/kobato/src/ui/shared/use-inkling-labels.ts'
 const DOCUMENT_LABEL_READER = 'apps/kobato/src/ui/design/lib/use-document-labels.ts'
 describe('inkling label bundle boundary', () => {
   it('client layers and the root route never value-import an Inkling label table', () => {
-    expect(collectServerOnlyImportViolations(collectScannedFiles(), INKLING_LABEL_RULE)).toEqual([])
+    expect(serverOnlyImportViolationsIn(collectScannedSources(), INKLING_LABEL_RULE)).toEqual([])
   })
 
   it('the client loader reaches the tables only through per-locale dynamic imports', () => {
-    const source = readFileSync(join(PROJECT_ROOT, INKLING_LABEL_LOADER), 'utf-8')
+    const source = readRaw(INKLING_LABEL_LOADER)
     expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
     for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
       expect(source).toContain(`import('@kobato/api/floor/i18n/inkling-labels/${locale}')`)
@@ -380,57 +372,53 @@ describe('inkling label bundle boundary', () => {
   })
 
   it('the workspace label hook reads the document-shell payload and never a table or the route loader', () => {
-    const source = readFileSync(join(PROJECT_ROOT, ROOT_LABEL_READER), 'utf-8')
+    const source = readRaw(ROOT_LABEL_READER)
     expect(source).toContain("from '@/ui/design/lib/use-document-labels'")
     expect(source).not.toContain("from 'react-router'")
     expect(source).not.toContain('useRouteLoaderData')
     expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
 
-    const documentReader = readFileSync(join(PROJECT_ROOT, DOCUMENT_LABEL_READER), 'utf-8')
+    const documentReader = readRaw(DOCUMENT_LABEL_READER)
     expect(documentReader).toContain("from '@/ui/design/lib/document-facts-context'")
     expect(documentReader).not.toContain('useRouteLoaderData')
     expect(documentReader).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
   })
 
   it('tripwire: reports a table import and ignores the type-only key import', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'client-bundle-inkling-labels-'))
-    try {
-      const leak = join(fixtureRoot, 'leak.ts')
-      const typesOnly = join(fixtureRoot, 'types-only.ts')
-      writeFileSync(
-        leak,
-        [
-          "import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
-          "import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'",
-          "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
-          'export const load = () => import("@kobato/api/floor/i18n/inkling-labels/zh-HK")',
-          'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
-        ].join('\n'),
-      )
-      writeFileSync(
-        typesOnly,
-        [
-          "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
-          'export type Key = KobatoInklingLabelKey',
-        ].join('\n'),
-      )
-
-      const violations = collectServerOnlyImportViolations([leak, typesOnly], INKLING_LABEL_RULE)
-      expect(violations).toHaveLength(4)
-      for (const specifier of [
-        '@kobato/api/floor/i18n/inkling-labels/zh-TW',
-        '@kobato/api/floor/i18n/inkling-labels',
-        './i18n/inkling-labels/zh-CN',
-        '@kobato/api/floor/i18n/inkling-labels/zh-HK',
-      ]) {
-        expect(
-          violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
-          `expected a violation naming leak.ts and '${specifier}'`,
-        ).toBe(true)
-      }
-      expect(violations.some((v) => v.includes('types-only.ts'))).toBe(false)
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
+    const violations = serverOnlyImportViolationsIn(
+      [
+        {
+          rel: 'leak.ts',
+          source: [
+            "import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
+            "import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'",
+            "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
+            'export const load = () => import("@kobato/api/floor/i18n/inkling-labels/zh-HK")',
+            'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
+          ].join('\n'),
+        },
+        {
+          rel: 'types-only.ts',
+          source: [
+            "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
+            'export type Key = KobatoInklingLabelKey',
+          ].join('\n'),
+        },
+      ],
+      INKLING_LABEL_RULE,
+    )
+    expect(violations).toHaveLength(4)
+    for (const specifier of [
+      '@kobato/api/floor/i18n/inkling-labels/zh-TW',
+      '@kobato/api/floor/i18n/inkling-labels',
+      './i18n/inkling-labels/zh-CN',
+      '@kobato/api/floor/i18n/inkling-labels/zh-HK',
+    ]) {
+      expect(
+        violations.some((v) => v.includes('leak.ts') && v.includes(`'${specifier}'`)),
+        `expected a violation naming leak.ts and '${specifier}'`,
+      ).toBe(true)
     }
+    expect(violations.some((v) => v.includes('types-only.ts'))).toBe(false)
   })
 })

@@ -1,10 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join, relative } from 'node:path'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
-const PROJECT_ROOT = process.cwd()
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
+
 const SOURCE_DIRS = [
   'apps/kobato/src',
   'apps/sayaka/src',
@@ -14,7 +13,7 @@ const SOURCE_DIRS = [
   'packages/api/src/contracts',
   'packages/api/src/floor',
   'apps/kobato/src/ui/design',
-].map((dir) => join(PROJECT_ROOT, dir))
+]
 
 export const APPROVED_SDK_ENTRIES = [
   'packages/server/src/infra/trace/runtime.ts',
@@ -23,25 +22,6 @@ export const APPROVED_SDK_ENTRIES = [
 ] as const
 
 const TELEMETRY_PACKAGE_PATTERN = /^@(?:opentelemetry|openobserve)\//
-
-function walk(dir: string, callback: (filePath: string) => void): void {
-  if (!existsSync(dir)) {
-    return
-  }
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    const stat = statSync(fullPath)
-    if (stat.isDirectory()) {
-      walk(fullPath, callback)
-    } else if (stat.isFile() && (entry.endsWith('.ts') || entry.endsWith('.tsx'))) {
-      callback(fullPath)
-    }
-  }
-}
-
-function relativePath(absolutePath: string): string {
-  return relative(PROJECT_ROOT, absolutePath).replace(/\\/g, '/')
-}
 
 function getValueSpecifiers(source: string): string[] {
   const specifiers: string[] = []
@@ -64,88 +44,81 @@ function getValueSpecifiers(source: string): string[] {
   return specifiers
 }
 
-function collectTelemetryViolations(filePaths: readonly string[]): string[] {
+function telemetryViolationsIn(source: string, rel: string): string[] {
   const violations: string[] = []
-  for (const filePath of filePaths) {
-    const rel = relativePath(filePath)
-    if (unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel)) {
-      continue
-    }
-    for (const specifier of getValueSpecifiers(readFileSync(filePath, 'utf-8'))) {
-      if (TELEMETRY_PACKAGE_PATTERN.test(specifier)) {
-        violations.push(`${rel} imports telemetry SDK '${specifier}' outside the approved entries`)
-      }
+  for (const specifier of getValueSpecifiers(source)) {
+    if (TELEMETRY_PACKAGE_PATTERN.test(specifier)) {
+      violations.push(`${rel} imports telemetry SDK '${specifier}' outside the approved entries`)
     }
   }
-  return violations.sort()
+  return violations
+}
+
+function collectTelemetryViolations(filePaths: readonly string[]): string[] {
+  return filePaths
+    .filter((rel) => !unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel))
+    .flatMap((rel) => telemetryViolationsIn(readRaw(rel), rel))
+    .sort()
 }
 
 function collectSourceFiles(): string[] {
-  const files: string[] = []
-  for (const dir of SOURCE_DIRS) {
-    walk(dir, (filePath) => files.push(filePath))
-  }
-  return files
+  return SOURCE_DIRS.flatMap((dir) => walkFiles(dir, { extensions: SCANNED_EXTENSIONS, missing: 'skip' }))
 }
 
 describe('trace SDK source boundary', () => {
   it('no source module outside the approved entries imports an OTel/OpenObserve SDK', () => {
+    expectLivePaths([...SOURCE_DIRS], 'SOURCE_DIRS')
+    expectLivePaths([...APPROVED_SDK_ENTRIES], 'APPROVED_SDK_ENTRIES')
     expect(collectTelemetryViolations(collectSourceFiles())).toEqual([])
   })
 
   it('keeps the SDK-free facade, config, resource, projection, and sink modules free of telemetry imports', () => {
     const protectedModules = [
-      join(PROJECT_ROOT, 'packages/server/src/infra/trace/facade.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/infra/trace/config.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/infra/trace/resource.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/infra/trace/log-record.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/infra/logger/sink.ts'),
-      join(PROJECT_ROOT, 'packages/api/src/floor/settings/telemetry/rum.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/floor/settings/telemetry/logs.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/floor/settings/telemetry/metrics.ts'),
-      join(PROJECT_ROOT, 'packages/server/src/floor/settings/telemetry/pipeline.ts'),
+      'packages/server/src/infra/trace/facade.ts',
+      'packages/server/src/infra/trace/config.ts',
+      'packages/server/src/infra/trace/resource.ts',
+      'packages/server/src/infra/trace/log-record.ts',
+      'packages/server/src/infra/logger/sink.ts',
+      'packages/api/src/floor/settings/telemetry/rum.ts',
+      'packages/server/src/floor/settings/telemetry/logs.ts',
+      'packages/server/src/floor/settings/telemetry/metrics.ts',
+      'packages/server/src/floor/settings/telemetry/pipeline.ts',
     ]
 
+    expectLivePaths(protectedModules, 'the protected facade modules')
     expect(collectTelemetryViolations(protectedModules)).toEqual([])
   })
 
   it('tripwire: flags an unapproved SDK import and ignores type-only usage', () => {
-    const fixtureRoot = mkdtempSync(join(tmpdir(), 'trace-sdk-boundary-'))
-    try {
-      const leak = join(fixtureRoot, 'leak.ts')
-      const typesOnly = join(fixtureRoot, 'types-only.ts')
-      writeFileSync(
-        leak,
+    const violations = [
+      ...telemetryViolationsIn(
         [
           "import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node'",
           "import '@openobserve/browser-rum-slim'",
           "export const loadRuntime = () => import('@opentelemetry/exporter-trace-otlp-http')",
         ].join('\n'),
-      )
-      writeFileSync(
-        typesOnly,
+        'leak.ts',
+      ),
+      ...telemetryViolationsIn(
         ["import type { Tracer } from '@opentelemetry/api'", "export type { Tracer } from '@opentelemetry/api'"].join(
           '\n',
         ),
-      )
+        'types-only.ts',
+      ),
+    ].sort()
 
-      const violations = collectTelemetryViolations([leak, typesOnly])
-
-      expect(violations).toHaveLength(3)
-      for (const specifier of [
-        '@opentelemetry/sdk-trace-node',
-        '@openobserve/browser-rum-slim',
-        '@opentelemetry/exporter-trace-otlp-http',
-      ]) {
-        expect(
-          violations.some((violation) => violation.includes('leak.ts') && violation.includes(`'${specifier}'`)),
-          `expected a violation naming leak.ts and '${specifier}'`,
-        ).toBe(true)
-      }
-      expect(violations.some((violation) => violation.includes('types-only.ts'))).toBe(false)
-    } finally {
-      rmSync(fixtureRoot, { recursive: true, force: true })
+    expect(violations).toHaveLength(3)
+    for (const specifier of [
+      '@opentelemetry/sdk-trace-node',
+      '@openobserve/browser-rum-slim',
+      '@opentelemetry/exporter-trace-otlp-http',
+    ]) {
+      expect(
+        violations.some((violation) => violation.includes('leak.ts') && violation.includes(`'${specifier}'`)),
+        `expected a violation naming leak.ts and '${specifier}'`,
+      ).toBe(true)
     }
+    expect(violations.some((violation) => violation.includes('types-only.ts'))).toBe(false)
   })
 
   it('reaches the trace runtime only through the observability domain dynamic import', () => {
@@ -154,9 +127,8 @@ describe('trace SDK source boundary', () => {
     const sideEffect = /import\s+['"]([^'"]*infra\/trace\/runtime)['"]/g
     const dynamic = /import\s*\(\s*['"]([^'"]*infra\/trace\/runtime)['"]\s*\)/g
 
-    for (const file of collectSourceFiles()) {
-      const rel = relativePath(file)
-      const source = readFileSync(file, 'utf-8')
+    for (const rel of collectSourceFiles()) {
+      const source = readRaw(rel)
       for (const pattern of [staticFrom, sideEffect]) {
         for (const match of source.matchAll(pattern)) {
           offenders.push(`${rel} statically imports ${match[1]}`)
@@ -170,12 +142,9 @@ describe('trace SDK source boundary', () => {
     }
 
     expect(offenders).toEqual([])
-    const managerSource = readFileSync(
-      join(PROJECT_ROOT, 'packages/server/src/domains/observability/runtime-manager.ts'),
-      'utf-8',
-    )
+    const managerSource = readRaw('packages/server/src/domains/observability/runtime-manager.ts')
     expect(managerSource).toContain("await import('@kobato/server/infra/trace/runtime')")
-    const serverSource = readFileSync(join(PROJECT_ROOT, 'apps/kobato/src/server.ts'), 'utf-8')
+    const serverSource = readRaw('apps/kobato/src/server.ts')
     expect(serverSource).not.toContain('infra/trace/runtime')
   })
 
@@ -183,7 +152,7 @@ describe('trace SDK source boundary', () => {
     const packageJson = unsafeCast<{
       dependencies?: Record<string, string>
       devDependencies?: Record<string, string>
-    }>(JSON.parse(readFileSync(join(PROJECT_ROOT, 'apps/sayaka/package.json'), 'utf-8')))
+    }>(JSON.parse(readRaw('apps/sayaka/package.json')))
     const allDependencies = { ...packageJson.dependencies, ...packageJson.devDependencies }
 
     expect(allDependencies['@openobserve/browser-rum-slim']).toBe('catalog:')
@@ -199,10 +168,10 @@ describe('trace SDK source boundary', () => {
 
     const forbiddenPackage = /^@(?:openobserve|datadog)\/browser-(?:rum|logs)(?:-react)?$/
     const offenders: string[] = []
-    for (const file of collectSourceFiles()) {
-      for (const specifier of getValueSpecifiers(readFileSync(file, 'utf-8'))) {
+    for (const rel of collectSourceFiles()) {
+      for (const specifier of getValueSpecifiers(readRaw(rel))) {
         if (forbiddenPackage.test(specifier) && specifier !== '@openobserve/browser-rum-slim') {
-          offenders.push(`${relativePath(file)} imports ${specifier}`)
+          offenders.push(`${rel} imports ${specifier}`)
         }
       }
     }
@@ -210,13 +179,13 @@ describe('trace SDK source boundary', () => {
   })
 
   it('reaches the slim browser SDK only through the guarded dynamic import', () => {
-    const runtimeSource = readFileSync(join(PROJECT_ROOT, 'apps/sayaka/src/rum/openobserve-rum.ts'), 'utf-8')
+    const runtimeSource = readRaw('apps/sayaka/src/rum/openobserve-rum.ts')
     expect(getValueSpecifiers(runtimeSource).filter((specifier) => specifier.startsWith('@openobserve/'))).toEqual([
       '@openobserve/browser-rum-slim',
     ])
     expect(runtimeSource).toMatch(/await import\('@openobserve\/browser-rum-slim'\)/)
 
-    const hookSource = readFileSync(join(PROJECT_ROOT, 'apps/sayaka/src/rum/use-rum.ts'), 'utf-8')
+    const hookSource = readRaw('apps/sayaka/src/rum/use-rum.ts')
 
     expect(hookSource).not.toMatch(/from ['"][^'"]*openobserve-rum(\.ts)?['"]/)
     const loadCall = hookSource.indexOf('void loadRumModule()')
@@ -237,9 +206,8 @@ describe('trace SDK source boundary', () => {
     const offenders: string[] = []
 
     const logsRuntimeSpecifier = /(?:^|\/)logs-runtime(?:\.ts)?$/
-    for (const file of collectSourceFiles()) {
-      const rel = relativePath(file)
-      const source = readFileSync(file, 'utf-8')
+    for (const rel of collectSourceFiles()) {
+      const source = readRaw(rel)
       for (const specifier of getValueSpecifiers(source)) {
         if (logsRuntimeSpecifier.test(specifier) && rel !== 'packages/server/src/infra/trace/runtime.ts') {
           offenders.push(`${rel} imports ${specifier}`)
@@ -253,15 +221,12 @@ describe('trace SDK source boundary', () => {
 
     expect(offenders).toEqual([])
 
-    const runtimeSource = readFileSync(join(PROJECT_ROOT, 'packages/server/src/infra/trace/runtime.ts'), 'utf-8')
+    const runtimeSource = readRaw('packages/server/src/infra/trace/runtime.ts')
     expect(
       getValueSpecifiers(runtimeSource).filter((specifier) => /(?:^|\/)logs-runtime(?:\.ts)?$/.test(specifier)),
     ).toHaveLength(1)
 
-    const logsRuntimeSource = readFileSync(
-      join(PROJECT_ROOT, 'packages/server/src/infra/trace/logs-runtime.ts'),
-      'utf-8',
-    )
+    const logsRuntimeSource = readRaw('packages/server/src/infra/trace/logs-runtime.ts')
     expect(getValueSpecifiers(logsRuntimeSource).filter((specifier) => specifier.includes('infra/logger'))).toEqual([])
   })
 

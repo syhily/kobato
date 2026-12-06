@@ -12,12 +12,24 @@ import {
   warmupUnitConfigPath,
 } from '@kobato/test/projects/registry'
 import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE, WARMUP_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { vitestTestBase } from '@kobato/test/vitest.base'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
+const SOURCE_EXTENSIONS: readonly string[] = ['.ts', '.tsx', '.js', '.jsx']
+const SPEC_EXTENSIONS: readonly string[] = [
+  '.test.ts',
+  '.test.tsx',
+  '.test.js',
+  '.test.jsx',
+  '.spec.ts',
+  '.spec.tsx',
+  '.spec.js',
+  '.spec.jsx',
+]
 
 type InlineProject = {
   test?: {
@@ -190,19 +202,9 @@ function workspacePackageDirs(): string[] {
   return dirs
 }
 
-function walkSource(dir: string, out: string[], skip: (file: string) => boolean): void {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name)
-    const file = relative(REPO_ROOT, full).replace(/\\/g, '/')
-    if (skip(file)) {
-      continue
-    }
-    if (entry.isDirectory()) {
-      walkSource(full, out, skip)
-    } else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) {
-      out.push(file)
-    }
-  }
+function liveTree(file: string): boolean {
+  const segments = file.split('/')
+  return segments.some((segment, index) => SKIPPED_TREE_DIRS.has(segment) && segments[index - 1] === 'tests')
 }
 
 function allDiskTestFiles(): string[] {
@@ -224,15 +226,13 @@ function allDiskTestFiles(): string[] {
     }
   }
   for (const root of roots) {
-    if (existsSync(root) && statSync(root).isDirectory()) {
-      walkSource(root, files, (file) => {
-        const segments = file.split('/')
-        const liveTree = segments.some(
-          (segment, index) => SKIPPED_TREE_DIRS.has(segment) && segments[index - 1] === 'tests',
-        )
-        return liveTree || segments.includes('node_modules') || segments.includes('__snapshots__')
-      })
-    }
+    files.push(
+      ...walkFiles(root, {
+        extensions: SOURCE_EXTENSIONS,
+        ignore: new Set(['node_modules', '__snapshots__']),
+        missing: 'skip',
+      }).filter((file) => !liveTree(file)),
+    )
   }
   return files.filter((file) => /\.test\.(ts|tsx|js|jsx)$/.test(file)).sort()
 }
@@ -242,11 +242,13 @@ function mockRegisteringHelperNames(): string[] {
   const utilsDirs = workspacePackageDirs().map((dir) => join(dir, 'tests/utils'))
   for (const dir of [join(REPO_ROOT, 'tools/test/src'), ...utilsDirs]) {
     if (existsSync(dir) && statSync(dir).isDirectory()) {
-      walkSource(dir, files, (file) => /(^|\/)setup(\.tsx?$|\/)/.test(file))
+      files.push(
+        ...walkFiles(dir, { extensions: SOURCE_EXTENSIONS }).filter((file) => !/(^|\/)setup(\.tsx?$|\/)/.test(file)),
+      )
     }
   }
   return files
-    .filter((file) => MOCK_CALL.test(readFileSync(join(REPO_ROOT, file), 'utf8')))
+    .filter((file) => MOCK_CALL.test(readRaw(file)))
     .map(
       (file) =>
         file
@@ -264,29 +266,12 @@ function registersMocks(source: string): boolean {
   return MOCK_REGISTERING_HELPERS.some((name) => new RegExp(`(?:from|import\\()\\s*'[^']*/${name}'`).test(source))
 }
 
-function walkSpecFiles(dir: string, out: string[]): void {
-  if (!existsSync(dir)) {
-    return
-  }
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules') {
-      continue
-    }
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      walkSpecFiles(full, out)
-    } else if (/\.(test|spec)\.(ts|tsx|js|jsx)$/.test(entry.name)) {
-      out.push(relative(REPO_ROOT, full).replace(/\\/g, '/'))
-    }
-  }
-}
-
 describe('vitest project registry', () => {
   it('registers exactly the pinned project set, explicitly', () => {
     expect(inlineProjects().map((project) => project.test?.name)).toEqual([...PINNED_INLINE_PROJECT_NAMES])
     expect(configPathEntries()).toEqual([...PINNED_CONFIG_PATH_ENTRIES])
     for (const path of configPathEntries()) {
-      expect(existsSync(join(REPO_ROOT, path)), path).toBe(true)
+      expect(pathExists(path), path).toBe(true)
     }
   })
 
@@ -305,10 +290,10 @@ describe('vitest project registry', () => {
       [warmupUnitConfigPath, 'WARMUP_UNIT_INCLUDE'],
     ]
     for (const [path, marker] of sourceChecks) {
-      expect(readFileSync(join(REPO_ROOT, path), 'utf8'), path).toContain(marker)
+      expect(readRaw(path), path).toContain(marker)
     }
     for (const path of [packUnitConfigPath, fontsUnitConfigPath, warmupUnitConfigPath]) {
-      expect(readFileSync(join(REPO_ROOT, path), 'utf8'), path).toContain('vitestTestBase')
+      expect(readRaw(path), path).toContain('vitestTestBase')
     }
     for (const path of [
       ...configPathEntries(),
@@ -318,7 +303,7 @@ describe('vitest project registry', () => {
       'tools/test/src/projects/sdk-projects.ts',
       'tools/test/src/projects/demo-unit.ts',
     ]) {
-      expect(readFileSync(join(REPO_ROOT, path), 'utf8'), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)
+      expect(readRaw(path), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)
     }
   })
 
@@ -346,9 +331,11 @@ describe('vitest project registry', () => {
   })
 
   it('discovers every workspace test file exactly once', () => {
+    const files = allDiskTestFiles()
+    expect(files.length, 'the workspace disk scan must find test files').toBeGreaterThan(0)
     const unmatched: string[] = []
     const duplicated: string[] = []
-    for (const file of allDiskTestFiles()) {
+    for (const file of files) {
       const matches = projectsMatching(file)
       if (matches.length === 0) {
         unmatched.push(file)
@@ -385,7 +372,7 @@ describe('vitest project registry', () => {
         }
         continue
       }
-      const registers = registersMocks(readFileSync(join(REPO_ROOT, file), 'utf8'))
+      const registers = registersMocks(readRaw(file))
       if (registers && projects.some((name) => shared.has(name))) {
         offenders.push(`${file}: registers mocks on a shared threads pool but is not named *.iso.test.ts`)
       }
@@ -394,9 +381,9 @@ describe('vitest project registry', () => {
   })
 
   it('the e2e and browser trees are registered nowhere', () => {
+    expectLivePaths([...OUT_OF_DEFAULT_TEST_TREES], 'OUT_OF_DEFAULT_TEST_TREES')
     for (const tree of OUT_OF_DEFAULT_TEST_TREES) {
-      const files: string[] = []
-      walkSpecFiles(join(REPO_ROOT, tree), files)
+      const files = walkFiles(tree, { extensions: SPEC_EXTENSIONS, ignore: new Set(['node_modules']), missing: 'skip' })
       expect(files.length, `${tree} should hold its spec files`).toBeGreaterThan(0)
       for (const file of files) {
         expect(projectsMatching(file), file).toEqual([])

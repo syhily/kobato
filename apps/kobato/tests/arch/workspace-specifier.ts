@@ -1,9 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
-
-const REPO_ROOT = process.cwd()
 
 export const ASSET_SPECIFIER = /\.(?:css|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|json|txt|md)(?:\?.*)?$/
 

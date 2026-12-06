@@ -1,10 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, relative } from 'node:path/posix'
+import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
-
 const SCAN_ROOTS = ['apps', 'packages', 'tools']
+
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
 const EXEMPT_PREFIXES = [
   'packages/inkling/src/nodes/base/',
@@ -14,7 +13,7 @@ const EXEMPT_PREFIXES = [
   'apps/kobato/.react-router/',
 ]
 
-const IGNORE_DIRS = new Set(['node_modules', '.git', 'build', 'dist', 'dist-sea', '.vite', 'coverage'])
+const IGNORE_DIRS = new Set(['node_modules', '.git', 'build', 'dist', '.vite', 'coverage'])
 
 const BANNED_PATTERNS: readonly { pattern: RegExp; label: string }[] = [
   { pattern: /\bmoved (from|here|into|out of)\b/i, label: 'moved-from narration' },
@@ -26,20 +25,6 @@ const BANNED_PATTERNS: readonly { pattern: RegExp; label: string }[] = [
   { pattern: /\bwas previously\b/i, label: '"was previously"' },
   { pattern: /\bno longer (is|are|was|were)\b/i, label: 'past-state narration' },
 ]
-
-function walk(dir: string, out: string[]): void {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (IGNORE_DIRS.has(entry.name)) {
-      continue
-    }
-    const full = join(dir, entry.name)
-    if (entry.isDirectory()) {
-      walk(full, out)
-    } else if (entry.isFile() && /\.tsx?$/.test(entry.name)) {
-      out.push(full)
-    }
-  }
-}
 
 function commentSpans(source: string): string[] {
   const spans: string[] = []
@@ -88,21 +73,18 @@ function commentSpans(source: string): string[] {
 
 describe('comment hygiene', () => {
   it('carries no history narration in comments', () => {
-    const files: string[] = []
-    for (const root of SCAN_ROOTS) {
-      walk(`${REPO_ROOT}/${root}`, files)
-    }
     const offenders: string[] = []
-    for (const file of files) {
-      const rel = relative(REPO_ROOT, file)
-      if (EXEMPT_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
-        continue
-      }
-      for (const span of commentSpans(readFileSync(file, 'utf8'))) {
-        for (const { pattern, label } of BANNED_PATTERNS) {
-          if (pattern.test(span)) {
-            offenders.push(`${rel}: [${label}] ${span.replace(/\s+/g, ' ').slice(0, 120)}`)
-            break
+    for (const root of SCAN_ROOTS) {
+      for (const rel of walkFiles(root, { extensions: SCANNED_EXTENSIONS, ignore: IGNORE_DIRS })) {
+        if (EXEMPT_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
+          continue
+        }
+        for (const span of commentSpans(readRaw(rel))) {
+          for (const { pattern, label } of BANNED_PATTERNS) {
+            if (pattern.test(span)) {
+              offenders.push(`${rel}: [${label}] ${span.replace(/\s+/g, ' ').slice(0, 120)}`)
+              break
+            }
           }
         }
       }

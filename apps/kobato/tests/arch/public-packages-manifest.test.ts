@@ -1,8 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
+
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
 const API_CONTRACT_EXTERNALS = [
   '@date-fns/tz',
@@ -30,20 +30,8 @@ interface ImportHit {
   name: string
 }
 
-function sourceFiles(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) {
-      sourceFiles(full, out)
-    } else if (/\.(ts|tsx)$/.test(entry)) {
-      out.push(full)
-    }
-  }
-  return out
-}
-
 function readManifest(dir: string): Manifest {
-  return unsafeCast<Manifest>(JSON.parse(readFileSync(join(REPO_ROOT, dir, 'package.json'), 'utf8')))
+  return unsafeCast<Manifest>(JSON.parse(readRaw(`${dir}/package.json`)))
 }
 
 function packageName(specifier: string): string {
@@ -77,8 +65,8 @@ function importHits(source: string): ImportHit[] {
 
 function runtimeImports(dir: string): Map<string, ImportHit[]> {
   const imported = new Map<string, ImportHit[]>()
-  for (const file of sourceFiles(join(REPO_ROOT, dir, 'src'))) {
-    for (const hit of importHits(readFileSync(file, 'utf8'))) {
+  for (const file of walkFiles(`${dir}/src`, { extensions: SCANNED_EXTENSIONS })) {
+    for (const hit of importHits(readRaw(file))) {
       imported.set(hit.name, [...(imported.get(hit.name) ?? []), hit])
     }
   }

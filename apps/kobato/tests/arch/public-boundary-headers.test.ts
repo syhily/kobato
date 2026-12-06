@@ -1,11 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { parseSync } from 'vite'
 import { describe, expect, it } from 'vitest'
 
-const PROJECT_ROOT = process.cwd()
-const PUBLIC_ROUTES_DIR = join(PROJECT_ROOT, 'apps/sayaka/src/routes')
+const ROUTES_DIR = 'apps/sayaka/src/routes'
+
+const SCANNED_EXTENSIONS: readonly string[] = ['.tsx']
 
 const LEGITIMATE_EXCEPTIONS: ReadonlySet<string> = new Set()
 
@@ -18,22 +18,6 @@ interface AstNode {
 
 function isNode(value: unknown): value is AstNode {
   return value !== null && typeof value === 'object' && typeof unsafeCast<AstNode>(value).type === 'string'
-}
-
-function walk(dir: string, callback: (filePath: string) => void): void {
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    const stat = statSync(fullPath)
-    if (stat.isDirectory()) {
-      walk(fullPath, callback)
-    } else if (stat.isFile() && entry.endsWith('.tsx')) {
-      callback(fullPath)
-    }
-  }
-}
-
-function relativePath(absolutePath: string): string {
-  return relative(PROJECT_ROOT, absolutePath).replace(/\\/g, '/')
 }
 
 function parse(filePath: string, source: string): AstNode {
@@ -149,14 +133,9 @@ function moduleExports(source: string, filePath: string): ModuleExports {
 }
 
 function publicBoundaryModules(): string[] {
-  const result: string[] = []
-  walk(PUBLIC_ROUTES_DIR, (filePath) => {
-    const source = readFileSync(filePath, 'utf8')
-    if (moduleExports(source, filePath).names.has('ErrorBoundary')) {
-      result.push(relativePath(filePath))
-    }
-  })
-  return result.sort()
+  return walkFiles(ROUTES_DIR, { extensions: SCANNED_EXTENSIONS }).filter((file) =>
+    moduleExports(readRaw(file), file).names.has('ErrorBoundary'),
+  )
 }
 
 describe('public route ErrorBoundary modules preserve document headers — scanner controls', () => {
@@ -199,12 +178,10 @@ describe('public route ErrorBoundary modules preserve document headers', () => {
   })
 
   it('every public module exporting ErrorBoundary forwards documentHeaders through headers()', () => {
+    expectLivePaths([...LEGITIMATE_EXCEPTIONS], 'LEGITIMATE_EXCEPTIONS')
     const violations = publicBoundaryModules()
       .filter((file) => !LEGITIMATE_EXCEPTIONS.has(file))
-      .filter((file) => {
-        const source = readFileSync(join(PROJECT_ROOT, file), 'utf8')
-        return moduleExports(source, join(PROJECT_ROOT, file)).headerBindings.length === 0
-      })
+      .filter((file) => moduleExports(readRaw(file), file).headerBindings.length === 0)
 
     expect(violations).toEqual([])
   })

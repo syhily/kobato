@@ -1,4 +1,4 @@
-import { readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const API_LITERAL = /['"`](\/api\/[^'"`]+)['"`]/g
@@ -30,10 +30,17 @@ function apiLiterals(file: string): string[] {
   return [...source.matchAll(API_LITERAL)].map((match) => match[1]!)
 }
 
+const PRODUCTION_SCAN_ROOTS: readonly string[] = [
+  'packages/server/src',
+  'apps/kobato/src',
+  'apps/sayaka/src/rum',
+  'apps/sayaka/src/server',
+]
+
 function productionFiles(): string[] {
-  return ['packages/server/src', 'apps/kobato/src', 'apps/sayaka/src/rum', 'apps/sayaka/src/server']
-    .flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }))
-    .filter((file) => !file.includes('/tests/') && !OUTBOUND_API_PREFIXES.some((prefix) => file.startsWith(prefix)))
+  return PRODUCTION_SCAN_ROOTS.flatMap((root) =>
+    walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }),
+  ).filter((file) => !file.includes('/tests/') && !OUTBOUND_API_PREFIXES.some((prefix) => file.startsWith(prefix)))
 }
 
 function isResourcePath(path: string): boolean {
@@ -42,6 +49,7 @@ function isResourcePath(path: string): boolean {
 
 describe('HTTP resource surface', () => {
   it('keeps retired JSON operations on oRPC only', () => {
+    expectLivePaths([...PRODUCTION_SCAN_ROOTS], 'PRODUCTION_SCAN_ROOTS')
     const offenders = productionFiles().flatMap((file) =>
       apiLiterals(file)
         .filter((path) => RETIRED_JSON_ROUTES.some((retired) => path === retired))
@@ -51,6 +59,8 @@ describe('HTTP resource surface', () => {
   })
 
   it('allows /api paths only for the OpenObserve intake and other external protocol resources', () => {
+    expectLivePaths([TELEMETRY_POLICY], 'TELEMETRY_POLICY')
+    expectLivePaths([...OUTBOUND_API_PREFIXES], 'OUTBOUND_API_PREFIXES')
     const offenders = productionFiles().flatMap((file) => {
       if (file === TELEMETRY_POLICY) {
         return []

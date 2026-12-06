@@ -1,11 +1,14 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { compile } from '@tailwindcss/node'
 import { Scanner } from '@tailwindcss/oxide'
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
+
 const nodeRequire = createRequire(resolve(REPO_ROOT, 'apps/kobato/vite.config.ts'))
 
 const ENTRIES = {
@@ -60,7 +63,7 @@ async function compileEntry(entryRel: string): Promise<CompiledSheet> {
         return false
       }
     }
-  const compiler = await compile(readFileSync(entry, 'utf8'), {
+  const compiler = await compile(readRaw(entryRel), {
     base,
     onDependency: () => undefined,
     customCssResolver: resolver(true),
@@ -77,22 +80,6 @@ async function compileEntry(entryRel: string): Promise<CompiledSheet> {
     scanPaths: compiler.sources.map((source) => relative(REPO_ROOT, resolve(source.base, source.pattern))).sort(),
     root: compiler.root === null ? 'auto' : typeof compiler.root === 'string' ? compiler.root : 'explicit',
   }
-}
-
-function collectFiles(root: string, matches: (fileName: string) => boolean): string[] {
-  const files: string[] = []
-  const walk = (dir: string): void => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = resolve(dir, entry.name)
-      if (entry.isDirectory()) {
-        walk(path)
-      } else if (entry.isFile() && matches(entry.name)) {
-        files.push(path)
-      }
-    }
-  }
-  walk(resolve(REPO_ROOT, root))
-  return files
 }
 
 function customPropertyDefinitions(text: string): Set<string> {
@@ -119,9 +106,9 @@ function varReferences(text: string): string[] {
 
 function inlineStyleProperties(): Set<string> {
   const out = new Set<string>()
-  const files = SOURCE_ROOTS.flatMap((root) => collectFiles(root, (name) => /\.tsx?$/.test(name)))
+  const files = SOURCE_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS }))
   for (const file of files) {
-    const source = readFileSync(file, 'utf8')
+    const source = readRaw(file)
     for (const match of source.matchAll(/['"](--[a-zA-Z][\w-]*)['"]\s*:/g)) {
       out.add(match[1])
     }
@@ -216,14 +203,17 @@ describe('Tailwind compile contract', () => {
     }
   })
   it('every utility the persisted headless card markup uses is emitted by the public sheet — the sdk partial carries it without scanning inkling', async () => {
-    const reference = join(REPO_ROOT, 'apps/sayaka/src/styles/.headless-cards-reference.css')
+    const referenceRel = 'apps/sayaka/src/styles/.headless-cards-reference.css'
+    const reference = join(REPO_ROOT, referenceRel)
     writeFileSync(
       reference,
-      readFileSync(join(REPO_ROOT, ENTRIES.sayaka), 'utf8') +
-        "\n@source '../../../../packages/document/src/headless/cards';\n",
+      readRaw(ENTRIES.sayaka) + "\n@source '../../../../packages/document/src/headless/cards';\n",
     )
     try {
-      const [publicSheet, referenceSheet] = await Promise.all([compileEntry(ENTRIES.sayaka), compileEntry(reference)])
+      const [publicSheet, referenceSheet] = await Promise.all([
+        compileEntry(ENTRIES.sayaka),
+        compileEntry(referenceRel),
+      ])
       const missing = [...selectorsOf(referenceSheet.css)].filter(
         (selector) => !selectorsOf(publicSheet.css).has(selector),
       )
@@ -236,8 +226,4 @@ describe('Tailwind compile contract', () => {
 
 function selectorsOf(css: string): Set<string> {
   return new Set((css.match(/\.((?:[^\s\\{},:.>~+]|\\.)+)/g) ?? []).map((selector) => selector.slice(1)))
-}
-
-function readRaw(rel: string): string {
-  return readFileSync(join(REPO_ROOT, rel), 'utf8')
 }

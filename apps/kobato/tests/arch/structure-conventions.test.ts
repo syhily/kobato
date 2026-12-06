@@ -1,25 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { listDirectories, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
 import { readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
-
-function dirsOf(root: string): string[] {
-  const out: string[] = []
-  const visit = (dir: string) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) {
-        continue
-      }
-      const full = join(dir, entry.name)
-      out.push(relative(REPO_ROOT, full))
-      visit(full)
-    }
-  }
-  visit(root)
-  return out
-}
 
 const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
 
@@ -122,7 +106,7 @@ describe('structure conventions', () => {
     ]
     const offenders: string[] = []
     for (const root of roots) {
-      for (const dir of dirsOf(`${REPO_ROOT}/${root}`)) {
+      for (const dir of listDirectories(root)) {
         const segments = dir.split('/')
         for (let i = 1; i < segments.length; i += 1) {
           if (segments[i] === segments[i - 1]) {
@@ -148,7 +132,7 @@ describe('structure conventions', () => {
     )
     expect(testFiles, 'tests/utils/ holds helpers only').toEqual([])
 
-    const strayTestDirs = dirsOf(`${REPO_ROOT}/packages/inkling/tests`).filter((dir) =>
+    const strayTestDirs = listDirectories('packages/inkling/tests').filter((dir) =>
       /(?:^|\/)(?:test-utils|utils\/utils)$/.test(dir),
     )
     expect(strayTestDirs, 'tree-local helpers are one `test-helpers.ts`, never a test-utils/ dir').toEqual([])

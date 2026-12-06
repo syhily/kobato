@@ -1,8 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, relative, resolve, sep } from 'node:path'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { existsSync, readdirSync } from 'node:fs'
+import { dirname as posixDirname, join as posixJoin, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
+const CSS_EXTENSION: readonly string[] = ['.css']
+const MODULE_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
+
 const SOURCE_ROOTS = [
   { packageRoot: 'apps/kobato', sourceRoot: 'apps/kobato/src' },
   { packageRoot: 'apps/sayaka', sourceRoot: 'apps/sayaka/src' },
@@ -25,58 +29,42 @@ const WEB_PARTIAL_REQUIRED_SOURCES = {
   'packages/sdk/src/styles/cards.css': ['../cards'],
 } as const
 
-function collectFiles(root: string, matches: (fileName: string) => boolean): string[] {
-  const files: string[] = []
-  function walk(dir: string): void {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = resolve(dir, entry.name)
-      if (entry.isDirectory()) {
-        walk(path)
-      } else if (entry.isFile() && matches(entry.name)) {
-        files.push(path)
-      }
-    }
-  }
-  walk(root)
-  return files
-}
-
 describe('Tailwind source ownership', () => {
   it('keeps every @source inside the package that owns the stylesheet', () => {
     const seen = new Set<string>()
     for (const { packageRoot, sourceRoot } of SOURCE_ROOTS) {
-      const packagePath = resolve(REPO_ROOT, packageRoot)
-      for (const file of collectFiles(resolve(REPO_ROOT, sourceRoot), (name) => name.endsWith('.css'))) {
-        const source = readFileSync(file, 'utf8')
+      for (const file of walkFiles(sourceRoot, { extensions: CSS_EXTENSION })) {
+        const source = readRaw(file)
         for (const match of source.matchAll(/@source\s+['"]([^'"]+)['"]/g)) {
-          const target = resolve(dirname(file), match[1])
-          expect(target === packagePath || target.startsWith(`${packagePath}${sep}`), `${file}: ${match[1]}`).toBe(true)
-          seen.add(relative(REPO_ROOT, file))
+          const target = posixJoin(posixDirname(file), match[1])
+          expect(target === packageRoot || target.startsWith(`${packageRoot}/`), `${file}: ${match[1]}`).toBe(true)
+          seen.add(file)
         }
       }
     }
 
-    expect([...seen]).toEqual(
-      expect.arrayContaining([
-        'apps/kobato/src/styles/admin.css',
-        'apps/sayaka/src/styles/public.css',
-        'apps/sayaka/src/ui/styles/public.css',
-        'apps/inkling-demo/src/styles/public.css',
-        'apps/kobato/src/ui/styles/admin.css',
-        'packages/inkling/src/styles/cards.css',
-        'packages/sdk/src/styles/cards.css',
-        'packages/inkling/src/styles/index.css',
-      ]),
-    )
+    const requiredSheets = [
+      'apps/kobato/src/styles/admin.css',
+      'apps/sayaka/src/styles/public.css',
+      'apps/sayaka/src/ui/styles/public.css',
+      'apps/inkling-demo/src/styles/public.css',
+      'apps/kobato/src/ui/styles/admin.css',
+      'packages/inkling/src/styles/cards.css',
+      'packages/sdk/src/styles/cards.css',
+      'packages/inkling/src/styles/index.css',
+    ]
+    expectLivePaths(requiredSheets, 'the sheets that must declare a @source')
+    expect([...seen]).toEqual(expect.arrayContaining(requiredSheets))
   })
 
   it('locks each web partial to its required scan set', () => {
+    expectLivePaths(Object.keys(WEB_PARTIAL_REQUIRED_SOURCES), 'WEB_PARTIAL_REQUIRED_SOURCES')
     for (const [file, required] of Object.entries(WEB_PARTIAL_REQUIRED_SOURCES)) {
-      const source = readFileSync(file, 'utf8')
+      const source = readRaw(file)
       const declared = [...source.matchAll(/@source\s+['"]([^'"]+)['"]/g)].map((match) => match[1]).sort()
       expect(declared, file).toEqual([...required].sort())
 
-      const partialDir = dirname(resolve(REPO_ROOT, file))
+      const partialDir = resolve(REPO_ROOT, posixDirname(file))
       for (const entry of required) {
         expect(existsSync(resolve(partialDir, entry.split('*')[0]!)), `${file}: ${entry}`).toBe(true)
       }
@@ -84,7 +72,7 @@ describe('Tailwind source ownership', () => {
   })
 
   it('keeps the admin compilation on the kobato root route as the single eager document entry', () => {
-    const rootSource = readFileSync('apps/kobato/src/root.tsx', 'utf8')
+    const rootSource = readRaw('apps/kobato/src/root.tsx')
 
     expect(rootSource).toMatch(/^import '@\/styles\/admin\.css'$/m)
     expect(rootSource).not.toContain(`import('@/styles/admin.css')`)
@@ -92,8 +80,8 @@ describe('Tailwind source ownership', () => {
 
   it('terminates every directive at-rule (an unterminated prelude silently swallows the next directive)', () => {
     for (const { sourceRoot } of SOURCE_ROOTS) {
-      for (const file of collectFiles(resolve(REPO_ROOT, sourceRoot), (name) => name.endsWith('.css'))) {
-        const lines = readFileSync(file, 'utf8').split('\n')
+      for (const file of walkFiles(sourceRoot, { extensions: CSS_EXTENSION })) {
+        const lines = readRaw(file).split('\n')
         lines.forEach((line, index) => {
           const trimmed = line.trim()
           if (!/^@(?:source|import|custom-variant|plugin)\b/.test(trimmed)) {
@@ -102,7 +90,7 @@ describe('Tailwind source ownership', () => {
           const terminated = trimmed.endsWith(';') || trimmed.endsWith('{')
           expect(
             terminated,
-            `${relative(REPO_ROOT, file)}:${index + 1} unterminated directive "${trimmed}" — its prelude swallows the next directive at scan time`,
+            `${file}:${index + 1} unterminated directive "${trimmed}" — its prelude swallows the next directive at scan time`,
           ).toBe(true)
         })
       }
@@ -123,7 +111,7 @@ describe('Tailwind source ownership', () => {
       'apps/inkling-demo/src/styles/public.css': '.',
     }
     for (const [file, sheets] of Object.entries(entries)) {
-      const source = readFileSync(resolve(REPO_ROOT, file), 'utf8')
+      const source = readRaw(file)
       expect(
         source,
         `${file}: the surface's token sheet is the document's only token emission, imported non-reference`,
@@ -132,7 +120,7 @@ describe('Tailwind source ownership', () => {
         `@import '${sheets}/typeset.css';`,
       )
       expect(source, `${file}: no reference import survives the design-system merge`).not.toContain(' reference;')
-      const tokenSheet = readFileSync(resolve(REPO_ROOT, file, '..', sheets, 'tailwind.css'), 'utf8')
+      const tokenSheet = readRaw(`${posixDirname(file)}/${sheets}/tailwind.css`)
       expect(
         /^@import '\.\/base-defaults\.css';$/m.test(tokenSheet),
         `${file}: must emit the base default after its own preflight or the sheet turns bordered elements black`,
@@ -141,7 +129,7 @@ describe('Tailwind source ownership', () => {
   })
 
   it('keeps the sayaka surface entry on its own token and typeset copies', () => {
-    const source = readFileSync(resolve(REPO_ROOT, 'apps/sayaka/src/styles/public.css'), 'utf8')
+    const source = readRaw('apps/sayaka/src/styles/public.css')
     expect(
       source,
       'the forked token sheet is the only token emission on the public document, so it is imported non-reference',
@@ -149,17 +137,19 @@ describe('Tailwind source ownership', () => {
     expect(source).toMatch(/^@import '\.\.\/ui\/design\/styles\/typeset\.css';$/m)
     expect(
       /^@import '\.\.\/ui\/design\/styles\/base-defaults\.css';$/m.test(source) ||
-        /^@import '\.\/base-defaults\.css';$/m.test(
-          readFileSync(resolve(REPO_ROOT, 'apps/sayaka/src/ui/design/styles/tokens.css'), 'utf8'),
-        ),
+        /^@import '\.\/base-defaults\.css';$/m.test(readRaw('apps/sayaka/src/ui/design/styles/tokens.css')),
       'sayaka: must emit the base default after its own preflight or the sheet turns bordered elements black',
     ).toBe(true)
     expect(source).not.toContain('@/ui/design/styles')
   })
 
   it('keeps source partials free of their own Tailwind compile', () => {
+    expectLivePaths(
+      SOURCE_PARTIALS.map(({ file }) => file),
+      'SOURCE_PARTIALS',
+    )
     for (const { file } of SOURCE_PARTIALS) {
-      const source = readFileSync(file, 'utf8')
+      const source = readRaw(file)
 
       expect(source, file).not.toContain(`@import 'tailwindcss'`)
 
@@ -169,19 +159,19 @@ describe('Tailwind source ownership', () => {
 
   it('keeps modules from importing source partials directly', () => {
     for (const { sourceRoot } of SOURCE_ROOTS) {
-      for (const file of collectFiles(resolve(REPO_ROOT, sourceRoot), (name) => /\.tsx?$/.test(name))) {
-        const source = readFileSync(file, 'utf8')
+      for (const file of walkFiles(sourceRoot, { extensions: MODULE_EXTENSIONS })) {
+        const source = readRaw(file)
         for (const { specifier } of SOURCE_PARTIALS) {
-          expect(source.includes(specifier), `${relative(REPO_ROOT, file)}: ${specifier}`).toBe(false)
+          expect(source.includes(specifier), `${file}: ${specifier}`).toBe(false)
         }
       }
     }
   })
   it('pins shared card compile tokens to the UI runtime contract', () => {
-    const shared = readFileSync('packages/sdk/src/styles/cards.css', 'utf8')
+    const shared = readRaw('packages/sdk/src/styles/cards.css')
     const tokenSheets = [
-      readFileSync('apps/kobato/src/ui/design/styles/tailwind.css', 'utf8'),
-      readFileSync('apps/sayaka/src/ui/design/styles/tokens.css', 'utf8'),
+      readRaw('apps/kobato/src/ui/design/styles/tailwind.css'),
+      readRaw('apps/sayaka/src/ui/design/styles/tokens.css'),
     ]
     for (const match of shared.matchAll(/^\s*(--color-[\w-]+:\s*var\(--[\w-]+\));/gm)) {
       for (const sheet of tokenSheets) {

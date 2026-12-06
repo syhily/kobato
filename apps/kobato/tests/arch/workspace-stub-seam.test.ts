@@ -1,8 +1,5 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
-
-const REPO_ROOT = process.cwd()
 
 const SCAN_TREES = ['apps/kobato/tests/unit', 'apps/kobato/tests/snaps'] as const
 
@@ -10,26 +7,7 @@ const CLIENT_SPECIFIER = /(['"`])@kobato\/sdk\/browser\/client\1/
 const ORPC_QUERY_MOCK = /vi\.(?:do[mM]|m)ock\(\s*(?:await\s+import\(\s*)?(['"`])@kobato\/sdk\/browser\/orpc-query\1/
 const QUOTED_ORPC_QUERY_ACCESSOR = /(['"`])orpcQuery\1/
 const ORPC_QUERY_PROPERTY_KEY = /\borpcQuery\s*:/
-
-function walk(dir: string): string[] {
-  const files: string[] = []
-  if (!statSync(dir, { throwIfNoEntry: false })) {
-    return files
-  }
-  for (const entry of readdirSync(dir)) {
-    const fullPath = join(dir, entry)
-    if (statSync(fullPath).isDirectory()) {
-      files.push(...walk(fullPath))
-    } else if (entry.endsWith('.test.ts') || entry.endsWith('.test.tsx')) {
-      files.push(fullPath)
-    }
-  }
-  return files
-}
-
-function repoRelative(file: string): string {
-  return relative(REPO_ROOT, file).replace(/\\/g, '/')
-}
+const TEST_EXTENSIONS: readonly string[] = ['.test.ts', '.test.tsx']
 
 function callArguments(source: string, callee: string): string[] {
   const args: string[] = []
@@ -72,12 +50,13 @@ function fakesOrpcQuery(source: string): boolean {
 
 describe('workspace stub seam', () => {
   it('unit and snaps suites reach the backend through @tests/utils/stub-kobato, never a faked sdk browser client', () => {
+    expectLivePaths([...SCAN_TREES], 'SCAN_TREES')
     const offenders: string[] = []
     for (const tree of SCAN_TREES) {
-      for (const filePath of walk(join(REPO_ROOT, tree))) {
-        const source = readFileSync(filePath, 'utf8')
+      for (const file of walkFiles(tree, { extensions: TEST_EXTENSIONS, missing: 'skip' })) {
+        const source = readRaw(file)
         if (fakesSdkBrowserClient(source) || fakesOrpcQuery(source)) {
-          offenders.push(repoRelative(filePath))
+          offenders.push(file)
         }
       }
     }

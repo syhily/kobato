@@ -1,6 +1,4 @@
-import { REPO_ROOT } from '@kobato/test/repo-root'
-import { importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
-import { existsSync } from 'node:fs'
+import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const UI_ROOT = 'apps/kobato/src/ui/design'
@@ -40,6 +38,7 @@ function isServerSideModule(file: string): boolean {
 
 describe('web direction', () => {
   it('keeps the design system below the product layer: no design module imports a workspace feature, a route, the app lib, or a backend package', () => {
+    expectLivePaths([UI_ROOT], 'UI_ROOT')
     const offenders = walkFiles(UI_ROOT, { extensions: ['.ts', '.tsx'], missing: 'skip' }).flatMap((file) =>
       importSpecifiers(readSource(file))
         .filter((specifier) => {
@@ -63,11 +62,9 @@ describe('web direction', () => {
   })
 
   it('keeps the kobato client tree off the backend: nothing under src but server.ts, server/, and cli.ts imports @kobato/server, @kobato/db, @/server, or the sayaka app', () => {
-    for (const entry of APP_SERVER_SIDE) {
-      expect(existsSync(`${REPO_ROOT}/${entry}`), `${entry} must exist — it is the pinned server-side exception`).toBe(
-        true,
-      )
-    }
+    expectLivePaths([...APP_SERVER_SIDE], 'APP_SERVER_SIDE')
+    expectLivePaths([...CLIENT_TREES], 'CLIENT_TREES')
+    expectLivePaths([APP_SOURCE_ROOT], 'APP_SOURCE_ROOT')
     const appSource = walkFiles(APP_SOURCE_ROOT, { extensions: ['.ts', '.tsx'], missing: 'skip' })
     const serverSide = appSource.filter(isServerSideModule)
     expect(serverSide.length, 'the server-side exception covers real modules').toBeGreaterThan(0)
@@ -87,12 +84,14 @@ describe('web direction', () => {
   })
 
   it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/api/floor/catalog/seo', () => {
+    expectLivePaths([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT], 'the seo-boundary scan roots')
     expect(
       offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT], ['@kobato/api/floor/catalog/seo']),
     ).toEqual([])
   })
 
   it('keeps root route data behind the document shell: no web package module or api browser hook reads useRouteLoaderData', () => {
+    expectLivePaths([UI_ROOT, SDK_BROWSER_ROOT], 'the document-shell scan roots')
     const offenders = [UI_ROOT, SDK_BROWSER_ROOT]
       .flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }))
       .filter((file) => /\buseRouteLoaderData\b/.test(readSource(file)))

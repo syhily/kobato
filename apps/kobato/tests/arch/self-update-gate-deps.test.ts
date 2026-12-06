@@ -1,5 +1,7 @@
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/distribution/self-update-gate'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths } from '@tests/arch/repo-scan'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -27,15 +29,15 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
   let base: string
   const pkgMatch = /^@kobato\/([\w-]+)\/(.*)$/.exec(specifier)
   if (pkgMatch && PACKAGE_SRC_ROOTS[pkgMatch[1]!] !== undefined) {
-    base = resolve(process.cwd(), PACKAGE_SRC_ROOTS[pkgMatch[1]!]!, pkgMatch[2]!)
+    base = resolve(REPO_ROOT, PACKAGE_SRC_ROOTS[pkgMatch[1]!]!, pkgMatch[2]!)
   } else if (specifier.startsWith('.')) {
-    base = resolve(process.cwd(), dirname(fromFile), specifier)
+    base = resolve(REPO_ROOT, dirname(fromFile), specifier)
   } else {
     return null
   }
   for (const candidate of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return toPosix(relative(process.cwd(), candidate))
+      return toPosix(relative(REPO_ROOT, candidate))
     }
   }
   return null
@@ -50,7 +52,7 @@ function importClosure(entry: string): Set<string> {
       continue
     }
     seen.add(file)
-    const source = readFileSync(resolve(process.cwd(), file), 'utf8')
+    const source = readFileSync(resolve(REPO_ROOT, file), 'utf8')
     for (const match of source.matchAll(SPECIFIER)) {
       const resolved = resolveSpecifier(file, match[1]!)
       if (resolved !== null) {
@@ -63,6 +65,8 @@ function importClosure(entry: string): Set<string> {
 
 describe('server/infra/distribution/self-update-gate — zero-side-effect import contract', () => {
   it('never reaches the config, translator or wire-error modules', () => {
+    expectLivePaths([...BANNED], 'BANNED')
+    expectLivePaths(Object.values(PACKAGE_SRC_ROOTS), 'PACKAGE_SRC_ROOTS')
     const closure = importClosure(ENTRY)
 
     expect(closure.size).toBeGreaterThan(3)
@@ -77,7 +81,7 @@ describe('server/infra/distribution/self-update-gate — zero-side-effect import
   })
 
   it('reads the English baseline directly instead of the server translator', () => {
-    const source = readFileSync(resolve(process.cwd(), ENTRY), 'utf8')
+    const source = readFileSync(resolve(REPO_ROOT, ENTRY), 'utf8')
     expect(source).toMatch(
       /import\s*\{[^}]*uiMessagesEnUS[^}]*\}\s*from\s*'@kobato\/api\/floor\/i18n\/messages\/ui\/en-US/,
     )

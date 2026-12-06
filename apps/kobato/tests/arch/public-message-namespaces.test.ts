@@ -2,13 +2,15 @@ import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const REPO_ROOT = process.cwd()
-const APP_SRC = join(REPO_ROOT, 'apps/sayaka/src')
+const APP_ENTRY = 'apps/sayaka/src/root.tsx'
+
+const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
 const PUBLIC_ENTRY_DIRS = ['apps/sayaka/src/routes'] as const
 
@@ -23,17 +25,6 @@ const DECLARED_WORKSPACE_KEYS: Record<string, readonly string[]> = {
 }
 
 const CATALOG_KEYS = new Set(Object.keys(uiMessagesEnUS))
-
-function listSources(dir: string, out: string[]): void {
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) {
-      listSources(path, out)
-    } else if (/\.(ts|tsx)$/.test(path)) {
-      out.push(path)
-    }
-  }
-}
 
 function valueSpecifiers(source: string): string[] {
   const specifiers: string[] = []
@@ -57,33 +48,27 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
   if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
     return null
   }
-  return resolveWorkspaceSpecifier(fromFile, specifier)
-}
-
-function repoRelative(file: string): string {
-  return relative(REPO_ROOT, file).replace(/\\/g, '/')
+  const resolved = resolveWorkspaceSpecifier(join(REPO_ROOT, fromFile), specifier)
+  return resolved === null ? null : relative(REPO_ROOT, resolved).replaceAll('\\', '/')
 }
 
 function collectPublicGraph(): Map<string, string> {
-  const entries: string[] = [join(APP_SRC, 'root.tsx')]
+  const entries: string[] = [APP_ENTRY]
   for (const dir of PUBLIC_ENTRY_DIRS) {
-    const files: string[] = []
-    listSources(join(REPO_ROOT, dir), files)
-    entries.push(...files)
+    entries.push(...walkFiles(dir, { extensions: SCANNED_EXTENSIONS }))
   }
 
   const reached = new Map<string, string>()
   const queue = [...entries]
   while (queue.length > 0) {
-    const file = queue.pop()!
-    const rel = repoRelative(file)
-    if (reached.has(file) || SERVER_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
+    const rel = queue.pop()!
+    if (reached.has(rel) || SERVER_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
       continue
     }
-    const source = readFileSync(file, 'utf8')
-    reached.set(file, source)
+    const source = readRaw(rel)
+    reached.set(rel, source)
     for (const specifier of valueSpecifiers(source)) {
-      const resolved = resolveSpecifier(file, specifier)
+      const resolved = resolveSpecifier(rel, specifier)
       if (resolved !== null && !reached.has(resolved)) {
         queue.push(resolved)
       }
@@ -106,8 +91,7 @@ function referencedMessageKeys(source: string): string[] {
 describe('public message namespaces', () => {
   it('never references a workspace-only message key from sayaka’s public module graph', () => {
     const offenders: string[] = []
-    for (const [file, source] of collectPublicGraph()) {
-      const rel = repoRelative(file)
+    for (const [rel, source] of collectPublicGraph()) {
       const declared = DECLARED_WORKSPACE_KEYS[rel] ?? []
       for (const key of referencedMessageKeys(source)) {
         if (!isPublicMessageKey(key) && !declared.includes(key)) {
@@ -119,8 +103,9 @@ describe('public message namespaces', () => {
   })
 
   it('pins the declared workspace keys to the files that still reference them', () => {
+    expectLivePaths(Object.keys(DECLARED_WORKSPACE_KEYS), 'DECLARED_WORKSPACE_KEYS')
     for (const [rel, keys] of Object.entries(DECLARED_WORKSPACE_KEYS)) {
-      const source = readFileSync(join(REPO_ROOT, rel), 'utf8')
+      const source = readRaw(rel)
       expect(
         referencedMessageKeys(source)
           .filter((key) => !isPublicMessageKey(key))
