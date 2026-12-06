@@ -73,7 +73,7 @@ catalog:
   '@tailwindcss/node': ^4.3.5
   '@tailwindcss/oxide': ^4.3.5
   '@tailwindcss/vite': ^4.3.5
-  '@tanstack/react-query': ^5.108.5
+  '@tanstack/react-query': ^5.108.6
   '@testing-library/dom': ^10.4.2
   '@testing-library/jest-dom': ^8.0.0
   '@testing-library/react': ^16.3.3

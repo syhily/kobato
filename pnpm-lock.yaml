@@ -382,8 +382,8 @@ catalogs:
       specifier: ^4.3.5
       version: 4.3.5
     '@tanstack/react-query':
-      specifier: ^5.108.5
-      version: 5.108.5
+      specifier: ^5.108.6
+      version: 5.108.6
     '@testing-library/jest-dom':
       specifier: ^8.0.0
       version: 8.0.0
@@ -860,7 +860,7 @@ importers:
         version: 2.0.0-beta.55
       '@orpc/tanstack-query':
         specifier: 'catalog:'
-        version: 2.0.0-beta.55(@tanstack/query-core@5.108.5)
+        version: 2.0.0-beta.55(@tanstack/query-core@5.108.6)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.2
@@ -881,7 +881,7 @@ importers:
         version: 4.3.5
       '@tanstack/react-query':
         specifier: 'catalog:'
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        version: 5.108.6(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -1037,7 +1037,7 @@ importers:
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@7.0.2)
       '@tanstack/react-query':
         specifier: 'catalog:'
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        version: 5.108.6(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/react':
         specifier: 'catalog:'
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1519,10 +1519,10 @@ importers:
         version: 2.0.0-beta.55
       '@orpc/tanstack-query':
         specifier: 'catalog:'
-        version: 2.0.0-beta.55(@tanstack/query-core@5.108.5)
+        version: 2.0.0-beta.55(@tanstack/query-core@5.108.6)
       '@tanstack/react-query':
         specifier: 'catalog:'
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        version: 5.108.6(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -1627,7 +1627,7 @@ importers:
         version: 2.0.0-beta.55
       '@orpc/experimental-cache':
         specifier: 'catalog:'
-        version: 2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.5))(@tanstack/query-core@5.108.5)
+        version: 2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.6))(@tanstack/query-core@5.108.6)
       '@orpc/opentelemetry':
         specifier: 'catalog:'
         version: 2.0.0-beta.55(@opentelemetry/api@1.10.0)(@opentelemetry/instrumentation@0.302.0(@opentelemetry/api@1.10.0))
@@ -1825,7 +1825,7 @@ importers:
         version: 3.1.2(@opentelemetry/api@1.10.0)
       '@tanstack/react-query':
         specifier: 'catalog:'
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        version: 5.108.6(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2)
@@ -4566,11 +4566,11 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/query-core@5.108.5':
-    resolution: {integrity: sha512-jdRxvdXnM+BnmwRtKUjeSeML/Tqi/Nwe4tzMe9OtnQAZNGDe3fi2W2OeC3Tj1v77o5BtOEJQgjMKXVz+OOxKFQ==}
+  '@tanstack/query-core@5.108.6':
+    resolution: {integrity: sha512-HvF8gQzWHTd3rSQcY/0wa11qeeCXSd5AOiqzJGiE6tSnA81Y61/aEgt9j94FcBPscMNof+ViDnWPBCOOrxW2fw==}
 
-  '@tanstack/react-query@5.108.5':
-    resolution: {integrity: sha512-LdEDnALG7eaWKJ0qkkdU9RsT7DCsy4p4yepOsGbXETfiwI/mXQej3kwuFBQNDN5iJSC8gpmJB+JBI7nhCPooeg==}
+  '@tanstack/react-query@5.108.6':
+    resolution: {integrity: sha512-kPEd8Vx2KoF80G7PhIdTJ3FHGGLtg9lUgIH4E92HlxCCIit8sa3GuKejEo4V2jezU7ebv3rmRuKMinAYXz+jPA==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -6733,11 +6733,11 @@ packages:
     resolution: {integrity: sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA==}
     engines: {node: '>=14.0.0'}
 
-  tldts-core@7.6.5:
-    resolution: {integrity: sha512-dcPNRMXwCKhW3IEuq3Z+plhj5O47f0YnAT66YG1TlYcha3pMySDOKI8ywUJI2QNpOWLRAzAVrNuZD3qzDeK+IQ==}
+  tldts-core@7.6.6:
+    resolution: {integrity: sha512-WcgEuYSUY9eVtmGxUBFaKiTsjagUcZnyJJQMcP8db+s4jVItviIr6xScEoXHYrncORvePkWp+1r2jINTAJ/v4g==}
 
-  tldts@7.6.5:
-    resolution: {integrity: sha512-S0E8vCrjPG/ZkkCcE+7j8lgTmTUlhMqEGJ00mnYA4xZs5UY1sVfj2Vhh9X3vL4r2aW09/Okx7T43iBb0CbJykA==}
+  tldts@7.6.6:
+    resolution: {integrity: sha512-adv1gIMp9hXM1LDU2qSVPNvU40sORbc3GFqxN8cyc/dIqEIyOyCrdUu/rTRtnajqbIJtOHcq7To5roZvMymKxw==}
     hasBin: true
 
   topojson-client@3.1.0:
@@ -8685,7 +8685,7 @@ snapshots:
       '@orpc/shared': 2.0.0-beta.55
       '@standard-schema/spec': 1.1.0
 
-  '@orpc/experimental-cache@2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.5))(@tanstack/query-core@5.108.5)':
+  '@orpc/experimental-cache@2.0.0-beta.55(@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.6))(@tanstack/query-core@5.108.6)':
     dependencies:
       '@orpc/client': 2.0.0-beta.55
       '@orpc/experimental-lock': 2.0.0-beta.55
@@ -8693,8 +8693,8 @@ snapshots:
       '@orpc/shared': 2.0.0-beta.55
       '@standard-server/core': 0.16.0
     optionalDependencies:
-      '@orpc/tanstack-query': 2.0.0-beta.55(@tanstack/query-core@5.108.5)
-      '@tanstack/query-core': 5.108.5
+      '@orpc/tanstack-query': 2.0.0-beta.55(@tanstack/query-core@5.108.6)
+      '@tanstack/query-core': 5.108.6
     transitivePeerDependencies:
       - crossws
       - fastify
@@ -8768,13 +8768,13 @@ snapshots:
       '@standard-server/shared': 0.16.0
       type-fest: 5.10.0
 
-  '@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.5)':
+  '@orpc/tanstack-query@2.0.0-beta.55(@tanstack/query-core@5.108.6)':
     dependencies:
       '@orpc/client': 2.0.0-beta.55
       '@orpc/contract': 2.0.0-beta.55
       '@orpc/openapi': 2.0.0-beta.55
       '@orpc/shared': 2.0.0-beta.55
-      '@tanstack/query-core': 5.108.5
+      '@tanstack/query-core': 5.108.6
     transitivePeerDependencies:
       - '@scalar/api-reference'
       - '@types/swagger-ui'
@@ -9538,11 +9538,11 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
-  '@tanstack/query-core@5.108.5': {}
+  '@tanstack/query-core@5.108.6': {}
 
-  '@tanstack/react-query@5.108.5(@types/react@19.3.3)(react@19.3.1)':
+  '@tanstack/react-query@5.108.6(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.5
+      '@tanstack/query-core': 5.108.6
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
@@ -11376,11 +11376,11 @@ snapshots:
 
   tinyrainbow@3.2.1: {}
 
-  tldts-core@7.6.5: {}
+  tldts-core@7.6.6: {}
 
-  tldts@7.6.5:
+  tldts@7.6.6:
     dependencies:
-      tldts-core: 7.6.5
+      tldts-core: 7.6.6
 
   topojson-client@3.1.0:
     dependencies:
@@ -11388,7 +11388,7 @@ snapshots:
 
   tough-cookie@6.1.0:
     dependencies:
-      tldts: 7.6.5
+      tldts: 7.6.6
 
   tr46@7.0.0:
     dependencies:

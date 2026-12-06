@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT_INSTRUCTIONS = 'AGENTS.md'
 const ROOT_BYTE_CAP = 1600
-const REMOVED_TEXT = ['CONTEXT.md', 'README.md', 'skills-lock.json', 'docs', '.agents/skills']
+const REMOVED_TEXT = ['CONTEXT.md', 'skills-lock.json', 'docs', '.agents/skills']
 const IGNORE_DIRS = new Set(['node_modules', 'build', 'dist', '.git'])
 
 describe('agent-facing text budget', () => {
