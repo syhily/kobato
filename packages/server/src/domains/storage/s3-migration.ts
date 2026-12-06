@@ -30,6 +30,7 @@ import { decryptIfNeeded, encryptIfNeeded } from '@kobato/server/infra/crypto/se
 import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { isSameAssetsStorageTarget } from '@kobato/server/infra/storage/assets-storage-config'
 import {
   createS3BackendFromConfig,
   validateS3Config,
@@ -244,7 +245,7 @@ export async function startStorageMigration(db: Database, input: StartMigrationI
       const candidate: S3TargetConfig = { ...input.config, enabled: true }
       if (s3Active) {
         direction = 's3-to-s3'
-        if (sameS3Target(currentStorage, candidate)) {
+        if (isSameAssetsStorageTarget(currentStorage, candidate)) {
           throw new DomainError('BAD_REQUEST', descriptorFor('storage.error.targetSame'))
         }
       } else {
@@ -330,16 +331,6 @@ export async function resumeStorageMigration(db: Database): Promise<StorageMigra
     readSourceConfig(row) ?? (row.direction === 'local-to-s3' ? null : requireSettingsSection('assets').storage)
   launch(db, row.direction, sourceConfig, readTargetConfig(row), row.cursor, handle)
   return rowToStatus(await readRow(db))
-}
-
-function sameS3Target(a: S3TargetConfig, b: S3TargetConfig): boolean {
-  return (
-    a.endpoint === b.endpoint &&
-    a.region === b.region &&
-    a.bucket === b.bucket &&
-    a.accessKeyId === b.accessKeyId &&
-    a.forcePathStyle === b.forcePathStyle
-  )
 }
 
 function launch(

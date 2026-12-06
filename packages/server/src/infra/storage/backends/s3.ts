@@ -14,6 +14,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
+import { ASSETS_STORAGE_TARGET_KEYS } from '@kobato/server/infra/storage/assets-storage-config'
 import { MAX_OBJECT_BUFFER_SIZE, StorageObjectNotFound } from '@kobato/server/infra/storage/backend'
 import { cacheControlForVisibility } from '@kobato/server/infra/storage/key-policy'
 import { createHash } from 'node:crypto'
@@ -64,13 +65,9 @@ interface CachedClient {
 
 let s3CachedClient: CachedClient | undefined
 
-function fingerprintFor(storage: S3StorageConfig): string {
+export function fingerprintFor(storage: S3StorageConfig): string {
   return JSON.stringify({
-    endpoint: storage.endpoint,
-    region: storage.region,
-    bucket: storage.bucket,
-    accessKeyId: storage.accessKeyId,
-    forcePathStyle: storage.forcePathStyle,
+    ...Object.fromEntries(ASSETS_STORAGE_TARGET_KEYS.map((key): [string, unknown] => [key, storage[key]])),
     secretFingerprint: storage.secretAccessKey === '' ? '<empty>' : 'present',
   })
 }

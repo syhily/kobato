@@ -31,6 +31,21 @@ export const brandingObjectRef = z.object({
   driver: z.enum(['s3', 'local']).default('s3'),
 })
 
+export const assetsStorageSchema = z.object({
+  enabled: coerceBoolean,
+  endpoint: z.union([z.literal(''), z.url()]),
+  region: z.string().trim().max(60),
+  bucket: z.string().trim().max(120),
+  accessKeyId: z.string().trim().max(255),
+  secretAccessKey: z.string().trim().max(512).optional(),
+  forcePathStyle: coerceBoolean,
+  urlTemplate: z.string().trim().max(500),
+})
+
+export type AssetsStorageSettings = z.output<typeof assetsStorageSchema>
+
+export type AssetsStorageKey = keyof AssetsStorageSettings
+
 export const assetsSchema = z
   .object({
     asset: z.object({
@@ -42,16 +57,7 @@ export const assetsSchema = z
         .regex(/^[a-z0-9.-]+$/i, assetsValidationMessages.bucketName),
       scheme: z.enum(['http', 'https']),
     }),
-    storage: z.object({
-      enabled: coerceBoolean,
-      endpoint: z.union([z.literal(''), z.url()]),
-      region: z.string().trim().max(60),
-      bucket: z.string().trim().max(120),
-      accessKeyId: z.string().trim().max(255),
-      secretAccessKey: z.string().trim().max(512).optional(),
-      forcePathStyle: coerceBoolean,
-      urlTemplate: z.string().trim().max(500),
-    }),
+    storage: assetsStorageSchema,
     upload: z.object({
       maxBytes: z.coerce
         .number()

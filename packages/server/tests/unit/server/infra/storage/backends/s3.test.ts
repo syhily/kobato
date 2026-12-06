@@ -216,6 +216,39 @@ describe('storage/backends/s3 — client cache', () => {
   })
 })
 
+describe('storage/backends/s3 — fingerprintFor', () => {
+  async function importFingerprint() {
+    vi.resetModules()
+    const mod = await import('@kobato/server/infra/storage/backends/s3')
+    return mod.fingerprintFor
+  }
+
+  const config = {
+    enabled: true,
+    endpoint: 'https://s3.example.com',
+    region: 'auto',
+    bucket: 'kobato-test',
+    accessKeyId: 'AKIA-TEST',
+    secretAccessKey: 'secret-test',
+    forcePathStyle: false,
+    urlTemplate: '',
+  }
+
+  it('serializes the five target keys in order with the secret reduced to presence', async () => {
+    const fingerprintFor = await importFingerprint()
+    expect(fingerprintFor(config)).toBe(
+      '{"endpoint":"https://s3.example.com","region":"auto","bucket":"kobato-test","accessKeyId":"AKIA-TEST","forcePathStyle":false,"secretFingerprint":"present"}',
+    )
+  })
+
+  it('marks an empty secret as <empty> and keeps the key order stable', async () => {
+    const fingerprintFor = await importFingerprint()
+    expect(fingerprintFor({ ...config, secretAccessKey: '', forcePathStyle: true })).toBe(
+      '{"endpoint":"https://s3.example.com","region":"auto","bucket":"kobato-test","accessKeyId":"AKIA-TEST","forcePathStyle":true,"secretFingerprint":"<empty>"}',
+    )
+  })
+})
+
 describe('storage/backends/s3 — exists', () => {
   it('returns true when HeadObject resolves', async () => {
     const backend = await importBackend()

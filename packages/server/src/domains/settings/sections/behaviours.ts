@@ -17,6 +17,10 @@ import { observabilityWriteSchema } from '@kobato/server/domains/settings/sectio
 import { isRecord } from '@kobato/server/domains/settings/services/section-patch'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import {
+  isStructuralAssetsStorageChange,
+  mergeAssetsStoragePatch,
+} from '@kobato/server/infra/storage/assets-storage-config'
 import { validateS3Config } from '@kobato/server/infra/storage/backends/s3'
 import z from 'zod'
 
@@ -106,26 +110,9 @@ async function assertAssetsStoragePatchAllowed(
 
   const current = getBlogSettingsBundleSync()?.assets?.storage
   const patch = payload.storage
-  const merged = {
-    enabled: typeof patch.enabled === 'boolean' ? patch.enabled : (current?.enabled ?? false),
-    endpoint: typeof patch.endpoint === 'string' ? patch.endpoint : (current?.endpoint ?? ''),
-    region: typeof patch.region === 'string' ? patch.region : (current?.region ?? ''),
-    bucket: typeof patch.bucket === 'string' ? patch.bucket : (current?.bucket ?? ''),
-    accessKeyId: typeof patch.accessKeyId === 'string' ? patch.accessKeyId : (current?.accessKeyId ?? ''),
-    secretAccessKey:
-      typeof patch.secretAccessKey === 'string' ? patch.secretAccessKey : (current?.secretAccessKey ?? ''),
-    forcePathStyle:
-      typeof patch.forcePathStyle === 'boolean' ? patch.forcePathStyle : (current?.forcePathStyle ?? false),
-    urlTemplate: typeof patch.urlTemplate === 'string' ? patch.urlTemplate : (current?.urlTemplate ?? ''),
-  }
+  const merged = mergeAssetsStoragePatch(current, patch)
   if (current?.enabled === true) {
-    const structuralChange =
-      merged.enabled !== current.enabled ||
-      merged.endpoint !== current.endpoint ||
-      merged.region !== current.region ||
-      merged.bucket !== current.bucket ||
-      merged.forcePathStyle !== current.forcePathStyle
-    if (structuralChange) {
+    if (isStructuralAssetsStorageChange(merged, current)) {
       throw new DomainError('BAD_REQUEST', descriptorFor('admin.settings.assets.error.storageConfigLocked'))
     }
     if (
