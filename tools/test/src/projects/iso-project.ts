@@ -1,7 +1,4 @@
-import { REPO_ROOT } from '@kobato/test/repo-root'
-import { vitestTestBase } from '@kobato/test/vitest.base'
-import { testDefine } from '@kobato/test/vitest.define'
-import { configDefaults, defineConfig } from 'vitest/config'
+import { testProject } from '@kobato/test/projects/test-project'
 
 type IsoProjectOptions = {
   name: string
@@ -16,19 +13,12 @@ export function isoTestGlob(tree: string): string {
 }
 
 export function isoProject(options: IsoProjectOptions) {
-  return defineConfig({
-    root: REPO_ROOT,
-    resolve: { tsconfigPaths: true },
-    define: testDefine,
-    test: {
-      ...vitestTestBase,
-      name: options.name,
-      isolate: true,
-      include: [isoTestGlob(options.tree)],
-      exclude: [...configDefaults.exclude],
-      setupFiles: options.setupFiles,
-      ...(options.testTimeout === undefined ? {} : { testTimeout: options.testTimeout }),
-      ...(options.hookTimeout === undefined ? {} : { hookTimeout: options.hookTimeout }),
-    },
+  return testProject({
+    name: options.name,
+    isolate: true,
+    include: [isoTestGlob(options.tree)],
+    setupFiles: options.setupFiles,
+    ...(options.testTimeout === undefined ? {} : { testTimeout: options.testTimeout }),
+    ...(options.hookTimeout === undefined ? {} : { hookTimeout: options.hookTimeout }),
   })
 }

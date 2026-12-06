@@ -1,10 +1,10 @@
-import { expectLivePaths } from '@tests/arch/repo-scan'
 import {
   applyAllowlist,
   scanI18nLiterals,
   scanSourceForI18nLiterals,
   type ScanAllowlistEntry,
-} from '@tests/utils/i18n-literals'
+} from '@tests/arch/i18n-literals'
+import { expectLivePaths } from '@tests/arch/repo-scan'
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

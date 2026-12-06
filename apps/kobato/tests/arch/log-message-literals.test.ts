@@ -2,7 +2,7 @@ import {
   scanLogMessages,
   scanSourceForLogMessages,
   type LogMessageAllowlistEntry,
-} from '@kobato/test/log-message-literals'
+} from '@tests/arch/log-message-literals'
 import { describe, expect, it } from 'vitest'
 
 const ALLOWLIST: readonly LogMessageAllowlistEntry[] = [
