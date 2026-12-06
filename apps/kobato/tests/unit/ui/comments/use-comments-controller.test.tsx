@@ -163,7 +163,6 @@ describe('ui/admin/comments/useCommentsController hook', () => {
       () => {
         const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial })
         const controller = useCommentsController({
-          filters: pills.filters,
           dispatch: pills.dispatch,
           queryInput: pills.queryInput<CommentsFilterQuery>(),
           intents,
@@ -233,7 +232,6 @@ describe('ui/admin/comments/useCommentsController hook', () => {
       () => {
         const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
         return useCommentsController({
-          filters: pills.filters,
           dispatch: pills.dispatch,
           queryInput: pills.queryInput<CommentsFilterQuery>(),
           intents,

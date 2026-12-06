@@ -4,38 +4,26 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render as rtlRender } from '@testing-library/react'
+import { act, render as rtlRender, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { installStubKobato } from '@tests/utils/stub-kobato'
-import { useEffect, useState } from 'react'
-import { createMemoryRouter, RouterProvider, useSearchParams } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
-const { parseCommentFiltersFromSearchParams, useCommentsController } =
-  await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
-
-const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
+import { useEffect } from 'react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { describe, expect, it } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 
-type Pills = ReturnType<typeof useFilterPills<CommentFilterFieldKey>>
-type Controller = ReturnType<typeof useCommentsController>
-type Sink = { current: { pills: Pills; controller: Controller } | null }
+const { buildCommentFilterFields, commentFiltersUrlCodec } = await import('@/ui/comments/filter-fields')
+const { useFilterPillsUrl } = await import('@/ui/design/lib/use-filter-pills-url')
 
-function Harness({ sinkRef }: { sinkRef: Sink }) {
-  const [searchParams] = useSearchParams()
-  const [initial] = useState(() => parseCommentFiltersFromSearchParams(searchParams, tZhCN))
-  const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial })
-  const controller = useCommentsController({
-    filters: pills.filters,
-    dispatch: pills.dispatch,
-    queryInput: pills.queryInput(),
-    intents: { edit: () => undefined, reply: () => undefined, editUser: () => undefined },
-  })
+const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
+
+type Pills = ReturnType<typeof useFilterPillsUrl<CommentFilterFieldKey>>
+
+function Probe({ sinkRef }: { sinkRef: { current: Pills | null } }) {
+  const pills = useFilterPillsUrl({ fields: COMMENT_FILTER_FIELDS, codec: commentFiltersUrlCodec })
   useEffect(() => {
-    sinkRef.current = { pills, controller }
+    sinkRef.current = pills
   })
   return null
 }
@@ -57,8 +45,8 @@ function setup(initialPath: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
   })
-  const sink: Sink = { current: null }
-  const router = createMemoryRouter([{ path: '*', element: <Harness sinkRef={sink} /> }], {
+  const sink: { current: Pills | null } = { current: null }
+  const router = createMemoryRouter([{ path: '*', element: <Probe sinkRef={sink} /> }], {
     initialEntries: [initialPath],
   })
   const render = (ui: ReactElement) =>
@@ -71,35 +59,29 @@ function setup(initialPath: string) {
   return { router, sink }
 }
 
-const settleUrlSync = () => act(async () => vi.advanceTimersByTimeAsync(400))
+const flush = () =>
+  act(async () => {
+    await Promise.resolve()
+  })
 
-beforeEach(() => {
-  vi.useFakeTimers()
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
-
-describe('useCommentsController URL sync', () => {
-  it('Back restores the previous filters and the debounced write-back does not overwrite the popped URL', async () => {
+describe('useFilterPillsUrl + commentFiltersUrlCodec', () => {
+  it('Back restores the previous filters and the write-back does not overwrite the popped URL', async () => {
     const { router, sink } = setup('/comments')
     await act(async () => {
       await router.navigate('/comments')
     })
 
     act(() => {
-      sink.current!.pills.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审核' })
+      sink.current!.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审核' })
     })
-    await settleUrlSync()
-    expect(router.state.location.search).toBe('?status=pending')
+    await waitFor(() => expect(router.state.location.search).toBe('?status=pending'))
 
     await act(async () => {
       await router.navigate(-1)
     })
     expect(router.state.location.search).toBe('')
-    expect(sink.current!.pills.filters).toEqual([])
-    await settleUrlSync()
+    expect(sink.current!.filters).toEqual([])
+    await flush()
     expect(router.state.location.search).toBe('')
   })
 
@@ -107,34 +89,32 @@ describe('useCommentsController URL sync', () => {
     const { router, sink } = setup('/comments')
 
     act(() => {
-      sink.current!.pills.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审核' })
+      sink.current!.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审核' })
     })
-    await settleUrlSync()
-    expect(router.state.location.search).toBe('?status=pending')
+    await waitFor(() => expect(router.state.location.search).toBe('?status=pending'))
 
     await act(async () => {
       await router.navigate('/comments')
     })
     act(() => {
-      sink.current!.pills.dispatch({ type: 'addFilter', field: 'status', value: 'approved', label: '已审核' })
+      sink.current!.dispatch({ type: 'addFilter', field: 'status', value: 'approved', label: '已审核' })
     })
-    await settleUrlSync()
-    expect(router.state.location.search).toBe('?status=approved')
+    await waitFor(() => expect(router.state.location.search).toBe('?status=approved'))
 
     await act(async () => {
       await router.navigate(-1)
     })
     expect(router.state.location.search).toBe('?status=pending')
-    expect(sink.current!.pills.filters).toEqual([{ field: 'status', value: 'pending', label: '待审核' }])
-    await settleUrlSync()
+    expect(sink.current!.filters).toEqual([{ field: 'status', value: 'pending', label: '待审核' }])
+    await flush()
     expect(router.state.location.search).toBe('?status=pending')
   })
 
   it('keeps the URL-seeded filters from a shared link (mount seeding preserved)', async () => {
     const { router, sink } = setup('/comments?status=approved')
-    expect(sink.current!.pills.filters).toEqual([{ field: 'status', value: 'approved', label: '已审核' }])
-    await settleUrlSync()
+    expect(sink.current!.filters).toEqual([{ field: 'status', value: 'approved', label: '已审核' }])
+    await flush()
     expect(router.state.location.search).toBe('?status=approved')
-    expect(sink.current!.pills.filters).toHaveLength(1)
+    expect(sink.current!.filters).toHaveLength(1)
   })
 })

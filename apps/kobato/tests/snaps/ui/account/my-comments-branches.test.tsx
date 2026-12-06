@@ -83,11 +83,11 @@ function makeItem(overrides: Partial<MyCommentItem> = {}): MyCommentItem {
 
 const CURRENT_USER = { id: 'u1', name: 'Alice', email: 'alice@example.com' }
 
-function renderMy(props: Partial<Parameters<typeof MyCommentsView>[0]> = {}) {
+function renderMy(props: Partial<Parameters<typeof MyCommentsView>[0]> = {}, search = '') {
   return stableHtml(
     renderInRouter(
-      <MyCommentsView status="all" q="" entity={null} entityOptions={[]} currentUser={CURRENT_USER} {...props} />,
-      '/admin/me/comments',
+      <MyCommentsView entityOptions={[]} currentUser={CURRENT_USER} {...props} />,
+      `/admin/me/comments${search}`,
     ),
   )
 }
@@ -298,12 +298,10 @@ describe('snapshot: MyCommentsView render branches', () => {
     queryMocks.infinite.data = {
       pages: [{ items: [makeItem({ id: '11' })], total: 1, hasMore: false }],
     }
-    const html = renderMy({
-      status: 'pending',
-      q: 'hello',
-      entity: 'post:1',
-      entityOptions: [{ value: 'post:1', label: 'Pinned Post' }],
-    })
+    const html = renderMy(
+      { entityOptions: [{ value: 'post:1', label: 'Pinned Post' }] },
+      '?status=pending&q=hello&entity=post:1',
+    )
     expect(html).toContain('待审')
     expect(html).toContain('清除')
     expect(html).toContain('data-slot="my-comment-row"')
@@ -327,10 +325,7 @@ describe('snapshot: MyCommentsView render branches', () => {
     queryMocks.infinite.data = {
       pages: [{ items: [makeItem({ id: '13' })], total: 1, hasMore: false }],
     }
-    const html = renderMy({
-      entity: 'post:missing',
-      entityOptions: [{ value: 'post:1', label: 'Known Post' }],
-    })
+    const html = renderMy({ entityOptions: [{ value: 'post:1', label: 'Known Post' }] }, '?entity=post:33')
     expect(html).toContain('文章')
     expect(html).toContain('data-slot="my-comment-row"')
   })

@@ -1,8 +1,8 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
@@ -14,14 +14,8 @@ import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEn
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
-import {
-  buildPostFilterFields,
-  postFiltersFromSearch,
-  postFiltersToSearch,
-  type PostsFilterQuery,
-  syncPostFiltersFromUrl,
-} from '@/ui/posts/filter-fields'
+import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
+import { buildPostFilterFields, postFiltersUrlCodec, type PostsFilterQuery } from '@/ui/posts/filter-fields'
 import { PostRow } from '@/ui/posts/PostRow'
 
 const SORT_OPTIONS = [
@@ -54,26 +48,10 @@ export function PostsView() {
     [categoriesData, tagsData, usersData, t],
   )
 
-  const { search } = useLocation()
-  const [initialFilters] = useState(() => postFiltersFromSearch(search, t))
-  const pills = useFilterPills({ fields, initial: initialFilters })
+  const pills = useFilterPillsUrl({ fields, codec: postFiltersUrlCodec })
 
   const [sortBy, setSortBy] = useState<'publishedAt' | 'updatedAt'>('publishedAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
-
-  const [lastSearch, setLastSearch] = useState(search)
-  if (search !== lastSearch) {
-    setLastSearch(search)
-    syncPostFiltersFromUrl(pills.filters, pills.dispatch, search, t)
-  }
-
-  const navigate = useNavigate()
-  useEffect(() => {
-    const nextSearch = postFiltersToSearch(pills.filters, search)
-    if (nextSearch !== null) {
-      void navigate({ search: nextSearch }, { replace: true })
-    }
-  }, [pills.filters, search, navigate])
 
   const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
     namespace: orpcQuery.admin.posts.list,
@@ -102,48 +80,43 @@ export function PostsView() {
               {t('admin.posts.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
             </>
           }
+          filters={{ bar: filterBar, expanded: pills.hasFilters }}
         >
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {!pills.hasFilters && filterBar}
-
-            <Select
-              items={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}
-              value={sortValue}
-              onValueChange={(value) => {
-                if (!value) {
-                  return
-                }
-                const dashIdx = value.indexOf('-')
-                const rawSortBy = value.slice(0, dashIdx)
-                const rawSortOrder = value.slice(dashIdx + 1)
-                if (
-                  (rawSortBy === 'publishedAt' || rawSortBy === 'updatedAt') &&
-                  (rawSortOrder === 'asc' || rawSortOrder === 'desc')
-                ) {
-                  setSortBy(rawSortBy)
-                  setSortOrder(rawSortOrder)
-                }
-              }}
-            >
-              <SelectTrigger variant="button-outline">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SORT_OPTIONS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {t(item.labelId)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button type="button" size="sm" render={<Link to="/editor/post/new" />}>
-              <PlusIcon data-icon />
-              {t('admin.posts.new')}
-            </Button>
-          </div>
+          <Select
+            items={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}
+            value={sortValue}
+            onValueChange={(value) => {
+              if (!value) {
+                return
+              }
+              const dashIdx = value.indexOf('-')
+              const rawSortBy = value.slice(0, dashIdx)
+              const rawSortOrder = value.slice(dashIdx + 1)
+              if (
+                (rawSortBy === 'publishedAt' || rawSortBy === 'updatedAt') &&
+                (rawSortOrder === 'asc' || rawSortOrder === 'desc')
+              ) {
+                setSortBy(rawSortBy)
+                setSortOrder(rawSortOrder)
+              }
+            }}
+          >
+            <SelectTrigger variant="button-outline">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SORT_OPTIONS.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {t(item.labelId)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button type="button" size="sm" render={<Link to="/editor/post/new" />}>
+            <PlusIcon data-icon />
+            {t('admin.posts.new')}
+          </Button>
         </AdminListPage.Header>
-
-        {pills.hasFilters && filterBar}
 
         <AdminListPage.Body>
           {isLoading ? (

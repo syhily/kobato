@@ -77,9 +77,6 @@ function makeMyComment(overrides: Partial<MyCommentItem> = {}): MyCommentItem {
 const currentUser = { id: 'user-1', name: 'Alice', email: 'alice@example.com' }
 
 const defaultProps = {
-  status: 'all' as const,
-  q: '',
-  entity: null,
   entityOptions: [],
   currentUser,
 }

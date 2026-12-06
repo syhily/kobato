@@ -1,5 +1,3 @@
-import type { MyCommentsStatus } from '@kobato/api/contracts/account/comments'
-
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { orpc } from '@kobato/sdk/browser/client'
 import { data, useOutletContext } from 'react-router'
@@ -12,23 +10,10 @@ import type { Route } from './+types/comments'
 
 export const meta = titleMeta('meta.title.admin.myComments')
 
-function isMyCommentsStatus(value: string): value is MyCommentsStatus {
-  return value === 'all' || value === 'pending' || value === 'deleteRequested' || value === 'deleted'
-}
-
-function parseStatus(raw: string | null): MyCommentsStatus {
-  if (raw && isMyCommentsStatus(raw)) {
-    return raw
-  }
-  return 'all'
-}
-
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   const boot = await awaitRootBootstrap()
   requireRoleFromBootstrap(boot, 'visitor', { pathname: new URL(request.url).pathname })
   const url = new URL(request.url)
-  const status = parseStatus(url.searchParams.get('status'))
-  const q = (url.searchParams.get('q') ?? '').trim()
   const entity = parseCommentEntity(url.searchParams.get('entity'))
   const entityValue = entity ? serializeCommentEntity(entity) : null
 
@@ -42,12 +27,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     }
   }
 
-  return data({
-    status,
-    q,
-    entity: entityValue,
-    entityOptions,
-  })
+  return data({ entityOptions })
 }
 
 export default function WpAdminMyCommentsRoute({ loaderData }: Route.ComponentProps) {

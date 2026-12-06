@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
-import { parseCommentFiltersFromSearchParams as parseCommentFilters } from '@/ui/comments/use-comments-controller'
+import { parseCommentFiltersFromSearchParams as parseCommentFilters } from '@/ui/comments/filter-fields'
 
 const parseCommentFiltersFromSearchParams = (params: URLSearchParams) => parseCommentFilters(params, tZhCN)
 

@@ -48,18 +48,13 @@ export function PagesView() {
               {t('admin.pages.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
             </>
           }
+          filters={{ bar: filterBar, expanded: pills.hasFilters }}
         >
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {!pills.hasFilters && filterBar}
-
-            <Button type="button" size="sm" render={<Link to="/editor/page/new" />}>
-              <PlusIcon data-icon />
-              {t('admin.pages.new')}
-            </Button>
-          </div>
+          <Button type="button" size="sm" render={<Link to="/editor/page/new" />}>
+            <PlusIcon data-icon />
+            {t('admin.pages.new')}
+          </Button>
         </AdminListPage.Header>
-
-        {pills.hasFilters && filterBar}
 
         <AdminListPage.Body>
           {isLoading ? (

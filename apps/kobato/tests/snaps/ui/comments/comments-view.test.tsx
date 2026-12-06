@@ -146,10 +146,7 @@ describe('snapshot: CommentsView', () => {
   it('renders the page chrome with title and loading skeleton', () => {
     controllerState.isLoading = true
     const html = stableHtml(
-      renderInRouter(
-        <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={[]} />,
-        '/admin/comments',
-      ),
+      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('评论管理')
     expect(html).toContain('审核、回复、编辑站点评论')
@@ -179,10 +176,7 @@ describe('snapshot: CommentsView', () => {
     controllerState.total = 2
     controllerState.statusCounts = { all: 2, pending: 1, approved: 1, deleteRequested: 0 }
     const html = stableHtml(
-      renderInRouter(
-        <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={[]} />,
-        '/admin/comments',
-      ),
+      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('评论管理')
     expect(html).toContain('Alice')
@@ -198,10 +192,7 @@ describe('snapshot: CommentsView', () => {
 
   it('renders the empty-state branch when the loaded list is empty', () => {
     const html = stableHtml(
-      renderInRouter(
-        <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={[]} />,
-        '/admin/comments',
-      ),
+      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('评论管理')
     expect(html).toContain('暂无评论')
@@ -214,10 +205,7 @@ describe('snapshot: CommentsView', () => {
     controllerState.statusCounts = { all: 20, pending: 0, approved: 20, deleteRequested: 0 }
     controllerState.hasMore = true
     const html = stableHtml(
-      renderInRouter(
-        <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={[]} />,
-        '/admin/comments',
-      ),
+      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('Solo')
     expect(html).not.toContain('已加载全部评论')
@@ -230,10 +218,7 @@ describe('snapshot: CommentsView', () => {
     controllerState.hasMore = true
     controllerState.isFetchingNextPage = true
     const html = stableHtml(
-      renderInRouter(
-        <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={[]} />,
-        '/admin/comments',
-      ),
+      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('加载中…')
   })

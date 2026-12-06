@@ -3,9 +3,10 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FolderIcon, ListChecksIcon, TagsIcon, UserIcon } from 'lucide-react'
 
-import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { I18nValue } from '@/ui/design/lib/I18nProvider'
+import type { FilterUrlCodec } from '@/ui/design/lib/use-filter-pills-url'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
 
@@ -147,20 +148,7 @@ export function postFiltersToSearch(filters: ActiveFilter<PostFilterFieldKey>[],
   return serialized ? `?${serialized}` : ''
 }
 
-export function syncPostFiltersFromUrl(
-  filters: ActiveFilter<PostFilterFieldKey>[],
-  dispatch: (action: FilterPillsAction<PostFilterFieldKey>) => void,
-  search: string,
-  t: I18nValue['t'],
-): void {
-  const seeded = postFiltersFromSearch(search, t)
-  for (const field of URL_FILTER_FIELDS) {
-    const next = seeded.find((f) => f.field === field)
-    const current = filters.find((f) => f.field === field)
-    if (next && current?.value !== next.value) {
-      dispatch({ type: 'addFilter', field: next.field, value: next.value, label: next.label })
-    } else if (!next && current) {
-      dispatch({ type: 'removeFilter', field })
-    }
-  }
+export const postFiltersUrlCodec: FilterUrlCodec<PostFilterFieldKey> = {
+  fromSearch: postFiltersFromSearch,
+  toSearch: postFiltersToSearch,
 }

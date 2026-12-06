@@ -70,7 +70,6 @@ async function setupController(pageComments: AdminComment[], statusCounts?: Admi
     () => {
       const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
       const controller = useCommentsController({
-        filters: pills.filters,
         dispatch: pills.dispatch,
         queryInput: pills.queryInput(),
         intents,

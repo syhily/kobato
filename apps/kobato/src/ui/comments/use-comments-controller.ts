@@ -1,29 +1,16 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
 import { idStr } from '@kobato/api/floor/utils/id'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState, type Dispatch } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback, useState, type Dispatch } from 'react'
 
-import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import type { FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
-import {
-  type CommentFilterFieldKey,
-  type CommentsFilterQuery,
-  STATUS_OPTIONS,
-  isTextFilterOperator,
-  textFilterLabel,
-} from '@/ui/comments/filter-fields'
+import { type CommentFilterFieldKey, type CommentsFilterQuery } from '@/ui/comments/filter-fields'
 import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
-import {
-  DEFAULT_SINGLE_DATE_OPERATOR,
-  isSingleDateFilterOperator,
-  singleDateFilterLabel,
-} from '@/ui/design/components/filter-bar/date-filter'
-import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 
@@ -35,7 +22,6 @@ export interface StatusCounts {
 }
 
 const PAGE_SIZE = 10
-const URL_SYNC_DEBOUNCE_MS = 300
 
 export type AdminCommentsPage = Awaited<ReturnType<typeof orpc.admin.comments.loadAll>>
 export type AdminCommentsData = InfiniteData<AdminCommentsPage, number>
@@ -138,130 +124,15 @@ export interface CommentActions extends CommentIntents {
   isResolvingDeletion(comment: AdminComment): boolean
 }
 
-export function parseCommentFiltersFromSearchParams(
-  searchParams: URLSearchParams,
-  t: I18nValue['t'],
-): ActiveFilter<CommentFilterFieldKey>[] {
-  const initialFilters: ActiveFilter<CommentFilterFieldKey>[] = []
-
-  const status = searchParams.get('status')
-  if (status && status !== 'all') {
-    const statusOption = STATUS_OPTIONS.find((option) => option.value === status)
-    initialFilters.push({
-      field: 'status',
-      value: status,
-      label: statusOption ? t(statusOption.labelId) : status,
-    })
-  }
-
-  const pageKey = searchParams.get('pageKey')
-  if (pageKey) {
-    initialFilters.push({ field: 'page', value: pageKey, label: pageKey })
-  }
-
-  const userId = searchParams.get('userId')
-  if (userId) {
-    initialFilters.push({ field: 'author', value: userId, label: userId })
-  }
-
-  const q = searchParams.get('q')
-  const matchRaw = searchParams.get('match')
-  if (q) {
-    const op = isTextFilterOperator(matchRaw) ? matchRaw : 'contains'
-    const value = JSON.stringify({ value: q, op })
-    initialFilters.push({ field: 'text', value, label: textFilterLabel({ value: q, op }, t) })
-  }
-
-  const date = searchParams.get('date')
-  const dateOp = searchParams.get('dateOp')
-  if (date && isSingleDateFilterOperator(dateOp)) {
-    const value = JSON.stringify({ date, op: dateOp })
-    initialFilters.push({ field: 'date', value, label: singleDateFilterLabel({ date, op: dateOp }, t) })
-  } else if (date) {
-    const op = isSingleDateFilterOperator(dateOp) ? dateOp : DEFAULT_SINGLE_DATE_OPERATOR
-    const value = JSON.stringify({ date, op })
-    initialFilters.push({ field: 'date', value, label: singleDateFilterLabel({ date, op }, t) })
-  }
-
-  return initialFilters
-}
-
 export interface UseCommentsControllerOptions {
-  filters: ActiveFilter<CommentFilterFieldKey>[]
   dispatch: Dispatch<FilterPillsAction<CommentFilterFieldKey>>
   queryInput: CommentsFilterQuery
   intents: CommentIntents
 }
 
-export function useCommentsController({ filters, dispatch, queryInput, intents }: UseCommentsControllerOptions) {
+export function useCommentsController({ dispatch, queryInput, intents }: UseCommentsControllerOptions) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
-
-  const [searchParams, setSearchParams] = useSearchParams()
-  const urlSyncTimerRef = useRef<number | null>(null)
-  const consumedParamsRef = useRef<string | null>(null)
-  useEffect(() => {
-    const current = searchParams.toString()
-    if (consumedParamsRef.current === current) {
-      return
-    }
-    const isMount = consumedParamsRef.current === null
-    consumedParamsRef.current = current
-    if (isMount) {
-      return
-    }
-    const restored = parseCommentFiltersFromSearchParams(searchParams, t)
-    dispatch({ type: 'clearFilters' })
-    for (const filter of restored) {
-      dispatch({ type: 'addFilter', field: filter.field, value: filter.value, label: filter.label })
-    }
-  }, [searchParams, dispatch, t])
-  useEffect(() => {
-    if (urlSyncTimerRef.current !== null) {
-      window.clearTimeout(urlSyncTimerRef.current)
-    }
-    urlSyncTimerRef.current = window.setTimeout(() => {
-      const next = new URLSearchParams()
-      for (const filter of filters) {
-        if (filter.field === 'status' && filter.value !== 'all') {
-          next.set('status', filter.value)
-        } else if (filter.field === 'page' && filter.value) {
-          next.set('pageKey', filter.value)
-        } else if (filter.field === 'author' && filter.value) {
-          next.set('userId', filter.value)
-        } else if (filter.field === 'text' && filter.value) {
-          try {
-            const range = unsafeCast<{ value?: string; op?: string }>(JSON.parse(filter.value))
-            if (range.value) {
-              next.set('q', range.value)
-              if (range.op) {
-                next.set('match', range.op)
-              }
-            }
-          } catch {}
-        } else if (filter.field === 'date' && filter.value) {
-          try {
-            const range = unsafeCast<{ date?: string; op?: string }>(JSON.parse(filter.value))
-            if (range.date) {
-              next.set('date', range.date)
-            }
-            if (range.op) {
-              next.set('dateOp', range.op)
-            }
-          } catch {}
-        }
-      }
-      if (next.toString() !== searchParams.toString()) {
-        consumedParamsRef.current = next.toString()
-        setSearchParams(next, { replace: true, preventScrollReset: true })
-      }
-    }, URL_SYNC_DEBOUNCE_MS)
-    return () => {
-      if (urlSyncTimerRef.current !== null) {
-        window.clearTimeout(urlSyncTimerRef.current)
-      }
-    }
-  }, [filters, setSearchParams, searchParams])
 
   const {
     rows: comments,

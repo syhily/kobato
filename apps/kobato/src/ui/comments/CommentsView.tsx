@@ -4,16 +4,10 @@ import { idStr } from '@kobato/api/floor/utils/id'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
-
 import { AdminCommentRow } from '@/ui/comments/AdminCommentRow'
 import { EditCommentDialog } from '@/ui/comments/EditCommentDialog'
 import { EditUserDialog } from '@/ui/comments/EditUserDialog'
-import {
-  buildCommentFilterFields,
-  type CommentFilterFieldKey,
-  type CommentsFilterQuery,
-} from '@/ui/comments/filter-fields'
+import { buildCommentFilterFields, commentFiltersUrlCodec, type CommentsFilterQuery } from '@/ui/comments/filter-fields'
 import { ReplyCommentDialog } from '@/ui/comments/ReplyCommentDialog'
 import { useCommentsController } from '@/ui/comments/use-comments-controller'
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
@@ -25,22 +19,21 @@ import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
+import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
 
 export interface CommentsViewProps {
   currentUserName: string
   currentUserEmail: string
-  initialFilters: ActiveFilter<CommentFilterFieldKey>[]
 }
 
-export function CommentsView({ currentUserName, currentUserEmail, initialFilters }: CommentsViewProps) {
+export function CommentsView({ currentUserName, currentUserEmail }: CommentsViewProps) {
   const { t } = useI18n()
   const [editTarget, setEditTarget] = useState<AdminComment | null>(null)
   const [replyTarget, setReplyTarget] = useState<AdminComment | null>(null)
   const [editUserTarget, setEditUserTarget] = useState<AdminComment | null>(null)
 
   const fields = useMemo(() => buildCommentFilterFields(t), [t])
-  const pills = useFilterPills({ fields, initial: initialFilters })
+  const pills = useFilterPillsUrl({ fields, codec: commentFiltersUrlCodec })
 
   const {
     comments,
@@ -54,7 +47,6 @@ export function CommentsView({ currentUserName, currentUserEmail, initialFilters
     updateCommentBody,
     invalidateList,
   } = useCommentsController({
-    filters: pills.filters,
     dispatch: pills.dispatch,
     queryInput: pills.queryInput<CommentsFilterQuery>(),
     intents: {
@@ -66,18 +58,16 @@ export function CommentsView({ currentUserName, currentUserEmail, initialFilters
 
   const parentLookup = useMemo(() => new Map(comments.map((c) => [idStr(c.id), c])), [comments])
 
-  const hasActiveFilters = pills.hasFilters
-
   const filterBar = <FilterPillBar {...pills.bar} />
 
   return (
     <>
       <AdminListPage>
-        <AdminListPage.Header title={t('admin.comments.title')} description={t('admin.comments.description')}>
-          <div className="flex items-center gap-2">{!hasActiveFilters && filterBar}</div>
-        </AdminListPage.Header>
-
-        {hasActiveFilters && filterBar}
+        <AdminListPage.Header
+          title={t('admin.comments.title')}
+          description={t('admin.comments.description')}
+          filters={{ bar: filterBar, expanded: pills.hasFilters }}
+        />
 
         <AdminListPage.Body>
           <div className="divide-y">

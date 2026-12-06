@@ -56,7 +56,8 @@ mocks.query = {
 
 const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
 const filterPillsMod = await import('@/ui/design/lib/use-filter-pills')
-vi.spyOn(filterPillsMod, 'useFilterPills').mockImplementation(() =>
+const filterPillsUrlMod = await import('@/ui/design/lib/use-filter-pills-url')
+vi.spyOn(filterPillsUrlMod, 'useFilterPillsUrl').mockImplementation(() =>
   unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
     filters,
     hasFilters: filters.length > 0,

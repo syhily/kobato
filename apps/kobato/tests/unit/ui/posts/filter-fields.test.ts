@@ -1,28 +1,18 @@
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import {
-  filterPillsReducer,
-  type ActiveFilter,
-  type FilterPillsAction,
-} from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import {
   buildPostFilterFields as buildPostFilterFieldsBase,
   deriveStatusFields,
   type PostFilterFieldKey,
   postFiltersFromSearch as postFiltersFromSearchBase,
   postFiltersToSearch,
-  syncPostFiltersFromUrl as syncPostFiltersFromUrlBase,
 } from '@/ui/posts/filter-fields'
 
 const buildPostFilterFields = (sources: Parameters<typeof buildPostFilterFieldsBase>[0]) =>
   buildPostFilterFieldsBase(sources, tZhCN)
 const postFiltersFromSearch = (search: string) => postFiltersFromSearchBase(search, tZhCN)
-const syncPostFiltersFromUrl = (
-  filters: Parameters<typeof syncPostFiltersFromUrlBase>[0],
-  dispatch: Parameters<typeof syncPostFiltersFromUrlBase>[1],
-  search: string,
-) => syncPostFiltersFromUrlBase(filters, dispatch, search, tZhCN)
 
 const fields = buildPostFilterFields({
   categories: [{ id: 'c-1', name: '前端' }],
@@ -124,57 +114,6 @@ describe('ui/admin/posts/postFiltersFromSearch', () => {
   it('ignores unknown and all statuses', () => {
     expect(postFiltersFromSearch('?status=unknown')).toEqual([])
     expect(postFiltersFromSearch('?status=all')).toEqual([])
-  })
-})
-
-describe('ui/admin/posts/syncPostFiltersFromUrl', () => {
-  const authorPill: ActiveFilter<PostFilterFieldKey> = { field: 'author', value: 'u-1', label: '雨帆' }
-
-  it('adds URL-backed pills that are not active yet', () => {
-    const dispatch = vi.fn<(action: FilterPillsAction<PostFilterFieldKey>) => void>()
-    syncPostFiltersFromUrl([], dispatch, '?status=draft&tag=react')
-    expect(dispatch).toHaveBeenCalledTimes(2)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'addFilter', field: 'status', value: 'draft', label: '草稿' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'addFilter', field: 'tag', value: 'react', label: 'react' })
-  })
-
-  it('removes URL-backed pills the URL no longer carries', () => {
-    const dispatch = vi.fn<(action: FilterPillsAction<PostFilterFieldKey>) => void>()
-    const current: ActiveFilter<PostFilterFieldKey>[] = [
-      { field: 'status', value: 'draft', label: '草稿' },
-      { field: 'category', value: 'c-1', label: 'c-1' },
-    ]
-    syncPostFiltersFromUrl(current, dispatch, '?tag=react')
-    expect(dispatch).toHaveBeenCalledTimes(3)
-    expect(dispatch).toHaveBeenCalledWith({ type: 'removeFilter', field: 'status' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'removeFilter', field: 'category' })
-    expect(dispatch).toHaveBeenCalledWith({ type: 'addFilter', field: 'tag', value: 'react', label: 'react' })
-  })
-
-  it('keeps pill order when the URL changes status', () => {
-    let current: ActiveFilter<PostFilterFieldKey>[] = [
-      { field: 'status', value: 'draft', label: '草稿' },
-      authorPill,
-      { field: 'tag', value: 'react', label: 'react' },
-    ]
-    const dispatch = (action: FilterPillsAction<PostFilterFieldKey>) => {
-      current = filterPillsReducer(current, action)
-    }
-
-    syncPostFiltersFromUrl(current, dispatch, '?status=published&tag=react')
-
-    expect(current.map((filter) => filter.field)).toEqual(['status', 'author', 'tag'])
-    expect(current[0]?.value).toBe('published')
-  })
-
-  it('leaves matching pills and user-added pills untouched', () => {
-    const dispatch = vi.fn<(action: FilterPillsAction<PostFilterFieldKey>) => void>()
-    const current: ActiveFilter<PostFilterFieldKey>[] = [
-      { field: 'status', value: 'published', label: '已发布' },
-      authorPill,
-    ]
-    syncPostFiltersFromUrl(current, dispatch, '?status=published')
-    expect(dispatch).not.toHaveBeenCalled()
   })
 })
 

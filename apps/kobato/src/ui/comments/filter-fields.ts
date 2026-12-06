@@ -5,10 +5,17 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { CalendarIcon, FileTextIcon, ListChecksIcon, SearchIcon, UserIcon } from 'lucide-react'
 
+import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
 import type { I18nValue } from '@/ui/design/lib/I18nProvider'
+import type { FilterUrlCodec } from '@/ui/design/lib/use-filter-pills-url'
 
-import { resolveSingleDateFilterBounds } from '@/ui/design/components/filter-bar/date-filter'
+import {
+  DEFAULT_SINGLE_DATE_OPERATOR,
+  isSingleDateFilterOperator,
+  resolveSingleDateFilterBounds,
+  singleDateFilterLabel,
+} from '@/ui/design/components/filter-bar/date-filter'
 import { parseTextFilterValue, textFilterValueLabel } from '@/ui/design/components/filter-bar/text-filter'
 
 export type CommentFilterFieldKey = 'status' | 'page' | 'author' | 'text' | 'date'
@@ -144,4 +151,101 @@ export function buildCommentFilterFields(t: I18nValue['t']): FilterFieldSpec<Com
       },
     },
   ]
+}
+
+export function parseCommentFiltersFromSearchParams(
+  searchParams: URLSearchParams,
+  t: I18nValue['t'],
+): ActiveFilter<CommentFilterFieldKey>[] {
+  const filters: ActiveFilter<CommentFilterFieldKey>[] = []
+
+  const status = searchParams.get('status')
+  if (status && status !== 'all') {
+    const statusOption = STATUS_OPTIONS.find((option) => option.value === status)
+    filters.push({
+      field: 'status',
+      value: status,
+      label: statusOption ? t(statusOption.labelId) : status,
+    })
+  }
+
+  const pageKey = searchParams.get('pageKey')
+  if (pageKey) {
+    filters.push({ field: 'page', value: pageKey, label: pageKey })
+  }
+
+  const userId = searchParams.get('userId')
+  if (userId) {
+    filters.push({ field: 'author', value: userId, label: userId })
+  }
+
+  const q = searchParams.get('q')
+  const matchRaw = searchParams.get('match')
+  if (q) {
+    const op = isTextFilterOperator(matchRaw) ? matchRaw : 'contains'
+    const value = JSON.stringify({ op, value: q })
+    filters.push({ field: 'text', value, label: textFilterLabel({ value: q, op }, t) })
+  }
+
+  const date = searchParams.get('date')
+  const dateOp = searchParams.get('dateOp')
+  if (date && isSingleDateFilterOperator(dateOp)) {
+    const value = JSON.stringify({ date, op: dateOp })
+    filters.push({ field: 'date', value, label: singleDateFilterLabel({ date, op: dateOp }, t) })
+  } else if (date) {
+    const value = JSON.stringify({ date, op: DEFAULT_SINGLE_DATE_OPERATOR })
+    filters.push({ field: 'date', value, label: singleDateFilterLabel({ date, op: DEFAULT_SINGLE_DATE_OPERATOR }, t) })
+  }
+
+  return filters
+}
+
+export function commentFiltersFromSearch(search: string, t: I18nValue['t']): ActiveFilter<CommentFilterFieldKey>[] {
+  return parseCommentFiltersFromSearchParams(new URLSearchParams(search), t)
+}
+
+export function commentFiltersToSearch(
+  filters: ActiveFilter<CommentFilterFieldKey>[],
+  currentSearch: string,
+): string | null {
+  const next = new URLSearchParams()
+  for (const filter of filters) {
+    if (filter.field === 'status' && filter.value !== 'all') {
+      next.set('status', filter.value)
+    } else if (filter.field === 'page' && filter.value) {
+      next.set('pageKey', filter.value)
+    } else if (filter.field === 'author' && filter.value) {
+      next.set('userId', filter.value)
+    } else if (filter.field === 'text' && filter.value) {
+      try {
+        const text = unsafeCast<{ value?: string; op?: string }>(JSON.parse(filter.value))
+        if (text.value) {
+          next.set('q', text.value)
+          if (text.op) {
+            next.set('match', text.op)
+          }
+        }
+      } catch {}
+    } else if (filter.field === 'date' && filter.value) {
+      try {
+        const range = unsafeCast<{ date?: string; op?: string }>(JSON.parse(filter.value))
+        if (range.date) {
+          next.set('date', range.date)
+        }
+        if (range.op) {
+          next.set('dateOp', range.op)
+        }
+      } catch {}
+    }
+  }
+  const serialized = next.toString()
+  if (serialized === new URLSearchParams(currentSearch).toString()) {
+    return null
+  }
+  return serialized ? `?${serialized}` : ''
+}
+
+export const commentFiltersUrlCodec: FilterUrlCodec<CommentFilterFieldKey> = {
+  fromSearch: commentFiltersFromSearch,
+  toSearch: commentFiltersToSearch,
 }

@@ -187,11 +187,9 @@ describe('admin routes — Component SSR renders', () => {
   describe('me', () => {
     it('me/comments renders the MyCommentsView chrome', () => {
       const html = stableHtml(
-        renderInRouterWithOutlet(
-          <MyCommentsRoute loaderData={{ status: 'all', q: '', entity: null, entityOptions: [] }} />,
-          '/admin/me/comments',
-          { currentUser: CURRENT_USER },
-        ),
+        renderInRouterWithOutlet(<MyCommentsRoute loaderData={{ entityOptions: [] }} />, '/admin/me/comments', {
+          currentUser: CURRENT_USER,
+        }),
       )
       expect(html).toContain('我的评论')
       expect(html).toContain('条评论')

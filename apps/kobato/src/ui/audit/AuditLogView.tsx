@@ -90,8 +90,6 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
     }
   }, [queryInput, exportMutation, includeFullIp, t])
 
-  const hasActiveFilters = pills.hasFilters
-
   const filterBar = <FilterPillBar {...pills.bar} />
 
   return (
@@ -99,26 +97,22 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
       <AdminListPage.Header
         title={t('admin.audit.title')}
         description={t('admin.audit.description', { days: retentionDays })}
+        filters={{ bar: filterBar, expanded: pills.hasFilters }}
       >
-        <div className="flex items-center gap-2">
-          {!hasActiveFilters && filterBar}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setIncludeFullIp(false)
-              setExportOpen(true)
-            }}
-            disabled={exportMutation.isPending}
-          >
-            <DownloadIcon data-icon className="mr-1" />
-            {exportMutation.isPending ? t('admin.audit.exporting') : t('admin.audit.exportCsv')}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setIncludeFullIp(false)
+            setExportOpen(true)
+          }}
+          disabled={exportMutation.isPending}
+        >
+          <DownloadIcon data-icon className="mr-1" />
+          {exportMutation.isPending ? t('admin.audit.exporting') : t('admin.audit.exportCsv')}
+        </Button>
       </AdminListPage.Header>
-
-      {hasActiveFilters && filterBar}
 
       <AdminListPage.Body>
         {isLoading ? (

@@ -1,4 +1,4 @@
-import type { MyCommentItem, MyCommentsStatus } from '@kobato/api/contracts/account/comments'
+import type { MyCommentItem } from '@kobato/api/contracts/account/comments'
 import type { ReactNode } from 'react'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
@@ -7,18 +7,10 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
 
-import type { ActiveFilter, FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
-
-import { buildMyCommentFilterFields, MY_STATUS_OPTIONS, type MyCommentFilterFieldKey } from '@/ui/account/filter-fields'
+import { buildMyCommentFilterFields, buildMyCommentFilterUrlCodec, MY_STATUS_OPTIONS } from '@/ui/account/filter-fields'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
-import {
-  DEFAULT_TEXT_OPERATOR,
-  parseTextFilter,
-  textFilterLabel,
-  type TextFilterValue,
-} from '@/ui/comments/filter-fields'
+import { parseTextFilter } from '@/ui/comments/filter-fields'
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
@@ -34,7 +26,7 @@ import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
+import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
@@ -53,85 +45,26 @@ export interface MyCommentEntityOption {
 }
 
 export interface MyCommentsViewProps {
-  status: MyCommentsStatus
-  q: string
-  entity: string | null
   entityOptions: MyCommentEntityOption[]
   currentUser: { id: string; name: string; email: string }
 }
 
-export function MyCommentsView({ status, q, entity, entityOptions, currentUser }: MyCommentsViewProps) {
+export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewProps) {
   const { t, tRich } = useI18n()
-  const [searchParams, setSearchParams] = useSearchParams()
   const queryClient = useQueryClient()
 
-  const updateParams = useCallback(
-    (patch: Record<string, string | null>) => {
-      const next = new URLSearchParams(searchParams)
-      for (const [key, value] of Object.entries(patch)) {
-        if (value === null || value === '') {
-          next.delete(key)
-        } else {
-          next.set(key, value)
-        }
-      }
-      setSearchParams(next, { replace: true, preventScrollReset: true })
-    },
-    [searchParams, setSearchParams],
-  )
-
-  const filtersFromUrl = useMemo<ActiveFilter<MyCommentFilterFieldKey>[]>(() => {
-    const filters: ActiveFilter<MyCommentFilterFieldKey>[] = []
-    if (status !== 'all') {
-      const labelId = MY_STATUS_OPTIONS.find((o) => o.value === status)?.labelId
-      filters.push({ field: 'status', value: status, label: labelId ? t(labelId) : status })
-    }
-    if (entity) {
-      const match = entityOptions.find((o) => o.value === entity)
-      filters.push({ field: 'page', value: entity, label: match?.label ?? entity })
-    }
-    if (q.trim()) {
-      const value: TextFilterValue = { op: DEFAULT_TEXT_OPERATOR, value: q.trim() }
-      filters.push({ field: 'text', value: JSON.stringify(value), label: textFilterLabel(value, t) })
-    }
-    return filters
-  }, [status, q, entity, entityOptions, t])
-
   const fields = useMemo(() => buildMyCommentFilterFields(entityOptions, t), [entityOptions, t])
+  const codec = useMemo(() => buildMyCommentFilterUrlCodec({ entityOptions }), [entityOptions])
+  const pills = useFilterPillsUrl({ fields, codec })
 
-  const syncUrl = useCallback(
-    (_next: ActiveFilter<MyCommentFilterFieldKey>[], action: FilterPillsAction<MyCommentFilterFieldKey>) => {
-      switch (action.type) {
-        case 'addFilter':
-          if (action.field === 'status') {
-            updateParams({ status: action.value === 'all' ? null : action.value })
-          } else if (action.field === 'page') {
-            updateParams({ entity: action.value })
-          } else if (action.field === 'text') {
-            const text = parseTextFilter(action.value)?.value.trim() ?? ''
-            updateParams({ q: text || null })
-          }
-          break
-        case 'removeFilter':
-          if (action.field === 'status') {
-            updateParams({ status: null })
-          } else if (action.field === 'page') {
-            updateParams({ entity: null })
-          } else if (action.field === 'text') {
-            updateParams({ q: null })
-          }
-          break
-        case 'clearFilters':
-          updateParams({ status: null, entity: null, q: null })
-          break
-        case 'renameFilter':
-          break
-      }
-    },
-    [updateParams],
-  )
-
-  const pills = useFilterPills({ fields, value: filtersFromUrl, onChange: syncUrl })
+  const activeStatusParam = pills.filters.find((filter) => filter.field === 'status')?.value
+  const activeStatus =
+    activeStatusParam === undefined
+      ? undefined
+      : MY_STATUS_OPTIONS.find((option) => option.value === activeStatusParam)?.value
+  const activeEntity = pills.filters.find((filter) => filter.field === 'page')?.value ?? null
+  const activeText = pills.filters.find((filter) => filter.field === 'text')
+  const q = activeText ? (parseTextFilter(activeText.value)?.value.trim() ?? '') : ''
 
   const {
     rows: items,
@@ -146,9 +79,9 @@ export function MyCommentsView({ status, q, entity, entityOptions, currentUser }
     buildInput: (offset) => ({
       offset,
       limit: PAGE_SIZE,
-      ...(status !== 'all' ? { status } : {}),
-      ...(q.trim() ? { q: q.trim() } : {}),
-      ...(entity ? { entity } : {}),
+      ...(activeStatus ? { status: activeStatus } : {}),
+      ...(q ? { q } : {}),
+      ...(activeEntity ? { entity: activeEntity } : {}),
     }),
     selectRows: (page) => page.items,
     noun: 'admin.list.noun.comments',
@@ -192,15 +125,13 @@ export function MyCommentsView({ status, q, entity, entityOptions, currentUser }
 
   const filterBar = <FilterPillBar {...pills.bar} />
 
-  const hasActiveFilters = pills.hasFilters
-
   return (
     <AdminListPage>
-      <AdminListPage.Header title={t('public.chrome.myComments')} description={t('admin.my.comments.description')}>
-        <div className="flex items-center gap-2">{!hasActiveFilters && filterBar}</div>
-      </AdminListPage.Header>
-
-      {hasActiveFilters && filterBar}
+      <AdminListPage.Header
+        title={t('public.chrome.myComments')}
+        description={t('admin.my.comments.description')}
+        filters={{ bar: filterBar, expanded: pills.hasFilters }}
+      />
 
       <div className="flex items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground">

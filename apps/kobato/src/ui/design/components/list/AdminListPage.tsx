@@ -7,21 +7,36 @@ function AdminListPageRoot({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-6">{children}</div>
 }
 
+interface HeaderFilters {
+  bar: ReactNode
+  expanded: boolean
+}
+
 interface HeaderProps {
   title: ReactNode
   description?: string
+  filters?: HeaderFilters
   children?: ReactNode
 }
 
-function AdminListPageHeader({ title, description, children }: HeaderProps) {
+function AdminListPageHeader({ title, description, filters, children }: HeaderProps) {
+  const collapsedBar = filters && !filters.expanded ? filters.bar : null
   return (
-    <header className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
-      </div>
-      {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
-    </header>
+    <>
+      <header className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+        </div>
+        {children || collapsedBar ? (
+          <div className="flex flex-wrap gap-2">
+            {collapsedBar}
+            {children}
+          </div>
+        ) : null}
+      </header>
+      {filters?.expanded ? filters.bar : null}
+    </>
   )
 }
 

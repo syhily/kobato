@@ -6,9 +6,7 @@ import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import type { CommentActions } from '@/ui/comments/use-comments-controller'
-import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import { CommentsView } from '@/ui/comments/CommentsView'
 
@@ -137,12 +135,9 @@ function resetController() {
   controllerState.isFetchingNextPage = false
 }
 
-function renderComments(initialFilters: ActiveFilter<CommentFilterFieldKey>[] = []) {
+function renderComments(search = '') {
   return stableHtml(
-    renderInRouter(
-      <CommentsView currentUserName="Alice" currentUserEmail="a@b.com" initialFilters={initialFilters} />,
-      '/admin/comments',
-    ),
+    renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, `/admin/comments${search}`),
   )
 }
 
@@ -225,13 +220,10 @@ describe('snapshot: CommentsView render branches', () => {
       error: null,
       refetch: vi.fn(),
     }
-    const activeFilters: ActiveFilter<CommentFilterFieldKey>[] = [
-      { field: 'page', value: 'post-1', label: 'Pinned Page' },
-    ]
     controllerState.comments = [makeAdminComment({ id: '3', name: 'Eve' })]
     controllerState.total = 1
     controllerState.statusCounts = { all: 1, pending: 0, approved: 1, deleteRequested: 0 }
-    const html = renderComments(activeFilters)
+    const html = renderComments('?pageKey=post-1')
     expect(html).toContain('文章')
     expect(html).toContain('Eve')
     expect(html).toContain('清除')
@@ -251,13 +243,10 @@ describe('snapshot: CommentsView render branches', () => {
       error: null,
       refetch: vi.fn(),
     }
-    const activeFilters: ActiveFilter<CommentFilterFieldKey>[] = [
-      { field: 'author', value: 'u-missing', label: 'Pinned Author' },
-    ]
     controllerState.comments = [makeAdminComment({ id: '4', name: 'Frank' })]
     controllerState.total = 1
     controllerState.statusCounts = { all: 1, pending: 0, approved: 1, deleteRequested: 0 }
-    const html = renderComments(activeFilters)
+    const html = renderComments('?userId=u-missing')
     expect(html).toContain('评论人')
     expect(html).toContain('Frank')
     expect(html).toContain('清除')
@@ -319,10 +308,7 @@ describe('snapshot: CommentsView render branches', () => {
   })
 
   it('renders the active-filter body slot instead of the header slot when filters are active', () => {
-    const activeFilters: ActiveFilter<CommentFilterFieldKey>[] = [
-      { field: 'status', value: 'pending', label: '待审核' },
-    ]
-    const html = renderComments(activeFilters)
+    const html = renderComments('?status=pending')
     expect(html).toContain('评论管理')
   })
 })

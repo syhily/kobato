@@ -3,7 +3,7 @@ import { rootMatchesWithI18n, tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { meta } from '@/routes/admin/comments'
-import { parseCommentFiltersFromSearchParams as parseCommentFilters } from '@/ui/comments/use-comments-controller'
+import { parseCommentFiltersFromSearchParams as parseCommentFilters } from '@/ui/comments/filter-fields'
 
 const parseCommentFiltersFromSearchParams = (params: URLSearchParams) => parseCommentFilters(params, tZhCN)
 
@@ -44,7 +44,7 @@ describe('route: admin/comments', () => {
       const params = new URLSearchParams({ q: 'hello' })
       const filters = parseCommentFiltersFromSearchParams(params)
       expect(filters).toHaveLength(1)
-      expect(filters[0]).toMatchObject({ field: 'text', value: JSON.stringify({ value: 'hello', op: 'contains' }) })
+      expect(filters[0]).toMatchObject({ field: 'text', value: JSON.stringify({ op: 'contains', value: 'hello' }) })
     })
 
     it('parses a text filter with an explicit operator', () => {
@@ -52,7 +52,7 @@ describe('route: admin/comments', () => {
       const filters = parseCommentFiltersFromSearchParams(params)
       expect(filters[0]).toMatchObject({
         field: 'text',
-        value: JSON.stringify({ value: 'hello', op: 'does-not-contain' }),
+        value: JSON.stringify({ op: 'does-not-contain', value: 'hello' }),
       })
     })
 
