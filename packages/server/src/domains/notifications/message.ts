@@ -6,6 +6,7 @@ import { BASE_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createServerTranslator, isServerMessageId } from '@kobato/server/infra/i18n'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('notifications.message')
 
@@ -139,6 +140,8 @@ function warnOnce(key: string, reason: string): void {
 export function __resetNotificationMessageWarningsForTests(): void {
   warnedKeys.clear()
 }
+
+registerProductStateReset(__resetNotificationMessageWarningsForTests)
 
 function resolveField(field: 'title' | 'body', row: NotificationRow, t: ServerTranslator): string {
   const key = field === 'title' ? row.titleKey : row.bodyKey

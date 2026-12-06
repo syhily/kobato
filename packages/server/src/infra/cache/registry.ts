@@ -28,6 +28,7 @@ import {
 } from '@kobato/server/infra/cache/memory-store'
 import { resetRpcCacheStore } from '@kobato/server/infra/cache/rpc-store'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { recordCacheLookup } from '@kobato/server/infra/trace/metrics'
 import { Buffer } from 'node:buffer'
@@ -435,3 +436,5 @@ export async function wipeCacheForRestore(): Promise<void> {
 export function __resetCacheCountersForTests(): void {
   resetCacheCounterMemo()
 }
+
+registerProductStateReset(__resetCacheCountersForTests)

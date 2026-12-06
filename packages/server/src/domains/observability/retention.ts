@@ -8,6 +8,7 @@ import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
 import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('observability.retention')
 
@@ -76,3 +77,5 @@ export function syncObservabilityRetention(): Promise<void> {
 export function __resetObservabilityRetentionForTests(): void {
   queue = Promise.resolve()
 }
+
+registerProductStateReset(__resetObservabilityRetentionForTests)

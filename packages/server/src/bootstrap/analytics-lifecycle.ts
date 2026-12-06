@@ -15,6 +15,7 @@ import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
 import { scheduleJob, type ScheduledJob } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { copyFile } from 'node:fs/promises'
 
 const engine = new ManagedEngine<AnalyticsHandle>(
@@ -90,6 +91,8 @@ export function __adoptAnalyticsHandleForTests(handle: AnalyticsHandle): void {
 export function __resetAnalyticsEngineForTests(): void {
   engine.reset()
 }
+
+registerProductStateReset(__resetAnalyticsEngineForTests)
 
 export function getAnalyticsReader(): AnalyticsReader {
   return analyticsReaderOf(getAnalyticsHandle())

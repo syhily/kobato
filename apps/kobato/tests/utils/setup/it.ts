@@ -3,8 +3,9 @@ import { installZodMessageIds } from '@kobato/api/contracts/zod-message-ids'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { setAnalyticsQueryExecutor } from '@kobato/db/duckdb/query'
 import { __resetSetupTokenForTests } from '@kobato/server/domains/auth/setup-token'
+import { resetProductStateForTests } from '@kobato/server/infra/test-state'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { afterEach } from 'vitest'
+import { afterAll, afterEach } from 'vitest'
 
 installZodMessageIds()
 setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
@@ -14,3 +15,5 @@ afterEach(() => {
   setAnalyticsQueryExecutor(null)
   __resetSetupTokenForTests()
 })
+
+afterAll(() => resetProductStateForTests())

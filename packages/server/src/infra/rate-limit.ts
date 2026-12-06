@@ -4,6 +4,7 @@ import type { RateLimiter, RateLimitResult as RateLimitDecision } from '@orpc/ra
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash } from 'node:crypto'
 import { isIPv6 } from 'node:net'
 
@@ -143,6 +144,8 @@ export function rateLimitEntryCount(): number {
 export function __resetRateLimitsForTests(): void {
   entries.clear()
 }
+
+registerProductStateReset(__resetRateLimitsForTests)
 
 export function __rateLimitKeysForTests(): string[] {
   return [...entries.keys()]

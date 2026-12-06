@@ -10,6 +10,7 @@ import {
   normalizeObservabilityOrigin,
   OBSERVABILITY_ORGANIZATION_PATTERN,
 } from '@kobato/server/infra/observability'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 export interface ConnectionProbeResult {
   organization: 'created' | 'exists'
@@ -102,3 +103,5 @@ export async function testObservabilityConnection(
 export function __resetObservabilityConnectionForTests(): void {
   lastProbedVersion = null
 }
+
+registerProductStateReset(__resetObservabilityConnectionForTests)

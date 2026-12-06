@@ -1,6 +1,8 @@
 import type { FrontendRumBootstrap } from '@kobato/api/floor/settings/telemetry/rum'
 import type { FrontendRumRelay } from '@kobato/server/infra/trace/config'
 
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
+
 interface GateEntry {
   token: object
   bootstrap: FrontendRumBootstrap
@@ -30,3 +32,5 @@ export function verifiedFrontendRelay(): FrontendRumRelay | null {
 export function __resetFrontendGateForTests(): void {
   current = null
 }
+
+registerProductStateReset(__resetFrontendGateForTests)

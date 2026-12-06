@@ -1,4 +1,5 @@
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const log = getLogger('trace')
 
@@ -602,3 +603,5 @@ export function __resetTraceFacadeForTests(): void {
   activeDelegate = null
   reportedFailures.clear()
 }
+
+registerProductStateReset(__resetTraceFacadeForTests)

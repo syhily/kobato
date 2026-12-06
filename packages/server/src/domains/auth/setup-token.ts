@@ -2,6 +2,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 
 import { findLiveOneTimeToken, deleteOneTimeToken, upsertOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { boxLog } from '@kobato/server/infra/logger/box-console'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
 const TOKEN_KEY = 'setup_token'
@@ -41,6 +42,8 @@ export async function invalidateSetupToken(db: Database): Promise<void> {
 export function __resetSetupTokenForTests(): void {
   tokenInvalidated = false
 }
+
+registerProductStateReset(__resetSetupTokenForTests)
 
 export async function verifySetupToken(db: Database, candidate: string): Promise<boolean> {
   if (tokenInvalidated) {

@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isVitest, NODE_ENV, serverConfig, type ServerConfig } from '@kobato/server/infra/config'
 import { pushLogLine } from '@kobato/server/infra/logger/sink'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Writable } from 'node:stream'
 import pino from 'pino'
 
@@ -156,6 +157,8 @@ export function __logCaptureForTests(): LogCaptureEntry[] {
 export function __clearLogCaptureForTests(): void {
   captureRing.length = 0
 }
+
+registerProductStateReset(__clearLogCaptureForTests)
 
 function makeLogger(scope: string, base: LogContext = {}): Logger {
   const pinoChild = root.child({ scope, ...base })

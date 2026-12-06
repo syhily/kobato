@@ -6,6 +6,7 @@ import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recor
 import { onDevHostDispose, readDevHostValue, writeDevHostValue } from '@kobato/server/infra/dev-host-state'
 import { registerShutdownHook, unregisterShutdownHook } from '@kobato/server/infra/lifecycle'
 import { getLogger } from '@kobato/server/infra/logger'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 
 const log = getLogger('job-registry')
@@ -61,6 +62,8 @@ export function getSchedulerTaskState(taskKey: string): TaskLiveState | null {
 export function __resetSchedulerTaskStatesForTests(): void {
   taskStates.clear()
 }
+
+registerProductStateReset(__resetSchedulerTaskStatesForTests)
 
 interface TaskTracker {
   suspended(): void

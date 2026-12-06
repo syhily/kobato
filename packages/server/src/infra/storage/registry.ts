@@ -4,6 +4,7 @@ import type { StorageBackend } from '@kobato/server/infra/storage/backend'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { localBackend } from '@kobato/server/infra/storage/backends/local'
 import { s3Backend } from '@kobato/server/infra/storage/backends/s3'
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 
 const backends: Record<StorageDriver, StorageBackend> = {
   s3: s3Backend,
@@ -42,3 +43,5 @@ export function __resetStorageBackendsForTests(): void {
   backends.s3 = s3Backend
   backends.local = localBackend
 }
+
+registerProductStateReset(__resetStorageBackendsForTests)

@@ -1,5 +1,6 @@
 import type { CacheBucketId } from '@kobato/api/floor/settings/cache-bucket'
 
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
 import { Buffer } from 'node:buffer'
 
 interface MemoryBudget {
@@ -123,3 +124,5 @@ export function wipeMemoryCache(): void {
 export function __resetMemoryCacheForTests(): void {
   wipeMemoryCache()
 }
+
+registerProductStateReset(__resetMemoryCacheForTests)

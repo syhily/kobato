@@ -1,3 +1,5 @@
+import { registerProductStateReset } from '@kobato/server/infra/test-state'
+
 export interface LogSink {
   push(line: string): void
 }
@@ -39,3 +41,5 @@ export function __resetLogSinkForTests(): void {
   sink = null
   inFlight = false
 }
+
+registerProductStateReset(__resetLogSinkForTests)
