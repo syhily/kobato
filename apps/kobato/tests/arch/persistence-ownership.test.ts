@@ -1,9 +1,14 @@
-import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import {
+  PRODUCTION_WALK_IGNORE_DIRS,
+  expectLivePaths,
+  importSpecifiers,
+  readSource,
+  walkFiles,
+} from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { describe, expect, it } from 'vitest'
 
 const DB_SRC = 'packages/db/src'
-const IGNORE_DIRS = new Set(['node_modules', 'build', 'dist', 'coverage', 'tmp', '.react-router'])
 const BANNED_IMPORTS = ['node:sqlite', 'drizzle-orm', '@duckdb/node-api', '@duckdbfan/drizzle-duckdb'] as const
 const BANNED_UNWRAP_NAMES = /\b(?:sqliteOf|sqliteEngineOf|engineOf|DuckDbEngine)\b/
 const BANNED_QUERY_CALL =
@@ -48,7 +53,7 @@ function productionOffenders(): string[] {
     if (`${pkg.dir}/src` === DB_SRC) {
       continue
     }
-    files.push(...walkFiles(`${pkg.dir}/src`, { ignore: IGNORE_DIRS, missing: 'skip' }))
+    files.push(...walkFiles(`${pkg.dir}/src`, { ignore: PRODUCTION_WALK_IGNORE_DIRS, missing: 'skip' }))
   }
   return files.flatMap((file) => sourceOffenders(file, readSource(file)))
 }

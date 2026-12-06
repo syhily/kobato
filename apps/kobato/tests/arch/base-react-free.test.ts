@@ -1,4 +1,4 @@
-import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importDeclarations, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { isAbsolute, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -29,65 +29,6 @@ const apiUiRuntimeFreeFiles = walkFiles(API_SRC_ROOT, { extensions: SCANNED_EXTE
 
 const sourceFiles: string[] = [...apiUiRuntimeFreeFiles]
 
-function isTypeOnlyImportClause(clause: string): boolean {
-  const trimmed = clause.trim()
-  if (trimmed.startsWith('type ') || trimmed.startsWith('type{')) {
-    return true
-  }
-  const braceMatch = /^\{([^}]*)\}$/.exec(trimmed)
-  if (braceMatch === null) {
-    return false
-  }
-  const bindings = braceMatch[1]!
-    .split(',')
-    .map((binding) => binding.trim())
-    .filter((binding) => binding !== '')
-  return bindings.length > 0 && bindings.every((binding) => binding.startsWith('type '))
-}
-
-function collectRuntimeImportSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const fromRegex = /import\s+([^'"]*?)\s+from\s+['"]([^'"]+)['"]/g
-  let match: RegExpExecArray | null
-  while ((match = fromRegex.exec(source)) !== null) {
-    if (!isTypeOnlyImportClause(match[1] ?? '')) {
-      specifiers.push(match[2]!)
-    }
-  }
-  const sideEffectRegex = /import\s+['"]([^'"]+)['"]/g
-  while ((match = sideEffectRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  const dynamicRegex = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  while ((match = dynamicRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
-function collectImportSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  let match: RegExpExecArray | null
-  const fromRegex =
-    /import\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s+as\s+[\w$]+)?(?:[\w$]+)?\s+from\s+['"]([^'"]+)['"]/g
-  while ((match = fromRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  const sideEffectRegex = /import\s+['"]([^'"]+)['"]/g
-  while ((match = sideEffectRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  const dynamicRegex = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  while ((match = dynamicRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  const exportFromRegex = /export\s+(?:type\s+)?(?:\{[^}]*\}|\*\s+as\s+[\w$]+|\*)\s+from\s+['"]([^'"]+)['"]/g
-  while ((match = exportFromRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
 function isReactSpecifier(specifier: string): boolean {
   return (
     specifier === 'react' ||
@@ -104,9 +45,9 @@ function isPackageOrSubpath(specifier: string, pkg: string): boolean {
 function importViolations(files: readonly string[], matches: (specifier: string) => boolean): string[] {
   const violations: string[] = []
   for (const filePath of files) {
-    for (const specifier of collectImportSpecifiers(readRaw(filePath))) {
-      if (matches(specifier)) {
-        violations.push(`${filePath} -> ${specifier}`)
+    for (const occurrence of importDeclarations(readSource(filePath))) {
+      if (matches(occurrence.specifier)) {
+        violations.push(`${filePath} -> ${occurrence.specifier}`)
       }
     }
   }
@@ -322,7 +263,9 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
     const provenScopes = new Set<string | undefined>()
     for (const { specifier, typeOnly, banned } of BROWSER_HOOK_TRIPWIRE_CASES) {
       const source = `import ${typeOnly ? 'type ' : ''}{ Probe } from '${specifier}'\n`
-      const violations = collectImportSpecifiers(source).filter(isForbiddenBrowserHookImport)
+      const violations = importDeclarations(source)
+        .map((occurrence) => occurrence.specifier)
+        .filter(isForbiddenBrowserHookImport)
       expect(violations, specifier).toHaveLength(banned ? 1 : 0)
       if (banned) {
         provenScopes.add(forbiddenBrowserHookImportRule(specifier)?.scope)
@@ -372,8 +315,8 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
   it('keeps @orpc/tanstack-query at exactly one runtime import site in workspace source', () => {
     const importSites = WORKSPACE_SRC_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS }))
       .filter((filePath) =>
-        collectRuntimeImportSpecifiers(readRaw(filePath)).some((specifier) =>
-          isPackageOrSubpath(specifier, '@orpc/tanstack-query'),
+        importDeclarations(readSource(filePath)).some(
+          (occurrence) => occurrence.value && isPackageOrSubpath(occurrence.specifier, '@orpc/tanstack-query'),
         ),
       )
       .sort()

@@ -1,25 +1,10 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { SRC_WALK_IGNORE_DIRS, importDeclarations, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-const IGNORE_DIRS = new Set([
-  'node_modules',
-  '.git',
-  'build',
-  'dist',
-  'dist-sea',
-  '.react-router',
-  '.source',
-  '.vite',
-  '.cache',
-  'coverage',
-  'tmp',
-  'target',
-])
 
 type ModuleGraph = ReadonlyMap<string, readonly string[]>
 
@@ -33,37 +18,11 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
   return hit
 }
 
-function typeOnlyClause(clause: string): boolean {
-  const trimmed = clause.trim()
-  if (/^type\b/.test(trimmed)) {
-    return true
-  }
-  const braced = /^\{([^}]*)\}$/.exec(trimmed)
-  if (braced === null) {
-    return false
-  }
-  const bindings = braced[1]!
-    .split(',')
-    .map((binding) => binding.trim())
-    .filter((binding) => binding !== '')
-  return bindings.length > 0 && bindings.every((binding) => /^type\s/.test(binding))
-}
-
-function valueImportSpecifiers(source: string): string[] {
-  const stripped = stripComments(source).replace(/typeof\s+import\s*\(/g, 'typeofIgnore(')
-  const candidates: string[] = []
-  for (const match of stripped.matchAll(/(?:^|[\s;}])(?:import|export)\s*([^'"]*?)\s*from\s*['"]([^'"]+)['"]/gm)) {
-    if (!typeOnlyClause(match[1]!)) {
-      candidates.push(match[2]!)
-    }
-  }
-  for (const match of stripped.matchAll(/(?:^|[\s;}])import\s*['"]([^'"]+)['"]/gm)) {
-    candidates.push(match[1]!)
-  }
-  for (const match of stripped.matchAll(/import\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) {
-    candidates.push(match[1]!)
-  }
-  return candidates.filter((specifier) => !specifier.startsWith('./+types/') && !ASSET_SPECIFIER.test(specifier))
+function moduleGraphSpecifiers(source: string): string[] {
+  return importDeclarations(source)
+    .filter((occurrence) => occurrence.value)
+    .map((occurrence) => occurrence.specifier)
+    .filter((specifier) => !specifier.startsWith('./+types/') && !ASSET_SPECIFIER.test(specifier))
 }
 
 function stronglyConnectedComponents(graph: ModuleGraph): string[][] {
@@ -166,7 +125,7 @@ function renderCycle(graph: ModuleGraph, component: readonly string[]): string {
 }
 
 function sourceFiles(): string[] {
-  return REPO_PACKAGES.flatMap((pkg) => walkFiles(`${pkg.dir}/src`, { ignore: IGNORE_DIRS, missing: 'skip' }))
+  return REPO_PACKAGES.flatMap((pkg) => walkFiles(`${pkg.dir}/src`, { ignore: SRC_WALK_IGNORE_DIRS, missing: 'skip' }))
     .filter((file) => !file.endsWith('.d.ts'))
     .map((file) => join(REPO_ROOT, file))
     .sort()
@@ -177,7 +136,7 @@ function buildGraph(files: readonly string[]): ModuleGraph {
   const graph = new Map<string, readonly string[]>()
   for (const file of files) {
     const targets = new Set<string>()
-    for (const specifier of valueImportSpecifiers(readFileSync(file, 'utf8'))) {
+    for (const specifier of moduleGraphSpecifiers(readSource(relative(REPO_ROOT, file)))) {
       const resolved = resolveSpecifier(file, specifier)
       if (resolved !== null && nodeSet.has(resolved) && resolved !== file) {
         targets.add(resolved)
@@ -216,7 +175,7 @@ describe('module cycles', () => {
   })
 
   it('counts side-effect imports (line-start, mid-line, and unspaced), re-exports, and dynamic import() as value edges, and ignores type-only imports, type re-exports, and assets', () => {
-    const specifiers = valueImportSpecifiers(`
+    const specifiers = moduleGraphSpecifiers(`
       import type { A } from '@kobato/base/a'
       import type Default from '@kobato/base/default'
       import { type B, b } from './b'

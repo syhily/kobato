@@ -1,7 +1,7 @@
 import type { CommentSpan, CommentSyntax } from '@tests/arch/repo-scan'
 
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { commentSpans, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { REPOSITORY_WALK_IGNORE_DIRS, commentSpans, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { readdirSync } from 'node:fs'
 import { basename } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -27,8 +27,6 @@ const EXEMPT_TREES = [
   'packages/server/src/domains/fonts/vendor/',
   'packages/db/drizzle/',
 ]
-
-const IGNORE_DIRS = new Set(['node_modules', '.git', '.react-router'])
 
 const TOOL_DIRECTIVES: readonly string[] = [
   '@ts-expect-error',
@@ -77,7 +75,7 @@ function syntaxOf(base: string): CommentSyntax | null {
 function repositorySpans(): ScannedSpan[] {
   const scanned: ScannedSpan[] = []
   for (const root of SCAN_ROOTS) {
-    for (const rel of walkFiles(root, { extensions: null, ignore: IGNORE_DIRS })) {
+    for (const rel of walkFiles(root, { extensions: null, ignore: REPOSITORY_WALK_IGNORE_DIRS })) {
       const base = basename(rel)
       if (base.startsWith('.') || BUILD_OUTPUT.test(rel) || EXEMPT_TREES.some((prefix) => rel.startsWith(prefix))) {
         continue

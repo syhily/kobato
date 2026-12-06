@@ -1,7 +1,6 @@
 import { isKnownLocaleValue } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { parseSync } from 'vite'
 
 export type ScanRule =
@@ -413,44 +412,25 @@ export function applyAllowlist(
   return { violations: kept, allowlisted: exempt }
 }
 
-function toPosixPath(path: string): string {
-  return path.split(sep).join('/')
-}
+const SCANNABLE_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
-function isScannableFile(path: string): boolean {
-  return /\.(ts|tsx)$/.test(path) && !path.endsWith('.d.ts')
-}
-
-function collectFiles(root: string, cwd: string): string[] {
-  const absolute = join(cwd, root)
-  if (statSync(absolute).isFile()) {
-    return isScannableFile(absolute) ? [toPosixPath(relative(cwd, absolute))] : []
-  }
-  const found: string[] = []
-  const walk = (directory: string): void => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const full = join(directory, entry.name)
-      if (entry.isDirectory()) {
-        walk(full)
-        continue
-      }
-      if (entry.isFile() && isScannableFile(entry.name)) {
-        found.push(toPosixPath(relative(cwd, full)))
-      }
-    }
-  }
-  walk(absolute)
-  return found
+function isGeneratedDeclaration(file: string): boolean {
+  return file.endsWith('.d.ts')
 }
 
 export function scanI18nLiterals(options: ScanOptions): ScanResult {
-  const cwd = process.cwd()
-  const discovered = [...new Set(options.roots.flatMap((root) => collectFiles(root, cwd)))].sort()
+  const discovered = [
+    ...new Set(
+      options.roots.flatMap((root) =>
+        walkFiles(root, { extensions: SCANNABLE_EXTENSIONS, filter: (file) => !isGeneratedDeclaration(file) }),
+      ),
+    ),
+  ].sort()
   const skippedFiles = discovered.filter((file) => isContentStoreFile(file))
   const scannedFiles = discovered.filter((file) => !isContentStoreFile(file))
   const violations: ScanViolation[] = []
   for (const file of scannedFiles) {
-    violations.push(...scanSourceForI18nLiterals(readFileSync(join(cwd, file), 'utf8'), file))
+    violations.push(...scanSourceForI18nLiterals(readRaw(file), file))
   }
   const filtered = applyAllowlist(violations, options.allowlist ?? [])
   return { violations: filtered.violations, allowlisted: filtered.allowlisted, scannedFiles, skippedFiles }

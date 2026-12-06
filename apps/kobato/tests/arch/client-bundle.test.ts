@@ -1,4 +1,4 @@
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importDeclarations, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -118,28 +118,6 @@ function warmupBrowserFiles(): string[] {
   )
 }
 
-function getValueSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  let match: RegExpExecArray | null
-  const fromRegex =
-    /import\s+(type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s+as\s+[\w$]+)?(?:[\w$]+)?\s+from\s+['"]([^'"]+)['"]/g
-  while ((match = fromRegex.exec(source)) !== null) {
-    if (!match[1]) {
-      specifiers.push(match[2])
-    }
-  }
-
-  const sideEffectRegex = /import\s+['"]([^'"]+)['"]/g
-  while ((match = sideEffectRegex.exec(source)) !== null) {
-    specifiers.push(match[1])
-  }
-  const dynamicRegex = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  while ((match = dynamicRegex.exec(source)) !== null) {
-    specifiers.push(match[1])
-  }
-  return specifiers
-}
-
 function isNodeBuiltin(specifier: string): boolean {
   if (specifier.startsWith('node:')) {
     return true
@@ -153,7 +131,11 @@ function findNodeOnlyPackage(specifier: string): NodeOnlyPackage | undefined {
 
 function nodeOnlyViolationsIn(source: string, rel: string): string[] {
   const violations: string[] = []
-  for (const specifier of getValueSpecifiers(source)) {
+  for (const occurrence of importDeclarations(source)) {
+    if (!occurrence.value) {
+      continue
+    }
+    const specifier = occurrence.specifier
     if (isNodeBuiltin(specifier)) {
       violations.push(`${rel} imports node builtin '${specifier}' — node-only imports cannot ship in the client bundle`)
       continue
@@ -170,7 +152,7 @@ function nodeOnlyViolationsIn(source: string, rel: string): string[] {
 
 function collectViolations(rootDir: string): string[] {
   return walkFiles(rootDir, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })
-    .flatMap((rel) => nodeOnlyViolationsIn(readRaw(rel), rel))
+    .flatMap((rel) => nodeOnlyViolationsIn(readSource(rel), rel))
     .sort()
 }
 
@@ -193,7 +175,7 @@ describe('client bundle guard', () => {
   it('packages/warmup/src ships no node-only imports in its browser runtime — only its build-time files may touch node', () => {
     const scanned = warmupBrowserFiles()
     expect(scanned.length, 'the warmup browser runtime scan must not come back empty').toBeGreaterThan(0)
-    expect(scanned.flatMap((rel) => nodeOnlyViolationsIn(readRaw(rel), rel)).sort()).toEqual([])
+    expect(scanned.flatMap((rel) => nodeOnlyViolationsIn(readSource(rel), rel)).sort()).toEqual([])
   })
 
   it('tripwire: reports banned value imports with file, specifier and reason', () => {
@@ -237,9 +219,9 @@ function serverOnlyImportViolationsIn(
     if (rule.owners.includes(rel)) {
       continue
     }
-    for (const specifier of getValueSpecifiers(source)) {
-      if (rule.patterns.some((pattern) => pattern.test(specifier))) {
-        violations.push(`${rel} value-imports ${rule.label} '${specifier}'`)
+    for (const occurrence of importDeclarations(source)) {
+      if (occurrence.value && rule.patterns.some((pattern) => pattern.test(occurrence.specifier))) {
+        violations.push(`${rel} value-imports ${rule.label} '${occurrence.specifier}'`)
       }
     }
   }
@@ -275,7 +257,7 @@ function collectScannedSources(): { rel: string; source: string }[] {
     ...I18N_SCANNED_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })),
     ...I18N_SCANNED_ROOT_FILES,
     ...warmupBrowserFiles(),
-  ].map((rel) => ({ rel, source: readRaw(rel) }))
+  ].map((rel) => ({ rel, source: readSource(rel) }))
 }
 
 const I18N_CATALOG_RULE: ServerOnlyImportRule = {

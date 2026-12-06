@@ -9,6 +9,7 @@ const DEFAULT_EXTENSIONS: readonly string[] = ['.ts', '.tsx', '.mts']
 
 interface WalkOptions {
   readonly extensions?: readonly string[] | null
+  readonly filter?: (file: string) => boolean
   readonly ignore?: ReadonlySet<string>
   readonly missing?: 'skip'
 }
@@ -75,8 +76,11 @@ function isWordCode(code: number): boolean {
   )
 }
 
-function scanJsSpans(source: string): RawCommentSpan[] {
-  const spans: RawCommentSpan[] = []
+type JsToken =
+  | { readonly kind: 'comment'; readonly start: number; readonly end: number; readonly block: boolean }
+  | { readonly kind: 'string' | 'templateChunk' | 'regex' | 'word'; readonly start: number; readonly end: number }
+
+function walkJsTokens(source: string, visit: (token: JsToken) => number | undefined): void {
   const length = source.length
   let i = 0
   let prevCode = -1
@@ -90,29 +94,34 @@ function scanJsSpans(source: string): RawCommentSpan[] {
     }
     return source.slice(start, at)
   }
+  const advance = (end: number): void => {
+    i = end
+    prevCode = source.charCodeAt(end - 1)
+    prevAt = end - 1
+  }
   while (i < length) {
     const code = source.charCodeAt(i)
     if (inTemplate) {
-      if (code === 92) {
-        i += 2
-        continue
+      let j = i
+      while (j < length) {
+        const chunkCode = source.charCodeAt(j)
+        if (chunkCode === 92) {
+          j += 2
+          continue
+        }
+        if (chunkCode === 96 || (chunkCode === 36 && source.charCodeAt(j + 1) === 123)) {
+          break
+        }
+        j += 1
       }
-      if (code === 96) {
-        inTemplate = false
-        prevCode = 96
-        prevAt = i
-        i += 1
-        continue
-      }
-      if (code === 36 && source.charCodeAt(i + 1) === 123) {
+      const opensInterpolation = source.charCodeAt(j) === 36 && source.charCodeAt(j + 1) === 123
+      if (opensInterpolation) {
         templateStack.push(0)
-        inTemplate = false
-        prevCode = 123
-        prevAt = i + 1
-        i += 2
-        continue
       }
-      i += 1
+      inTemplate = false
+      const end = opensInterpolation ? j + 2 : Math.min(j + 1, length)
+      visit({ kind: 'templateChunk', start: i, end })
+      advance(end)
       continue
     }
     if (code === 32 || (code >= 9 && code <= 13) || (code > 127 && /\s/.test(source[i]))) {
@@ -123,27 +132,25 @@ function scanJsSpans(source: string): RawCommentSpan[] {
       const nextCode = source.charCodeAt(i + 1)
       if (nextCode === 47) {
         if (prevCode === 58 && URL_SCHEMES.has(wordBefore(i - 1))) {
-          i += 2
-          prevCode = 47
-          prevAt = i - 1
+          advance(i + 2)
           continue
         }
-        const start = i
-        i += 2
-        while (i < length && source.charCodeAt(i) !== 10) {
-          i += 1
+        let j = i + 2
+        while (j < length && source.charCodeAt(j) !== 10) {
+          j += 1
         }
-        spans.push({ start, end: i, kind: 'line' })
+        visit({ kind: 'comment', start: i, end: j, block: false })
+        i = j
         continue
       }
       if (nextCode === 42) {
-        const start = i
-        i += 2
-        while (i < length && !(source.charCodeAt(i) === 42 && source.charCodeAt(i + 1) === 47)) {
-          i += 1
+        let j = i + 2
+        while (j < length && !(source.charCodeAt(j) === 42 && source.charCodeAt(j + 1) === 47)) {
+          j += 1
         }
-        i = Math.min(i + 2, length)
-        spans.push({ start, end: i, kind: 'block' })
+        j = Math.min(j + 2, length)
+        visit({ kind: 'comment', start: i, end: j, block: true })
+        i = j
         continue
       }
       const regexAllowed =
@@ -154,11 +161,11 @@ function scanJsSpans(source: string): RawCommentSpan[] {
         const slash = i
         let inClass = false
         let closed = false
-        i += 1
-        while (i < length) {
-          const c = source.charCodeAt(i)
+        let j = i + 1
+        while (j < length) {
+          const c = source.charCodeAt(j)
           if (c === 92) {
-            i += 2
+            j += 2
             continue
           }
           if (c === 10) {
@@ -172,26 +179,21 @@ function scanJsSpans(source: string): RawCommentSpan[] {
             closed = true
             break
           }
-          i += 1
+          j += 1
         }
         if (closed) {
-          i = Math.min(i + 1, length)
-          prevCode = 47
-          prevAt = i - 1
+          const end = Math.min(j + 1, length)
+          visit({ kind: 'regex', start: i, end })
+          advance(end)
           continue
         }
-        i = slash + 1
-        prevCode = 47
-        prevAt = slash
+        advance(slash + 1)
         continue
       }
-      prevCode = 47
-      prevAt = i
-      i += 1
+      advance(i + 1)
       continue
     }
     if (code === 34 || code === 39) {
-      const start = i
       let j = i + 1
       let closed = -1
       while (j < length) {
@@ -210,30 +212,23 @@ function scanJsSpans(source: string): RawCommentSpan[] {
         j += 1
       }
       if (closed !== -1) {
-        i = closed + 1
-        prevCode = code
-        prevAt = closed
-      } else {
-        i = start + 1
-        prevCode = code
-        prevAt = start
+        visit({ kind: 'string', start: i, end: closed + 1 })
+        advance(closed + 1)
+        continue
       }
+      advance(i + 1)
       continue
     }
     if (code === 96) {
       inTemplate = true
-      prevCode = 96
-      prevAt = i
-      i += 1
+      advance(i + 1)
       continue
     }
     if (code === 123) {
       if (templateStack.length > 0) {
         templateStack[templateStack.length - 1] += 1
       }
-      prevCode = 123
-      prevAt = i
-      i += 1
+      advance(i + 1)
       continue
     }
     if (code === 125) {
@@ -246,15 +241,30 @@ function scanJsSpans(source: string): RawCommentSpan[] {
       if (templateStack.length > 0) {
         templateStack[templateStack.length - 1] -= 1
       }
-      prevCode = 125
-      prevAt = i
-      i += 1
+      advance(i + 1)
       continue
     }
-    prevCode = code
-    prevAt = i
-    i += 1
+    if (isWordCode(code)) {
+      const end = readWordAt(source, i)
+      const skip = visit({ kind: 'word', start: i, end })
+      if (typeof skip === 'number') {
+        advance(skip)
+        continue
+      }
+      advance(end)
+      continue
+    }
+    advance(i + 1)
   }
+}
+
+function scanJsSpans(source: string): RawCommentSpan[] {
+  const spans: RawCommentSpan[] = []
+  walkJsTokens(source, (token) => {
+    if (token.kind === 'comment') {
+      spans.push({ start: token.start, end: token.end, kind: token.block ? 'block' : 'line' })
+    }
+  })
   return spans
 }
 
@@ -603,6 +613,309 @@ export function importSpecifiers(source: string): string[] {
   return specifiers
 }
 
+export interface ImportOccurrence {
+  readonly specifier: string
+  readonly value: boolean
+  readonly typeOnly: boolean
+  readonly clause: string | null
+  readonly text: string
+}
+
+const TYPE_CLAUSE_PREFIX = /^type[\s{*]/
+
+const TYPE_BINDING_PREFIX = /^type\s+(?:[\w$]+|'[^']*'|"[^"]*")(\s+as\s+[\w$]+)?$/
+
+const CLAUSE_TERMINATOR_CODES: ReadonlySet<number> = new Set([40, 41, 46, 59, 61, 91])
+
+function skipWhitespaceAt(source: string, at: number): number {
+  let j = at
+  while (j < source.length && /\s/.test(source[j]!)) {
+    j += 1
+  }
+  return j
+}
+
+function readWordAt(source: string, at: number): number {
+  let end = at
+  while (end < source.length && isWordCode(source.charCodeAt(end))) {
+    end += 1
+  }
+  return end
+}
+
+function readQuotedSpecifier(source: string, at: number): { specifier: string; end: number } | null {
+  const quote = source.charCodeAt(at)
+  let j = at + 1
+  while (j < source.length) {
+    const code = source.charCodeAt(j)
+    if (code === 92) {
+      j += 2
+      continue
+    }
+    if (code === 10) {
+      return null
+    }
+    if (code === quote) {
+      if (j === at + 1) {
+        return null
+      }
+      return { specifier: source.slice(at + 1, j), end: j + 1 }
+    }
+    j += 1
+  }
+  return null
+}
+
+function precededByTypeof(source: string, at: number): boolean {
+  let j = at - 1
+  while (j >= 0 && /\s/.test(source[j]!)) {
+    j -= 1
+  }
+  const wordEnd = j + 1
+  while (j >= 0 && isWordCode(source.charCodeAt(j))) {
+    j -= 1
+  }
+  return source.slice(j + 1, wordEnd) === 'typeof'
+}
+
+function matchingParenEnd(source: string, openAt: number): number {
+  let depth = 0
+  let j = openAt
+  while (j < source.length) {
+    const code = source.charCodeAt(j)
+    if (code === 34 || code === 39) {
+      const quoted = readQuotedSpecifier(source, j)
+      if (quoted === null) {
+        return -1
+      }
+      j = quoted.end
+      continue
+    }
+    if (code === 40) {
+      depth += 1
+    } else if (code === 41) {
+      depth -= 1
+      if (depth === 0) {
+        return j
+      }
+    }
+    j += 1
+  }
+  return -1
+}
+
+interface FromMatch {
+  readonly clause: string
+  readonly specifier: string
+  readonly end: number
+}
+
+function scanForFrom(source: string, start: number): FromMatch | null {
+  let depth = 0
+  let j = start
+  while (j < source.length) {
+    const code = source.charCodeAt(j)
+    if (code === 34 || code === 39) {
+      const quoted = readQuotedSpecifier(source, j)
+      if (quoted === null) {
+        return null
+      }
+      j = quoted.end
+      continue
+    }
+    if (code === 96) {
+      let k = j + 1
+      while (k < source.length && source.charCodeAt(k) !== 96) {
+        k += source.charCodeAt(k) === 92 ? 2 : 1
+      }
+      j = k + 1
+      continue
+    }
+    if (code === 123) {
+      depth += 1
+      j += 1
+      continue
+    }
+    if (code === 125) {
+      depth -= 1
+      if (depth < 0) {
+        return null
+      }
+      j += 1
+      continue
+    }
+    if (depth === 0) {
+      if (CLAUSE_TERMINATOR_CODES.has(code)) {
+        return null
+      }
+      if (isWordCode(code) && (j === 0 || !isWordCode(source.charCodeAt(j - 1)))) {
+        const wordEnd = readWordAt(source, j)
+        const word = source.slice(j, wordEnd)
+        if (word === 'import' || word === 'export') {
+          return null
+        }
+        if (word === 'from') {
+          const quoteAt = skipWhitespaceAt(source, wordEnd)
+          const quoteCode = source.charCodeAt(quoteAt)
+          if (quoteCode === 34 || quoteCode === 39) {
+            const quoted = readQuotedSpecifier(source, quoteAt)
+            if (quoted !== null) {
+              return { clause: source.slice(start, j), specifier: quoted.specifier, end: quoted.end }
+            }
+          }
+        }
+        j = wordEnd
+        continue
+      }
+    }
+    j += 1
+  }
+  return null
+}
+
+function classifyImportClause(clause: string): { value: boolean; typeOnly: boolean } {
+  const trimmed = clause.trim()
+  if (TYPE_CLAUSE_PREFIX.test(trimmed)) {
+    return { value: false, typeOnly: true }
+  }
+  const braced = /^\{([\s\S]*)\}$/.exec(trimmed)
+  if (braced !== null) {
+    const bindings = braced[1]!
+      .split(',')
+      .map((binding) => binding.trim())
+      .filter((binding) => binding !== '')
+    const allType = bindings.length > 0 && bindings.every((binding) => TYPE_BINDING_PREFIX.test(binding))
+    return allType ? { value: false, typeOnly: true } : { value: true, typeOnly: false }
+  }
+  return { value: true, typeOnly: false }
+}
+
+function parseImportAt(
+  source: string,
+  start: number,
+  keywordEnd: number,
+): { occurrence: ImportOccurrence; next: number } | null {
+  const cursor = skipWhitespaceAt(source, keywordEnd)
+  const code = source.charCodeAt(cursor)
+  if (code === 34 || code === 39) {
+    const quoted = readQuotedSpecifier(source, cursor)
+    if (quoted === null) {
+      return null
+    }
+    return {
+      occurrence: {
+        specifier: quoted.specifier,
+        value: true,
+        typeOnly: false,
+        clause: null,
+        text: source.slice(start, quoted.end),
+      },
+      next: quoted.end,
+    }
+  }
+  if (code === 40) {
+    const innerAt = skipWhitespaceAt(source, cursor + 1)
+    const innerCode = source.charCodeAt(innerAt)
+    if (innerCode !== 34 && innerCode !== 39) {
+      return null
+    }
+    const quoted = readQuotedSpecifier(source, innerAt)
+    if (quoted === null) {
+      return null
+    }
+    const closeAt = matchingParenEnd(source, cursor)
+    const end = closeAt === -1 ? quoted.end : closeAt + 1
+    const typeOnly = precededByTypeof(source, start)
+    return {
+      occurrence: {
+        specifier: quoted.specifier,
+        value: !typeOnly,
+        typeOnly,
+        clause: null,
+        text: source.slice(start, end),
+      },
+      next: end,
+    }
+  }
+  const from = scanForFrom(source, cursor)
+  if (from === null || from.clause.trim() === '') {
+    return null
+  }
+  return {
+    occurrence: {
+      specifier: from.specifier,
+      ...classifyImportClause(from.clause),
+      clause: from.clause,
+      text: source.slice(start, from.end),
+    },
+    next: from.end,
+  }
+}
+
+function parseExportAt(
+  source: string,
+  start: number,
+  keywordEnd: number,
+): { occurrence: ImportOccurrence; next: number } | null {
+  const cursor = skipWhitespaceAt(source, keywordEnd)
+  const code = source.charCodeAt(cursor)
+  let scanStart = cursor
+  let typeOnly = false
+  if (code === 123 || code === 42) {
+    scanStart = cursor
+  } else if (isWordCode(code)) {
+    const wordEnd = readWordAt(source, cursor)
+    if (source.slice(cursor, wordEnd) !== 'type') {
+      return null
+    }
+    typeOnly = true
+    scanStart = skipWhitespaceAt(source, wordEnd)
+    const nextCode = source.charCodeAt(scanStart)
+    if (nextCode !== 123 && nextCode !== 42) {
+      return null
+    }
+  } else {
+    return null
+  }
+  const from = scanForFrom(source, scanStart)
+  if (from === null || from.clause.trim() === '') {
+    return null
+  }
+  const kinds = typeOnly ? { value: false, typeOnly: true } : classifyImportClause(from.clause)
+  return {
+    occurrence: {
+      specifier: from.specifier,
+      ...kinds,
+      clause: from.clause,
+      text: source.slice(start, from.end),
+    },
+    next: from.end,
+  }
+}
+
+export function importDeclarations(source: string): ImportOccurrence[] {
+  const stripped = stripComments(source)
+  const occurrences: ImportOccurrence[] = []
+  walkJsTokens(stripped, (token) => {
+    if (token.kind !== 'word') {
+      return
+    }
+    const word = stripped.slice(token.start, token.end)
+    const parsed =
+      word === 'import'
+        ? parseImportAt(stripped, token.start, token.end)
+        : word === 'export'
+          ? parseExportAt(stripped, token.start, token.end)
+          : null
+    if (parsed === null) {
+      return
+    }
+    occurrences.push(parsed.occurrence)
+    return parsed.next
+  })
+  return occurrences
+}
+
 export function readRaw(relPath: string): string {
   return readFileSync(join(REPO_ROOT, relPath), 'utf8')
 }
@@ -637,6 +950,58 @@ export function expectLivePaths(paths: readonly string[], what: string): void {
     `${what}: these paths are gone from the repository — drop the stale row${missing.length === 1 ? '' : 's'}`,
   ).toEqual([])
 }
+
+export const VCS_IGNORE_DIRS: ReadonlySet<string> = new Set(['node_modules', '.git'])
+
+export const BUILD_IGNORE_DIRS: ReadonlySet<string> = new Set(['build', 'dist'])
+
+export const GENERATED_IGNORE_DIRS: ReadonlySet<string> = new Set(['.react-router'])
+
+export const COVERAGE_IGNORE_DIRS: ReadonlySet<string> = new Set(['coverage', 'tmp'])
+
+function unionIgnoreDirs(...parts: readonly (ReadonlySet<string> | readonly string[])[]): ReadonlySet<string> {
+  const names = new Set<string>()
+  for (const part of parts) {
+    for (const name of part) {
+      names.add(name)
+    }
+  }
+  return names
+}
+
+export const REPOSITORY_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(VCS_IGNORE_DIRS, GENERATED_IGNORE_DIRS)
+
+export const WORKSPACE_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(
+  VCS_IGNORE_DIRS,
+  BUILD_IGNORE_DIRS,
+  GENERATED_IGNORE_DIRS,
+)
+
+export const INSTRUCTION_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(VCS_IGNORE_DIRS, BUILD_IGNORE_DIRS)
+
+export const PRODUCTION_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(
+  ['node_modules'],
+  BUILD_IGNORE_DIRS,
+  COVERAGE_IGNORE_DIRS,
+  GENERATED_IGNORE_DIRS,
+)
+
+export const SRC_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(
+  VCS_IGNORE_DIRS,
+  BUILD_IGNORE_DIRS,
+  ['.react-router', '.source', '.vite'],
+  ['.cache', 'target', 'dist-sea'],
+  COVERAGE_IGNORE_DIRS,
+)
+
+export const MONOREPO_WALK_IGNORE_DIRS: ReadonlySet<string> = unionIgnoreDirs(
+  VCS_IGNORE_DIRS,
+  BUILD_IGNORE_DIRS,
+  ['.react-router', '.source', '.vite', '.next', '.vite-hooks'],
+  ['.cache', '.turbo'],
+  COVERAGE_IGNORE_DIRS,
+  ['.worktrees', '.idea', '.history'],
+)
 
 export function walkFiles(root: string, options: WalkOptions = {}): string[] {
   const extensions = options.extensions === undefined ? DEFAULT_EXTENSIONS : options.extensions
@@ -681,7 +1046,10 @@ export function walkFiles(root: string, options: WalkOptions = {}): string[] {
   } else {
     visit(absolute)
   }
-  return files.map((file) => relative(REPO_ROOT, file).split(sep).join('/')).sort()
+  return files
+    .map((file) => relative(REPO_ROOT, file).split(sep).join('/'))
+    .filter((file) => options.filter?.(file) ?? true)
+    .sort()
 }
 
 export function listDirectories(root: string, options: ListDirectoriesOptions = {}): string[] {

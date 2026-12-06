@@ -1,36 +1,25 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { diffAuditedEdges, importSpecifiers, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import {
+  diffAuditedEdges,
+  importDeclarations,
+  importSpecifiers,
+  readRaw,
+  readSource,
+  walkFiles,
+} from '@tests/arch/repo-scan'
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
 const SERVER_SPECIFIER = '@kobato/server/'
 
-function isTypeOnlyDbImportClause(clause: string): boolean {
-  const trimmed = clause.trim()
-  if (trimmed.startsWith('type ')) {
-    return true
-  }
-  const braces = /^\{([\s\S]*)\}$/.exec(trimmed)
-  if (braces === null) {
-    return false
-  }
-  return braces[1].split(',').every((specifier) => specifier.trim() === '' || specifier.trim().startsWith('type '))
-}
-
-const DB_FROM_RE = /^import\b((?:(?!\bfrom\s*['"])(?!^import\b)[\s\S])*)\bfrom\s*['"]@kobato\/db\/[^'"]*['"]/gm
-const DB_SIDE_EFFECT_RE = /^import\b\s*['"]@kobato\/db\/[^'"]*['"]/gm
-const DB_DYNAMIC_RE = /\bimport\(\s*['"]@kobato\/db\/[^'"]*['"]\s*\)/g
-
 function dbValueImports(source: string): string[] {
-  const sites = [...source.matchAll(DB_FROM_RE)]
-    .filter((match) => !isTypeOnlyDbImportClause(match[1]))
-    .map((match) => match[1].replaceAll(/\s+/g, ' ').trim())
-  for (const match of source.matchAll(DB_SIDE_EFFECT_RE)) {
-    sites.push(match[0].replaceAll(/\s+/g, ' ').trim())
-  }
-  for (const match of source.matchAll(DB_DYNAMIC_RE)) {
-    sites.push(match[0].replaceAll(/\s+/g, ' ').trim())
+  const sites: string[] = []
+  for (const occurrence of importDeclarations(source)) {
+    if (!occurrence.value || !occurrence.specifier.startsWith('@kobato/db/')) {
+      continue
+    }
+    sites.push((occurrence.clause ?? occurrence.text).replaceAll(/\s+/g, ' ').trim())
   }
   return sites
 }

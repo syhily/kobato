@@ -1,7 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
-
-const IGNORE_DIRS = new Set(['node_modules', '.git', 'build', 'dist', '.react-router'])
+import { WORKSPACE_WALK_IGNORE_DIRS, readRaw, walkFiles } from '@tests/arch/repo-scan'
 
 export interface WorkspacePackage {
   name: string
@@ -9,7 +7,7 @@ export interface WorkspacePackage {
 }
 
 function collectPackages(root: string): WorkspacePackage[] {
-  return walkFiles(root, { extensions: null, ignore: IGNORE_DIRS })
+  return walkFiles(root, { extensions: null, ignore: WORKSPACE_WALK_IGNORE_DIRS })
     .filter((file) => file.endsWith('/package.json'))
     .map((file) => {
       const manifest = unsafeCast<{ name: string }>(JSON.parse(readRaw(file)))

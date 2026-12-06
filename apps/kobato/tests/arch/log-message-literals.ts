@@ -1,5 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { parseSync } from 'vite'
 
 export type LogMessageRule = 'dynamic-message' | 'marker-message' | 'dynamic-option-message'
@@ -362,42 +361,23 @@ function applyAllowlist(
   return { violations: kept, allowlisted: exempt }
 }
 
-function toPosixPath(path: string): string {
-  return path.split(sep).join('/')
-}
+const SCANNABLE_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
 
-function isScannableFile(path: string): boolean {
-  return /\.(ts|tsx)$/.test(path) && !path.endsWith('.d.ts')
-}
-
-function collectFiles(root: string, cwd: string): string[] {
-  const absolute = join(cwd, root)
-  if (statSync(absolute).isFile()) {
-    return isScannableFile(absolute) ? [toPosixPath(relative(cwd, absolute))] : []
-  }
-  const found: string[] = []
-  const walk = (directory: string): void => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const full = join(directory, entry.name)
-      if (entry.isDirectory()) {
-        walk(full)
-        continue
-      }
-      if (entry.isFile() && isScannableFile(entry.name)) {
-        found.push(toPosixPath(relative(cwd, full)))
-      }
-    }
-  }
-  walk(absolute)
-  return found
+function isGeneratedDeclaration(file: string): boolean {
+  return file.endsWith('.d.ts')
 }
 
 export function scanLogMessages(options: LogMessageScanOptions): LogMessageScanResult {
-  const cwd = process.cwd()
-  const scannedFiles = [...new Set(options.roots.flatMap((root) => collectFiles(root, cwd)))].sort()
+  const scannedFiles = [
+    ...new Set(
+      options.roots.flatMap((root) =>
+        walkFiles(root, { extensions: SCANNABLE_EXTENSIONS, filter: (file) => !isGeneratedDeclaration(file) }),
+      ),
+    ),
+  ].sort()
   const violations: LogMessageViolation[] = []
   for (const file of scannedFiles) {
-    violations.push(...scanSourceForLogMessages(readFileSync(join(cwd, file), 'utf8'), file))
+    violations.push(...scanSourceForLogMessages(readRaw(file), file))
   }
   const filtered = applyAllowlist(violations, options.allowlist ?? [])
   return { violations: filtered.violations, allowlisted: filtered.allowlisted, scannedFiles }

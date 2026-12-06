@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, importDeclarations, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -23,32 +23,11 @@ export const APPROVED_SDK_ENTRIES = [
 
 const TELEMETRY_PACKAGE_PATTERN = /^@(?:opentelemetry|openobserve)\//
 
-function getValueSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  let match: RegExpExecArray | null
-  const fromRegex =
-    /import\s+(type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s+as\s+[\w$]+)?(?:[\w$]+)?\s+from\s+['"]([^'"]+)['"]/g
-  while ((match = fromRegex.exec(source)) !== null) {
-    if (!match[1]) {
-      specifiers.push(match[2]!)
-    }
-  }
-  const sideEffectRegex = /import\s+['"]([^'"]+)['"]/g
-  while ((match = sideEffectRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  const dynamicRegex = /import\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  while ((match = dynamicRegex.exec(source)) !== null) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
 function telemetryViolationsIn(source: string, rel: string): string[] {
   const violations: string[] = []
-  for (const specifier of getValueSpecifiers(source)) {
-    if (TELEMETRY_PACKAGE_PATTERN.test(specifier)) {
-      violations.push(`${rel} imports telemetry SDK '${specifier}' outside the approved entries`)
+  for (const occurrence of importDeclarations(source)) {
+    if (occurrence.value && TELEMETRY_PACKAGE_PATTERN.test(occurrence.specifier)) {
+      violations.push(`${rel} imports telemetry SDK '${occurrence.specifier}' outside the approved entries`)
     }
   }
   return violations
@@ -57,8 +36,14 @@ function telemetryViolationsIn(source: string, rel: string): string[] {
 function collectTelemetryViolations(filePaths: readonly string[]): string[] {
   return filePaths
     .filter((rel) => !unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel))
-    .flatMap((rel) => telemetryViolationsIn(readRaw(rel), rel))
+    .flatMap((rel) => telemetryViolationsIn(readSource(rel), rel))
     .sort()
+}
+
+function valueImportSpecifiers(source: string): string[] {
+  return importDeclarations(source)
+    .filter((occurrence) => occurrence.value)
+    .map((occurrence) => occurrence.specifier)
 }
 
 function collectSourceFiles(): string[] {
@@ -169,7 +154,7 @@ describe('trace SDK source boundary', () => {
     const forbiddenPackage = /^@(?:openobserve|datadog)\/browser-(?:rum|logs)(?:-react)?$/
     const offenders: string[] = []
     for (const rel of collectSourceFiles()) {
-      for (const specifier of getValueSpecifiers(readRaw(rel))) {
+      for (const specifier of valueImportSpecifiers(readSource(rel))) {
         if (forbiddenPackage.test(specifier) && specifier !== '@openobserve/browser-rum-slim') {
           offenders.push(`${rel} imports ${specifier}`)
         }
@@ -180,9 +165,11 @@ describe('trace SDK source boundary', () => {
 
   it('reaches the slim browser SDK only through the guarded dynamic import', () => {
     const runtimeSource = readRaw('apps/sayaka/src/rum/openobserve-rum.ts')
-    expect(getValueSpecifiers(runtimeSource).filter((specifier) => specifier.startsWith('@openobserve/'))).toEqual([
-      '@openobserve/browser-rum-slim',
-    ])
+    expect(
+      valueImportSpecifiers(readSource('apps/sayaka/src/rum/openobserve-rum.ts')).filter((specifier) =>
+        specifier.startsWith('@openobserve/'),
+      ),
+    ).toEqual(['@openobserve/browser-rum-slim'])
     expect(runtimeSource).toMatch(/await import\('@openobserve\/browser-rum-slim'\)/)
 
     const hookSource = readRaw('apps/sayaka/src/rum/use-rum.ts')
@@ -207,8 +194,8 @@ describe('trace SDK source boundary', () => {
 
     const logsRuntimeSpecifier = /(?:^|\/)logs-runtime(?:\.ts)?$/
     for (const rel of collectSourceFiles()) {
-      const source = readRaw(rel)
-      for (const specifier of getValueSpecifiers(source)) {
+      const source = readSource(rel)
+      for (const specifier of valueImportSpecifiers(source)) {
         if (logsRuntimeSpecifier.test(specifier) && rel !== 'packages/server/src/infra/trace/runtime.ts') {
           offenders.push(`${rel} imports ${specifier}`)
         }
@@ -221,13 +208,17 @@ describe('trace SDK source boundary', () => {
 
     expect(offenders).toEqual([])
 
-    const runtimeSource = readRaw('packages/server/src/infra/trace/runtime.ts')
     expect(
-      getValueSpecifiers(runtimeSource).filter((specifier) => /(?:^|\/)logs-runtime(?:\.ts)?$/.test(specifier)),
+      valueImportSpecifiers(readSource('packages/server/src/infra/trace/runtime.ts')).filter((specifier) =>
+        /(?:^|\/)logs-runtime(?:\.ts)?$/.test(specifier),
+      ),
     ).toHaveLength(1)
 
-    const logsRuntimeSource = readRaw('packages/server/src/infra/trace/logs-runtime.ts')
-    expect(getValueSpecifiers(logsRuntimeSource).filter((specifier) => specifier.includes('infra/logger'))).toEqual([])
+    expect(
+      valueImportSpecifiers(readSource('packages/server/src/infra/trace/logs-runtime.ts')).filter((specifier) =>
+        specifier.includes('infra/logger'),
+      ),
+    ).toEqual([])
   })
 
   it('pins the approved SDK entry modules by name', () => {

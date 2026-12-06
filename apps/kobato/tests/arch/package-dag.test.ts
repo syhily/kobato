@@ -1,6 +1,12 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import {
+  MONOREPO_WALK_IGNORE_DIRS,
+  expectLivePaths,
+  importSpecifiers,
+  readSource,
+  walkFiles,
+} from '@tests/arch/repo-scan'
 import { REPO_PACKAGES } from '@tests/arch/workspace-packages'
 import {
   ASSET_SPECIFIER,
@@ -34,25 +40,6 @@ function packageExports(dir: string): Record<string, ExportTarget> {
 function conditional(dir: string): { types: string[]; default: string } {
   return { types: [`${dir}/*.ts`, `${dir}/*.tsx`], default: `${dir}/*` }
 }
-
-const IGNORE_DIRS = new Set([
-  'node_modules',
-  '.git',
-  '.worktrees',
-  '.cache',
-  '.turbo',
-  'coverage',
-  'build',
-  'dist',
-  '.next',
-  '.react-router',
-  '.source',
-  '.vite',
-  '.vite-hooks',
-  '.idea',
-  '.history',
-  'tmp',
-])
 
 const INTERNAL_SCOPES = REPO_PACKAGES.map((pkg) => pkg.name)
 
@@ -120,7 +107,7 @@ function isAllowedRelativeImport(file: string, specifier: string): boolean {
 }
 
 function sourceFiles(...roots: string[]): string[] {
-  return roots.flatMap((root) => walkFiles(root, { ignore: IGNORE_DIRS, missing: 'skip' })).sort()
+  return roots.flatMap((root) => walkFiles(root, { ignore: MONOREPO_WALK_IGNORE_DIRS, missing: 'skip' })).sort()
 }
 
 function cssImportSpecifiers(source: string): string[] {
@@ -259,7 +246,11 @@ describe('package DAG', () => {
           }
         }
       }
-      for (const file of walkFiles(pkg.dir, { extensions: ['.css'], ignore: IGNORE_DIRS, missing: 'skip' })) {
+      for (const file of walkFiles(pkg.dir, {
+        extensions: ['.css'],
+        ignore: MONOREPO_WALK_IGNORE_DIRS,
+        missing: 'skip',
+      })) {
         for (const specifier of cssImportSpecifiers(readFileSync(`${REPO_ROOT}/${file}`, 'utf8'))) {
           const target = resolveInternalScope(specifier)
           if (target !== undefined) {
@@ -715,7 +706,7 @@ describe('package DAG', () => {
       'apps/inkling-demo/tsconfig.json': { '@/*': ['./src/*'] },
     }
     expectLivePaths(Object.keys(expected), 'the alias-owning tsconfig table')
-    const pathOwners = walkFiles('.', { extensions: null, ignore: IGNORE_DIRS, missing: 'skip' })
+    const pathOwners = walkFiles('.', { extensions: null, ignore: MONOREPO_WALK_IGNORE_DIRS, missing: 'skip' })
       .filter((file) => /(?:^|\/)tsconfig(?:\..+)?\.json$/.test(file))
       .filter((file) => /"paths"\s*:/.test(readFileSync(`${REPO_ROOT}/${file}`, 'utf8')))
       .sort()
