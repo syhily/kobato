@@ -2,29 +2,18 @@
 
 import type { ReactElement } from 'react'
 
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
 
 function renderUi(ui: ReactElement) {
-  return render(wrapWithI18n(ui))
+  return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
 }
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-
-const commit = vi.fn()
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  resetStatus: vi.fn(),
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 interface Source {
   title: string
@@ -59,17 +48,21 @@ function Harness({ source }: { source: Source }) {
 }
 
 describe('useSettingsCard — response-authoritative display', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
+    stub = installSettingsUpdateStub({
+      answer: () => ({ warnings: [], section: { title: 'Server Merged', description: 'World' } }),
+    })
   })
 
   it('adopts the save response as the new display baseline (no client-side projection)', async () => {
-    commit.mockResolvedValue({ ok: true, section: { title: 'Server Merged', description: 'World' } })
     renderUi(<Harness source={{ title: 'Hello', description: 'World' }} />)
     expect(screen.getByTestId('display-title').textContent).toBe('Hello')
 
     fireEvent.click(screen.getByRole('button', { name: 'save' }))
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'Typed' } })
     await waitFor(() => expect(screen.getByTestId('display-title').textContent).toBe('Server Merged'))
   })
 })

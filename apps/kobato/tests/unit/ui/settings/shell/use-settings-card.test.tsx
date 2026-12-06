@@ -1,23 +1,8 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { renderHook } from '@tests/utils/hook'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-
-const commit = vi.fn()
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  resetStatus: vi.fn(),
-  revalidate: vi.fn(),
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 interface Source {
   title: string
@@ -39,9 +24,10 @@ function makeHook(source: Source) {
 }
 
 describe('ui/admin/settings/shell/useSettingsCard', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: {} })
+    stub = installSettingsUpdateStub()
   })
 
   it('seeds the form from the source', () => {
@@ -62,10 +48,8 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const { form, save } = renderHook(makeHook(source))
     form.setValue('title', 'Updated')
     void save()
-    await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    const [section, payload] = unsafeCast<[unknown, unknown]>(commit.mock.calls[0])
-    expect(section).toBe('general')
-    expect(payload).toEqual({ title: 'Updated' })
+    await vi.waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'Updated' } })
   })
 
   it('does not mutate unrelated source fields', async () => {
@@ -73,7 +57,7 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const { form, save, display } = renderHook(makeHook(source))
     form.setValue('title', 'Changed')
     void save()
-    await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await vi.waitFor(() => expect(stub.commits).toHaveLength(1))
     expect(display).toEqual(source)
   })
 
@@ -82,7 +66,7 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const { flushOnBlur } = renderHook(makeHook(source))
     flushOnBlur()
     flushOnBlur()
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
   })
 
   it('does not auto-save on change (debounce removed)', async () => {
@@ -90,6 +74,6 @@ describe('ui/admin/settings/shell/useSettingsCard', () => {
     const { form } = renderHook(makeHook(source))
     form.setValue('title', 'Typed')
     await new Promise((resolve) => setTimeout(resolve, 30))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
   })
 })

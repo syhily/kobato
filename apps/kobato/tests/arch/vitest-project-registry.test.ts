@@ -114,7 +114,7 @@ const OUT_OF_DEFAULT_TEST_TREES = [
 const SKIPPED_TREE_DIRS = new Set(['e2e', 'browser'])
 const WORKSPACE_BASES = ['apps', 'packages', 'tools'] as const
 
-const MOCK_REGISTERING_HELPERS = ['dialog-content-mock', 'mock-react-query', 'settings-mutation-mock'] as const
+const MOCK_REGISTERING_HELPERS = ['dialog-content-mock', 'mock-react-query'] as const
 const MOCK_CALL = /^\s*vi\.(?:do)?mock\(/m
 
 function inlineProjects(): InlineProject[] {

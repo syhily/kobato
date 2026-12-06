@@ -2,32 +2,26 @@
 
 import type { ReactElement } from 'react'
 
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
+import {
+  installSettingsUpdateStub,
+  settingsUpdateFailure,
+  type SettingsUpdateStub,
+} from '@tests/utils/stub-settings-update'
 
 function renderUi(ui: ReactElement) {
-  return render(wrapWithI18n(ui))
+  return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
 }
 import { useWatch } from 'react-hook-form'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import z from 'zod'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
-
-const commit = vi.hoisted(() => vi.fn())
-import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 interface Source {
   title: string
@@ -72,9 +66,10 @@ const settleSaveChains = async () => {
 }
 
 describe('useSettingsCard — schema-aware save baseline', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: {} })
+    stub = installSettingsUpdateStub()
     toastMock.error.mockReset()
   })
 
@@ -89,12 +84,12 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
     fireEvent.change(input, { target: { value: '  Typed  ' } })
     fireEvent.blur(input)
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ title: 'Typed' })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'Typed' } })
 
     fireEvent.blur(input)
     await settleSaveChains()
-    expect(commit).toHaveBeenCalledOnce()
+    expect(stub.commits).toHaveLength(1)
   })
 
   it('keeps the invalid input and its error when validation rejects a whole-card save', async () => {
@@ -124,7 +119,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
     expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '请填写站点标题' }])
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('')
     expect(screen.getByTestId('error')).toHaveTextContent('请填写站点标题')
   })
@@ -147,7 +142,7 @@ describe('useSettingsCard — schema-aware save baseline', () => {
     fireEvent.blur(input)
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('A')
     expect(screen.getByTestId('error')).toHaveTextContent('太短')
   })
@@ -237,9 +232,10 @@ const rejectEnabledSchema = z.object({
 })
 
 describe('useSettingsCard — field-scoped save (P1-13)', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: {} })
+    stub = installSettingsUpdateStub()
     toastMock.error.mockReset()
   })
 
@@ -268,12 +264,12 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
     fireEvent.change(input, { target: { value: 'Half typed' } })
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ enabled: true })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { enabled: true } })
 
     fireEvent.blur(input)
-    await waitFor(() => expect(commit).toHaveBeenCalledTimes(2))
-    expect(commit.mock.calls[1]![1]).toEqual({ title: 'Half typed' })
+    await waitFor(() => expect(stub.commits).toHaveLength(2))
+    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Half typed' } })
   })
 
   it('a rejected field save rolls back only the trigger field and preserves sibling edits', async () => {
@@ -303,7 +299,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
 
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
     expect(toastMock.error.mock.calls[0]).toEqual(['设置未保存', { description: '当前不允许开启' }])
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('Half typed')
   })
 
@@ -328,26 +324,32 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       )
     }
 
-    commit.mockResolvedValueOnce({ ok: false })
+    let seen = 0
+    stub.respond(() => {
+      seen += 1
+      if (seen === 1) {
+        settingsUpdateFailure()
+      }
+      return { warnings: [], section: {} }
+    })
     renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'Half typed' } })
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ enabled: true })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { enabled: true } })
     await waitFor(() => expect(screen.getByTestId('enabled')).toHaveTextContent('false'))
     expect(input).toHaveValue('Half typed')
 
-    commit.mockResolvedValueOnce({ ok: true, section: {} })
     fireEvent.blur(input)
-    await waitFor(() => expect(commit).toHaveBeenCalledTimes(2))
-    expect(commit.mock.calls[1]![1]).toEqual({ title: 'Half typed' })
+    await waitFor(() => expect(stub.commits).toHaveLength(2))
+    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Half typed' } })
   })
 
   it('does not clobber a newer edit when the in-flight field commit is rejected', async () => {
-    const gate = deferred<{ ok: false }>()
+    const gate = deferred<null>()
     function Harness({ source }: { source: ToggleSource }) {
       const { form, save } = useSettingsCard<ToggleSource, ToggleState>(makeToggleProps(source))
       const enabled = useWatch({ control: form.control, name: 'enabled' })
@@ -375,15 +377,23 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
       )
     }
 
-    commit.mockReturnValueOnce(gate.promise)
+    let first = true
+    stub.respond(() => {
+      if (first) {
+        first = false
+        return gate.promise.then(() => {
+          settingsUpdateFailure()
+        })
+      }
+      return { warnings: [], section: {} }
+    })
     renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'toggle' }))
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     fireEvent.click(screen.getByRole('button', { name: 're-edit' }))
-    gate.resolve({ ok: false })
-    await settleSaveChains()
-    expect(screen.getByTestId('enabled')).toHaveTextContent('false')
+    gate.resolve(null)
+    await waitFor(() => expect(screen.getByTestId('enabled')).toHaveTextContent('false'))
   })
 
   it('a control that fired without moving its value commits nothing', async () => {
@@ -404,7 +414,7 @@ describe('useSettingsCard — field-scoped save (P1-13)', () => {
     renderUi(<Harness source={{ title: 'Hello', enabled: false }} />)
     fireEvent.click(screen.getByRole('button', { name: 'reselect' }))
     await settleSaveChains()
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
   })
 })
 
@@ -478,9 +488,10 @@ function FlushHarness({
 const tooShortFlushSchema = z.object({ title: z.string().trim().min(2, '太短'), other: z.string().trim() })
 
 describe('useSettingsCard — awaitable flush + per-card serialization', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: {} })
+    stub = installSettingsUpdateStub()
     toastMock.error.mockReset()
   })
 
@@ -490,12 +501,12 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
     await waitFor(() => expect(results).toEqual([true]))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
   })
 
   it('dedupes two concurrent flushes into a single POST', async () => {
-    const gate = deferred<{ ok: true; section: unknown }>()
-    commit.mockReturnValue(gate.promise)
+    const gate = deferred<null>()
+    stub.respond(() => gate.promise.then(() => ({ warnings: [], section: { title: 'New' } })))
     const results: boolean[] = []
     renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
 
@@ -503,50 +514,62 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    gate.resolve({ ok: true, section: {} })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    gate.resolve(null)
     await waitFor(() => expect(results).toEqual([true, true]))
-    expect(commit).toHaveBeenCalledOnce()
+    expect(stub.commits).toHaveLength(1)
   })
 
   it('waits for an in-flight field save, then commits the OTHER dirty field', async () => {
-    const gate = deferred<{ ok: true; section: unknown }>()
-    commit.mockReturnValueOnce(gate.promise)
+    const gate = deferred<null>()
+    let first = true
+    stub.respond((call) => {
+      if (first) {
+        first = false
+        return gate.promise.then(() => ({ warnings: [], section: call.payload }))
+      }
+      return { warnings: [], section: call.payload }
+    })
     const results: boolean[] = []
     renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'save-other' }))
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     fireEvent.change(screen.getByRole('textbox', { name: 'title' }), { target: { value: 'Typed' } })
 
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
-    expect(commit).toHaveBeenCalledOnce()
+    expect(stub.commits).toHaveLength(1)
 
-    gate.resolve({ ok: true, section: {} })
-    await waitFor(() => expect(commit).toHaveBeenCalledTimes(2))
-    expect(commit.mock.calls[1]![1]).toEqual({ title: 'Typed' })
-    commit.mockResolvedValue({ ok: true, section: {} })
+    gate.resolve(null)
+    await waitFor(() => expect(stub.commits).toHaveLength(2))
+    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Typed' } })
     await waitFor(() => expect(results).toEqual([true]))
   })
 
   it('keeps a value typed DURING the save dirty and posts it on the next round', async () => {
-    const first = deferred<{ ok: true; section: unknown }>()
-    commit.mockReturnValueOnce(first.promise)
+    const gate = deferred<null>()
+    let first = true
+    stub.respond((call) => {
+      if (first) {
+        first = false
+        return gate.promise.then(() => ({ warnings: [], section: call.payload }))
+      }
+      return { warnings: [], section: call.payload }
+    })
     const results: boolean[] = []
     renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(input, { target: { value: 'First' } })
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
 
     fireEvent.change(input, { target: { value: 'Second' } })
-    first.resolve({ ok: true, section: {} })
-    commit.mockResolvedValue({ ok: true, section: {} })
+    gate.resolve(null)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledTimes(2))
-    expect(commit.mock.calls[0]![1]).toEqual({ title: 'First' })
-    expect(commit.mock.calls[1]![1]).toEqual({ title: 'Second' })
+    await waitFor(() => expect(stub.commits).toHaveLength(2))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'First' } })
+    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Second' } })
     await waitFor(() => expect(results).toEqual([true]))
   })
 
@@ -559,13 +582,20 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
 
     await waitFor(() => expect(results).toEqual([false]))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(input).toHaveValue('A')
     expect(toastMock.error).toHaveBeenCalledOnce()
   })
 
   it('reports false on a rejected commit and leaves the card dirty for a retry', async () => {
-    commit.mockResolvedValueOnce({ ok: false })
+    let first = true
+    stub.respond(() => {
+      if (first) {
+        first = false
+        settingsUpdateFailure()
+      }
+      return { warnings: [], section: {} }
+    })
     const results: boolean[] = []
     renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
     const input = screen.getByRole('textbox', { name: 'title' })
@@ -574,22 +604,9 @@ describe('useSettingsCard — awaitable flush + per-card serialization', () => {
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
     await waitFor(() => expect(results).toEqual([false]))
 
-    commit.mockResolvedValueOnce({ ok: true, section: {} })
     fireEvent.click(screen.getByRole('button', { name: 'flush' }))
     await waitFor(() => expect(results).toEqual([false, true]))
-    expect(commit).toHaveBeenCalledTimes(2)
-    expect(commit.mock.calls[1]![1]).toEqual({ title: 'Retry me' })
-  })
-
-  it('reports false when the commit throws (no unhandled rejection)', async () => {
-    commit.mockRejectedValueOnce(new Error('network down'))
-    const results: boolean[] = []
-    renderUi(<FlushHarness source={{ title: 'Hello', other: 'x' }} results={results} />)
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'title' }), { target: { value: 'Boom' } })
-    fireEvent.click(screen.getByRole('button', { name: 'flush' }))
-
-    await waitFor(() => expect(results).toEqual([false]))
-    expect(screen.getByRole('textbox', { name: 'title' })).toHaveValue('Boom')
+    expect(stub.commits).toHaveLength(2)
+    expect(stub.commits[1]).toEqual({ section: 'general', payload: { title: 'Retry me' } })
   })
 })

@@ -3,23 +3,20 @@
 import type { ObservabilityStatusOutput } from '@kobato/api/contracts/admin/observability'
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { flushMacrotask } from '@kobato/test/flush-macrotask'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { installStubKobato } from '@tests/utils/stub-kobato'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-const commit = vi.hoisted(() => vi.fn())
-const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }))
-
-vi.mock('@/ui/settings/use-settings-mutation', () => ({
-  useSettingsMutation: () => ({ commit, isPending: false, status: 'idle' }),
-}))
-
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import {
+  installSettingsUpdateStub,
+  settingsUpdateFailure,
+  type SettingsCommitCall,
+  type SettingsUpdateStub,
+} from '@tests/utils/stub-settings-update'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { ObservabilityForm } from '@/ui/settings/observability/ObservabilityForm'
 
@@ -28,8 +25,8 @@ const INITIAL: ObservabilitySettings = structuredClone(TEST_BLOG_SETTINGS_BUNDLE
 const PASSWORD_MASK = 'p4ss'
 const TOKEN_MASK = 'tok3'
 
+let stub: SettingsUpdateStub
 let server: ObservabilitySettings
-let payloads: Array<Record<string, unknown>>
 let calls: string[]
 let status: ObservabilityStatusOutput | undefined
 let provisionAnswer: Record<string, unknown>
@@ -47,14 +44,6 @@ function makeStatus(overrides: Partial<ObservabilityStatusOutput> = {}): Observa
 }
 
 function renderForm() {
-  const stub = installStubKobato({
-    'admin.observability.status': () => status,
-    'admin.observability.testConnection': () => {
-      calls.push('test')
-      return testConnectionAnswer()
-    },
-    'admin.observability.provision': () => provisionAnswer,
-  })
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -65,7 +54,6 @@ function renderForm() {
       </QueryClientProvider>,
     ),
   )
-  return stub
 }
 
 function endpointInput(): HTMLInputElement {
@@ -94,19 +82,8 @@ const successfulTestConnection = {
 
 beforeEach(() => {
   server = structuredClone(INITIAL)
-  payloads = []
   calls = []
   status = undefined
-  commit.mockReset()
-  for (const fn of [toast.error, toast.success, toast.warning]) {
-    fn.mockReset()
-  }
-  commit.mockImplementation(async (_section: string, payload: Record<string, unknown>) => {
-    calls.push('commit')
-    payloads.push(payload)
-    server = mergeSectionPatch(server, payload)
-    return { ok: true, section: server }
-  })
   provisionAnswer = {
     organization: 'exists',
     rumToken: 'exists',
@@ -115,6 +92,21 @@ beforeEach(() => {
     provisionedFingerprint: 'asset-fp',
   }
   testConnectionAnswer = () => successfulTestConnection
+  stub = installSettingsUpdateStub({
+    answer: (call: SettingsCommitCall) => {
+      calls.push('commit')
+      server = mergeSectionPatch(server, call.payload)
+      return { warnings: [], section: server }
+    },
+    handlers: {
+      'admin.observability.status': () => status,
+      'admin.observability.testConnection': () => {
+        calls.push('test')
+        return testConnectionAnswer()
+      },
+      'admin.observability.provision': () => provisionAnswer,
+    },
+  })
 })
 
 describe('ui/admin/settings/observability/ObservabilityForm', () => {
@@ -155,7 +147,9 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
     fireEvent.click(testButton())
 
     expect(await screen.findByText('连接测试通过')).toBeTruthy()
-    expect(payloads).toEqual([{ observability: { endpoint: 'https://obs.example.com' } }])
+    expect(stub.commits).toEqual([
+      { section: 'observability', payload: { observability: { endpoint: 'https://obs.example.com' } } },
+    ])
     expect(calls).toEqual(['commit', 'test'])
     expect(server.observability.endpoint).toBe('https://obs.example.com')
     expect(screen.getByText('OpenObserve 版本：0.14.0')).toBeTruthy()
@@ -173,14 +167,18 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
     fireEvent.change(input, { target: { value: '7' } })
     fireEvent.blur(input)
 
-    await waitFor(() => expect(payloads).toEqual([{ observability: { retentionDays: 7 } }]))
+    await waitFor(() =>
+      expect(stub.commits).toEqual([{ section: 'observability', payload: { observability: { retentionDays: 7 } } }]),
+    )
     expect(server.observability.retentionDays).toBe(7)
   })
 
   it('skips the connection test when the pending save is rejected', async () => {
     status = makeStatus({ verified: true })
-    const stub = renderForm()
-    commit.mockResolvedValueOnce({ ok: false })
+    stub.respond(() => {
+      settingsUpdateFailure()
+    })
+    renderForm()
     await screen.findByText('连接已验证')
 
     fireEvent.change(endpointInput(), { target: { value: 'https://obs.example.com' } })
@@ -245,7 +243,7 @@ describe('ui/admin/settings/observability/ObservabilityForm', () => {
 
   it('runs the manual resync once verified and reports the created dashboards', async () => {
     status = makeStatus({ verified: true, provisioned: true, provisionedCurrent: false })
-    const stub = renderForm()
+    renderForm()
     await screen.findByText('资产版本已过期，将随下次启动自动升级，或点击「重新同步」手动升级')
     fireEvent.click(screen.getByRole('button', { name: '重新同步' }))
 

@@ -14,28 +14,19 @@ import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/co
 
 import { projectCommentsForAdmin } from '@kobato/api/floor/settings/projection'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { typedQueryMocks } from '@tests/utils/query-mocks'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 import { CommentsForm } from '@/ui/settings/comments/CommentsForm'
 
-typedQueryMocks()
-
-const commit = vi.hoisted(() => vi.fn())
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
-
 const baseComments: CommentsLoaderShape = projectCommentsForAdmin(TEST_BLOG_SETTINGS_BUNDLE.comments!)
+
+let stub: SettingsUpdateStub
+
+beforeEach(() => {
+  stub = installSettingsUpdateStub({ base: baseComments })
+})
 
 function renderCommentsForm(comments: CommentsLoaderShape, locale: AppLocale = 'zh-CN') {
   const queryClient = new QueryClient({
@@ -52,22 +43,7 @@ function renderCommentsForm(comments: CommentsLoaderShape, locale: AppLocale = '
 }
 
 describe('ui/admin/settings/CommentsForm — avatar card', () => {
-  beforeEach(() => {
-    commit.mockReset()
-  })
-
   it('commits the mirror change as a field-scoped sparse patch (P1-13)', async () => {
-    const savedSection = projectCommentsForAdmin({
-      comments: {
-        ...TEST_BLOG_SETTINGS_BUNDLE.comments!.comments,
-        avatar: {
-          ...TEST_BLOG_SETTINGS_BUNDLE.comments!.comments.avatar,
-          mirror: 'https://www.gravatar.com/avatar',
-        },
-      },
-    })
-    commit.mockResolvedValue({ ok: true, section: savedSection })
-
     renderCommentsForm(baseComments)
 
     fireEvent.click(document.getElementById('comments-avatar-mirror')!)
@@ -81,31 +57,33 @@ describe('ui/admin/settings/CommentsForm — avatar card', () => {
     fireEvent.pointerDown(option)
     fireEvent.click(option)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![0]).toBe('comments')
-    expect(commit.mock.calls[0]![1]).toEqual({
-      comments: {
-        avatar: {
-          mirror: 'https://www.gravatar.com/avatar',
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({
+      section: 'comments',
+      payload: {
+        comments: {
+          avatar: {
+            mirror: 'https://www.gravatar.com/avatar',
+          },
         },
       },
     })
   })
 
   it('posts only the fields that changed in a blur flush (token alone)', async () => {
-    commit.mockResolvedValue({ ok: true, section: baseComments })
-
     renderCommentsForm(baseComments)
 
     const tokenInput = document.getElementById('comments-avatar-github-token')!
     fireEvent.change(tokenInput, { target: { value: 'ghp_new_token' } })
     fireEvent.blur(tokenInput)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![0]).toBe('comments')
-    expect(commit.mock.calls[0]![1]).toEqual({
-      comments: {
-        githubToken: 'ghp_new_token',
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({
+      section: 'comments',
+      payload: {
+        comments: {
+          githubToken: 'ghp_new_token',
+        },
       },
     })
   })

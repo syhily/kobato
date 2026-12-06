@@ -1,25 +1,19 @@
 // @vitest-environment happy-dom
 
+import type { ReactElement } from 'react'
+
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { testQueryClient } from '@tests/utils/render'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { useSettingsCard } from '@/ui/settings/shell/use-settings-card'
 
-const commit = vi.hoisted(() => vi.fn())
-import { toast } from 'sonner'
-const toastMock = vi.mocked(toast)
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+function renderUi(ui: ReactElement) {
+  return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
+}
 
 interface PairSource {
   title: string
@@ -91,20 +85,20 @@ function ListHarness({ source }: { source: ListSource }) {
 }
 
 describe('useSettingsCard — sparse whole-card commit', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: {} })
-    toastMock.error.mockReset()
+    stub = installSettingsUpdateStub()
   })
 
   it('posts only the fields that moved — untouched siblings stay out of the patch', async () => {
-    render(wrapWithI18n(<PairHarness source={{ title: 'Hello', other: 'keep-me' }} results={[]} />))
+    renderUi(<PairHarness source={{ title: 'Hello', other: 'keep-me' }} results={[]} />)
 
     fireEvent.change(screen.getByRole('textbox', { name: 'title' }), { target: { value: 'Changed' } })
     fireEvent.blur(screen.getByRole('textbox', { name: 'title' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ title: 'Changed' })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'Changed' } })
   })
 
   it('posts nothing when the form only differs before normalization', async () => {
@@ -118,57 +112,64 @@ describe('useSettingsCard — sparse whole-card commit', () => {
       return <input aria-label="title" {...form.register('title')} onBlur={flushOnBlur} />
     }
 
-    render(wrapWithI18n(<TrimHarness source={{ title: 'Hello', other: 'x' }} />))
+    renderUi(<TrimHarness source={{ title: 'Hello', other: 'x' }} />)
     const title = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.change(title, { target: { value: '  Hello  ' } })
     fireEvent.blur(title)
     await new Promise((resolve) => setImmediate(resolve))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
 
     fireEvent.blur(title)
     await new Promise((resolve) => setImmediate(resolve))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(title).toHaveValue('  Hello  ')
   })
 
   it('never adopts response values it did not submit (no write-back of another tab’s field)', async () => {
-    commit.mockResolvedValueOnce({ ok: true, section: { title: 'Persisted', other: 'from-another-tab' } })
-    render(wrapWithI18n(<PairHarness source={{ title: 'Hello', other: 'keep-me' }} results={[]} />))
+    let first = true
+    stub.respond((call) => {
+      if (first) {
+        first = false
+        return { warnings: [], section: { title: 'Persisted', other: 'from-another-tab' } }
+      }
+      return { warnings: [], section: call.payload }
+    })
+    renderUi(<PairHarness source={{ title: 'Hello', other: 'keep-me' }} results={[]} />)
     const title = screen.getByRole('textbox', { name: 'title' })
     const other = screen.getByRole('textbox', { name: 'other' })
 
     fireEvent.change(title, { target: { value: 'Persisted' } })
     fireEvent.blur(title)
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ title: 'Persisted' })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { title: 'Persisted' } })
 
     expect(other).toHaveValue('keep-me')
     fireEvent.blur(other)
     await new Promise((resolve) => setImmediate(resolve))
-    expect(commit).toHaveBeenCalledOnce()
+    expect(stub.commits).toHaveLength(1)
   })
 
   it('carries a list reorder atomically alongside an unrelated edit', async () => {
-    render(wrapWithI18n(<ListHarness source={{ keywords: ['a', 'b'], title: 'old' }} />))
+    renderUi(<ListHarness source={{ keywords: ['a', 'b'], title: 'old' }} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'reorder' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'title' }), { target: { value: 'new' } })
     fireEvent.blur(screen.getByRole('textbox', { name: 'title' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ keywords: ['b', 'a'], title: 'new' })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { keywords: ['b', 'a'], title: 'new' } })
   })
 
   it('commits a reorder on its own when the next blur touches only a clean field', async () => {
-    render(wrapWithI18n(<ListHarness source={{ keywords: ['a', 'b'], title: 'old' }} />))
+    renderUi(<ListHarness source={{ keywords: ['a', 'b'], title: 'old' }} />)
     const title = screen.getByRole('textbox', { name: 'title' })
 
     fireEvent.click(screen.getByRole('button', { name: 'reorder' }))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     fireEvent.blur(title)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ keywords: ['b', 'a'] })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'general', payload: { keywords: ['b', 'a'] } })
   })
 })

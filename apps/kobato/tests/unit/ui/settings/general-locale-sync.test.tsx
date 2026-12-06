@@ -1,4 +1,3 @@
-import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -6,9 +5,17 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 // @vitest-environment happy-dom
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { testQueryClient } from '@tests/utils/render'
+import {
+  installSettingsUpdateStub,
+  settingsUpdateFailure,
+  type SettingsCommitCall,
+  type SettingsUpdateStub,
+} from '@tests/utils/stub-settings-update'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { publishLocaleChange } from '@/ui/design/lib/locale-sync'
 import { LocaleSyncProvider } from '@/ui/design/lib/LocaleSyncProvider'
@@ -16,46 +23,33 @@ import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 import { SettingsFlushProvider } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsPanel } from '@/ui/settings/shell/SettingsPanel'
 
-const commit = vi.hoisted(() => vi.fn())
 const reload = vi.fn()
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const INITIAL = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 const TIME_ZONES = ['Asia/Shanghai', 'UTC', 'America/New_York'] as const
 
+let stub: SettingsUpdateStub
 let server: SiteIdentitySettings
-let payloads: Array<{ section: SettingsSection; payload: Record<string, unknown> }>
 let rejectFields: Set<string>
 let gate: { field: string; promise: Promise<void>; release: () => void } | null = null
 
 function startServer(): void {
   server = structuredClone(INITIAL)
-  payloads = []
   rejectFields = new Set()
   gate = null
-  commit.mockReset()
-  commit.mockImplementation(async (section: SettingsSection, payload: Record<string, unknown>) => {
-    payloads.push({ section, payload })
-    if (gate !== null && gate.field in payload) {
-      await gate.promise
-    }
-    for (const field of rejectFields) {
-      if (field in payload) {
-        return { ok: false as const }
+  stub = installSettingsUpdateStub({
+    answer: async (call: SettingsCommitCall) => {
+      if (gate !== null && gate.field in call.payload) {
+        await gate.promise
       }
-    }
-    server = mergeSectionPatch(server, payload)
-    return { ok: true as const, section: server }
+      for (const field of rejectFields) {
+        if (field in call.payload) {
+          settingsUpdateFailure()
+        }
+      }
+      server = mergeSectionPatch(server, call.payload)
+      return { warnings: [], section: server }
+    },
   })
 }
 
@@ -70,15 +64,17 @@ function gateField(field: string): () => void {
 
 function renderClient(siteIdentity: SiteIdentitySettings) {
   return render(
-    wrapWithI18n(
-      <LocaleSyncProvider locale={siteIdentity.locale} revision="tab-revision">
-        <SettingsFlushProvider>
-          <SettingsPanel>
-            <GeneralForm siteIdentity={siteIdentity} timeZones={TIME_ZONES} />
-          </SettingsPanel>
-        </SettingsFlushProvider>
-      </LocaleSyncProvider>,
-    ),
+    <QueryClientProvider client={testQueryClient}>
+      {wrapWithI18n(
+        <LocaleSyncProvider locale={siteIdentity.locale} revision="tab-revision">
+          <SettingsFlushProvider>
+            <SettingsPanel>
+              <GeneralForm siteIdentity={siteIdentity} timeZones={TIME_ZONES} />
+            </SettingsPanel>
+          </SettingsFlushProvider>
+        </LocaleSyncProvider>,
+      )}
+    </QueryClientProvider>,
   )
 }
 
@@ -114,7 +110,7 @@ afterEach(() => {
 })
 
 function payloadOf(index: number): Record<string, unknown> {
-  return payloads[index]!.payload
+  return stub.commits[index]!.payload
 }
 
 describe('General locale sync — two tabs sharing one server', () => {
@@ -123,7 +119,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     const tabB = renderClient(structuredClone(INITIAL))
 
     await pickOption(tabB.container, 'general-timezone', 'UTC')
-    await waitFor(() => expect(payloads).toHaveLength(1))
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     expect(payloadOf(0)).toEqual({ timeZone: 'UTC' })
 
     const formatInput = unsafeCast<HTMLInputElement>(byId(tabB.container, 'general-time-format'))
@@ -135,7 +131,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     await waitFor(() => expect(server.locale).toBe('en-US'))
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
 
-    await waitFor(() => expect(payloads).toHaveLength(3))
+    await waitFor(() => expect(stub.commits).toHaveLength(3))
     expect(payloadOf(1)).toEqual({ locale: 'en-US' })
     expect(payloadOf(2)).toEqual({ timeFormat: 'yyyy/MM/dd' })
     expect(payloadOf(2)).not.toHaveProperty('locale')
@@ -151,7 +147,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     expect(server.locale).toBe('en-US')
 
     await settle()
-    expect(payloads).toHaveLength(3)
+    expect(stub.commits).toHaveLength(3)
     expect(reload).toHaveBeenCalledTimes(2)
     expect(tabA.container.querySelector('[inert]')).toBeNull()
     expect(tabB.container.querySelector('[inert]')).toBeNull()
@@ -167,7 +163,7 @@ describe('General locale sync — two tabs sharing one server', () => {
 
     await pickOption(tabA.container, 'general-locale', 'English (United States)')
     await waitFor(() => expect(server.locale).toBe('en-US'))
-    await waitFor(() => expect(payloads).toHaveLength(2))
+    await waitFor(() => expect(stub.commits).toHaveLength(2))
     expect(payloadOf(1)).toEqual({ timeFormat: 'yyyy/MM/dd' })
 
     await settle()
@@ -178,7 +174,7 @@ describe('General locale sync — two tabs sharing one server', () => {
 
     rejectFields.delete('timeFormat')
     fireEvent.blur(formatInput)
-    await waitFor(() => expect(payloads).toHaveLength(3))
+    await waitFor(() => expect(stub.commits).toHaveLength(3))
     expect(payloadOf(2)).toEqual({ timeFormat: 'yyyy/MM/dd' })
     expect(server.timeFormat).toBe('yyyy/MM/dd')
     expect(reload).toHaveBeenCalledOnce()
@@ -198,7 +194,7 @@ describe('General locale sync — two tabs sharing one server', () => {
     await settle()
 
     expect(reload).toHaveBeenCalledOnce()
-    expect(payloads).toHaveLength(1)
+    expect(stub.commits).toHaveLength(1)
     expect(formatInput).toHaveValue('yyyy/MM/dd')
     expect(tabB.container.querySelector('[inert]')).toBeNull()
   })
@@ -212,10 +208,10 @@ describe('General locale sync — a peer announcement', () => {
 
     publishLocaleChange('en-US', 'peer-tab')
 
-    await waitFor(() => expect(payloads).toHaveLength(1))
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     expect(payloadOf(0)).toEqual({ timeFormat: 'yyyy/MM/dd' })
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
-    expect(payloads.some((entry) => 'locale' in entry.payload)).toBe(false)
+    expect(stub.commits.some((entry) => 'locale' in entry.payload)).toBe(false)
   })
 
   it('ignores an announcement for the locale already loaded, and repeats while a sync runs', async () => {
@@ -224,22 +220,22 @@ describe('General locale sync — a peer announcement', () => {
 
     publishLocaleChange('zh-CN', 'peer-tab')
     await settle()
-    expect(payloads).toEqual([])
+    expect(stub.commits).toEqual([])
     expect(reload).not.toHaveBeenCalled()
 
     fireEvent.change(formatInput, { target: { value: 'yyyy/MM/dd' } })
     const release = gateField('timeFormat')
     publishLocaleChange('en-US', 'peer-tab')
-    await waitFor(() => expect(payloads).toHaveLength(1))
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
 
     publishLocaleChange('en-US', 'third-tab')
     await settle()
-    expect(payloads).toHaveLength(1)
+    expect(stub.commits).toHaveLength(1)
 
     release()
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
     await settle()
-    expect(payloads).toHaveLength(1)
+    expect(stub.commits).toHaveLength(1)
     expect(reload).toHaveBeenCalledOnce()
   })
 
@@ -253,7 +249,7 @@ describe('General locale sync — a peer announcement', () => {
     const release = gateField('timeFormat')
     publishLocaleChange('en-US', 'peer-tab')
 
-    await waitFor(() => expect(payloads).toHaveLength(1))
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     expect(view.container.querySelector('[inert]')).not.toBeNull()
     formatInput.blur()
 

@@ -14,23 +14,11 @@ import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 import { projectMailForAdmin } from '@kobato/api/floor/settings/projection'
 import { mailDefaults } from '@kobato/api/floor/settings/sections/mail'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 import { MailForm } from '@/ui/settings/mail/MailForm'
-
-const commit = vi.hoisted(() => vi.fn())
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 function renderMailForm(mail: MailLoaderShape) {
   const queryClient = new QueryClient({
@@ -46,8 +34,10 @@ function renderMailForm(mail: MailLoaderShape) {
 }
 
 describe('ui/admin/settings/mail/MailForm — provider switch', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
+    stub = installSettingsUpdateStub()
   })
 
   it('flips the config card and test-send readiness to the saved provider immediately', async () => {
@@ -62,7 +52,7 @@ describe('ui/admin/settings/mail/MailForm — provider switch', () => {
     const savedSection = projectMailForAdmin({
       mail: { ...mailDefaults.mail, transport: 'smtp' },
     })
-    commit.mockResolvedValue({ ok: true, section: savedSection })
+    stub.respond(() => ({ warnings: [], section: savedSection }))
 
     renderMailForm(mail)
     expect(screen.getByRole('heading', { name: 'Mailgun 配置' })).toBeInTheDocument()
@@ -73,8 +63,8 @@ describe('ui/admin/settings/mail/MailForm — provider switch', () => {
     fireEvent.pointerDown(option)
     fireEvent.click(option)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit.mock.calls[0]![1]).toEqual({ mail: { transport: 'smtp' } })
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({ section: 'mail', payload: { mail: { transport: 'smtp' } } })
 
     await waitFor(() => expect(screen.getByRole('heading', { name: 'SMTP 配置' })).toBeInTheDocument())
     expect(screen.queryByRole('heading', { name: 'Mailgun 配置' })).not.toBeInTheDocument()

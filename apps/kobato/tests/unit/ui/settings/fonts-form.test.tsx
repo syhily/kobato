@@ -3,11 +3,13 @@
 import type { ReactElement } from 'react'
 import type { Mock } from 'vitest'
 
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
 
 function renderUi(ui: ReactElement) {
-  return render(wrapWithI18n(ui))
+  return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
 }
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 

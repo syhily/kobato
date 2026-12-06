@@ -1,44 +1,41 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
+import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { testQueryClient } from '@tests/utils/render'
+import {
+  installSettingsUpdateStub,
+  settingsUpdateFailure,
+  type SettingsCommitCall,
+  type SettingsUpdateStub,
+} from '@tests/utils/stub-settings-update'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 import { SettingsFlushProvider } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsPanel } from '@/ui/settings/shell/SettingsPanel'
-
-const commit = vi.hoisted(() => vi.fn())
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { toast } from 'sonner'
 const toastMock = vi.mocked(toast)
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const SITE_IDENTITY = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 const reload = vi.fn()
 
 function renderForm(siteIdentity: SiteIdentitySettings = SITE_IDENTITY) {
   return render(
-    wrapWithI18n(
-      <SettingsFlushProvider>
-        <SettingsPanel>
-          <GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai', 'UTC']} />
-        </SettingsPanel>
-      </SettingsFlushProvider>,
-    ),
+    <QueryClientProvider client={testQueryClient}>
+      {wrapWithI18n(
+        <SettingsFlushProvider>
+          <SettingsPanel>
+            <GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai', 'UTC']} />
+          </SettingsPanel>
+        </SettingsFlushProvider>,
+      )}
+    </QueryClientProvider>,
   )
 }
 
@@ -63,11 +60,20 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
+function echoCommit(call: SettingsCommitCall) {
+  return Promise.resolve({
+    warnings: [],
+    section: {
+      ...SITE_IDENTITY,
+      ...call.payload,
+    },
+  })
+}
+
+let stub: SettingsUpdateStub
+
 function committedPayloads(): Array<{ section: SettingsSection; payload: Record<string, unknown> }> {
-  return commit.mock.calls.map(([section, payload]) => ({
-    section: unsafeCast<SettingsSection>(section),
-    payload: unsafeCast<Record<string, unknown>>(payload),
-  }))
+  return stub.commits.map((call) => ({ section: call.section, payload: call.payload }))
 }
 
 function localeCommits(): Array<Record<string, unknown>> {
@@ -76,20 +82,8 @@ function localeCommits(): Array<Record<string, unknown>> {
     .filter((payload) => 'locale' in payload)
 }
 
-function echoCommit(section: SettingsSection, payload: Record<string, unknown>) {
-  return Promise.resolve({
-    ok: true as const,
-    section: {
-      ...SITE_IDENTITY,
-      ...payload,
-      ...(section === 'general' ? {} : {}),
-    },
-  })
-}
-
 beforeEach(() => {
-  commit.mockReset()
-  commit.mockImplementation(echoCommit)
+  stub = installSettingsUpdateStub({ answer: echoCommit })
   toastMock.error.mockReset()
   reload.mockReset()
   Object.defineProperty(window.location, 'reload', { configurable: true, writable: true, value: reload })
@@ -115,18 +109,18 @@ describe('General locale switch — flush all, then commit locale, then reload',
   })
 
   it('does NOT switch, save the locale, or reload when a dirty card fails to save', async () => {
-    commit.mockImplementation((section: SettingsSection, payload: Record<string, unknown>) => {
-      if ('title' in payload) {
-        return Promise.resolve({ ok: false as const })
+    stub.respond((call) => {
+      if ('title' in call.payload) {
+        settingsUpdateFailure()
       }
-      return echoCommit(section, payload)
+      return echoCommit(call)
     })
 
     renderForm()
     setInput('general-title', 'Unsaved Title')
     await pickLocale('English (United States)')
 
-    await waitFor(() => expect(toastMock.error).not.toHaveBeenCalled())
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledOnce())
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(localeCommits()).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
@@ -150,15 +144,15 @@ describe('General locale switch — flush all, then commit locale, then reload',
   it('does not reload when the locale commit itself fails, and the retry persists the NEW locale', async () => {
     const localePayloads: unknown[] = []
     let failFirstLocale = true
-    commit.mockImplementation((section: SettingsSection, payload: Record<string, unknown>) => {
-      if ('locale' in payload) {
-        localePayloads.push(payload.locale)
+    stub.respond((call) => {
+      if ('locale' in call.payload) {
+        localePayloads.push(call.payload.locale)
         if (failFirstLocale) {
           failFirstLocale = false
-          return Promise.resolve({ ok: false as const })
+          settingsUpdateFailure()
         }
       }
-      return echoCommit(section, payload)
+      return echoCommit(call)
     })
 
     renderForm()
@@ -195,12 +189,12 @@ describe('General locale switch — flush all, then commit locale, then reload',
   })
 
   it('reloads only after every dirty card and the locale commit have settled', async () => {
-    const titleGate = deferred<{ ok: true; section: unknown }>()
-    commit.mockImplementation((section: SettingsSection, payload: Record<string, unknown>) => {
-      if ('title' in payload) {
-        return titleGate.promise
+    const titleGate = deferred<null>()
+    stub.respond((call) => {
+      if ('title' in call.payload) {
+        return titleGate.promise.then(() => echoCommit(call))
       }
-      return echoCommit(section, payload)
+      return echoCommit(call)
     })
 
     renderForm()
@@ -222,7 +216,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(screen.queryByRole('option', { name: '正體中文（台灣）' })).toBeNull()
 
-    titleGate.resolve({ ok: true, section: { ...SITE_IDENTITY, title: 'Delayed Title' } })
+    titleGate.resolve(null)
     await waitFor(() => expect(localeCommits()).toEqual([{ locale: 'en-US' }]))
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
     await waitFor(() => expect(document.querySelector('[inert]')).toBeNull())
@@ -235,12 +229,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
   })
 
   it('restores the workspace after a failed locale commit so other cards stay editable', async () => {
-    commit.mockImplementation((section: SettingsSection, payload: Record<string, unknown>) => {
-      if ('locale' in payload) {
-        return Promise.resolve({ ok: false as const })
-      }
-      return echoCommit(section, payload)
-    })
+    stub.respond((call) => ('locale' in call.payload ? settingsUpdateFailure() : echoCommit(call)))
 
     renderForm()
     const title = unsafeCast<HTMLInputElement>(document.getElementById('general-title'))
@@ -259,9 +248,9 @@ describe('General locale switch — flush all, then commit locale, then reload',
   })
 
   it('restores focus to the trigger after a vetoed switch whose portal option unmounted', async () => {
-    const localeGate = deferred<{ ok: false }>()
-    commit.mockImplementation((section: SettingsSection, payload: Record<string, unknown>) =>
-      'locale' in payload ? localeGate.promise : echoCommit(section, payload),
+    const localeGate = deferred<null>()
+    stub.respond((call) =>
+      'locale' in call.payload ? localeGate.promise.then(() => settingsUpdateFailure()) : echoCommit(call),
     )
 
     renderForm()
@@ -280,7 +269,7 @@ describe('General locale switch — flush all, then commit locale, then reload',
     expect(document.activeElement === null || document.activeElement === document.body).toBe(true)
 
     await act(async () => {
-      localeGate.resolve({ ok: false })
+      localeGate.resolve(null)
     })
     await waitFor(() => expect(document.activeElement).toBe(trigger))
     expect(reload).not.toHaveBeenCalled()
@@ -291,13 +280,13 @@ describe('General locale switch — flush all, then commit locale, then reload',
 
     await pickLocale('简体中文（中国大陆）')
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(commit).not.toHaveBeenCalled()
+    expect(stub.commits).toHaveLength(0)
     expect(reload).not.toHaveBeenCalled()
 
     const title = unsafeCast<HTMLInputElement>(document.getElementById('general-title'))
     fireEvent.change(title, { target: { value: 'Only the title' } })
     fireEvent.blur(title)
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
     expect(reload).not.toHaveBeenCalled()
   })
 })

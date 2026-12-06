@@ -1,24 +1,15 @@
 import { LOCALE_DISPLAY_NAMES, SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { testQueryClient } from '@tests/utils/render'
+import { describe, expect, it } from 'vitest'
 
 import { I18N_SETTINGS_ENABLED } from '@/ui/settings/feature-flags'
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 import { SettingsFlushProvider } from '@/ui/settings/shell/SettingsFlushProvider'
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit: vi.fn(async () => ({ ok: true, section: {} })),
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const siteIdentity = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 
@@ -29,11 +20,13 @@ describe('General locale selector — released surface', () => {
 
   it('renders the language selector with every supported locale on offer', async () => {
     render(
-      wrapWithI18n(
-        <SettingsFlushProvider>
-          <GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai']} />
-        </SettingsFlushProvider>,
-      ),
+      <QueryClientProvider client={testQueryClient}>
+        {wrapWithI18n(
+          <SettingsFlushProvider>
+            <GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai']} />
+          </SettingsFlushProvider>,
+        )}
+      </QueryClientProvider>,
     )
 
     const trigger = document.getElementById('general-locale')

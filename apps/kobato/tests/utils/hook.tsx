@@ -1,4 +1,6 @@
+import { QueryClientProvider } from '@tanstack/react-query'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
 import { type ComponentType, type ReactNode, type ReactElement, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
@@ -31,6 +33,7 @@ export function renderHook<THookResult>(
   if (Wrapper) {
     element = <Wrapper>{element}</Wrapper>
   }
+  element = <QueryClientProvider client={testQueryClient}>{element}</QueryClientProvider>
 
   const routes: RouteObject[] = [{ path: '*', element }]
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] })

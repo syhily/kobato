@@ -3,32 +3,20 @@
 import type { ReactElement } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
+import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
 
 function renderUi(ui: ReactElement) {
-  return render(wrapWithI18n(ui))
+  return render(<QueryClientProvider client={testQueryClient}>{wrapWithI18n(ui)}</QueryClientProvider>)
 }
 import type { NavigationSettings } from '@kobato/api/floor/settings/types'
 
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import { NavigationEditor } from '@/ui/settings/navigation/NavigationEditor'
-
-const commit = vi.fn()
-
-const settingsMutation = await import('@/ui/settings/use-settings-mutation')
-vi.spyOn(settingsMutation, 'useSettingsMutation').mockImplementation(() => ({
-  commit,
-  resetStatus: vi.fn(),
-  revalidate: vi.fn(),
-  isPending: false,
-  status: 'idle',
-}))
-
-afterAll(() => {
-  vi.restoreAllMocks()
-})
 
 const navigation: NavigationSettings = {
   navigation: {
@@ -38,9 +26,10 @@ const navigation: NavigationSettings = {
 }
 
 describe('NavigationEditor', () => {
+  let stub: SettingsUpdateStub
+
   beforeEach(() => {
-    commit.mockReset()
-    commit.mockResolvedValue({ ok: true, section: navigation })
+    stub = installSettingsUpdateStub({ answer: () => ({ warnings: [], section: navigation }) })
   })
 
   it('commits side-navigation text edits on blur with the nested payload shape', async () => {
@@ -50,10 +39,10 @@ describe('NavigationEditor', () => {
     fireEvent.change(input, { target: { value: '文章' } })
     fireEvent.blur(input)
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit).toHaveBeenCalledWith(
-      'navigation',
-      expect.objectContaining({
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({
+      section: 'navigation',
+      payload: {
         navigation: unsafeCast<unknown>(
           expect.objectContaining({
             sideNav: [
@@ -61,8 +50,8 @@ describe('NavigationEditor', () => {
             ],
           }),
         ),
-      }),
-    )
+      },
+    })
   })
 
   it('commits side-navigation checkbox changes immediately', async () => {
@@ -70,16 +59,16 @@ describe('NavigationEditor', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: '新窗口' }))
 
-    await waitFor(() => expect(commit).toHaveBeenCalledOnce())
-    expect(commit).toHaveBeenCalledWith(
-      'navigation',
-      expect.objectContaining({
+    await waitFor(() => expect(stub.commits).toHaveLength(1))
+    expect(stub.commits[0]).toEqual({
+      section: 'navigation',
+      payload: {
         navigation: unsafeCast<unknown>(
           expect.objectContaining({
             sideNav: [unsafeCast<{ text: string; link: string }>({ text: '首页', link: '/' })],
           }),
         ),
-      }),
-    )
+      },
+    })
   })
 })

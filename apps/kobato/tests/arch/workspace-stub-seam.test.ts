@@ -4,9 +4,14 @@ import { describe, expect, it } from 'vitest'
 const SCAN_TREES = ['apps/kobato/tests/unit', 'apps/kobato/tests/snaps'] as const
 
 const CLIENT_SPECIFIER = /(['"`])@kobato\/sdk\/browser\/client\1/
-const ORPC_QUERY_MOCK = /vi\.(?:do[mM]|m)ock\(\s*(?:await\s+import\(\s*)?(['"`])@kobato\/sdk\/browser\/orpc-query\1/
+const ORPC_QUERY_MOCK =
+  /vi\.(?:do[mM]|m)ock\(\s*(?:(?:await\s+)?import\(\s*)?(['"`])@kobato\/sdk\/browser\/orpc-query\1/
 const QUOTED_ORPC_QUERY_ACCESSOR = /(['"`])orpcQuery\1/
 const ORPC_QUERY_PROPERTY_KEY = /\borpcQuery\s*:/
+const SETTINGS_MUTATION_MOCK =
+  /vi\.(?:do[mM]|m)ock\(\s*(?:(?:await\s+)?import\(\s*)?(['"`])@\/ui\/settings\/use-settings-mutation\1/
+const QUOTED_SETTINGS_MUTATION_ACCESSOR = /(['"`])useSettingsMutation\1/
+const SETTINGS_MUTATION_PROPERTY_KEY = /\buseSettingsMutation\s*:/
 const TEST_EXTENSIONS: readonly string[] = ['.test.ts', '.test.tsx']
 
 function callArguments(source: string, callee: string): string[] {
@@ -36,16 +41,30 @@ function fakesSdkBrowserClient(source: string): boolean {
   return CLIENT_SPECIFIER.test(source)
 }
 
-function fakesOrpcQuery(source: string): boolean {
-  if (ORPC_QUERY_MOCK.test(source)) {
-    return true
-  }
-  const spied = [
+function spiedAccessors(source: string): string[] {
+  return [
     ...callArguments(source, 'spyOn('),
     ...callArguments(source, 'defineProperty('),
     ...callArguments(source, 'defineProperties('),
   ]
-  return spied.some((argument) => QUOTED_ORPC_QUERY_ACCESSOR.test(argument) || ORPC_QUERY_PROPERTY_KEY.test(argument))
+}
+
+function fakesOrpcQuery(source: string): boolean {
+  if (ORPC_QUERY_MOCK.test(source)) {
+    return true
+  }
+  return spiedAccessors(source).some(
+    (argument) => QUOTED_ORPC_QUERY_ACCESSOR.test(argument) || ORPC_QUERY_PROPERTY_KEY.test(argument),
+  )
+}
+
+function fakesSettingsMutation(source: string): boolean {
+  if (SETTINGS_MUTATION_MOCK.test(source)) {
+    return true
+  }
+  return spiedAccessors(source).some(
+    (argument) => QUOTED_SETTINGS_MUTATION_ACCESSOR.test(argument) || SETTINGS_MUTATION_PROPERTY_KEY.test(argument),
+  )
 }
 
 describe('workspace stub seam', () => {
@@ -55,14 +74,14 @@ describe('workspace stub seam', () => {
     for (const tree of SCAN_TREES) {
       for (const file of walkFiles(tree, { extensions: TEST_EXTENSIONS, missing: 'skip' })) {
         const source = readRaw(file)
-        if (fakesSdkBrowserClient(source) || fakesOrpcQuery(source)) {
+        if (fakesSdkBrowserClient(source) || fakesOrpcQuery(source) || fakesSettingsMutation(source)) {
           offenders.push(file)
         }
       }
     }
     expect(
       offenders,
-      `suites faking the sdk browser client: ${offenders.join(', ')} — workspace suites reach the backend through @tests/utils/stub-kobato`,
+      `suites faking the sdk browser client or the settings mutation: ${offenders.join(', ')} — workspace suites reach the backend through @tests/utils/stub-kobato`,
     ).toEqual([])
   })
 
@@ -80,6 +99,7 @@ describe('workspace stub seam', () => {
       ],
       ['orpc-query mock', "vi.mock('@kobato/sdk/browser/orpc-query', () => ({ orpcQuery: {} }))", true],
       ['orpc-query doMock', "vi.doMock('@kobato/sdk/browser/orpc-query', factory)", true],
+      ['orpc-query import-expression mock', "vi.mock(import('@kobato/sdk/browser/orpc-query'), () => ({}))", true],
       [
         'orpc-query three-argument spy',
         "vi.spyOn(await import('@kobato/sdk/browser/orpc-query'), 'orpcQuery', 'get')",
@@ -99,7 +119,48 @@ describe('workspace stub seam', () => {
       ],
       ['orpc-query backtick specifier', 'vi.mock(`@kobato/sdk/browser/orpc-query`, () => ({ orpcQuery: {} }))', true],
       ['client backtick specifier', 'const mod = await import(`@kobato/sdk/browser/client`)', true],
+      [
+        'settings-mutation mock',
+        "vi.mock('@/ui/settings/use-settings-mutation', () => ({ useSettingsMutation: fake }))",
+        true,
+      ],
+      ['settings-mutation double-quoted mock', 'vi.mock("@/ui/settings/use-settings-mutation", () => ({}))', true],
+      ['settings-mutation doMock', "vi.doMock('@/ui/settings/use-settings-mutation', factory)", true],
+      [
+        'settings-mutation awaited-import mock',
+        "vi.mock(await import('@/ui/settings/use-settings-mutation'), () => ({}))",
+        true,
+      ],
+      [
+        'settings-mutation import-expression mock',
+        "vi.mock(import('@/ui/settings/use-settings-mutation'), () => ({}))",
+        true,
+      ],
+      ['settings-mutation backtick mock', 'vi.mock(`@/ui/settings/use-settings-mutation`, () => ({}))', true],
+      [
+        'settings-mutation spy',
+        "vi.spyOn(await import('@/ui/settings/use-settings-mutation'), 'useSettingsMutation')",
+        true,
+      ],
+      [
+        'settings-mutation two-argument spy',
+        "const mod = await import('@/ui/settings/use-settings-mutation')\nvi.spyOn(mod, 'useSettingsMutation')",
+        true,
+      ],
+      [
+        'settings-mutation three-argument member-chain spy',
+        "vi\n  .spyOn(await import('@/ui/settings/use-settings-mutation'), 'useSettingsMutation', 'get')",
+        true,
+      ],
+      ['settings-mutation defineProperty getter', "Object.defineProperty(mod, 'useSettingsMutation', { get })", true],
       ['orpc-query key-only usage', 'const key = orpcQuery.admin.fonts.list.key()', false],
+      ['settings-mutation legit hook call', 'const { commit } = useSettingsMutation()', false],
+      [
+        'settings-mutation legit import and call',
+        "import { useSettingsMutation } from '@/ui/settings/use-settings-mutation'\nconst result = useSettingsMutation()",
+        false,
+      ],
+      ['settings-mutation shorthand object', 'const deps = { useSettingsMutation }', false],
       ['globalThis fetch spy', "vi.spyOn(globalThis, 'fetch')", false],
       [
         'fetch spy beside a legit orpc-query import',
@@ -114,7 +175,7 @@ describe('workspace stub seam', () => {
     ]
     const mismatches = cases
       .filter(([, source, flagged]) => {
-        const detected = fakesSdkBrowserClient(source) || fakesOrpcQuery(source)
+        const detected = fakesSdkBrowserClient(source) || fakesOrpcQuery(source) || fakesSettingsMutation(source)
         return detected !== flagged
       })
       .map(([name]) => name)

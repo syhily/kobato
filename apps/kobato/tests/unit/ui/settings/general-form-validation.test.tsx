@@ -1,8 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 // @vitest-environment happy-dom
+import { QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
+import { testQueryClient } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'
@@ -10,7 +12,11 @@ import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 const siteIdentity = TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!
 
 function renderForm(locale: 'en-US' | 'zh-CN' | 'zh-TW') {
-  return render(wrapWithI18n(<GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai']} />, { locale }))
+  return render(
+    <QueryClientProvider client={testQueryClient}>
+      {wrapWithI18n(<GeneralForm siteIdentity={siteIdentity} timeZones={['Asia/Shanghai']} />, { locale })}
+    </QueryClientProvider>,
+  )
 }
 
 const EXPECTED = {
