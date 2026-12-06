@@ -33,6 +33,7 @@ const LOCALIZED: readonly LocalizedLocale[] = ['zh-CN', 'zh-HK', 'zh-TW']
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/
 
 const SHARED_WITH_ENGLISH: readonly string[] = [
+  'inkling:menu.gif.label',
   'inkling:menu.html.label',
   'inkling:settings.emoji',
   'ui:admin.audit.filter.ip',

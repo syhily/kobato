@@ -9,7 +9,7 @@ keys**; it is neither a full copy of the four catalogs nor a list of every HK/TW
 | ------------------------------------- | -------------------------------------------------------------------------- | ----------------------- |
 | UI messages                           | `packages/api/src/floor/i18n/messages/ui/{en-US,zh-CN,zh-HK,zh-TW}.ts`     | 2793 (planned baseline) |
 | Server messages (mail, notifications) | `packages/api/src/floor/i18n/messages/server/{en-US,zh-CN,zh-HK,zh-TW}.ts` | 99                      |
-| Inkling editor labels                 | `packages/api/src/floor/i18n/inkling-labels/{en-US,zh-CN,zh-HK,zh-TW}.ts`  | 157                     |
+| Inkling editor labels                 | `packages/api/src/floor/i18n/inkling-labels/{en-US,zh-CN,zh-HK,zh-TW}.ts`  | 159                     |
 | Locale self-names                     | `packages/api/src/floor/i18n/locales.ts` (`LOCALE_DISPLAY_NAMES`)          | 4                       |
 
 - Snapshot date: 2026-11-08; source worktree `tmp/i18n-executor`, baseline commit `bcc0ccfe` plus the current slice's
@@ -29,7 +29,7 @@ keys**; it is neither a full copy of the four catalogs nor a list of every HK/TW
 2. **HK and TW are two independent, human-written catalogs.** There is no fallback chain: a missing key in `zh-HK` does
    not fall back to `zh-TW`, and vice versa. A missing key does fall back to the merged English baseline, but that is a
    "missing translation" signal, not a regional-variant strategy.
-3. **HK and TW are not required to differ.** Identical wording is often the correct outcome (for example, all 157
+3. **HK and TW are not required to differ.** Identical wording is often the correct outcome (for example, all 159
    Inkling labels are currently identical in HK/TW). Rewriting copy just to "look different" is forbidden.
 4. **No machine translation to fill keys.** A new key must be added to all four catalogs at once; `tsc` and catalog
    validation enforce structure, human review enforces wording.
@@ -127,7 +127,7 @@ Inkling label side (`packages/api/src/floor/i18n/inkling-labels/*`):
 | `menu.image.label`             | Image                      | 图片          | 圖片          | 圖片          | HK/TW agree |
 | `placeholder.editor`           | Begin writing your post... | 开始撰写内容… | 開始撰寫內容… | 開始撰寫內容… | HK/TW agree |
 
-**Current fact: of the 157 Inkling labels, `zh-HK` and `zh-TW` differ in 0 entries.** That is allowed and expected; do
+**Current fact: of the 159 Inkling labels, `zh-HK` and `zh-TW` differ in 0 entries.** That is allowed and expected; do
 not rewrite one of them into a different set of synonyms just to create a regional difference.
 
 ## 7. Date and settings terminology

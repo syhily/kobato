@@ -12,6 +12,10 @@ human review / real-browser verification**. It is both a template and a snapshot
 > surfaces and their tests — the feed and calendar resource suites this matrix cites now live under
 > `apps/sayaka/tests/unit/routes/` and `packages/server/tests/unit/server/render/`. The recorded rows are evidence of
 > the round they ran in; follow the current trees when re-running.
+>
+> 2026-12-06: the Inkling catalogs gained the GIF menu keys (`menu.gif.label`, `menu.gif.desc`), 157 → 159 labels per
+> locale. The Inkling counts recorded below are those of the 2026-11-08 round; follow the catalog files for the current
+> values.
 
 ## 1. Bottom line
 

@@ -71,8 +71,6 @@ const EXPECTED_DECORATE_RENDERS: Record<CardNodeType, ExpectedCardRender> = {
   video: { render: renderVideoCard },
 }
 
-const KNOWN_UNTRANSLATED_MENU_KEYS = ['menu.gif.desc', 'menu.gif.label']
-
 function collectFromConstructedCards<T>(
   collect: (node: InstanceType<(typeof CARD_WRAPPER_NODES)[number]['node']>) => T,
 ): Map<string, T> {
@@ -153,7 +151,7 @@ describe('card declarations as the single source of truth', () => {
     }
   })
 
-  it('derives every translatable menu label key, and leaves exactly the known untranslated GIF keys', () => {
+  it('derives every translatable menu label key, and every derived key is translated', () => {
     const isCardMenuKey = (key: string): boolean =>
       key.startsWith('menu.') && !key.startsWith('menu.section.') && !key.startsWith('menu.host.')
     const derived = new Set(Object.keys(DEFAULT_LABELS).filter(isCardMenuKey))
@@ -164,9 +162,9 @@ describe('card declarations as the single source of truth', () => {
       'a menu label key the overlays translate is no longer derived from any card menu',
     ).toEqual([])
     expect(
-      [...derived].filter((key) => !translatable.has(key)).sort(),
-      "these keys are declared in the editor's closed label type and derived from the image card's GIF menu entry, but no locale overlay carries them, so the GIF menu falls back to English in every locale until copy is authored in all four catalogs (ADR-0005)",
-    ).toEqual(KNOWN_UNTRANSLATED_MENU_KEYS)
+      [...derived].filter((key) => !translatable.has(key)),
+      'every menu label key derived from the card declarations is carried by the locale overlays, so no menu entry falls back to English',
+    ).toEqual([])
   })
 
   it('resolves every derived menu label key to a non-empty string', () => {

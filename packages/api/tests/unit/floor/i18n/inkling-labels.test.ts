@@ -30,15 +30,15 @@ const HOST_MENU_KEYS = [
   'menu.host.music-player.desc',
 ] as const
 
-const UNMOUNTED_FEATURE_PREFIXES = ['gif.', 'menu.gif.', 'pintura.', 'snippet.', 'toolbar.saveAsSnippet']
+const UNMOUNTED_FEATURE_PREFIXES = ['gif.', 'pintura.', 'snippet.', 'toolbar.saveAsSnippet']
 
 function tokensIn(text: string): string[] {
   return [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]!).sort()
 }
 
 describe('i18n/inkling-labels — used-key parity', () => {
-  it('covers exactly the 157 mounted keys', () => {
-    expect(EN_KEYS).toHaveLength(157)
+  it('covers exactly the 159 mounted keys', () => {
+    expect(EN_KEYS).toHaveLength(159)
     for (const [locale, table] of Object.entries(TABLES)) {
       expect(Object.keys(table).sort(), locale).toEqual(EN_KEYS)
     }

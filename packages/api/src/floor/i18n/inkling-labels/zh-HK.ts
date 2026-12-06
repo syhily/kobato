@@ -31,6 +31,8 @@ export const kobatoInklingLabelsZhHK = {
   'menu.section.primary': '主要',
   'menu.image.label': '圖片',
   'menu.image.desc': '上傳圖片，或用 /image [url] 嵌入',
+  'menu.gif.label': 'GIF',
+  'menu.gif.desc': '搜尋並嵌入 GIF 動圖',
   'menu.html.label': 'HTML',
   'menu.html.desc': '插入 HTML 編輯卡片',
   'menu.file.label': '檔案',

@@ -29,6 +29,8 @@ export const kobatoInklingLabelsEnUS = {
   'menu.section.primary': 'Primary',
   'menu.image.label': 'Image',
   'menu.image.desc': 'Upload, or embed with /image [url]',
+  'menu.gif.label': 'GIF',
+  'menu.gif.desc': 'Search and embed gifs',
   'menu.html.label': 'HTML',
   'menu.html.desc': 'Insert a HTML editor card',
   'menu.file.label': 'File',
