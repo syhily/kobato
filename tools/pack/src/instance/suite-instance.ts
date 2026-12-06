@@ -8,9 +8,10 @@ import {
   prepareRelease,
   releaseInstanceEnv,
   sayakaInstanceEnv,
+  waitForExit,
 } from '@kobato/pack/instance/release-instance'
 import { relaxRateLimits, seedInstalledInstance } from '@kobato/pack/instance/seed'
-import { stopServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { SHUTDOWN_TIMEOUT_MS, stopServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
@@ -39,19 +40,103 @@ export interface SuiteInstanceOptions {
   log?: (message: string) => void
 }
 
-function healthUrl(server: SmokeServer): string {
-  return `http://127.0.0.1:${server.port}/health`
+export interface SuiteBoot {
+  server: SmokeServer
+  healthResponse: Response
+  waitSeconds: string
 }
 
-async function stopServer(server: SmokeServer | null): Promise<void> {
-  if (server !== null) {
-    await stopServerProcess(server)
+export interface SuiteKobatoBootOptions {
+  release: PreparedRelease
+  dirs: TempDirs
+  env: Record<string, string>
+  logPath: string
+  port: number
+  note: string
+  log?: (message: string) => void
+  track: (server: SmokeServer) => void
+}
+
+export interface SuiteSayakaBootOptions {
+  release: PreparedRelease
+  env: Record<string, string>
+  logPath: string
+  port: number
+  cwd: string
+  note: string
+  log?: (message: string) => void
+  track: (server: SmokeServer) => void
+}
+
+export async function bootSuiteKobato(options: SuiteKobatoBootOptions): Promise<SuiteBoot> {
+  const log = options.log ?? ((): void => undefined)
+  const server = await bootServer(options.release.releaseDir, options.dirs, options.env, options.logPath, {
+    port: options.port,
+  })
+  options.track(server)
+  log(`    waiting for http://127.0.0.1:${options.port}/health (${options.note})`)
+  const started = Date.now()
+  const healthResponse = await waitForServerHttp(`http://127.0.0.1:${options.port}/health`, server.exitState)
+  server.healthResponse = healthResponse
+  return { server, healthResponse, waitSeconds: ((Date.now() - started) / 1000).toFixed(1) }
+}
+
+export async function bootSuiteSayaka(options: SuiteSayakaBootOptions): Promise<SuiteBoot> {
+  const log = options.log ?? ((): void => undefined)
+  const server = await bootSayakaServer(options.release.releaseDir, options.env, options.logPath, {
+    cwd: options.cwd,
+  })
+  options.track(server)
+  log(`    waiting for http://127.0.0.1:${options.port}/ (${options.note})`)
+  const started = Date.now()
+  const healthResponse = await waitForServerHttp(`http://127.0.0.1:${options.port}/`, server.exitState)
+  server.healthResponse = healthResponse
+  return { server, healthResponse, waitSeconds: ((Date.now() - started) / 1000).toFixed(1) }
+}
+
+export async function stopSuiteServer(server: SmokeServer): Promise<void> {
+  await stopServerProcess(server)
+}
+
+export async function shutdownSuiteServer(server: SmokeServer, label: string): Promise<string> {
+  const started = Date.now()
+  server.child.kill('SIGTERM')
+  const outcome = await waitForExit(server, SHUTDOWN_TIMEOUT_MS)
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1)
+  if (outcome.timeout) {
+    throw new Error(`still running ${SHUTDOWN_TIMEOUT_MS / 1000}s after SIGTERM (sent SIGKILL)`)
+  }
+  if (outcome.code === 0) {
+    return `${label} exit code 0 after ${elapsed}s`
+  }
+  if (outcome.signal === 'SIGTERM') {
+    return `${label} terminated by SIGTERM after ${elapsed}s`
+  }
+  throw new Error(`unexpected exit: code ${outcome.code ?? 'null'}, signal ${outcome.signal ?? 'none'}`)
+}
+
+export async function verifySeededSuite(input: {
+  kobato: SmokeServer
+  sayaka: SmokeServer
+  publicBaseUrl: string
+}): Promise<void> {
+  const health = await waitForServerHttp(`http://127.0.0.1:${input.kobato.port}/health`, input.kobato.exitState)
+  if (health.status !== 200) {
+    throw new Error(`expected /health 200 on the seeded instance, got ${health.status}`)
+  }
+  const home = await waitForServerHttp(`${input.publicBaseUrl}/`, input.sayaka.exitState)
+  if (home.status !== 200) {
+    throw new Error(`expected sayaka / 200 on the seeded instance, got ${home.status}`)
   }
 }
 
 async function dispose(dirs: TempDirs, kobato: SmokeServer | null, sayaka: SmokeServer | null): Promise<void> {
-  await stopServer(sayaka)
-  await stopServer(kobato)
+  if (sayaka !== null) {
+    await stopSuiteServer(sayaka)
+  }
+  if (kobato !== null) {
+    await stopSuiteServer(kobato)
+  }
   await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
 }
 
@@ -76,23 +161,36 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
     log(`    database: ${databases.database}`)
     log(`    temp dir: ${dirs.root}`)
 
-    const fresh = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
-    kobato = fresh
-    log(`    waiting for ${healthUrl(fresh)} (log: ${serverLogPath})`)
-    const gate = await waitForServerHttp(healthUrl(fresh), fresh.exitState)
+    const fresh = await bootSuiteKobato({
+      release: kobatoRelease,
+      dirs,
+      env,
+      logPath: serverLogPath,
+      port: kobatoPort,
+      note: `log: ${serverLogPath}`,
+      log,
+      track: (server) => {
+        kobato = server
+      },
+    })
+    const gate = fresh.healthResponse
     if (gate.status !== 303) {
       throw new Error(`expected /health 303 → /admin/setup on a fresh instance, got ${gate.status}`)
     }
 
-    const freshSayaka = await bootSayakaServer(
-      sayakaRelease.releaseDir,
-      sayakaInstanceEnv(`http://127.0.0.1:${kobatoPort}`, sayakaPort),
-      sayakaLogPath,
-      { cwd: dirs.cwd },
-    )
-    sayaka = freshSayaka
-    log(`    waiting for ${publicBaseUrl}/ (sayaka install gate; log: ${sayakaLogPath})`)
-    const sayakaGate = await waitForServerHttp(`${publicBaseUrl}/`, freshSayaka.exitState)
+    const freshSayaka = await bootSuiteSayaka({
+      release: sayakaRelease,
+      env: sayakaInstanceEnv(`http://127.0.0.1:${kobatoPort}`, sayakaPort),
+      logPath: sayakaLogPath,
+      port: sayakaPort,
+      cwd: dirs.cwd,
+      note: `sayaka install gate; log: ${sayakaLogPath}`,
+      log,
+      track: (server) => {
+        sayaka = server
+      },
+    })
+    const sayakaGate = freshSayaka.healthResponse
     if (
       sayakaGate.status !== 303 ||
       new URL(sayakaGate.headers.get('location') ?? '', publicBaseUrl).pathname !== '/admin/setup'
@@ -102,7 +200,7 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
       )
     }
 
-    await stopServer(kobato)
+    await stopSuiteServer(fresh.server)
     kobato = null
     const adminPassword = randomBytes(12).toString('hex')
     await seedInstalledInstance(databases.database, {
@@ -111,23 +209,29 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
     })
     relaxRateLimits(databases.database)
 
-    const seeded = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath, { port: kobatoPort })
-    kobato = seeded
-    log(`    waiting for ${healthUrl(seeded)} (seeded restart behind the running sayaka)`)
-    const health = await waitForServerHttp(healthUrl(seeded), seeded.exitState)
-    if (health.status !== 200) {
-      throw new Error(`expected /health 200 on the seeded instance, got ${health.status}`)
-    }
-    const home = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
-    if (home.status !== 200) {
-      throw new Error(`expected sayaka / 200 on the seeded instance, got ${home.status}`)
-    }
+    const seeded = await bootSuiteKobato({
+      release: kobatoRelease,
+      dirs,
+      env,
+      logPath: serverLogPath,
+      port: kobatoPort,
+      note: 'seeded restart behind the running sayaka',
+      log,
+      track: (server) => {
+        kobato = server
+      },
+    })
+    await verifySeededSuite({
+      kobato: seeded.server,
+      sayaka: freshSayaka.server,
+      publicBaseUrl,
+    })
 
     return {
       dirs,
       databases,
-      server: seeded,
-      sayaka,
+      server: seeded.server,
+      sayaka: freshSayaka.server,
       serverLogPath,
       sayakaLogPath,
       baseUrl: `http://127.0.0.1:${kobatoPort}`,

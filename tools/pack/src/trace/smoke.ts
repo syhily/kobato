@@ -14,6 +14,7 @@ import {
 import { pickFreePort, sleep } from '@kobato/pack/instance/process'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { type BootedServer } from '@kobato/pack/instance/server-process'
+import { assert } from '@kobato/pack/instance/smoke-suite'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/pack/trace/lexical-fixtures'
 import {
   buildState,
@@ -57,12 +58,6 @@ const DEV_SHUTDOWN_TIMEOUT_MS = 20_000
 
 const checks: CheckResult[] = []
 const { check } = createCheckRunner({ results: checks, write: log })
-
-function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) {
-    throw new Error(message)
-  }
-}
 
 async function stopDevServerOrFail(server: BootedServer): Promise<void> {
   if ((await stopDevServer(server, DEV_SHUTDOWN_TIMEOUT_MS)) === 'timeout') {

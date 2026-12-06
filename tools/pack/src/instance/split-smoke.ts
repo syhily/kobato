@@ -2,7 +2,8 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { pickFreePort, raceChildExit, writeLine } from '@kobato/pack/instance/process'
 import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
-import { bootKobato, bootNode, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { runSmokeSuite, stopServerOrFail, writeKobatoSmokeConfig } from '@kobato/pack/instance/smoke-suite'
+import { bootKobato, bootNode } from '@kobato/pack/instance/split-smoke-boot'
 import { runCookieHygienePhase } from '@kobato/pack/instance/split-smoke-cookie-hygiene'
 import { runDocumentsPhase } from '@kobato/pack/instance/split-smoke-documents'
 import {
@@ -162,82 +163,54 @@ async function main(): Promise<void> {
   writeLine(`    sayaka:  ${sayakaOrigin} (log: ${sayakaLog})`)
   writeLine(`    temp dir: ${dirs.root}`)
 
-  let keepTemp = false
-
-  try {
-    await writeFile(
-      configPath,
-      `${JSON.stringify(
+  await runSmokeSuite({
+    title: 'split smoke',
+    results: ctx.results,
+    tempRoot: dirs.root,
+    failLogLine: `    logs: ${kobatoLog} / ${sayakaLog}`,
+    run: async (ledger) => {
+      ledger.track(async () => {
+        const current = ctx.kobato
+        if (current !== null) {
+          await stopServerOrFail(current)
+        }
+      })
+      ledger.track(async () => {
+        const current = ctx.sayaka
+        if (current !== null) {
+          await stopServerOrFail(current)
+        }
+      })
+      await writeKobatoSmokeConfig({ dirs, databases, port: kobatoPort })
+      const kobato = await bootKobato(ctx)
+      const kobatoGate = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
+      if (kobatoGate.status !== 303) {
+        throw new Error(`expected kobato /health 303 on a fresh instance, got ${kobatoGate.status}`)
+      }
+      const sayaka = await bootNode(
+        sayakaNodeEntry,
+        [],
         {
-          server: { host: '127.0.0.1', port: kobatoPort, loggingLevel: 'info' },
-          security: {
-            sessionSecret: randomBytes(48).toString('hex'),
-            encryptionKey: randomBytes(48).toString('hex'),
-            trustedProxies: [],
-          },
-          storage: {
-            data: dirs.data,
-            database: databases.database,
-            analyticsDatabase: databases.analytics,
-            defaultFont: '',
-          },
+          SAYAKA_HOST: '127.0.0.1',
+          SAYAKA_PORT: String(sayakaPort),
+          SAYAKA_KOBATO_RPC_URL: `${kobatoOrigin}/rpc`,
         },
-        null,
-        2,
-      )}\n`,
-      { mode: 0o600 },
-    )
-    const kobato = await bootKobato(ctx)
-    const kobatoGate = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
-    if (kobatoGate.status !== 303) {
-      throw new Error(`expected kobato /health 303 on a fresh instance, got ${kobatoGate.status}`)
-    }
-    const sayaka = await bootNode(
-      sayakaNodeEntry,
-      [],
-      {
-        SAYAKA_HOST: '127.0.0.1',
-        SAYAKA_PORT: String(sayakaPort),
-        SAYAKA_KOBATO_RPC_URL: `${kobatoOrigin}/rpc`,
-      },
-      dirs.cwd,
-      sayakaPort,
-      sayakaLog,
-    )
-    ctx.sayaka = sayaka
-    const sayakaGate = await waitForServerHttp(`${sayakaOrigin}/`, sayaka.exitState)
-    if (sayakaGate.status !== 303) {
-      throw new Error(`expected sayaka / 303 on a fresh instance, got ${sayakaGate.status}`)
-    }
+        dirs.cwd,
+        sayakaPort,
+        sayakaLog,
+      )
+      ctx.sayaka = sayaka
+      const sayakaGate = await waitForServerHttp(`${sayakaOrigin}/`, sayaka.exitState)
+      if (sayakaGate.status !== 303) {
+        throw new Error(`expected sayaka / 303 on a fresh instance, got ${sayakaGate.status}`)
+      }
 
-    for (const phase of PHASES) {
-      writeLine(`\n== ${phase.name} ==`)
-      await phase.run(ctx)
-    }
-  } catch (error) {
-    keepTemp = true
-    ctx.results.push({ name: 'boot', ok: false, detail: error instanceof Error ? error.message : String(error) })
-    writeLine(`  FAIL  boot — ${error instanceof Error ? error.message : String(error)}`)
-  } finally {
-    if (ctx.sayaka !== null) {
-      await stopServer(ctx.sayaka).catch(() => undefined)
-    }
-    if (ctx.kobato !== null) {
-      await stopServer(ctx.kobato).catch(() => undefined)
-    }
-    if (!keepTemp && ctx.results.every((result) => result.ok)) {
-      await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
-    } else {
-      writeLine(`    temp dir kept for inspection: ${dirs.root}`)
-    }
-  }
-
-  const failed = ctx.results.filter((result) => !result.ok)
-  writeLine(`\nsplit smoke: ${ctx.results.length - failed.length}/${ctx.results.length} checks passed`)
-  if (failed.length > 0) {
-    writeLine(`    logs: ${kobatoLog} / ${sayakaLog}`)
-    process.exitCode = 1
-  }
+      for (const phase of PHASES) {
+        writeLine(`\n== ${phase.name} ==`)
+        await phase.run(ctx)
+      }
+    },
+  })
 }
 
 await main()

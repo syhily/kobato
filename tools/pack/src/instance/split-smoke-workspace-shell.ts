@@ -3,7 +3,8 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 import { fetchManual } from '@kobato/pack/instance/process'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { waitForServerHttp } from '@kobato/pack/instance/server-process'
-import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { stopServerOrFail } from '@kobato/pack/instance/smoke-suite'
+import { bootKobato } from '@kobato/pack/instance/split-smoke-boot'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { extractAssetUrls, extractCspNonces } from '@kobato/pack/instance/split-smoke-probes'
 import bcrypt from 'bcryptjs'
@@ -13,7 +14,7 @@ export async function runWorkspaceShellPhase(ctx: SmokeContext): Promise<void> {
   if (previous === null) {
     throw new Error('kobato never booted')
   }
-  await stopServer(previous)
+  await stopServerOrFail(previous)
   await seedInstalledInstance(ctx.databases.database, {
     email: ctx.adminEmail,
     passwordHash: bcrypt.hashSync(ctx.adminPassword, 10),

@@ -6,18 +6,15 @@ import { scanAccessEvents } from '@kobato/pack/instance/analytics'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
 import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep, writeLine } from '@kobato/pack/instance/process'
 import {
-  bootSayakaServer,
-  bootServer,
   prepareRelease,
   releaseInstanceEnv,
   runDoctor,
   runLauncher,
   sayakaInstanceEnv,
   verifyTarballSidecar,
-  waitForExit,
 } from '@kobato/pack/instance/release-instance'
 import { readConvergedConfig, seedInstalledInstance } from '@kobato/pack/instance/seed'
-import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { bootSuiteKobato, bootSuiteSayaka, shutdownSuiteServer } from '@kobato/pack/instance/suite-instance'
 import { makeTempDirs, smokeDatabases, type SmokeDatabases, type TempDirs } from '@kobato/pack/instance/temp'
 import { verifyReleaseIntegrity } from '@kobato/server/infra/distribution/layout'
 import { spawnSync } from 'node:child_process'
@@ -174,23 +171,6 @@ async function runServiceFreeChecks(context: ReleaseContext) {
   return { kobato, sayaka }
 }
 
-async function checkShutdown(label: string, server: SmokeServer) {
-  const started = Date.now()
-  server.child.kill('SIGTERM')
-  const outcome = await waitForExit(server, SHUTDOWN_TIMEOUT_MS)
-  const elapsed = ((Date.now() - started) / 1000).toFixed(1)
-  if (outcome.timeout) {
-    throw new Error(`still running ${SHUTDOWN_TIMEOUT_MS / 1000}s after SIGTERM (sent SIGKILL)`)
-  }
-  if (outcome.code === 0) {
-    return `${label} exit code 0 after ${elapsed}s`
-  }
-  if (outcome.signal === 'SIGTERM') {
-    return `${label} terminated by SIGTERM after ${elapsed}s`
-  }
-  throw new Error(`unexpected exit: code ${outcome.code ?? 'null'}, signal ${outcome.signal ?? 'none'}`)
-}
-
 async function fetchSsrPage(baseUrl: string, path: string) {
   const res = await fetchManual(`${baseUrl}${path}`)
   const body = await res.text()
@@ -297,26 +277,32 @@ async function runManaged(sources: ReleaseSources) {
   const sayakaPort = await pickFreePort()
   const kobatoOrigin = `http://127.0.0.1:${kobatoPort}`
   const publicBaseUrl = `http://127.0.0.1:${sayakaPort}`
+  const logPath = serverLogPath ?? fail('serverLogPath unset')
 
-  let kobato = null as SmokeServer | null
-  let sayaka = null as SmokeServer | null
+  const servers: { kobato: SmokeServer | null; sayaka: SmokeServer | null } = { kobato: null, sayaka: null }
   try {
     const { kobato: kobatoRelease, sayaka: sayakaRelease } = await runServiceFreeChecks({ sources, dirs, databases })
     {
       const booted = await check('kobato boot (migrations from the release, natives from natives/)', async () => {
-        kobato = await bootServer(kobatoRelease.releaseDir, dirs, env, serverLogPath ?? fail('serverLogPath unset'), {
+        const boot = await bootSuiteKobato({
+          release: kobatoRelease,
+          dirs,
+          env,
+          logPath,
           port: kobatoPort,
+          note: `log: ${logPath}`,
+          log: writeLine,
+          track: (server) => {
+            servers.kobato = server
+          },
         })
-        writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
-        const started = Date.now()
-        kobato.healthResponse = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
-        return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
+        return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${kobatoPort}`
       })
 
-      if (booted && kobato !== null) {
-        const freshKobato = kobato
+      if (booted && servers.kobato !== null) {
+        const freshKobato = servers.kobato
         await check('install gate on kobato — /health 303 → /admin/setup', async () => {
-          const res = freshKobato.healthResponse ?? (await fetchManual(`${kobatoOrigin}/health`))
+          const res = freshKobato.healthResponse ?? fail('fresh kobato boot produced no health response')
           if (res.status !== 303 || res.headers.get('location') !== '/admin/setup') {
             throw new Error(`got ${res.status} location=${res.headers.get('location') ?? '(none)'}`)
           }
@@ -324,24 +310,25 @@ async function runManaged(sources: ReleaseSources) {
         })
 
         const sayakaBooted = await check('sayaka boot on the fresh pair', async () => {
-          sayaka = await bootSayakaServer(
-            sayakaRelease.releaseDir,
-            sayakaInstanceEnv(kobatoOrigin, sayakaPort),
-            sayakaLogPath,
-            {
-              cwd: dirs.cwd,
+          const boot = await bootSuiteSayaka({
+            release: sayakaRelease,
+            env: sayakaInstanceEnv(kobatoOrigin, sayakaPort),
+            logPath: sayakaLogPath,
+            port: sayakaPort,
+            cwd: dirs.cwd,
+            note: `sayaka; log: ${sayakaLogPath}`,
+            log: writeLine,
+            track: (server) => {
+              servers.sayaka = server
             },
-          )
-          writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
-          const started = Date.now()
-          sayaka.healthResponse = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
-          return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${sayakaPort}`
+          })
+          return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${sayakaPort}`
         })
 
-        if (sayakaBooted && sayaka !== null) {
-          const freshSayaka = sayaka
+        if (sayakaBooted && servers.sayaka !== null) {
+          const freshSayaka = servers.sayaka
           await check('install gate through sayaka — / 303 → /admin/setup', async () => {
-            const res = freshSayaka.healthResponse ?? (await fetchManual(`${publicBaseUrl}/`))
+            const res = freshSayaka.healthResponse ?? fail('fresh sayaka boot produced no health response')
             if (
               res.status !== 303 ||
               new URL(res.headers.get('location') ?? '', publicBaseUrl).pathname !== '/admin/setup'
@@ -376,13 +363,13 @@ async function runManaged(sources: ReleaseSources) {
           })
         }
 
-        await check('kobato SIGTERM clean shutdown', () => checkShutdown('kobato', freshKobato))
-        kobato = null
+        await check('kobato SIGTERM clean shutdown', () => shutdownSuiteServer(freshKobato, 'kobato'))
+        servers.kobato = null
         await Promise.race([freshKobato.logClosed, sleep(2_000)])
-        if (sayaka !== null) {
-          const stoppedSayaka = sayaka
-          await check('sayaka SIGTERM clean shutdown', () => checkShutdown('sayaka', stoppedSayaka))
-          sayaka = null
+        if (servers.sayaka !== null) {
+          const stoppedSayaka = servers.sayaka
+          await check('sayaka SIGTERM clean shutdown', () => shutdownSuiteServer(stoppedSayaka, 'sayaka'))
+          servers.sayaka = null
         }
         await check('config file converged (env written back)', async () => {
           const converged = await readConvergedConfig(join(dirs.root, 'kobato.config.json'))
@@ -400,37 +387,42 @@ async function runManaged(sources: ReleaseSources) {
         ))
       if (seeded) {
         const restarted = await check('kobato restart (seeded install, config file only)', async () => {
-          kobato = await bootServer(
-            kobatoRelease.releaseDir,
+          const boot = await bootSuiteKobato({
+            release: kobatoRelease,
             dirs,
-            { NODE_ENV: 'production' },
-            serverLogPath ?? fail('serverLogPath unset'),
-            { port: kobatoPort },
-          )
-          writeLine(`    waiting for ${kobatoOrigin}/health (log: ${serverLogPath})`)
-          const started = Date.now()
-          kobato.healthResponse = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)
-          return `HTTP ${kobato.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s on port ${kobatoPort}`
+            env: { NODE_ENV: 'production' },
+            logPath,
+            port: kobatoPort,
+            note: `log: ${logPath}`,
+            log: writeLine,
+            track: (server) => {
+              servers.kobato = server
+            },
+          })
+          return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${kobatoPort}`
         })
 
-        if (restarted && kobato !== null) {
-          const seededKobato = kobato
+        if (restarted && servers.kobato !== null) {
+          const seededKobato = servers.kobato
           const sayakaRestarted = await check('sayaka boot on the seeded pair', async () => {
-            sayaka = await bootSayakaServer(
-              sayakaRelease.releaseDir,
-              sayakaInstanceEnv(kobatoOrigin, sayakaPort),
-              sayakaLogPath,
-              { cwd: dirs.cwd },
-            )
-            writeLine(`    waiting for ${publicBaseUrl}/ (sayaka; log: ${sayakaLogPath})`)
-            const started = Date.now()
-            sayaka.healthResponse = await waitForServerHttp(`${publicBaseUrl}/`, sayaka.exitState)
-            return `HTTP ${sayaka.healthResponse.status} after ${((Date.now() - started) / 1000).toFixed(1)}s`
+            const boot = await bootSuiteSayaka({
+              release: sayakaRelease,
+              env: sayakaInstanceEnv(kobatoOrigin, sayakaPort),
+              logPath: sayakaLogPath,
+              port: sayakaPort,
+              cwd: dirs.cwd,
+              note: `sayaka; log: ${sayakaLogPath}`,
+              log: writeLine,
+              track: (server) => {
+                servers.sayaka = server
+              },
+            })
+            return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s`
           })
 
-          if (sayakaRestarted && sayaka !== null) {
+          if (sayakaRestarted && servers.sayaka !== null) {
             await check('GET /health — installed instance (kobato origin)', async () => {
-              const res = seededKobato.healthResponse ?? (await fetchManual(`${kobatoOrigin}/health`))
+              const res = seededKobato.healthResponse ?? fail('seeded kobato boot produced no health response')
               if (res.status !== 200) {
                 throw new Error(`expected 200, got ${res.status}`)
               }
@@ -455,12 +447,16 @@ async function runManaged(sources: ReleaseSources) {
               await sleep(1_500)
               return `${PAGE_VIEWS} GET / with a browser UA through sayaka`
             })
-            await check('kobato SIGTERM clean shutdown (seeded install)', () => checkShutdown('kobato', seededKobato))
-            kobato = null
+            await check('kobato SIGTERM clean shutdown (seeded install)', () =>
+              shutdownSuiteServer(seededKobato, 'kobato'),
+            )
+            servers.kobato = null
             await Promise.race([seededKobato.logClosed, sleep(2_000)])
-            const seededSayaka = sayaka
-            await check('sayaka SIGTERM clean shutdown (seeded install)', () => checkShutdown('sayaka', seededSayaka))
-            sayaka = null
+            const seededSayaka = servers.sayaka
+            await check('sayaka SIGTERM clean shutdown (seeded install)', () =>
+              shutdownSuiteServer(seededSayaka, 'sayaka'),
+            )
+            servers.sayaka = null
             await check('DuckDB analytics round-trip (page views → access_events)', async () => {
               const { rows, paths } = await scanAccessEvents(databases.analytics)
               if (rows < PAGE_VIEWS) {
@@ -470,15 +466,15 @@ async function runManaged(sources: ReleaseSources) {
               }
               return `${rows} access_events rows, ${paths} distinct paths`
             })
-          } else if (kobato !== null && !kobato.exitState.exited) {
-            await checkShutdown('kobato', seededKobato)
-            kobato = null
+          } else if (servers.kobato !== null && !servers.kobato.exitState.exited) {
+            await shutdownSuiteServer(seededKobato, 'kobato')
+            servers.kobato = null
           }
         }
       }
     }
   } finally {
-    for (const server of [sayaka, kobato]) {
+    for (const server of [servers.sayaka, servers.kobato]) {
       if (server !== null && !server.exitState.exited) {
         server.child.kill('SIGKILL')
       }

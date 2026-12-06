@@ -1,7 +1,8 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { waitForServerHttp } from '@kobato/pack/instance/server-process'
-import { bootKobato, stopServer } from '@kobato/pack/instance/split-smoke-boot'
+import { stopServerOrFail } from '@kobato/pack/instance/smoke-suite'
+import { bootKobato } from '@kobato/pack/instance/split-smoke-boot'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { disableWebmentionReceive, restrictResourceRateLimit } from '@kobato/pack/instance/split-smoke-fixtures'
 import { postRpc } from '@kobato/pack/instance/split-smoke-probes'
@@ -13,7 +14,7 @@ export async function runRestrictedPhase(ctx: SmokeContext): Promise<void> {
   if (previous === null) {
     throw new Error('kobato never booted')
   }
-  await stopServer(previous)
+  await stopServerOrFail(previous)
   restrictResourceRateLimit(ctx.databases.database)
   disableWebmentionReceive(ctx.databases.database)
   const kobato = await bootKobato(ctx)
