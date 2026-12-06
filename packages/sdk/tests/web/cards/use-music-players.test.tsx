@@ -1,31 +1,29 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import type { MusicPlayerCardProps } from '@kobato/sdk/cards/music-player/music-player'
+
 import { safeMediaSrc, useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
 import { renderHookWithInklingHost } from '@kobato/sdk/tests/utils/host'
 import { act } from '@testing-library/react'
-import { createRef, type RefObject } from 'react'
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { type ComponentType, createRef, type RefObject } from 'react'
+import { afterEach, describe, expect, it } from 'vitest'
 
-const musicPlayerMod = await import('@kobato/sdk/cards/music-player/music-player')
-vi.spyOn(musicPlayerMod, 'MusicPlayerCard').mockImplementation(
-  unsafeCast<typeof musicPlayerMod.MusicPlayerCard>(
-    ({ url, name, cover, lrc }: { url: string; name?: string; cover?: string; lrc?: string }) => (
-      <div data-stub-player="" data-url={url} data-cover={cover ?? ''} data-lrc={lrc ?? ''}>
-        {name}
-      </div>
-    ),
-  ),
-)
+function StubPlayerCard({ url, name, cover, lrc }: MusicPlayerCardProps) {
+  return (
+    <div data-stub-player="" data-url={url} data-cover={cover ?? ''} data-lrc={lrc ?? ''}>
+      {name}
+    </div>
+  )
+}
 
-afterAll(() => {
-  vi.restoreAllMocks()
-})
+async function loadStubPlayerCard(): Promise<ComponentType<MusicPlayerCardProps>> {
+  return StubPlayerCard
+}
 
 function mountContainer(html: string): { container: HTMLDivElement; ref: RefObject<HTMLDivElement | null> } {
   const container = document.createElement('div')
   container.innerHTML = html
   document.body.appendChild(container)
   const ref = createRef<HTMLDivElement>()
-  ;(ref as { current: HTMLDivElement | null }).current = container
+  ref.current = container
   return { container, ref }
 }
 
@@ -63,7 +61,7 @@ describe('useMusicPlayers', () => {
     const { container, ref } = mountContainer(html)
 
     await act(async () => {
-      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html, { loadCard: loadStubPlayerCard }))
       await Promise.resolve()
     })
 
@@ -78,7 +76,11 @@ describe('useMusicPlayers', () => {
   it('keeps the empty placeholder for mount points without a URL', async () => {
     const { container, ref } = mountContainer('<div class="aplayer" data-id="7"></div>')
     await act(async () => {
-      renderHookWithInklingHost(() => useMusicPlayers(ref, '<div class="aplayer" data-id="7"></div>'))
+      renderHookWithInklingHost(() =>
+        useMusicPlayers(ref, '<div class="aplayer" data-id="7"></div>', {
+          loadCard: loadStubPlayerCard,
+        }),
+      )
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')).toBeNull()
@@ -96,7 +98,7 @@ describe('useMusicPlayers', () => {
       '<div class="aplayer" data-name="ProtocolRelative" data-url="//evil.example/x.mp3"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html, { loadCard: loadStubPlayerCard }))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')).toBeNull()
@@ -108,7 +110,7 @@ describe('useMusicPlayers', () => {
       '<div class="aplayer" data-name="Song" data-url="https://cdn/x.mp3" data-cover="javascript:alert(1)"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithInklingHost(() => useMusicPlayers(ref, html))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, html, { loadCard: loadStubPlayerCard }))
       await Promise.resolve()
     })
     const player = container.querySelector('[data-stub-player]')
@@ -120,7 +122,7 @@ describe('useMusicPlayers', () => {
     const html = '<div class="aplayer" data-name="Song" data-url="https://cdn/x.mp3"></div>'
     const { container, ref } = mountContainer(html)
     await act(async () => {
-      renderHookWithInklingHost(() => useMusicPlayers(ref, 'rescan-key'))
+      renderHookWithInklingHost(() => useMusicPlayers(ref, 'rescan-key', { loadCard: loadStubPlayerCard }))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')?.getAttribute('data-url')).toBe('https://cdn/x.mp3')
@@ -137,9 +139,12 @@ describe('useMusicPlayers', () => {
 
     let rerender: (props: { html: string }) => void
     await act(async () => {
-      ;({ rerender } = renderHookWithInklingHost(({ html }) => useMusicPlayers(ref, html), {
-        initialProps: { html: htmlA },
-      }))
+      ;({ rerender } = renderHookWithInklingHost(
+        ({ html }) => useMusicPlayers(ref, html, { loadCard: loadStubPlayerCard }),
+        {
+          initialProps: { html: htmlA },
+        },
+      ))
       await Promise.resolve()
     })
     expect(container.querySelector('[data-stub-player]')?.getAttribute('data-url')).toBe('https://cdn/old.mp3')
@@ -154,5 +159,30 @@ describe('useMusicPlayers', () => {
     expect(player?.getAttribute('data-url')).toBe('https://cdn/new.mp3')
     expect(player?.textContent).toBe('New')
     expect(container.querySelectorAll('[data-stub-player]')).toHaveLength(1)
+  })
+
+  it('does not re-hydrate when the caller passes a fresh loadCard identity across renders', async () => {
+    const html = '<div class="aplayer" data-name="Song" data-url="https://cdn/x.mp3"></div>'
+    const { container, ref } = mountContainer(html)
+
+    let rerender: (props: { html: string }) => void
+    await act(async () => {
+      ;({ rerender } = renderHookWithInklingHost(
+        ({ html }) => useMusicPlayers(ref, html, { loadCard: () => Promise.resolve(StubPlayerCard) }),
+        {
+          initialProps: { html },
+        },
+      ))
+      await Promise.resolve()
+    })
+    const first = container.querySelector('[data-stub-player]')
+    expect(first).not.toBeNull()
+
+    await act(async () => {
+      rerender({ html })
+      await Promise.resolve()
+    })
+
+    expect(container.querySelector('[data-stub-player]')).toBe(first)
   })
 })
