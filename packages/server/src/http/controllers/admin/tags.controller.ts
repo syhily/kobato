@@ -1,8 +1,9 @@
-import { idFromString } from '@kobato/api/floor/utils/id'
+import type { AdminTagUpsertInput } from '@kobato/api/contracts/admin/tags'
+
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { deleteAdminTag, listTagsForAdmin, upsertAdminTag } from '@kobato/server/domains/taxonomies/tags/service'
-import { implementAdmin, implementAuthor, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
+import { implementAdmin, implementAuthor } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 
 const authorImpl = implementAuthor(adminTagsContract)
@@ -12,35 +13,24 @@ const list = authorImpl.list.handler(({ input, context }) =>
   listTagsForAdmin(context.db, { q: input.q, offset: input.offset, limit: input.limit }),
 )
 
-const upsert = authorImpl.upsert.use(contentWrite).handler(async ({ input, context }) => {
-  const tag = await upsertAdminTag(
-    context.db,
-    {
-      id: input.id !== undefined ? idFromString(input.id) : undefined,
-      name: input.name,
-      slug: input.slug,
-      ogImage: input.ogImage,
-    },
-    context.viewer,
-  )
-  recordAuditEventFromContext(context, {
-    action: input.id === undefined ? 'tag_created' : 'tag_updated',
-    resourceType: 'tag',
-    resourceId: tag.id,
-  })
-  return { tag }
+const verbs = makeSimpleEntityVerbs({
+  entity: 'tag',
+  key: 'tag',
+  notFoundMessage: 'taxonomy.error.notFound',
+  notFoundParams: { entity: 'tag' },
+  passViewer: true,
+  domainInput: (id, input: AdminTagUpsertInput) => ({
+    id,
+    name: input.name,
+    slug: input.slug,
+    ogImage: input.ogImage,
+  }),
+  upsert: upsertAdminTag,
+  remove: deleteAdminTag,
 })
 
-const remove = adminImpl.delete.use(contentWrite).handler(async ({ input, context }) => {
-  const ok = await deleteAdminTag(context.db, idFromString(input.id), context.viewer)
-  if (!ok) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'taxonomy.error.notFound', { entity: 'tag' })
-  }
-  recordAuditEventFromContext(context, {
-    action: 'tag_deleted',
-    resourceType: 'tag',
-    resourceId: input.id,
-  })
-})
+const upsert = authorImpl.upsert.use(contentWrite).handler(verbs.upsert)
+
+const remove = adminImpl.delete.use(contentWrite).handler(verbs.delete)
 
 export const adminTagsRouter = authorImpl.router({ list, upsert, delete: remove })

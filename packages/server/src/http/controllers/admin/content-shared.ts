@@ -1,12 +1,10 @@
 import type { ContentRestoreResult } from '@kobato/api/contracts/admin/content-entity'
 import type { AdminRevisionDto } from '@kobato/api/contracts/admin/revision'
-import type { KobatoProcedureErrors } from '@kobato/api/rpc/error-map'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import type { UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
 import type { EntityMutations } from '@kobato/server/domains/content/entities/mutate'
-import type { AuthedHandlerContext, HandlerContext } from '@kobato/server/http/orpc-base'
-import type { MergedContext, ORPCErrorConstructorMap, ProcedureHandler } from '@orpc/server'
+import type { EntityVerbContext, EntityVerbHandler } from '@kobato/server/http/controllers/admin/entity-shared'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
@@ -14,25 +12,16 @@ import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { formatWarningDescriptors } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 
-type ContentEntityVerbContext = MergedContext<HandlerContext, AuthedHandlerContext>
-
-type ContentEntityVerbHandler<TInput, TOutput> = ProcedureHandler<
-  ContentEntityVerbContext,
-  TInput,
-  TOutput,
-  ORPCErrorConstructorMap<KobatoProcedureErrors>
->
-
 export interface ContentEntityVerbs<
   TWireInput extends { id?: string },
   TAdminDto extends { id: string },
   TKey extends string,
 > {
-  delete: ContentEntityVerbHandler<{ id: string }, void>
-  restore: ContentEntityVerbHandler<{ id: string }, ContentRestoreResult>
-  unpublish: ContentEntityVerbHandler<{ id: string }, { [K in TKey]: TAdminDto }>
-  listRevisions: ContentEntityVerbHandler<{ id: string }, { revisions: AdminRevisionDto[] }>
-  upsertMeta: ContentEntityVerbHandler<TWireInput, { [K in TKey]: TAdminDto }>
+  delete: EntityVerbHandler<{ id: string }, void>
+  restore: EntityVerbHandler<{ id: string }, ContentRestoreResult>
+  unpublish: EntityVerbHandler<{ id: string }, { [K in TKey]: TAdminDto }>
+  listRevisions: EntityVerbHandler<{ id: string }, { revisions: AdminRevisionDto[] }>
+  upsertMeta: EntityVerbHandler<TWireInput, { [K in TKey]: TAdminDto }>
 }
 
 export interface MakeContentEntityVerbsOptions<
@@ -58,8 +47,7 @@ export function makeContentEntityVerbs<
 ): ContentEntityVerbs<TWireInput, TAdminDto, TKey> {
   const { mutations, listRevisionsForAdmin, passViewer, project, metaFromWire } = options
   const { entityType } = mutations
-  const viewerOf = (context: ContentEntityVerbContext): ViewerIdentity | undefined =>
-    passViewer ? context.viewer : undefined
+  const viewerOf = (context: EntityVerbContext): ViewerIdentity | undefined => (passViewer ? context.viewer : undefined)
 
   return {
     delete: async ({ context, input }) => {

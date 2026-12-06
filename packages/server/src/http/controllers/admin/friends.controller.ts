@@ -1,8 +1,9 @@
-import { idFromString } from '@kobato/api/floor/utils/id'
+import type { UpsertFriendInput } from '@kobato/api/contracts/admin/friends'
+
 import { adminFriendsContract } from '@kobato/api/rpc/admin/friends'
-import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { deleteAdminFriend, listFriendsForAdmin, upsertAdminFriend } from '@kobato/server/domains/friends/service'
-import { implementAdmin, localizedOrpcError } from '@kobato/server/http/orpc-base'
+import { makeSimpleEntityVerbs } from '@kobato/server/http/controllers/admin/entity-shared'
+import { implementAdmin } from '@kobato/server/http/orpc-base'
 import { contentWrite } from '@kobato/server/http/rpc-cache'
 
 const impl = implementAdmin(adminFriendsContract)
@@ -17,34 +18,26 @@ const list = impl.list.handler(({ input, context }) =>
   }),
 )
 
-const upsert = impl.upsert.use(contentWrite).handler(async ({ input, context }) => {
-  const friend = await upsertAdminFriend(context.db, {
-    id: input.id !== undefined ? idFromString(input.id) : undefined,
+const verbs = makeSimpleEntityVerbs({
+  entity: 'friend',
+  key: 'friend',
+  notFoundMessage: 'friends.error.notFound',
+  passViewer: false,
+  domainInput: (id, input: UpsertFriendInput) => ({
+    id,
     website: input.website,
     description: input.description ?? null,
     homepage: input.homepage,
     poster: input.poster,
     rssUrl: input.rssUrl ?? null,
     visible: input.visible,
-  })
-  recordAuditEventFromContext(context, {
-    action: input.id === undefined ? 'friend_created' : 'friend_updated',
-    resourceType: 'friend',
-    resourceId: friend.id,
-  })
-  return { friend }
+  }),
+  upsert: upsertAdminFriend,
+  remove: deleteAdminFriend,
 })
 
-const remove = impl.delete.use(contentWrite).handler(async ({ input, context }) => {
-  const ok = await deleteAdminFriend(context.db, idFromString(input.id))
-  if (!ok) {
-    throw localizedOrpcError(context, 'NOT_FOUND', 'friends.error.notFound')
-  }
-  recordAuditEventFromContext(context, {
-    action: 'friend_deleted',
-    resourceType: 'friend',
-    resourceId: input.id,
-  })
-})
+const upsert = impl.upsert.use(contentWrite).handler(verbs.upsert)
+
+const remove = impl.delete.use(contentWrite).handler(verbs.delete)
 
 export const adminFriendsRouter = impl.router({ list, upsert, delete: remove })

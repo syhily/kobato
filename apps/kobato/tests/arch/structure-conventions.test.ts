@@ -66,7 +66,12 @@ describe('structure conventions', () => {
 
   it('suffixes every router-owning controller with .controller.ts', () => {
     const controllerDir = 'packages/server/src/http/controllers'
-    const sharedFactories = new Set(['admin/revision-shared.ts', 'admin/content-shared.ts', 'account/auth-shared.ts'])
+    const sharedFactories = new Set([
+      'admin/revision-shared.ts',
+      'admin/content-shared.ts',
+      'admin/entity-shared.ts',
+      'account/auth-shared.ts',
+    ])
     const offenders = walkFiles(controllerDir, { extensions: null })
       .map((file) => file.slice(controllerDir.length + 1))
       .filter((file) => file.endsWith('.ts') && !file.endsWith('.controller.ts'))
