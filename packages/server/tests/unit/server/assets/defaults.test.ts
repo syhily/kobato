@@ -1,6 +1,15 @@
-import { DEFAULT_BINARY, DEFAULT_SVG } from '@kobato/server/assets/defaults'
+import { BRANDING_SLOTS } from '@kobato/api/floor/settings/sections/assets'
+import { BINARY_SLOTS, DEFAULT_BINARY, DEFAULT_SVG, SVG_SLOTS } from '@kobato/server/assets/defaults'
 import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
 import { describe, expect, it } from 'vitest'
+
+describe('branding slot partitions', () => {
+  it('splits the floor tuple exactly: every floor slot in one partition, no duplicates, nothing outside', () => {
+    const partitioned = [...SVG_SLOTS, ...BINARY_SLOTS]
+    expect(new Set(partitioned).size).toBe(partitioned.length)
+    expect(partitioned.sort()).toEqual([...BRANDING_SLOTS].sort())
+  })
+})
 
 describe('generateFaviconPack', () => {
   it('generates a favicon pack from a valid SVG', async () => {

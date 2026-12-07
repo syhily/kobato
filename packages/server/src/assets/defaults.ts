@@ -1,7 +1,15 @@
+import type { BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createHash } from 'node:crypto'
 
-export const SVG_SLOTS = ['faviconSvg', 'logoSvg', 'logoDarkSvg', 'logoLargeSvg', 'logoLargeDarkSvg'] as const
+export const SVG_SLOTS = [
+  'faviconSvg',
+  'logoSvg',
+  'logoDarkSvg',
+  'logoLargeSvg',
+  'logoLargeDarkSvg',
+] as const satisfies readonly BrandingSlot[]
 export type SvgSlot = (typeof SVG_SLOTS)[number]
 const SVG_SLOT_SET = new Set<string>(SVG_SLOTS)
 
@@ -15,7 +23,7 @@ export const BINARY_SLOTS = [
   'blogPosterDark',
   'defaultAvatar',
   'defaultMusicCover',
-] as const
+] as const satisfies readonly BrandingSlot[]
 export type BinarySlot = (typeof BINARY_SLOTS)[number]
 const BINARY_SLOT_SET = new Set<string>(BINARY_SLOTS)
 

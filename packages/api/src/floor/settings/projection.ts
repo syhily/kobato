@@ -10,6 +10,8 @@ import type {
   SettingsSectionPatch,
 } from '@kobato/api/floor/settings/types'
 
+import { brandingSlotRecord } from '@kobato/api/floor/settings/sections/assets'
+
 type BrandingSlots = NonNullable<SettingsSectionPatch<'assets'>['branding']>
 type BrandingSlotSource = BrandingSlots[Exclude<keyof BrandingSlots, 'robotsTxt'>]
 
@@ -44,20 +46,7 @@ export function projectAssetsForAdmin(
       jpegQuality: assets.upload.jpegQuality ?? 82,
     },
     branding: {
-      faviconSvg: statusOf(b.faviconSvg),
-      faviconIco: statusOf(b.faviconIco),
-      appleTouchIcon: statusOf(b.appleTouchIcon),
-      icon192: statusOf(b.icon192),
-      icon512: statusOf(b.icon512),
-      logoSvg: statusOf(b.logoSvg),
-      logoDarkSvg: statusOf(b.logoDarkSvg),
-      logoLargeSvg: statusOf(b.logoLargeSvg),
-      logoLargeDarkSvg: statusOf(b.logoLargeDarkSvg),
-      openGraph: statusOf(b.openGraph),
-      blogPoster: statusOf(b.blogPoster),
-      blogPosterDark: statusOf(b.blogPosterDark),
-      defaultAvatar: statusOf(b.defaultAvatar),
-      defaultMusicCover: statusOf(b.defaultMusicCover),
+      ...brandingSlotRecord((slot) => statusOf(b[slot])),
       robotsTxt: typeof b.robotsTxt === 'string' ? b.robotsTxt : '',
     },
   }

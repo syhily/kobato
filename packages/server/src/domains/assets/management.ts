@@ -1,13 +1,13 @@
 import type { BrandingObjectRef } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
 
+import { type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
 import { type BinarySlot } from '@kobato/server/assets/defaults'
 import { generateFaviconPack } from '@kobato/server/domains/assets/generate'
 import {
-  type BrandingSlot,
   deleteBrandingObject,
   ensureMatchesSlot,
   putBrandingObject,

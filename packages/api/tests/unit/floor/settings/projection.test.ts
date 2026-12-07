@@ -5,9 +5,31 @@ import {
   projectCommentsForAdmin,
   projectMailForAdmin,
 } from '@kobato/api/floor/settings/projection'
+import {
+  assetsLoaderShapeSchema,
+  assetsSchema,
+  BRANDING_SLOTS,
+  type BrandingSlot,
+} from '@kobato/api/floor/settings/sections/assets'
 import { describe, expect, it } from 'vitest'
 
+describe('settings/projection — branding slot coverage', () => {
+  it('derives the patch schema and the loader DTO branding shapes from the floor slots, with robotsTxt last', () => {
+    const expected = [...BRANDING_SLOTS, 'robotsTxt']
+    expect(Object.keys(assetsSchema.shape.branding.unwrap().shape)).toEqual(expected)
+    expect(Object.keys(assetsLoaderShapeSchema.shape.branding.shape)).toEqual(expected)
+  })
+})
+
 describe('settings/projection — projectAssetsForAdmin', () => {
+  const refBySlot: Partial<Record<BrandingSlot, { etag: string }>> = {
+    faviconSvg: { etag: 'svg-1' },
+    faviconIco: { etag: 'ico-1' },
+    icon512: { etag: '' },
+    logoSvg: { etag: 'logo' },
+    openGraph: { etag: 'og-1' },
+    blogPoster: { etag: 'poster' },
+  }
   const baseInput = {
     asset: { host: 'cdn.example.com', scheme: 'https' as const },
     storage: {
@@ -22,19 +44,9 @@ describe('settings/projection — projectAssetsForAdmin', () => {
     },
     upload: { maxBytes: 1024, jpegQuality: 90 },
     branding: {
-      faviconSvg: { etag: 'svg-1' },
-      faviconIco: { etag: 'ico-1' },
-      appleTouchIcon: undefined,
-      icon192: undefined,
-      icon512: { etag: '' },
-      logoSvg: { etag: 'logo' },
-      logoDarkSvg: undefined,
-      logoLargeSvg: undefined,
-      logoLargeDarkSvg: undefined,
-      openGraph: { etag: 'og-1' },
-      blogPoster: { etag: 'poster' },
-      blogPosterDark: undefined,
-      defaultAvatar: undefined,
+      ...Object.fromEntries(
+        BRANDING_SLOTS.map((slot): [BrandingSlot, { etag: string } | undefined] => [slot, refBySlot[slot]]),
+      ),
       robotsTxt: 'User-agent: *\nDisallow: /admin',
     },
   }

@@ -2,11 +2,12 @@ import type { BrandingObjectRef, StorageDriver } from '@kobato/api/floor/setting
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BinarySlot, SvgSlot } from '@kobato/server/assets/defaults'
 
+import { BRANDING_SLOTS, type BrandingSlot } from '@kobato/api/floor/settings/sections/assets'
 import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { createBoundedMap } from '@kobato/api/floor/utils/memo'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { findSettingByScope, upsertSetting } from '@kobato/db/sqlite/operations/system/setting'
-import { BINARY_SLOTS, SVG_SLOTS } from '@kobato/server/assets/defaults'
+import { SVG_SLOTS } from '@kobato/server/assets/defaults'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -16,9 +17,6 @@ import { createHash } from 'node:crypto'
 
 const log = getLogger('branding.storage')
 
-export type BrandingSlot = SvgSlot | BinarySlot
-
-export const BRANDING_SLOTS: readonly BrandingSlot[] = [...SVG_SLOTS, ...BINARY_SLOTS]
 const BRANDING_SLOT_SET = new Set<string>(BRANDING_SLOTS)
 
 export function isBrandingSlot(value: unknown): value is BrandingSlot {

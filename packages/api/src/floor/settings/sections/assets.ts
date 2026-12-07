@@ -1,5 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import z from 'zod'
 
 export const assetsValidationMessages = {
@@ -22,6 +23,31 @@ const robotsTxt = z
   .refine((v) => v === '' || ROBOTS_PRINTABLE.test(v), {
     error: assetsValidationMessages.robotsPrintable,
   })
+
+export const BRANDING_SLOTS = [
+  'faviconSvg',
+  'logoSvg',
+  'logoDarkSvg',
+  'logoLargeSvg',
+  'logoLargeDarkSvg',
+  'faviconIco',
+  'appleTouchIcon',
+  'icon192',
+  'icon512',
+  'openGraph',
+  'blogPoster',
+  'blogPosterDark',
+  'defaultAvatar',
+  'defaultMusicCover',
+] as const
+
+export type BrandingSlot = (typeof BRANDING_SLOTS)[number]
+
+export function brandingSlotRecord<T>(make: (slot: BrandingSlot) => T): Record<BrandingSlot, T> {
+  return unsafeCast<Record<BrandingSlot, T>>(
+    Object.fromEntries(BRANDING_SLOTS.map((slot): [BrandingSlot, T] => [slot, make(slot)])),
+  )
+}
 
 export const brandingObjectRef = z.object({
   etag: z.string().trim().min(1).max(128),
@@ -46,6 +72,11 @@ export type AssetsStorageSettings = z.output<typeof assetsStorageSchema>
 
 export type AssetsStorageKey = keyof AssetsStorageSettings
 
+const brandingPatchShape = {
+  ...brandingSlotRecord(() => brandingObjectRef.optional()),
+  robotsTxt: robotsTxt.optional(),
+}
+
 export const assetsSchema = z
   .object({
     asset: z.object({
@@ -67,23 +98,10 @@ export const assetsSchema = z
       jpegQuality: z.coerce.number().int().min(40).max(100),
     }),
     branding: z
-      .object({
-        faviconSvg: brandingObjectRef.optional(),
-        logoSvg: brandingObjectRef.optional(),
-        logoDarkSvg: brandingObjectRef.optional(),
-        logoLargeSvg: brandingObjectRef.optional(),
-        logoLargeDarkSvg: brandingObjectRef.optional(),
-        faviconIco: brandingObjectRef.optional(),
-        appleTouchIcon: brandingObjectRef.optional(),
-        icon192: brandingObjectRef.optional(),
-        icon512: brandingObjectRef.optional(),
-        openGraph: brandingObjectRef.optional(),
-        blogPoster: brandingObjectRef.optional(),
-        blogPosterDark: brandingObjectRef.optional(),
-        defaultAvatar: brandingObjectRef.optional(),
-        defaultMusicCover: brandingObjectRef.optional(),
-        robotsTxt: robotsTxt.optional(),
-      })
+      .object(
+        // oxlint-disable-next-line zod/no-dynamic-schema-value -- the shape is derived from BRANDING_SLOTS so a slot cannot be half-added
+        brandingPatchShape,
+      )
       .optional(),
   })
   .superRefine((value, ctx) => {
@@ -153,6 +171,11 @@ export const brandingSlotStatusSchema = z.object({ etag: z.string().trim() })
 
 export type BrandingSlotStatus = z.output<typeof brandingSlotStatusSchema>
 
+const brandingLoaderShape = {
+  ...brandingSlotRecord(() => brandingSlotStatusSchema),
+  robotsTxt: z.string().trim(),
+}
+
 export const assetsLoaderShapeSchema = z.object({
   asset: z.object({ host: z.string().trim(), scheme: z.enum(['http', 'https']) }),
   storage: z.object({
@@ -166,23 +189,10 @@ export const assetsLoaderShapeSchema = z.object({
   }),
   secretAccessKeyMask: z.string().trim().nullable(),
   upload: z.object({ maxBytes: z.number(), jpegQuality: z.number() }),
-  branding: z.object({
-    faviconSvg: brandingSlotStatusSchema,
-    faviconIco: brandingSlotStatusSchema,
-    appleTouchIcon: brandingSlotStatusSchema,
-    icon192: brandingSlotStatusSchema,
-    icon512: brandingSlotStatusSchema,
-    logoSvg: brandingSlotStatusSchema,
-    logoDarkSvg: brandingSlotStatusSchema,
-    logoLargeSvg: brandingSlotStatusSchema,
-    logoLargeDarkSvg: brandingSlotStatusSchema,
-    openGraph: brandingSlotStatusSchema,
-    blogPoster: brandingSlotStatusSchema,
-    blogPosterDark: brandingSlotStatusSchema,
-    defaultAvatar: brandingSlotStatusSchema,
-    defaultMusicCover: brandingSlotStatusSchema,
-    robotsTxt: z.string().trim(),
-  }),
+  branding: z.object(
+    // oxlint-disable-next-line zod/no-dynamic-schema-value -- the shape is derived from BRANDING_SLOTS so a slot cannot be half-added
+    brandingLoaderShape,
+  ),
 })
 
 export type AssetsLoaderShape = z.output<typeof assetsLoaderShapeSchema>
