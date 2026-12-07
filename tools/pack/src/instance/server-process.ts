@@ -62,6 +62,18 @@ export async function stopServerProcess(
   return outcome.timeout ? 'timeout' : 'stopped'
 }
 
+export async function waitForLogClose(server: BootedServer, timeoutMs = 2_000): Promise<void> {
+  let timer: NodeJS.Timeout | undefined
+  const timedOut = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs)
+  })
+  try {
+    await Promise.race([server.logClosed, timedOut])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function waitForServerHttp(url: string, exitState: ExitState): Promise<Response> {
   const deadline = Date.now() + BOOT_TIMEOUT_MS
   let lastError = 'no attempt completed'

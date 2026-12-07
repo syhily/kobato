@@ -271,4 +271,127 @@ describe('instance/smoke-suite — runSmokeSuite', () => {
     expect(process.exitCode).toBe(exitCodeAtStart)
     expect(lines).toEqual(['\nunit smoke: 1/1 checks passed'])
   })
+
+  it('writes no keep line with a null temp root when every check passed', async () => {
+    const results: CheckResult[] = []
+    const lines: string[] = []
+    const exitCodeAtStart = process.exitCode
+    await runSmokeSuite({
+      title: 'unit smoke',
+      results,
+      tempRoot: null,
+      write: (line) => {
+        lines.push(line)
+      },
+      run: async () => {
+        results.push({ name: 'one', ok: true, detail: '' })
+      },
+    })
+    expect(process.exitCode).toBe(exitCodeAtStart)
+    expect(lines).toEqual(['\nunit smoke: 1/1 checks passed'])
+  })
+
+  it('writes no keep line with a null temp root when a check failed', async () => {
+    const results: CheckResult[] = []
+    const lines: string[] = []
+    await runSmokeSuite({
+      title: 'unit smoke',
+      results,
+      tempRoot: null,
+      failLogLine: '    log: /tmp/unit.log',
+      write: (line) => {
+        lines.push(line)
+      },
+      run: async () => {
+        results.push({ name: 'one', ok: false, detail: 'boom' })
+      },
+    })
+    expect(process.exitCode).toBe(1)
+    expect(lines).toEqual(['\nunit smoke: 0/1 checks passed', '    log: /tmp/unit.log'])
+  })
+
+  it('calls the failure hook once after the summary line when a check failed', async () => {
+    const root = tempRoot()
+    const results: CheckResult[] = []
+    const sequence: string[] = []
+    const exitCodeAtStart = process.exitCode
+    let hookExitCode: string | null = null
+    await runSmokeSuite({
+      title: 'unit smoke',
+      results,
+      tempRoot: root,
+      failLogLine: '    log: /tmp/unit.log',
+      onFailure: () => {
+        hookExitCode = String(process.exitCode)
+        sequence.push('failure hook')
+      },
+      write: (line) => {
+        sequence.push(line)
+      },
+      run: async () => {
+        results.push({ name: 'one', ok: false, detail: 'boom' })
+      },
+    })
+    expect(sequence).toEqual([
+      `    temp dir kept for inspection: ${root}`,
+      '\nunit smoke: 0/1 checks passed',
+      '    log: /tmp/unit.log',
+      'failure hook',
+    ])
+    expect(hookExitCode).toBe(String(exitCodeAtStart))
+    expect(process.exitCode).toBe(1)
+    expect(existsSync(root)).toBe(true)
+  })
+
+  it('does not call the failure hook when every check passed', async () => {
+    const root = tempRoot()
+    const results: CheckResult[] = []
+    const lines: string[] = []
+    const onFailure = vi.fn()
+    const exitCodeAtStart = process.exitCode
+    await runSmokeSuite({
+      title: 'unit smoke',
+      results,
+      tempRoot: root,
+      onFailure,
+      write: (line) => {
+        lines.push(line)
+      },
+      run: async () => {
+        results.push({ name: 'one', ok: true, detail: '' })
+      },
+    })
+    expect(onFailure).not.toHaveBeenCalled()
+    expect(existsSync(root)).toBe(false)
+    expect(process.exitCode).toBe(exitCodeAtStart)
+    expect(lines).toEqual(['\nunit smoke: 1/1 checks passed'])
+  })
+
+  it('keeps the exit code and the other lines intact when the failure hook rejects', async () => {
+    const root = tempRoot()
+    const results: CheckResult[] = []
+    const lines: string[] = []
+    await runSmokeSuite({
+      title: 'unit smoke',
+      results,
+      tempRoot: root,
+      failLogLine: '    log: /tmp/unit.log',
+      onFailure: async () => {
+        throw new Error('failure hook exploded')
+      },
+      write: (line) => {
+        lines.push(line)
+      },
+      run: async () => {
+        results.push({ name: 'one', ok: false, detail: 'boom' })
+      },
+    })
+    expect(process.exitCode).toBe(1)
+    expect(lines).toEqual([
+      `    temp dir kept for inspection: ${root}`,
+      '\nunit smoke: 0/1 checks passed',
+      '    log: /tmp/unit.log',
+      '  FAIL  failure hook — failure hook exploded',
+    ])
+  })
 })

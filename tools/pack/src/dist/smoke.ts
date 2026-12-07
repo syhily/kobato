@@ -14,11 +14,14 @@ import {
   verifyTarballSidecar,
 } from '@kobato/pack/instance/release-instance'
 import { readConvergedConfig, seedInstalledInstance } from '@kobato/pack/instance/seed'
+import { waitForLogClose } from '@kobato/pack/instance/server-process'
+import { runSmokeSuite, type SmokeStopLedger } from '@kobato/pack/instance/smoke-suite'
+import { extractAssetUrls } from '@kobato/pack/instance/split-smoke-probes'
 import { bootSuiteKobato, bootSuiteSayaka, shutdownSuiteServer } from '@kobato/pack/instance/suite-instance'
 import { makeTempDirs, smokeDatabases, type SmokeDatabases, type TempDirs } from '@kobato/pack/instance/temp'
 import { verifyReleaseIntegrity } from '@kobato/server/infra/distribution/layout'
 import { spawnSync } from 'node:child_process'
-import { readFile, rm, stat } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const NATIVES_TIMEOUT_MS = 120_000
@@ -29,10 +32,27 @@ const CALENDAR_MIN_BYTES = 2_048
 
 const results: CheckResult[] = []
 const { check } = createCheckRunner({ results, write: writeLine })
-let serverLogPath: string | null = null
 
 function tailLines(text: string, count: number) {
   return text.trim().split('\n').slice(-count).join('\n')
+}
+
+async function logTail(path: string) {
+  try {
+    const log = await readFile(path, 'utf-8')
+    console.error(`\n--- last ${LOG_TAIL_LINES} lines of ${path} ---`)
+    console.error(tailLines(log, LOG_TAIL_LINES))
+  } catch {
+    console.error(`(no server log at ${path})`)
+  }
+}
+
+function trackServerKill(ledger: SmokeStopLedger, server: SmokeServer) {
+  ledger.track(() => {
+    if (!server.exitState.exited) {
+      server.child.kill('SIGKILL')
+    }
+  })
 }
 
 const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(1)
@@ -233,11 +253,11 @@ async function runHttpChecks(publicBaseUrl: string, kobatoOrigin: string | null,
   if (homeHtml !== null) {
     const html = homeHtml
     await check('one /assets/* fingerprint asset from the home document answers 200', async () => {
-      const match = /(?:href|src)="(\/assets\/[^"]+?\.js)"/.exec(html)
-      if (!match) {
+      const urls = extractAssetUrls(html, /(?:href|src)="(\/assets\/[^"]+?\.js)"/g)
+      if (urls.length === 0) {
         throw new Error('no /assets/*.js reference found in the home document')
       }
-      const res = await fetchManual(`${publicBaseUrl}${match[1]}`)
+      const res = await fetchManual(`${publicBaseUrl}${urls[0]}`)
       const body = await res.arrayBuffer()
       const contentType = res.headers.get('content-type') ?? ''
       if (res.status !== 200) {
@@ -270,19 +290,24 @@ async function checkCalendar(publicBaseUrl: string, { optional }: { optional: bo
 async function runManaged(sources: ReleaseSources) {
   const dirs = await makeTempDirs()
   const databases = smokeDatabases(dirs)
-  serverLogPath = join(dirs.root, 'kobato.log')
+  const logPath = join(dirs.root, 'kobato.log')
   const sayakaLogPath = join(dirs.root, 'sayaka.log')
   const env = releaseInstanceEnv(dirs, databases)
   const kobatoPort = await pickFreePort()
   const sayakaPort = await pickFreePort()
   const kobatoOrigin = `http://127.0.0.1:${kobatoPort}`
   const publicBaseUrl = `http://127.0.0.1:${sayakaPort}`
-  const logPath = serverLogPath ?? fail('serverLogPath unset')
 
-  const servers: { kobato: SmokeServer | null; sayaka: SmokeServer | null } = { kobato: null, sayaka: null }
-  try {
-    const { kobato: kobatoRelease, sayaka: sayakaRelease } = await runServiceFreeChecks({ sources, dirs, databases })
-    {
+  await runSmokeSuite({
+    title: 'release smoke (managed pair over the tarballs)',
+    results,
+    tempRoot: dirs.root,
+    failLogLine: `    logs: ${logPath} / ${sayakaLogPath}`,
+    onFailure: () => logTail(logPath),
+    run: async (ledger) => {
+      const { kobato: kobatoRelease, sayaka: sayakaRelease } = await runServiceFreeChecks({ sources, dirs, databases })
+      const freshBoots: { kobato: SmokeServer | null; sayaka: SmokeServer | null } = { kobato: null, sayaka: null }
+
       const booted = await check('kobato boot (migrations from the release, natives from natives/)', async () => {
         const boot = await bootSuiteKobato({
           release: kobatoRelease,
@@ -293,14 +318,15 @@ async function runManaged(sources: ReleaseSources) {
           note: `log: ${logPath}`,
           log: writeLine,
           track: (server) => {
-            servers.kobato = server
+            freshBoots.kobato = server
+            trackServerKill(ledger, server)
           },
         })
         return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${kobatoPort}`
       })
 
-      if (booted && servers.kobato !== null) {
-        const freshKobato = servers.kobato
+      if (booted && freshBoots.kobato !== null) {
+        const freshKobato = freshBoots.kobato
         await check('install gate on kobato — /health 303 → /admin/setup', async () => {
           const res = freshKobato.healthResponse ?? fail('fresh kobato boot produced no health response')
           if (res.status !== 303 || res.headers.get('location') !== '/admin/setup') {
@@ -319,14 +345,15 @@ async function runManaged(sources: ReleaseSources) {
             note: `sayaka; log: ${sayakaLogPath}`,
             log: writeLine,
             track: (server) => {
-              servers.sayaka = server
+              freshBoots.sayaka = server
+              trackServerKill(ledger, server)
             },
           })
           return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${sayakaPort}`
         })
 
-        if (sayakaBooted && servers.sayaka !== null) {
-          const freshSayaka = servers.sayaka
+        if (sayakaBooted && freshBoots.sayaka !== null) {
+          const freshSayaka = freshBoots.sayaka
           await check('install gate through sayaka — / 303 → /admin/setup', async () => {
             const res = freshSayaka.healthResponse ?? fail('fresh sayaka boot produced no health response')
             if (
@@ -343,15 +370,15 @@ async function runManaged(sources: ReleaseSources) {
               throw new Error(`got ${res.status}`)
             }
             const body = await res.text()
-            const match = /(?:href|src)="(\/admin\/assets\/[^"]+?\.js)"/.exec(body)
-            if (!match) {
+            const urls = extractAssetUrls(body, /(?:href|src)="(\/admin\/assets\/[^"]+?\.js)"/g)
+            if (urls.length === 0) {
               throw new Error('no /admin/assets/*.js reference found in the setup shell')
             }
-            const asset = await fetchManual(`${publicBaseUrl}${match[1]}`)
+            const asset = await fetchManual(`${publicBaseUrl}${urls[0]}`)
             const bytes = await asset.arrayBuffer()
             const contentType = asset.headers.get('content-type') ?? ''
             if (asset.status !== 200) {
-              throw new Error(`asset ${match[1]} answered ${asset.status}`)
+              throw new Error(`asset ${urls[0]} answered ${asset.status}`)
             }
             if (!/javascript|ecmascript/i.test(contentType)) {
               throw new Error(`unexpected asset content-type: ${contentType}`)
@@ -364,12 +391,10 @@ async function runManaged(sources: ReleaseSources) {
         }
 
         await check('kobato SIGTERM clean shutdown', () => shutdownSuiteServer(freshKobato, 'kobato'))
-        servers.kobato = null
-        await Promise.race([freshKobato.logClosed, sleep(2_000)])
-        if (servers.sayaka !== null) {
-          const stoppedSayaka = servers.sayaka
+        await waitForLogClose(freshKobato)
+        if (freshBoots.sayaka !== null) {
+          const stoppedSayaka = freshBoots.sayaka
           await check('sayaka SIGTERM clean shutdown', () => shutdownSuiteServer(stoppedSayaka, 'sayaka'))
-          servers.sayaka = null
         }
         await check('config file converged (env written back)', async () => {
           const converged = await readConvergedConfig(join(dirs.root, 'kobato.config.json'))
@@ -386,6 +411,10 @@ async function runManaged(sources: ReleaseSources) {
           seedInstalledInstance(databases.database, { email: SEED_ADMIN_EMAIL, passwordHash: SEED_ADMIN_PASSWORD }),
         ))
       if (seeded) {
+        const seededBoots: { kobato: SmokeServer | null; sayaka: SmokeServer | null } = {
+          kobato: null,
+          sayaka: null,
+        }
         const restarted = await check('kobato restart (seeded install, config file only)', async () => {
           const boot = await bootSuiteKobato({
             release: kobatoRelease,
@@ -396,14 +425,15 @@ async function runManaged(sources: ReleaseSources) {
             note: `log: ${logPath}`,
             log: writeLine,
             track: (server) => {
-              servers.kobato = server
+              seededBoots.kobato = server
+              trackServerKill(ledger, server)
             },
           })
           return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s on port ${kobatoPort}`
         })
 
-        if (restarted && servers.kobato !== null) {
-          const seededKobato = servers.kobato
+        if (restarted && seededBoots.kobato !== null) {
+          const seededKobato = seededBoots.kobato
           const sayakaRestarted = await check('sayaka boot on the seeded pair', async () => {
             const boot = await bootSuiteSayaka({
               release: sayakaRelease,
@@ -414,13 +444,15 @@ async function runManaged(sources: ReleaseSources) {
               note: `sayaka; log: ${sayakaLogPath}`,
               log: writeLine,
               track: (server) => {
-                servers.sayaka = server
+                seededBoots.sayaka = server
+                trackServerKill(ledger, server)
               },
             })
             return `HTTP ${boot.healthResponse.status} after ${boot.waitSeconds}s`
           })
 
-          if (sayakaRestarted && servers.sayaka !== null) {
+          if (sayakaRestarted && seededBoots.sayaka !== null) {
+            const seededSayaka = seededBoots.sayaka
             await check('GET /health — installed instance (kobato origin)', async () => {
               const res = seededKobato.healthResponse ?? fail('seeded kobato boot produced no health response')
               if (res.status !== 200) {
@@ -450,13 +482,10 @@ async function runManaged(sources: ReleaseSources) {
             await check('kobato SIGTERM clean shutdown (seeded install)', () =>
               shutdownSuiteServer(seededKobato, 'kobato'),
             )
-            servers.kobato = null
-            await Promise.race([seededKobato.logClosed, sleep(2_000)])
-            const seededSayaka = servers.sayaka
+            await waitForLogClose(seededKobato)
             await check('sayaka SIGTERM clean shutdown (seeded install)', () =>
               shutdownSuiteServer(seededSayaka, 'sayaka'),
             )
-            servers.sayaka = null
             await check('DuckDB analytics round-trip (page views → access_events)', async () => {
               const { rows, paths } = await scanAccessEvents(databases.analytics)
               if (rows < PAGE_VIEWS) {
@@ -466,35 +495,28 @@ async function runManaged(sources: ReleaseSources) {
               }
               return `${rows} access_events rows, ${paths} distinct paths`
             })
-          } else if (servers.kobato !== null && !servers.kobato.exitState.exited) {
+          } else if (seededBoots.kobato !== null && !seededBoots.kobato.exitState.exited) {
             await shutdownSuiteServer(seededKobato, 'kobato')
-            servers.kobato = null
           }
         }
       }
-    }
-  } finally {
-    for (const server of [servers.sayaka, servers.kobato]) {
-      if (server !== null && !server.exitState.exited) {
-        server.child.kill('SIGKILL')
-      }
-    }
-  }
-
-  return async () => {
-    await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
-  }
+    },
+  })
 }
 
 async function runServiceFree(sources: ReleaseSources) {
   const dirs = await makeTempDirs()
-  writeLine(`    kobato:   ${describeSource(sources.kobato)}`)
-  writeLine(`    sayaka:   ${describeSource(sources.sayaka)}`)
-  writeLine(`    temp dir: ${dirs.root}`)
-  await runServiceFreeChecks({ sources, dirs, databases: smokeDatabases(dirs) })
-  return async () => {
-    await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
-  }
+  await runSmokeSuite({
+    title: 'release smoke (service-free)',
+    results,
+    tempRoot: dirs.root,
+    run: async () => {
+      writeLine(`    kobato:   ${describeSource(sources.kobato)}`)
+      writeLine(`    sayaka:   ${describeSource(sources.sayaka)}`)
+      writeLine(`    temp dir: ${dirs.root}`)
+      await runServiceFreeChecks({ sources, dirs, databases: smokeDatabases(dirs) })
+    },
+  })
 }
 
 function normalizeBaseUrl(rawBaseUrl: string) {
@@ -512,7 +534,6 @@ const SEED_ADMIN_EMAIL = 'smoke-admin@kobato.local'
 
 async function main() {
   const { sources, rest } = parseReleaseSources(process.argv.slice(2))
-  let cleanup: (() => Promise<void>) | null = null
 
   const externalIndex = rest.indexOf('--external')
   if (externalIndex !== -1) {
@@ -522,42 +543,25 @@ async function main() {
     }
     const publicBaseUrl = normalizeBaseUrl(raw)
     writeLine(`==> release smoke (external: ${publicBaseUrl})`)
-    await runHttpChecks(publicBaseUrl, null, null)
-    await checkCalendar(publicBaseUrl, { optional: true })
+    await runSmokeSuite({
+      title: `release smoke (external: ${publicBaseUrl})`,
+      results,
+      tempRoot: null,
+      run: async () => {
+        await runHttpChecks(publicBaseUrl, null, null)
+        await checkCalendar(publicBaseUrl, { optional: true })
+      },
+    })
   } else if (rest.includes('--service-free')) {
     writeLine('==> release smoke (service-free)')
-    cleanup = await runServiceFree(sources)
+    await runServiceFree(sources)
   } else {
     if (rest.length > 0) {
       fail('Usage: pnpm run dist:smoke [--external <sayakaBaseUrl> | --service-free] [kobato release] [sayaka release]')
     }
     writeLine('==> release smoke (managed pair over the tarballs)')
-    cleanup = await runManaged(sources)
+    await runManaged(sources)
   }
-
-  const failed = results.filter((result) => !result.ok)
-  if (failed.length === 0) {
-    writeLine(`==> release smoke: all ${results.length} checks passed`)
-  } else {
-    writeLine(`==> release smoke: ${failed.length} of ${results.length} checks failed`)
-    for (const result of failed) {
-      writeLine(`  failed: ${result.name}`)
-    }
-    if (serverLogPath !== null) {
-      try {
-        const log = await readFile(serverLogPath, 'utf-8')
-        console.error(`\n--- last ${LOG_TAIL_LINES} lines of ${serverLogPath} ---`)
-        console.error(tailLines(log, LOG_TAIL_LINES))
-      } catch {
-        console.error(`(no server log at ${serverLogPath})`)
-      }
-    }
-  }
-
-  if (cleanup !== null) {
-    await cleanup()
-  }
-  process.exit(failed.length === 0 ? 0 : 1)
 }
 
 await main()

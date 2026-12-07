@@ -62,8 +62,9 @@ export interface SmokeStopLedger {
 export interface SmokeSuiteRunOptions {
   title: string
   results: CheckResult[]
-  tempRoot: string
+  tempRoot: string | null
   failLogLine?: string
+  onFailure?: () => Promise<void> | void
   write?: (message: string) => void
   run: (ledger: SmokeStopLedger) => Promise<void>
 }
@@ -90,10 +91,12 @@ export async function runSmokeSuite(options: SmokeSuiteRunOptions): Promise<void
         await stops[index]()
       } catch {}
     }
-    if (failed || options.results.some((result) => !result.ok)) {
-      write(`    temp dir kept for inspection: ${options.tempRoot}`)
-    } else {
-      await rm(options.tempRoot, { recursive: true, force: true }).catch(() => undefined)
+    if (options.tempRoot !== null) {
+      if (failed || options.results.some((result) => !result.ok)) {
+        write(`    temp dir kept for inspection: ${options.tempRoot}`)
+      } else {
+        await rm(options.tempRoot, { recursive: true, force: true }).catch(() => undefined)
+      }
     }
   }
   const failures = options.results.filter((result) => !result.ok)
@@ -101,6 +104,14 @@ export async function runSmokeSuite(options: SmokeSuiteRunOptions): Promise<void
   if (failures.length > 0) {
     if (options.failLogLine !== undefined) {
       write(options.failLogLine)
+    }
+    if (options.onFailure !== undefined) {
+      try {
+        await options.onFailure()
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error)
+        write(`  FAIL  failure hook — ${detail}`)
+      }
     }
     process.exitCode = 1
   }
