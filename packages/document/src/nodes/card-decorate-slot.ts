@@ -12,9 +12,11 @@ export function registerCardDecorate(impl: CardDecorateImpl): void {
 export function decorateCardNode(node: LexicalNode): ReactNode {
   if (!cardDecorateImpl) {
     throw new Error(
-      `[decorateCardNode] no decorate adapter registered — card nodes render only behind an entry that ` +
-        `imports '@kobato/inkling/register-card-decorate-adapter' for its side effect; ` +
-        `node type "${node.getType()}" reached decorate() without that wiring`,
+      `[decorateCardNode] no decorate adapter registered — card nodes decorate only inside an editor ` +
+        `whose root extension was built by buildInklingRootExtension; ` +
+        `tests that attach a root element to an editor they built themselves call ` +
+        `registerCardDecorateAdapter() from '@kobato/inkling/nodes/decorate-card'; ` +
+        `node type "${node.getType()}" reached decorate() outside that wiring`,
     )
   }
   return cardDecorateImpl(node)

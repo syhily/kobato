@@ -4,6 +4,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { $selectDecoratorNode } from '@kobato/document/utils/index'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,
@@ -33,6 +34,8 @@ import {
   type LexicalNodeConfig,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 const CARD_ADJACENCY_TEST_NODES = [ImageNode]
 

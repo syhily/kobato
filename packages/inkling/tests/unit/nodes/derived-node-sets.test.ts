@@ -2,7 +2,6 @@ import type { Transformer } from '@lexical/markdown'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
-import '@kobato/inkling/register-card-decorate-adapter'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/document/markdown/round-trip'
 import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'

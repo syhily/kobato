@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
@@ -20,6 +21,8 @@ import {
 } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 function createTestEditor() {
   return createEditor({

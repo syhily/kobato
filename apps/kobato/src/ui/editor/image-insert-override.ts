@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { LexicalEditor } from 'lexical'
 
 import { parseAssetUrlPath, STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'

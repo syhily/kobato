@@ -1,6 +1,5 @@
 import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
 
-import '@kobato/inkling/register-card-decorate-adapter'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { OPEN_IMAGE_LIBRARY_COMMAND } from '@kobato/document/nodes/cards/card-commands'
 import { INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'

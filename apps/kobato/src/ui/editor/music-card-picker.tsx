@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { MusicPlayerCardMeta } from '@kobato/document/headless/cards/music-player'
 import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'

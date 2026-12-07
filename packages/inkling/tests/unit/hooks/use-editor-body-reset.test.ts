@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { CommentEditorState } from '@kobato/api/floor/lexical/comment-schema'
 import type { SerializedEditorState } from 'lexical'
 

@@ -2,8 +2,6 @@ import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card
 import { createHeadlessEditor } from '@lexical/headless'
 import { createEditor, type LexicalEditor } from 'lexical'
 
-registerCardDecorateAdapter()
-
 type HeadlessEditorArgs = NonNullable<Parameters<typeof createHeadlessEditor>[0]>
 
 type EditorUpdateOptions = Omit<NonNullable<Parameters<LexicalEditor['update']>[1]>, 'onUpdate'>
@@ -20,7 +18,11 @@ export function createTestEditor({
   onError = () => undefined,
   headless = true,
 }: CreateTestEditorOptions = {}) {
-  return headless ? createHeadlessEditor({ nodes, onError }) : createEditor({ namespace: 'test', nodes, onError })
+  if (headless) {
+    return createHeadlessEditor({ nodes, onError })
+  }
+  registerCardDecorateAdapter()
+  return createEditor({ namespace: 'test', nodes, onError })
 }
 
 export function updateEditor(

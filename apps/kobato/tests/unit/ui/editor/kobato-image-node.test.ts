@@ -1,6 +1,5 @@
 import type { LexicalEditor } from 'lexical'
 
-import '@kobato/inkling/register-card-decorate-adapter'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FEED_VARIANT_META_KIND } from '@kobato/document/headless/cards/card-html'
 import {

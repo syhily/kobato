@@ -3,6 +3,7 @@ import {
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
 } from '@kobato/document/nodes/HorizontalRuleNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $insertHorizontalRule,
   registerHorizontalRuleInsert,
@@ -20,6 +21,8 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+registerCardDecorateAdapter()
 
 describe('horizontal-rule behaviour', () => {
   let editor: LexicalEditor

@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import '@/ui/editor/music-card-picker'
 import '@/ui/editor/image-library-pick'
 import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'

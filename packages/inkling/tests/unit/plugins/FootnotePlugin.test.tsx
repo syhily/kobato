@@ -1,3 +1,4 @@
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { createFootnoteHandle, type FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import { $collectFootnoteSnapshot, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
@@ -17,6 +18,8 @@ import {
 } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 function createTestEditor() {
   return createEditor({

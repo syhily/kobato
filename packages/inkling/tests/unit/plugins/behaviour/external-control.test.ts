@@ -1,4 +1,5 @@
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   focusEditorAt,
   insertParagraphAt,
@@ -16,6 +17,8 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+registerCardDecorateAdapter()
 
 describe('external-control', () => {
   let editor: LexicalEditor

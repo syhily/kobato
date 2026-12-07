@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import '@/styles/demo.css'
 import '@kobato/inkling/styles/variants.css'
 import '@kobato/inkling/styles/index.css'

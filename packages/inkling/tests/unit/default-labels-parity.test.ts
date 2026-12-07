@@ -1,5 +1,4 @@
 import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
-import '@kobato/inkling/register-card-decorate-adapter'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_LABELS, type InklingLabels } from '@kobato/inkling/labels/inkling-labels'
 import { describe, expect, it } from 'vitest'

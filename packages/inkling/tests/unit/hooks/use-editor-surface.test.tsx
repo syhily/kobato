@@ -1,6 +1,4 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
-
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'

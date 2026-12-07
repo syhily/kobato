@@ -1,5 +1,6 @@
 import { DEFAULT_CONFIG } from '@kobato/document/nodes/base/inkling-default-nodes'
 import InklingErrorBoundary from '@kobato/inkling/components/InklingErrorBoundary'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import defaultTheme from '@kobato/inkling/themes/default'
 import { ReactExtension } from '@lexical/react/ReactExtension'
 import {
@@ -32,6 +33,7 @@ function toExtensionInitialState(
 }
 
 export function buildInklingRootExtension({ nodes, onError, initialEditorState }: InklingRootExtensionInput) {
+  registerCardDecorateAdapter()
   return defineExtension({
     name: 'inkling/root',
     namespace: 'InklingEditor',

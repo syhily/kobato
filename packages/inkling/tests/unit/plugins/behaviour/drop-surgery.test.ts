@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isGalleryNode, GalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $insertDraggedImage,
   $mergeImagesIntoGallery,
@@ -30,6 +31,8 @@ import {
   type NodeKey,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+registerCardDecorateAdapter()
 
 const TEST_NODES = [ImageNode]
 

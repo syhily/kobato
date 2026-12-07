@@ -2,7 +2,6 @@
 
 import type { ReactElement, MouseEvent } from 'react'
 
-import '@kobato/inkling/register-card-decorate-adapter'
 import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'
 import {
   MUSIC_PLAYER_NODE_TYPE,

@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { ListItemNode, ListNode } from '@lexical/list'

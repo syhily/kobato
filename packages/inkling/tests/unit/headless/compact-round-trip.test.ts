@@ -1,7 +1,6 @@
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 // @vitest-environment jsdom
 
-import '@kobato/inkling/register-card-decorate-adapter'
 import { compactLexicalEditorState } from '@kobato/api/floor/lexical/dialect'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'

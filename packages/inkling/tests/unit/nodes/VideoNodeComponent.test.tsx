@@ -4,6 +4,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
@@ -14,6 +15,8 @@ import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
+
+registerCardDecorateAdapter()
 
 const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
 const extractVideoMetadata = vi

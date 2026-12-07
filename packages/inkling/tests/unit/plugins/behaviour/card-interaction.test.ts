@@ -1,4 +1,5 @@
 import { $createButtonNode, ButtonNode } from '@kobato/document/nodes/ButtonNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { registerCardInteraction } from '@kobato/inkling/plugins/behaviour/card-interaction'
 import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
 import {
@@ -9,6 +10,8 @@ import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { $getRoot, CLICK_COMMAND, createEditor, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
+
+registerCardDecorateAdapter()
 
 describe('card interaction', () => {
   let editor: LexicalEditor

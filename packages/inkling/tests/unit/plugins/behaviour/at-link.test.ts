@@ -7,6 +7,7 @@ import {
 } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { $createZWNJNode, ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import { BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $commitAtLinkSelection,
   registerAtLinkGuards,
@@ -38,6 +39,8 @@ import {
   type TextNode,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 if (!Selection.prototype.modify) {
   const adjacentTextNode = (node: Node, direction: 'previous' | 'next'): Text | null => {

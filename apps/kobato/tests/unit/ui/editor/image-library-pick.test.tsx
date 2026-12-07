@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 
 import { KobatoImageNode } from '@kobato/inkling/host-cards'

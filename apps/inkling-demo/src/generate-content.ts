@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import { $createAudioNode } from '@kobato/document/nodes/AudioNode'
 import { $createBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
 import { $createButtonNode } from '@kobato/document/nodes/ButtonNode'

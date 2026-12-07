@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { registerClickAndCut } from '@kobato/inkling/plugins/behaviour/register-click-and-cut'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
@@ -12,6 +13,8 @@ import {
   type LexicalEditor,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 function createTestEditor() {
   return createEditor({

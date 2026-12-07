@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { DecoratorNodeProperty } from '@kobato/document/nodes/base/card-specs'
 
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'

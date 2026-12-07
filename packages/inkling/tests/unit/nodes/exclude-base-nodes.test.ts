@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { EDITOR_BASE_NODES } from '@kobato/document/nodes/base-nodes'
 import { excludeBaseNodes } from '@kobato/document/nodes/exclude-base-nodes'

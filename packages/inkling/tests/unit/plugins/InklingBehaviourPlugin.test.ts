@@ -1,5 +1,6 @@
 import { HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   DESELECT_CARD_COMMAND,
   INSERT_CARD_COMMAND,
@@ -20,6 +21,8 @@ import {
   type LexicalNodeConfig,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 vi.mock('@lexical/react/LexicalComposerContext', () => ({
   useLexicalComposerContext: vi.fn(),

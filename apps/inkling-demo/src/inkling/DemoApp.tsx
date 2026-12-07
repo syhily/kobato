@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { CardConfig, FileUploader, SearchResult } from '@kobato/document/types/host-integration-config'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 

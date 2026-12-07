@@ -3,6 +3,7 @@ type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
@@ -18,6 +19,8 @@ import {
 } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+registerCardDecorateAdapter()
 
 interface CapturedContainerOptions {
   droppable: {

@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { CardPickerRenderProps } from '@kobato/document/nodes/cards/host-card-registry'
 

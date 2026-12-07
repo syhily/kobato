@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import type { InklingComposerProps } from '@kobato/inkling/components/InklingComposerBase'
 import type { InklingHostWrapOptions } from '@kobato/sdk/tests/utils/host'
 import type { ComponentProps } from 'react'

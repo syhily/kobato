@@ -1,4 +1,3 @@
-import '@kobato/inkling/register-card-decorate-adapter'
 import { MUSIC_PLAYER_CARD_CLASSES, musicPlayerFallbackHtml } from '@kobato/document/headless/cards/music-player'
 import { MusicPlayerCard } from '@kobato/sdk/cards/music-player/music-player'
 import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
