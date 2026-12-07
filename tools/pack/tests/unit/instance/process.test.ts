@@ -1,8 +1,19 @@
-import { fetchManual } from '@kobato/pack/instance/process'
+import { fail, fetchManual } from '@kobato/pack/instance/process'
+import process from 'node:process'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe('instance/process — fail', () => {
+  it('throws instead of exiting so finally blocks and stop ledgers still run', () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+      throw new Error('process.exit')
+    })
+    expect(() => fail('the release archive is missing')).toThrow('the release archive is missing')
+    expect(exit).not.toHaveBeenCalled()
+  })
 })
 
 describe('instance/process — fetchManual', () => {

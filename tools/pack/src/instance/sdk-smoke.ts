@@ -3,7 +3,7 @@ import type { BootedServer } from '@kobato/pack/instance/server-process'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
-import { fetchManual, pickFreePort, scrubbedParentEnv, writeLine } from '@kobato/pack/instance/process'
+import { fetchManual, pickFreePort, runEntry, scrubbedParentEnv, writeLine } from '@kobato/pack/instance/process'
 import { REFERENCE_FRONT_DOCUMENT, startReferenceFront } from '@kobato/pack/instance/reference-front'
 import { bootServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import {
@@ -217,4 +217,4 @@ async function main(): Promise<void> {
   })
 }
 
-await main()
+await runEntry(main)

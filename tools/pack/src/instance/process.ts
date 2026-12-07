@@ -7,8 +7,20 @@ export const FETCH_TIMEOUT_MS = 5_000
 export const SUITE_FETCH_TIMEOUT_MS = 10_000
 
 export function fail(message: string): never {
-  console.error(message)
-  process.exit(1)
+  throw new Error(message)
+}
+
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+export async function runEntry(main: () => Promise<void>): Promise<void> {
+  try {
+    await main()
+  } catch (error) {
+    console.error(errorMessage(error))
+    process.exitCode = 1
+  }
 }
 
 export function writeLine(message: string): void {

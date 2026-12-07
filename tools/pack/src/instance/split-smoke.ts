@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { pickFreePort, raceChildExit, writeLine } from '@kobato/pack/instance/process'
+import { pickFreePort, raceChildExit, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { runSmokeSuite, stopServerOrFail, writeKobatoSmokeConfig } from '@kobato/pack/instance/smoke-suite'
 import { bootKobato, bootNode } from '@kobato/pack/instance/split-smoke-boot'
@@ -213,4 +213,4 @@ async function main(): Promise<void> {
   })
 }
 
-await main()
+await runEntry(main)

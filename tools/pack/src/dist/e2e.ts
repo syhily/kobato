@@ -1,19 +1,28 @@
+import type { CheckResult } from '@kobato/pack/instance/check'
+
 import { runInstallLeg } from '@kobato/pack/dist/install-leg'
 import { describeSource, parseReleaseSources } from '@kobato/pack/dist/sources'
-import { fail, writeLine } from '@kobato/pack/instance/process'
+import { createCheckRunner } from '@kobato/pack/instance/check'
+import { fail, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { readConvergedConfig } from '@kobato/pack/instance/seed'
+import { runSmokeSuite } from '@kobato/pack/instance/smoke-suite'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import process from 'node:process'
 
-interface SuiteResult {
-  label: string
-  status: number
+const results: CheckResult[] = []
+const { check } = createCheckRunner({ results, write: writeLine })
+
+interface SuiteEnv {
+  baseUrl: string
+  publicBaseUrl: string
+  adminEmail: string
+  adminPassword: string
+  database: string
 }
 
-function runVitest(configPath: string, env: Record<string, string>, label: string): SuiteResult {
-  writeLine(`==> vitest run (${label})`)
+function runVitest(configPath: string, env: SuiteEnv): void {
   const result = spawnSync('pnpm', ['exec', 'vitest', 'run', '--config', configPath], {
     stdio: 'inherit',
     shell: process.platform === 'win32',
@@ -29,10 +38,12 @@ function runVitest(configPath: string, env: Record<string, string>, label: strin
   if (result.error) {
     throw new Error(`Failed to spawn vitest: ${result.error.message}`)
   }
-  return { label, status: result.status ?? 1 }
+  if ((result.status ?? 1) !== 0) {
+    throw new Error(`vitest exited ${result.status ?? 1}`)
+  }
 }
 
-async function main(): Promise<number> {
+async function main(): Promise<void> {
   const { sources, rest } = parseReleaseSources(process.argv.slice(2))
   if (rest.length > 0) {
     fail('Usage: pnpm run dist:e2e [kobato release dir | tarball] [sayaka release dir | tarball]')
@@ -47,46 +58,43 @@ async function main(): Promise<number> {
     adminEmail: 'e2e-admin@kobato.local',
     log: writeLine,
   })
-  const results: SuiteResult[] = []
-  try {
-    const converged = await readConvergedConfig(join(instance.dirs.root, 'kobato.config.json'))
-    if (converged.database !== instance.databases.database) {
-      throw new Error(
-        `config file did not converge: storage.database is ${converged.database}, expected ${instance.databases.database}`,
-      )
-    }
-    writeLine('    config file converged (env written back)')
+  await runSmokeSuite({
+    title: 'release e2e',
+    results,
+    tempRoot: instance.dirs.root,
+    failLogLine: `    logs: ${instance.serverLogPath} / ${instance.sayakaLogPath}`,
+    run: async (ledger) => {
+      ledger.track(() => stopSuiteInstance(instance, { removeRoot: false, write: writeLine }))
 
-    const env = {
-      baseUrl: instance.baseUrl,
-      publicBaseUrl: instance.publicBaseUrl,
-      adminEmail: instance.adminEmail,
-      adminPassword: instance.adminPassword,
-      database: instance.databases.database,
-    }
-    results.push(runVitest('apps/kobato/tests/e2e/vitest.config.ts', env, 'tests/e2e (kobato)'))
-    results.push(runVitest('apps/sayaka/tests/e2e/vitest.config.ts', env, 'tests/e2e (sayaka public)'))
-  } finally {
-    await stopSuiteInstance(instance)
-  }
+      const converged = await readConvergedConfig(join(instance.dirs.root, 'kobato.config.json'))
+      if (converged.database !== instance.databases.database) {
+        throw new Error(
+          `config file did not converge: storage.database is ${converged.database}, expected ${instance.databases.database}`,
+        )
+      }
+      writeLine('    config file converged (env written back)')
 
-  const failed = results.filter((result) => result.status !== 0)
-  if (failed.length === 0) {
-    writeLine('==> release e2e: passed')
-  } else {
-    writeLine(`==> release e2e: failed (${failed.map((result) => `${result.label} exit ${result.status}`).join(', ')})`)
-  }
-
-  const leg = await runInstallLeg(sources).catch((error: unknown) => {
-    writeLine(`==> install leg: failed — ${error instanceof Error ? error.message : String(error)}`)
-    return { failed: true }
+      const env: SuiteEnv = {
+        baseUrl: instance.baseUrl,
+        publicBaseUrl: instance.publicBaseUrl,
+        adminEmail: instance.adminEmail,
+        adminPassword: instance.adminPassword,
+        database: instance.databases.database,
+      }
+      await check('tests/e2e (kobato)', () => {
+        writeLine('==> vitest run (tests/e2e (kobato))')
+        runVitest('apps/kobato/tests/e2e/vitest.config.ts', env)
+      })
+      await check('tests/e2e (sayaka public)', () => {
+        writeLine('==> vitest run (tests/e2e (sayaka public))')
+        runVitest('apps/sayaka/tests/e2e/vitest.config.ts', env)
+      })
+      await check('install leg (systemd)', async () => {
+        const leg = await runInstallLeg(sources)
+        return leg.skipped === null ? 'fresh install, upgrade, and rollback verified' : `skipped: ${leg.skipped}`
+      })
+    },
   })
-  return failed.length === 0 && !('failed' in leg) ? 0 : 1
 }
 
-process.exit(
-  await main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : String(error))
-    return 1
-  }),
-)
+await runEntry(main)

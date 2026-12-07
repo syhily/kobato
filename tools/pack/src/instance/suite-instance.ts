@@ -1,7 +1,7 @@
 import type { PreparedRelease, ReleaseSource, SmokeServer } from '@kobato/pack/instance/release-instance'
 import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 
-import { pickFreePort } from '@kobato/pack/instance/process'
+import { errorMessage, pickFreePort } from '@kobato/pack/instance/process'
 import {
   bootSayakaServer,
   bootServer,
@@ -11,7 +11,8 @@ import {
   waitForExit,
 } from '@kobato/pack/instance/release-instance'
 import { relaxRateLimits, seedInstalledInstance } from '@kobato/pack/instance/seed'
-import { SHUTDOWN_TIMEOUT_MS, stopServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { stopServerOrFail } from '@kobato/pack/instance/smoke-suite'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
@@ -95,7 +96,7 @@ export async function bootSuiteSayaka(options: SuiteSayakaBootOptions): Promise<
 }
 
 export async function stopSuiteServer(server: SmokeServer): Promise<void> {
-  await stopServerProcess(server)
+  await stopServerOrFail(server)
 }
 
 export async function shutdownSuiteServer(server: SmokeServer, label: string): Promise<string> {
@@ -130,14 +131,41 @@ export async function verifySeededSuite(input: {
   }
 }
 
-async function dispose(dirs: TempDirs, kobato: SmokeServer | null, sayaka: SmokeServer | null): Promise<void> {
-  if (sayaka !== null) {
-    await stopSuiteServer(sayaka)
+interface SuiteDisposeOptions {
+  root: string
+  stops: Array<() => Promise<void> | void>
+  removeRoot: boolean
+  write?: (message: string) => void
+}
+
+async function disposeSuite(options: SuiteDisposeOptions): Promise<void> {
+  const write = options.write ?? ((message: string) => console.error(message))
+  for (let index = options.stops.length - 1; index >= 0; index -= 1) {
+    try {
+      await options.stops[index]()
+    } catch (error) {
+      write(`stop failed — ${errorMessage(error)}`)
+    }
   }
-  if (kobato !== null) {
-    await stopSuiteServer(kobato)
+  if (options.removeRoot) {
+    await rm(options.root, { recursive: true, force: true }).catch(() => undefined)
   }
-  await rm(dirs.root, { recursive: true, force: true }).catch(() => undefined)
+}
+
+export interface SuiteStopOptions {
+  removeRoot: boolean
+  write?: (message: string) => void
+}
+
+export async function stopSuiteInstance(instance: SuiteInstance, options: SuiteStopOptions): Promise<void> {
+  const server = instance.server
+  const sayaka = instance.sayaka
+  await disposeSuite({
+    root: instance.dirs.root,
+    stops: [() => stopSuiteServer(server), () => stopSuiteServer(sayaka)],
+    removeRoot: options.removeRoot,
+    write: options.write,
+  })
 }
 
 export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<SuiteInstance> {
@@ -242,11 +270,17 @@ export async function bootSuiteInstance(options: SuiteInstanceOptions): Promise<
       sayakaRelease,
     }
   } catch (error) {
-    await dispose(dirs, kobato, sayaka)
+    const stoppedKobato = kobato
+    const stoppedSayaka = sayaka
+    const stops: Array<() => Promise<void>> = []
+    if (stoppedKobato !== null) {
+      stops.push(() => stopSuiteServer(stoppedKobato))
+    }
+    if (stoppedSayaka !== null) {
+      stops.push(() => stopSuiteServer(stoppedSayaka))
+    }
+    await disposeSuite({ root: dirs.root, stops, removeRoot: false, write: log })
+    log(`    temp dir kept for inspection: ${dirs.root}`)
     throw error
   }
-}
-
-export async function stopSuiteInstance(instance: SuiteInstance): Promise<void> {
-  await dispose(instance.dirs, instance.server, instance.sayaka)
 }

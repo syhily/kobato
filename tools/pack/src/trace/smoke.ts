@@ -11,10 +11,10 @@ import {
   stopDevServer,
   writeDevConfig,
 } from '@kobato/pack/instance/dev-instance'
-import { pickFreePort, sleep } from '@kobato/pack/instance/process'
+import { errorMessage, pickFreePort, sleep } from '@kobato/pack/instance/process'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { type BootedServer } from '@kobato/pack/instance/server-process'
-import { assert } from '@kobato/pack/instance/smoke-suite'
+import { assert, runSmokeSuite } from '@kobato/pack/instance/smoke-suite'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/pack/trace/lexical-fixtures'
 import {
   buildState,
@@ -47,7 +47,7 @@ import { REPO_ROOT } from '@kobato/test/repo-root'
 import { chromium } from '@playwright/test'
 import bcrypt from 'bcryptjs'
 import { randomBytes } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -800,1062 +800,1074 @@ async function main(): Promise<void> {
   let sayaka: BootedServer | null = null
   let browser: Awaited<ReturnType<typeof chromium.launch>> | null = null
 
-  try {
-    log('==> starting throwaway OpenObserve')
-    startOpenObserve(state, { corsOrigins: origin })
-    await waitForOpenObserve(state.endpoint)
-    const ctx = o2Context(state)
+  const keep = process.env.KOBATO_TRACE_SMOKE_KEEP === '1'
+  const failed = (): boolean => checks.some((entry) => !entry.ok)
 
-    await writeDevConfig(configPath, appPort, dataDir)
-
-    log('==> booting DEV server (migrations)')
-    server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-    await stopDevServerOrFail(server)
-    server = null
-
-    log('==> seeding synthetic admin and settings')
-    await seedInstalledInstance(
-      join(dataDir, 'kobato.db'),
-      { email: fx.adminEmail, passwordHash: bcrypt.hashSync(fx.adminPassword, 4) },
-      { title: 'Kobato Trace Smoke', description: 'Synthetic OpenObserve smoke instance', website: origin },
-    )
-
-    log('==> booting DEV server (installed)')
-    server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-
-    log('==> booting sayaka DEV server (public perimeter)')
-    sayaka = await bootSayakaDevServer({
-      repoRoot: REPO_ROOT,
-      port: sayakaPort,
-      kobatoRpcUrl: `${kobatoOrigin}/rpc`,
-      logPath: sayakaLog,
-    })
-    const staged = await stagePost(origin, fx)
-    await stageScheduledPost(staged.session, fx)
-
-    log('==> configuring observability through the admin settings surface')
-    const connection = await configureObservability(staged.session, state, origin)
-    log(
-      `    connected to ${state.endpoint} (${connection.organization}, version ${connection.version ?? 'unknown'}); ${connection.provision.status === 'succeeded' ? connection.provision.dashboards : 0} dashboards`,
-    )
-    const rumToken = await getRumToken(ctx)
-    assert(rumToken !== null && rumToken !== '', 'the server did not install a RUM client token')
-
-    log('==> driving Chromium')
-    browser = await chromium.launch({ headless: process.env.KOBATO_TRACE_SMOKE_HEADLESS !== '0' })
-    const context = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 } })
-    const page = await context.newPage()
-    const consoleErrors: string[] = []
-    const failedResources: string[] = []
-    page.on('console', (message: { type: () => string; text: () => string; location: () => { url?: string } }) => {
-      if (message.type() === 'error') {
-        const location = message.location().url ?? ''
-        consoleErrors.push(`${message.text().slice(0, 300)}${location === '' ? '' : ` @ ${location}`}`)
-      }
-    })
-    page.on('requestfailed', (request: { url: () => string; failure: () => { errorText?: string } | null }) => {
-      failedResources.push(`${request.url()} ${request.failure()?.errorText ?? 'failed'}`)
-    })
-
-    await page.goto(
-      `/?email=${encodeURIComponent(fx.email)}&token=${encodeURIComponent(fx.token)}&raw=${encodeURIComponent(fx.rawUrl)}&q=${encodeURIComponent(fx.sqlValue)}`,
-      { waitUntil: 'networkidle' },
-    )
-    await page.waitForFunction(() => typeof window !== 'undefined')
-
-    await page.mouse.move(100, 100)
-    await page.waitForTimeout(1500)
-
-    const searchPath = `/search/${encodeURIComponent(fx.search)}?q=${encodeURIComponent(fx.sqlValue)}`
-    await page.evaluate((path: string) => {
-      window.history.pushState({}, '', path)
-      window.dispatchEvent(new PopStateEvent('popstate'))
-    }, searchPath)
-    await page.waitForTimeout(1500)
-
-    const html = await page.content()
-    const tokenMatch = /"csrfToken":"([0-9a-f]{64})"/.exec(html) ?? /csrfToken[^0-9a-f]{0,16}([0-9a-f]{64})/.exec(html)
-    assert(
-      tokenMatch !== null,
-      `the document carried no root csrfToken (${new Set(html.match(/[0-9a-f]{64}/g) ?? []).size} 64-hex candidates)`,
-    )
-    const csrfToken = tokenMatch[1]!
-    const rpcStatus = await page.evaluate(async (token: string) => {
-      const res = await fetch('/rpc/public/content/bootstrap', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-csrf-token': token },
-        body: JSON.stringify({ json: {} }),
+  await runSmokeSuite({
+    title: 'trace smoke',
+    results: checks,
+    tempRoot: keep ? null : tempRoot,
+    failLogLine: `    logs: ${serverLog} / ${sayakaLog}`,
+    write: log,
+    run: async (ledger) => {
+      ledger.track(() => {
+        if (!keep && !failed()) {
+          stopOpenObserve(state.containerName, true, state.volumeName)
+        }
       })
-      return res.status
-    }, csrfToken)
-    assert(rpcStatus === 200, `browser oRPC bootstrap returned HTTP ${rpcStatus}`)
-
-    await page.evaluate((marker: string) => {
-      setTimeout(() => {
-        throw new Error(marker)
-      }, 0)
-    }, fx.error)
-    await page.waitForTimeout(1500)
-
-    await page.goto(`/posts/${encodeURIComponent(fx.slug)}?raw=${encodeURIComponent(fx.rawUrl)}`, {
-      waitUntil: 'networkidle',
-    })
-    await page.waitForTimeout(2000)
-
-    log('==> admin login, admin SPA navigation, editor save, image upload, failed request')
-    await loginAsAdmin(page, fx)
-    await page
-      .locator('a[href="/admin/posts"]')
-      .first()
-      .evaluate((el: HTMLElement) => el.click())
-    await page.waitForURL(/\/admin\/posts/, { timeout: 20_000 })
-    await saveFromEditor(page, staged.post.id, fx)
-    const jpeg = await makeLargeJpeg()
-    const imageUploadMs = await uploadLargeImage(page, kobatoOrigin, jpeg)
-    const failedResponse = await page.goto(`/posts/${encodeURIComponent(fx.search)}-missing`, {
-      waitUntil: 'networkidle',
-    })
-    assert(failedResponse?.status() === 404, `missing post returned ${failedResponse?.status() ?? 'no response'}`)
-
-    log('==> collecting telemetry-on timing samples')
-    await fetch(origin).then((res) => res.text())
-    const onWarmup = await context.newPage()
-    await onWarmup.goto(origin, { waitUntil: 'load' })
-    await onWarmup.close()
-    const onServerSamples = await measureServerRequests(origin, 5)
-    const onBrowserSamples = await measureBrowserNavigation(context, origin, 3)
-
-    log('==> waiting for traces and RUM data in OpenObserve')
-    const traceRows = (await waitForRows(
-      ctx,
-      'traces',
-      `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} LIMIT 1000`,
-      runStart,
-      (rows) =>
-        rows.some((row) => (row as TraceRow).operation_name === 'http.server') &&
-        rows.some((row) => (row as TraceRow).operation_name === 'orpc.public.content.bootstrap') &&
-        rows.some((row) => (row as TraceRow).operation_name === 'db.sqlite.query'),
-    )) as TraceRow[]
-
-    let rumRows: RumRow[]
-    try {
-      rumRows = (await waitForRows(
-        ctx,
-        'logs',
-        `SELECT * FROM "_rumdata" WHERE type IN ('view', 'resource', 'error') LIMIT 1000`,
-        runStart,
-        (rows) =>
-          rows.some((row) => row.type === 'view') &&
-          rows.some((row) => row.type === 'resource') &&
-          rows.some((row) => row.type === 'error'),
-      )) as RumRow[]
-    } catch (error) {
-      if (consoleErrors.length > 0) {
-        warn(`browser console errors: ${consoleErrors.join(' | ').slice(0, 1000)}`)
-      }
-      throw error
-    }
-
-    const privacyProbe = await ingestUnknownFieldRumEvent(state, rumToken, fx)
-
-    const jobRows = (await waitForRows(
-      ctx,
-      'traces',
-      `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'job.run' AND job_task_key = 'scheduled-publish' LIMIT 50`,
-      runStart,
-      (rows) => rows.length > 0,
-    )) as TraceRow[]
-    const imageRows = (await waitForRows(
-      ctx,
-      'traces',
-      `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'image.worker' LIMIT 50`,
-      runStart,
-      (rows) => rows.length > 0,
-    )) as TraceRow[]
-
-    let metricRows: Array<Record<string, unknown>> = []
-    let imageMetricRows: Array<Record<string, unknown>> = []
-    let queueMetricRows: Array<Record<string, unknown>> = []
-    try {
-      imageMetricRows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT * FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}" LIMIT 100`,
-        runStart,
-        (rows) => rows.length > 0,
-      )
-      queueMetricRows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT * FROM "${TRACE_METRIC_STREAMS.imageQueueDurationCount}" LIMIT 100`,
-        runStart,
-        (rows) => rows.length > 0,
-      )
-    } catch {}
-    try {
-      metricRows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 1000`,
-        runStart,
-        (rows) => rows.length > 0,
-      )
-    } catch {}
-    const metricTables = await listStreams(ctx, 'metrics')
-
-    const logStreams = await listStreams(ctx, 'logs')
-    assert(
-      logStreams.some((stream) => stream.name === LOG_STREAM),
-      `no ${LOG_STREAM} stream: ${logStreams.map((stream) => stream.name).join(', ')}`,
-    )
-    const logRows = (await waitForRows(
-      ctx,
-      'logs',
-      `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${runStart * 1000} LIMIT 1000`,
-      runStart,
-      (rows) => rows.some((row) => typeof row.trace_id === 'string' && typeof row.span_id === 'string'),
-    )) as LogRow[]
-
-    log('')
-    log('== checks ==')
-
-    await check('settings-driven observability is verified, provisioned and running (P2/P3 chain)', async () => {
-      const status = await readObservabilityStatus(staged.session)
-      assert(status.runtime.phase === 'running', `runtime phase is ${status.runtime.phase}`)
-      assert(status.runtime.lastError === null, `runtime reported ${status.runtime.lastError}`)
-      assert(status.verified, 'the saved connection is not verified')
-      assert(status.provisioned && status.provisionedCurrent, 'provisioned assets are missing or stale')
-      assert(status.version !== null, 'the connection test did not report an OpenObserve version')
-      return `phase=${status.runtime.phase} verified=${status.verified} provisionedCurrent=${status.provisionedCurrent} version=${status.version}`
-    })
-
-    await check('CSP never exposes the O2 origin (browser RUM relays same-origin)', async () => {
-      const res = await fetch(origin, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(10_000) })
-      assert(res.ok, `public page returned ${res.status}`)
-      const csp = res.headers.get('content-security-policy') ?? ''
-      assert(!csp.includes(state.endpoint), 'connect-src must never carry the OpenObserve origin')
-      assert(csp.includes("connect-src 'self'"), 'connect-src is missing the self baseline')
-      return "connect-src 'self'"
-    })
-
-    await check('same-origin intake relay injects the RUM token and forwards', async () => {
-      const viewId = randomBytes(12).toString('hex')
-      const payload = {
-        type: 'view',
-        date: Date.now(),
-        application: { id: `relay-probe-${viewId}` },
-        service: 'kobato',
-        session: { id: randomBytes(12).toString('hex'), type: 'user' },
-        view: { id: viewId, name: 'routes/public/home', url: `${origin}/` },
-        view_loading_type: 'initial_load',
-        _o2: { format_version: 2 },
-      }
-      const res = await fetch(
-        `${origin}/api/rum/intake/rum/v1/foreign-sdk-org/rum?o2source=browser&o2-api-key=kobato-relay&batch_time=${Date.now()}`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(10_000),
-        },
-      )
-      assert(res.status === 202, `the intake relay returned ${res.status}`)
-      await waitForRows(
-        ctx,
-        'logs',
-        `SELECT * FROM "_rumdata" WHERE view_id = '${viewId}' LIMIT 10`,
-        runStart,
-        (rows) => rows.some((row) => row.type === 'view'),
-      )
-      return `view ${viewId} relayed through the app origin (org segment rewritten)`
-    })
-
-    await check('server waterfall: Hono → RR → oRPC → SQLite → SSR', () => {
-      const names = new Set(traceRows.map((row) => row.operation_name))
-      for (const required of [
-        'http.server',
-        'rr.document',
-        'orpc.public.content.bootstrap',
-        'db.sqlite.query',
-        'ssr.shell',
-      ]) {
-        assert(names.has(required), `missing span ${required}`)
-      }
-      return `${traceRows.length} spans; ${[...names]
-        .filter((name) => name !== undefined)
-        .slice(0, 12)
-        .join(', ')}`
-    })
-
-    await check('real admin login, admin SPA navigation, editor save and image upload', () => {
-      const names = new Set(traceRows.map((row) => row.operation_name))
-      for (const required of ['orpc.admin.images.upload', 'orpc.admin.posts.upsertMeta']) {
-        assert(names.has(required), `missing span ${required}`)
-      }
-      const adminView = rumRows.find(
-        (row) => row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/admin'),
-      )
-      const editorView = rumRows.find(
-        (row) => row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
-      )
-      assert(adminView !== undefined, 'no admin RUM view reached OpenObserve')
-      assert(editorView !== undefined, 'no editor RUM view reached OpenObserve')
-      return `admin=${adminView.view_name}; editor=${editorView.view_name}; imageUpload=${imageUploadMs}ms`
-    })
-
-    await check('image processing ran inline in DEV and is a measurable slow operation', () => {
-      const image = imageRows.find((row) => row.operation_name === 'image.worker')
-      assert(image !== undefined, 'no image.worker span')
-      const durationUs = image.duration ?? 0
-      assert(durationUs >= 5_000, `image.worker lasted only ${durationUs}µs`)
-      return `${(durationUs / 1000).toFixed(1)}ms span (upload round-trip ${imageUploadMs}ms)`
-    })
-
-    await check('scheduled content fired a real job.run', () => {
-      const job = jobRows.find((row) => row.operation_name === 'job.run')
-      assert(job !== undefined, 'no job.run span')
-      assert(job.job_task_key === 'scheduled-publish', `unexpected job task ${String(job.job_task_key)}`)
-      const name = typeof job.job_name === 'string' ? job.job_name : 'unknown'
-      const task = typeof job.job_task_key === 'string' ? job.job_task_key : 'unknown'
-      return `${name} / ${task} in ${((job.duration ?? 0) / 1000).toFixed(1)}ms`
-    })
-
-    await check('failed request produced a traced 404', () => {
-      const failed = traceRows.filter((row) => Number(row.http_response_status_code) === 404)
-      assert(failed.length > 0, 'no 404 span reached OpenObserve')
-      assert(
-        failed.some((row) => row.operation_name === 'http.server') &&
-          failed.some((row) => row.operation_name === 'rr.document'),
-        '404 did not cover the Hono and React Router spans',
-      )
-      return `${failed.length} 404 span(s)`
-    })
-
-    await check('trace waterfall parent/child links', () => {
-      const spanIds = new Set(traceRows.map((row) => row.span_id).filter(Boolean))
-      const child = traceRows.find(
-        (row) =>
-          row.reference_parent_span_id !== undefined &&
-          row.reference_parent_span_id !== '' &&
-          spanIds.has(row.reference_parent_span_id),
-      )
-      assert(child !== undefined, 'no span references a parent span in the same result set')
-      return `${child?.operation_name} → parent ${child?.reference_parent_span_id}`
-    })
-
-    await check('RUM resource carries a matching W3C trace id', () => {
-      const traceIds = new Set(traceRows.map((row) => row.trace_id).filter(Boolean))
-      const resource = rumRows.find(
-        (row) => row.type === 'resource' && typeof row._o2_trace_id === 'string' && traceIds.has(row._o2_trace_id),
-      )
-      assert(resource !== undefined, 'no RUM resource trace id matches a server trace id')
-      const serverSpans = traceRows.filter((row) => row.trace_id === resource?._o2_trace_id)
-      assert(
-        serverSpans.some((row) => row.operation_name === 'http.server'),
-        'matching trace has no http.server span',
-      )
-      return `${resource?._o2_trace_id} (${serverSpans.length} spans)`
-    })
-
-    await check('RUM Web Vitals, resources and SPA views', () => {
-      const view = rumRows.find((row) => row.type === 'view' && row.view_first_byte !== undefined)
-      assert(view !== undefined, 'no view event with first_byte')
-      const lcp = rumRows.some((row) => row.type === 'view' && row.view_largest_contentful_paint !== undefined)
-      const cls = rumRows.some((row) => row.type === 'view' && row.view_cumulative_layout_shift !== undefined)
-      const inp = rumRows.some((row) => row.type === 'view' && typeof row.view_inp_us === 'number')
-      const routeChange = rumRows.some((row) => row.type === 'view' && row.view_loading_type === 'route_change')
-      const resources = rumRows.filter((row) => row.type === 'resource')
-      assert(resources.length > 0, 'no RUM resource events')
-      assert(lcp || cls, 'no LCP/CLS field reached OpenObserve')
-      assert(inp, 'no nonzero INP sample reached OpenObserve')
-      assert(
-        !rumRows.some((row) => row.type === 'view' && row.view_inp_us === 0),
-        'a missing interaction was stored as a fake 0 INP sample',
-      )
-      assert(
-        rumRows.some((row) => row.type === 'view' && (row.view_inp_us === null || row.view_inp_us === undefined)),
-        'no interaction-free view stored a null INP',
-      )
-      return `${rumRows.length} RUM rows; lcp=${lcp} inp=${inp} cls=${cls} route_change=${routeChange} resources=${resources.length}`
-    })
-
-    await check('sanitized browser error', () => {
-      const errors = rumRows.filter((row) => row.type === 'error')
-      assert(errors.length > 0, 'no RUM error events reached OpenObserve')
-      assert(
-        !stringifyAll(errors as Array<Record<string, unknown>>).includes(fx.error),
-        'the raw error message leaked into OpenObserve',
-      )
-      return `${errors.length} error event(s): ${errors.map((row) => row.error_type ?? '?').join(',')}`
-    })
-
-    await check('metrics arrived', () => {
-      assert(
-        metricTables.some((stream) => stream.name === TRACE_METRIC_STREAMS.httpServerDurationCount),
-        'no http.server metric stream',
-      )
-      assert(metricRows.length > 0, 'no http.server metric rows')
-      const eventLoop = metricTables.some((stream) => stream.name === TRACE_METRIC_STREAMS.eventLoopDelay)
-      const imageMetrics = metricTables.some(
-        (stream) =>
-          stream.name === TRACE_METRIC_STREAMS.imageExecutionDurationCount ||
-          stream.name === TRACE_METRIC_STREAMS.imageExecutionDurationSum,
-      )
-      assert(imageMetrics, 'no image execution metric stream')
-      assert(imageMetricRows.length > 0, 'no image execution metric rows')
-      const queueMetrics = metricTables.some(
-        (stream) =>
-          stream.name === TRACE_METRIC_STREAMS.imageQueueDurationCount ||
-          stream.name === TRACE_METRIC_STREAMS.imageQueueDurationSum,
-      )
-      assert(queueMetrics, 'no image queue metric stream')
-      assert(queueMetricRows.length > 0, 'no image queue metric rows')
-      return `${metricRows.length} http metric rows; event_loop_delay=${eventLoop}; image/queue metrics=${imageMetrics}/${queueMetrics}`
-    })
-
-    await check('metric rows carry no trace_id/span_id labels', async () => {
-      const rows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 100`,
-        runStart,
-        (result) => result.length > 0,
-      )
-      const keys = new Set<string>()
-      for (const row of rows) {
-        for (const key of Object.keys(row)) {
-          keys.add(key)
+      ledger.track(async () => {
+        if (server !== null) {
+          await stopDevServerOrFail(server)
         }
-      }
-      const leaked = [...keys].filter((key) => key === 'trace_id' || key === 'span_id')
-      assert(leaked.length === 0, `metric rows contain forbidden label columns: ${leaked.join(', ')}`)
-      return `${rows.length} metric rows; ${keys.size} columns; no trace_id/span_id (no exemplar channel upstream)`
-    })
-
-    await check('metric streams carry delta increments, not cumulative snapshots', async () => {
-      const countRows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}"`,
-        runStart,
-        (rows) => rows.length > 0,
-      )
-      const sumRows = await waitForRows(
-        ctx,
-        'metrics',
-        `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationSum}"`,
-        runStart,
-        (rows) => rows.length > 0,
-      )
-      const gauge = await search(ctx, {
-        type: 'metrics',
-        sql: `SELECT value FROM "${TRACE_METRIC_STREAMS.eventLoopDelay}"`,
-        startTimeMs: runStart,
-        size: 1000,
       })
-      const counts = countRows.map((row) => Number(row.value))
-      const sums = sumRows.map((row) => Number(row.value))
-      assertAllPositive(counts, 'image execution count')
-      assertAllPositive(sums, 'image execution sum')
-      assert(counts.length <= 5, `image execution count has ${counts.length} points; looks cumulative`)
-      assert(sums.length <= 5, `image execution sum has ${sums.length} points; looks cumulative`)
-      const totalExecutions = counts.reduce((total, value) => total + value, 0)
-      assert(totalExecutions <= 20, `image execution count total ${totalExecutions}; looks cumulative`)
-      const collectionWindows = (gauge.hits ?? []).length
-      if (collectionWindows >= 2) {
-        assert(
-          counts.length < collectionWindows,
-          `image count points ${counts.length} not fewer than ${collectionWindows} event-loop collections; looks cumulative`,
-        )
-      }
-      return `${counts.length} count / ${sums.length} sum points; ${collectionWindows} collection windows; counts=[${counts.join(',')}]`
-    })
-
-    await check('server logs land in the independent kobato_logs stream', () => {
-      const stream = logStreams.find((entry) => entry.name === LOG_STREAM)
-      assert(stream !== undefined, 'kobato_logs is missing')
-      assert(stream.stream_type === 'logs', `kobato_logs is a ${stream.stream_type} stream, not logs`)
-      const requiredColumns = [
-        'body',
-        'severity',
-        'severity_number',
-        'log_scope',
-        'trace_id',
-        'span_id',
-        'service_name',
-        'service_version',
-        'deployment_environment',
-        'instrumentation_library_name',
-      ]
-      for (const column of requiredColumns) {
-        assert(
-          logRows.some((row) => column in row),
-          `kobato_logs has no projected column ${column}`,
-        )
-      }
-      const severities = [...new Set(logRows.map((row) => row.severity).filter((value) => value !== undefined))].sort()
-      return `${logRows.length} rows in kobato_logs; severities=${severities.join(',')}; ${requiredColumns.length} columns verified`
-    })
-
-    await check('HTTP response log correlates with its http.server span by trace and span id', () => {
-      const serverSpans = new Map(
-        traceRows
-          .filter((row) => row.operation_name === 'http.server')
-          .map((row) => [`${String(row.trace_id)}:${String(row.span_id)}`, row]),
-      )
-      const phrases = new Set(['HTTP request completed', 'HTTP request rejected', 'HTTP request failed'])
-      const correlated = logRows.find(
-        (row) =>
-          row.log_scope === 'http' &&
-          typeof row.body === 'string' &&
-          phrases.has(row.body) &&
-          serverSpans.has(`${String(row.trace_id)}:${String(row.span_id)}`),
-      )
-      assert(correlated !== undefined, 'no HTTP log row shares trace_id AND span_id with an http.server span')
-      const span = serverSpans.get(`${String(correlated?.trace_id)}:${String(correlated?.span_id)}`)!
-      assert(correlated?.service_name === span.service_name, 'log service_name differs from the trace resource')
-      const traceVersion = span.service_service_version ?? span.service_version
-      const traceEnvironment = span.service_deployment_environment ?? span.deployment_environment
-      assert(
-        typeof traceVersion === 'string' && correlated?.service_version === traceVersion,
-        `log service_version ${String(correlated?.service_version)} differs from the trace resource ${String(traceVersion)}`,
-      )
-      assert(
-        correlated?.deployment_environment === traceEnvironment,
-        `log deployment.environment ${String(correlated?.deployment_environment)} differs from the trace resource ${String(traceEnvironment)}`,
-      )
-      assert(correlated?.deployment_environment === 'development', 'log deployment.environment is not development')
-      return `${String(correlated?.trace_id)}/${String(correlated?.span_id)} ${String(correlated?.body)} (${String(correlated?.http_request_method)} ${String(correlated?.http_response_status_code)})`
-    })
-
-    await check('server log rows expose only the closed projected fields', () => {
-      const forbiddenKeys = [
-        /^req$/,
-        /^res$/,
-        /^req_id$/,
-        /^request_id$/,
-        /_headers$/,
-        /^url$/,
-        /^query$/,
-        /^pid$/,
-        /^hostname$/,
-        /^context$/,
-        /^error_message$/,
-        /^error_stack$/,
-        /^error_cause$/,
-        /^msg$/,
-        /^response_time$/,
-        /^http_route$/,
-      ]
-      const keys = new Set<string>()
-      for (const row of logRows) {
-        for (const key of Object.keys(row)) {
-          keys.add(key)
+      ledger.track(async () => {
+        if (sayaka !== null) {
+          await stopDevServerOrFail(sayaka)
         }
-      }
-      const leakedKeys = [...keys].filter((key) => forbiddenKeys.some((pattern) => pattern.test(key)))
-      assert(leakedKeys.length === 0, `forbidden log columns: ${leakedKeys.join(', ')}`)
+      })
+      ledger.track(async () => {
+        await browser?.close().catch(() => undefined)
+      })
+      log('==> starting throwaway OpenObserve')
+      startOpenObserve(state, { corsOrigins: origin })
+      await waitForOpenObserve(state.endpoint)
+      const ctx = o2Context(state)
 
-      const phrases = new Set(['HTTP request completed', 'HTTP request rejected', 'HTTP request failed'])
-      for (const row of logRows) {
-        if (row.log_scope === 'http') {
-          assert(
-            typeof row.body === 'string' && phrases.has(row.body),
-            `HTTP log body is not one of the fixed phrases: ${String(row.body)}`,
-          )
-        }
-      }
+      await writeDevConfig(configPath, appPort, dataDir)
 
-      const text = stringifyAll(logRows as Array<Record<string, unknown>>)
-      for (const { field, value } of fixtureNeedles(fx)) {
-        assert(!text.includes(value), `fixture leaked into server logs: ${field}`)
-      }
-      return `${logRows.length} rows / ${keys.size} columns; no request/response/URL/query/pid/hostname/context/error columns or fixture values`
-    })
-
-    await check('retention is 1 day on every relevant stream (dev tooling policy)', async () => {
-      const first = await applyRetention(ctx)
-      assert(first.streams.length > 0, 'no relevant streams found')
-      assert(
-        first.streams.some((stream) => stream.name === LOG_STREAM),
-        `${LOG_STREAM} is missing from the retention set`,
-      )
-      const converged = await applyRetention(ctx)
-      assert(converged.applied === 0, `retention did not converge: ${converged.applied} stream(s) still wrong`)
-      const wrong = converged.streams.filter((stream) => stream.retention !== RETENTION_DAYS)
-      assert(wrong.length === 0, `retention still not 1 day: ${wrong.map((stream) => stream.name).join(', ')}`)
-      return `${converged.streams.length} streams at 1 day (first pass fixed ${first.applied})`
-    })
-
-    await check('unknown RUM fields are deleted by default (fail-closed)', async () => {
-      const rows = await waitForRows(
-        ctx,
-        'logs',
-        `SELECT * FROM "_rumdata" WHERE view_id = '${privacyProbe.viewId}' LIMIT 10`,
-        runStart,
-        (result) => result.length > 0,
-      )
-      assert(rows.length === 1, `expected one probe row, found ${rows.length}`)
-      const row = rows[0]!
-      assert(!('unknown_secret_field' in row), 'unknown_secret_field survived')
-      assert(!('context_free_form' in row), 'context_free_form survived')
-      assert(!('ip' in row), 'ip survived')
-      assert(!('user_agent_os_major' in row), 'user_agent_os_major survived')
-      assert(row.view_largest_contentful_paint === 2_000_000, 'safe Web Vital was dropped')
-      assert(row.view_inp_us === 40_000, `INP was ${String(row.view_inp_us)}, expected 40000us`)
-      assert(row._o2_trace_id === privacyProbe.traceId, 'trace id was dropped')
-      const text = JSON.stringify(row)
-      assert(!text.includes(fx.search), 'unknown-field fixture leaked')
-      assert(!text.includes(fx.sqlValue), 'free-form fixture leaked')
-      return `unknown/free-form/ip/user-agent deleted; vitals and _o2_trace_id kept; INP=${String(row.view_inp_us)}us`
-    })
-
-    await check('dashboard duration units convert synthetic ns values to µs', async () => {
-      const vitals = await syntheticPanelRow(ctx, 'overview', 'ov-vitals', privacyProbe.applicationId, runStart)
-      assert(Math.abs(Number(vitals.lcp_us) - 2000) < 0.01, `ov-vitals LCP ${String(vitals.lcp_us)} != 2000us`)
-      assert(Math.abs(Number(vitals.inp_us) - 40_000) < 0.01, `ov-vitals INP ${String(vitals.inp_us)} != 40000us`)
-      assert(Math.abs(Number(vitals.cls) - 0.25) < 0.001, `ov-vitals CLS ${String(vitals.cls)} != 0.25`)
-      const ttfb = await syntheticPanelRow(ctx, 'overview', 'ov-ttfb', privacyProbe.applicationId, runStart)
-      assert(Math.abs(Number(ttfb.ttfb_us) - 1000) < 0.01, `ov-ttfb ${String(ttfb.ttfb_us)} != 1000us`)
-      const browserVitals = await syntheticPanelRow(ctx, 'browser', 'br-vitals', privacyProbe.applicationId, runStart)
-      assert(
-        Math.abs(Number(browserVitals.lcp_us) - 2000) < 0.01 && Math.abs(Number(browserVitals.ttfb_us) - 1000) < 0.01,
-        'br-vitals units are not µs',
-      )
-      const views = await syntheticPanelRow(ctx, 'browser', 'br-views', privacyProbe.applicationId, runStart)
-      assert(
-        Math.abs(Number(views.avg_loading_us) - 3000) < 0.01,
-        `br-views loading ${String(views.avg_loading_us)} != 3000us`,
-      )
-      return 'LCP 2000us, TTFB 1000us, INP 40000us, loading 3000us'
-    })
-
-    await check('RUM privacy pipeline is installed and enabled', async () => {
-      const functions = await o2Json<{ list?: Array<{ name?: string }> }>(ctx, '/functions')
-      assert(
-        (functions.list ?? []).some((entry) => entry.name === RUM_PRIVACY_FUNCTION_NAME),
-        'privacy function missing',
-      )
-      const pipelines = await o2Json<{ list?: Array<{ name?: string; enabled?: boolean }> }>(ctx, '/pipelines')
-      const pipeline = (pipelines.list ?? []).find((entry) => entry.name === RUM_PRIVACY_PIPELINE_NAME)
-      assert(pipeline !== undefined, 'privacy pipeline missing')
-      assert(pipeline?.enabled !== false, 'privacy pipeline is disabled')
-      const forbidden = await scanForbiddenFields(ctx, runStart)
-      assert(forbidden.length === 0, `forbidden RUM fields stored: ${forbidden.join(', ')}`)
-      return 'no ip/geo detail/UA version/device/usr/account/context/request/response fields (coarse geo + UA family allowlisted)'
-    })
-
-    await check('dashboard imports resolve', async () => {
-      const dashboards = await listDashboards(ctx)
-      for (const title of ['Kobato — Overview', 'Kobato — Server', 'Kobato — Browser', 'Kobato — Correlation']) {
-        assert(
-          dashboards.some((dashboard) => dashboard.title === title),
-          `missing dashboard ${title}`,
-        )
-      }
-      return `${dashboards.length} dashboards`
-    })
-
-    await check('dashboard panel SQL runs against this smoke data', async () => {
-      const files = ['overview', 'server', 'browser', 'correlation']
-      const required = new Set([
-        'ov-requests',
-        'ov-latency',
-        'ov-vitals',
-        'ov-ttfb',
-        'sv-ssr',
-        'sv-orpc',
-        'sv-db',
-        'sv-cache',
-        'sv-outbound',
-        'sv-image-queue',
-        'sv-image-exec',
-        'br-views',
-        'br-vitals',
-        'br-errors',
-        'co-spans',
-        'co-rum-trace',
-        'co-logs',
-        'co-slow-requests',
-        'sv-log-severity',
-        'sv-log-scope',
-      ])
-      const allowedEmpty = new Set(['ov-errors', 'sv-outbound'])
-      const failures: string[] = []
-      let ran = 0
-      let withRows = 0
-      const zeroRows: string[] = []
-      for (const file of files) {
-        const body = unsafeCast<{
-          tabs: Array<{
-            panels: Array<{ id: string; queries: Array<{ query: string; fields: { stream_type: string } }> }>
-          }>
-        }>(JSON.parse(await readFile(observabilityDashboardPath(`${file}.json`), 'utf-8')))
-        for (const panel of body.tabs.flatMap((tab) => tab.panels)) {
-          const query = panel.queries[0]
-          if (query === undefined) {
-            continue
-          }
-          const type =
-            query.fields.stream_type === 'traces'
-              ? 'traces'
-              : query.fields.stream_type === 'metrics'
-                ? 'metrics'
-                : 'logs'
-          try {
-            let result = await search(ctx, {
-              type,
-              sql: query.query,
-              startTimeMs: runStart,
-              size: 100,
-            })
-            if ((result.hits ?? []).length === 0 && required.has(panel.id) && !allowedEmpty.has(panel.id)) {
-              await sleep(1500)
-              result = await search(ctx, { type, sql: query.query, startTimeMs: runStart, size: 100 })
-            }
-            ran += 1
-            if ((result.hits ?? []).length > 0) {
-              withRows += 1
-            } else {
-              zeroRows.push(panel.id)
-              if (required.has(panel.id) && !allowedEmpty.has(panel.id)) {
-                failures.push(`${panel.id}: zero rows`)
-              }
-            }
-          } catch (error) {
-            failures.push(`${panel.id}: ${error instanceof Error ? error.message : String(error)}`)
-          }
-        }
-      }
-      assert(failures.length === 0, failures.join('; '))
-      return `${ran} panel queries ran, ${withRows} returned rows${zeroRows.length === 0 ? '' : ` (zero: ${zeroRows.join(', ')})`}`
-    })
-
-    await check('image histogram _sum panels total milliseconds, not averages', async () => {
-      const queue = await panelRow(ctx, 'server', 'sv-image-queue', runStart)
-      const execution = await panelRow(ctx, 'server', 'sv-image-exec', runStart)
-      assert('total_queue_ms' in queue, 'queue panel did not alias sum(value) AS total_queue_ms')
-      assert('total_execution_ms' in execution, 'execution panel did not alias sum(value) AS total_execution_ms')
-      const queueTotal = Number(queue.total_queue_ms)
-      const executionTotal = Number(execution.total_execution_ms)
-      assert(Number.isFinite(queueTotal) && queueTotal >= 0, `queue total is ${String(queue.total_queue_ms)}`)
-      assert(
-        Number.isFinite(executionTotal) && executionTotal > 0,
-        `execution total is ${String(execution.total_execution_ms)}, expected > 0ms`,
-      )
-      return `queue total ${queueTotal}ms (DEV inline 0), execution total ${executionTotal}ms`
-    })
-
-    await check('forbidden fixtures absent from traces, metrics and RUM', async () => {
-      const haystacks: string[] = [stringifyAll(traceRows)]
-      haystacks.push(stringifyAll(rumRows))
-      for (const stream of metricTables) {
-        try {
-          const result = await search(ctx, {
-            type: 'metrics',
-            sql: `SELECT * FROM "${stream.name}" LIMIT 1000`,
-            startTimeMs: runStart,
-            size: 1000,
-          })
-          haystacks.push(stringifyAll(result.hits ?? []))
-        } catch {}
-      }
-      for (const { field, value } of fixtureNeedles(fx)) {
-        for (const haystack of haystacks) {
-          assert(!haystack.includes(value), `fixture leaked: ${field}`)
-        }
-      }
-      return 'all fixture fields absent (admin credentials, slug, title, search, SQL, raw URL, error)'
-    })
-
-    await check('browser console produced no unexpected error', () => {
-      const unexpected = consoleErrors.filter(
-        (line) =>
-          !line.includes('smoke-secret-error') &&
-          !line.includes('status of 404') &&
-          !/127\.0\.0\.1(?::\d+)?\/images\//.test(line) &&
-          !/127\.0\.0\.1(?::\d+)?\/storage\//.test(line),
-      )
-      if (unexpected.length > 0) {
-        warn(`failed resources: ${failedResources.join(' | ').slice(0, 1000)}`)
-      }
-      assert(unexpected.length === 0, unexpected.join(' | ').slice(0, 500))
-      return `${consoleErrors.length} expected console error(s)`
-    })
-
-    log('')
-    log('== failure isolation ==')
-
-    const outageStart = Date.now()
-    await check('site keeps serving while OpenObserve is down', async () => {
-      docker(['stop', state.containerName])
-      await sleep(1000)
-      const durations: number[] = []
-      for (let index = 0; index < 30; index += 1) {
-        const started = Date.now()
-        const res = await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
-        durations.push(Date.now() - started)
-        assert(res.status < 500, `request ${index} returned ${res.status}`)
-      }
-      const max = Math.max(...durations)
-      assert(max < 3000, `a request took ${max}ms while OpenObserve was down`)
-      return `30 requests, max ${max}ms`
-    })
-
-    await check('telemetry queue stays bounded during the outage', async () => {
-      const pid = server?.child.pid
-      assert(pid !== undefined, 'DEV server pid unavailable')
-      const before = await processTreeRssKb(pid)
-      for (let index = 0; index < 200; index += 1) {
-        await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
-      }
-      const after = await processTreeRssKb(pid)
-      const growthMb = Math.max(0, after - before) / 1024
-      assert(growthMb < 150, `RSS grew by ${growthMb.toFixed(1)} MB during 200 requests`)
-      return `process tree RSS ${((after - before) / 1024).toFixed(1)} MB delta over 200 requests`
-    })
-
-    await check('DEV server shuts down cleanly while OpenObserve is down', async () => {
-      assert(server !== null, 'DEV server is not running')
-      const started = Date.now()
+      log('==> booting DEV server (migrations)')
+      server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
       await stopDevServerOrFail(server)
       server = null
-      return `stopped in ${Date.now() - started}ms`
-    })
 
-    const o2RestartAt = Date.now()
-    await check('OpenObserve restart accepts only new traces and logs', async () => {
-      await restartOpenObserve(state)
+      log('==> seeding synthetic admin and settings')
+      await seedInstalledInstance(
+        join(dataDir, 'kobato.db'),
+        { email: fx.adminEmail, passwordHash: bcrypt.hashSync(fx.adminPassword, 4) },
+        { title: 'Kobato Trace Smoke', description: 'Synthetic OpenObserve smoke instance', website: origin },
+      )
+
+      log('==> booting DEV server (installed)')
       server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-      await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
-      const after = (await waitForRows(
+
+      log('==> booting sayaka DEV server (public perimeter)')
+      sayaka = await bootSayakaDevServer({
+        repoRoot: REPO_ROOT,
+        port: sayakaPort,
+        kobatoRpcUrl: `${kobatoOrigin}/rpc`,
+        logPath: sayakaLog,
+      })
+      const staged = await stagePost(origin, fx)
+      await stageScheduledPost(staged.session, fx)
+
+      log('==> configuring observability through the admin settings surface')
+      const connection = await configureObservability(staged.session, state, origin)
+      log(
+        `    connected to ${state.endpoint} (${connection.organization}, version ${connection.version ?? 'unknown'}); ${connection.provision.status === 'succeeded' ? connection.provision.dashboards : 0} dashboards`,
+      )
+      const rumToken = await getRumToken(ctx)
+      assert(rumToken !== null && rumToken !== '', 'the server did not install a RUM client token')
+
+      log('==> driving Chromium')
+      browser = await chromium.launch({ headless: process.env.KOBATO_TRACE_SMOKE_HEADLESS !== '0' })
+      const context = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 } })
+      const page = await context.newPage()
+      const consoleErrors: string[] = []
+      const failedResources: string[] = []
+      page.on('console', (message: { type: () => string; text: () => string; location: () => { url?: string } }) => {
+        if (message.type() === 'error') {
+          const location = message.location().url ?? ''
+          consoleErrors.push(`${message.text().slice(0, 300)}${location === '' ? '' : ` @ ${location}`}`)
+        }
+      })
+      page.on('requestfailed', (request: { url: () => string; failure: () => { errorText?: string } | null }) => {
+        failedResources.push(`${request.url()} ${request.failure()?.errorText ?? 'failed'}`)
+      })
+
+      await page.goto(
+        `/?email=${encodeURIComponent(fx.email)}&token=${encodeURIComponent(fx.token)}&raw=${encodeURIComponent(fx.rawUrl)}&q=${encodeURIComponent(fx.sqlValue)}`,
+        { waitUntil: 'networkidle' },
+      )
+      await page.waitForFunction(() => typeof window !== 'undefined')
+
+      await page.mouse.move(100, 100)
+      await page.waitForTimeout(1500)
+
+      const searchPath = `/search/${encodeURIComponent(fx.search)}?q=${encodeURIComponent(fx.sqlValue)}`
+      await page.evaluate((path: string) => {
+        window.history.pushState({}, '', path)
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      }, searchPath)
+      await page.waitForTimeout(1500)
+
+      const html = await page.content()
+      const tokenMatch =
+        /"csrfToken":"([0-9a-f]{64})"/.exec(html) ?? /csrfToken[^0-9a-f]{0,16}([0-9a-f]{64})/.exec(html)
+      assert(
+        tokenMatch !== null,
+        `the document carried no root csrfToken (${new Set(html.match(/[0-9a-f]{64}/g) ?? []).size} 64-hex candidates)`,
+      )
+      const csrfToken = tokenMatch[1]!
+      const rpcStatus = await page.evaluate(async (token: string) => {
+        const res = await fetch('/rpc/public/content/bootstrap', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': token },
+          body: JSON.stringify({ json: {} }),
+        })
+        return res.status
+      }, csrfToken)
+      assert(rpcStatus === 200, `browser oRPC bootstrap returned HTTP ${rpcStatus}`)
+
+      await page.evaluate((marker: string) => {
+        setTimeout(() => {
+          throw new Error(marker)
+        }, 0)
+      }, fx.error)
+      await page.waitForTimeout(1500)
+
+      await page.goto(`/posts/${encodeURIComponent(fx.slug)}?raw=${encodeURIComponent(fx.rawUrl)}`, {
+        waitUntil: 'networkidle',
+      })
+      await page.waitForTimeout(2000)
+
+      log('==> admin login, admin SPA navigation, editor save, image upload, failed request')
+      await loginAsAdmin(page, fx)
+      await page
+        .locator('a[href="/admin/posts"]')
+        .first()
+        .evaluate((el: HTMLElement) => el.click())
+      await page.waitForURL(/\/admin\/posts/, { timeout: 20_000 })
+      await saveFromEditor(page, staged.post.id, fx)
+      const jpeg = await makeLargeJpeg()
+      const imageUploadMs = await uploadLargeImage(page, kobatoOrigin, jpeg)
+      const failedResponse = await page.goto(`/posts/${encodeURIComponent(fx.search)}-missing`, {
+        waitUntil: 'networkidle',
+      })
+      assert(failedResponse?.status() === 404, `missing post returned ${failedResponse?.status() ?? 'no response'}`)
+
+      log('==> collecting telemetry-on timing samples')
+      await fetch(origin).then((res) => res.text())
+      const onWarmup = await context.newPage()
+      await onWarmup.goto(origin, { waitUntil: 'load' })
+      await onWarmup.close()
+      const onServerSamples = await measureServerRequests(origin, 5)
+      const onBrowserSamples = await measureBrowserNavigation(context, origin, 3)
+
+      log('==> waiting for traces and RUM data in OpenObserve')
+      const traceRows = (await waitForRows(
         ctx,
         'traces',
-        `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${o2RestartAt * 1000} LIMIT 200`,
-        o2RestartAt,
+        `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} LIMIT 1000`,
+        runStart,
+        (rows) =>
+          rows.some((row) => (row as TraceRow).operation_name === 'http.server') &&
+          rows.some((row) => (row as TraceRow).operation_name === 'orpc.public.content.bootstrap') &&
+          rows.some((row) => (row as TraceRow).operation_name === 'db.sqlite.query'),
+      )) as TraceRow[]
+
+      let rumRows: RumRow[]
+      try {
+        rumRows = (await waitForRows(
+          ctx,
+          'logs',
+          `SELECT * FROM "_rumdata" WHERE type IN ('view', 'resource', 'error') LIMIT 1000`,
+          runStart,
+          (rows) =>
+            rows.some((row) => row.type === 'view') &&
+            rows.some((row) => row.type === 'resource') &&
+            rows.some((row) => row.type === 'error'),
+        )) as RumRow[]
+      } catch (error) {
+        if (consoleErrors.length > 0) {
+          warn(`browser console errors: ${consoleErrors.join(' | ').slice(0, 1000)}`)
+        }
+        throw error
+      }
+
+      const privacyProbe = await ingestUnknownFieldRumEvent(state, rumToken, fx)
+
+      const jobRows = (await waitForRows(
+        ctx,
+        'traces',
+        `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'job.run' AND job_task_key = 'scheduled-publish' LIMIT 50`,
+        runStart,
         (rows) => rows.length > 0,
       )) as TraceRow[]
-      const outageWindow = (await search(ctx, {
-        type: 'traces',
-        sql: `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${outageStart * 1000} AND start_time < ${o2RestartAt * 1000} LIMIT 1000`,
-        startTimeMs: outageStart,
-        endTimeMs: o2RestartAt,
-        size: 1000,
-      })) as { hits?: TraceRow[] }
-      assert(after.length > 0, 'no new trace arrived after the restart')
-      assert(
-        (outageWindow.hits ?? []).length === 0,
-        `${outageWindow.hits?.length ?? 0} outage-window spans were replayed after restart`,
-      )
-
-      const logsAfter = (await waitForRows(
+      const imageRows = (await waitForRows(
         ctx,
-        'logs',
-        `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${o2RestartAt * 1000} LIMIT 200`,
-        o2RestartAt,
+        'traces',
+        `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${runStart * 1000} AND operation_name = 'image.worker' LIMIT 50`,
+        runStart,
         (rows) => rows.length > 0,
-      )) as LogRow[]
-      const outageLogs = (await search(ctx, {
-        type: 'logs',
-        sql: `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${outageStart * 1000} AND _timestamp < ${o2RestartAt * 1000} LIMIT 1000`,
-        startTimeMs: outageStart,
-        endTimeMs: o2RestartAt,
-        size: 1000,
-      })) as { hits?: LogRow[] }
-      assert(logsAfter.length > 0, 'no new server log arrived after the restart')
+      )) as TraceRow[]
+
+      let metricRows: Array<Record<string, unknown>> = []
+      let imageMetricRows: Array<Record<string, unknown>> = []
+      let queueMetricRows: Array<Record<string, unknown>> = []
+      try {
+        imageMetricRows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT * FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}" LIMIT 100`,
+          runStart,
+          (rows) => rows.length > 0,
+        )
+        queueMetricRows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT * FROM "${TRACE_METRIC_STREAMS.imageQueueDurationCount}" LIMIT 100`,
+          runStart,
+          (rows) => rows.length > 0,
+        )
+      } catch {}
+      try {
+        metricRows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 1000`,
+          runStart,
+          (rows) => rows.length > 0,
+        )
+      } catch {}
+      const metricTables = await listStreams(ctx, 'metrics')
+
+      const logStreams = await listStreams(ctx, 'logs')
       assert(
-        (outageLogs.hits ?? []).length === 0,
-        `${outageLogs.hits?.length ?? 0} outage-window log rows were replayed after restart`,
+        logStreams.some((stream) => stream.name === LOG_STREAM),
+        `no ${LOG_STREAM} stream: ${logStreams.map((stream) => stream.name).join(', ')}`,
       )
-      return `${after.length} new spans, ${logsAfter.length} new log rows; ${outageWindow.hits?.length ?? 0} spans / ${outageLogs.hits?.length ?? 0} logs replayed`
-    })
-
-    await check('frontend RUM is withheld when OpenObserve is unavailable at startup', async () => {
-      docker(['stop', state.containerName])
-      assert(server !== null, 'DEV server is not running')
-      await stopDevServerOrFail(server)
-      server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-      const res = await fetch(origin, { signal: AbortSignal.timeout(10_000) })
-      assert(res.ok, `public page returned ${res.status} while O2 was offline`)
-      const html = await res.text()
-      assert(!html.includes('clientToken'), 'frontend RUM bootstrap leaked while O2 was offline')
-      assert(!html.includes('o2-api-key'), 'RUM intake marker leaked while O2 was offline')
-      const csp = res.headers.get('content-security-policy') ?? ''
-      assert(!csp.includes(state.endpoint), 'connect-src kept the O2 origin without a verified gate')
-      const relay = await fetch(`${origin}/api/rum/intake/rum/v1/${state.organization}/rum?o2-api-key=kobato-relay`, {
-        method: 'POST',
-        headers: { 'content-type': 'text/plain;charset=UTF-8' },
-        body: '{}',
-        signal: AbortSignal.timeout(10_000),
-      })
-      assert(relay.status === 404, `the intake relay answered ${relay.status} while O2 was offline`)
-      return 'server served normally; no frontend bootstrap/CSP RUM origin; relay closed'
-    })
-
-    await check('running pipeline tamper stops an open browser and restore resumes it', async () => {
-      assert(server !== null, 'DEV server is not running')
-      assert(browser !== null, 'browser is not running')
-      await restartOpenObserve(state)
-      await waitForRumStatus(origin, true, 30_000)
-      const openPage = browser.contexts()[0]?.pages()[0] ?? null
-      assert(openPage !== null, 'open browser page unavailable')
-      await openPage.goto(`${origin}/editor/post/${staged.post.id}`, { waitUntil: 'networkidle' })
-      const unsavedInput = openPage.locator('input[aria-label*="标题"], input[aria-label*="title"]').first()
-      await unsavedInput.waitFor({ state: 'visible', timeout: 20_000 })
-      const unsavedMarker = `unsaved-rum-${suffix}-${Date.now().toString(36)}`
-      await unsavedInput.fill(unsavedMarker)
-      const unsavedBefore = await unsavedInput.inputValue()
-      const documentToken = await openPage.evaluate(() => {
-        const token = crypto.randomUUID()
-        Reflect.set(window, '__kobatoSmokeDocumentToken', token)
-        return token
-      })
-      await openPage.waitForTimeout(2000)
-
-      const verificationCtx = o2Context(state)
-      await upsertFunction(verificationCtx, {
-        name: RUM_PRIVACY_FUNCTION_NAME,
-        function: '# tampered allowlist — preserve fields, invalid stored hash\n. = .',
-        transType: 0,
-      })
-      await waitForRumStatus(origin, false, 30_000)
-      const stoppedAt = Date.now()
-      await waitForBrowserRumConsent(openPage, 'not-granted', 30_000)
-      const quiescence = await waitForRumQuiescence(ctx, stoppedAt, 60_000)
-      await sleep(5000)
-      const afterQuiesce = await readRumRowsSince(ctx, stoppedAt)
-      assert(
-        rumRowSignature(afterQuiesce) === quiescence.signature,
-        `RUM rows arrived after quiescence (${quiescence.signature} → ${rumRowSignature(afterQuiesce)})`,
-      )
-
-      const restore = await callE2eRpc<{ provisionedFingerprint: string }>(
-        staged.session.client,
-        '/admin/observability/provision',
-        {},
-        staged.session.csrfToken,
-      )
-      assert(restore.status === 200, `provision restore failed (${restore.status})`)
-      assert(restore.json.provisionedFingerprint !== '', 'provision restore returned no fingerprint')
-      await waitForRumStatus(origin, true, 30_000)
-      await waitForBrowserRumConsent(openPage, 'granted', 30_000)
-      const rumState = await openPage.evaluate(() => {
-        const state: unknown = Reflect.get(window, Symbol.for('kobato.rum.runtime'))
-        if (state === undefined || state === null) {
-          return null
-        }
-        const status: unknown = Reflect.get(state, 'status')
-        const consent: unknown = Reflect.get(state, 'consent')
-        const polling: boolean = Reflect.get(state, 'pollTimer') !== null
-        const revoked: unknown = Reflect.get(state, 'revokedByGate')
-        return { status, consent, polling, revoked }
-      })
-      const sameDocument = await openPage.evaluate(
-        (token) => Reflect.get(window, '__kobatoSmokeDocumentToken') === token,
-        documentToken,
-      )
-      assert(sameDocument, 'RUM recovery reloaded or navigated the open editor document')
-      assert(
-        openPage.url().includes(`/editor/post/${staged.post.id}`),
-        `RUM recovery changed the open editor URL to ${openPage.url()}`,
-      )
-      const unsavedAfter = await unsavedInput.inputValue()
-      assert(
-        unsavedAfter === unsavedBefore,
-        `RUM recovery changed unsaved editor input (${JSON.stringify(unsavedBefore)} → ${JSON.stringify(unsavedAfter)})`,
-      )
-
-      const afterRestore = await waitForRows(
+      const logRows = (await waitForRows(
         ctx,
         'logs',
-        `SELECT * FROM "_rumdata" WHERE _timestamp >= ${quiescence.quiescedAt * 1000} AND type = 'view' LIMIT 1000`,
-        quiescence.quiescedAt,
-        (rows) =>
-          rows.some(
-            (row) =>
-              row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
-          ),
-        60_000,
-      )
-      const resumedEditorView = afterRestore.find(
-        (row) => row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
-      )
-      assert(
-        resumedEditorView !== undefined,
-        `open browser did not resume RUM after restore without navigation (state=${JSON.stringify(rumState)})`,
-      )
-      return `quiesced (${quiescence.signature}); same-document startView resumed editor RUM without navigation (${JSON.stringify(rumState)})`
-    })
+        `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${runStart * 1000} LIMIT 1000`,
+        runStart,
+        (rows) => rows.some((row) => typeof row.trace_id === 'string' && typeof row.span_id === 'string'),
+      )) as LogRow[]
 
-    await check('telemetry on/off overhead comparison recorded', async () => {
-      await saveObservabilitySettings(staged.session, { enabled: false })
-      await waitForRuntimePhase(staged.session, 'disabled')
-      await waitForRumStatus(origin, false, 30_000)
-      await fetch(origin).then((res) => res.text())
-      const offServerSamples = await measureServerRequests(origin, 5)
-      assert(browser !== null, 'browser is not running')
-      const offContext = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 } })
-      const offWarmup = await offContext.newPage()
-      await offWarmup.goto(origin, { waitUntil: 'load' })
-      await offWarmup.close()
-      const offBrowserSamples = await measureBrowserNavigation(offContext, origin, 3)
-      await offContext.close()
+      log('')
+      log('== checks ==')
 
-      await saveObservabilitySettings(staged.session, { enabled: true })
-      await waitForRuntimePhase(staged.session, 'running')
-      await waitForRumStatus(origin, true, 60_000)
+      await check('settings-driven observability is verified, provisioned and running (P2/P3 chain)', async () => {
+        const status = await readObservabilityStatus(staged.session)
+        assert(status.runtime.phase === 'running', `runtime phase is ${status.runtime.phase}`)
+        assert(status.runtime.lastError === null, `runtime reported ${status.runtime.lastError}`)
+        assert(status.verified, 'the saved connection is not verified')
+        assert(status.provisioned && status.provisionedCurrent, 'provisioned assets are missing or stale')
+        assert(status.version !== null, 'the connection test did not report an OpenObserve version')
+        return `phase=${status.runtime.phase} verified=${status.verified} provisionedCurrent=${status.provisionedCurrent} version=${status.version}`
+      })
 
-      const round = (values: number[]) => values.map((value) => Math.round(value * 10) / 10)
-      const onServerMedian = median(onServerSamples)
-      const offServerMedian = median(offServerSamples)
-      const onNavMedian = median(onBrowserSamples.map((sample) => sample.navigationMs))
-      const offNavMedian = median(offBrowserSamples.map((sample) => sample.navigationMs))
-      const onLcpMedian = median(onBrowserSamples.map((sample) => sample.lcpMs))
-      const offLcpMedian = median(offBrowserSamples.map((sample) => sample.lcpMs))
-      log(`    server on=${JSON.stringify(round(onServerSamples))} off=${JSON.stringify(round(offServerSamples))}`)
-      log(
-        `    browser nav on=${JSON.stringify(round(onBrowserSamples.map((s) => s.navigationMs)))} off=${JSON.stringify(round(offBrowserSamples.map((s) => s.navigationMs)))}`,
-      )
-      log(
-        `    browser lcp on=${JSON.stringify(round(onBrowserSamples.map((s) => s.lcpMs)))} off=${JSON.stringify(round(offBrowserSamples.map((s) => s.lcpMs)))}`,
-      )
-      assert(onServerSamples.length === 5 && offServerSamples.length === 5, 'server sample count mismatch')
-      assert(onBrowserSamples.length === 3 && offBrowserSamples.length === 3, 'browser sample count mismatch')
-      return `server ${onServerMedian.toFixed(1)}→${offServerMedian.toFixed(1)}ms; nav ${onNavMedian.toFixed(1)}→${offNavMedian.toFixed(1)}ms; lcp ${onLcpMedian.toFixed(1)}→${offLcpMedian.toFixed(1)}ms (5 server / 3 browser samples each)`
-    })
+      await check('CSP never exposes the O2 origin (browser RUM relays same-origin)', async () => {
+        const res = await fetch(origin, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(10_000) })
+        assert(res.ok, `public page returned ${res.status}`)
+        const csp = res.headers.get('content-security-policy') ?? ''
+        assert(!csp.includes(state.endpoint), 'connect-src must never carry the OpenObserve origin')
+        assert(csp.includes("connect-src 'self'"), 'connect-src is missing the self baseline')
+        return "connect-src 'self'"
+      })
 
-    const failed = checks.filter((entry) => !entry.ok)
-    log('')
-    log(`${checks.length - failed.length}/${checks.length} checks passed`)
-    if (failed.length > 0) {
-      process.exitCode = 1
-    }
-  } finally {
-    await browser?.close().catch(() => undefined)
-    if (sayaka !== null) {
-      await stopDevServerOrFail(sayaka).catch(() => undefined)
-    }
-    if (server !== null) {
-      await stopDevServerOrFail(server).catch(() => undefined)
-    }
-    if (process.env.KOBATO_TRACE_SMOKE_KEEP !== '1') {
-      try {
-        stopOpenObserve(state.containerName, true, state.volumeName)
-      } catch {}
-    }
-    if (process.env.KOBATO_TRACE_SMOKE_KEEP === '1') {
-      warn(
-        `kept diagnostics in ${tempRoot}; OpenObserve container ${state.containerName} and volume ${state.volumeName} were kept`,
-      )
-    } else {
-      await rm(tempRoot, { recursive: true, force: true })
-    }
+      await check('same-origin intake relay injects the RUM token and forwards', async () => {
+        const viewId = randomBytes(12).toString('hex')
+        const payload = {
+          type: 'view',
+          date: Date.now(),
+          application: { id: `relay-probe-${viewId}` },
+          service: 'kobato',
+          session: { id: randomBytes(12).toString('hex'), type: 'user' },
+          view: { id: viewId, name: 'routes/public/home', url: `${origin}/` },
+          view_loading_type: 'initial_load',
+          _o2: { format_version: 2 },
+        }
+        const res = await fetch(
+          `${origin}/api/rum/intake/rum/v1/foreign-sdk-org/rum?o2source=browser&o2-api-key=kobato-relay&batch_time=${Date.now()}`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(10_000),
+          },
+        )
+        assert(res.status === 202, `the intake relay returned ${res.status}`)
+        await waitForRows(
+          ctx,
+          'logs',
+          `SELECT * FROM "_rumdata" WHERE view_id = '${viewId}' LIMIT 10`,
+          runStart,
+          (rows) => rows.some((row) => row.type === 'view'),
+        )
+        return `view ${viewId} relayed through the app origin (org segment rewritten)`
+      })
+
+      await check('server waterfall: Hono → RR → oRPC → SQLite → SSR', () => {
+        const names = new Set(traceRows.map((row) => row.operation_name))
+        for (const required of [
+          'http.server',
+          'rr.document',
+          'orpc.public.content.bootstrap',
+          'db.sqlite.query',
+          'ssr.shell',
+        ]) {
+          assert(names.has(required), `missing span ${required}`)
+        }
+        return `${traceRows.length} spans; ${[...names]
+          .filter((name) => name !== undefined)
+          .slice(0, 12)
+          .join(', ')}`
+      })
+
+      await check('real admin login, admin SPA navigation, editor save and image upload', () => {
+        const names = new Set(traceRows.map((row) => row.operation_name))
+        for (const required of ['orpc.admin.images.upload', 'orpc.admin.posts.upsertMeta']) {
+          assert(names.has(required), `missing span ${required}`)
+        }
+        const adminView = rumRows.find(
+          (row) => row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/admin'),
+        )
+        const editorView = rumRows.find(
+          (row) =>
+            row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
+        )
+        assert(adminView !== undefined, 'no admin RUM view reached OpenObserve')
+        assert(editorView !== undefined, 'no editor RUM view reached OpenObserve')
+        return `admin=${adminView.view_name}; editor=${editorView.view_name}; imageUpload=${imageUploadMs}ms`
+      })
+
+      await check('image processing ran inline in DEV and is a measurable slow operation', () => {
+        const image = imageRows.find((row) => row.operation_name === 'image.worker')
+        assert(image !== undefined, 'no image.worker span')
+        const durationUs = image.duration ?? 0
+        assert(durationUs >= 5_000, `image.worker lasted only ${durationUs}µs`)
+        return `${(durationUs / 1000).toFixed(1)}ms span (upload round-trip ${imageUploadMs}ms)`
+      })
+
+      await check('scheduled content fired a real job.run', () => {
+        const job = jobRows.find((row) => row.operation_name === 'job.run')
+        assert(job !== undefined, 'no job.run span')
+        assert(job.job_task_key === 'scheduled-publish', `unexpected job task ${String(job.job_task_key)}`)
+        const name = typeof job.job_name === 'string' ? job.job_name : 'unknown'
+        const task = typeof job.job_task_key === 'string' ? job.job_task_key : 'unknown'
+        return `${name} / ${task} in ${((job.duration ?? 0) / 1000).toFixed(1)}ms`
+      })
+
+      await check('failed request produced a traced 404', () => {
+        const failed = traceRows.filter((row) => Number(row.http_response_status_code) === 404)
+        assert(failed.length > 0, 'no 404 span reached OpenObserve')
+        assert(
+          failed.some((row) => row.operation_name === 'http.server') &&
+            failed.some((row) => row.operation_name === 'rr.document'),
+          '404 did not cover the Hono and React Router spans',
+        )
+        return `${failed.length} 404 span(s)`
+      })
+
+      await check('trace waterfall parent/child links', () => {
+        const spanIds = new Set(traceRows.map((row) => row.span_id).filter(Boolean))
+        const child = traceRows.find(
+          (row) =>
+            row.reference_parent_span_id !== undefined &&
+            row.reference_parent_span_id !== '' &&
+            spanIds.has(row.reference_parent_span_id),
+        )
+        assert(child !== undefined, 'no span references a parent span in the same result set')
+        return `${child?.operation_name} → parent ${child?.reference_parent_span_id}`
+      })
+
+      await check('RUM resource carries a matching W3C trace id', () => {
+        const traceIds = new Set(traceRows.map((row) => row.trace_id).filter(Boolean))
+        const resource = rumRows.find(
+          (row) => row.type === 'resource' && typeof row._o2_trace_id === 'string' && traceIds.has(row._o2_trace_id),
+        )
+        assert(resource !== undefined, 'no RUM resource trace id matches a server trace id')
+        const serverSpans = traceRows.filter((row) => row.trace_id === resource?._o2_trace_id)
+        assert(
+          serverSpans.some((row) => row.operation_name === 'http.server'),
+          'matching trace has no http.server span',
+        )
+        return `${resource?._o2_trace_id} (${serverSpans.length} spans)`
+      })
+
+      await check('RUM Web Vitals, resources and SPA views', () => {
+        const view = rumRows.find((row) => row.type === 'view' && row.view_first_byte !== undefined)
+        assert(view !== undefined, 'no view event with first_byte')
+        const lcp = rumRows.some((row) => row.type === 'view' && row.view_largest_contentful_paint !== undefined)
+        const cls = rumRows.some((row) => row.type === 'view' && row.view_cumulative_layout_shift !== undefined)
+        const inp = rumRows.some((row) => row.type === 'view' && typeof row.view_inp_us === 'number')
+        const routeChange = rumRows.some((row) => row.type === 'view' && row.view_loading_type === 'route_change')
+        const resources = rumRows.filter((row) => row.type === 'resource')
+        assert(resources.length > 0, 'no RUM resource events')
+        assert(lcp || cls, 'no LCP/CLS field reached OpenObserve')
+        assert(inp, 'no nonzero INP sample reached OpenObserve')
+        assert(
+          !rumRows.some((row) => row.type === 'view' && row.view_inp_us === 0),
+          'a missing interaction was stored as a fake 0 INP sample',
+        )
+        assert(
+          rumRows.some((row) => row.type === 'view' && (row.view_inp_us === null || row.view_inp_us === undefined)),
+          'no interaction-free view stored a null INP',
+        )
+        return `${rumRows.length} RUM rows; lcp=${lcp} inp=${inp} cls=${cls} route_change=${routeChange} resources=${resources.length}`
+      })
+
+      await check('sanitized browser error', () => {
+        const errors = rumRows.filter((row) => row.type === 'error')
+        assert(errors.length > 0, 'no RUM error events reached OpenObserve')
+        assert(
+          !stringifyAll(errors as Array<Record<string, unknown>>).includes(fx.error),
+          'the raw error message leaked into OpenObserve',
+        )
+        return `${errors.length} error event(s): ${errors.map((row) => row.error_type ?? '?').join(',')}`
+      })
+
+      await check('metrics arrived', () => {
+        assert(
+          metricTables.some((stream) => stream.name === TRACE_METRIC_STREAMS.httpServerDurationCount),
+          'no http.server metric stream',
+        )
+        assert(metricRows.length > 0, 'no http.server metric rows')
+        const eventLoop = metricTables.some((stream) => stream.name === TRACE_METRIC_STREAMS.eventLoopDelay)
+        const imageMetrics = metricTables.some(
+          (stream) =>
+            stream.name === TRACE_METRIC_STREAMS.imageExecutionDurationCount ||
+            stream.name === TRACE_METRIC_STREAMS.imageExecutionDurationSum,
+        )
+        assert(imageMetrics, 'no image execution metric stream')
+        assert(imageMetricRows.length > 0, 'no image execution metric rows')
+        const queueMetrics = metricTables.some(
+          (stream) =>
+            stream.name === TRACE_METRIC_STREAMS.imageQueueDurationCount ||
+            stream.name === TRACE_METRIC_STREAMS.imageQueueDurationSum,
+        )
+        assert(queueMetrics, 'no image queue metric stream')
+        assert(queueMetricRows.length > 0, 'no image queue metric rows')
+        return `${metricRows.length} http metric rows; event_loop_delay=${eventLoop}; image/queue metrics=${imageMetrics}/${queueMetrics}`
+      })
+
+      await check('metric rows carry no trace_id/span_id labels', async () => {
+        const rows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT * FROM "${TRACE_METRIC_STREAMS.httpServerDurationCount}" LIMIT 100`,
+          runStart,
+          (result) => result.length > 0,
+        )
+        const keys = new Set<string>()
+        for (const row of rows) {
+          for (const key of Object.keys(row)) {
+            keys.add(key)
+          }
+        }
+        const leaked = [...keys].filter((key) => key === 'trace_id' || key === 'span_id')
+        assert(leaked.length === 0, `metric rows contain forbidden label columns: ${leaked.join(', ')}`)
+        return `${rows.length} metric rows; ${keys.size} columns; no trace_id/span_id (no exemplar channel upstream)`
+      })
+
+      await check('metric streams carry delta increments, not cumulative snapshots', async () => {
+        const countRows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationCount}"`,
+          runStart,
+          (rows) => rows.length > 0,
+        )
+        const sumRows = await waitForRows(
+          ctx,
+          'metrics',
+          `SELECT value FROM "${TRACE_METRIC_STREAMS.imageExecutionDurationSum}"`,
+          runStart,
+          (rows) => rows.length > 0,
+        )
+        const gauge = await search(ctx, {
+          type: 'metrics',
+          sql: `SELECT value FROM "${TRACE_METRIC_STREAMS.eventLoopDelay}"`,
+          startTimeMs: runStart,
+          size: 1000,
+        })
+        const counts = countRows.map((row) => Number(row.value))
+        const sums = sumRows.map((row) => Number(row.value))
+        assertAllPositive(counts, 'image execution count')
+        assertAllPositive(sums, 'image execution sum')
+        assert(counts.length <= 5, `image execution count has ${counts.length} points; looks cumulative`)
+        assert(sums.length <= 5, `image execution sum has ${sums.length} points; looks cumulative`)
+        const totalExecutions = counts.reduce((total, value) => total + value, 0)
+        assert(totalExecutions <= 20, `image execution count total ${totalExecutions}; looks cumulative`)
+        const collectionWindows = (gauge.hits ?? []).length
+        if (collectionWindows >= 2) {
+          assert(
+            counts.length < collectionWindows,
+            `image count points ${counts.length} not fewer than ${collectionWindows} event-loop collections; looks cumulative`,
+          )
+        }
+        return `${counts.length} count / ${sums.length} sum points; ${collectionWindows} collection windows; counts=[${counts.join(',')}]`
+      })
+
+      await check('server logs land in the independent kobato_logs stream', () => {
+        const stream = logStreams.find((entry) => entry.name === LOG_STREAM)
+        assert(stream !== undefined, 'kobato_logs is missing')
+        assert(stream.stream_type === 'logs', `kobato_logs is a ${stream.stream_type} stream, not logs`)
+        const requiredColumns = [
+          'body',
+          'severity',
+          'severity_number',
+          'log_scope',
+          'trace_id',
+          'span_id',
+          'service_name',
+          'service_version',
+          'deployment_environment',
+          'instrumentation_library_name',
+        ]
+        for (const column of requiredColumns) {
+          assert(
+            logRows.some((row) => column in row),
+            `kobato_logs has no projected column ${column}`,
+          )
+        }
+        const severities = [
+          ...new Set(logRows.map((row) => row.severity).filter((value) => value !== undefined)),
+        ].sort()
+        return `${logRows.length} rows in kobato_logs; severities=${severities.join(',')}; ${requiredColumns.length} columns verified`
+      })
+
+      await check('HTTP response log correlates with its http.server span by trace and span id', () => {
+        const serverSpans = new Map(
+          traceRows
+            .filter((row) => row.operation_name === 'http.server')
+            .map((row) => [`${String(row.trace_id)}:${String(row.span_id)}`, row]),
+        )
+        const phrases = new Set(['HTTP request completed', 'HTTP request rejected', 'HTTP request failed'])
+        const correlated = logRows.find(
+          (row) =>
+            row.log_scope === 'http' &&
+            typeof row.body === 'string' &&
+            phrases.has(row.body) &&
+            serverSpans.has(`${String(row.trace_id)}:${String(row.span_id)}`),
+        )
+        assert(correlated !== undefined, 'no HTTP log row shares trace_id AND span_id with an http.server span')
+        const span = serverSpans.get(`${String(correlated?.trace_id)}:${String(correlated?.span_id)}`)!
+        assert(correlated?.service_name === span.service_name, 'log service_name differs from the trace resource')
+        const traceVersion = span.service_service_version ?? span.service_version
+        const traceEnvironment = span.service_deployment_environment ?? span.deployment_environment
+        assert(
+          typeof traceVersion === 'string' && correlated?.service_version === traceVersion,
+          `log service_version ${String(correlated?.service_version)} differs from the trace resource ${String(traceVersion)}`,
+        )
+        assert(
+          correlated?.deployment_environment === traceEnvironment,
+          `log deployment.environment ${String(correlated?.deployment_environment)} differs from the trace resource ${String(traceEnvironment)}`,
+        )
+        assert(correlated?.deployment_environment === 'development', 'log deployment.environment is not development')
+        return `${String(correlated?.trace_id)}/${String(correlated?.span_id)} ${String(correlated?.body)} (${String(correlated?.http_request_method)} ${String(correlated?.http_response_status_code)})`
+      })
+
+      await check('server log rows expose only the closed projected fields', () => {
+        const forbiddenKeys = [
+          /^req$/,
+          /^res$/,
+          /^req_id$/,
+          /^request_id$/,
+          /_headers$/,
+          /^url$/,
+          /^query$/,
+          /^pid$/,
+          /^hostname$/,
+          /^context$/,
+          /^error_message$/,
+          /^error_stack$/,
+          /^error_cause$/,
+          /^msg$/,
+          /^response_time$/,
+          /^http_route$/,
+        ]
+        const keys = new Set<string>()
+        for (const row of logRows) {
+          for (const key of Object.keys(row)) {
+            keys.add(key)
+          }
+        }
+        const leakedKeys = [...keys].filter((key) => forbiddenKeys.some((pattern) => pattern.test(key)))
+        assert(leakedKeys.length === 0, `forbidden log columns: ${leakedKeys.join(', ')}`)
+
+        const phrases = new Set(['HTTP request completed', 'HTTP request rejected', 'HTTP request failed'])
+        for (const row of logRows) {
+          if (row.log_scope === 'http') {
+            assert(
+              typeof row.body === 'string' && phrases.has(row.body),
+              `HTTP log body is not one of the fixed phrases: ${String(row.body)}`,
+            )
+          }
+        }
+
+        const text = stringifyAll(logRows as Array<Record<string, unknown>>)
+        for (const { field, value } of fixtureNeedles(fx)) {
+          assert(!text.includes(value), `fixture leaked into server logs: ${field}`)
+        }
+        return `${logRows.length} rows / ${keys.size} columns; no request/response/URL/query/pid/hostname/context/error columns or fixture values`
+      })
+
+      await check('retention is 1 day on every relevant stream (dev tooling policy)', async () => {
+        const first = await applyRetention(ctx)
+        assert(first.streams.length > 0, 'no relevant streams found')
+        assert(
+          first.streams.some((stream) => stream.name === LOG_STREAM),
+          `${LOG_STREAM} is missing from the retention set`,
+        )
+        const converged = await applyRetention(ctx)
+        assert(converged.applied === 0, `retention did not converge: ${converged.applied} stream(s) still wrong`)
+        const wrong = converged.streams.filter((stream) => stream.retention !== RETENTION_DAYS)
+        assert(wrong.length === 0, `retention still not 1 day: ${wrong.map((stream) => stream.name).join(', ')}`)
+        return `${converged.streams.length} streams at 1 day (first pass fixed ${first.applied})`
+      })
+
+      await check('unknown RUM fields are deleted by default (fail-closed)', async () => {
+        const rows = await waitForRows(
+          ctx,
+          'logs',
+          `SELECT * FROM "_rumdata" WHERE view_id = '${privacyProbe.viewId}' LIMIT 10`,
+          runStart,
+          (result) => result.length > 0,
+        )
+        assert(rows.length === 1, `expected one probe row, found ${rows.length}`)
+        const row = rows[0]!
+        assert(!('unknown_secret_field' in row), 'unknown_secret_field survived')
+        assert(!('context_free_form' in row), 'context_free_form survived')
+        assert(!('ip' in row), 'ip survived')
+        assert(!('user_agent_os_major' in row), 'user_agent_os_major survived')
+        assert(row.view_largest_contentful_paint === 2_000_000, 'safe Web Vital was dropped')
+        assert(row.view_inp_us === 40_000, `INP was ${String(row.view_inp_us)}, expected 40000us`)
+        assert(row._o2_trace_id === privacyProbe.traceId, 'trace id was dropped')
+        const text = JSON.stringify(row)
+        assert(!text.includes(fx.search), 'unknown-field fixture leaked')
+        assert(!text.includes(fx.sqlValue), 'free-form fixture leaked')
+        return `unknown/free-form/ip/user-agent deleted; vitals and _o2_trace_id kept; INP=${String(row.view_inp_us)}us`
+      })
+
+      await check('dashboard duration units convert synthetic ns values to µs', async () => {
+        const vitals = await syntheticPanelRow(ctx, 'overview', 'ov-vitals', privacyProbe.applicationId, runStart)
+        assert(Math.abs(Number(vitals.lcp_us) - 2000) < 0.01, `ov-vitals LCP ${String(vitals.lcp_us)} != 2000us`)
+        assert(Math.abs(Number(vitals.inp_us) - 40_000) < 0.01, `ov-vitals INP ${String(vitals.inp_us)} != 40000us`)
+        assert(Math.abs(Number(vitals.cls) - 0.25) < 0.001, `ov-vitals CLS ${String(vitals.cls)} != 0.25`)
+        const ttfb = await syntheticPanelRow(ctx, 'overview', 'ov-ttfb', privacyProbe.applicationId, runStart)
+        assert(Math.abs(Number(ttfb.ttfb_us) - 1000) < 0.01, `ov-ttfb ${String(ttfb.ttfb_us)} != 1000us`)
+        const browserVitals = await syntheticPanelRow(ctx, 'browser', 'br-vitals', privacyProbe.applicationId, runStart)
+        assert(
+          Math.abs(Number(browserVitals.lcp_us) - 2000) < 0.01 && Math.abs(Number(browserVitals.ttfb_us) - 1000) < 0.01,
+          'br-vitals units are not µs',
+        )
+        const views = await syntheticPanelRow(ctx, 'browser', 'br-views', privacyProbe.applicationId, runStart)
+        assert(
+          Math.abs(Number(views.avg_loading_us) - 3000) < 0.01,
+          `br-views loading ${String(views.avg_loading_us)} != 3000us`,
+        )
+        return 'LCP 2000us, TTFB 1000us, INP 40000us, loading 3000us'
+      })
+
+      await check('RUM privacy pipeline is installed and enabled', async () => {
+        const functions = await o2Json<{ list?: Array<{ name?: string }> }>(ctx, '/functions')
+        assert(
+          (functions.list ?? []).some((entry) => entry.name === RUM_PRIVACY_FUNCTION_NAME),
+          'privacy function missing',
+        )
+        const pipelines = await o2Json<{ list?: Array<{ name?: string; enabled?: boolean }> }>(ctx, '/pipelines')
+        const pipeline = (pipelines.list ?? []).find((entry) => entry.name === RUM_PRIVACY_PIPELINE_NAME)
+        assert(pipeline !== undefined, 'privacy pipeline missing')
+        assert(pipeline?.enabled !== false, 'privacy pipeline is disabled')
+        const forbidden = await scanForbiddenFields(ctx, runStart)
+        assert(forbidden.length === 0, `forbidden RUM fields stored: ${forbidden.join(', ')}`)
+        return 'no ip/geo detail/UA version/device/usr/account/context/request/response fields (coarse geo + UA family allowlisted)'
+      })
+
+      await check('dashboard imports resolve', async () => {
+        const dashboards = await listDashboards(ctx)
+        for (const title of ['Kobato — Overview', 'Kobato — Server', 'Kobato — Browser', 'Kobato — Correlation']) {
+          assert(
+            dashboards.some((dashboard) => dashboard.title === title),
+            `missing dashboard ${title}`,
+          )
+        }
+        return `${dashboards.length} dashboards`
+      })
+
+      await check('dashboard panel SQL runs against this smoke data', async () => {
+        const files = ['overview', 'server', 'browser', 'correlation']
+        const required = new Set([
+          'ov-requests',
+          'ov-latency',
+          'ov-vitals',
+          'ov-ttfb',
+          'sv-ssr',
+          'sv-orpc',
+          'sv-db',
+          'sv-cache',
+          'sv-outbound',
+          'sv-image-queue',
+          'sv-image-exec',
+          'br-views',
+          'br-vitals',
+          'br-errors',
+          'co-spans',
+          'co-rum-trace',
+          'co-logs',
+          'co-slow-requests',
+          'sv-log-severity',
+          'sv-log-scope',
+        ])
+        const allowedEmpty = new Set(['ov-errors', 'sv-outbound'])
+        const failures: string[] = []
+        let ran = 0
+        let withRows = 0
+        const zeroRows: string[] = []
+        for (const file of files) {
+          const body = unsafeCast<{
+            tabs: Array<{
+              panels: Array<{ id: string; queries: Array<{ query: string; fields: { stream_type: string } }> }>
+            }>
+          }>(JSON.parse(await readFile(observabilityDashboardPath(`${file}.json`), 'utf-8')))
+          for (const panel of body.tabs.flatMap((tab) => tab.panels)) {
+            const query = panel.queries[0]
+            if (query === undefined) {
+              continue
+            }
+            const type =
+              query.fields.stream_type === 'traces'
+                ? 'traces'
+                : query.fields.stream_type === 'metrics'
+                  ? 'metrics'
+                  : 'logs'
+            try {
+              let result = await search(ctx, {
+                type,
+                sql: query.query,
+                startTimeMs: runStart,
+                size: 100,
+              })
+              if ((result.hits ?? []).length === 0 && required.has(panel.id) && !allowedEmpty.has(panel.id)) {
+                await sleep(1500)
+                result = await search(ctx, { type, sql: query.query, startTimeMs: runStart, size: 100 })
+              }
+              ran += 1
+              if ((result.hits ?? []).length > 0) {
+                withRows += 1
+              } else {
+                zeroRows.push(panel.id)
+                if (required.has(panel.id) && !allowedEmpty.has(panel.id)) {
+                  failures.push(`${panel.id}: zero rows`)
+                }
+              }
+            } catch (error) {
+              failures.push(`${panel.id}: ${error instanceof Error ? error.message : String(error)}`)
+            }
+          }
+        }
+        assert(failures.length === 0, failures.join('; '))
+        return `${ran} panel queries ran, ${withRows} returned rows${zeroRows.length === 0 ? '' : ` (zero: ${zeroRows.join(', ')})`}`
+      })
+
+      await check('image histogram _sum panels total milliseconds, not averages', async () => {
+        const queue = await panelRow(ctx, 'server', 'sv-image-queue', runStart)
+        const execution = await panelRow(ctx, 'server', 'sv-image-exec', runStart)
+        assert('total_queue_ms' in queue, 'queue panel did not alias sum(value) AS total_queue_ms')
+        assert('total_execution_ms' in execution, 'execution panel did not alias sum(value) AS total_execution_ms')
+        const queueTotal = Number(queue.total_queue_ms)
+        const executionTotal = Number(execution.total_execution_ms)
+        assert(Number.isFinite(queueTotal) && queueTotal >= 0, `queue total is ${String(queue.total_queue_ms)}`)
+        assert(
+          Number.isFinite(executionTotal) && executionTotal > 0,
+          `execution total is ${String(execution.total_execution_ms)}, expected > 0ms`,
+        )
+        return `queue total ${queueTotal}ms (DEV inline 0), execution total ${executionTotal}ms`
+      })
+
+      await check('forbidden fixtures absent from traces, metrics and RUM', async () => {
+        const haystacks: string[] = [stringifyAll(traceRows)]
+        haystacks.push(stringifyAll(rumRows))
+        for (const stream of metricTables) {
+          try {
+            const result = await search(ctx, {
+              type: 'metrics',
+              sql: `SELECT * FROM "${stream.name}" LIMIT 1000`,
+              startTimeMs: runStart,
+              size: 1000,
+            })
+            haystacks.push(stringifyAll(result.hits ?? []))
+          } catch {}
+        }
+        for (const { field, value } of fixtureNeedles(fx)) {
+          for (const haystack of haystacks) {
+            assert(!haystack.includes(value), `fixture leaked: ${field}`)
+          }
+        }
+        return 'all fixture fields absent (admin credentials, slug, title, search, SQL, raw URL, error)'
+      })
+
+      await check('browser console produced no unexpected error', () => {
+        const unexpected = consoleErrors.filter(
+          (line) =>
+            !line.includes('smoke-secret-error') &&
+            !line.includes('status of 404') &&
+            !/127\.0\.0\.1(?::\d+)?\/images\//.test(line) &&
+            !/127\.0\.0\.1(?::\d+)?\/storage\//.test(line),
+        )
+        if (unexpected.length > 0) {
+          warn(`failed resources: ${failedResources.join(' | ').slice(0, 1000)}`)
+        }
+        assert(unexpected.length === 0, unexpected.join(' | ').slice(0, 500))
+        return `${consoleErrors.length} expected console error(s)`
+      })
+
+      log('')
+      log('== failure isolation ==')
+
+      const outageStart = Date.now()
+      await check('site keeps serving while OpenObserve is down', async () => {
+        docker(['stop', state.containerName])
+        await sleep(1000)
+        const durations: number[] = []
+        for (let index = 0; index < 30; index += 1) {
+          const started = Date.now()
+          const res = await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+          durations.push(Date.now() - started)
+          assert(res.status < 500, `request ${index} returned ${res.status}`)
+        }
+        const max = Math.max(...durations)
+        assert(max < 3000, `a request took ${max}ms while OpenObserve was down`)
+        return `30 requests, max ${max}ms`
+      })
+
+      await check('telemetry queue stays bounded during the outage', async () => {
+        const pid = server?.child.pid
+        assert(pid !== undefined, 'DEV server pid unavailable')
+        const before = await processTreeRssKb(pid)
+        for (let index = 0; index < 200; index += 1) {
+          await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+        }
+        const after = await processTreeRssKb(pid)
+        const growthMb = Math.max(0, after - before) / 1024
+        assert(growthMb < 150, `RSS grew by ${growthMb.toFixed(1)} MB during 200 requests`)
+        return `process tree RSS ${((after - before) / 1024).toFixed(1)} MB delta over 200 requests`
+      })
+
+      await check('DEV server shuts down cleanly while OpenObserve is down', async () => {
+        assert(server !== null, 'DEV server is not running')
+        const started = Date.now()
+        await stopDevServerOrFail(server)
+        server = null
+        return `stopped in ${Date.now() - started}ms`
+      })
+
+      const o2RestartAt = Date.now()
+      await check('OpenObserve restart accepts only new traces and logs', async () => {
+        await restartOpenObserve(state)
+        server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
+        await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+        const after = (await waitForRows(
+          ctx,
+          'traces',
+          `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${o2RestartAt * 1000} LIMIT 200`,
+          o2RestartAt,
+          (rows) => rows.length > 0,
+        )) as TraceRow[]
+        const outageWindow = (await search(ctx, {
+          type: 'traces',
+          sql: `SELECT * FROM "default" WHERE service_name = 'kobato' AND start_time >= ${outageStart * 1000} AND start_time < ${o2RestartAt * 1000} LIMIT 1000`,
+          startTimeMs: outageStart,
+          endTimeMs: o2RestartAt,
+          size: 1000,
+        })) as { hits?: TraceRow[] }
+        assert(after.length > 0, 'no new trace arrived after the restart')
+        assert(
+          (outageWindow.hits ?? []).length === 0,
+          `${outageWindow.hits?.length ?? 0} outage-window spans were replayed after restart`,
+        )
+
+        const logsAfter = (await waitForRows(
+          ctx,
+          'logs',
+          `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${o2RestartAt * 1000} LIMIT 200`,
+          o2RestartAt,
+          (rows) => rows.length > 0,
+        )) as LogRow[]
+        const outageLogs = (await search(ctx, {
+          type: 'logs',
+          sql: `SELECT * FROM "${LOG_STREAM}" WHERE service_name = 'kobato' AND _timestamp >= ${outageStart * 1000} AND _timestamp < ${o2RestartAt * 1000} LIMIT 1000`,
+          startTimeMs: outageStart,
+          endTimeMs: o2RestartAt,
+          size: 1000,
+        })) as { hits?: LogRow[] }
+        assert(logsAfter.length > 0, 'no new server log arrived after the restart')
+        assert(
+          (outageLogs.hits ?? []).length === 0,
+          `${outageLogs.hits?.length ?? 0} outage-window log rows were replayed after restart`,
+        )
+        return `${after.length} new spans, ${logsAfter.length} new log rows; ${outageWindow.hits?.length ?? 0} spans / ${outageLogs.hits?.length ?? 0} logs replayed`
+      })
+
+      await check('frontend RUM is withheld when OpenObserve is unavailable at startup', async () => {
+        docker(['stop', state.containerName])
+        assert(server !== null, 'DEV server is not running')
+        await stopDevServerOrFail(server)
+        server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
+        const res = await fetch(origin, { signal: AbortSignal.timeout(10_000) })
+        assert(res.ok, `public page returned ${res.status} while O2 was offline`)
+        const html = await res.text()
+        assert(!html.includes('clientToken'), 'frontend RUM bootstrap leaked while O2 was offline')
+        assert(!html.includes('o2-api-key'), 'RUM intake marker leaked while O2 was offline')
+        const csp = res.headers.get('content-security-policy') ?? ''
+        assert(!csp.includes(state.endpoint), 'connect-src kept the O2 origin without a verified gate')
+        const relay = await fetch(`${origin}/api/rum/intake/rum/v1/${state.organization}/rum?o2-api-key=kobato-relay`, {
+          method: 'POST',
+          headers: { 'content-type': 'text/plain;charset=UTF-8' },
+          body: '{}',
+          signal: AbortSignal.timeout(10_000),
+        })
+        assert(relay.status === 404, `the intake relay answered ${relay.status} while O2 was offline`)
+        return 'server served normally; no frontend bootstrap/CSP RUM origin; relay closed'
+      })
+
+      await check('running pipeline tamper stops an open browser and restore resumes it', async () => {
+        assert(server !== null, 'DEV server is not running')
+        assert(browser !== null, 'browser is not running')
+        await restartOpenObserve(state)
+        await waitForRumStatus(origin, true, 30_000)
+        const openPage = browser.contexts()[0]?.pages()[0] ?? null
+        assert(openPage !== null, 'open browser page unavailable')
+        await openPage.goto(`${origin}/editor/post/${staged.post.id}`, { waitUntil: 'networkidle' })
+        const unsavedInput = openPage.locator('input[aria-label*="标题"], input[aria-label*="title"]').first()
+        await unsavedInput.waitFor({ state: 'visible', timeout: 20_000 })
+        const unsavedMarker = `unsaved-rum-${suffix}-${Date.now().toString(36)}`
+        await unsavedInput.fill(unsavedMarker)
+        const unsavedBefore = await unsavedInput.inputValue()
+        const documentToken = await openPage.evaluate(() => {
+          const token = crypto.randomUUID()
+          Reflect.set(window, '__kobatoSmokeDocumentToken', token)
+          return token
+        })
+        await openPage.waitForTimeout(2000)
+
+        const verificationCtx = o2Context(state)
+        await upsertFunction(verificationCtx, {
+          name: RUM_PRIVACY_FUNCTION_NAME,
+          function: '# tampered allowlist — preserve fields, invalid stored hash\n. = .',
+          transType: 0,
+        })
+        await waitForRumStatus(origin, false, 30_000)
+        const stoppedAt = Date.now()
+        await waitForBrowserRumConsent(openPage, 'not-granted', 30_000)
+        const quiescence = await waitForRumQuiescence(ctx, stoppedAt, 60_000)
+        await sleep(5000)
+        const afterQuiesce = await readRumRowsSince(ctx, stoppedAt)
+        assert(
+          rumRowSignature(afterQuiesce) === quiescence.signature,
+          `RUM rows arrived after quiescence (${quiescence.signature} → ${rumRowSignature(afterQuiesce)})`,
+        )
+
+        const restore = await callE2eRpc<{ provisionedFingerprint: string }>(
+          staged.session.client,
+          '/admin/observability/provision',
+          {},
+          staged.session.csrfToken,
+        )
+        assert(restore.status === 200, `provision restore failed (${restore.status})`)
+        assert(restore.json.provisionedFingerprint !== '', 'provision restore returned no fingerprint')
+        await waitForRumStatus(origin, true, 30_000)
+        await waitForBrowserRumConsent(openPage, 'granted', 30_000)
+        const rumState = await openPage.evaluate(() => {
+          const state: unknown = Reflect.get(window, Symbol.for('kobato.rum.runtime'))
+          if (state === undefined || state === null) {
+            return null
+          }
+          const status: unknown = Reflect.get(state, 'status')
+          const consent: unknown = Reflect.get(state, 'consent')
+          const polling: boolean = Reflect.get(state, 'pollTimer') !== null
+          const revoked: unknown = Reflect.get(state, 'revokedByGate')
+          return { status, consent, polling, revoked }
+        })
+        const sameDocument = await openPage.evaluate(
+          (token) => Reflect.get(window, '__kobatoSmokeDocumentToken') === token,
+          documentToken,
+        )
+        assert(sameDocument, 'RUM recovery reloaded or navigated the open editor document')
+        assert(
+          openPage.url().includes(`/editor/post/${staged.post.id}`),
+          `RUM recovery changed the open editor URL to ${openPage.url()}`,
+        )
+        const unsavedAfter = await unsavedInput.inputValue()
+        assert(
+          unsavedAfter === unsavedBefore,
+          `RUM recovery changed unsaved editor input (${JSON.stringify(unsavedBefore)} → ${JSON.stringify(unsavedAfter)})`,
+        )
+
+        const afterRestore = await waitForRows(
+          ctx,
+          'logs',
+          `SELECT * FROM "_rumdata" WHERE _timestamp >= ${quiescence.quiescedAt * 1000} AND type = 'view' LIMIT 1000`,
+          quiescence.quiescedAt,
+          (rows) =>
+            rows.some(
+              (row) =>
+                row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
+            ),
+          60_000,
+        )
+        const resumedEditorView = afterRestore.find(
+          (row) =>
+            row.type === 'view' && typeof row.view_name === 'string' && row.view_name.startsWith('routes/editor'),
+        )
+        assert(
+          resumedEditorView !== undefined,
+          `open browser did not resume RUM after restore without navigation (state=${JSON.stringify(rumState)})`,
+        )
+        return `quiesced (${quiescence.signature}); same-document startView resumed editor RUM without navigation (${JSON.stringify(rumState)})`
+      })
+
+      await check('telemetry on/off overhead comparison recorded', async () => {
+        await saveObservabilitySettings(staged.session, { enabled: false })
+        await waitForRuntimePhase(staged.session, 'disabled')
+        await waitForRumStatus(origin, false, 30_000)
+        await fetch(origin).then((res) => res.text())
+        const offServerSamples = await measureServerRequests(origin, 5)
+        assert(browser !== null, 'browser is not running')
+        const offContext = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 } })
+        const offWarmup = await offContext.newPage()
+        await offWarmup.goto(origin, { waitUntil: 'load' })
+        await offWarmup.close()
+        const offBrowserSamples = await measureBrowserNavigation(offContext, origin, 3)
+        await offContext.close()
+
+        await saveObservabilitySettings(staged.session, { enabled: true })
+        await waitForRuntimePhase(staged.session, 'running')
+        await waitForRumStatus(origin, true, 60_000)
+
+        const round = (values: number[]) => values.map((value) => Math.round(value * 10) / 10)
+        const onServerMedian = median(onServerSamples)
+        const offServerMedian = median(offServerSamples)
+        const onNavMedian = median(onBrowserSamples.map((sample) => sample.navigationMs))
+        const offNavMedian = median(offBrowserSamples.map((sample) => sample.navigationMs))
+        const onLcpMedian = median(onBrowserSamples.map((sample) => sample.lcpMs))
+        const offLcpMedian = median(offBrowserSamples.map((sample) => sample.lcpMs))
+        log(`    server on=${JSON.stringify(round(onServerSamples))} off=${JSON.stringify(round(offServerSamples))}`)
+        log(
+          `    browser nav on=${JSON.stringify(round(onBrowserSamples.map((s) => s.navigationMs)))} off=${JSON.stringify(round(offBrowserSamples.map((s) => s.navigationMs)))}`,
+        )
+        log(
+          `    browser lcp on=${JSON.stringify(round(onBrowserSamples.map((s) => s.lcpMs)))} off=${JSON.stringify(round(offBrowserSamples.map((s) => s.lcpMs)))}`,
+        )
+        assert(onServerSamples.length === 5 && offServerSamples.length === 5, 'server sample count mismatch')
+        assert(onBrowserSamples.length === 3 && offBrowserSamples.length === 3, 'browser sample count mismatch')
+        return `server ${onServerMedian.toFixed(1)}→${offServerMedian.toFixed(1)}ms; nav ${onNavMedian.toFixed(1)}→${offNavMedian.toFixed(1)}ms; lcp ${onLcpMedian.toFixed(1)}→${offLcpMedian.toFixed(1)}ms (5 server / 3 browser samples each)`
+      })
+    },
+  })
+
+  if (keep || failed()) {
+    warn(
+      `kept diagnostics in ${tempRoot}; OpenObserve container ${state.containerName} and volume ${state.volumeName} were kept`,
+    )
   }
 }
 
 try {
   await main()
 } catch (error) {
-  warn(error instanceof Error ? error.message : String(error))
+  warn(errorMessage(error))
   process.exitCode = 1
 }

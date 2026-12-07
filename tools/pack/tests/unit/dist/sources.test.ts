@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { parseReleaseSources } from '@kobato/pack/dist/sources'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { join } from 'node:path'
@@ -8,14 +7,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function expectUsageError(argv: string[]): void {
-  const exit = vi.spyOn(process, 'exit').mockImplementation(
-    unsafeCast<(code?: string | number | null) => never>(() => {
-      throw new Error('process.exit')
-    }),
-  )
-  expect(() => parseReleaseSources(argv)).toThrow('process.exit')
-  expect(exit).toHaveBeenCalledWith(1)
+function expectUsageError(argv: string[], message: string): void {
+  const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+    throw new Error('process.exit')
+  })
+  expect(() => parseReleaseSources(argv)).toThrow(message)
+  expect(exit).not.toHaveBeenCalled()
 }
 
 describe('dist/sources — parseReleaseSources', () => {
@@ -46,7 +43,7 @@ describe('dist/sources — parseReleaseSources', () => {
   })
 
   it('refuses a lone positional and a valueless --external', () => {
-    expectUsageError(['only-one'])
-    expectUsageError(['--external'])
+    expectUsageError(['only-one'], 'pass both or neither')
+    expectUsageError(['--external'], '--external needs a value')
   })
 })

@@ -267,9 +267,9 @@ describe('instance/smoke-suite — runSmokeSuite', () => {
       },
     })
     expect(stopped).toEqual(['second', 'first'])
-    expect(existsSync(root)).toBe(false)
+    expect(lines).toEqual(['stop failed — first stop exploded', '\nunit smoke: 1/1 checks passed'])
     expect(process.exitCode).toBe(exitCodeAtStart)
-    expect(lines).toEqual(['\nunit smoke: 1/1 checks passed'])
+    expect(existsSync(root)).toBe(false)
   })
 
   it('writes no keep line with a null temp root when every check passed', async () => {

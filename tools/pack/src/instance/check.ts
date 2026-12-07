@@ -1,3 +1,5 @@
+import { errorMessage } from '@kobato/pack/instance/process'
+
 export interface CheckResult {
   name: string
   ok: boolean
@@ -23,7 +25,7 @@ export function createCheckRunner({ results, write }: CheckRunnerOptions): Check
       write(`  PASS  ${name}${detail === '' ? '' : ` — ${detail}`}`)
       return true
     } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error)
+      const detail = errorMessage(error)
       results.push({ name, ok: false, detail })
       write(`  FAIL  ${name} — ${detail}`)
       return false

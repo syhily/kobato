@@ -16,7 +16,7 @@ import {
 } from '@kobato/pack/dist/paths'
 import { stagePayload } from '@kobato/pack/dist/payload'
 import { writeTarGz } from '@kobato/pack/dist/tarball'
-import { fail, writeLine } from '@kobato/pack/instance/process'
+import { fail, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { RELEASE_LAYOUT, releaseName, releaseTarget } from '@kobato/server/infra/distribution/layout'
 import { REPO_ROOT } from '@kobato/test/repo-root'
@@ -126,4 +126,4 @@ async function main(): Promise<void> {
   }
 }
 
-await main()
+await runEntry(main)

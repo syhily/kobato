@@ -9,6 +9,7 @@ import {
   fail,
   fetchManual,
   pickFreePort,
+  runEntry,
   scrubbedParentEnv,
   sleep,
   writeLine,
@@ -572,4 +573,4 @@ async function main() {
   }
 }
 
-await main()
+await runEntry(main)
