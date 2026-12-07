@@ -21,9 +21,11 @@ describe('repo-imports', () => {
     expect(importDeclarations('export const load = (name: string) => import(`./locales/${name}`)')).toEqual([])
     expect(importDeclarations("export const loadTheme = () => import('themes/dark', { async: true })")).toEqual([
       {
+        kind: 'dynamic',
         specifier: 'themes/dark',
         value: true,
         typeOnly: false,
+        bindings: [],
         clause: null,
         text: "import('themes/dark', { async: true })",
       },
@@ -34,6 +36,9 @@ describe('repo-imports', () => {
 describe('importDeclarations', () => {
   const kinds = (source: string): string[] =>
     importDeclarations(source).map(({ specifier, typeOnly }) => `${specifier} ${typeOnly ? 'type' : 'value'}`)
+
+  const forms = (source: string): string[] =>
+    importDeclarations(source).map(({ specifier, kind }) => `${specifier} ${kind}`)
 
   it('classifies static, side-effect, dynamic, and re-export occurrences by kind', () => {
     const source = [
@@ -63,6 +68,155 @@ describe('importDeclarations', () => {
       'star-named value',
       'type-re-export type',
       'type-star-export type',
+    ])
+  })
+
+  it('reports kind for every import form including the vitest mock calls', () => {
+    const source = [
+      "import binding from 'static-default'",
+      "import { named } from 'static-named'",
+      "import type T from 'static-type-default'",
+      "import 'side-effect'",
+      "const load = () => import('dynamic')",
+      "export { reexported } from 're-export'",
+      "export * from 're-export-star'",
+      "export * as namedStar from 're-export-star-named'",
+      "export type { TypeExport } from 're-export-type'",
+      "export type * from 're-export-type-star'",
+      "vi.mock('mocked', () => ({}))",
+      "vi.doMock('do-mocked', () => ({}))",
+      "vi.unmock('unmocked')",
+      "vi.doUnmock('do-unmocked')",
+    ].join('\n')
+    expect(forms(source)).toEqual([
+      'static-default static',
+      'static-named static',
+      'static-type-default static',
+      'side-effect side-effect',
+      'dynamic dynamic',
+      're-export re-export',
+      're-export-star re-export',
+      're-export-star-named re-export',
+      're-export-type re-export',
+      're-export-type-star re-export',
+      'mocked mock',
+      'do-mocked mock',
+      'unmocked mock',
+      'do-unmocked mock',
+    ])
+  })
+
+  it('extracts clause bindings in clause order', () => {
+    const bindingsOf = (source: string): readonly string[] => importDeclarations(source)[0]!.bindings
+    expect(bindingsOf("import single from 'x'")).toEqual(['single'])
+    expect(bindingsOf("import * as ns from 'x'")).toEqual(['ns'])
+    expect(bindingsOf("import { a, b } from 'x'")).toEqual(['a', 'b'])
+    expect(bindingsOf("import { a as b } from 'x'")).toEqual(['b'])
+    expect(bindingsOf("import { 'string-name' as sn } from 'x'")).toEqual(['sn'])
+    expect(bindingsOf("import { type A } from 'x'")).toEqual(['A'])
+    expect(bindingsOf("import { type A as B } from 'x'")).toEqual(['B'])
+    expect(bindingsOf("import type Default from 'x'")).toEqual(['Default'])
+    expect(bindingsOf("import type * as types from 'x'")).toEqual(['types'])
+    expect(bindingsOf("import d, { y } from 'x'")).toEqual(['d', 'y'])
+    expect(bindingsOf("import d, * as ns from 'x'")).toEqual(['d', 'ns'])
+    expect(bindingsOf("import binding, { type A, b as c } from 'x'")).toEqual(['binding', 'A', 'c'])
+    expect(bindingsOf("import {} from 'x'")).toEqual([])
+    expect(bindingsOf("import { 'a as b' as c } from 'x'")).toEqual(['c'])
+    expect(bindingsOf("import { type 'a,b' as T } from 'x'")).toEqual(['T'])
+    expect(kinds("import { type 'a,b' as T } from 'x'")).toEqual(['x type'])
+    expect(importDeclarations("import {\n  alpha,\n  beta,\n} from 'multi'")[0]!.bindings).toEqual(['alpha', 'beta'])
+  })
+
+  it('leaves bindings empty for side-effect, dynamic, re-export, and mock occurrences', () => {
+    expect(importDeclarations("import 'side'")[0]!.bindings).toEqual([])
+    expect(importDeclarations("const m = () => import('dynamic')")[0]!.bindings).toEqual([])
+    expect(importDeclarations("export { x } from 're-export'")[0]!.bindings).toEqual([])
+    const starNamed = importDeclarations("export * as ns from 'x'")[0]!
+    expect(starNamed.kind).toBe('re-export')
+    expect(starNamed.bindings).toEqual([])
+    expect(importDeclarations("vi.mock('mocked', () => ({}))")[0]!.bindings).toEqual([])
+  })
+
+  it('reads a plain template literal specifier but refuses an interpolated one', () => {
+    expect(forms('const loadTheme = () => import(`themes/dark`)')).toEqual(['themes/dark dynamic'])
+    expect(forms('import { a } from `from-template`')).toEqual(['from-template static'])
+    expect(forms('import `side-template`')).toEqual(['side-template side-effect'])
+    expect(forms('vi.mock(`template-mocked`, () => ({}))')).toEqual(['template-mocked mock'])
+    expect(importDeclarations('const load = (base: string) => import(`${base}/tail`)')).toEqual([])
+    expect(importDeclarations('vi.mock(`part-${suffix}`, factory)')).toEqual([])
+  })
+
+  it('reports vitest module mocks across quote styles and import expressions', () => {
+    expect(forms("vi.mock('single', () => ({}))")).toEqual(['single mock'])
+    expect(forms('vi.mock("double", () => ({}))')).toEqual(['double mock'])
+    expect(forms('vi.mock(`backtick`, () => ({}))')).toEqual(['backtick mock'])
+    expect(forms("vi.doMock('do-mocked', () => ({}))")).toEqual(['do-mocked mock'])
+    expect(forms("vi.unmock('unmocked')")).toEqual(['unmocked mock'])
+    expect(forms("vi.doUnmock('do-unmocked')")).toEqual(['do-unmocked mock'])
+    expect(forms("vi.mock(import('wrapped'), () => ({}))")).toEqual(['wrapped mock', 'wrapped dynamic'])
+    expect(forms("vi.mock(await import('awaited'), () => ({}))")).toEqual(['awaited mock', 'awaited dynamic'])
+  })
+
+  it('gives mock occurrences value facts and a text spanning through the first argument', () => {
+    const direct = importDeclarations("vi.mock('direct', factory)")[0]!
+    expect(direct.kind).toBe('mock')
+    expect(direct.specifier).toBe('direct')
+    expect(direct.value).toBe(true)
+    expect(direct.typeOnly).toBe(false)
+    expect(direct.bindings).toEqual([])
+    expect(direct.clause).toBeNull()
+    expect(direct.text).toBe("vi.mock('direct'")
+    const expression = importDeclarations("vi.doMock(await import('lazy'), factory)")[0]!
+    expect(expression.kind).toBe('mock')
+    expect(expression.specifier).toBe('lazy')
+    expect(expression.text).toBe("vi.doMock(await import('lazy')")
+    const template = importDeclarations('vi.unmock(`template`)')[0]!
+    expect(template.text).toBe('vi.unmock(`template`')
+  })
+
+  it('requires the mock literal to fill the whole first argument', () => {
+    expect(importDeclarations('vi.mock(path, factory)')).toEqual([])
+    expect(importDeclarations("vi.mock('a' + b, factory)")).toEqual([])
+    expect(importDeclarations("vi.mock('a' as string, factory)")).toEqual([])
+    expect(importDeclarations("vi.mock('a' satisfies string, factory)")).toEqual([])
+    expect(forms("vi.doMock(import('a', { with: { type: 'json' } }), factory)")).toEqual(['a dynamic'])
+  })
+
+  it('accepts whitespace and newlines between vi and the mock method', () => {
+    expect(forms(['vi', "  .mock('spread', factory)"].join('\n'))).toEqual(['spread mock'])
+    expect(forms('vi .unmock("spaced")')).toEqual(['spaced mock'])
+  })
+
+  it('reports a multi-line mock call', () => {
+    const multiline = ['vi.mock(', "  'multi-line',", '  factory,', ')'].join('\n')
+    const occurrence = importDeclarations(multiline)[0]!
+    expect(occurrence.kind).toBe('mock')
+    expect(occurrence.specifier).toBe('multi-line')
+    expect(occurrence.text).toBe("vi.mock(\n  'multi-line'")
+  })
+
+  it('never reports a mock inside a regex literal', () => {
+    expect(importDeclarations("const d = /vi\\.mock\\('x'\\)/")).toEqual([])
+  })
+
+  it('keeps dynamic import text whole across option objects, empty strings, and nested braces', () => {
+    const emptyString = importDeclarations("import('x', { a: '' })")[0]!
+    expect(emptyString.kind).toBe('dynamic')
+    expect(emptyString.text).toBe("import('x', { a: '' })")
+    const attributes = importDeclarations("import('x', { with: { type: 'json' } })")[0]!
+    expect(attributes.kind).toBe('dynamic')
+    expect(attributes.text).toBe("import('x', { with: { type: 'json' } })")
+  })
+
+  it('never reports a mock for other vi calls, string data, or comments', () => {
+    expect(importDeclarations("const m = await vi.importActual('actual')")).toEqual([])
+    expect(importDeclarations('const spy = vi.mocked(fn)')).toEqual([])
+    expect(importDeclarations("vi.mock(join('a', 'b'), factory)")).toEqual([])
+    expect(importDeclarations('const source = "vi.mock(\'stringed\', () => ({}))"')).toEqual([])
+    expect(importDeclarations("const templated = `vi.mock('templated', () => ({}))`")).toEqual([])
+    expect(importDeclarations("// vi.mock('commented', () => ({}))")).toEqual([])
+    expect(importDeclarations("/* vi.doMock('blocked', () => ({})) */\nimport 'kept'")).toEqual([
+      expect.objectContaining({ specifier: 'kept', kind: 'side-effect' }),
     ])
   })
 
