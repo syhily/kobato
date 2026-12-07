@@ -63,10 +63,6 @@ const FIXTURE_NODES = [pickerWidget.node, manualPickerWidget.node, pickerlessWid
 
 const COMPOSER_NODES = [...TEST_COMPOSER_NODES, ...FIXTURE_NODES]
 
-const CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK = CORE_PLUGINS.filter(
-  (entry) => entry.key !== 'card-picker-host',
-)
-
 type FixtureCard = typeof pickerWidget | typeof manualPickerWidget | typeof pickerlessWidget
 
 async function appendFixtureCard(
@@ -216,10 +212,7 @@ describe('CardPickerHostPlugin', () => {
 
 describe('autoOpenOnInsert', () => {
   async function mountRegistrar() {
-    const kit = await renderInComposer({
-      nodes: COMPOSER_NODES,
-      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
-    })
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
     await tick()
     return kit
   }
@@ -248,6 +241,24 @@ describe('autoOpenOnInsert', () => {
     kit.editor.getEditorState().read(() => {
       expect($getNodeByKey(request?.nodeKey ?? '')?.getType()).toBe('pickerWidget')
     })
+  })
+
+  it('keeps the same-tick insert request alive — the picker dialog stays in the document', async () => {
+    const kit = await mountRegistrar()
+    await seedSelection(kit)
+
+    await act(async () => {
+      await updateEditor(kit.editor, () => {
+        kit.editor.dispatchCommand(INSERT_CARD_COMMAND, {
+          cardNode: new pickerWidget.node({}),
+          openPicker: true,
+        })
+      })
+      await tick()
+    })
+
+    expect(kit.cardPickerStore.getState().request).toMatchObject({ nodeType: 'pickerWidget', fromInsert: true })
+    expect(screen.queryByTestId('picker-dialog')).not.toBeNull()
   })
 
   it('does not open the picker for an insert without the flag', async () => {
@@ -346,10 +357,7 @@ describe('the variant picker channel (registerCardPicker)', () => {
   })
 
   it('writes the pick request when INSERT_CARD_COMMAND carries openPicker: true', async () => {
-    const kit = await renderInComposer({
-      nodes: COMPOSER_NODES,
-      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
-    })
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
     await updateEditor(kit.editor, () => {
       const paragraph = $createParagraphNode()
       $getRoot().append(paragraph)
@@ -389,10 +397,7 @@ describe('the insert-then-pick undo entry (fromInsert)', () => {
   const isPickerWidgetNode = (node: unknown): node is PickerWidgetNode => node instanceof pickerWidget.node
 
   async function mountRegistrar() {
-    const kit = await renderInComposer({
-      nodes: COMPOSER_NODES,
-      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
-    })
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
     await tick()
     return kit
   }

@@ -13,7 +13,7 @@ export function CardPickerHostPlugin() {
     if (request === null) {
       return
     }
-    const nodeExists = editor.getEditorState().read(() => $getNodeByKey(request.nodeKey) !== null)
+    const nodeExists = editor.read('pending', () => $getNodeByKey(request.nodeKey) !== null)
     if (!nodeExists) {
       store.setState({ request: null })
       return
