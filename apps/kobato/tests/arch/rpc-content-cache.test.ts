@@ -1,4 +1,4 @@
-import { countOccurrences, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { countOccurrences, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { describe, expect, it } from 'vitest'
 
 const CONTROLLERS = 'packages/server/src/http/controllers'

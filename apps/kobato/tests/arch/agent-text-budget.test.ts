@@ -1,5 +1,5 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { INSTRUCTION_WALK_IGNORE_DIRS, pathExists, walkFiles } from '@tests/arch/repo-scan'
+import { INSTRUCTION_WALK_IGNORE_DIRS, pathExists, walkFiles } from '@tests/arch/repo-files'
 import { statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

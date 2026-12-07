@@ -3,7 +3,7 @@ import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/api/floor/i
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'

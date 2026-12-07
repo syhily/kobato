@@ -1,14 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { MONOREPO_WALK_IGNORE_DIRS, expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel, DEPENDENCY_KINDS } from '@tests/arch/repo-graph'
-import {
-  MONOREPO_WALK_IGNORE_DIRS,
-  expectLivePaths,
-  importDeclarations,
-  importSpecifiers,
-  readSource,
-  walkFiles,
-} from '@tests/arch/repo-scan'
+import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
 import {
   ASSET_SPECIFIER,
   isWorkspaceSpecifier,

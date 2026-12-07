@@ -1,5 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { expectLivePaths, importSpecifiers, pathExists, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, pathExists, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importSpecifiers } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']

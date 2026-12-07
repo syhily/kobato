@@ -1,7 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { expectLivePaths, importDeclarations, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)

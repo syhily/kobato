@@ -1,6 +1,6 @@
 import { isKnownLocaleValue } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { parseSync } from 'vite'
 
 export type ScanRule =

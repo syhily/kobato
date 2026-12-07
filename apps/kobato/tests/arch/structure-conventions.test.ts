@@ -1,6 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { listDirectories, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { stripComments } from '@tests/arch/repo-comments'
+import { listDirectories, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'

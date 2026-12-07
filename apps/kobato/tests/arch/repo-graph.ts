@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { MONOREPO_WALK_IGNORE_DIRS, WORKSPACE_WALK_IGNORE_DIRS, walkFiles } from '@tests/arch/repo-scan'
+import { MONOREPO_WALK_IGNORE_DIRS, WORKSPACE_WALK_IGNORE_DIRS, walkFiles } from '@tests/arch/repo-files'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 
@@ -172,4 +172,34 @@ export function createWorkspaceModel(root: string): WorkspaceModel {
       return specifiers
     },
   }
+}
+
+export interface AuditedEdgeDiff {
+  readonly unexpected: Array<{ key: string; sites: readonly string[] }>
+  readonly stale: Array<{ from: string; to: string }>
+}
+
+export function diffAuditedEdges(
+  actual: ReadonlyMap<string, readonly string[]>,
+  allowlist: Record<string, readonly string[]>,
+  keyOf: (from: string, to: string) => string,
+): AuditedEdgeDiff {
+  const allowlisted = new Set(
+    Object.entries(allowlist).flatMap(([from, targets]) => targets.map((to) => keyOf(from, to))),
+  )
+  const unexpected: AuditedEdgeDiff['unexpected'] = []
+  for (const [key, sites] of [...actual.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    if (!allowlisted.has(key)) {
+      unexpected.push({ key, sites })
+    }
+  }
+  const stale: AuditedEdgeDiff['stale'] = []
+  for (const [from, targets] of Object.entries(allowlist)) {
+    for (const to of targets) {
+      if (!actual.has(keyOf(from, to))) {
+        stale.push({ from, to })
+      }
+    }
+  }
+  return { unexpected, stale }
 }

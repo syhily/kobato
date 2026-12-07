@@ -1,6 +1,6 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)

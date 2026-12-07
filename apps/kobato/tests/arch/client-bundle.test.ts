@@ -1,4 +1,5 @@
-import { expectLivePaths, importDeclarations, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']

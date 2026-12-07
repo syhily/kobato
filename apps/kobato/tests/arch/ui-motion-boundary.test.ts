@@ -1,4 +1,5 @@
-import { expectLivePaths, importSpecifiers, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importSpecifiers } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SOURCE_ROOTS = [

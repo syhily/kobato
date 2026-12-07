@@ -1,6 +1,6 @@
 import type { WorkspaceModel } from '@tests/arch/repo-graph'
 
-import { createWorkspaceModel } from '@tests/arch/repo-graph'
+import { createWorkspaceModel, diffAuditedEdges } from '@tests/arch/repo-graph'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -138,5 +138,35 @@ describe('repo-graph', () => {
   it('extracts css @import specifiers', () => {
     expect(model.cssImportSpecifiers('@import \'./a.css\';\n@import "b";\nconst c = 1\n')).toEqual(['./a.css', 'b'])
     expect(model.cssImportSpecifiers('const only = 1\n')).toEqual([])
+  })
+
+  it('diffs audited edges in both directions', () => {
+    const edgeKey = (from: string, to: string): string => `${from}->${to}`
+    expect(
+      diffAuditedEdges(new Map<string, readonly string[]>([['a->b', ['x.ts: import']]]), { a: [] }, edgeKey),
+    ).toEqual({
+      unexpected: [{ key: 'a->b', sites: ['x.ts: import'] }],
+      stale: [],
+    })
+    expect(diffAuditedEdges(new Map<string, readonly string[]>(), { a: ['b'] }, edgeKey)).toEqual({
+      unexpected: [],
+      stale: [{ from: 'a', to: 'b' }],
+    })
+    expect(
+      diffAuditedEdges(new Map<string, readonly string[]>([['a->b', ['x.ts: import']]]), { a: ['b'] }, edgeKey),
+    ).toEqual({
+      unexpected: [],
+      stale: [],
+    })
+  })
+
+  it('looks allowlist rows up through the pin’s own key format', () => {
+    const edgeKey = (from: string, to: string): string => `${from} -> ${to}`
+    expect(
+      diffAuditedEdges(new Map<string, readonly string[]>([['a -> b', ['x.ts: import']]]), { a: ['b'] }, edgeKey),
+    ).toEqual({
+      unexpected: [],
+      stale: [],
+    })
   })
 })

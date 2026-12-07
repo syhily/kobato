@@ -1,4 +1,4 @@
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { describe, expect, it } from 'vitest'
 
 const BASE_SETUP_DIR = 'tools/test/src/setup'

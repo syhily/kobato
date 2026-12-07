@@ -1,4 +1,4 @@
-import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { describe, expect, it } from 'vitest'
 
 const API_LITERAL = /['"`](\/api\/[^'"`]+)['"`]/g

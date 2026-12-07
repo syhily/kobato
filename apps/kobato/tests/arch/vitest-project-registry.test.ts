@@ -14,7 +14,7 @@ import {
 import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE, WARMUP_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { vitestTestBase } from '@kobato/test/vitest.base'
-import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

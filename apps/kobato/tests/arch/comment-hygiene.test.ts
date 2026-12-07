@@ -1,7 +1,8 @@
-import type { CommentSpan, CommentSyntax } from '@tests/arch/repo-scan'
+import type { CommentSpan, CommentSyntax } from '@tests/arch/repo-comments'
 
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { REPOSITORY_WALK_IGNORE_DIRS, commentSpans, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { commentSpans } from '@tests/arch/repo-comments'
+import { REPOSITORY_WALK_IGNORE_DIRS, expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { readdirSync } from 'node:fs'
 import { basename } from 'node:path'
 import { describe, expect, it } from 'vitest'

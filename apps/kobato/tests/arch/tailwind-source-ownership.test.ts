@@ -1,5 +1,5 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname as posixDirname, join as posixJoin, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'

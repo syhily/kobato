@@ -1,6 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { SRC_WALK_IGNORE_DIRS, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { SRC_WALK_IGNORE_DIRS, importDeclarations, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { ASSET_SPECIFIER, isWorkspaceSpecifier, resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'

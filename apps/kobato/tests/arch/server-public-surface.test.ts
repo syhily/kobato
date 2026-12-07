@@ -1,4 +1,6 @@
-import { expectLivePaths, importSpecifiers, readRaw, readSource, stripComments, walkFiles } from '@tests/arch/repo-scan'
+import { stripComments } from '@tests/arch/repo-comments'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importSpecifiers } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const CONSUMING_TREES = [

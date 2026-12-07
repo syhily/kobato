@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { parseSync } from 'vite'
 import { describe, expect, it } from 'vitest'
 

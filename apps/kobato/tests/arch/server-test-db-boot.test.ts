@@ -1,4 +1,4 @@
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { describe, expect, it } from 'vitest'
 
 const TREE = 'packages/server/tests'

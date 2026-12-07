@@ -1,4 +1,4 @@
-import { readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
 import { parseSync } from 'vite'
 
 export type LogMessageRule = 'dynamic-message' | 'marker-message' | 'dynamic-option-message'

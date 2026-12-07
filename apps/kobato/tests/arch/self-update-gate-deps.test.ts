@@ -1,7 +1,7 @@
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/distribution/self-update-gate'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths } from '@tests/arch/repo-scan'
+import { expectLivePaths } from '@tests/arch/repo-files'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'

@@ -1,6 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { expectLivePaths, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { expectLivePaths, importDeclarations, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-scan'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { isAbsolute, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 

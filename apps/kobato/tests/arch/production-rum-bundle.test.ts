@@ -1,4 +1,4 @@
-import { pathExists, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { pathExists, readRaw, walkFiles } from '@tests/arch/repo-files'
 import process from 'node:process'
 import { describe, expect, it } from 'vitest'
 

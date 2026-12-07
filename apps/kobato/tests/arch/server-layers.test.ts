@@ -1,12 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import {
-  diffAuditedEdges,
-  importDeclarations,
-  importSpecifiers,
-  readRaw,
-  readSource,
-  walkFiles,
-} from '@tests/arch/repo-scan'
+import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { diffAuditedEdges } from '@tests/arch/repo-graph'
+import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 

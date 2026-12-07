@@ -1,4 +1,4 @@
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-scan'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { describe, expect, it } from 'vitest'
 
 const SCAN_TREES = ['apps/kobato/tests/unit', 'apps/kobato/tests/snaps'] as const

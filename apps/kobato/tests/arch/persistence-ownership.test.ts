@@ -1,12 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { PRODUCTION_WALK_IGNORE_DIRS, expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import {
-  PRODUCTION_WALK_IGNORE_DIRS,
-  expectLivePaths,
-  importSpecifiers,
-  readSource,
-  walkFiles,
-} from '@tests/arch/repo-scan'
+import { importSpecifiers } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
