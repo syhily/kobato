@@ -66,7 +66,7 @@ catalog:
   '@react-router/dev': ^8.5.3
   '@react-router/node': ^8.5.3
   '@shadcn/lint': ^0.2.5
-  '@shikijs/transformers': ^4.6.0
+  '@shikijs/transformers': ^4.6.1
   '@simplewebauthn/browser': ^14.0.0
   '@simplewebauthn/server': ^14.1.0
   '@smithy/types': ^4.21.0
@@ -114,7 +114,7 @@ catalog:
   jsdom: ^31.0.1
   katex: ^0.19.1
   lexical: ^0.54.0
-  lint-staged: ^17.6.3
+  lint-staged: ^17.7.0
   lucide-react: ^1.88.0
   lunar-typescript: ^1.8.7
   markdown-it: ^15.0.3
@@ -126,11 +126,11 @@ catalog:
   medium-zoom: ^1.1.2
   motion: ^15.0.1
   node-device-detector: ^2.2.9
-  nodemailer: ^10.6.3
+  nodemailer: ^10.6.4
   opencc-js: ^1.4.2
   oxc-transform-react: ^0.158.0
-  oxfmt: ^0.81.0
-  oxlint: ^1.96.0
+  oxfmt: ^0.82.0
+  oxlint: ^1.97.0
   oxlint-tailwindcss: ^1.17.3
   oxlint-tsgolint: ^7.0.2009
   pino: ^10.4.0
@@ -146,7 +146,7 @@ catalog:
   rolldown: ^1.4.0
   rolldown-plugin-dts: ^0.30.4
   sharp: ^0.35.6
-  shiki: ^4.6.0
+  shiki: ^4.6.1
   slugify: ^1.6.9
   sonner: ^2.0.8
   tailwindcss: ^4.3.5
