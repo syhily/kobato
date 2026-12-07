@@ -14,9 +14,7 @@ import { useState } from 'react'
 
 import { Badge, type BadgeProps } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { Tooltip } from '@/ui/design/components/tooltip'
@@ -217,7 +215,7 @@ export function WebmentionInboxView() {
   const { t } = useI18n()
   const [status, setStatus] = useState<StatusFilter>('all')
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef, patchPages } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.webmentions.loadAll,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({
@@ -228,6 +226,7 @@ export function WebmentionInboxView() {
     selectRows: (page) => page.mentions,
     noun: 'admin.list.noun.webmentions',
   })
+  const { patchPages } = list
 
   const approveMutation = useMutation({
     ...orpcQuery.admin.webmentions.approve.mutationOptions(),
@@ -274,36 +273,23 @@ export function WebmentionInboxView() {
       </AdminListPage.Toolbar>
 
       <AdminListPage.Body>
-        {!isLoading && rows.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <AtSignIcon />
-              </EmptyMedia>
-              <EmptyTitle>{t('admin.webmentions.emptyInbox')}</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <div className="divide-y">
-            <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(mention) => mention.id}>
-              {(mention) => (
-                <InboxRow
-                  mention={mention}
-                  onApprove={(m) => approveMutation.mutate({ id: m.id })}
-                  onReject={(m) => rejectMutation.mutate({ id: m.id })}
-                  onReverify={(m) => reverifyMutation.mutate({ id: m.id })}
-                  isBusy={isBusy}
-                />
-              )}
-            </AdminInfiniteRows>
-          </div>
-        )}
-        <AdminInfiniteListFooter
-          noun={t('admin.list.noun.webmentions')}
-          rowCount={total}
-          hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-        />
+        <AdminInfiniteListBody
+          list={list}
+          noun="admin.list.noun.webmentions"
+          skeleton={null}
+          empty={{ icon: <AtSignIcon />, title: t('admin.webmentions.emptyInbox') }}
+          rowKey={(mention) => mention.id}
+        >
+          {(mention) => (
+            <InboxRow
+              mention={mention}
+              onApprove={(m) => approveMutation.mutate({ id: m.id })}
+              onReject={(m) => rejectMutation.mutate({ id: m.id })}
+              onReverify={(m) => reverifyMutation.mutate({ id: m.id })}
+              isBusy={isBusy}
+            />
+          )}
+        </AdminInfiniteListBody>
       </AdminListPage.Body>
     </>
   )

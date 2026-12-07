@@ -12,10 +12,12 @@ import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
-import { Card } from '@/ui/design/components/card'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { UploadImageDialog } from '@/ui/design/components/image-edit/UploadImageDialog'
+import {
+  AdminInfiniteListBody,
+  type AdminInfiniteListBodyRows,
+} from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { ImageDetailDialog } from '@/ui/images/ImageDetailDialog'
@@ -34,14 +36,7 @@ export function ImagesView() {
   const [selectedImage, setSelectedImage] = useState<AdminImageDto | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
-  const {
-    rows: allImages,
-    total,
-    isLoading,
-    hasNextPage,
-    isFetchingNextPage,
-    sentinelRef,
-  } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.images.list,
     pageSize,
     buildInput: (offset) => ({
@@ -53,6 +48,7 @@ export function ImagesView() {
     selectRows: (page) => page.images,
     noun: 'admin.list.noun.images',
   })
+  const { total } = list
 
   const invalidateList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.images.list.key() })
@@ -164,6 +160,18 @@ export function ImagesView() {
     [submitRecalculate],
   )
 
+  const imageGrid = ({ rows, sentinelRef }: AdminInfiniteListBodyRows<AdminImageDto>) => (
+    <JustifiedImageGrid
+      images={rows}
+      assetHost={asset.host}
+      urlTemplate={storage.urlTemplate}
+      localTransforms={!storage.enabled}
+      siteOrigin={website}
+      onSelect={setSelectedImage}
+      sentinelRef={sentinelRef}
+    />
+  )
+
   return (
     <>
       <AdminListPage>
@@ -184,43 +192,13 @@ export function ImagesView() {
         />
 
         <AdminListPage.Body>
-          {isLoading ? (
-            <JustifiedImageGridSkeleton />
-          ) : allImages.length === 0 ? (
-            <Card padding="none">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <ImageOffIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('admin.images.empty')}</EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            </Card>
-          ) : (
-            <>
-              <JustifiedImageGrid
-                images={allImages}
-                assetHost={asset.host}
-                urlTemplate={storage.urlTemplate}
-                localTransforms={!storage.enabled}
-                siteOrigin={website}
-                onSelect={setSelectedImage}
-                sentinelRef={sentinelRef}
-              />
-              <div className="mt-8 flex items-center justify-center">
-                {isFetchingNextPage && (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <div className="size-4 animate-spin rounded-full border-2 border-muted border-t-primary" />
-                    {t('common.state.loading')}
-                  </div>
-                )}
-                {!hasNextPage && allImages.length > 0 && (
-                  <p className="text-sm text-muted-foreground">{t('admin.images.allLoaded', { count: total })}</p>
-                )}
-              </div>
-            </>
-          )}
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.images"
+            skeleton={<JustifiedImageGridSkeleton />}
+            empty={{ icon: <ImageOffIcon />, title: t('admin.images.empty') }}
+            container={imageGrid}
+          />
         </AdminListPage.Body>
       </AdminListPage>
 

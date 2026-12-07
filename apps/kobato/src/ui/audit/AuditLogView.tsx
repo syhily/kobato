@@ -19,9 +19,7 @@ import {
 } from '@/ui/design/components/alert-dialog'
 import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
@@ -58,9 +56,19 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
       selectRows: (page) => page.items,
     },
   })
-  const { rows, isLoading, error, reset, hasNextPage, isFetchingNextPage, sentinelRef } = list
-
   const exportMutation = useMutation(orpcQuery.admin.auditLog.exportCsv.mutationOptions())
+
+  const loadErrorSlot = (loadError: Error, retry: () => void) => (
+    <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
+      <p className="text-lg text-foreground">{t('admin.list.loadFailed')}</p>
+      <p className="text-sm">{loadError.message || t('admin.list.retryHint')}</p>
+      <div className="mt-4">
+        <Button type="button" variant="outline" onClick={retry}>
+          {t('common.action.retry')}
+        </Button>
+      </div>
+    </div>
+  )
 
   const handleExport = useCallback(async () => {
     try {
@@ -112,44 +120,20 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
       </AdminListPage.Header>
 
       <AdminListPage.Body>
-        {isLoading ? (
-          <div className="divide-y">
-            <AuditLogSkeleton />
-          </div>
-        ) : error ? (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 text-muted-foreground">
-            <p className="text-lg text-foreground">{t('admin.list.loadFailed')}</p>
-            <p className="text-sm">{error.message || t('admin.list.retryHint')}</p>
-            <div className="mt-4">
-              <Button type="button" variant="outline" onClick={reset}>
-                {t('common.action.retry')}
-              </Button>
-            </div>
-          </div>
-        ) : rows.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <SearchIcon />
-              </EmptyMedia>
-              <EmptyTitle>{t('admin.audit.empty')}</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <>
+        <AdminInfiniteListBody
+          list={list}
+          noun="admin.list.noun.auditLogs"
+          skeleton={
             <div className="divide-y">
-              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-                {(row) => <AuditLogRow row={row} />}
-              </AdminInfiniteRows>
+              <AuditLogSkeleton />
             </div>
-            <AdminInfiniteListFooter
-              noun={t('admin.list.noun.auditLogs')}
-              rowCount={rows.length}
-              hasNextPage={hasNextPage}
-              isFetchingNextPage={isFetchingNextPage}
-            />
-          </>
-        )}
+          }
+          empty={{ icon: <SearchIcon />, title: t('admin.audit.empty') }}
+          rowKey={(row) => row.id}
+          error={loadErrorSlot}
+        >
+          {(row) => <AuditLogRow row={row} />}
+        </AdminInfiniteListBody>
       </AdminListPage.Body>
 
       <AlertDialog open={exportOpen} onOpenChange={setExportOpen}>

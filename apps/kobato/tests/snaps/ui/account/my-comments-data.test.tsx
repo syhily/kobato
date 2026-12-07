@@ -155,29 +155,6 @@ describe('snapshot: MyCommentsView data-loaded', () => {
     expect(html).toContain('aria-label="申请删除"')
   })
 
-  it('renders the empty-state branch when the resolved list is empty', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      data: { pages: [{ items: [], total: 0, hasMore: false }] },
-      isLoading: false,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
-    expect(html).toContain('我的评论')
-    expect(html).toContain('暂无评论')
-    expect(html).toContain('0')
-    expect(html).not.toContain('data-slot="my-comment-row"')
-    expect(html).not.toContain('已加载全部评论')
-  })
-
   it('renders the delete-requested branch with the revoke affordance', () => {
     queryMocks.infinite = {
       ...queryMocks.infinite,
@@ -283,27 +260,5 @@ describe('snapshot: MyCommentsView data-loaded', () => {
     expect(html).toContain('回复')
     expect(html).toContain('Bob')
     expect(html).toContain('Original thought')
-  })
-
-  it('renders the row without the end-of-list copy when hasMore is true', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      data: {
-        pages: [{ items: [makeMyComment({ id: '1' })], total: 30, hasMore: true }],
-      },
-      hasNextPage: true,
-      isFetchingNextPage: false,
-      isLoading: false,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchNextPageError: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<MyCommentsView {...defaultProps} />, '/admin/me/comments'))
-    expect(html).toContain('data-slot="my-comment-row"')
-    expect(html).not.toContain('已加载全部评论')
   })
 })

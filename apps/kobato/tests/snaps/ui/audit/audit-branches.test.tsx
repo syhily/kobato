@@ -1,8 +1,12 @@
+// @vitest-environment happy-dom
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
+import { MemoryRouter } from 'react-router'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuditLogFilterFieldKey } from '@/ui/audit/filter-fields'
@@ -191,38 +195,6 @@ describe('snapshot: AuditLogView branches', () => {
     expect(html).toContain('已加载全部审计日志')
   })
 
-  it('renders the empty-state branch when no rows are loaded', () => {
-    setList([])
-
-    const html = stableHtml(renderInRouter(<AuditLogView retentionDays={30} />, '/admin/security/audit-log'))
-
-    expect(html).toContain('暂无审计日志记录')
-    expect(html).not.toContain('已加载全部审计日志')
-  })
-
-  it('renders the loading skeleton while the first page is pending', () => {
-    mocks.infinite = {
-      ...mocks.infinite,
-      data: undefined,
-      isLoading: true,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-
-    const html = stableHtml(renderInRouter(<AuditLogView retentionDays={90} />, '/admin/security/audit-log'))
-
-    expect(html).toContain('data-slot="skeleton"')
-    expect(html).not.toContain('暂无审计日志记录')
-    expect(html).not.toContain('已加载全部审计日志')
-  })
-
   it('renders the active-filter pills (multi-type) and relocates the filter bar below the header', () => {
     filters = [
       { field: 'action', value: 'login', label: '登录' },
@@ -261,12 +233,57 @@ describe('snapshot: AuditLogView branches', () => {
     expect(html).toContain('disabled')
   })
 
-  it('renders the load-more branch when hasNextPage is true', () => {
-    setList([makeRow()], true, 50)
+  it('renders the error slot with the retry hint and wires the retry button to the list reset', () => {
+    mocks.queryClient = {
+      invalidateQueries: vi.fn(),
+      setQueryData: vi.fn(),
+      removeQueries: vi.fn(),
+      cancelQueries: vi.fn(),
+    }
+    mocks.infinite = {
+      ...mocks.infinite,
+      data: undefined,
+      isLoading: false,
+      error: { name: 'LoadError', message: '' },
+      isPending: false,
+      isFetching: false,
+      isError: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
+    }
 
-    const html = stableHtml(renderInRouter(<AuditLogView retentionDays={90} />, '/admin/security/audit-log'))
+    render(
+      wrapWithI18n(
+        <MemoryRouter initialEntries={['/admin/security/audit-log']}>
+          <AuditLogView retentionDays={90} />
+        </MemoryRouter>,
+      ),
+    )
 
-    expect(html).not.toContain('已加载全部审计日志')
-    expect(html).toContain('雨帆')
+    expect(screen.getByText('加载失败')).toBeTruthy()
+    expect(screen.getByText('请稍后重试')).not.toBeNull()
+    expect(mocks.queryClient.removeQueries).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '重试' }))
+    expect(mocks.queryClient.removeQueries).toHaveBeenCalled()
+    expect(screen.queryByText('暂无审计日志记录')).toBeNull()
+
+    cleanup()
+    mocks.infinite = {
+      ...mocks.infinite,
+      error: { name: 'LoadError', message: 'boom' },
+    }
+    render(
+      wrapWithI18n(
+        <MemoryRouter initialEntries={['/admin/security/audit-log']}>
+          <AuditLogView retentionDays={90} />
+        </MemoryRouter>,
+      ),
+    )
+    expect(screen.getByText('加载失败')).toBeTruthy()
+    expect(screen.getByText('boom')).toBeTruthy()
+    expect(screen.queryByText('请稍后重试')).toBeNull()
   })
 })

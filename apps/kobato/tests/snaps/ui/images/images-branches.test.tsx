@@ -118,61 +118,7 @@ describe('snapshot: ImagesView branches', () => {
     expect(html).toContain('用途')
     expect(html).toContain('添加筛选')
     expect(html).toContain('清除')
-    expect(html).toContain('已加载全部 1 张图片')
-  })
-
-  it('renders the "加载中…" spinner when the next page is fetching', () => {
-    queryMocks.infinite.data = {
-      pages: [{ images: [makeImage({ id: 'a' })], total: 5, hasMore: true }],
-    }
-    queryMocks.infinite.hasNextPage = true
-    queryMocks.infinite.isFetchingNextPage = true
-
-    const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
-
-    expect(html).toContain('加载中…')
-    expect(html).not.toContain('已加载全部')
-  })
-
-  it('renders the end-of-list footer when there is no next page and images exist', () => {
-    queryMocks.infinite.data = {
-      pages: [{ images: [makeImage({ id: 'a' }), makeImage({ id: 'b' })], total: 2, hasMore: false }],
-    }
-    queryMocks.infinite.hasNextPage = false
-
-    const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
-
-    expect(html).toContain('已加载全部 2 张图片')
-  })
-
-  it('renders the empty-state card when the resolved list has no images', () => {
-    queryMocks.infinite.data = { pages: [{ images: [], total: 0, hasMore: false }] }
-
-    const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
-
-    expect(html).toContain('未找到图片')
-    expect(html).not.toContain('已加载全部')
-  })
-
-  it('renders the loading skeleton while the first page is pending', () => {
-    queryMocks.infinite.isLoading = true
-
-    const html = renderInRouter(<ImagesView />, '/admin/library/images')
-
-    expect(html).toMatch(/rounded-xl/)
-    expect(html).not.toContain('未找到图片')
-    expect(html).not.toContain('已加载全部')
-  })
-
-  it('still renders the grid when an error is present alongside data', () => {
-    queryMocks.infinite.error = new Error('boom')
-    queryMocks.infinite.data = {
-      pages: [{ images: [makeImage({ id: 'a' })], total: 1, hasMore: false }],
-    }
-
-    const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
-
-    expect(html).toContain('已加载全部 1 张图片')
+    expect(html).toContain('已加载全部图片')
   })
 })
 

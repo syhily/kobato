@@ -90,26 +90,6 @@ describe('snapshot: FriendsView', () => {
     expect(html).toContain('新增友链')
     expect(html).toContain('skeleton')
   })
-
-  it('renders the empty state once the fetch resolves without rows', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      data: { pages: [{ friends: [], total: 0, hasMore: false }] },
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
-    expect(html).toContain('友链管理')
-    expect(html).toContain('未找到友链')
-  })
 })
 
 describe('snapshot: EditFriendDialog', () => {

@@ -6,9 +6,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
@@ -59,21 +57,14 @@ export function PostsView() {
       noun: 'admin.list.noun.posts',
     },
   })
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
+  const { total } = list
 
   const sortValue = `${sortBy}-${sortOrder}`
 
   return (
     <>
       <AdminListPage>
-        <AdminListPage.Header
-          title={
-            <>
-              {t('admin.posts.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
-            </>
-          }
-          filters={headerFilters}
-        >
+        <AdminListPage.Header title={t('admin.posts.title')} meta={total} filters={headerFilters}>
           <Select
             items={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}
             value={sortValue}
@@ -111,39 +102,22 @@ export function PostsView() {
         </AdminListPage.Header>
 
         <AdminListPage.Body>
-          {isLoading ? (
-            <ContentEntityRowsSkeleton rows={4} />
-          ) : rows.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <SearchIcon />
-                </EmptyMedia>
-                <EmptyTitle>{t('admin.posts.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <>
-              <div className="divide-y">
-                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-                  {(row) => (
-                    <PostRow
-                      post={row}
-                      onFilterCategory={(categoryId, categoryName) =>
-                        pills.dispatch({ type: 'addFilter', field: 'category', value: categoryId, label: categoryName })
-                      }
-                    />
-                  )}
-                </AdminInfiniteRows>
-              </div>
-              <AdminInfiniteListFooter
-                noun={t('admin.list.noun.posts')}
-                rowCount={rows.length}
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.posts"
+            skeleton={<ContentEntityRowsSkeleton rows={4} />}
+            empty={{ icon: <SearchIcon />, title: t('admin.posts.empty') }}
+            rowKey={(row) => row.id}
+          >
+            {(row) => (
+              <PostRow
+                post={row}
+                onFilterCategory={(categoryId, categoryName) =>
+                  pills.dispatch({ type: 'addFilter', field: 'category', value: categoryId, label: categoryName })
+                }
               />
-            </>
-          )}
+            )}
+          </AdminInfiniteListBody>
         </AdminListPage.Body>
       </AdminListPage>
     </>

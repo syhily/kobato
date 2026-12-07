@@ -128,32 +128,6 @@ describe('snapshot: FriendsView branches', () => {
     expect(html).toContain('已加载全部友链')
   })
 
-  it('renders the empty-state branch once the fetch resolves without rows', () => {
-    setRows([])
-    const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
-    expect(html).toContain('未找到友链')
-  })
-
-  it('still renders the chrome when the infinite query errors (toast path)', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      error: new Error('unreachable'),
-      data: { pages: [] },
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))
-    expect(html).toContain('友链管理')
-    expect(html).toContain('未找到友链')
-  })
-
   it('renders the include-hidden checkbox unchecked by default', () => {
     setRows([])
     const html = stableHtml(renderInRouter(<FriendsView />, '/admin/links'))

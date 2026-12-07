@@ -10,9 +10,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { Badge, type BadgeProps } from '@/ui/design/components/badge'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
@@ -75,7 +73,7 @@ export function WebmentionOutboxView() {
   const { t } = useI18n()
   const [status, setStatus] = useState<StatusFilter>('all')
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.webmentions.outbox,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({
@@ -114,28 +112,15 @@ export function WebmentionOutboxView() {
       </AdminListPage.Toolbar>
 
       <AdminListPage.Body>
-        {!isLoading && rows.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <GlobeIcon />
-              </EmptyMedia>
-              <EmptyTitle>{t('admin.webmentions.outbox.empty')}</EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <div className="divide-y">
-            <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-              {(row) => <OutboxRow row={row} />}
-            </AdminInfiniteRows>
-          </div>
-        )}
-        <AdminInfiniteListFooter
-          noun={t('admin.list.noun.sendHistory')}
-          rowCount={total}
-          hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-        />
+        <AdminInfiniteListBody
+          list={list}
+          noun="admin.list.noun.sendHistory"
+          skeleton={null}
+          empty={{ icon: <GlobeIcon />, title: t('admin.webmentions.outbox.empty') }}
+          rowKey={(row) => row.id}
+        >
+          {(row) => <OutboxRow row={row} />}
+        </AdminInfiniteListBody>
       </AdminListPage.Body>
     </>
   )

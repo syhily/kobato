@@ -12,13 +12,6 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import { renderWithI18n } from '@tests/utils/i18n-render'
 
 import { Dialog, DialogContent, DialogTitle } from '@/ui/design/components/dialog'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/ui/design/components/pagination'
 import { Sheet, SheetContent, SheetTitle } from '@/ui/design/components/sheet'
 import { SidebarProvider, SidebarTrigger } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'
@@ -29,24 +22,6 @@ function render(node: ReactElement, locale: AppLocale) {
 }
 
 describe('shared primitives — zh-CN', () => {
-  it('labels the pagination group and its controls', () => {
-    render(
-      <Pagination>
-        <PaginationContent>
-          <PaginationPrevious />
-          <PaginationEllipsis />
-          <PaginationNext />
-        </PaginationContent>
-      </Pagination>,
-      'zh-CN',
-    )
-
-    expect(screen.getByRole('navigation', { name: '分页' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '上一页' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '下一页' })).toBeTruthy()
-    expect(screen.getByText('更多')).toBeTruthy()
-  })
-
   it('localizes the table region, dialog close and sheet close', () => {
     render(
       <Table>
@@ -101,24 +76,6 @@ describe('shared primitives — zh-CN', () => {
 })
 
 describe('shared primitives — en-US', () => {
-  it('labels the pagination group and its controls', () => {
-    render(
-      <Pagination>
-        <PaginationContent>
-          <PaginationPrevious />
-          <PaginationEllipsis />
-          <PaginationNext />
-        </PaginationContent>
-      </Pagination>,
-      'en-US',
-    )
-
-    expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeTruthy()
-    expect(screen.getByText('More pages')).toBeTruthy()
-  })
-
   it('localizes the table region, dialog close and sheet close', () => {
     render(
       <Table>

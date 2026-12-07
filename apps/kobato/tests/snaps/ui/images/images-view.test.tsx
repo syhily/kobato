@@ -93,34 +93,13 @@ describe('snapshot: ImagesView', () => {
 
     expect(html).toContain('图片管理')
     expect(html).toContain('上传图片')
+    expect(html).toContain('共 0 条')
 
     expect(html).toContain('筛选')
 
     expect(html).toMatch(/rounded-xl/)
 
     expect(html).toMatch(/<button[^>]*>/)
-  })
-
-  it('renders the empty-state branch when the query resolves with no images', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      isPending: false,
-      data: { pages: [{ images: [], total: 0, hasMore: false }] },
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
-    expect(html).toContain('图片管理')
-    expect(html).toContain('共 0 条')
-    expect(html).toContain('未找到图片')
-    expect(html).not.toContain('已加载全部')
   })
 
   it('renders the populated grid body and end-of-list footer when images resolve', () => {
@@ -154,7 +133,7 @@ describe('snapshot: ImagesView', () => {
     const html = stableHtml(renderInRouter(<ImagesView />, '/admin/library/images'))
     expect(html).toContain('图片管理')
     expect(html).toContain(`共 ${images.length} 条`)
-    expect(html).toContain(`已加载全部 ${images.length} 张图片`)
+    expect(html).toContain('已加载全部图片')
     expect(html).toMatch(/rounded-xl/)
   })
 })

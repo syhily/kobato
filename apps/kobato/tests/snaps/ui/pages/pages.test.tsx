@@ -3,16 +3,6 @@ import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { PageRow } from '@/ui/pages/PageRow'
-import { PagesView } from '@/ui/pages/PagesView'
-
-describe('snapshot: PagesView', () => {
-  it('renders the loading state', () => {
-    const html = stableHtml(renderInRouter(<PagesView />, '/admin/pages'))
-    expect(html).toContain('页面管理')
-    expect(html).toContain('新建页面')
-    expect(html).toContain('筛选')
-  })
-})
 
 describe('snapshot: PageRow', () => {
   it('renders a published page', () => {

@@ -1,7 +1,6 @@
 import { type ReactNode } from 'react'
 
 import { Card, CardContent } from '@/ui/design/components/card'
-import { AdminPagination } from '@/ui/design/components/list/AdminPagination'
 
 function AdminListPageRoot({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-6">{children}</div>
@@ -15,17 +14,25 @@ interface HeaderFilters {
 interface HeaderProps {
   title: ReactNode
   description?: string
+  meta?: ReactNode
   filters?: HeaderFilters
   children?: ReactNode
 }
 
-function AdminListPageHeader({ title, description, filters, children }: HeaderProps) {
+function AdminListPageHeader({ title, description, meta, filters, children }: HeaderProps) {
   const collapsedBar = filters && !filters.expanded ? filters.bar : null
   return (
     <>
       <header className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {meta != null ? (
+            <div className="flex items-baseline gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+              <span className="text-sm font-normal text-muted-foreground">{meta}</span>
+            </div>
+          ) : (
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          )}
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {children || collapsedBar ? (
@@ -60,38 +67,8 @@ function AdminListPageBody({ children }: BodyProps) {
   return <>{children}</>
 }
 
-interface PageNavigationProps {
-  totalPages: number
-  currentPage: number
-  onChange: (page: number) => void
-}
-
-function AdminListPagePageNavigation({ totalPages, currentPage, onChange }: PageNavigationProps) {
-  return <AdminPagination totalPages={totalPages} currentPage={currentPage} onChange={onChange} />
-}
-
-interface FilterFieldProps {
-  label: string
-  action?: ReactNode
-  children: ReactNode
-}
-
-function FilterField({ label, action, children }: FilterFieldProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex h-7 items-center justify-between gap-2">
-        <span className="text-xs text-muted-foreground">{label}</span>
-        {action}
-      </div>
-      {children}
-    </div>
-  )
-}
-
 export const AdminListPage = Object.assign(AdminListPageRoot, {
   Header: AdminListPageHeader,
   Toolbar: AdminListPageToolbar,
   Body: AdminListPageBody,
-  PageNavigation: AdminListPagePageNavigation,
-  FilterField,
 })

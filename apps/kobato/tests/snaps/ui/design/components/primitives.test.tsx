@@ -54,15 +54,6 @@ import {
   InputGroupTextarea,
 } from '@/ui/design/components/input-group'
 import { Label } from '@/ui/design/components/label'
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/ui/design/components/pagination'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
 import { RadioGroup, RadioGroupItem } from '@/ui/design/components/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
@@ -332,33 +323,6 @@ describe('snapshot: Label primitive', () => {
     const html = renderToHtml(<Label htmlFor="name">Name</Label>)
     expect(html).toContain('data-slot="label"')
     expect(html).toContain('Name')
-  })
-})
-
-describe('snapshot: Pagination primitives', () => {
-  it('renders pagination controls', () => {
-    const html = renderToHtml(
-      <Pagination>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink isActive>1</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>,
-    )
-    expect(html).toContain('data-slot="pagination"')
-    expect(html).toContain('data-slot="pagination-link"')
-    expect(html).toContain('aria-current="page"')
-    expect(html).toContain('更多')
   })
 })
 

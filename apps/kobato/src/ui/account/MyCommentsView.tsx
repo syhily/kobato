@@ -17,9 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avat
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
@@ -62,7 +60,7 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
     },
   })
 
-  const { rows: items, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
+  const { total } = list
 
   const invalidateList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: orpcQuery.account.comments.loadMine.key() })
@@ -118,42 +116,28 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
       </div>
 
       <AdminListPage.Body>
-        <div className="divide-y">
-          {isLoading ? (
-            <MyCommentsSkeleton />
-          ) : items.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <SearchIcon />
-                </EmptyMedia>
-                <EmptyTitle>{t('admin.my.comments.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <AdminInfiniteRows rows={items} sentinelRef={sentinelRef} rowKey={(item) => item.id}>
-              {(item) => (
-                <MyCommentRow
-                  item={item}
-                  currentUser={currentUser}
-                  submitting={submitting}
-                  onEdit={() => setEditTarget(item)}
-                  onRequestDelete={onRequestDelete}
-                  onCancelDelete={onCancelDelete}
-                />
-              )}
-            </AdminInfiniteRows>
+        <AdminInfiniteListBody
+          list={list}
+          noun="admin.list.noun.comments"
+          skeleton={
+            <div className="divide-y">
+              <MyCommentsSkeleton />
+            </div>
+          }
+          empty={{ icon: <SearchIcon />, title: t('admin.my.comments.empty') }}
+          rowKey={(item) => item.id}
+        >
+          {(item) => (
+            <MyCommentRow
+              item={item}
+              currentUser={currentUser}
+              submitting={submitting}
+              onEdit={() => setEditTarget(item)}
+              onRequestDelete={onRequestDelete}
+              onCancelDelete={onCancelDelete}
+            />
           )}
-        </div>
-
-        {(isFetchingNextPage || (!hasNextPage && items.length > 0)) && (
-          <AdminInfiniteListFooter
-            noun={t('admin.list.noun.comments')}
-            rowCount={items.length}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-          />
-        )}
+        </AdminInfiniteListBody>
       </AdminListPage.Body>
 
       <MyEditCommentDialog

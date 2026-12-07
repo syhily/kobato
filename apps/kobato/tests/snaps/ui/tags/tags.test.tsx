@@ -1,9 +1,10 @@
+// @vitest-environment happy-dom
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminTag } from '@kobato/api/tests/utils/catalog'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
-import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
+import { parseFragment, renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -89,31 +90,14 @@ describe('snapshot: TagsView', () => {
     }
   })
 
-  it('renders the loading skeleton while fetching', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: true,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<TagsView />))
-    expect(html).toContain('标签管理')
-    expect(html).toContain('skeleton')
-  })
-
-  it('renders the empty state when no tags exist', () => {
+  it('renders the empty state as a spanning row when no tags exist', () => {
     setList([])
     const html = stableHtml(renderInRouter(<TagsView />))
     expect(html).toContain('标签管理')
     expect(html).toContain('未找到标签')
-    expect(html).toContain('新增标签')
+    const emptyCell = parseFragment(html).querySelector('tbody tr td[colspan="4"]')
+    expect(emptyCell).toBeTruthy()
+    expect(emptyCell!.textContent).toContain('未找到标签')
   })
 
   it('renders a list of tags', () => {
@@ -128,6 +112,7 @@ describe('snapshot: TagsView', () => {
     expect(html).toContain('/admin/posts?tag=React')
     expect(html).toContain('TypeScript')
     expect(html).toContain('/admin/posts?tag=TypeScript')
+    expect(parseFragment(html).querySelector('tfoot tr td[colspan="4"]')!.textContent).toContain('已加载全部标签')
   })
 })
 

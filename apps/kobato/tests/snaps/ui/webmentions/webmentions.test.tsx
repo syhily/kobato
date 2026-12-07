@@ -69,25 +69,6 @@ beforeEach(() => {
 })
 
 describe('snapshot: WebmentionInboxView', () => {
-  it('renders the empty state', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      data: { pages: [inboxPage([])] },
-      isLoading: false,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<WebmentionInboxView />, '/admin/webmentions'))
-    expect(html).toContain('暂无收到的 Webmention')
-  })
-
   it('renders status badges and only offers actions on pending rows', () => {
     queryMocks.infinite = {
       ...queryMocks.infinite,

@@ -13,9 +13,7 @@ import { buildCommentFilterCodec } from '@/ui/comments/filter-fields'
 import { ReplyCommentDialog } from '@/ui/comments/ReplyCommentDialog'
 import { useCommentsController } from '@/ui/comments/use-comments-controller'
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
@@ -46,18 +44,7 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
     },
   })
 
-  const {
-    comments,
-    hasMore,
-    isLoading,
-    isFetchingNextPage,
-    sentinelRef,
-    actions,
-    confirm,
-    closeConfirm,
-    updateCommentBody,
-    invalidateList,
-  } = useCommentsController({
+  const { comments, actions, confirm, closeConfirm, updateCommentBody, invalidateList } = useCommentsController({
     list,
     dispatch: pills.dispatch,
     intents: {
@@ -79,33 +66,19 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
         />
 
         <AdminListPage.Body>
-          <div className="divide-y">
-            {isLoading ? (
-              <CommentsSkeleton />
-            ) : comments.length === 0 ? (
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <SearchIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('admin.comments.empty')}</EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <AdminInfiniteRows rows={comments} sentinelRef={sentinelRef} rowKey={(comment) => idStr(comment.id)}>
-                {(comment) => <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />}
-              </AdminInfiniteRows>
-            )}
-          </div>
-
-          {(isFetchingNextPage || (!hasMore && comments.length > 0)) && (
-            <AdminInfiniteListFooter
-              noun={t('admin.list.noun.comments')}
-              rowCount={comments.length}
-              hasNextPage={hasMore}
-              isFetchingNextPage={isFetchingNextPage}
-            />
-          )}
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.comments"
+            skeleton={
+              <div className="divide-y">
+                <CommentsSkeleton />
+              </div>
+            }
+            empty={{ icon: <SearchIcon />, title: t('admin.comments.empty') }}
+            rowKey={(comment) => idStr(comment.id)}
+          >
+            {(comment) => <AdminCommentRow comment={comment} parentLookup={parentLookup} actions={actions} />}
+          </AdminInfiniteListBody>
         </AdminListPage.Body>
       </AdminListPage>
 

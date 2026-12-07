@@ -126,20 +126,6 @@ describe('snapshot: PostsView branches', () => {
     }
   })
 
-  it('renders the skeleton when the list query is pending and there are no rows', () => {
-    const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
-    expect(html).toContain('文章管理')
-    expect(html).toContain('新建文章')
-    expect(html).toContain('animate-pulse')
-  })
-
-  it('renders the empty-state branch once the list resolves without rows', () => {
-    setList([])
-    const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
-    expect(html).toContain('未找到文章')
-    expect(html).toContain('新建文章')
-  })
-
   it('renders populated rows via the map callback and the end-of-list sentinel', () => {
     const a = makePost({ id: '1000001', title: ' populated-row-title ' })
     const b = makePost({ id: '1000002', title: '另一篇文章' })
@@ -147,15 +133,6 @@ describe('snapshot: PostsView branches', () => {
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
     expect(html).toContain('已加载全部文章')
     expect(html).toContain('另一篇文章')
-  })
-
-  it('still renders the chrome when the list query errors (toast path)', () => {
-    mocks.infinite.isLoading = false
-    mocks.infinite.error = new Error('boom')
-    mocks.infinite.data = undefined
-    const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
-    expect(html).toContain('文章管理')
-    expect(html).toContain('未找到文章')
   })
 
   it('renders the bare 筛选 trigger and the sort select when no filters are active', () => {

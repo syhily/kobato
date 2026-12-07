@@ -1,9 +1,9 @@
+import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import {
   ArrowDownAZ,
   ArrowUpAZ,
@@ -24,7 +24,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/ui/design/components/dropdown-menu'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import {
+  AdminInfiniteListBody,
+  type AdminInfiniteListBodyRows,
+} from '@/ui/design/components/list/AdminInfiniteListBody'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { AlbumCard } from '@/ui/music/AlbumCard'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
@@ -61,6 +64,12 @@ export function SortIcon({ sortBy, sortOrder }: { sortBy: MusicSortBy; sortOrder
   }
 }
 
+function MusicAlbumGrid({ children }: AdminInfiniteListBodyRows<AdminMusicDto>) {
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{children}</div>
+  )
+}
+
 export function MusicsView() {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -71,14 +80,7 @@ export function MusicsView() {
 
   const [qInput, setQInput] = useState('')
 
-  const {
-    rows: allMusics,
-    total,
-    isLoading,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.music.list,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({
@@ -91,13 +93,7 @@ export function MusicsView() {
     selectRows: (page) => page.musics,
     noun: 'admin.list.noun.music',
   })
-
-  const sentinelRef = useInfiniteScrollSentinel({
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-    tailKey: allMusics.at(-1)?.id,
-  })
+  const { rows: allMusics, total } = list
 
   const handlePlayAll = useCallback(() => {
     if (allMusics.length > 0) {
@@ -211,48 +207,35 @@ export function MusicsView() {
         </div>
       </MusicLibraryHero>
 
-      {isLoading ? (
-        <GridSkeleton />
-      ) : allMusics.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-32 text-ink-4">
-          <p className="text-lg font-medium">{t('admin.musics.emptyTitle')}</p>
-          <p className="mt-1 text-sm">{t('admin.musics.emptyHint')}</p>
-          <button
-            type="button"
-            onClick={() => {
-              void navigate('/admin/library/music/add')
-            }}
-            className="mt-6 flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-transform hover:scale-105"
-          >
-            <Plus className="size-4" />
-            {t('admin.musics.add')}
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            <AdminInfiniteRows rows={allMusics} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-              {(row) => (
-                <div onClick={() => handleNavigateToDetail(row.id)} className="cursor-pointer">
-                  <AlbumCard music={row} />
-                </div>
-              )}
-            </AdminInfiniteRows>
+      <AdminInfiniteListBody
+        list={list}
+        noun="admin.list.noun.music"
+        skeleton={<GridSkeleton />}
+        empty={{
+          title: t('admin.musics.emptyTitle'),
+          description: t('admin.musics.emptyHint'),
+          content: (
+            <button
+              type="button"
+              onClick={() => {
+                void navigate('/admin/library/music/add')
+              }}
+              className="flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-transform hover:scale-105"
+            >
+              <Plus className="size-4" />
+              {t('admin.musics.add')}
+            </button>
+          ),
+        }}
+        rowKey={(row) => row.id}
+        container={MusicAlbumGrid}
+      >
+        {(row) => (
+          <div onClick={() => handleNavigateToDetail(row.id)} className="cursor-pointer">
+            <AlbumCard music={row} />
           </div>
-
-          <div className="mt-8 flex items-center justify-center">
-            {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-sm text-ink-4">
-                <div className="size-4 animate-spin rounded-full border-2 border-line-muted border-t-primary" />
-                {t('common.state.loading')}
-              </div>
-            )}
-            {!hasNextPage && allMusics.length > 0 && (
-              <p className="text-sm text-ink-4">{t('admin.musics.allLoaded', { count: total })}</p>
-            )}
-          </div>
-        </>
-      )}
+        )}
+      </AdminInfiniteListBody>
     </div>
   )
 }

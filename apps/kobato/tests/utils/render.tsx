@@ -138,3 +138,9 @@ export function stableHtml(html: string): string {
     .replace(/\s{2,}/g, ' ')
     .trim()
 }
+
+export function parseFragment(html: string): ParentNode {
+  const template = document.createElement('template')
+  template.innerHTML = html
+  return template.content
+}

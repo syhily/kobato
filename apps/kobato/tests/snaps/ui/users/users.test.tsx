@@ -1,6 +1,10 @@
+// @vitest-environment happy-dom
+import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
+
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
-import { renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
+import { makeList } from '@tests/utils/admin-list-fixture'
+import { parseFragment, renderInRouter, renderToHtml, stableHtml } from '@tests/utils/render'
 import { describe, expect, it } from 'vitest'
 
 import { InviteAuthorDialog } from '@/ui/users/InviteAuthorDialog'
@@ -42,14 +46,7 @@ describe('snapshot: UsersTable', () => {
       }),
     ]
     const html = stableHtml(
-      renderInRouter(
-        <UsersTable
-          rows={rows}
-          config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
-          isLoading={false}
-          sentinelRef={() => undefined}
-        />,
-      ),
+      renderInRouter(<UsersTable list={makeList({ rows })} config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!} />),
     )
     expect(html).toContain('Alice')
     expect(html).toContain('Bob')
@@ -57,16 +54,15 @@ describe('snapshot: UsersTable', () => {
     expect(html).toContain('/admin/security/users/user-1')
     expect(html).toContain('已禁言')
     expect(html).toContain('已删除')
+    expect(parseFragment(html).querySelector('tfoot tr td[colspan="4"]')!.textContent).toContain('已加载全部用户')
   })
 
   it('renders loading skeleton', () => {
     const html = stableHtml(
       renderInRouter(
         <UsersTable
-          rows={[]}
+          list={makeList<AdminUserDto>({ isLoading: true })}
           config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
-          isLoading={true}
-          sentinelRef={() => undefined}
         />,
       ),
     )
@@ -75,16 +71,12 @@ describe('snapshot: UsersTable', () => {
 
   it('renders empty state', () => {
     const html = stableHtml(
-      renderInRouter(
-        <UsersTable
-          rows={[]}
-          config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!}
-          isLoading={false}
-          sentinelRef={() => undefined}
-        />,
-      ),
+      renderInRouter(<UsersTable list={makeList<AdminUserDto>()} config={TEST_BLOG_SETTINGS_BUNDLE.siteIdentity!} />),
     )
     expect(html).toContain('未找到用户')
+    const emptyCell = parseFragment(html).querySelector('tbody tr td[colspan="4"]')
+    expect(emptyCell).toBeTruthy()
+    expect(emptyCell!.textContent).toContain('未找到用户')
   })
 })
 

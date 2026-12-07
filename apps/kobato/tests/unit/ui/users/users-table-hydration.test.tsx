@@ -3,6 +3,7 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { makeAdminUser } from '@kobato/api/tests/utils/catalog'
 import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { makeList } from '@tests/utils/admin-list-fixture'
 import { documentFactsFor } from '@tests/utils/document-facts'
 // @vitest-environment jsdom
 import { act } from 'react'
@@ -21,6 +22,8 @@ const CLIENT_NOW = '2026-11-08T16:00:30.000Z'
 
 const rows = [makeAdminUser({ id: 'user-1', name: 'Alice', createdAt: CREATED_AT })]
 
+const list = makeList({ rows })
+
 function tree(nowIso: string) {
   const routes: RouteObject[] = [
     {
@@ -29,7 +32,7 @@ function tree(nowIso: string) {
       element: (
         <DocumentFactsProvider value={documentFactsFor({ nowIso })}>
           <I18nProvider locale="zh-CN" messages={uiMessagesZhCN}>
-            <UsersTable rows={rows} config={config} isLoading={false} sentinelRef={() => undefined} />
+            <UsersTable list={list} config={config} />
           </I18nProvider>
         </DocumentFactsProvider>
       ),

@@ -13,10 +13,11 @@ import { toast } from 'sonner'
 import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { Input } from '@/ui/design/components/input'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import {
+  AdminInfiniteListBody,
+  type AdminInfiniteListBodyRows,
+} from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { EditFriendDialog } from '@/ui/friends/EditFriendDialog'
@@ -33,6 +34,10 @@ interface DeleteFriendInput {
   id: string
 }
 
+function BorderedFriendList({ children }: AdminInfiniteListBodyRows<AdminFriendDto>) {
+  return <div className="divide-y rounded-xl border">{children}</div>
+}
+
 export function FriendsView() {
   const { t } = useI18n()
   const [q, setQ] = useState('')
@@ -46,7 +51,7 @@ export function FriendsView() {
   )
   const pendingRows = pendingQuery.data?.friends ?? []
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.friends.list,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({
@@ -58,6 +63,7 @@ export function FriendsView() {
     selectRows: (page) => page.friends,
     noun: 'admin.list.noun.friendLinks',
   })
+  const { total } = list
 
   const invalidateList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.friends.list.key() })
@@ -114,11 +120,8 @@ export function FriendsView() {
     <>
       <AdminListPage>
         <AdminListPage.Header
-          title={
-            <>
-              {t('admin.friends.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
-            </>
-          }
+          title={t('admin.friends.title')}
+          meta={total}
           description={t('admin.friends.description')}
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -174,38 +177,23 @@ export function FriendsView() {
             </section>
           )}
 
-          {isLoading ? (
-            <FriendsSkeleton />
-          ) : rows.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <SearchIcon />
-                </EmptyMedia>
-                <EmptyTitle>{t('admin.friends.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div className="divide-y rounded-xl border">
-              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-                {(row) => (
-                  <FriendRow
-                    friend={row}
-                    disabled={isDialogOpen}
-                    onEdit={() => setEditTarget(row)}
-                    onDelete={() => handleDelete(row)}
-                  />
-                )}
-              </AdminInfiniteRows>
-            </div>
-          )}
-
-          <AdminInfiniteListFooter
-            noun={t('admin.list.noun.friendLinks')}
-            rowCount={rows.length}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-          />
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.friendLinks"
+            skeleton={<FriendsSkeleton />}
+            empty={{ icon: <SearchIcon />, title: t('admin.friends.empty') }}
+            rowKey={(row) => row.id}
+            container={BorderedFriendList}
+          >
+            {(row) => (
+              <FriendRow
+                friend={row}
+                disabled={isDialogOpen}
+                onEdit={() => setEditTarget(row)}
+                onDelete={() => handleDelete(row)}
+              />
+            )}
+          </AdminInfiniteListBody>
         </AdminListPage.Body>
       </AdminListPage>
 

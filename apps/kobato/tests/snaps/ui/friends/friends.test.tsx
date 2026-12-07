@@ -54,47 +54,6 @@ queryMocks.queryClient = {
 }
 
 describe('snapshot: FriendsView', () => {
-  it('renders the loading skeleton while fetching', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: true,
-      data: { pages: [] },
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderToHtml(<FriendsView />))
-    expect(html).toContain('友链管理')
-    expect(html).toContain('skeleton')
-  })
-
-  it('renders the empty state when no friends exist', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      data: { pages: [{ friends: [], total: 0, hasMore: false }] },
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderToHtml(<FriendsView />))
-    expect(html).toContain('友链管理')
-    expect(html).toContain('未找到友链')
-    expect(html).toContain('新增友链')
-  })
-
   it('renders a list of friends', () => {
     const friend = makeAdminFriend({ website: '友链一号', homepage: 'https://friend1.example.com' })
     queryMocks.infinite = {

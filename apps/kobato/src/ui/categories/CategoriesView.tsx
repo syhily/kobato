@@ -116,13 +116,7 @@ export function CategoriesView() {
   return (
     <>
       <AdminListPage>
-        <AdminListPage.Header
-          title={
-            <>
-              {t('admin.categories.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
-            </>
-          }
-        >
+        <AdminListPage.Header title={t('admin.categories.title')} meta={total}>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Button type="button" size="sm" onClick={() => setEditTarget(null)}>
               <PlusIcon data-icon />

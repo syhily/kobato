@@ -10,12 +10,10 @@ import { useCallback, useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
 import { Input } from '@/ui/design/components/input'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
+import { Table, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { EditTagDialog } from '@/ui/tags/EditTagDialog'
 import { TagRow, TagsSkeleton } from '@/ui/tags/TagRows'
@@ -31,7 +29,7 @@ export function TagsView() {
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [editTarget, setEditTarget] = useState<EditTarget>(undefined)
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.tags.list,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({
@@ -42,6 +40,7 @@ export function TagsView() {
     selectRows: (page) => page.tags,
     noun: 'admin.list.noun.tags',
   })
+  const { total } = list
 
   const deleteApi = useMutation({
     mutationFn: (id: string) => orpc.admin.tags.delete({ id }),
@@ -85,13 +84,7 @@ export function TagsView() {
   return (
     <>
       <AdminListPage>
-        <AdminListPage.Header
-          title={
-            <>
-              {t('admin.tags.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
-            </>
-          }
-        >
+        <AdminListPage.Header title={t('admin.tags.title')} meta={total}>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative w-56">
               <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -128,43 +121,25 @@ export function TagsView() {
                 <TableHead align="right" />
               </TableRow>
             </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TagsSkeleton />
-              ) : rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} padding="none">
-                    <Empty>
-                      <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                          <SearchIcon />
-                        </EmptyMedia>
-                        <EmptyTitle>{t('admin.tags.empty')}</EmptyTitle>
-                      </EmptyHeader>
-                    </Empty>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-                  {(row) => (
-                    <TagRow
-                      tag={row}
-                      disabled={isDialogOpen}
-                      onEdit={() => setEditTarget(row)}
-                      onDelete={() => handleDelete(row)}
-                    />
-                  )}
-                </AdminInfiniteRows>
+            <AdminInfiniteListBody
+              list={list}
+              noun="admin.list.noun.tags"
+              skeleton={<TagsSkeleton />}
+              empty={{ icon: <SearchIcon />, title: t('admin.tags.empty') }}
+              rowKey={(row) => row.id}
+              container="table"
+              columns={4}
+            >
+              {(row) => (
+                <TagRow
+                  tag={row}
+                  disabled={isDialogOpen}
+                  onEdit={() => setEditTarget(row)}
+                  onDelete={() => handleDelete(row)}
+                />
               )}
-            </TableBody>
+            </AdminInfiniteListBody>
           </Table>
-
-          <AdminInfiniteListFooter
-            noun={t('admin.list.noun.tags')}
-            rowCount={rows.length}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-          />
         </AdminListPage.Body>
       </AdminListPage>
 

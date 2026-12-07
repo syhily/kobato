@@ -1,6 +1,5 @@
 import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
-import type { FragmentInstance, Ref } from 'react'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
@@ -12,23 +11,23 @@ import { memo } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import {
+  AdminInfiniteListBody,
+  type AdminInfiniteListBodyList,
+} from '@/ui/design/components/list/AdminInfiniteListBody'
 import { Skeleton } from '@/ui/design/components/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
+import { Table, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { cn } from '@/ui/design/lib/cn'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 const DATE_FORMAT = 'yyyy-LL-dd'
 
 interface UsersTableProps {
-  rows: AdminUserDto[]
+  list: AdminInfiniteListBodyList<AdminUserDto>
   config: SiteIdentitySettings
-  isLoading: boolean
-  sentinelRef: Ref<FragmentInstance>
 }
 
-export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableProps) {
+export function UsersTable({ list, config }: UsersTableProps) {
   const { t } = useI18n()
   const now = useDocumentClock()
   return (
@@ -41,28 +40,17 @@ export function UsersTable({ rows, config, isLoading, sentinelRef }: UsersTableP
           <TableHead variant="column">{t('admin.users.table.registered')}</TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
-        {isLoading ? (
-          <UsersSkeleton />
-        ) : rows.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={4} padding="none">
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <SearchIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>{t('admin.users.empty')}</EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            </TableCell>
-          </TableRow>
-        ) : (
-          <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(user) => user.id}>
-            {(user) => <UserRow user={user} config={config} now={now} />}
-          </AdminInfiniteRows>
-        )}
-      </TableBody>
+      <AdminInfiniteListBody
+        list={list}
+        noun="admin.list.noun.users"
+        skeleton={<UsersSkeleton />}
+        empty={{ icon: <SearchIcon />, title: t('admin.users.empty') }}
+        rowKey={(user) => user.id}
+        container="table"
+        columns={4}
+      >
+        {(user) => <UserRow user={user} config={config} now={now} />}
+      </AdminInfiniteListBody>
     </Table>
   )
 }

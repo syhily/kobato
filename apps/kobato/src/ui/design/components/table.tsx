@@ -30,14 +30,22 @@ function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
   return <tbody data-slot="table-body" className={cn('[&_tr:last-child]:border-0', className)} {...props} />
 }
 
-function TableFooter({ className, ...props }: ComponentProps<'tfoot'>) {
-  return (
-    <tfoot
-      data-slot="table-footer"
-      className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)}
-      {...props}
-    />
-  )
+const tableFooterVariants = cva('', {
+  variants: {
+    variant: {
+      default: 'border-t bg-muted/50 font-medium [&>tr]:last:border-b-0',
+      plain: '',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
+
+export interface TableFooterProps extends ComponentProps<'tfoot'>, VariantProps<typeof tableFooterVariants> {}
+
+function TableFooter({ className, variant, ...props }: TableFooterProps) {
+  return <tfoot data-slot="table-footer" className={cn(tableFooterVariants({ variant, className }))} {...props} />
 }
 
 const tableRowVariants = cva('border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted', {

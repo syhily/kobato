@@ -133,45 +133,12 @@ describe('snapshot: UsersView branches', () => {
     expect(html).toContain('已加载全部用户')
   })
 
-  it('renders the empty-state branch once the list resolves without rows', () => {
-    setList([])
-    const html = renderUsers()
-    expect(html).toContain('用户管理')
-    expect(html).toContain('未找到用户')
-    expect(html).not.toContain('已加载全部用户')
-  })
-
-  it('renders the loading skeleton while the first page is pending', () => {
-    const html = renderUsers()
-    expect(html).toContain('用户管理')
-    expect(html).toContain('skeleton')
-    expect(html).not.toContain('未找到用户')
-  })
-
-  it('still renders the chrome when the list query errors (toast path)', () => {
-    queryMocks.infinite.isLoading = false
-    queryMocks.infinite.error = new Error('lookup failed')
-    queryMocks.infinite.data = undefined
-    const html = renderUsers()
-    expect(html).toContain('用户管理')
-    expect(html).toContain('未找到用户')
-  })
-
   it('reflects the active search term in the search input value', () => {
     debouncedSearch.value = '关键词'
     setList([])
     const html = renderUsers()
     expect(html).toContain('value="关键词"')
     expect(html).toContain('搜索用户名或邮箱')
-  })
-
-  it('renders the row without the end-of-list copy when hasNextPage is true', () => {
-    const a = makeAdminUser({ id: 'user-3', name: 'Carol' })
-    setList([a], 50)
-    queryMocks.infinite.hasNextPage = true
-    const html = renderUsers()
-    expect(html).toContain('Carol')
-    expect(html).not.toContain('已加载全部用户')
   })
 
   it('marks the toolbar filter button active when a role filter is applied', () => {

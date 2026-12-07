@@ -8,9 +8,7 @@ import { useState } from 'react'
 
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
-import { Empty, EmptyHeader, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import {
   Sheet,
   SheetContent,
@@ -61,7 +59,7 @@ export function RunHistorySheet({ taskKey, taskLabel }: { taskKey: JobHistoryInp
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.jobs.history,
     pageSize: PAGE_SIZE,
     buildInput: (offset) => ({ taskKey, offset, limit: PAGE_SIZE }),
@@ -86,25 +84,15 @@ export function RunHistorySheet({ taskKey, taskLabel }: { taskKey: JobHistoryInp
           <SheetDescription>{t('admin.tasks.history.description')}</SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
-          {!isLoading && rows.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>{t('admin.tasks.history.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div className="divide-y">
-              <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(run) => run.id}>
-                {(run) => <RunHistoryRow run={run} />}
-              </AdminInfiniteRows>
-            </div>
-          )}
-          <AdminInfiniteListFooter
-            noun={t('admin.list.noun.runHistory')}
-            rowCount={total}
-            hasNextPage={hasNextPage}
-            isFetchingNextPage={isFetchingNextPage}
-          />
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.runHistory"
+            skeleton={null}
+            empty={{ title: t('admin.tasks.history.empty') }}
+            rowKey={(run) => run.id}
+          >
+            {(run) => <RunHistoryRow run={run} />}
+          </AdminInfiniteListBody>
         </div>
       </SheetContent>
     </Sheet>

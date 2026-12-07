@@ -141,32 +141,6 @@ describe('MusicsView render branches', () => {
     }
   })
 
-  it('renders the loading skeleton', () => {
-    const html = renderMusics()
-    expect(html).toContain('animate-pulse')
-    expect(html).not.toContain('还没有音乐')
-    expect(html).not.toContain('已加载全部')
-  })
-
-  it('renders the error branch with a reload hint', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      isPending: false,
-      isError: true,
-      error: { message: 'upstream timeout' },
-      data: undefined,
-      isFetching: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = renderMusics()
-    expect(html).toContain('还没有音乐')
-  })
-
   it('renders the empty-state branch when there is no music', () => {
     queryMocks.infinite = {
       ...queryMocks.infinite,
@@ -210,30 +184,8 @@ describe('MusicsView render branches', () => {
     expect(html).toContain('千里之外')
     expect(html).toContain('周杰伦')
     expect(html).toContain('费玉清')
-    expect(html).toContain('已加载全部 2 首歌曲')
+    expect(html).toContain('已加载全部音乐')
     expect(html).not.toContain('还没有音乐')
-  })
-
-  it('renders the fetching-next-page indicator when more pages remain', () => {
-    const a = makeAdminMusic({ id: 'm-a', name: '蓝色风暴' })
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      isPending: false,
-      isFetchingNextPage: true,
-      hasNextPage: true,
-      data: { pages: [{ musics: [a], total: 30, hasMore: true }] },
-      isFetching: false,
-      isError: false,
-      isFetchNextPageError: false,
-      error: null,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = renderMusics()
-    expect(html).toContain('蓝色风暴')
-    expect(html).toContain('加载中…')
-    expect(html).not.toContain('已加载全部')
   })
 
   it('renders the sort-menu trigger in the closed state (no menu items)', () => {

@@ -119,32 +119,6 @@ describe('snapshot: TagsView branches', () => {
     expect(html).toContain('已加载全部标签')
   })
 
-  it('renders the empty-state branch once the list resolves without rows', () => {
-    setList([])
-    const html = stableHtml(renderInRouter(<TagsView />, '/admin/taxonomy/tags'))
-    expect(html).toContain('未找到标签')
-  })
-
-  it('still renders the chrome when the list query errors (toast path)', () => {
-    queryMocks.infinite = {
-      ...queryMocks.infinite,
-      isLoading: false,
-      error: new Error('network down'),
-      data: undefined,
-      isPending: false,
-      isFetching: false,
-      isError: false,
-      isFetchingNextPage: false,
-      isFetchNextPageError: false,
-      hasNextPage: false,
-      fetchNextPage: vi.fn(),
-      refetch: vi.fn(),
-    }
-    const html = stableHtml(renderInRouter(<TagsView />, '/admin/taxonomy/tags'))
-    expect(html).toContain('标签管理')
-    expect(html).toContain('未找到标签')
-  })
-
   it('reflects the active search term in the search input value', () => {
     debouncedSearch.value = '关键'
     setList([])

@@ -6,9 +6,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
-import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
+import { AdminInfiniteListBody } from '@/ui/design/components/list/AdminInfiniteListBody'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { useListPage } from '@/ui/design/lib/use-list-page'
@@ -35,19 +33,12 @@ export function PagesView() {
       noun: 'admin.list.noun.pages',
     },
   })
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
+  const { total } = list
 
   return (
     <>
       <AdminListPage>
-        <AdminListPage.Header
-          title={
-            <>
-              {t('admin.pages.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
-            </>
-          }
-          filters={headerFilters}
-        >
+        <AdminListPage.Header title={t('admin.pages.title')} meta={total} filters={headerFilters}>
           <Button type="button" size="sm" render={<Link to="/editor/page/new" />}>
             <PlusIcon data-icon />
             {t('admin.pages.new')}
@@ -55,32 +46,15 @@ export function PagesView() {
         </AdminListPage.Header>
 
         <AdminListPage.Body>
-          {isLoading ? (
-            <ContentEntityRowsSkeleton rows={5} />
-          ) : rows.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <SearchIcon />
-                </EmptyMedia>
-                <EmptyTitle>{t('admin.pages.empty')}</EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <>
-              <div className="divide-y">
-                <AdminInfiniteRows rows={rows} sentinelRef={sentinelRef} rowKey={(row) => row.id}>
-                  {(row) => <PageRow page={row} />}
-                </AdminInfiniteRows>
-              </div>
-              <AdminInfiniteListFooter
-                noun={t('admin.list.noun.pages')}
-                rowCount={rows.length}
-                hasNextPage={hasNextPage}
-                isFetchingNextPage={isFetchingNextPage}
-              />
-            </>
-          )}
+          <AdminInfiniteListBody
+            list={list}
+            noun="admin.list.noun.pages"
+            skeleton={<ContentEntityRowsSkeleton rows={5} />}
+            empty={{ icon: <SearchIcon />, title: t('admin.pages.empty') }}
+            rowKey={(row) => row.id}
+          >
+            {(row) => <PageRow page={row} />}
+          </AdminInfiniteListBody>
         </AdminListPage.Body>
       </AdminListPage>
     </>

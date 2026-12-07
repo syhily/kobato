@@ -1,7 +1,7 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
+import { makeCommentsPage } from '@tests/utils/admin-list-fixture'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -34,7 +34,7 @@ queryMocks.mutation = {
 }
 
 queryMocks.infinite = {
-  data: { pages: unsafeCast<unknown[]>([]) },
+  data: { pages: [] },
   isLoading: false,
   isFetching: false,
   isFetchingNextPage: false,
@@ -69,93 +69,56 @@ vi.stubGlobal(
   },
 )
 
-const controllerState = vi.hoisted(() => {
-  const state: {
-    comments: AdminComment[]
-    total: number
-    statusCounts: { all: number; pending: number; approved: number; deleteRequested: number }
-    hasMore: boolean
-    isLoading: boolean
-    isFetchingNextPage: boolean
-  } = {
-    comments: [],
-    total: 0,
-    statusCounts: { all: 0, pending: 0, approved: 0, deleteRequested: 0 },
-    hasMore: false,
-    isLoading: false,
-    isFetchingNextPage: false,
-  }
-  return state
-})
+const noop = () => undefined
 
-const stubActions = vi.hoisted((): CommentActions => {
-  const noop = () => undefined
-  return {
-    approve: noop,
-    remove: noop,
-    approveDeletion: noop,
-    rejectDeletion: noop,
-    edit: noop,
-    reply: noop,
-    editUser: noop,
-    filterByPage: noop,
-    filterByAuthor: noop,
-    isApproving: () => false,
-    isRemoving: () => false,
-    isResolvingDeletion: () => false,
-  }
-})
-
-const commentsControllerMod = await import('@/ui/comments/use-comments-controller')
-vi.spyOn(commentsControllerMod, 'useCommentsController').mockImplementation(
-  unsafeCast<typeof commentsControllerMod.useCommentsController>(() => ({
-    comments: controllerState.comments,
-    total: controllerState.total,
-    statusCounts: controllerState.statusCounts,
-    hasMore: controllerState.hasMore,
-    isLoading: controllerState.isLoading,
-    isFetchingNextPage: controllerState.isFetchingNextPage,
-    sentinelRef: { current: null },
-    actions: stubActions,
-    confirm: null,
-    closeConfirm: vi.fn(),
-    updateCommentBody: vi.fn(),
-    invalidateList: vi.fn(),
-  })),
-)
+const rowActions: CommentActions = {
+  approve: noop,
+  remove: noop,
+  approveDeletion: noop,
+  rejectDeletion: noop,
+  edit: noop,
+  reply: noop,
+  editUser: noop,
+  filterByPage: noop,
+  filterByAuthor: noop,
+  isApproving: () => false,
+  isRemoving: () => false,
+  isResolvingDeletion: () => false,
+}
 
 afterAll(() => {
   vi.restoreAllMocks()
 })
 
+function setComments(comments: AdminComment[], total = comments.length, hasMore = false): void {
+  queryMocks.infinite = {
+    ...queryMocks.infinite,
+    data: { pages: [makeCommentsPage(comments, total, hasMore)] },
+    isLoading: false,
+    isPending: false,
+    isFetching: false,
+    isError: false,
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+    hasNextPage: hasMore,
+    error: null,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
+  }
+}
+
 const rowProps = {
   parentLookup: new Map<string, AdminComment>(),
-  actions: stubActions,
+  actions: rowActions,
 }
 
 describe('snapshot: CommentsView', () => {
   beforeEach(() => {
-    controllerState.comments = []
-    controllerState.total = 0
-    controllerState.statusCounts = { all: 0, pending: 0, approved: 0, deleteRequested: 0 }
-    controllerState.hasMore = false
-    controllerState.isLoading = false
-    controllerState.isFetchingNextPage = false
-  })
-
-  it('renders the page chrome with title and loading skeleton', () => {
-    controllerState.isLoading = true
-    const html = stableHtml(
-      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
-    )
-    expect(html).toContain('评论管理')
-    expect(html).toContain('审核、回复、编辑站点评论')
-    expect(html).toContain('animate-pulse')
-    expect(html).not.toContain('暂无评论')
+    setComments([])
   })
 
   it('renders the data-loaded branch with comment rows and filter chrome', () => {
-    controllerState.comments = [
+    setComments([
       makeAdminComment({
         id: '1',
         name: 'Alice',
@@ -172,9 +135,7 @@ describe('snapshot: CommentsView', () => {
         pageTitle: 'Second Post',
         pagePermalink: '/posts/second',
       }),
-    ]
-    controllerState.total = 2
-    controllerState.statusCounts = { all: 2, pending: 1, approved: 1, deleteRequested: 0 }
+    ])
     const html = stableHtml(
       renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
@@ -190,37 +151,13 @@ describe('snapshot: CommentsView', () => {
     expect(html).toContain('全部')
   })
 
-  it('renders the empty-state branch when the loaded list is empty', () => {
-    const html = stableHtml(
-      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
-    )
-    expect(html).toContain('评论管理')
-    expect(html).toContain('暂无评论')
-    expect(html).not.toContain('已加载全部评论')
-  })
-
   it('renders the row when hasMore is true', () => {
-    controllerState.comments = [makeAdminComment({ id: '9', name: 'Solo' })]
-    controllerState.total = 20
-    controllerState.statusCounts = { all: 20, pending: 0, approved: 20, deleteRequested: 0 }
-    controllerState.hasMore = true
+    setComments([makeAdminComment({ id: '9', name: 'Solo' })], 20, true)
     const html = stableHtml(
       renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
     )
     expect(html).toContain('Solo')
     expect(html).not.toContain('已加载全部评论')
-  })
-
-  it('renders the fetching-next-page copy while the next page is loading', () => {
-    controllerState.comments = [makeAdminComment({ id: '10', name: 'Solo' })]
-    controllerState.total = 20
-    controllerState.statusCounts = { all: 20, pending: 0, approved: 20, deleteRequested: 0 }
-    controllerState.hasMore = true
-    controllerState.isFetchingNextPage = true
-    const html = stableHtml(
-      renderInRouter(<CommentsView currentUserName="Alice" currentUserEmail="a@b.com" />, '/admin/comments'),
-    )
-    expect(html).toContain('加载中…')
   })
 })
 

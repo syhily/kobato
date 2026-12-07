@@ -1,9 +1,9 @@
-import { renderToHtml, stableHtml } from '@tests/utils/render'
+// @vitest-environment happy-dom
+import { parseFragment, renderToHtml, stableHtml } from '@tests/utils/render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
-import { AdminPagination } from '@/ui/design/components/list/AdminPagination'
 import { SearchShortcutHint } from '@/ui/design/components/SearchShortcutHint'
 
 describe('snapshot: AdminListPage', () => {
@@ -22,59 +22,32 @@ describe('snapshot: AdminListPage', () => {
     expect(html).toContain('新建')
   })
 
-  it('renders toolbar with filter field', () => {
+  it('renders a zero meta beside the heading, outside the h1', () => {
+    const html = stableHtml(
+      renderToHtml(
+        <AdminListPage>
+          <AdminListPage.Header title="文章" meta={0} />
+        </AdminListPage>,
+      ),
+    )
+    const heading = parseFragment(html).querySelector('h1')
+    expect(heading!.textContent).toBe('文章')
+    expect(heading!.nextElementSibling!.textContent).toBe('0')
+  })
+
+  it('renders the toolbar as a card shell around its children', () => {
     const html = stableHtml(
       renderToHtml(
         <AdminListPage>
           <AdminListPage.Toolbar>
-            <AdminListPage.FilterField label="状态" action={<button type="button">清除</button>}>
-              <select>
-                <option>全部</option>
-              </select>
-            </AdminListPage.FilterField>
+            <select>
+              <option>全部</option>
+            </select>
           </AdminListPage.Toolbar>
         </AdminListPage>,
       ),
     )
-    expect(html).toContain('状态')
-    expect(html).toContain('清除')
     expect(html).toContain('全部')
-  })
-
-  it('renders page navigation', () => {
-    const html = stableHtml(
-      renderToHtml(
-        <AdminListPage>
-          <AdminListPage.PageNavigation totalPages={5} currentPage={2} onChange={() => undefined} />
-        </AdminListPage>,
-      ),
-    )
-    expect(html).toContain('aria-label="分页"')
-    expect(html).toContain('3')
-  })
-})
-
-describe('snapshot: AdminPagination', () => {
-  it('renders a dense page ladder', () => {
-    const html = stableHtml(renderToHtml(<AdminPagination totalPages={5} currentPage={1} onChange={() => undefined} />))
-    expect(html).toContain('1')
-    expect(html).toContain('2')
-    expect(html).toContain('5')
-    expect(html).toContain('aria-current="page"')
-  })
-
-  it('renders an ellipsis window for many pages', () => {
-    const html = stableHtml(
-      renderToHtml(<AdminPagination totalPages={20} currentPage={9} onChange={() => undefined} />),
-    )
-    expect(html).toContain('1')
-    expect(html).toContain('10')
-    expect(html).toContain('20')
-  })
-
-  it('renders nothing for a single page', () => {
-    const html = stableHtml(renderToHtml(<AdminPagination totalPages={1} currentPage={0} onChange={() => undefined} />))
-    expect(html).toBe('')
   })
 })
 

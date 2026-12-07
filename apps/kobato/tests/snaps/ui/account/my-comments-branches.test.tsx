@@ -114,25 +114,6 @@ describe('snapshot: MyCommentsView render branches', () => {
     queryMocks.query.error = null
   })
 
-  it('renders the loading skeleton while the list query is pending', () => {
-    queryMocks.infinite.isLoading = true
-    queryMocks.infinite.isPending = true
-    const html = renderMy()
-    expect(html).toContain('我的评论')
-    expect(html).toContain('animate-pulse')
-    expect(html).toMatch(/共\s*<span[^>]*>\s*0\s*<\/span>\s*条评论/u)
-  })
-
-  it('renders the empty-state branch when the list resolves with no items', () => {
-    queryMocks.infinite.data = {
-      pages: [{ items: [], total: 0, hasMore: false }],
-    }
-    const html = renderMy()
-    expect(html).toContain('暂无评论')
-    expect(html).toMatch(/共\s*<span[^>]*>\s*0\s*<\/span>\s*条评论/u)
-    expect(html).not.toContain('已加载全部评论')
-  })
-
   it('runs the items.map branch with a populated list and the end-of-list sentinel', () => {
     queryMocks.infinite.data = {
       pages: [
@@ -274,26 +255,6 @@ describe('snapshot: MyCommentsView render branches', () => {
     expect(html).not.toContain('href="/posts/')
   })
 
-  it('renders the row without the end-of-list copy when hasNextPage is true', () => {
-    queryMocks.infinite.data = {
-      pages: [{ items: [makeItem({ id: '9' })], total: 50, hasMore: true }],
-    }
-    queryMocks.infinite.hasNextPage = true
-    const html = renderMy()
-    expect(html).toContain('data-slot="my-comment-row"')
-    expect(html).not.toContain('已加载全部评论')
-  })
-
-  it('renders the fetching-next-page copy when isFetchingNextPage is true', () => {
-    queryMocks.infinite.data = {
-      pages: [{ items: [makeItem({ id: '10' })], total: 50, hasMore: true }],
-    }
-    queryMocks.infinite.hasNextPage = true
-    queryMocks.infinite.isFetchingNextPage = true
-    const html = renderMy()
-    expect(html).toContain('加载中')
-  })
-
   it('renders the active-filter body slot when status / entity / q props pin filters', () => {
     queryMocks.infinite.data = {
       pages: [{ items: [makeItem({ id: '11' })], total: 1, hasMore: false }],
@@ -328,13 +289,5 @@ describe('snapshot: MyCommentsView render branches', () => {
     const html = renderMy({ entityOptions: [{ value: 'post:1', label: 'Known Post' }] }, '?entity=post:33')
     expect(html).toContain('文章')
     expect(html).toContain('data-slot="my-comment-row"')
-  })
-
-  it('renders the error-state branch when the list query errors', () => {
-    queryMocks.infinite.error = new Error('boom')
-    queryMocks.infinite.data = { pages: [] }
-    const html = renderMy()
-    expect(html).toContain('我的评论')
-    expect(html).toContain('暂无评论')
   })
 })

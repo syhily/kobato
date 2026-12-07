@@ -35,9 +35,7 @@ const FRIEND: AdminFriendDto = {
 
 describe('business list copy — zh-CN', () => {
   it('renders the exhausted infinite-list footer', () => {
-    render(
-      wrapWithI18n(<AdminInfiniteListFooter noun="评论" rowCount={3} hasNextPage={false} isFetchingNextPage={false} />),
-    )
+    render(wrapWithI18n(<AdminInfiniteListFooter noun="评论" hasNextPage={false} isFetchingNextPage={false} />))
     expect(screen.getByText('已加载全部评论')).toBeTruthy()
   })
 
@@ -82,10 +80,9 @@ describe('business list copy — zh-CN', () => {
 describe('business list copy — en-US', () => {
   it('renders the exhausted infinite-list footer', () => {
     render(
-      wrapWithI18n(
-        <AdminInfiniteListFooter noun="comments" rowCount={3} hasNextPage={false} isFetchingNextPage={false} />,
-        { locale: 'en-US' },
-      ),
+      wrapWithI18n(<AdminInfiniteListFooter noun="comments" hasNextPage={false} isFetchingNextPage={false} />, {
+        locale: 'en-US',
+      }),
     )
     expect(screen.getByText('All comments loaded')).toBeTruthy()
   })

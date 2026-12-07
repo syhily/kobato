@@ -9,7 +9,7 @@ import { useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/ui/design/components/input-group'
-import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
+import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { InviteAuthorDialog } from '@/ui/users/InviteAuthorDialog'
 import { type UsersFilters, useUsersFilters } from '@/ui/users/use-users-filters'
@@ -35,7 +35,7 @@ export function UsersView() {
 
   const queryClient = useQueryClient()
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
+  const list = useAdminInfiniteList({
     namespace: orpcQuery.admin.users.list,
     pageSize: filters.pageSize,
     buildInput: (offset) => buildQueryInput(filters, offset),
@@ -52,52 +52,42 @@ export function UsersView() {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-baseline gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">{t('admin.users.title')}</h1>
-            {!isLoading && (
-              <span className="text-sm font-normal text-muted-foreground">{formatNumber(total, { locale })}</span>
-            )}
+      <AdminListPage>
+        <AdminListPage.Header
+          title={t('admin.users.title')}
+          meta={list.isLoading ? null : formatNumber(list.total, { locale })}
+        >
+          <div className="w-full sm:w-56">
+            <InputGroup>
+              <InputGroupAddon>
+                <SearchIcon className="size-4" />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="search"
+                size="sm"
+                value={qInput}
+                onChange={(e) => setQInput(e.target.value)}
+                placeholder={t('admin.users.searchPlaceholder')}
+              />
+            </InputGroup>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-full sm:w-56">
-              <InputGroup>
-                <InputGroupAddon>
-                  <SearchIcon className="size-4" />
-                </InputGroupAddon>
-                <InputGroupInput
-                  type="search"
-                  size="sm"
-                  value={qInput}
-                  onChange={(e) => setQInput(e.target.value)}
-                  placeholder={t('admin.users.searchPlaceholder')}
-                />
-              </InputGroup>
-            </div>
-            <UsersToolbar
-              roleFilter={filters.role}
-              sortBy={filters.sortBy}
-              includeDeleted={filters.includeDeleted}
-              onRoleChange={setRole}
-              onSortByChange={setSortBy}
-              onIncludeDeletedChange={setIncludeDeleted}
-            />
-            <Button type="button" variant="default" size="sm" onClick={() => setInviteOpen(true)}>
-              <MailIcon data-icon /> {t('admin.users.invite')}
-            </Button>
-          </div>
-        </header>
+          <UsersToolbar
+            roleFilter={filters.role}
+            sortBy={filters.sortBy}
+            includeDeleted={filters.includeDeleted}
+            onRoleChange={setRole}
+            onSortByChange={setSortBy}
+            onIncludeDeletedChange={setIncludeDeleted}
+          />
+          <Button type="button" variant="default" size="sm" onClick={() => setInviteOpen(true)}>
+            <MailIcon data-icon /> {t('admin.users.invite')}
+          </Button>
+        </AdminListPage.Header>
 
-        <UsersTable rows={rows} config={config} isLoading={isLoading} sentinelRef={sentinelRef} />
-
-        <AdminInfiniteListFooter
-          noun={t('admin.list.noun.users')}
-          rowCount={rows.length}
-          hasNextPage={hasNextPage}
-          isFetchingNextPage={isFetchingNextPage}
-        />
-      </div>
+        <AdminListPage.Body>
+          <UsersTable list={list} config={config} />
+        </AdminListPage.Body>
+      </AdminListPage>
 
       <InviteAuthorDialog
         open={inviteOpen}
