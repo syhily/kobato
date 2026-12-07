@@ -1,8 +1,7 @@
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { createFootnoteHandle, type FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import { $collectFootnoteSnapshot, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import { registerRichText } from '@lexical/rich-text'
@@ -13,22 +12,10 @@ import {
   $getRoot,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  createEditor,
   type LexicalEditor,
 } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
-
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: DEFAULT_NODES,
-    onError: () => undefined,
-    theme: {},
-  })
-}
 
 function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
   const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
@@ -43,12 +30,8 @@ describe('FootnotePlugin undo semantics', () => {
   let handle: FootnoteHandle
 
   beforeEach(() => {
-    editor = createTestEditor()
+    editor = createTestEditor({ nodes: DEFAULT_NODES, headless: false, root: true })
     handle = createFootnoteHandle()
-    const rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
   })
 
   afterEach(() => {

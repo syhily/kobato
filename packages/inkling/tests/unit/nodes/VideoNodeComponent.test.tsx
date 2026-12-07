@@ -4,19 +4,16 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
 import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
 import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { CollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
-
-registerCardDecorateAdapter()
 
 const ink_utils_extract_video_metadata = await import('@kobato/inkling/utils/extract-video-metadata')
 const extractVideoMetadata = vi
@@ -26,13 +23,6 @@ const extractVideoMetadata = vi
 afterAll(() => {
   vi.restoreAllMocks()
 })
-
-function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [VideoNode], onError: () => undefined })
-  const rootElement = document.createElement('div')
-  editor.setRootElement(rootElement)
-  return editor
-}
 
 function createSelection(
   nodeKey: NodeKey = 'video-1',
@@ -119,7 +109,7 @@ describe('VideoNodeComponent', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    editor = createTestEditor()
+    editor = createTestEditor({ nodes: [VideoNode], headless: false, root: true })
     captionEditor = createEditor({ namespace: 'caption', nodes: MINIMAL_NODES, onError: () => undefined })
     extractVideoMetadata.mockResolvedValue({
       duration: 61,

@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   createCardSelectionStore,
   type CardSelectionStore,
@@ -9,7 +8,7 @@ import {
 import { DELETE_CARD_COMMAND, SELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { markEventFromCaptionEditor } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
 import { registerKeyboardNavigation } from '@kobato/inkling/plugins/behaviour/register-keyboard-navigation'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode, ListItemNode, ListNode } from '@lexical/list'
 import {
@@ -40,22 +39,11 @@ import {
   KEY_TAB_COMMAND,
   type LexicalCommand,
   type LexicalEditor,
-  type LexicalNodeConfig,
   COMMAND_PRIORITY_LOW,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-registerCardDecorateAdapter()
-
 const KEYBOARD_TEST_NODES = [ImageNode, ListNode, ListItemNode, CodeBlockNode, LinkNode]
-
-function createTestEditor(nodes: LexicalNodeConfig[] = KEYBOARD_TEST_NODES) {
-  return createEditor({
-    namespace: 'test',
-    nodes,
-    onError: () => undefined,
-  })
-}
 
 function dispatchAndCommit<T>(editor: LexicalEditor, command: LexicalCommand<T>, payload: T): Promise<boolean> {
   return new Promise((resolve) => {
@@ -182,7 +170,7 @@ describe('registerKeyboardNavigation', () => {
   let mounted: ReturnType<typeof mountEditor> | null = null
 
   beforeEach(() => {
-    editor = createTestEditor()
+    editor = createTestEditor({ nodes: KEYBOARD_TEST_NODES, headless: false })
     store = createCardSelectionStore()
     document.body.innerHTML = ''
     mounted = null
@@ -524,7 +512,7 @@ describe('registerKeyboardNavigation', () => {
   })
 
   it('handles escape in a nested editor by focusing the parent root', async () => {
-    const parentEditor = createTestEditor()
+    const parentEditor = createTestEditor({ nodes: KEYBOARD_TEST_NODES, headless: false })
     const parentRoot = document.createElement('div')
     parentRoot.contentEditable = 'true'
     document.body.appendChild(parentRoot)

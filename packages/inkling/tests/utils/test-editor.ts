@@ -1,28 +1,48 @@
 import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { createHeadlessEditor } from '@lexical/headless'
 import { createEditor, type LexicalEditor } from 'lexical'
+import { onTestFinished } from 'vitest'
 
 type HeadlessEditorArgs = NonNullable<Parameters<typeof createHeadlessEditor>[0]>
 
 type EditorUpdateOptions = Omit<NonNullable<Parameters<LexicalEditor['update']>[1]>, 'onUpdate'>
 
-export interface CreateTestEditorOptions {
+export interface HeadlessCreateTestEditorOptions {
   nodes?: HeadlessEditorArgs['nodes']
   onError?: (error: Error) => void
+  theme?: HeadlessEditorArgs['theme']
 
-  headless?: boolean
+  headless: true
 }
 
-export function createTestEditor({
-  nodes = [],
-  onError = () => undefined,
-  headless = true,
-}: CreateTestEditorOptions = {}) {
-  if (headless) {
-    return createHeadlessEditor({ nodes, onError })
+export interface DomCreateTestEditorOptions {
+  nodes?: HeadlessEditorArgs['nodes']
+  onError?: (error: Error) => void
+  theme?: HeadlessEditorArgs['theme']
+
+  headless?: false
+  root?: boolean
+}
+
+export type CreateTestEditorOptions = HeadlessCreateTestEditorOptions | DomCreateTestEditorOptions
+
+export function createTestEditor(options: CreateTestEditorOptions = {}) {
+  const { nodes = [], onError = () => undefined, theme } = options
+  if (options.headless) {
+    return createHeadlessEditor({ nodes, onError, theme })
   }
   registerCardDecorateAdapter()
-  return createEditor({ namespace: 'test', nodes, onError })
+  const editor = createEditor({ namespace: 'test', nodes, onError, theme })
+  if (options.root) {
+    const rootElement = document.createElement('div')
+    document.body.appendChild(rootElement)
+    editor.setRootElement(rootElement)
+    onTestFinished(() => {
+      editor.setRootElement(null)
+      rootElement.remove()
+    })
+  }
+  return editor
 }
 
 export function updateEditor(

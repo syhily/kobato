@@ -4,7 +4,6 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createMarkdownNode, MarkdownNode } from '@kobato/document/nodes/base/nodes/markdown/MarkdownNode'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import { $selectDecoratorNode } from '@kobato/document/utils/index'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $deselectCard,
   $getLogicallyAdjacentCard,
@@ -18,7 +17,7 @@ import {
 } from '@kobato/inkling/plugins/behaviour/card-adjacency'
 import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { DELETE_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -28,24 +27,12 @@ import {
   $isNodeSelection,
   $isParagraphNode,
   $isRangeSelection,
-  createEditor,
   type LexicalEditor,
   type LexicalNode,
-  type LexicalNodeConfig,
 } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-registerCardDecorateAdapter()
-
 const CARD_ADJACENCY_TEST_NODES = [ImageNode]
-
-function createTestEditor(nodes: LexicalNodeConfig[] = CARD_ADJACENCY_TEST_NODES) {
-  return createEditor({
-    namespace: 'test',
-    nodes,
-    onError: () => undefined,
-  })
-}
 
 function fakeGeometry(overrides: Partial<CardAdjacencyGeometry> = {}): CardAdjacencyGeometry {
   const unexpected = (name: string) => () => {
@@ -79,7 +66,7 @@ describe('card-adjacency', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createTestEditor()
+    editor = createTestEditor({ nodes: CARD_ADJACENCY_TEST_NODES, headless: false })
   })
 
   afterEach(() => {
@@ -817,7 +804,7 @@ describe('card-adjacency', () => {
 
   describe('$deselectCard', () => {
     beforeEach(() => {
-      editor = createTestEditor([ImageNode, MarkdownNode])
+      editor = createTestEditor({ nodes: [ImageNode, MarkdownNode], headless: false })
     })
 
     it('removes an empty card via $removeOrReplaceNodeWithParagraph', async () => {

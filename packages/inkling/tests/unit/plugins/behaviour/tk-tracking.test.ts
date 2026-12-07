@@ -3,13 +3,10 @@ import type { TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createTKNode, TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { applyTkHoverHighlight, registerTkNodeTracking } from '@kobato/inkling/plugins/behaviour/tk-tracking'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
-import { $createParagraphNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
+import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
+import { $createParagraphNode, $getRoot, type LexicalEditor } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
 
 function createFakeHandle() {
   return unsafeCast<
@@ -28,16 +25,14 @@ describe('registerTkNodeTracking', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    const rootElement = document.createElement('div')
-    document.body.appendChild(rootElement)
-    editor = createEditor({
-      namespace: 'test',
+    editor = createTestEditor({
       nodes: [TKNode],
       onError: (error) => {
         throw error
       },
+      headless: false,
+      root: true,
     })
-    editor.setRootElement(rootElement)
   })
 
   it('files a created TK node under its top-level element', async () => {
@@ -101,19 +96,16 @@ describe('registerTkNodeTracking', () => {
 
 describe('applyTkHoverHighlight', () => {
   let editor: LexicalEditor
-  let rootElement: HTMLElement
 
   beforeEach(() => {
-    rootElement = document.createElement('div')
-    document.body.appendChild(rootElement)
-    editor = createEditor({
-      namespace: 'test',
+    editor = createTestEditor({
       nodes: [TKNode, HorizontalRuleNode],
       onError: (error) => {
         throw error
       },
+      headless: false,
+      root: true,
     })
-    editor.setRootElement(rootElement)
   })
 
   async function insertTk(): Promise<{ paragraphKey: string; tkKey: string }> {

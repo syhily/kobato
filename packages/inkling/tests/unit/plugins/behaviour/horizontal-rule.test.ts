@@ -3,42 +3,35 @@ import {
   HorizontalRuleNode,
   INSERT_HORIZONTAL_RULE_COMMAND,
 } from '@kobato/document/nodes/HorizontalRuleNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $insertHorizontalRule,
   registerHorizontalRuleInsert,
   registerHorizontalRuleScan,
   resolveDividerScanTarget,
 } from '@kobato/inkling/plugins/behaviour/horizontal-rule'
-import { tick } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
   $isParagraphNode,
   $setSelection,
-  createEditor,
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-registerCardDecorateAdapter()
 
 describe('horizontal-rule behaviour', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    const rootElement = document.createElement('div')
-    rootElement.contentEditable = 'true'
-    document.body.appendChild(rootElement)
-    editor = createEditor({
-      namespace: 'test',
+    editor = createTestEditor({
       nodes: [HorizontalRuleNode],
       onError: (error) => {
         throw error
       },
+      headless: false,
+      root: true,
     })
-    editor.setRootElement(rootElement)
   })
 
   function selectInFirstParagraph(offset = 0) {
@@ -125,12 +118,12 @@ describe('horizontal-rule behaviour', () => {
     })
 
     it('registers nothing when the card is not registered', () => {
-      const bare = createEditor({
-        namespace: 'test',
+      const bare = createTestEditor({
         nodes: [],
         onError: (error) => {
           throw error
         },
+        headless: false,
       })
       registerHorizontalRuleInsert(bare)
 

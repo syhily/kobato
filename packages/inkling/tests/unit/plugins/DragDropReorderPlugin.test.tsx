@@ -3,24 +3,14 @@ type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { render } from '@testing-library/react'
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  createEditor,
-  type LexicalEditor,
-  type NodeKey,
-} from 'lexical'
+import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
 
 interface CapturedContainerOptions {
   droppable: {
@@ -89,17 +79,12 @@ function settleEditor(): Promise<void> {
 
 describe('DragDropReorderPlugin onDrop result mapping', () => {
   let editor: LexicalEditor
-  let rootElement: HTMLDivElement
   let imageKey: NodeKey
 
   beforeEach(async () => {
     captured.containerOptions = undefined
     captured.resolveDrop.mockReset()
-    editor = createEditor({ namespace: 'test', nodes: [ImageNode], onError: () => undefined })
-    rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
+    editor = createTestEditor({ nodes: [ImageNode], headless: false, root: true })
     await updateEditor(editor, () => {
       const root = $getRoot()
       root.clear()

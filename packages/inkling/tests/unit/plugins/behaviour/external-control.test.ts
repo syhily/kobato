@@ -1,11 +1,10 @@
 import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   focusEditorAt,
   insertParagraphAt,
   lastNodeIsDecorator,
 } from '@kobato/inkling/plugins/behaviour/external-control'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -13,27 +12,22 @@ import {
   $getSelection,
   $isParagraphNode,
   $isRangeSelection,
-  createEditor,
   type LexicalEditor,
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
-
-registerCardDecorateAdapter()
 
 describe('external-control', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    const rootElement = document.createElement('div')
-    document.body.appendChild(rootElement)
-    editor = createEditor({
-      namespace: 'test',
+    editor = createTestEditor({
       nodes: [HorizontalRuleNode],
       onError: (error) => {
         throw error
       },
+      headless: false,
+      root: true,
     })
-    editor.setRootElement(rootElement)
   })
 
   it('insertParagraphAt top inserts before the first child and selects it', async () => {

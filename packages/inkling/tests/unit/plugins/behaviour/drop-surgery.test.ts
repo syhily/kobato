@@ -1,7 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isGalleryNode, GalleryNode } from '@kobato/document/nodes/GalleryNode'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $insertDraggedImage,
   $mergeImagesIntoGallery,
@@ -14,7 +13,7 @@ import {
   shouldRemoveDropSource,
 } from '@kobato/inkling/plugins/behaviour/drop-surgery'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -24,7 +23,6 @@ import {
   $isNodeSelection,
   $isParagraphNode,
   $isTextNode,
-  createEditor,
   ParagraphNode,
   type EditorState,
   type LexicalEditor,
@@ -32,21 +30,7 @@ import {
 } from 'lexical'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-registerCardDecorateAdapter()
-
 const TEST_NODES = [ImageNode]
-
-function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', nodes: TEST_NODES, onError: () => undefined })
-}
-
-function createDomLinkedEditor(): { editor: LexicalEditor; rootElement: HTMLDivElement } {
-  const editor = createTestEditor()
-  const rootElement = document.createElement('div')
-  document.body.appendChild(rootElement)
-  editor.setRootElement(rootElement)
-  return { editor, rootElement }
-}
 
 interface DocumentKeys {
   introKey: NodeKey
@@ -97,15 +81,9 @@ function readTopLevelKeys(editor: LexicalEditor): NodeKey[] {
 
 describe('$relocateCard', () => {
   let editor: LexicalEditor
-  let rootElement: HTMLDivElement
 
   beforeEach(() => {
-    const domEditor = createDomLinkedEditor()
-    editor = domEditor.editor
-    rootElement = domEditor.rootElement
-    return () => {
-      rootElement.remove()
-    }
+    editor = createTestEditor({ nodes: TEST_NODES, headless: false, root: true })
   })
 
   it('moves the dragged card before the droppable at insertIndex and clears the selection', async () => {
@@ -192,15 +170,9 @@ describe('$relocateCard', () => {
 
 describe('$insertDraggedImage', () => {
   let editor: LexicalEditor
-  let rootElement: HTMLDivElement
 
   beforeEach(() => {
-    const domEditor = createDomLinkedEditor()
-    editor = domEditor.editor
-    rootElement = domEditor.rootElement
-    return () => {
-      rootElement.remove()
-    }
+    editor = createTestEditor({ nodes: TEST_NODES, headless: false, root: true })
   })
 
   it('inserts a new image card before the droppable at insertIndex and selects it', async () => {
@@ -252,15 +224,9 @@ describe('shouldRemoveDropSource', () => {
 
 describe('$removeDropSource', () => {
   let editor: LexicalEditor
-  let rootElement: HTMLDivElement
 
   beforeEach(() => {
-    const domEditor = createDomLinkedEditor()
-    editor = domEditor.editor
-    rootElement = domEditor.rootElement
-    return () => {
-      rootElement.remove()
-    }
+    editor = createTestEditor({ nodes: TEST_NODES, headless: false, root: true })
   })
 
   it('removes the dragged card from the tree', async () => {
@@ -292,9 +258,6 @@ describe('$removeDropSource', () => {
 
 describe('$mergeImagesIntoGallery', () => {
   const MERGE_NODES = [ImageNode, GalleryNode]
-  function createMergeEditor(): LexicalEditor {
-    return createEditor({ namespace: 'test', nodes: MERGE_NODES, onError: () => undefined })
-  }
 
   async function buildImagePair(editor: LexicalEditor): Promise<{ targetKey: NodeKey; draggedKey: NodeKey }> {
     const keys = unsafeCast<{ targetKey: NodeKey; draggedKey: NodeKey }>({})
@@ -316,7 +279,7 @@ describe('$mergeImagesIntoGallery', () => {
   }
 
   it('replaces the target with a gallery holding both images in order and removes the source', async () => {
-    const editor = createMergeEditor()
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     const keys = await buildImagePair(editor)
     const draggedDataset: Record<string, unknown> = {
       src: 'https://cdn.example.com/dragged.png',
@@ -365,7 +328,7 @@ describe('$mergeImagesIntoGallery', () => {
     })
   })
   it('derives a missing fileName from the src without mutating the dragged dataset', async () => {
-    const editor = createMergeEditor()
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     const keys = await buildImagePair(editor)
     const draggedDataset: Record<string, unknown> = { src: 'https://cdn.example.com/payload-shot.jpg' }
 
@@ -388,7 +351,7 @@ describe('$mergeImagesIntoGallery', () => {
     })
   })
   it('keeps an existing fileName instead of deriving it from the src', async () => {
-    const editor = createMergeEditor()
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     const keys = await buildImagePair(editor)
     const draggedDataset: Record<string, unknown> = {
       src: 'https://cdn.example.com/renamed.png',
@@ -410,7 +373,7 @@ describe('$mergeImagesIntoGallery', () => {
   })
 
   it('returns false and leaves the tree untouched when a key does not resolve to an image', async () => {
-    const editor = createMergeEditor()
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     const keys = await buildImagePair(editor)
     const before = readTopLevelKeys(editor)
 
@@ -432,7 +395,7 @@ describe('$mergeImagesIntoGallery', () => {
   })
 
   it('returns false and leaves the tree untouched when the gallery card is not registered', async () => {
-    const editor = createTestEditor()
+    const editor = createTestEditor({ nodes: TEST_NODES, headless: false })
     const keys = await buildImagePair(editor)
     const before = readTopLevelKeys(editor)
 
@@ -454,11 +417,7 @@ describe('$mergeImagesIntoGallery', () => {
         return new HostReplacementNode(node.__key)
       }
     }
-    const editor = createEditor({
-      namespace: 'test',
-      nodes: [ImageNode, HostReplacementNode],
-      onError: () => undefined,
-    })
+    const editor = createTestEditor({ nodes: [ImageNode, HostReplacementNode], headless: false })
     const keys = await buildImagePair(editor)
     const before = readTopLevelKeys(editor)
 
@@ -474,7 +433,7 @@ describe('$mergeImagesIntoGallery', () => {
 
 describe('$insertDraggedImage without the image card registered', () => {
   it('returns null and leaves the tree untouched', async () => {
-    const editor = createEditor({ namespace: 'test', nodes: [], onError: () => undefined })
+    const editor = createTestEditor({ nodes: [], headless: false })
 
     let result: unknown = 'unset'
     await updateEditor(editor, () => {
@@ -513,7 +472,7 @@ describe('the image-card-onto-image drop policy', () => {
   })
 
   it('applyImageCardDrop merges the pair into a gallery', async () => {
-    const editor = createEditor({ namespace: 'test', nodes: MERGE_NODES, onError: () => undefined })
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     let targetKey = ''
     let info = imageCardDrag()
     await updateEditor(editor, () => {
@@ -537,7 +496,7 @@ describe('the image-card-onto-image drop policy', () => {
   })
 
   it('applyImageCardDrop leaves the tree untouched when the allowance fails', async () => {
-    const editor = createEditor({ namespace: 'test', nodes: MERGE_NODES, onError: () => undefined })
+    const editor = createTestEditor({ nodes: MERGE_NODES, headless: false })
     await updateEditor(editor, () => {
       $getRoot().clear()
       $getRoot().append($createImageNode({ src: 'https://cdn.example.com/target.png' }))
@@ -558,7 +517,7 @@ describe('resolveDragMarkerRefresh', () => {
   let updates: Array<{ dirtyElements: Map<NodeKey, boolean>; editorState: EditorState }>
 
   beforeEach(async () => {
-    editor = createTestEditor()
+    editor = createTestEditor({ nodes: TEST_NODES, headless: false })
     updates = []
     editor.registerUpdateListener((payload) => {
       updates.push(payload)

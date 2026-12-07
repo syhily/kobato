@@ -7,7 +7,6 @@ import {
 } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { $createZWNJNode, ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
 import { BookmarkNode } from '@kobato/document/nodes/BookmarkNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import {
   $commitAtLinkSelection,
   registerAtLinkGuards,
@@ -17,7 +16,7 @@ import {
   type AtLinkCommitResult,
   type AtLinkSessionSnapshot,
 } from '@kobato/inkling/plugins/behaviour/at-link'
-import { drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, drainEnqueuedUpdates, tick } from '@kobato/inkling/tests/utils/test-editor'
 import { LinkNode } from '@lexical/link'
 import {
   $createParagraphNode,
@@ -34,13 +33,10 @@ import {
   DELETE_CHARACTER_COMMAND,
   FORMAT_TEXT_COMMAND,
   KEY_ESCAPE_COMMAND,
-  createEditor,
   type LexicalEditor,
   type TextNode,
 } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
 
 if (!Selection.prototype.modify) {
   const adjacentTextNode = (node: Node, direction: 'previous' | 'next'): Text | null => {
@@ -92,15 +88,6 @@ if (!Selection.prototype.modify) {
       this.setBaseAndExtent(node, offset, node, offset + 1)
     }
   }
-}
-
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [AtLinkNode, AtLinkSearchNode, ZWNJNode, LinkNode, BookmarkNode],
-    theme: { atLink: 'at-link', atLinkIcon: 'at-link-icon', atLinkSearch: 'at-link-search' },
-    onError: () => undefined,
-  })
 }
 
 async function dispatchCommand(editor: LexicalEditor, ...args: Parameters<LexicalEditor['dispatchCommand']>) {
@@ -283,19 +270,19 @@ describe('at-link behaviour (headless registrations)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     sessionSnapshots = []
-    editor = createTestEditor()
-    rootElement = document.createElement('div')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
+    editor = createTestEditor({
+      nodes: [AtLinkNode, AtLinkSearchNode, ZWNJNode, LinkNode, BookmarkNode],
+      theme: { atLink: 'at-link', atLinkIcon: 'at-link-icon', atLinkSearch: 'at-link-search' },
+      headless: false,
+      root: true,
+    })
+    rootElement = unsafeCast<HTMLDivElement>(editor.getRootElement())
     editor.setEditable(false)
 
     registerAtLinkInsertion(editor)
     registerAtLinkSession(editor, { onSessionChange: (snapshot) => sessionSnapshots.push(snapshot) })
     registerAtLinkGuards(editor)
     registerAtLinkNodeTransform(editor)
-    return () => {
-      rootElement.remove()
-    }
   })
 
   describe('controlled insertion path', () => {

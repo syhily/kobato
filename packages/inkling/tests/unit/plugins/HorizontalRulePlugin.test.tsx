@@ -1,8 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
-import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import { registerRichText } from '@lexical/rich-text'
@@ -16,22 +15,10 @@ import {
   $isRangeSelection,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  createEditor,
   type LexicalEditor,
 } from 'lexical'
 import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
-
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [HorizontalRuleNode],
-    onError: () => undefined,
-    theme: {},
-  })
-}
 
 function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
   const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
@@ -45,11 +32,7 @@ describe('HorizontalRulePlugin shortcut listener', () => {
   let editor: LexicalEditor
 
   beforeEach(() => {
-    editor = createTestEditor()
-    const rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
+    editor = createTestEditor({ nodes: [HorizontalRuleNode], headless: false, root: true })
   })
 
   afterEach(() => {
