@@ -1,6 +1,7 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { createJarFetch } from '@kobato/pack/instance/cookie-jar'
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { accessSync, constants, statSync } from 'node:fs'
@@ -53,44 +54,13 @@ export function describeHeadlessChrome(chrome: string | null): string {
     : chrome
 }
 
-export interface CookieJar {
-  header(): string | undefined
-  store(res: Response): void
-}
-
-export function createCookieJar(): CookieJar {
-  const cookies = new Map<string, string>()
-  return {
-    header() {
-      if (cookies.size === 0) {
-        return undefined
-      }
-      return [...cookies.entries()].map(([name, value]) => `${name}=${value}`).join('; ')
-    },
-    store(res: Response) {
-      for (const setCookie of res.headers.getSetCookie()) {
-        const pair = setCookie.split(';')[0] ?? ''
-        const eq = pair.indexOf('=')
-        if (eq > 0) {
-          cookies.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim())
-        }
-      }
-    },
-  }
-}
-
 export async function postRpc(
   origin: string,
   path: string,
   headers: Record<string, string> = {},
   input: unknown = {},
 ): Promise<Response> {
-  return fetch(`${origin}/rpc${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
-    body: JSON.stringify({ json: input }),
-    signal: AbortSignal.timeout(10_000),
-  })
+  return createJarFetch(origin).postRpc(path, headers, input)
 }
 
 export interface CspNoncePair {

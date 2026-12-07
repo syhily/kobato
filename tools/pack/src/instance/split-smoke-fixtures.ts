@@ -2,7 +2,8 @@ import type { SeededPost } from '@kobato/pack/instance/split-smoke-context'
 
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { createCookieJar, bootstrapCsrfToken } from '@kobato/pack/instance/split-smoke-probes'
+import { createJarFetch } from '@kobato/pack/instance/cookie-jar'
+import { bootstrapCsrfToken } from '@kobato/pack/instance/split-smoke-probes'
 import { randomBytes } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -43,27 +44,8 @@ export function disableWebmentionReceive(databasePath: string): void {
 }
 
 export async function seedSmokePost(origin: string, email: string, password: string): Promise<SeededPost> {
-  const jar = createCookieJar()
-  const send = async (path: string, init: RequestInit = {}): Promise<Response> => {
-    const headers = new Headers(init.headers)
-    const cookie = jar.header()
-    if (cookie !== undefined) {
-      headers.set('cookie', cookie)
-    }
-    const res = await fetch(`${origin}${path}`, {
-      ...init,
-      headers,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
-    jar.store(res)
-    return res
-  }
-  const bootstrap = await send('/rpc/public/content/bootstrap', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ json: {} }),
-  })
+  const rpc = createJarFetch(origin)
+  const bootstrap = await rpc.postRpc('/public/content/bootstrap')
   if (bootstrap.status !== 200) {
     throw new Error(`bootstrap returned ${bootstrap.status}`)
   }
@@ -72,11 +54,11 @@ export async function seedSmokePost(origin: string, email: string, password: str
   if (csrfToken === null) {
     throw new Error('bootstrap carried no csrfToken')
   }
-  const login = await send('/rpc/account/auth/login', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken },
-    body: JSON.stringify({ json: { email, password, redirectTo: '/admin' } }),
-  })
+  const login = await rpc.postRpc(
+    '/account/auth/login',
+    { 'x-csrf-token': csrfToken },
+    { email, password, redirectTo: '/admin' },
+  )
   if (login.status !== 200) {
     throw new Error(`account.auth.login returned ${login.status}`)
   }
@@ -84,11 +66,7 @@ export async function seedSmokePost(origin: string, email: string, password: str
   if (!isRecord(loginEnvelope) || !isRecord(loginEnvelope.json) || loginEnvelope.json.type !== 'redirect') {
     throw new Error('account.auth.login did not answer the redirect flow result')
   }
-  const reBootstrap = await send('/rpc/public/content/bootstrap', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ json: {} }),
-  })
+  const reBootstrap = await rpc.postRpc('/public/content/bootstrap')
   if (reBootstrap.status !== 200) {
     throw new Error(`post-login bootstrap returned ${reBootstrap.status}`)
   }
@@ -105,20 +83,18 @@ export async function seedSmokePost(origin: string, email: string, password: str
     categorySlug: 'smoke-cat',
     tagSlug: 'smoke-tag',
   }
-  const upsert = await send('/rpc/admin/posts/upsertMeta', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({
-      json: {
-        title: post.title,
-        slug: post.slug,
-        summary: 'Split smoke summary',
-        cover: SMOKE_COVER_DATA_URI,
-        published: true,
-        publishedAt: new Date().toISOString(),
-      },
-    }),
-  })
+  const upsert = await rpc.postRpc(
+    '/admin/posts/upsertMeta',
+    { 'x-csrf-token': adminCsrf },
+    {
+      title: post.title,
+      slug: post.slug,
+      summary: 'Split smoke summary',
+      cover: SMOKE_COVER_DATA_URI,
+      published: true,
+      publishedAt: new Date().toISOString(),
+    },
+  )
   if (upsert.status !== 200) {
     throw new Error(`upsertMeta returned ${upsert.status}`)
   }
@@ -129,11 +105,11 @@ export async function seedSmokePost(origin: string, email: string, password: str
     throw new Error('upsertMeta response carried no post id')
   }
   post.id = String(created.id)
-  const publish = await send('/rpc/admin/posts/publishLatest', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({ json: { id: post.id, body: smokeLexicalBody() } }),
-  })
+  const publish = await rpc.postRpc(
+    '/admin/posts/publishLatest',
+    { 'x-csrf-token': adminCsrf },
+    { id: post.id, body: smokeLexicalBody() },
+  )
   if (publish.status !== 200) {
     throw new Error(`publishLatest returned ${publish.status}`)
   }
@@ -141,13 +117,11 @@ export async function seedSmokePost(origin: string, email: string, password: str
   if (!isRecord(publishEnvelope) || !isRecord(publishEnvelope.json) || publishEnvelope.json.status !== 'saved') {
     throw new Error('publishLatest did not save the published revision')
   }
-  const categoryUpsert = await send('/rpc/admin/categories/upsert', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({
-      json: { name: 'Smoke Cat', slug: post.categorySlug, cover: SMOKE_COVER_DATA_URI, description: 'Smoke category' },
-    }),
-  })
+  const categoryUpsert = await rpc.postRpc(
+    '/admin/categories/upsert',
+    { 'x-csrf-token': adminCsrf },
+    { name: 'Smoke Cat', slug: post.categorySlug, cover: SMOKE_COVER_DATA_URI, description: 'Smoke category' },
+  )
   if (categoryUpsert.status !== 200) {
     throw new Error(`admin.categories.upsert returned ${categoryUpsert.status}`)
   }
@@ -159,30 +133,28 @@ export async function seedSmokePost(origin: string, email: string, password: str
   if (category === null || typeof category.id !== 'string') {
     throw new Error('admin.categories.upsert carried no category id')
   }
-  const tagUpsert = await send('/rpc/admin/tags/upsert', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({ json: { name: 'Smoke Tag', slug: post.tagSlug } }),
-  })
+  const tagUpsert = await rpc.postRpc(
+    '/admin/tags/upsert',
+    { 'x-csrf-token': adminCsrf },
+    { name: 'Smoke Tag', slug: post.tagSlug },
+  )
   if (tagUpsert.status !== 200) {
     throw new Error(`admin.tags.upsert returned ${tagUpsert.status}`)
   }
-  const scoped = await send('/rpc/admin/posts/upsertMeta', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({
-      json: {
-        title: 'Split Smoke Scoped Post',
-        slug: post.scopedSlug,
-        summary: 'Split smoke scoped summary',
-        cover: SMOKE_COVER_DATA_URI,
-        published: true,
-        publishedAt: new Date().toISOString(),
-        categoryId: Number(category.id),
-        tags: ['Smoke Tag'],
-      },
-    }),
-  })
+  const scoped = await rpc.postRpc(
+    '/admin/posts/upsertMeta',
+    { 'x-csrf-token': adminCsrf },
+    {
+      title: 'Split Smoke Scoped Post',
+      slug: post.scopedSlug,
+      summary: 'Split smoke scoped summary',
+      cover: SMOKE_COVER_DATA_URI,
+      published: true,
+      publishedAt: new Date().toISOString(),
+      categoryId: Number(category.id),
+      tags: ['Smoke Tag'],
+    },
+  )
   if (scoped.status !== 200) {
     throw new Error(`scoped upsertMeta returned ${scoped.status}`)
   }
@@ -194,11 +166,11 @@ export async function seedSmokePost(origin: string, email: string, password: str
   if (scopedPost === null || (typeof scopedPost.id !== 'string' && typeof scopedPost.id !== 'number')) {
     throw new Error('scoped upsertMeta carried no post id')
   }
-  const scopedPublish = await send('/rpc/admin/posts/publishLatest', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-csrf-token': adminCsrf },
-    body: JSON.stringify({ json: { id: String(scopedPost.id), body: smokeLexicalBody() } }),
-  })
+  const scopedPublish = await rpc.postRpc(
+    '/admin/posts/publishLatest',
+    { 'x-csrf-token': adminCsrf },
+    { id: String(scopedPost.id), body: smokeLexicalBody() },
+  )
   if (scopedPublish.status !== 200) {
     throw new Error(`scoped publishLatest returned ${scopedPublish.status}`)
   }

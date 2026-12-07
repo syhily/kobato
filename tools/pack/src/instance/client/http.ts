@@ -1,4 +1,7 @@
+import type { JarFetch } from '@kobato/pack/instance/cookie-jar'
+
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { createJarFetch } from '@kobato/pack/instance/cookie-jar'
 import process from 'node:process'
 
 export interface AdminCredentials {
@@ -30,44 +33,22 @@ export function e2eEnv(): E2eEnv {
 }
 
 export class E2eClient {
-  private readonly cookies = new Map<string, string>()
+  private readonly jarFetch: JarFetch
 
-  constructor(private readonly baseUrl: string) {}
+  constructor(private readonly baseUrl: string) {
+    this.jarFetch = createJarFetch(baseUrl, { timeoutMs: null })
+  }
 
   cookieHeader(): string | undefined {
-    if (this.cookies.size === 0) {
-      return undefined
-    }
-    return [...this.cookies.entries()].map(([name, value]) => `${name}=${value}`).join('; ')
-  }
-
-  private storeCookies(res: Response): void {
-    for (const setCookie of res.headers.getSetCookie()) {
-      const pair = setCookie.split(';')[0]
-      const eq = pair.indexOf('=')
-      if (eq > 0) {
-        this.cookies.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim())
-      }
-    }
-  }
-
-  private async send(path: string, init: RequestInit): Promise<Response> {
-    const headers = new Headers(init.headers)
-    const cookie = this.cookieHeader()
-    if (cookie !== undefined) {
-      headers.set('cookie', cookie)
-    }
-    const res = await fetch(`${this.baseUrl}${path}`, { ...init, headers, redirect: 'manual' })
-    this.storeCookies(res)
-    return res
+    return this.jarFetch.jar.header()
   }
 
   get(path: string, init: Omit<RequestInit, 'method'> = {}): Promise<Response> {
-    return this.send(path, { ...init, method: 'GET' })
+    return this.jarFetch.send(path, { ...init, method: 'GET' })
   }
 
   postForm(path: string, fields: Record<string, string>): Promise<Response> {
-    return this.send(path, {
+    return this.jarFetch.send(path, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(fields).toString(),
@@ -75,7 +56,7 @@ export class E2eClient {
   }
 
   postJson(path: string, body: unknown, extraHeaders?: Record<string, string>): Promise<Response> {
-    return this.send(path, {
+    return this.jarFetch.send(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...extraHeaders },
       body: JSON.stringify(body),
