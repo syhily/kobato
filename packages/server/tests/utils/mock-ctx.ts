@@ -1,11 +1,11 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { AppLocalization } from '@kobato/server/floor/settings/app-localization'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
+import type { LocalizationOverride } from '@kobato/server/tests/utils/lazy-app-accessors'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { createLazyAppSnapshot } from '@kobato/server/floor/settings/app-localization'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
+import { lazyAppAccessors } from '@kobato/server/tests/utils/lazy-app-accessors'
 
 export interface MockCtxOptions {
   userId?: string
@@ -21,9 +21,6 @@ export interface MockCtxOptions {
   settings?: BlogSettingsBundle | null
   markSessionDirty?: () => void
 }
-
-type LocalizationOverride = Pick<AppLocalization, 'locale' | 'timeZone'> &
-  Partial<Pick<AppLocalization, 'timeFormat' | 'revision' | 'revisions'>>
 
 function makeSessionStub(
   user: { id: string; name: string; email: string; website: string | null; role: string } | undefined,
@@ -58,7 +55,7 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
   const request = new Request(opts.url ?? 'http://localhost/rpc', {
     headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
   })
-  const lazySnapshot = createLazyAppSnapshot()
+  const accessors = lazyAppAccessors(opts)
   return {
     request,
     requestFacts: extractRequestFacts(request),
@@ -69,20 +66,10 @@ export function makeAuthedCtx(opts: MockCtxOptions = {}): HandlerContext {
     markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
-      return opts.settings === undefined ? lazySnapshot().settings : opts.settings
+      return accessors.settings
     },
     get localization() {
-      if (opts.localization === undefined) {
-        return lazySnapshot().localization
-      }
-      const captured = lazySnapshot().localization
-      return {
-        locale: opts.localization.locale,
-        timeZone: opts.localization.timeZone,
-        timeFormat: opts.localization.timeFormat ?? null,
-        revision: opts.localization.revision ?? captured.revision,
-        revisions: opts.localization.revisions ?? captured.revisions,
-      }
+      return accessors.localization
     },
   }
 }
@@ -91,7 +78,7 @@ export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
   const request = new Request(opts.url ?? 'http://localhost/rpc', {
     headers: { ...(opts.cookie === undefined ? undefined : { Cookie: opts.cookie }), ...opts.headers },
   })
-  const lazySnapshot = createLazyAppSnapshot()
+  const accessors = lazyAppAccessors(opts)
   return {
     request,
     requestFacts: extractRequestFacts(request),
@@ -102,20 +89,10 @@ export function makePublicCtx(opts: MockCtxOptions = {}): HandlerContext {
     markSessionDirty: opts.markSessionDirty ?? (() => undefined),
     db: opts.db ?? unsafeCast<Database>({}),
     get settings() {
-      return opts.settings === undefined ? lazySnapshot().settings : opts.settings
+      return accessors.settings
     },
     get localization() {
-      if (opts.localization === undefined) {
-        return lazySnapshot().localization
-      }
-      const captured = lazySnapshot().localization
-      return {
-        locale: opts.localization.locale,
-        timeZone: opts.localization.timeZone,
-        timeFormat: opts.localization.timeFormat ?? null,
-        revision: opts.localization.revision ?? captured.revision,
-        revisions: opts.localization.revisions ?? captured.revisions,
-      }
+      return accessors.localization
     },
   }
 }
