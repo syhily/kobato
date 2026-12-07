@@ -14,6 +14,7 @@ import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useDocumentCsrfToken } from '@/ui/design/lib/use-document-csrf-token'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
+import { waitForReady } from '@/ui/shared/wait-for-ready'
 
 type InstallMode = 'install' | 'restore'
 
@@ -70,26 +71,10 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
   }
 
   async function pollReady(signal: AbortSignal) {
-    const MAX_ATTEMPTS = 150
-    const INTERVAL_MS = 2000
-
-    for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      if (signal.aborted) {
-        return
-      }
-
-      try {
-        const res = await fetch('/ready', { cache: 'no-store', signal })
-        if (res.ok) {
-          window.location.href = '/admin/signin'
-          return
-        }
-      } catch {}
-
-      await new Promise<void>((resolve) => setTimeout(resolve, INTERVAL_MS))
-    }
-
-    if (!signal.aborted) {
+    const ready = await waitForReady(signal)
+    if (ready.outcome === 'ready') {
+      window.location.href = '/admin/signin'
+    } else if (ready.outcome === 'timeout') {
       setWaitStatus('timeout')
     }
   }

@@ -12,10 +12,9 @@ import type { RestoreStep } from '@/ui/settings/backup/RestoreProgressPanel'
 import { isOrpcError } from '@/lib/orpc-error'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { toastApiError } from '@/ui/design/lib/toast-api-error'
+import { waitForReady } from '@/ui/shared/wait-for-ready'
 
 const PROGRESS_POLL_MS = 500
-const READY_POLL_MS = 2000
-const READY_MAX_ATTEMPTS = 150
 
 interface XhrResult {
   status: number
@@ -115,51 +114,44 @@ async function probeRestoreMachineActive(signal: AbortSignal): Promise<boolean> 
 }
 
 export async function waitForRestartAndReport(signal: AbortSignal, t: ToastTranslator): Promise<boolean> {
-  for (let attempt = 0; attempt < READY_MAX_ATTEMPTS; attempt++) {
-    if (signal.aborted) {
-      return false
-    }
+  const ready = await waitForReady(signal)
+  if (ready.outcome === 'aborted') {
+    return false
+  }
+  if (ready.outcome === 'timeout') {
+    toast.error(t('admin.settings.backup.restore.timeout'))
+    return false
+  }
+  let reported = false
+  for (let read = 0; read < 5 && !reported && !signal.aborted; read++) {
     try {
-      const res = await fetch('/ready', { cache: 'no-store', signal })
-      if (res.ok) {
-        let reported = false
-        for (let read = 0; read < 5 && !reported && !signal.aborted; read++) {
-          try {
-            const status = await orpc.admin.backup.restoreStatus(undefined, { signal })
-            if (status.phase === 'completed') {
-              toast.success(
-                t(
-                  status.configApplied === true
-                    ? 'admin.settings.backup.restore.configApplied'
-                    : 'admin.settings.backup.restore.done',
-                ),
-              )
-              reported = true
-            } else if (status.phase === 'failed') {
-              toastApiError(status.error, 'admin.toast.restoreFailed', t)
-              reported = true
-            }
-          } catch {}
-          if (!reported) {
-            await new Promise<void>((resolve) => setTimeout(resolve, 800))
-          }
-        }
-        if (signal.aborted) {
-          return false
-        }
-        if (!reported) {
-          toast(t('admin.settings.backup.restore.serviceRecovered'))
-        }
-        window.location.reload()
-        return true
+      const status = await orpc.admin.backup.restoreStatus(undefined, { signal })
+      if (status.phase === 'completed') {
+        toast.success(
+          t(
+            status.configApplied === true
+              ? 'admin.settings.backup.restore.configApplied'
+              : 'admin.settings.backup.restore.done',
+          ),
+        )
+        reported = true
+      } else if (status.phase === 'failed') {
+        toastApiError(status.error, 'admin.toast.restoreFailed', t)
+        reported = true
       }
     } catch {}
-    await new Promise<void>((resolve) => setTimeout(resolve, READY_POLL_MS))
+    if (!reported) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 800))
+    }
   }
-  if (!signal.aborted) {
-    toast.error(t('admin.settings.backup.restore.timeout'))
+  if (signal.aborted) {
+    return false
   }
-  return false
+  if (!reported) {
+    toast(t('admin.settings.backup.restore.serviceRecovered'))
+  }
+  window.location.reload()
+  return true
 }
 
 export interface UploadRestoreState {
