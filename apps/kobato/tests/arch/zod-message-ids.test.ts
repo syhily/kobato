@@ -1,6 +1,6 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { readRaw, walkFiles } from '@tests/arch/repo-files'
+import { importsOf } from '@tests/arch/repo-imports'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
@@ -52,8 +52,8 @@ describe('Zod message-id error map', () => {
   })
 
   it('reaches the browser right after the import-free config module that runs before Zod loads', () => {
-    expect(importDeclarations(readSource(PRELOAD_CONFIG))).toEqual([])
-    expect(importDeclarations(readSource(SPA_ENTRY)).slice(0, 2)).toEqual([
+    expect(importsOf(PRELOAD_CONFIG)).toEqual([])
+    expect(importsOf(SPA_ENTRY).slice(0, 2)).toEqual([
       expect.objectContaining({ kind: 'side-effect', specifier: '@/zod-config' }),
       expect.objectContaining({ kind: 'side-effect', specifier: '@/zod-message-ids' }),
     ])

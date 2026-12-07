@@ -1,5 +1,5 @@
-import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations, isHoistedImport, type ImportOccurrence } from '@tests/arch/repo-imports'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations, importsOf, isHoistedImport, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -130,9 +130,9 @@ function findNodeOnlyPackage(specifier: string): NodeOnlyPackage | undefined {
   return NODE_ONLY_PACKAGES.find((pkg) => specifier === pkg.name || specifier.startsWith(`${pkg.name}/`))
 }
 
-function nodeOnlyViolationsIn(source: string, rel: string): string[] {
+function nodeOnlyViolationsIn(occurrences: readonly ImportOccurrence[], rel: string): string[] {
   const violations: string[] = []
-  for (const occurrence of importDeclarations(source)) {
+  for (const occurrence of occurrences) {
     if (!occurrence.value) {
       continue
     }
@@ -153,7 +153,7 @@ function nodeOnlyViolationsIn(source: string, rel: string): string[] {
 
 function collectViolations(rootDir: string): string[] {
   return walkFiles(rootDir, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })
-    .flatMap((rel) => nodeOnlyViolationsIn(readSource(rel), rel))
+    .flatMap((rel) => nodeOnlyViolationsIn(importsOf(rel), rel))
     .sort()
 }
 
@@ -176,18 +176,20 @@ describe('client bundle guard', () => {
   it('packages/warmup/src ships no node-only imports in its browser runtime — only its build-time files may touch node', () => {
     const scanned = warmupBrowserFiles()
     expect(scanned.length, 'the warmup browser runtime scan must not come back empty').toBeGreaterThan(0)
-    expect(scanned.flatMap((rel) => nodeOnlyViolationsIn(readSource(rel), rel)).sort()).toEqual([])
+    expect(scanned.flatMap((rel) => nodeOnlyViolationsIn(importsOf(rel), rel)).sort()).toEqual([])
   })
 
   it('tripwire: reports banned value imports with file, specifier and reason', () => {
     const violations = nodeOnlyViolationsIn(
-      [
-        "import { readFileSync } from 'node:fs'",
-        "import nodemailer from 'nodemailer'",
-        "import 'drizzle-orm'",
-        "export const load = () => import('shiki')",
-        'export const x = () => readFileSync(String(nodemailer))',
-      ].join('\n'),
+      importDeclarations(
+        [
+          "import { readFileSync } from 'node:fs'",
+          "import nodemailer from 'nodemailer'",
+          "import 'drizzle-orm'",
+          "export const load = () => import('shiki')",
+          'export const x = () => readFileSync(String(nodemailer))',
+        ].join('\n'),
+      ),
       'leak.ts',
     )
     expect(violations).toHaveLength(4)
@@ -201,7 +203,10 @@ describe('client bundle guard', () => {
 
   it('tripwire: type-only imports of denied specifiers are ignored', () => {
     expect(
-      nodeOnlyViolationsIn("import type { Options } from 'nodemailer'\nexport type { Options }", 'types-only.ts'),
+      nodeOnlyViolationsIn(
+        importDeclarations("import type { Options } from 'nodemailer'\nexport type { Options }"),
+        'types-only.ts',
+      ),
     ).toEqual([])
   })
 })
@@ -212,15 +217,15 @@ interface ServerOnlyImportRule {
   owners: readonly string[]
 }
 function serverOnlyImportViolationsIn(
-  sources: readonly { rel: string; source: string }[],
+  sources: readonly { rel: string; occurrences: readonly ImportOccurrence[] }[],
   rule: ServerOnlyImportRule,
 ): string[] {
   const violations: string[] = []
-  for (const { rel, source } of sources) {
+  for (const { rel, occurrences } of sources) {
     if (rule.owners.includes(rel)) {
       continue
     }
-    for (const occurrence of importDeclarations(source)) {
+    for (const occurrence of occurrences) {
       if (occurrence.value && rule.patterns.some((pattern) => pattern.test(occurrence.specifier))) {
         violations.push(`${rel} value-imports ${rule.label} '${occurrence.specifier}'`)
       }
@@ -253,12 +258,12 @@ const I18N_SCANNED_ROOTS = [
 
 const I18N_SCANNED_ROOT_FILES = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx']
 
-function collectScannedSources(): { rel: string; source: string }[] {
+function collectScannedSources(): { rel: string; occurrences: readonly ImportOccurrence[] }[] {
   return [
     ...I18N_SCANNED_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS, missing: 'skip' })),
     ...I18N_SCANNED_ROOT_FILES,
     ...warmupBrowserFiles(),
-  ].map((rel) => ({ rel, source: readSource(rel) }))
+  ].map((rel) => ({ rel, occurrences: importsOf(rel) }))
 }
 
 const I18N_CATALOG_RULE: ServerOnlyImportRule = {
@@ -273,7 +278,9 @@ const I18N_CATALOG_RULE: ServerOnlyImportRule = {
   owners: ['packages/api/src/floor/i18n/catalog.ts'],
 }
 
-function collectI18nViolations(sources: readonly { rel: string; source: string }[]): string[] {
+function collectI18nViolations(
+  sources: readonly { rel: string; occurrences: readonly ImportOccurrence[] }[],
+): string[] {
   return serverOnlyImportViolationsIn(sources, I18N_CATALOG_RULE)
 }
 
@@ -292,19 +299,23 @@ describe('i18n bundle boundary', () => {
     const violations = collectI18nViolations([
       {
         rel: 'leak.ts',
-        source: [
-          "import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'",
-          "import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'",
-          "import { createServerTranslator } from '@kobato/server/infra/i18n'",
-          'export const send = () => import("@kobato/api/floor/i18n/catalog")',
-        ].join('\n'),
+        occurrences: importDeclarations(
+          [
+            "import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'",
+            "import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'",
+            "import { createServerTranslator } from '@kobato/server/infra/i18n'",
+            'export const send = () => import("@kobato/api/floor/i18n/catalog")',
+          ].join('\n'),
+        ),
       },
       {
         rel: 'types-only.ts',
-        source: [
-          "import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'",
-          'export type Id = UiMessageId',
-        ].join('\n'),
+        occurrences: importDeclarations(
+          [
+            "import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'",
+            'export type Id = UiMessageId',
+          ].join('\n'),
+        ),
       },
     ])
     expect(violations).toHaveLength(4)
@@ -367,7 +378,7 @@ describe('inkling label bundle boundary', () => {
   })
 
   it('the client loader reaches the tables only through per-locale dynamic imports', () => {
-    const loaderOccurrences = importDeclarations(readSource(INKLING_LABEL_LOADER))
+    const loaderOccurrences = importsOf(INKLING_LABEL_LOADER)
     expect(labelTableSpecifiers(loaderOccurrences)).toEqual([])
     for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
       expect(dynamicallyImportsLabelTable(loaderOccurrences, locale)).toBe(true)
@@ -376,7 +387,7 @@ describe('inkling label bundle boundary', () => {
 
   it('the workspace label hook reads the document-shell payload and never a table or the route loader', () => {
     const hookSource = readRaw(ROOT_LABEL_READER)
-    const hookOccurrences = importDeclarations(readSource(ROOT_LABEL_READER))
+    const hookOccurrences = importsOf(ROOT_LABEL_READER)
     expect(
       hookOccurrences.some(
         (occurrence) => occurrence.kind === 'static' && occurrence.specifier === '@/ui/design/lib/use-document-labels',
@@ -388,7 +399,7 @@ describe('inkling label bundle boundary', () => {
 
     const documentSource = readRaw(DOCUMENT_LABEL_READER)
     expect(documentSource).not.toContain('useRouteLoaderData')
-    const documentOccurrences = importDeclarations(readSource(DOCUMENT_LABEL_READER))
+    const documentOccurrences = importsOf(DOCUMENT_LABEL_READER)
     expect(
       documentOccurrences.some(
         (occurrence) =>
@@ -403,20 +414,24 @@ describe('inkling label bundle boundary', () => {
       [
         {
           rel: 'leak.ts',
-          source: [
-            "import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
-            "import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'",
-            "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
-            'export const load = () => import("@kobato/api/floor/i18n/inkling-labels/zh-HK")',
-            'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
-          ].join('\n'),
+          occurrences: importDeclarations(
+            [
+              "import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
+              "import { inklingLabelsFor } from '@kobato/api/floor/i18n/inkling-labels'",
+              "import { kobatoInklingLabelsZhCN } from './i18n/inkling-labels/zh-CN'",
+              'export const load = () => import("@kobato/api/floor/i18n/inkling-labels/zh-HK")',
+              'export const label = () => [kobatoInklingLabelsZhTW, inklingLabelsFor, kobatoInklingLabelsZhCN]',
+            ].join('\n'),
+          ),
         },
         {
           rel: 'types-only.ts',
-          source: [
-            "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
-            'export type Key = KobatoInklingLabelKey',
-          ].join('\n'),
+          occurrences: importDeclarations(
+            [
+              "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
+              'export type Key = KobatoInklingLabelKey',
+            ].join('\n'),
+          ),
         },
       ],
       INKLING_LABEL_RULE,

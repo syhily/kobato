@@ -20,7 +20,7 @@ interface ListDirectoriesOptions {
   readonly missing?: 'skip'
 }
 
-interface StrippedSource {
+export interface StrippedSource {
   readonly mtimeMs: number
   readonly size: number
   readonly source: string
@@ -32,17 +32,26 @@ export function readRaw(relPath: string): string {
 
 const strippedSources = new Map<string, StrippedSource>()
 
-export function readSource(relPath: string): string {
+function strippedSource(relPath: string): StrippedSource {
   const stats = statSync(join(REPO_ROOT, relPath), { throwIfNoEntry: false })
   const mtimeMs = stats?.mtimeMs ?? 0
   const size = stats?.size ?? 0
   const cached = strippedSources.get(relPath)
   if (cached?.mtimeMs === mtimeMs && cached?.size === size) {
-    return cached.source
+    return cached
   }
   const source = stripComments(readRaw(relPath))
-  strippedSources.set(relPath, { mtimeMs, size, source })
-  return source
+  const stamped: StrippedSource = { mtimeMs, size, source }
+  strippedSources.set(relPath, stamped)
+  return stamped
+}
+
+export function readSource(relPath: string): string {
+  return strippedSource(relPath).source
+}
+
+export function readStrippedSource(relPath: string): StrippedSource {
+  return strippedSource(relPath)
 }
 
 export function countOccurrences(source: string, needle: string): number {

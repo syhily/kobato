@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { expectLivePaths, pathExists, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
+import { expectLivePaths, pathExists, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -26,15 +26,19 @@ const RELATIVE_LADDER_RUNG_SPECIFIER = /(?:^|\/)Inkling(?:HostComposer|Editor)$/
 
 interface ScannedSource {
   readonly file: string
-  readonly source: string
+  readonly occurrences: readonly ImportOccurrence[]
 }
 
-function rungSpecifiers(source: string): string[] {
-  return [...new Set(importSpecifiers(source).filter((specifier) => RUNG_SPECIFIER.test(specifier)))].sort()
+function rungSpecifiers(occurrences: readonly ImportOccurrence[]): string[] {
+  return [
+    ...new Set(
+      occurrences.map((occurrence) => occurrence.specifier).filter((specifier) => RUNG_SPECIFIER.test(specifier)),
+    ),
+  ].sort()
 }
 
-function offLadderSpecifiers(source: string): string[] {
-  return rungSpecifiers(source).filter(
+function offLadderSpecifiers(occurrences: readonly ImportOccurrence[]): string[] {
+  return rungSpecifiers(occurrences).filter(
     (specifier) => !unsafeCast<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
   )
 }
@@ -43,9 +47,9 @@ function fallbackComposerFiles(files: readonly string[]): string[] {
   return files.filter((file) => FALLBACK_COMPOSER_FILE.test(file)).sort()
 }
 
-function ladderRungReexports(source: string): string[] {
+function ladderRungReexports(occurrences: readonly ImportOccurrence[]): string[] {
   const specifiers: string[] = []
-  for (const occurrence of importDeclarations(source)) {
+  for (const occurrence of occurrences) {
     const specifier = occurrence.specifier
     if (occurrence.kind !== 're-export') {
       continue
@@ -63,7 +67,7 @@ function barrelReexportSites(entries: readonly ScannedSource[]): string[] {
   return entries
     .filter((entry) => !unsafeCast<readonly string[]>(LADDER_FILES).includes(entry.file))
     .flatMap((entry) =>
-      ladderRungReexports(entry.source).map((specifier) => `${entry.file} re-exports editor rung '${specifier}'`),
+      ladderRungReexports(entry.occurrences).map((specifier) => `${entry.file} re-exports editor rung '${specifier}'`),
     )
     .sort()
 }
@@ -75,7 +79,7 @@ describe('arch: the inkling editor host ladder', () => {
     expect(hostFiles.length, 'the host editor tree scan must not come back empty').toBeGreaterThan(0)
     expect(
       hostFiles.filter((file) =>
-        importSpecifiers(readSource(file)).some((specifier) =>
+        specifiersOf(file).some((specifier) =>
           unsafeCast<readonly string[]>(LADDER_ENTRY_SPECIFIERS).includes(specifier),
         ),
       ),
@@ -86,7 +90,7 @@ describe('arch: the inkling editor host ladder', () => {
   it('no inkling module beside the two rungs re-exports them — no barrel can come back', () => {
     const entries = walkFiles(INKLING_SRC_ROOT, { extensions: SCANNED_EXTENSIONS }).map((file) => ({
       file,
-      source: readSource(file),
+      occurrences: importsOf(file),
     }))
     expect(entries.length, 'the inkling src scan must not come back empty').toBeGreaterThan(0)
     expect(barrelReexportSites(entries)).toEqual([])
@@ -99,7 +103,7 @@ describe('arch: the inkling editor host ladder', () => {
 
   it('the workspace editor tree reaches the rungs only through the pinned deep-path pair', () => {
     const offenders = walkFiles(HOST_EDITOR_TREE, { extensions: SCANNED_EXTENSIONS }).flatMap((file) =>
-      offLadderSpecifiers(readSource(file)).map((specifier) => `${file} imports editor rung '${specifier}'`),
+      offLadderSpecifiers(importsOf(file)).map((specifier) => `${file} imports editor rung '${specifier}'`),
     )
     expect(offenders).toEqual([])
   })
@@ -107,17 +111,21 @@ describe('arch: the inkling editor host ladder', () => {
   it('tripwire: the rung classifier sees every composer-family specifier and nothing else', () => {
     expect(
       rungSpecifiers(
-        [
-          "export { default as InklingSurface } from '@kobato/inkling/components/InklingSurface'",
-          "export { default as InklingComposableEditor } from '@kobato/inkling/components/InklingComposableEditor'",
-          "export { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'",
-          "export { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'",
-        ].join('\n'),
+        importDeclarations(
+          [
+            "export { default as InklingSurface } from '@kobato/inkling/components/InklingSurface'",
+            "export { default as InklingComposableEditor } from '@kobato/inkling/components/InklingComposableEditor'",
+            "export { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'",
+            "export { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'",
+          ].join('\n'),
+        ),
       ),
     ).toEqual(['@kobato/inkling/components/InklingComposableEditor', '@kobato/inkling/components/InklingSurface'])
-    expect(rungSpecifiers("import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'")).toEqual(
-      [],
-    )
+    expect(
+      rungSpecifiers(
+        importDeclarations("import InklingComposerBase from '@kobato/inkling/components/InklingComposerBase'"),
+      ),
+    ).toEqual([])
   })
 
   it('tripwire: the fallback-file classifier flags the deleted composer but not its base', () => {
@@ -140,15 +148,17 @@ describe('arch: the inkling editor host ladder', () => {
       barrelReexportSites([
         {
           file: 'packages/inkling/src/whatever.ts',
-          source: [
-            "export { default as InklingHostComposer } from '@kobato/inkling/components/InklingHostComposer'",
-            "export { default as InklingEditor } from '@kobato/inkling/components/InklingEditor'",
-            "export type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'",
-          ].join('\n'),
+          occurrences: importDeclarations(
+            [
+              "export { default as InklingHostComposer } from '@kobato/inkling/components/InklingHostComposer'",
+              "export { default as InklingEditor } from '@kobato/inkling/components/InklingEditor'",
+              "export type { InklingHostComposerProps } from '@kobato/inkling/components/InklingHostComposer'",
+            ].join('\n'),
+          ),
         },
         {
           file: 'packages/inkling/src/relative.ts',
-          source: `export { default as InklingEditor } from '${relativeRungSpecifier}'`,
+          occurrences: importDeclarations(`export { default as InklingEditor } from '${relativeRungSpecifier}'`),
         },
       ]),
     ).toEqual([
@@ -160,18 +170,22 @@ describe('arch: the inkling editor host ladder', () => {
       barrelReexportSites([
         {
           file: 'packages/inkling/src/components/InklingHostComposer.tsx',
-          source: "export { default as InklingHostComposer } from '@kobato/inkling/components/InklingHostComposer'",
+          occurrences: importDeclarations(
+            "export { default as InklingHostComposer } from '@kobato/inkling/components/InklingHostComposer'",
+          ),
         },
         {
           file: 'packages/inkling/src/host-cards/index.ts',
-          source: "export { CardChrome } from '@kobato/inkling/host-cards'",
+          occurrences: importDeclarations("export { CardChrome } from '@kobato/inkling/host-cards'"),
         },
         {
           file: 'packages/inkling/src/consumer.ts',
-          source: [
-            "import InklingEditor from '@kobato/inkling/components/InklingEditor'",
-            "import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'",
-          ].join('\n'),
+          occurrences: importDeclarations(
+            [
+              "import InklingEditor from '@kobato/inkling/components/InklingEditor'",
+              "import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'",
+            ].join('\n'),
+          ),
         },
       ]),
     ).toEqual([])
@@ -180,21 +194,25 @@ describe('arch: the inkling editor host ladder', () => {
   it('tripwire: an off-ladder rung import is reported while the pinned pair and non-rung inkling imports are not', () => {
     expect(
       offLadderSpecifiers(
-        [
-          "import InklingSurface from '@kobato/inkling/components/InklingSurface'",
-          "import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'",
-          "import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'",
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import InklingSurface from '@kobato/inkling/components/InklingSurface'",
+            "import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'",
+            "import { InklingHostProvider } from '@kobato/sdk/context/InklingHostContext'",
+          ].join('\n'),
+        ),
       ),
     ).toEqual(['@kobato/inkling/components/InklingComposableEditor', '@kobato/inkling/components/InklingSurface'])
     expect(
       offLadderSpecifiers(
-        [
-          "import InklingEditor from '@kobato/inkling/components/InklingEditor'",
-          "import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'",
-          "import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'",
-          "import '@kobato/inkling/styles/index.css'",
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import InklingEditor from '@kobato/inkling/components/InklingEditor'",
+            "import InklingHostComposer from '@kobato/inkling/components/InklingHostComposer'",
+            "import { useEditorSurface } from '@kobato/inkling/hooks/use-editor-surface'",
+            "import '@kobato/inkling/styles/index.css'",
+          ].join('\n'),
+        ),
       ),
     ).toEqual([])
   })

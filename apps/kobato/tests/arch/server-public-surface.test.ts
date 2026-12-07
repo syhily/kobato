@@ -1,6 +1,6 @@
 import { stripComments } from '@tests/arch/repo-comments'
-import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations, importSpecifiers, isHoistedImport } from '@tests/arch/repo-imports'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { importSpecifiers, importsOf, isHoistedImport, specifiersOf } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const CONSUMING_TREES = [
@@ -61,9 +61,7 @@ function serverSpecifiers(source: string): string[] {
 }
 
 const scanned = CONSUMING_TREES.flatMap((tree) =>
-  walkFiles(tree, { missing: 'skip' }).map((file) =>
-    importSpecifiers(readSource(file)).map((specifier) => ({ file, specifier })),
-  ),
+  walkFiles(tree, { missing: 'skip' }).map((file) => specifiersOf(file).map((specifier) => ({ file, specifier }))),
 ).flat()
 
 describe('server public surface', () => {
@@ -121,7 +119,7 @@ describe('server public surface', () => {
     expect([...new Set(entryImports)].sort()).not.toContain('@kobato/server/infra/config')
 
     const cli = readRaw(KOBATO_CLI)
-    const cliOccurrences = importDeclarations(readSource(KOBATO_CLI))
+    const cliOccurrences = importsOf(KOBATO_CLI)
     expect(
       cliOccurrences.some(
         (occurrence) => occurrence.kind === 'dynamic' && occurrence.value && occurrence.specifier === '@/server',
@@ -149,7 +147,7 @@ describe('server public surface', () => {
     const offenders: string[] = []
     for (const tree of trees) {
       for (const rel of walkFiles(tree, { missing: 'skip' })) {
-        for (const specifier of importSpecifiers(readSource(rel))) {
+        for (const specifier of specifiersOf(rel)) {
           const domain = /^@kobato\/server\/domains\/([a-z-]+)\/repos\//.exec(specifier)?.[1]
           if (domain !== undefined && !rel.startsWith(`packages/server/src/domains/${domain}/`)) {
             offenders.push(`${rel}: ${specifier} — repos are private to domains/${domain}`)

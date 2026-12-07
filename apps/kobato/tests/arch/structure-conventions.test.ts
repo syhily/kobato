@@ -1,7 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { listDirectories, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
+import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
@@ -222,7 +222,7 @@ describe('structure conventions', () => {
     for (const file of walkFiles('packages/api/src/contracts', { extensions: ['.ts'] })) {
       const first = file.slice('packages/api/src/contracts/'.length).split('/')[0]
       const layer = layerNames.includes(first) ? first : 'root'
-      for (const occurrence of importDeclarations(readSource(file))) {
+      for (const occurrence of importsOf(file)) {
         if (!occurrence.specifier.startsWith('@kobato/api/contracts/')) {
           continue
         }
@@ -249,7 +249,7 @@ describe('structure conventions', () => {
       if (!source.includes('@kobato/api/contracts/')) {
         continue
       }
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier.startsWith('@kobato/api/contracts/')) {
           referenced.add(specifier)
         }
@@ -267,7 +267,7 @@ describe('structure conventions', () => {
     for (const file of RE_EXPORT_FREE_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
       const source = readSource(file)
       const rel = file
-      const declarations = importDeclarations(source)
+      const declarations = importsOf(file)
       if (declarations.some((occurrence) => occurrence.kind === 're-export')) {
         offenders.push(`${rel} — re-export with a \`from\` clause`)
         continue

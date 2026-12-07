@@ -1,5 +1,5 @@
 import { expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importSpecifiers } from '@tests/arch/repo-imports'
+import { specifiersOf } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const UI_ROOT = 'apps/kobato/src/ui/design'
@@ -24,7 +24,7 @@ function offendersImporting(roots: string[], banned: readonly string[], skip?: (
 
   const offenders: string[] = []
   for (const file of scanned.sort()) {
-    for (const specifier of importSpecifiers(readSource(file))) {
+    for (const specifier of specifiersOf(file)) {
       if (banned.some((scope) => specifier === scope || specifier.startsWith(`${scope}/`))) {
         offenders.push(`${file}: ${specifier}`)
       }
@@ -41,7 +41,7 @@ describe('web direction', () => {
   it('keeps the design system below the product layer: no design module imports a workspace feature, a route, the app lib, or a backend package', () => {
     expectLivePaths([UI_ROOT], 'UI_ROOT')
     const offenders = walkFiles(UI_ROOT, { extensions: ['.ts', '.tsx'], missing: 'skip' }).flatMap((file) =>
-      importSpecifiers(readSource(file))
+      specifiersOf(file)
         .filter((specifier) => {
           if (specifier.startsWith('@/ui/design/')) {
             return false

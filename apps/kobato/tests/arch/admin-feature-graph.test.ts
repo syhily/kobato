@@ -1,7 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readSource, walkFiles } from '@tests/arch/repo-files'
+import { walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
-import { importSpecifiers } from '@tests/arch/repo-imports'
+import { specifiersOf } from '@tests/arch/repo-imports'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
@@ -52,7 +52,7 @@ function targetFeatureOf(specifier: string): string | null {
 
 const scanned = walkFiles(UI_DIR, { extensions: ['.ts', '.tsx'] }).flatMap((file) => {
   const feature = file.slice(UI_DIR.length + 1).split('/')[0]
-  return importSpecifiers(readSource(file)).map((specifier) => ({
+  return specifiersOf(file).map((specifier) => ({
     file,
     feature,
     specifier,

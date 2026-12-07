@@ -1,16 +1,16 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { diffAuditedEdges } from '@tests/arch/repo-graph'
-import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
+import { importDeclarations, importsOf, specifiersOf, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const SERVER_DIR = 'packages/server/src'
 const SERVER_SPECIFIER = '@kobato/server/'
 
-function dbValueImports(source: string): string[] {
+function dbValueImports(occurrences: readonly ImportOccurrence[]): string[] {
   const sites: string[] = []
-  for (const occurrence of importDeclarations(source)) {
+  for (const occurrence of occurrences) {
     if (!occurrence.value || !occurrence.specifier.startsWith('@kobato/db/')) {
       continue
     }
@@ -37,7 +37,7 @@ function classify(serverPath: string): Classified {
 const scanned = walkFiles(SERVER_DIR).flatMap((file) => {
   const path = file.slice(SERVER_DIR.length + 1)
   const source = classify(path)
-  return importSpecifiers(readSource(file)).map((specifier) => ({
+  return specifiersOf(file).map((specifier) => ({
     path,
     specifier,
     source,
@@ -305,7 +305,7 @@ describe('server layers', () => {
       if (!path.startsWith('http/controllers/') && !path.startsWith('http/pipelines/')) {
         continue
       }
-      for (const site of dbValueImports(readSource(file))) {
+      for (const site of dbValueImports(importsOf(file))) {
         offenders.push(`packages/server/src/${path}: ${site}`)
       }
     }
@@ -316,63 +316,77 @@ describe('server layers', () => {
   })
 
   it('the persistence pin classifies import statements precisely on semicolon-free sources', () => {
-    expect(dbValueImports("import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'")).toEqual([
-      '{ hasAdmin }',
-    ])
+    expect(
+      dbValueImports(importDeclarations("import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'")),
+    ).toEqual(['{ hasAdmin }'])
     expect(
       dbValueImports(
-        [
-          "import type { A } from '@kobato/api/contracts/admin/audit'",
-          '',
-          "import { idFromString } from '@kobato/api/floor/utils/id'",
-          "import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'",
-          '',
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import type { A } from '@kobato/api/contracts/admin/audit'",
+            '',
+            "import { idFromString } from '@kobato/api/floor/utils/id'",
+            "import { hasAdmin } from '@kobato/db/sqlite/operations/identity/user'",
+            '',
+          ].join('\n'),
+        ),
       ),
     ).toEqual(['{ hasAdmin }'])
     expect(
       dbValueImports(
-        "import { type AuditLogFilter, countAuditLogs } from '@kobato/db/sqlite/operations/system/audit-log'",
+        importDeclarations(
+          "import { type AuditLogFilter, countAuditLogs } from '@kobato/db/sqlite/operations/system/audit-log'",
+        ),
       ),
     ).toEqual(['{ type AuditLogFilter, countAuditLogs }'])
     expect(
       dbValueImports(
-        [
-          "import type { Database } from '@kobato/db/sqlite/database'",
-          '',
-          'import {',
-          '  countAuditLogs,',
-          '  fetchAuditLogActorMap,',
-          "} from '@kobato/db/sqlite/operations/system/audit-log'",
-          '',
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import type { Database } from '@kobato/db/sqlite/database'",
+            '',
+            'import {',
+            '  countAuditLogs,',
+            '  fetchAuditLogActorMap,',
+            "} from '@kobato/db/sqlite/operations/system/audit-log'",
+            '',
+          ].join('\n'),
+        ),
       ),
     ).toEqual(['{ countAuditLogs, fetchAuditLogActorMap, }'])
-    expect(dbValueImports("import { type Database } from '@kobato/db/sqlite/database'")).toEqual([])
-    expect(dbValueImports("import type { Database } from '@kobato/db/sqlite/database'")).toEqual([])
-    expect(dbValueImports("import type * as queryTypes from '@kobato/db/duckdb/queries/types'")).toEqual([])
-    expect(dbValueImports("import { countAuditLogs, type AuditLogFilter } from '@kobato/api/rpc/admin/audit'")).toEqual(
-      [],
-    )
-    expect(dbValueImports("import '@kobato/db/sqlite/operations/identity/user'")).toEqual([
+    expect(dbValueImports(importDeclarations("import { type Database } from '@kobato/db/sqlite/database'"))).toEqual([])
+    expect(dbValueImports(importDeclarations("import type { Database } from '@kobato/db/sqlite/database'"))).toEqual([])
+    expect(
+      dbValueImports(importDeclarations("import type * as queryTypes from '@kobato/db/duckdb/queries/types'")),
+    ).toEqual([])
+    expect(
+      dbValueImports(
+        importDeclarations("import { countAuditLogs, type AuditLogFilter } from '@kobato/api/rpc/admin/audit'"),
+      ),
+    ).toEqual([])
+    expect(dbValueImports(importDeclarations("import '@kobato/db/sqlite/operations/identity/user'"))).toEqual([
       "import '@kobato/db/sqlite/operations/identity/user'",
     ])
     expect(
       dbValueImports(
-        [
-          "import '@kobato/server/render/warmup/content-cache'",
-          "import { type Database } from '@kobato/db/sqlite/database'",
-          '',
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import '@kobato/server/render/warmup/content-cache'",
+            "import { type Database } from '@kobato/db/sqlite/database'",
+            '',
+          ].join('\n'),
+        ),
       ),
     ).toEqual([])
     expect(
       dbValueImports(
-        [
-          "import '@kobato/db/sqlite/operations/identity/user'",
-          "import { type Database } from '@kobato/db/sqlite/database'",
-          '',
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import '@kobato/db/sqlite/operations/identity/user'",
+            "import { type Database } from '@kobato/db/sqlite/database'",
+            '',
+          ].join('\n'),
+        ),
       ),
     ).toEqual(["import '@kobato/db/sqlite/operations/identity/user'"])
   })

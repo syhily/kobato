@@ -5,7 +5,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { readRaw } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { importsOf } from '@tests/arch/repo-imports'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 
@@ -292,7 +292,7 @@ export function importClosure(entries: readonly string[], options: ImportClosure
     }
     const source = readRaw(file)
     reached.set(file, source)
-    for (const occurrence of importDeclarations(source)) {
+    for (const occurrence of importsOf(file)) {
       if (!options.follow(occurrence)) {
         continue
       }

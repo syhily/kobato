@@ -7,8 +7,8 @@ import {
 } from '@kobato/server/infra/distribution/layout'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readRaw, readSource } from '@tests/arch/repo-files'
-import { importDeclarations, isRuntimeImport } from '@tests/arch/repo-imports'
+import { readRaw } from '@tests/arch/repo-files'
+import { importsOf, isRuntimeImport } from '@tests/arch/repo-imports'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -72,7 +72,7 @@ const WRITERS: Party[] = [
 ]
 
 function importsReleaseLayout(file: string): boolean {
-  return importDeclarations(readSource(file)).some(
+  return importsOf(file).some(
     (occurrence) => isRuntimeImport(occurrence) && occurrence.specifier.endsWith('infra/distribution/layout'),
   )
 }

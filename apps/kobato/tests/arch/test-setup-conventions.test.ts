@@ -1,5 +1,5 @@
 import { readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations, isRuntimeImport } from '@tests/arch/repo-imports'
+import { importDeclarations, importsOf, isRuntimeImport } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const BASE_SETUP_DIR = 'tools/test/src/setup'
@@ -41,7 +41,7 @@ describe('test setup ownership', () => {
     }
     const dom = readRaw(`${BASE_SETUP_DIR}/dom.ts`)
     expect(
-      importDeclarations(readSource(`${BASE_SETUP_DIR}/dom.ts`)).some(
+      importsOf(`${BASE_SETUP_DIR}/dom.ts`).some(
         (occurrence) => occurrence.specifier === '@testing-library/jest-dom/vitest',
       ),
     ).toBe(true)

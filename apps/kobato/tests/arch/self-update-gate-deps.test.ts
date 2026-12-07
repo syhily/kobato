@@ -1,7 +1,7 @@
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { SELF_UPDATE_GATE_REASON_KEYS } from '@kobato/server/infra/distribution/self-update-gate'
-import { expectLivePaths, readSource } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { expectLivePaths } from '@tests/arch/repo-files'
+import { importsOf } from '@tests/arch/repo-imports'
 import { importClosure } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
@@ -30,7 +30,7 @@ describe('server/infra/distribution/self-update-gate — zero-side-effect import
   })
 
   it('reads the English baseline directly instead of the server translator', () => {
-    const occurrences = importDeclarations(readSource(ENTRY))
+    const occurrences = importsOf(ENTRY)
     expect(
       occurrences.some(
         (occurrence) =>

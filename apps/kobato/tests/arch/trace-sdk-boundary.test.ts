@@ -1,8 +1,8 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { importDeclarations, isHoistedImport } from '@tests/arch/repo-imports'
+import { importDeclarations, importsOf, isHoistedImport, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
@@ -28,9 +28,9 @@ export const APPROVED_SDK_ENTRIES = [
 
 const TELEMETRY_PACKAGE_PATTERN = /^@(?:opentelemetry|openobserve)\//
 
-function telemetryViolationsIn(source: string, rel: string): string[] {
+function telemetryViolationsIn(occurrences: readonly ImportOccurrence[], rel: string): string[] {
   const violations: string[] = []
-  for (const occurrence of importDeclarations(source)) {
+  for (const occurrence of occurrences) {
     if (occurrence.value && TELEMETRY_PACKAGE_PATTERN.test(occurrence.specifier)) {
       violations.push(`${rel} imports telemetry SDK '${occurrence.specifier}' outside the approved entries`)
     }
@@ -41,14 +41,12 @@ function telemetryViolationsIn(source: string, rel: string): string[] {
 function collectTelemetryViolations(filePaths: readonly string[]): string[] {
   return filePaths
     .filter((rel) => !unsafeCast<readonly string[]>(APPROVED_SDK_ENTRIES).includes(rel))
-    .flatMap((rel) => telemetryViolationsIn(readSource(rel), rel))
+    .flatMap((rel) => telemetryViolationsIn(importsOf(rel), rel))
     .sort()
 }
 
-function valueImportSpecifiers(source: string): string[] {
-  return importDeclarations(source)
-    .filter((occurrence) => occurrence.value)
-    .map((occurrence) => occurrence.specifier)
+function valueImportSpecifiers(occurrences: readonly ImportOccurrence[]): readonly string[] {
+  return occurrences.filter((occurrence) => occurrence.value).map((occurrence) => occurrence.specifier)
 }
 
 function referencesTraceRuntime(specifier: string): boolean {
@@ -86,16 +84,20 @@ describe('trace SDK source boundary', () => {
   it('tripwire: flags an unapproved SDK import and ignores type-only usage', () => {
     const violations = [
       ...telemetryViolationsIn(
-        [
-          "import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node'",
-          "import '@openobserve/browser-rum-slim'",
-          "export const loadRuntime = () => import('@opentelemetry/exporter-trace-otlp-http')",
-        ].join('\n'),
+        importDeclarations(
+          [
+            "import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node'",
+            "import '@openobserve/browser-rum-slim'",
+            "export const loadRuntime = () => import('@opentelemetry/exporter-trace-otlp-http')",
+          ].join('\n'),
+        ),
         'leak.ts',
       ),
       ...telemetryViolationsIn(
-        ["import type { Tracer } from '@opentelemetry/api'", "export type { Tracer } from '@opentelemetry/api'"].join(
-          '\n',
+        importDeclarations(
+          ["import type { Tracer } from '@opentelemetry/api'", "export type { Tracer } from '@opentelemetry/api'"].join(
+            '\n',
+          ),
         ),
         'types-only.ts',
       ),
@@ -119,8 +121,7 @@ describe('trace SDK source boundary', () => {
     const offenders: string[] = []
 
     for (const rel of collectSourceFiles()) {
-      const source = readSource(rel)
-      for (const occurrence of importDeclarations(source)) {
+      for (const occurrence of importsOf(rel)) {
         if (!referencesTraceRuntime(occurrence.specifier)) {
           continue
         }
@@ -136,9 +137,9 @@ describe('trace SDK source boundary', () => {
 
     expect(offenders).toEqual([])
 
-    const managerRuntimeImports = importDeclarations(
-      readSource('packages/server/src/domains/observability/runtime-manager.ts'),
-    ).filter((occurrence) => occurrence.specifier === '@kobato/server/infra/trace/runtime')
+    const managerRuntimeImports = importsOf('packages/server/src/domains/observability/runtime-manager.ts').filter(
+      (occurrence) => occurrence.specifier === '@kobato/server/infra/trace/runtime',
+    )
     expect(managerRuntimeImports.length).toBeGreaterThan(0)
     expect(managerRuntimeImports.every((occurrence) => occurrence.kind === 'dynamic')).toBe(true)
     expect(readRaw('packages/server/src/domains/observability/runtime-manager.ts')).toMatch(
@@ -146,9 +147,7 @@ describe('trace SDK source boundary', () => {
     )
 
     expect(
-      importDeclarations(readSource('apps/kobato/src/server.ts')).some((occurrence) =>
-        referencesTraceRuntime(occurrence.specifier),
-      ),
+      importsOf('apps/kobato/src/server.ts').some((occurrence) => referencesTraceRuntime(occurrence.specifier)),
     ).toBe(false)
   })
 
@@ -170,7 +169,7 @@ describe('trace SDK source boundary', () => {
     const forbiddenPackage = /^@(?:openobserve|datadog)\/browser-(?:rum|logs)(?:-react)?$/
     const offenders: string[] = []
     for (const rel of collectSourceFiles()) {
-      for (const specifier of valueImportSpecifiers(readSource(rel))) {
+      for (const specifier of valueImportSpecifiers(importsOf(rel))) {
         if (forbiddenPackage.test(specifier) && specifier !== '@openobserve/browser-rum-slim') {
           offenders.push(`${rel} imports ${specifier}`)
         }
@@ -181,12 +180,12 @@ describe('trace SDK source boundary', () => {
 
   it('reaches the slim browser SDK only through the guarded dynamic import', () => {
     expect(
-      valueImportSpecifiers(readSource('apps/sayaka/src/rum/openobserve-rum.ts')).filter((specifier) =>
+      valueImportSpecifiers(importsOf('apps/sayaka/src/rum/openobserve-rum.ts')).filter((specifier) =>
         specifier.startsWith('@openobserve/'),
       ),
     ).toEqual(['@openobserve/browser-rum-slim'])
     expect(
-      importDeclarations(readSource('apps/sayaka/src/rum/openobserve-rum.ts')).some(
+      importsOf('apps/sayaka/src/rum/openobserve-rum.ts').some(
         (occurrence) =>
           occurrence.kind === 'dynamic' && occurrence.value && occurrence.specifier === '@openobserve/browser-rum-slim',
       ),
@@ -197,7 +196,7 @@ describe('trace SDK source boundary', () => {
     const hookSource = readRaw('apps/sayaka/src/rum/use-rum.ts')
 
     expect(
-      importDeclarations(readSource('apps/sayaka/src/rum/use-rum.ts')).some(
+      importsOf('apps/sayaka/src/rum/use-rum.ts').some(
         (occurrence) => occurrence.kind !== 'dynamic' && /openobserve-rum(?:\.ts)?$/.test(occurrence.specifier),
       ),
     ).toBe(false)
@@ -220,8 +219,7 @@ describe('trace SDK source boundary', () => {
 
     const logsRuntimeSpecifier = /(?:^|\/)logs-runtime(?:\.ts)?$/
     for (const rel of collectSourceFiles()) {
-      const source = readSource(rel)
-      for (const occurrence of importDeclarations(source)) {
+      for (const occurrence of importsOf(rel)) {
         if (!logsRuntimeSpecifier.test(occurrence.specifier)) {
           continue
         }
@@ -236,13 +234,13 @@ describe('trace SDK source boundary', () => {
     expect(offenders).toEqual([])
 
     expect(
-      valueImportSpecifiers(readSource('packages/server/src/infra/trace/runtime.ts')).filter((specifier) =>
+      valueImportSpecifiers(importsOf('packages/server/src/infra/trace/runtime.ts')).filter((specifier) =>
         /(?:^|\/)logs-runtime(?:\.ts)?$/.test(specifier),
       ),
     ).toHaveLength(1)
 
     expect(
-      valueImportSpecifiers(readSource('packages/server/src/infra/trace/logs-runtime.ts')).filter((specifier) =>
+      valueImportSpecifiers(importsOf('packages/server/src/infra/trace/logs-runtime.ts')).filter((specifier) =>
         specifier.includes('infra/logger'),
       ),
     ).toEqual([])

@@ -1,6 +1,6 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { importsOf } from '@tests/arch/repo-imports'
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname as posixDirname, join as posixJoin, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -73,7 +73,7 @@ describe('Tailwind source ownership', () => {
   })
 
   it('keeps the admin compilation on the kobato root route as the single eager document entry', () => {
-    const rootOccurrences = importDeclarations(readSource('apps/kobato/src/root.tsx'))
+    const rootOccurrences = importsOf('apps/kobato/src/root.tsx')
     expect(
       rootOccurrences.some(
         (occurrence) => occurrence.kind === 'side-effect' && occurrence.specifier === '@/styles/admin.css',
@@ -168,7 +168,7 @@ describe('Tailwind source ownership', () => {
   it('keeps modules from importing source partials directly', () => {
     for (const { sourceRoot } of SOURCE_ROOTS) {
       for (const file of walkFiles(sourceRoot, { extensions: MODULE_EXTENSIONS })) {
-        const occurrences = importDeclarations(readSource(file))
+        const occurrences = importsOf(file)
         for (const { specifier } of SOURCE_PARTIALS) {
           expect(
             occurrences.some((occurrence) => occurrence.specifier.includes(specifier)),

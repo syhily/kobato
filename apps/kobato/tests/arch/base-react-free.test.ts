@@ -1,7 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { importDeclarations, importsOf } from '@tests/arch/repo-imports'
 import { isAbsolute, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -49,7 +49,7 @@ function isPackageOrSubpath(specifier: string, pkg: string): boolean {
 function importViolations(files: readonly string[], matches: (specifier: string) => boolean): string[] {
   const violations: string[] = []
   for (const filePath of files) {
-    for (const occurrence of importDeclarations(readSource(filePath))) {
+    for (const occurrence of importsOf(filePath)) {
       if (matches(occurrence.specifier)) {
         violations.push(`${filePath} -> ${occurrence.specifier}`)
       }
@@ -319,7 +319,7 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
   it('keeps @orpc/tanstack-query at exactly one runtime import site in workspace source', () => {
     const importSites = WORKSPACE_SRC_ROOTS.flatMap((root) => walkFiles(root, { extensions: SCANNED_EXTENSIONS }))
       .filter((filePath) =>
-        importDeclarations(readSource(filePath)).some(
+        importsOf(filePath).some(
           (occurrence) => occurrence.value && isPackageOrSubpath(occurrence.specifier, '@orpc/tanstack-query'),
         ),
       )

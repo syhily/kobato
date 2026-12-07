@@ -1,5 +1,6 @@
 import { isWordCode, readWordAt, walkJsTokens } from '@tests/arch/js-tokens'
 import { stripComments } from '@tests/arch/repo-comments'
+import { readStrippedSource } from '@tests/arch/repo-files'
 
 export type ImportKind = 'static' | 'side-effect' | 'dynamic' | 're-export' | 'mock' | 'unmock'
 
@@ -15,6 +16,40 @@ export interface ImportOccurrence {
 
 export function importSpecifiers(source: string): string[] {
   return importDeclarations(source).map((occurrence) => occurrence.specifier)
+}
+
+interface ClassifiedImports {
+  readonly mtimeMs: number
+  readonly size: number
+  readonly occurrences: readonly ImportOccurrence[]
+  readonly specifiers: readonly string[]
+}
+
+const classifiedImports = new Map<string, ClassifiedImports>()
+
+function classifiedImportsFor(relPath: string): ClassifiedImports {
+  const { mtimeMs, size, source } = readStrippedSource(relPath)
+  const cached = classifiedImports.get(relPath)
+  if (cached?.mtimeMs === mtimeMs && cached?.size === size) {
+    return cached
+  }
+  const occurrences = parseImportOccurrences(source)
+  const classified: ClassifiedImports = {
+    mtimeMs,
+    size,
+    occurrences,
+    specifiers: occurrences.map((occurrence) => occurrence.specifier),
+  }
+  classifiedImports.set(relPath, classified)
+  return classified
+}
+
+export function importsOf(relPath: string): readonly ImportOccurrence[] {
+  return classifiedImportsFor(relPath).occurrences
+}
+
+export function specifiersOf(relPath: string): readonly string[] {
+  return classifiedImportsFor(relPath).specifiers
 }
 
 export function isHoistedImport(occurrence: ImportOccurrence): boolean {
@@ -527,8 +562,7 @@ function parseMockAt(source: string, start: number, keywordEnd: number): ImportO
   }
 }
 
-export function importDeclarations(source: string): ImportOccurrence[] {
-  const stripped = stripComments(source)
+function parseImportOccurrences(stripped: string): ImportOccurrence[] {
   const occurrences: ImportOccurrence[] = []
   walkJsTokens(stripped, (token) => {
     if (token.kind !== 'word') {
@@ -555,4 +589,8 @@ export function importDeclarations(source: string): ImportOccurrence[] {
     return parsed.next
   })
   return occurrences
+}
+
+export function importDeclarations(source: string): ImportOccurrence[] {
+  return parseImportOccurrences(stripComments(source))
 }

@@ -1,5 +1,16 @@
+import { REPO_ROOT } from '@kobato/test/repo-root'
 import { stripComments } from '@tests/arch/repo-comments'
-import { importDeclarations, importSpecifiers, isHoistedImport, isRuntimeImport } from '@tests/arch/repo-imports'
+import {
+  importDeclarations,
+  importSpecifiers,
+  importsOf,
+  isHoistedImport,
+  isRuntimeImport,
+  specifiersOf,
+} from '@tests/arch/repo-imports'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 describe('repo-imports', () => {
@@ -312,5 +323,46 @@ describe('importDeclarations', () => {
     expect(kinds("import /* from 'z' */ { a } from 'x'")).toEqual(['x value'])
     expect(kinds("import 'before'\n// import 'y'\nimport 'after'")).toEqual(['before value', 'after value'])
     expect(kinds("/* import 'blocked' */\nimport 'kept'")).toEqual(['kept value'])
+  })
+})
+
+describe('importsOf', () => {
+  it('memoises the classification per file and re-lexes when the file changes on disk', () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'repo-imports-'))
+    try {
+      const full = join(tempRoot, 'fixture.ts')
+      const rel = relative(REPO_ROOT, full).replaceAll(sep, '/')
+      writeFileSync(full, "import 'first'\n")
+      const first = importsOf(rel)
+      expect(specifiersOf(rel)).toEqual(['first'])
+      expect(importsOf(rel)).toBe(first)
+      expect(first).toEqual([
+        {
+          kind: 'side-effect',
+          specifier: 'first',
+          value: true,
+          typeOnly: false,
+          bindings: [],
+          clause: null,
+          text: "import 'first'",
+        },
+      ])
+      writeFileSync(full, "import 'second'\n// the rewrite carries a different size so the stamp cannot survive\n\n")
+      expect(specifiersOf(rel)).toEqual(['second'])
+      expect(importsOf(rel)).not.toBe(first)
+      expect(importsOf(rel)).toEqual([
+        {
+          kind: 'side-effect',
+          specifier: 'second',
+          value: true,
+          typeOnly: false,
+          bindings: [],
+          clause: null,
+          text: "import 'second'",
+        },
+      ])
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true })
+    }
   })
 })

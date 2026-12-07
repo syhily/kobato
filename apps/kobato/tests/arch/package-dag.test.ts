@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { MONOREPO_WALK_IGNORE_DIRS, expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel, DEPENDENCY_KINDS } from '@tests/arch/repo-graph'
-import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
+import { importsOf, specifiersOf } from '@tests/arch/repo-imports'
 import {
   ASSET_SPECIFIER,
   isWorkspaceSpecifier,
@@ -103,7 +103,7 @@ function rootConfigFiles(): string[] {
 }
 
 function workspaceTargetsOf(file: string): Array<readonly [string, string | undefined]> {
-  return importSpecifiers(readSource(file)).map((specifier) => [specifier, model.targetsOf(specifier)])
+  return specifiersOf(file).map((specifier) => [specifier, model.targetsOf(specifier)])
 }
 
 describe('package DAG', () => {
@@ -138,7 +138,7 @@ describe('package DAG', () => {
       const declared = new Set(model.internalDependencies(pkg.name))
       const actual = new Set<string>()
       for (const file of model.sourceFiles(pkg.dir)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           const target = model.targetsOf(specifier)
           if (target !== undefined) {
             actual.add(target)
@@ -179,7 +179,7 @@ describe('package DAG', () => {
       const allowedTargets = SRC_TARGETS[pkg.name]!
       const declared = new Set([...model.internalDependencies(pkg.name), pkg.name])
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           const target = model.targetsOf(specifier)
           if (target === undefined) {
             continue
@@ -209,7 +209,7 @@ describe('package DAG', () => {
     for (const [dir, allowed] of Object.entries(expectations)) {
       const own = model.packages.find((pkg) => pkg.dir === dir)!.name
       for (const file of model.sourceFiles(`${dir}/src`)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           const target = model.targetsOf(specifier)
           if (target !== undefined && target !== own && !allowed.includes(target)) {
             offenders.push(`${file}: ${specifier}`)
@@ -305,7 +305,7 @@ describe('package DAG', () => {
   it('nothing under tools/test imports another tools package', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('tools/test')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (
           specifier === '@kobato/pack' ||
           specifier.startsWith('@kobato/pack/') ||
@@ -342,7 +342,7 @@ describe('package DAG', () => {
         continue
       }
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           if (specifier === '@kobato/fonts' || specifier.startsWith('@kobato/fonts/')) {
             offenders.push(`${file}: ${specifier}`)
           }
@@ -357,7 +357,7 @@ describe('package DAG', () => {
     const offenders: string[] = []
     for (const tree of ['packages/api/src', 'packages/inkling/src', 'packages/sdk/src']) {
       for (const file of model.sourceFiles(tree)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           if (banned.some((scope) => specifier === scope || specifier.startsWith(scope))) {
             offenders.push(`${file}: ${specifier}`)
           }
@@ -421,7 +421,7 @@ describe('package DAG', () => {
     expectLivePaths(trees, 'the backend trees')
     for (const tree of trees) {
       for (const file of model.sourceFiles(tree)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
             offenders.push(`${file}: ${specifier}`)
           }
@@ -434,7 +434,7 @@ describe('package DAG', () => {
   it('packages/server never imports @kobato/sdk', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('packages/server')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier === '@kobato/sdk' || specifier.startsWith('@kobato/sdk/')) {
           offenders.push(`${file}: ${specifier}`)
         }
@@ -449,7 +449,7 @@ describe('package DAG', () => {
   it('only the front-ends, the editor, the test trees, and the tools import @kobato/sdk — never a backend package', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier !== '@kobato/sdk' && !specifier.startsWith('@kobato/sdk/')) {
           continue
         }
@@ -478,7 +478,7 @@ describe('package DAG', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       const importer = model.packageDirOf(file)
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         const target = privateTargets.find((scope) => specifier === scope || specifier.startsWith(`${scope}/`))
         if (target === undefined) {
           continue
@@ -508,11 +508,14 @@ describe('package DAG', () => {
       'SRC_IMPORT_EXCEPTIONS',
     )
     for (const { file, specifier } of SRC_IMPORT_EXCEPTIONS) {
-      const source = readSource(file)
-      expect(importSpecifiers(source), `${file} no longer imports ${specifier}`).toContain(specifier)
-      const occurrences = importDeclarations(source).filter((occurrence) => occurrence.specifier === specifier)
+      const occurrences = importsOf(file)
       expect(
-        occurrences.length > 0 && occurrences.every((occurrence) => occurrence.typeOnly),
+        occurrences.map((occurrence) => occurrence.specifier),
+        `${file} no longer imports ${specifier}`,
+      ).toContain(specifier)
+      const typeOccurrences = occurrences.filter((occurrence) => occurrence.specifier === specifier)
+      expect(
+        typeOccurrences.length > 0 && typeOccurrences.every((occurrence) => occurrence.typeOnly),
         `${file}: ${specifier} must stay type-only`,
       ).toBe(true)
     }
@@ -525,7 +528,7 @@ describe('package DAG', () => {
         if (exceptionFiles.has(file)) {
           continue
         }
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           const target = model.targetsOf(specifier)
           if (target !== undefined && !allowedTargets.includes(target)) {
             strays.push(`${file}: ${specifier}`)
@@ -549,7 +552,7 @@ describe('package DAG', () => {
       if (pkgDir === null) {
         continue
       }
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (!specifier.startsWith('.')) {
           continue
         }
@@ -569,7 +572,7 @@ describe('package DAG', () => {
       if (APP_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier.startsWith('@/')) {
           offenders.push(`${file}: ${specifier}`)
         }
@@ -584,7 +587,7 @@ describe('package DAG', () => {
       if (APP_TEST_DIRS.some((dir) => file.startsWith(`${dir}/`))) {
         continue
       }
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier.startsWith('@tests/')) {
           offenders.push(`${file}: ${specifier}`)
         }
@@ -628,7 +631,7 @@ describe('package DAG', () => {
     const files = model.sourceFiles('apps', 'packages', 'tools').concat(rootConfigFiles())
     for (const file of files) {
       const absolute = `${REPO_ROOT}/${file}`
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (
           RELATIVE_IMPORT_FILE_EXCEPTIONS.has(file) ||
           !isWorkspaceSpecifier(specifier) ||
@@ -663,7 +666,7 @@ describe('package DAG', () => {
         continue
       }
       seen.add(file)
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier.includes('${')) {
           continue
         }
@@ -743,7 +746,7 @@ describe('package DAG', () => {
     expectLivePaths([...governedRoots], 'governedRoots')
     const offenders: string[] = []
     for (const file of model.sourceFiles(...governedRoots)) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier.startsWith('.') && !isAllowedRelativeImport(file, specifier)) {
           offenders.push(`${file}: ${specifier}`)
         }
@@ -756,7 +759,7 @@ describe('package DAG', () => {
     expect(model.exportsOf('apps/inkling-demo'), 'the playground exposes no package surface').toEqual({})
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier === '@kobato/inkling-demo' || specifier.startsWith('@kobato/inkling-demo/')) {
           offenders.push(`${file}: ${specifier}`)
         }
@@ -769,7 +772,7 @@ describe('package DAG', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       const importingFromTestTree = file.includes('/tests/')
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         const match = /^@kobato\/([^/]+)\/tests(?:\/(.+))?$/.exec(specifier)
         if (!match) {
           continue
@@ -830,7 +833,7 @@ describe('package DAG', () => {
     const offenders: string[] = []
     for (const pkg of model.packages.filter((entry) => rootAnchored.has(entry.name))) {
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
-        for (const specifier of importSpecifiers(readSource(file))) {
+        for (const specifier of specifiersOf(file)) {
           if (!specifier.startsWith('.') || specifier.startsWith('./+types/')) {
             continue
           }
@@ -862,7 +865,7 @@ describe('package DAG', () => {
       ) {
         continue
       }
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (!specifier.startsWith('@kobato/inkling/')) {
           continue
         }
@@ -886,7 +889,7 @@ describe('package DAG', () => {
   it("the design system imports no inkling — the host bridge context is the sdk's", () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps/kobato/src/ui/design')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (specifier === '@kobato/inkling' || specifier.startsWith('@kobato/inkling/')) {
           offenders.push(`${file}: ${specifier} (the design system reaches inkling through nothing)`)
         }
@@ -898,7 +901,7 @@ describe('package DAG', () => {
   it('server never reaches the React inkling graph', () => {
     const offenders: string[] = []
     for (const file of model.sourceFiles('packages/server/src')) {
-      for (const specifier of importSpecifiers(readSource(file))) {
+      for (const specifier of specifiersOf(file)) {
         if (
           specifier === '@kobato/inkling' ||
           (specifier.startsWith('@kobato/inkling/') && !specifier.startsWith('@kobato/document/headless'))
