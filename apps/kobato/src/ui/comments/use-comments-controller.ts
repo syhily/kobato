@@ -5,7 +5,7 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
-import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useMutation, type InfiniteData } from '@tanstack/react-query'
 import { useCallback, useState, type Dispatch, type FragmentInstance, type RefCallback } from 'react'
 
 import type { FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
@@ -32,6 +32,7 @@ export interface CommentList {
   isFetchingNextPage: boolean
   sentinelRef: RefCallback<FragmentInstance>
   patchPages: (patch: (data: AdminCommentsData) => AdminCommentsData) => void
+  invalidate: () => void
 }
 
 const ZERO_STATUS_COUNTS: StatusCounts = { all: 0, pending: 0, approved: 0, deleteRequested: 0 }
@@ -140,9 +141,18 @@ export interface UseCommentsControllerOptions {
 
 export function useCommentsController({ list, dispatch, intents }: UseCommentsControllerOptions) {
   const { t } = useI18n()
-  const queryClient = useQueryClient()
 
-  const { rows: comments, total, firstPage, isLoading, hasNextPage, isFetchingNextPage, sentinelRef, patchPages } = list
+  const {
+    rows: comments,
+    total,
+    firstPage,
+    isLoading,
+    hasNextPage,
+    isFetchingNextPage,
+    sentinelRef,
+    patchPages,
+    invalidate: invalidateList,
+  } = list
   const statusCounts = firstPage?.statusCounts ?? ZERO_STATUS_COUNTS
 
   const approveComment = useCallback(
@@ -162,10 +172,6 @@ export function useCommentsController({ list, dispatch, intents }: UseCommentsCo
     (id: string, isPending: boolean) => patchPages((data) => clearDeleteRequestInPages(data, id, isPending)),
     [patchPages],
   )
-
-  const invalidateList = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.comments.loadAll.key() })
-  }, [queryClient])
 
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const closeConfirm = useCallback(() => setConfirm(null), [])

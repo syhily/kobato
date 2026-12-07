@@ -2,9 +2,9 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { NavigateFunction } from 'react-router'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
 
@@ -33,11 +33,15 @@ export function useEditorDeleteRestore({
 
   const deleteApi = useMutation({
     mutationFn: deleteFn,
-    onSuccess: () => {
-      toast.success(t('admin.editor.delete.deleted', { entity: entityLabel }))
-      invalidateList()
-      void navigate(listPath)
-    },
+    onSuccess: onMutationSuccess(
+      'admin.editor.delete.deleted',
+      t,
+      () => {
+        invalidateList()
+        void navigate(listPath)
+      },
+      { entity: entityLabel },
+    ),
     onError: (error) => {
       setConfirm({
         title: t('admin.editor.delete.failed'),
@@ -51,11 +55,15 @@ export function useEditorDeleteRestore({
 
   const restoreApi = useMutation({
     mutationFn: restoreFn,
-    onSuccess: () => {
-      toast.success(t('admin.editor.delete.restored', { entity: entityLabel }))
-      invalidateList()
-      void navigate(0)
-    },
+    onSuccess: onMutationSuccess(
+      'admin.editor.delete.restored',
+      t,
+      () => {
+        invalidateList()
+        void navigate(0)
+      },
+      { entity: entityLabel },
+    ),
     onError: (error) => {
       setConfirm({
         title: t('admin.editor.delete.restoreFailed'),

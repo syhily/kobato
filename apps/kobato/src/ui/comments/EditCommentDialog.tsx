@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Label } from '@/ui/design/components/label'
+import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface EditCommentDialogProps {
   comment: AdminComment | null
@@ -32,7 +33,15 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
   const { t } = useI18n()
   const [body, setBody] = useState('')
   const [loaded, setLoaded] = useState(false)
-  const [lastCommentId, setLastCommentId] = useState(comment?.id)
+
+  const edit = useDialogTarget(comment, {
+    keyOf: (next) => next.id,
+    seed: () => {
+      setLoaded(false)
+      setBody('')
+    },
+  })
+
   const [lastRawData, setLastRawData] = useState<typeof rawData>(undefined)
 
   const rawQuery = useQuery(
@@ -49,11 +58,6 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
     onError: onMutationError('admin.toast.commentSaveFailed', t),
   })
 
-  if (comment?.id !== lastCommentId) {
-    setLastCommentId(comment?.id)
-    setLoaded(false)
-    setBody('')
-  }
   if (rawData !== lastRawData) {
     setLastRawData(rawData)
     if (comment && rawData) {
@@ -62,7 +66,7 @@ export function EditCommentDialog({ comment, onClose, onSaved }: EditCommentDial
     }
   }
 
-  const open = comment !== null
+  const open = edit.open
   const submitting = editMutation.isPending
 
   return (

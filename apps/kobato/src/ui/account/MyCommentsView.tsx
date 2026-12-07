@@ -7,7 +7,7 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError } from '@kobato/sdk/document/toast-api-error'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
@@ -46,7 +46,6 @@ export interface MyCommentsViewProps {
 
 export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewProps) {
   const { t, tRich } = useI18n()
-  const queryClient = useQueryClient()
 
   const codec = useMemo(() => buildMyCommentFilterCodec(entityOptions, t), [entityOptions, t])
   const { headerFilters, list } = useListPage({
@@ -62,22 +61,14 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
 
   const { total } = list
 
-  const invalidateList = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: orpcQuery.account.comments.loadMine.key() })
-  }, [queryClient])
-
   const requestDelete = useMutation({
     ...orpcQuery.public.comments.requestDeleteOwn.mutationOptions(),
-    onSuccess: () => {
-      invalidateList()
-    },
+    onSuccess: list.invalidate,
     onError: onMutationError('admin.toast.deleteRequestFailed', t),
   })
   const cancelDelete = useMutation({
     ...orpcQuery.public.comments.cancelDeleteOwn.mutationOptions(),
-    onSuccess: () => {
-      invalidateList()
-    },
+    onSuccess: list.invalidate,
     onError: onMutationError('admin.toast.deleteRequestWithdrawFailed', t),
   })
 
@@ -145,7 +136,7 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
         onClose={() => setEditTarget(null)}
         onSaved={() => {
           setEditTarget(null)
-          invalidateList()
+          list.invalidate()
         }}
       />
     </AdminListPage>

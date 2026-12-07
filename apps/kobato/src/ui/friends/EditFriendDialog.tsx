@@ -3,10 +3,10 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 import { extractFriendHostSafe, retargetFriendPosterUrl } from '@kobato/api/floor/assets/images'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
@@ -22,6 +22,7 @@ import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
 import { Textarea } from '@/ui/design/components/textarea'
+import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
 export interface EditFriendDialogProps {
   friend: AdminFriendDto | null | undefined
@@ -51,42 +52,38 @@ interface UpsertFriendInput {
 export function EditFriendDialog({ friend, onClose, onSaved }: EditFriendDialogProps) {
   const { t } = useI18n()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [lastFriend, setLastFriend] = useState<typeof friend>(friend)
+
+  const edit = useEditDialogTarget(friend, {
+    seed: (next) => {
+      if (next === null) {
+        setDraft(EMPTY_DRAFT)
+      } else if (next !== undefined) {
+        setDraft({
+          website: next.website,
+          description: next.description ?? '',
+          homepage: next.homepage,
+          poster: next.poster,
+          rssUrl: next.rssUrl ?? '',
+          visible: next.visible,
+        })
+      }
+    },
+    onSaved,
+  })
 
   const upsertMutation = useMutation({
     ...orpcQuery.admin.friends.upsert.mutationOptions(),
-    onSuccess: (payload) => {
-      toast.success(t('admin.friends.form.saved'))
-      setErrorMessage(null)
-      onSaved(payload.friend)
-    },
+    onSuccess: onMutationSuccess<{ friend: AdminFriendDto }>('admin.friends.form.saved', t, (payload) =>
+      edit.complete(payload.friend),
+    ),
     onError: (error) => {
-      setErrorMessage(error.message)
+      edit.fail(error.message)
     },
   })
   const { mutate: submit, isPending } = upsertMutation
 
-  if (friend !== lastFriend) {
-    setLastFriend(friend)
-    if (friend === null) {
-      setErrorMessage(null)
-      setDraft(EMPTY_DRAFT)
-    } else if (friend !== undefined) {
-      setErrorMessage(null)
-      setDraft({
-        website: friend.website,
-        description: friend.description ?? '',
-        homepage: friend.homepage,
-        poster: friend.poster,
-        rssUrl: friend.rssUrl ?? '',
-        visible: friend.visible,
-      })
-    }
-  }
-
-  const open = friend !== undefined
-  const isEditing = friend !== null && friend !== undefined
+  const open = edit.open
+  const isEditing = edit.isEditing
 
   const friendHost = useMemo(() => extractFriendHostSafe(draft.homepage), [draft.homepage])
   const homepageChanged = isEditing && friend && friend.homepage !== draft.homepage.trim()
@@ -198,7 +195,7 @@ export function EditFriendDialog({ friend, onClose, onSaved }: EditFriendDialogP
             </span>
             <span className="text-xs text-muted-foreground">{t('admin.friends.form.visibleHint')}</span>
           </div>
-          {errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{errorMessage}</p> : null}
+          {edit.errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{edit.errorMessage}</p> : null}
           <DialogFooter span="sm">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}

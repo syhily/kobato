@@ -4,7 +4,7 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
@@ -25,7 +25,6 @@ type EditTarget = AdminTagDto | null | undefined
 export function TagsView() {
   const { t } = useI18n()
   const [q, setQ] = useState('')
-  const queryClient = useQueryClient()
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [editTarget, setEditTarget] = useState<EditTarget>(undefined)
 
@@ -45,7 +44,7 @@ export function TagsView() {
   const deleteApi = useMutation({
     mutationFn: (id: string) => orpc.admin.tags.delete({ id }),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.tags.list.key() })
+      list.invalidate()
       setEditTarget(undefined)
     },
     onError: (error) => {

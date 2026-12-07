@@ -1,5 +1,5 @@
 import { makeTranslator } from '@kobato/api/tests/utils/i18n'
-import { onMutationError, toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { ORPCError } from '@orpc/client'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,42 @@ const toastMock = vi.mocked(toast)
 
 const tZhCN = makeTranslator('zh-CN')
 const tEnUS = makeTranslator('en-US')
+
+describe('onMutationSuccess', () => {
+  beforeEach(() => {
+    toastMock.success.mockClear()
+  })
+
+  it('returns an onSuccess handler that toasts the translated title', () => {
+    onMutationSuccess('admin.tags.form.saved', tZhCN)({ tag: { id: 't1' } }, {})
+    expect(toastMock.success).toHaveBeenCalledWith('标签已保存')
+  })
+
+  it('translates the same id for another locale', () => {
+    onMutationSuccess('admin.users.ops.resetSent', tEnUS)(undefined, {})
+    expect(toastMock.success).toHaveBeenCalledWith('Reset email sent')
+  })
+
+  it('fills ICU params of the title', () => {
+    onMutationSuccess('admin.users.ops.approveAll', tZhCN, undefined, { count: 3 })(undefined, {})
+    expect(toastMock.success).toHaveBeenCalledWith('通过全部待审 (3)')
+  })
+
+  it('runs then after the toast with the handler arguments', () => {
+    const then = vi.fn()
+    const data = { tag: { id: 't1' } }
+    const variables = { id: 't1' }
+    onMutationSuccess<{ tag: { id: string } }, { id: string }>('admin.tags.form.saved', tZhCN, then)(data, variables)
+    expect(then).toHaveBeenCalledWith(data, variables)
+    expect(toastMock.success.mock.invocationCallOrder[0]).toBeLessThan(then.mock.invocationCallOrder[0]!)
+  })
+
+  it('returns void from the handler when no then is given', () => {
+    const outcome = onMutationSuccess('admin.tags.form.saved', tZhCN)({ tag: { id: 't1' } }, { id: 't1' })
+    expect(outcome).toBeUndefined()
+    expect(toastMock.success).toHaveBeenCalledTimes(1)
+  })
+})
 
 describe('onMutationError', () => {
   beforeEach(() => {

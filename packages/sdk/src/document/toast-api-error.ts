@@ -30,6 +30,18 @@ export function onMutationError(
   return (error) => toastApiError(error, titleId, t, params)
 }
 
+export function onMutationSuccess<TData = unknown, TVariables = unknown>(
+  titleId: UiMessageId,
+  t: ToastTranslator,
+  then?: (data: TData, variables: TVariables) => unknown,
+  params?: ToastMessageParams,
+): (data: TData, variables: TVariables) => void {
+  return (data, variables) => {
+    toast.success(t(titleId, params))
+    then?.(data, variables)
+  }
+}
+
 function apiErrorDescription(err: unknown): string | undefined {
   return (
     extractApiErrorMessage(err) ??

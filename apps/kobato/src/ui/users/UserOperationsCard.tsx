@@ -4,7 +4,7 @@ import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError, toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCheckIcon,
@@ -50,11 +50,10 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
   const updateRoleMutation = useMutation({
     mutationFn: (vars: { userId: string; role: Role }) =>
       orpc.admin.users.updateRole({ id: vars.userId, role: vars.role }),
-    onSuccess: () => {
+    onSuccess: onMutationSuccess('admin.users.ops.roleChanged', t, () => {
       setRoleDraft('')
       invalidateUsersCache(queryClient)
-      toast.success(t('admin.users.ops.roleChanged'))
-    },
+    }),
     onError: (error) => {
       setRoleDraft('')
       toastApiError(error, 'admin.toast.roleChangeFailed', t)
@@ -63,26 +62,19 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
 
   const sendResetMutation = useMutation({
     ...orpcQuery.admin.users.sendPasswordReset.mutationOptions(),
-    onSuccess: () => {
-      toast.success(t('admin.users.ops.resetSent'))
-    },
+    onSuccess: onMutationSuccess('admin.users.ops.resetSent', t),
     onError: onMutationError('admin.toast.resetEmailFailed', t),
   })
 
   const revokeSessionsMutation = useMutation({
     ...orpcQuery.admin.users.revokeAllSessions.mutationOptions(),
-    onSuccess: () => {
-      toast.success(t('admin.users.ops.revoked'))
-    },
+    onSuccess: onMutationSuccess('admin.users.ops.revoked', t),
     onError: onMutationError('admin.toast.forceSignOutFailed', t),
   })
 
   const clearPasskeysMutation = useMutation({
     mutationFn: (vars: { userId: string }) => orpc.admin.users.clearPasskeys({ id: vars.userId }),
-    onSuccess: () => {
-      invalidateUsersCache(queryClient)
-      toast.success(t('admin.users.ops.passkeysCleared'))
-    },
+    onSuccess: onMutationSuccess('admin.users.ops.passkeysCleared', t, () => invalidateUsersCache(queryClient)),
     onError: onMutationError('admin.toast.passkeyClearFailed', t),
   })
 
@@ -98,11 +90,10 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
 
   const bulkApproveMutation = useMutation({
     ...orpcQuery.admin.users.bulkApproveComments.mutationOptions(),
-    onSuccess: () => {
+    onSuccess: onMutationSuccess('admin.users.ops.approvedAll', t, () => {
       invalidateUsersCache(queryClient)
       void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.comments.loadAll.key() })
-      toast.success(t('admin.users.ops.approvedAll'))
-    },
+    }),
     onError: onMutationError('admin.toast.batchApproveFailed', t),
   })
 
@@ -117,20 +108,16 @@ export function UserOperationsCard({ user, currentUserId, passkeyEnabled, onDele
 
   const restoreMutation = useMutation({
     mutationFn: (vars: { userId: string }) => orpc.admin.users.restore({ id: vars.userId, ...vars }),
-    onSuccess: () => {
-      invalidateUsersCache(queryClient)
-      toast.success(t('admin.users.ops.restored'))
-    },
+    onSuccess: onMutationSuccess('admin.users.ops.restored', t, () => invalidateUsersCache(queryClient)),
     onError: onMutationError('admin.toast.userRestoreFailed', t),
   })
 
   const bulkDeleteMutation = useMutation({
     ...orpcQuery.admin.users.bulkDeleteComments.mutationOptions(),
-    onSuccess: () => {
+    onSuccess: onMutationSuccess('admin.users.ops.commentsDeleted', t, () => {
       invalidateUsersCache(queryClient)
       void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.comments.loadAll.key() })
-      toast.success(t('admin.users.ops.commentsDeleted'))
-    },
+    }),
     onError: onMutationError('admin.toast.batchCommentDeleteFailed', t),
   })
 

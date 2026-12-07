@@ -4,10 +4,10 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import {
@@ -21,6 +21,7 @@ import {
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
+import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
 export interface EditTagDialogProps {
   tag: AdminTagDto | null | undefined
@@ -45,42 +46,40 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [lastTag, setLastTag] = useState<typeof tag>(tag)
   const assets = useAssetsSettingsOptional()
   const defaultOgImage = `/images/open-graph.png${brandingVersionSuffix(assets?.branding?.openGraph)}`
 
+  const edit = useEditDialogTarget(tag, {
+    seed: (next) => {
+      if (next === null) {
+        setDraft(EMPTY_DRAFT)
+      } else if (next !== undefined) {
+        setDraft({
+          name: next.name,
+          slug: next.slug,
+          ogImage: next.ogImage,
+        })
+      }
+    },
+    onSaved: (savedTag: AdminTagDto) => {
+      void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.tags.list.key() })
+      onSaved(savedTag)
+    },
+  })
+
   const upsertMutation = useMutation({
     ...orpcQuery.admin.tags.upsert.mutationOptions(),
-    onSuccess: (payload) => {
-      toast.success(t('admin.tags.form.saved'))
-      setErrorMessage(null)
-      void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.tags.list.key() })
-      onSaved(payload.tag)
-    },
+    onSuccess: onMutationSuccess<{ tag: AdminTagDto }>('admin.tags.form.saved', t, (payload) =>
+      edit.complete(payload.tag),
+    ),
     onError: (error) => {
-      setErrorMessage(error.message)
+      edit.fail(error.message)
     },
   })
   const { mutate: submit, isPending } = upsertMutation
 
-  if (tag !== lastTag) {
-    setLastTag(tag)
-    if (tag === null) {
-      setErrorMessage(null)
-      setDraft(EMPTY_DRAFT)
-    } else if (tag !== undefined) {
-      setErrorMessage(null)
-      setDraft({
-        name: tag.name,
-        slug: tag.slug,
-        ogImage: tag.ogImage,
-      })
-    }
-  }
-
-  const open = tag !== undefined
-  const isEditing = tag !== null && tag !== undefined
+  const open = edit.open
+  const isEditing = edit.isEditing
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -144,7 +143,7 @@ export function EditTagDialog({ tag, onClose, onSaved }: EditTagDialogProps) {
               thumbnail="og"
             />
           </div>
-          {errorMessage ? <p className="text-sm text-destructive md:col-span-2">{errorMessage}</p> : null}
+          {edit.errorMessage ? <p className="text-sm text-destructive md:col-span-2">{edit.errorMessage}</p> : null}
           <DialogFooter span="md">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}

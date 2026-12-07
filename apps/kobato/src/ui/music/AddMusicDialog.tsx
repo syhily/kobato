@@ -2,12 +2,11 @@ import type { AdminMusicDto, MetingSearchHit, MetingSource } from '@kobato/api/c
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { useMutation } from '@tanstack/react-query'
 import { Loader2Icon, SearchIcon, XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import {
@@ -72,12 +71,11 @@ export function AddMusicDialog({ open, onClose, onAdded }: AddMusicDialogProps) 
 
   const addMutation = useMutation({
     ...orpcQuery.admin.music.add.mutationOptions(),
-    onSuccess: (payload) => {
-      toast.success(t('admin.musics.toastAdded'))
+    onSuccess: onMutationSuccess<{ music: AdminMusicDto }>('admin.musics.toastAdded', t, (payload) => {
       setAddingSourceId(null)
       onAdded(payload.music)
       setAddedSourceIds((prev) => new Set(prev).add(payload.music.sourceId))
-    },
+    }),
     onError: (error) => {
       setAddingSourceId(null)
       toastApiError(error, 'admin.toast.musicAddFailed', t)

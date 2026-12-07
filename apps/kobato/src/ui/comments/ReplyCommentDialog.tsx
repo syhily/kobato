@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Label } from '@/ui/design/components/label'
+import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface ReplyCommentDialogProps {
   comment: AdminComment | null
@@ -32,21 +33,20 @@ export interface ReplyCommentDialogProps {
 
 export function ReplyCommentDialog({ comment, authorName, authorEmail, onClose, onReplied }: ReplyCommentDialogProps) {
   const { t } = useI18n()
+  const [body, setBody] = useState('')
+
+  const edit = useDialogTarget(comment, {
+    keyOf: (next) => next.id,
+    seed: () => setBody(''),
+  })
+
   const mutation = useMutation({
     ...orpcQuery.public.comments.replyComment.mutationOptions(),
-    onSuccess: () => {
-      onReplied()
-    },
+    onSuccess: () => onReplied(),
     onError: onMutationError('admin.toast.replySendFailed', t),
   })
-  const [body, setBody] = useState('')
-  const [lastCommentId, setLastCommentId] = useState(comment?.id)
-  if (comment?.id !== lastCommentId) {
-    setLastCommentId(comment?.id)
-    setBody('')
-  }
 
-  const open = comment !== null
+  const open = edit.open
   const submitting = mutation.isPending
 
   return (

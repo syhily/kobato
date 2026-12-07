@@ -4,13 +4,12 @@ import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { transitions } from '@kobato/sdk/document/motion'
 import { EagerMotionDiv } from '@kobato/sdk/document/motion-elements'
-import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Loader2, Search, X } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
 
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/ui/design/components/select'
@@ -56,11 +55,10 @@ export function AddMusicView() {
 
   const addMutation = useMutation({
     ...orpcQuery.admin.music.add.mutationOptions(),
-    onSuccess: () => {
-      toast.success(t('admin.musics.toastAdded'))
+    onSuccess: onMutationSuccess('admin.musics.toastAdded', t, () => {
       setAddingSourceId(null)
       void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.music.list.key() })
-    },
+    }),
     onError: (error) => {
       setAddingSourceId(null)
       toastApiError(error, 'admin.toast.musicAddFailed', t)

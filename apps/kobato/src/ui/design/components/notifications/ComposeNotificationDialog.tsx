@@ -3,7 +3,7 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications } from '@kobato/sdk/browser/use-notifications'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckIcon, Loader2Icon, SearchIcon } from 'lucide-react'
@@ -56,23 +56,21 @@ export function ComposeNotificationDialog({ open, onOpenChange }: ComposeNotific
 
   const sendDirect = useMutation(
     orpcQuery.admin.notifications.sendDirect.mutationOptions({
-      onSuccess: () => {
-        toast.success(t('notifications.compose.directSent'))
+      onSuccess: onMutationSuccess('notifications.compose.directSent', t, () => {
         void invalidate()
         reset()
         onOpenChange(false)
-      },
+      }),
       onError: onMutationError('admin.toast.privateMessageSendFailed', t),
     }),
   )
   const sendBroadcast = useMutation(
     orpcQuery.admin.notifications.sendBroadcast.mutationOptions({
-      onSuccess: () => {
-        toast.success(t('notifications.compose.broadcastSent'))
+      onSuccess: onMutationSuccess('notifications.compose.broadcastSent', t, () => {
         void invalidate()
         reset()
         onOpenChange(false)
-      },
+      }),
       onError: onMutationError('admin.toast.announcementPublishFailed', t),
     }),
   )

@@ -5,11 +5,10 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 import { CategoriesSkeleton, CategoryRow } from '@/ui/categories/CategoryRow'
 import { EditCategoryDialog } from '@/ui/categories/EditCategoryDialog'
@@ -44,10 +43,7 @@ export function CategoriesView() {
 
   const deleteMutation = useMutation({
     ...orpcQuery.admin.categories.delete.mutationOptions(),
-    onSuccess: () => {
-      toast.success(t('admin.categories.deleted'))
-      invalidateList()
-    },
+    onSuccess: onMutationSuccess('admin.categories.deleted', t, invalidateList),
     onError: (error) => {
       setConfirm({
         title: t('admin.categories.deleteBlockedTitle'),

@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Label } from '@/ui/design/components/label'
+import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 
 export interface MyEditCommentDialogProps {
   target: { id: string; body: string } | null
@@ -27,19 +28,20 @@ export interface MyEditCommentDialogProps {
 
 export function MyEditCommentDialog({ target, onClose, onSaved }: MyEditCommentDialogProps) {
   const { t } = useI18n()
+  const [body, setBody] = useState('')
+
+  const edit = useDialogTarget(target, {
+    keyOf: (next) => next.id,
+    seed: (next) => setBody(next?.body ?? ''),
+  })
+
   const update = useMutation({
     ...orpcQuery.public.comments.updateOwn.mutationOptions(),
     onSuccess: () => onSaved(),
     onError: onMutationError('admin.toast.commentSaveFailed', t),
   })
-  const [body, setBody] = useState('')
-  const [lastTargetId, setLastTargetId] = useState(target?.id)
-  if (target?.id !== lastTargetId) {
-    setLastTargetId(target?.id)
-    setBody(target?.body ?? '')
-  }
 
-  const open = target !== null
+  const open = edit.open
   const submitting = update.isPending
 
   return (

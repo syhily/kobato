@@ -3,12 +3,11 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
@@ -42,7 +41,6 @@ export function FriendsView() {
   const { t } = useI18n()
   const [q, setQ] = useState('')
   const [includeHidden, setIncludeHidden] = useState(false)
-  const queryClient = useQueryClient()
   const [editTarget, setEditTarget] = useState<EditTarget>(undefined)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
 
@@ -65,16 +63,9 @@ export function FriendsView() {
   })
   const { total } = list
 
-  const invalidateList = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.friends.list.key() })
-  }, [queryClient])
-
   const deleteMutation = useMutation({
     mutationFn: (input: DeleteFriendInput) => orpc.admin.friends.delete({ id: input.id }),
-    onSuccess: () => {
-      toast.success(t('admin.friends.deleted'))
-      invalidateList()
-    },
+    onSuccess: onMutationSuccess('admin.friends.deleted', t, list.invalidate),
     onError: onMutationError('admin.toast.friendDeleteFailed', t),
   })
 
@@ -89,10 +80,7 @@ export function FriendsView() {
         rssUrl: friend.rssUrl,
         visible: true,
       }),
-    onSuccess: () => {
-      toast.success(t('admin.friends.approved'))
-      invalidateList()
-    },
+    onSuccess: onMutationSuccess('admin.friends.approved', t, list.invalidate),
     onError: onMutationError('admin.toast.friendApproveFailed', t),
   })
 
@@ -202,7 +190,7 @@ export function FriendsView() {
         onClose={() => setEditTarget(undefined)}
         onSaved={() => {
           setEditTarget(undefined)
-          invalidateList()
+          list.invalidate()
         }}
       />
 

@@ -8,7 +8,7 @@ import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { transitions } from '@kobato/sdk/document/motion'
 import { EagerMotionDiv, EagerMotionH1, EagerMotionP, EagerMotionSpan } from '@kobato/sdk/document/motion-elements'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { type InfiniteData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Play, Pause, Trash2, X, Copy, Pencil, Check, RotateCcw } from 'lucide-react'
 import { useCallback, useState } from 'react'
@@ -138,11 +138,10 @@ export function MusicDetailView({ id, navigate }: MusicDetailViewProps) {
 
   const deleteMutation = useMutation({
     mutationFn: (musicId: string) => orpc.admin.music.delete({ id: musicId }),
-    onSuccess: () => {
+    onSuccess: onMutationSuccess('admin.musics.detail.deleted', t, () => {
       void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.music.list.key() })
-      toast.success(t('admin.musics.detail.deleted'))
       void navigate('/admin/library/music')
-    },
+    }),
     onError: onMutationError('admin.toast.deleteFailed', t),
   })
 

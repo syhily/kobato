@@ -4,12 +4,11 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { ImageOffIcon, PlusIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
@@ -30,7 +29,6 @@ export function ImagesView() {
   const { q, kind, dispatch, pageSize, activeFilters } = useImagesReducer()
   const { asset, storage } = useAssetsSettings()
   const { website } = useSiteIdentity()
-  const queryClient = useQueryClient()
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedImage, setSelectedImage] = useState<AdminImageDto | null>(null)
@@ -50,28 +48,22 @@ export function ImagesView() {
   })
   const { total } = list
 
-  const invalidateList = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.images.list.key() })
-  }, [queryClient])
-
   const deleteMutation = useMutation({
     mutationFn: (id: string) => orpc.admin.images.delete({ id }),
-    onSuccess: () => {
+    onSuccess: onMutationSuccess('admin.images.deleted', t, () => {
       setSelectedImage(null)
-      toast.success(t('admin.images.deleted'))
-      invalidateList()
-    },
+      list.invalidate()
+    }),
     onError: onMutationError('admin.toast.imageDeleteFailed', t),
   })
 
   const updateNoteMutation = useMutation({
     mutationFn: (vars: { id: string; note: string | null }) =>
       orpc.admin.images.updateNote({ id: vars.id, note: vars.note }),
-    onSuccess: (payload) => {
+    onSuccess: onMutationSuccess<{ image: AdminImageDto }>('admin.images.noteUpdated', t, (payload) => {
       setSelectedImage((prev) => (prev !== null && prev.id === payload.image.id ? payload.image : prev))
-      toast.success(t('admin.images.noteUpdated'))
-      invalidateList()
-    },
+      list.invalidate()
+    }),
     onError: onMutationError('admin.toast.imageNoteUpdateFailed', t),
   })
   const submitUpdateNote = updateNoteMutation.mutate
@@ -79,11 +71,10 @@ export function ImagesView() {
 
   const recalculateMutation = useMutation({
     mutationFn: (id: string) => orpc.admin.images.recalculateThumbhash({ id }),
-    onSuccess: (payload) => {
+    onSuccess: onMutationSuccess<{ image: AdminImageDto }>('admin.images.thumbhashUpdated', t, (payload) => {
       setSelectedImage((prev) => (prev !== null && prev.id === payload.image.id ? payload.image : prev))
-      toast.success(t('admin.images.thumbhashUpdated'))
-      invalidateList()
-    },
+      list.invalidate()
+    }),
     onError: onMutationError('admin.toast.thumbnailRebuildFailed', t),
   })
   const submitRecalculate = recalculateMutation.mutate
@@ -221,7 +212,7 @@ export function ImagesView() {
         onClose={() => setUploadOpen(false)}
         onUploaded={() => {
           setUploadOpen(false)
-          invalidateList()
+          list.invalidate()
         }}
       />
 

@@ -257,6 +257,36 @@ describe('ui/admin/shared/useAdminInfiniteList', () => {
     })
     expect(wrapper.queryClient.getQueryData(['test', 'admin-infinite-list'])).toBeUndefined()
   })
+
+  it('invalidate marks the namespace partial key stale and leaves other queries alone', async () => {
+    const wrapper = makeWrapper()
+    const { fetchPage } = makePager(3)
+    const namespace = makeNamespace(fetchPage)
+    const { result, rerender } = renderHook(
+      () =>
+        useAdminInfiniteList({
+          namespace,
+          pageSize: 2,
+          buildInput: (offset) => ({ offset, limit: 2 }),
+          selectRows: (page) => page.rows,
+          noun: 'admin.list.noun.tags',
+        }),
+      { wrapper },
+    )
+
+    await waitFor(() => expect(rowIds(result)).toEqual(['r0', 'r1']))
+    wrapper.queryClient.setQueryData(['other', 'query'], { kept: true })
+
+    const invalidate = result.current.invalidate
+    rerender()
+    expect(result.current.invalidate).toBe(invalidate)
+
+    act(() => {
+      result.current.invalidate()
+    })
+    expect(wrapper.queryClient.getQueryState(['test', 'admin-infinite-list'])?.isInvalidated).toBe(true)
+    expect(wrapper.queryClient.getQueryState(['other', 'query'])?.isInvalidated).toBe(false)
+  })
 })
 
 describe('ui/admin/shared/useAdminInfiniteList — list error toast', () => {

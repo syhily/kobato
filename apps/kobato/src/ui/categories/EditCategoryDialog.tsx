@@ -3,10 +3,10 @@ import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 import { isSafeImageSegment } from '@kobato/api/floor/assets/images'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import {
@@ -21,6 +21,7 @@ import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
 import { Textarea } from '@/ui/design/components/textarea'
+import { useEditDialogTarget } from '@/ui/design/lib/use-edit-dialog-target'
 
 export interface EditCategoryDialogProps {
   category: AdminCategoryDto | null | undefined
@@ -48,41 +49,37 @@ interface UpsertCategoryInput {
 export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryDialogProps) {
   const { t } = useI18n()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [lastCategory, setLastCategory] = useState<typeof category>(category)
+
+  const edit = useEditDialogTarget(category, {
+    seed: (next) => {
+      if (next === null) {
+        setDraft(EMPTY_DRAFT)
+      } else if (next !== undefined) {
+        setDraft({
+          name: next.name,
+          slug: next.slug,
+          cover: next.cover,
+          og: next.og ?? '',
+          description: next.description,
+        })
+      }
+    },
+    onSaved,
+  })
 
   const upsertMutation = useMutation({
     ...orpcQuery.admin.categories.upsert.mutationOptions(),
-    onSuccess: (payload) => {
-      toast.success(t('admin.categories.form.saved'))
-      setErrorMessage(null)
-      onSaved(payload.category)
-    },
+    onSuccess: onMutationSuccess<{ category: AdminCategoryDto }>('admin.categories.form.saved', t, (payload) =>
+      edit.complete(payload.category),
+    ),
     onError: (error) => {
-      setErrorMessage(error.message)
+      edit.fail(error.message)
     },
   })
   const { mutate: submit, isPending } = upsertMutation
 
-  if (category !== lastCategory) {
-    setLastCategory(category)
-    if (category === null) {
-      setErrorMessage(null)
-      setDraft(EMPTY_DRAFT)
-    } else if (category !== undefined) {
-      setErrorMessage(null)
-      setDraft({
-        name: category.name,
-        slug: category.slug,
-        cover: category.cover,
-        og: category.og ?? '',
-        description: category.description,
-      })
-    }
-  }
-
-  const open = category !== undefined
-  const isEditing = category !== null && category !== undefined
+  const open = edit.open
+  const isEditing = edit.isEditing
 
   const slugSafe = useMemo(() => isSafeImageSegment(draft.slug), [draft.slug])
 
@@ -182,7 +179,7 @@ export function EditCategoryDialog({ category, onClose, onSaved }: EditCategoryD
               placeholder={t('admin.categories.form.descriptionPlaceholder')}
             />
           </div>
-          {errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{errorMessage}</p> : null}
+          {edit.errorMessage ? <p className="text-sm text-destructive sm:col-span-2">{edit.errorMessage}</p> : null}
           <DialogFooter span="sm">
             <Button type="button" variant="outline" onClick={onClose}>
               <XIcon data-icon /> {t('common.action.cancel')}

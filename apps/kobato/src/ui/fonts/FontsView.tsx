@@ -16,12 +16,11 @@ import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GripVerticalIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useRevalidator } from 'react-router'
-import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
@@ -71,11 +70,10 @@ export function FontsView() {
 
   const deleteMutation = useMutation({
     mutationFn: (fontId: string) => orpc.admin.fonts.delete({ fontId }),
-    onSuccess: () => {
-      toast.success(t('admin.fonts.deleted'))
+    onSuccess: onMutationSuccess('admin.fonts.deleted', t, () => {
       void queryClient.invalidateQueries({ queryKey: orpcQuery.admin.fonts.list.key() })
       void revalidator.revalidate()
-    },
+    }),
     onError: onMutationError('admin.toast.deleteFailed', t),
   })
 

@@ -21,6 +21,7 @@ import {
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
+import { useDialogTarget } from '@/ui/design/lib/use-dialog-target'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 
 const DEFAULT_BADGE_TEXT_COLOR = '#ffffff'
@@ -33,12 +34,6 @@ export interface EditUserDialogProps {
 
 export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProps) {
   const { t } = useI18n()
-  const mutation = useMutation({
-    mutationFn: (input: AdminUserUpdateInput) => orpc.admin.users.update(input),
-    onSuccess: () => onSaved(),
-    onError: onMutationError('admin.toast.userSaveFailed', t),
-  })
-  const [lastCommentId, setLastCommentId] = useState(comment?.id)
   const [name, setName] = useState(comment?.name ?? '')
   const [email, setEmail] = useState(comment?.email ?? '')
   const [link, setLink] = useState(comment?.link ?? '')
@@ -46,20 +41,29 @@ export function EditUserDialog({ comment, onClose, onSaved }: EditUserDialogProp
   const [badgeColor, setBadgeColor] = useState(comment?.badgeColor ?? '#007a82')
   const [useTextOverride, setUseTextOverride] = useState(comment?.badgeTextColor != null)
   const [badgeTextColor, setBadgeTextColor] = useState(comment?.badgeTextColor ?? DEFAULT_BADGE_TEXT_COLOR)
-  if (comment?.id !== lastCommentId) {
-    setLastCommentId(comment?.id)
-    if (comment) {
-      setName(comment.name)
-      setEmail(comment.email)
-      setLink(comment.link ?? '')
-      setBadgeName(comment.badgeName ?? '')
-      setBadgeColor(comment.badgeColor ?? '#007a82')
-      setUseTextOverride(comment.badgeTextColor !== null && comment.badgeTextColor !== undefined)
-      setBadgeTextColor(comment.badgeTextColor ?? DEFAULT_BADGE_TEXT_COLOR)
-    }
-  }
 
-  const open = comment !== null
+  const edit = useDialogTarget(comment, {
+    keyOf: (next) => next.id,
+    seed: (next) => {
+      if (next) {
+        setName(next.name)
+        setEmail(next.email)
+        setLink(next.link ?? '')
+        setBadgeName(next.badgeName ?? '')
+        setBadgeColor(next.badgeColor ?? '#007a82')
+        setUseTextOverride(next.badgeTextColor !== null && next.badgeTextColor !== undefined)
+        setBadgeTextColor(next.badgeTextColor ?? DEFAULT_BADGE_TEXT_COLOR)
+      }
+    },
+  })
+
+  const mutation = useMutation({
+    mutationFn: (input: AdminUserUpdateInput) => orpc.admin.users.update(input),
+    onSuccess: () => onSaved(),
+    onError: onMutationError('admin.toast.userSaveFailed', t),
+  })
+
+  const open = edit.open
   const submitting = mutation.isPending
 
   const badgePreviewStyle: { [key: `--${string}`]: string } = {

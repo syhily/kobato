@@ -5,7 +5,7 @@ import { apiErrorDescriptorKey } from '@kobato/api/client/error'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError, toastApiError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useDocumentCsrfToken } from '@kobato/sdk/document/use-document-csrf-token'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -144,10 +144,7 @@ export function BackupView({ backup, timeZone }: BackupViewProps) {
 
   const deleteMutation = useMutation({
     mutationFn: ({ key }: { key: string }) => orpc.admin.backup.delete({ key }),
-    onSuccess: () => {
-      toast.success(t('admin.settings.backup.view.deleted'))
-      void safeLoadPage(5)
-    },
+    onSuccess: onMutationSuccess('admin.settings.backup.view.deleted', t, () => void safeLoadPage(5)),
     onError: onMutationError('admin.toast.deleteFailed', t),
   })
 

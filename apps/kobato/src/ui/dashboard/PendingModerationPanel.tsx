@@ -6,7 +6,7 @@ import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { onMutationError } from '@kobato/sdk/document/toast-api-error'
+import { onMutationError, onMutationSuccess } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, CheckIcon, LightbulbIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
@@ -52,18 +52,12 @@ export function PendingModerationPanel({ initial, emptyStateLineId }: PendingMod
 
   const approveApi = useMutation({
     mutationFn: (vars: { commentId: string }) => orpc.admin.comments.approve({ commentId: vars.commentId }),
-    onSuccess: () => {
-      toast.success(t('admin.welcome.pending.approved'))
-      refresh()
-    },
+    onSuccess: onMutationSuccess('admin.welcome.pending.approved', t, refresh),
     onError: onMutationError('admin.toast.operationFailedRefresh', t),
   })
   const rejectApi = useMutation({
     mutationFn: (vars: { commentId: string }) => orpc.admin.comments.delete({ commentId: vars.commentId }),
-    onSuccess: () => {
-      toast.success(t('admin.welcome.pending.rejected'))
-      refresh()
-    },
+    onSuccess: onMutationSuccess('admin.welcome.pending.rejected', t, refresh),
     onError: onMutationError('admin.toast.operationFailedRefresh', t),
   })
   const approveDeletionApi = useMutation({
