@@ -1,106 +1,51 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { HtmlNodeComponent } from '@kobato/inkling/nodes/HtmlNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
-
-function createSelection(
-  nodeKey: NodeKey = 'html-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
+interface SelectionOptions {
+  selected?: boolean
+  editing?: boolean
 }
 
-function addHtmlNode(editor: LexicalEditor) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const htmlNode = new HtmlNode({ html: '<p>Hello</p>' })
-        $getRoot().append(htmlNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
+async function mountHtmlCard(selection: SelectionOptions = {}, cardConfig: CardConfig = {}) {
+  const kit = await renderInComposer({ hostIntegration: { cardConfig } })
+  const nodeKey = await kit.addCard(() => new HtmlNode({ html: '<p>Hello</p>' }))
+  await kit.selectCard(nodeKey, selection)
+  return { kit, nodeKey }
 }
 
 describe('HtmlNodeComponent', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    editor = createTestEditor({ nodes: [HtmlNode], headless: false })
-    mockComposerContext(editor)
-  })
-
   it('renders html and guards against a null node', async () => {
-    const nodeKey = await addHtmlNode(editor)
-
-    const composerValue = createHostIntegrationValue()
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <HtmlNodeComponent html="<p>Hello</p>" nodeKey={nodeKey} />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    await mountHtmlCard()
 
     expect(screen.getByText('Hello')).toBeTruthy()
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      cardConfig: CardConfig = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <HtmlNodeComponent html="<p>Hello</p>" nodeKey={nodeKey} />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="html"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="html"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountHtmlCard({ selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      await mountHtmlCard({ selected: true, editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders the edit and snippet items when createSnippet is configured', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      await mountHtmlCard({ selected: true }, { createSnippet: vi.fn() })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -113,18 +58,16 @@ describe('HtmlNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountHtmlCard({ selected: true })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-      renderWithToolbar(nodeKey, { selected: true })
+      const { kit, nodeKey } = await mountHtmlCard({ selected: true })
+      const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
       fireEvent.click(screen.getByTestId('edit-html'))
 
@@ -132,12 +75,11 @@ describe('HtmlNodeComponent', () => {
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addHtmlNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      await mountHtmlCard({ selected: true }, { createSnippet: vi.fn() })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

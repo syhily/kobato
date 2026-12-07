@@ -2,21 +2,10 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { ButtonNodeComponent } from '@kobato/inkling/nodes/ButtonNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', async (importOriginal) => ({
-  ...(await importOriginal()),
-  useLexicalComposerContext: vi.fn(),
-}))
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 class ResizeObserverMock {
   observe = vi.fn()
@@ -26,129 +15,70 @@ class ResizeObserverMock {
 
 global.ResizeObserver = unsafeCast<typeof ResizeObserver>(ResizeObserverMock)
 
-function createSelection(
-  nodeKey: NodeKey = 'button-1',
-  { selected = true, editing = true }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
+interface SelectionOptions {
+  selected?: boolean
+  editing?: boolean
 }
 
-function addButtonNode(editor: LexicalEditor) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const buttonNode = new ButtonNode({
-          buttonText: 'Subscribe',
-          buttonUrl: 'https://example.com',
-          alignment: 'center',
-        })
-        $getRoot().append(buttonNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
+interface ButtonDataset {
+  buttonText?: string
+  buttonUrl?: string
+  alignment?: string
+}
+
+const BUTTON_DATASET: ButtonDataset = {
+  buttonText: 'Subscribe',
+  buttonUrl: 'https://example.com',
+  alignment: 'center',
+}
+
+async function mountButtonCard(
+  { dataset, cardConfig }: { dataset?: ButtonDataset; cardConfig?: CardConfig } = {},
+  selection: SelectionOptions = {},
+) {
+  const kit = await renderInComposer({ hostIntegration: { cardConfig } })
+  const nodeKey = await kit.addCard(() => new ButtonNode(dataset ?? BUTTON_DATASET))
+  await kit.selectCard(nodeKey, { selected: selection.selected, editing: selection.editing ?? true })
+  return { kit, nodeKey }
 }
 
 describe('ButtonNodeComponent', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    editor = createTestEditor({ nodes: [ButtonNode], headless: false })
-    mockComposerContext(editor)
-  })
-
   it('renders with aligned button card props', async () => {
-    const nodeKey = await addButtonNode(editor)
-
-    const composerValue = createHostIntegrationValue()
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ButtonNodeComponent
-            alignment="center"
-            buttonText="Subscribe"
-            buttonUrl="https://example.com"
-            nodeKey={nodeKey}
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    await mountButtonCard()
 
     expect(screen.getByTestId('button-card')).toBeTruthy()
     expect(screen.getByTestId('button-card-btn').textContent).toBe('Subscribe')
   })
 
   it('dispatches EDIT_CARD_COMMAND when the toolbar edit button is clicked', async () => {
-    const nodeKey = await addButtonNode(editor)
-    const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-    const composerValue = createHostIntegrationValue()
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, { editing: false })
-
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ButtonNodeComponent
-            alignment="center"
-            buttonText="Subscribe"
-            buttonUrl="https://example.com"
-            nodeKey={nodeKey}
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    const { kit, nodeKey } = await mountButtonCard({}, { editing: false })
+    const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     fireEvent.click(screen.getByTestId('edit-button-card'))
     expect(dispatchSpy).toHaveBeenCalledWith(EDIT_CARD_COMMAND, { cardKey: nodeKey })
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      cardConfig: CardConfig = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <ButtonNodeComponent
-              alignment="center"
-              buttonText="Subscribe"
-              buttonUrl="https://example.com"
-              nodeKey={nodeKey}
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="button"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="button"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addButtonNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false, editing: false })
+      await mountButtonCard({}, { selected: false, editing: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addButtonNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      await mountButtonCard({}, { selected: true, editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders edit, separator, and snippet items when selected', async () => {
-      const nodeKey = await addButtonNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: false }, { createSnippet: vi.fn() })
+      await mountButtonCard({ cardConfig: { createSnippet: vi.fn() } }, { selected: true, editing: false })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -161,22 +91,20 @@ describe('ButtonNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addButtonNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: false })
+      await mountButtonCard({}, { selected: true, editing: false })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.getByTestId('edit-button-card')).toBeTruthy()
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addButtonNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: false }, { createSnippet: vi.fn() })
+      await mountButtonCard({ cardConfig: { createSnippet: vi.fn() } }, { selected: true, editing: false })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

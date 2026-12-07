@@ -1,112 +1,68 @@
+import type { BookmarkNodeDataset } from '@kobato/document/nodes/cards/card-commands'
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
-import { BookmarkNode, $createBookmarkNode, $isBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { BookmarkNodeComponent } from '@kobato/inkling/nodes/BookmarkNodeComponent'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
+import { $createBookmarkNode, $isBookmarkNode } from '@kobato/document/nodes/BookmarkNode'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { LinkNode } from '@lexical/link'
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import {
-  $isParagraphNode,
-  createEditor,
-  $getNodeByKey,
-  $getRoot,
-  KEY_ENTER_COMMAND,
-  type LexicalEditor,
-  type NodeKey,
-} from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-registerCardDecorateAdapter()
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { $getNodeByKey, $getRoot, $isParagraphNode, KEY_ENTER_COMMAND, type NodeKey } from 'lexical'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@kobato/inkling/utils/analytics', () => ({
   default: vi.fn(),
+  setTelemetryHandler: vi.fn(),
 }))
-
-vi.mock('@lexical/react/LexicalComposerContext', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@lexical/react/LexicalComposerContext')>()
-  return {
-    ...actual,
-    useLexicalComposerContext: vi.fn(),
-  }
-})
 
 vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 
-function createTestEditor(): LexicalEditor {
-  const editor = createEditor({ namespace: 'test', nodes: [BookmarkNode, LinkNode], onError: () => undefined })
-  const rootElement = document.createElement('div')
-  editor.setRootElement(rootElement)
-  return editor
-}
-
-function EditorComposerProvider({ editor, children }: { editor: LexicalEditor; children: ReactNode }) {
-  const value = useMemo<ContextType<typeof LexicalComposerContext>>(() => [editor, { getTheme: () => null }], [editor])
-  return <LexicalComposerContext.Provider value={value}>{children}</LexicalComposerContext.Provider>
-}
-
-function createSelection(
-  nodeKey: NodeKey = 'bookmark-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
-}
-
 const IMAGE_FILE_TYPES = { image: { mimeTypes: ['image/png'] } }
 
-function addBookmarkNode(editor: LexicalEditor, url: string) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const bookmarkNode = $createBookmarkNode({ url })
-        $getRoot().append(bookmarkNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
+const EMPTY_DOM_RECT = {
+  bottom: 0,
+  height: 0,
+  left: 0,
+  right: 0,
+  top: 0,
+  width: 0,
+  x: 0,
+  y: 0,
+  toJSON: () => ({}),
+}
+
+async function mountBookmarkCard({ dataset, cardConfig }: { dataset: BookmarkNodeDataset; cardConfig?: CardConfig }) {
+  const kit = await renderInComposer({ hostIntegration: { cardConfig, fileTypes: IMAGE_FILE_TYPES } })
+  const nodeKey = await kit.addCard(() => $createBookmarkNode(dataset))
+  return { kit, nodeKey }
+}
+
+function readAppliedBookmark(kit: ComposerKit, nodeKey: NodeKey) {
+  return kit.editor.getEditorState().read(() => {
+    const node = $getNodeByKey(nodeKey)
+    return $isBookmarkNode(node) ? { title: node.title, url: node.url } : null
   })
 }
 
 describe('BookmarkNodeComponent', () => {
-  let editor: LexicalEditor
+  beforeEach(() => {
+    Range.prototype.getBoundingClientRect = () => EMPTY_DOM_RECT
+  })
 
-  beforeEach(async () => {
-    editor = createTestEditor()
-    mockComposerContext(editor)
+  afterEach(() => {
+    Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect')
   })
 
   it('pastes as link when async metadata fetch fails on init', async () => {
     const fetchEmbed = vi.fn().mockRejectedValue(new Error('Network error'))
-    const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-
-    const composerValue = createHostIntegrationValue({ cardConfig: { fetchEmbed }, fileTypes: IMAGE_FILE_TYPES })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <BookmarkNodeComponent
-            captionEditor={null}
-            captionEditorInitialState={undefined}
-            createdWithUrl={true}
-            nodeKey={nodeKey}
-            url="https://example.com"
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    const { kit } = await mountBookmarkCard({
+      cardConfig: { fetchEmbed },
+      dataset: { url: 'https://example.com' },
+    })
 
     await waitFor(() => {
-      editor.getEditorState().read(() => {
+      kit.editor.getEditorState().read(() => {
         const root = $getRoot()
         const paragraph = root.getFirstChild()
         expect($isParagraphNode(paragraph)).toBe(true)
@@ -118,73 +74,48 @@ describe('BookmarkNodeComponent', () => {
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="bookmark"]')
+    }
+
+    async function mountToolbarCard(
       selection: { selected?: boolean; editing?: boolean } = {},
       { title = 'Example title', cardConfig = {} }: { title?: string; cardConfig?: CardConfig } = {},
     ) {
-      const composerValue = createHostIntegrationValue({ cardConfig, fileTypes: IMAGE_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <BookmarkNodeComponent
-              captionEditor={null}
-              captionEditorInitialState={undefined}
-              nodeKey={nodeKey}
-              title={title}
-              url="https://example.com"
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="bookmark"]')
+      const kit = await renderInComposer({ hostIntegration: { cardConfig, fileTypes: IMAGE_FILE_TYPES } })
+      const nodeKey = await kit.addCard(() => $createBookmarkNode({ url: 'https://example.com', metadata: { title } }))
+      await kit.selectCard(nodeKey, selection)
+      return { kit, nodeKey }
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(nodeKey, { selected: false }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountToolbarCard({ selected: false }, { cardConfig: { createSnippet: vi.fn() } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('keeps the toolbar visible while the card is editing', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(
-        nodeKey,
-        { selected: true, editing: true },
-        { cardConfig: { createSnippet: vi.fn() } },
-      )
+      await mountToolbarCard({ selected: true, editing: true }, { cardConfig: { createSnippet: vi.fn() } })
 
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars()).toHaveLength(1)
     })
 
     it('hides the toolbar until the card has a title', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(
-        nodeKey,
-        { selected: true },
-        { title: '', cardConfig: { createSnippet: vi.fn() } },
-      )
+      await mountToolbarCard({ selected: true }, { title: '', cardConfig: { createSnippet: vi.fn() } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar when createSnippet is not configured, even with a title', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountToolbarCard({ selected: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders only the snippet item when selected with a title', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountToolbarCard({ selected: true }, { cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
@@ -196,12 +127,11 @@ describe('BookmarkNodeComponent', () => {
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addBookmarkNode(editor, 'https://example.com')
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountToolbarCard({ selected: true }, { cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()
@@ -221,39 +151,9 @@ describe('BookmarkNodeComponent', () => {
       },
     }
 
-    function renderUrlInput(nodeKey: NodeKey, cardConfig: CardConfig, { withComposer = false } = {}) {
-      const composerValue = createHostIntegrationValue({ cardConfig, fileTypes: IMAGE_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-      const component = (
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <BookmarkNodeComponent
-              captionEditor={null}
-              captionEditorInitialState={undefined}
-              nodeKey={nodeKey}
-              url=""
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>
-      )
-
-      if (withComposer) {
-        return render(<EditorComposerProvider editor={editor}>{component}</EditorComposerProvider>)
-      }
-      return render(component)
-    }
-
-    function readAppliedBookmark(nodeKey: NodeKey) {
-      return editor.getEditorState().read(() => {
-        const node = $getNodeByKey(nodeKey)
-        return $isBookmarkNode(node) ? { title: node.title, url: node.url } : null
-      })
-    }
-
     it('submits the typed URL as a plain string on Enter in the input', async () => {
       const fetchEmbed = vi.fn().mockResolvedValue(embedResponse)
-      const nodeKey = await addBookmarkNode(editor, '')
-      renderUrlInput(nodeKey, { fetchEmbed })
+      const { kit, nodeKey } = await mountBookmarkCard({ cardConfig: { fetchEmbed }, dataset: { url: '' } })
 
       fireEvent.change(screen.getByTestId('bookmark-url'), { target: { value: 'https://example.com/page' } })
       fireEvent.keyDown(screen.getByTestId('bookmark-url'), { key: 'Enter' })
@@ -262,23 +162,23 @@ describe('BookmarkNodeComponent', () => {
       expect(fetchEmbed).toHaveBeenCalledWith('https://example.com/page', { type: 'bookmark' })
 
       await waitFor(() => {
-        expect(readAppliedBookmark(nodeKey)).toEqual({ title: 'Fetched title', url: 'https://example.com/page' })
+        expect(readAppliedBookmark(kit, nodeKey)).toEqual({ title: 'Fetched title', url: 'https://example.com/page' })
       })
     })
 
     it('submits the input value on Enter dispatched from the main editor', async () => {
       const fetchEmbed = vi.fn().mockResolvedValue(embedResponse)
-      const nodeKey = await addBookmarkNode(editor, '')
-      renderUrlInput(nodeKey, { fetchEmbed }, { withComposer: true })
+      const { kit, nodeKey } = await mountBookmarkCard({ cardConfig: { fetchEmbed }, dataset: { url: '' } })
 
       fireEvent.change(screen.getByTestId('bookmark-url'), { target: { value: 'https://example.com/page' } })
-      editor.dispatchCommand(KEY_ENTER_COMMAND, new KeyboardEvent('keydown', { key: 'Enter' }))
+      kit.editor.getRootElement()?.focus()
+      kit.editor.dispatchCommand(KEY_ENTER_COMMAND, new KeyboardEvent('keydown', { key: 'Enter' }))
 
       expect(fetchEmbed).toHaveBeenCalledTimes(1)
       expect(fetchEmbed).toHaveBeenCalledWith('https://example.com/page', { type: 'bookmark' })
 
       await waitFor(() => {
-        expect(readAppliedBookmark(nodeKey)).toEqual({ title: 'Fetched title', url: 'https://example.com/page' })
+        expect(readAppliedBookmark(kit, nodeKey)).toEqual({ title: 'Fetched title', url: 'https://example.com/page' })
       })
     })
 
@@ -287,8 +187,7 @@ describe('BookmarkNodeComponent', () => {
       const searchLinks = vi
         .fn()
         .mockResolvedValue([{ label: 'Pages', items: [{ title: 'About us', url: 'https://example.com/about' }] }])
-      const nodeKey = await addBookmarkNode(editor, '')
-      renderUrlInput(nodeKey, { fetchEmbed, searchLinks })
+      await mountBookmarkCard({ cardConfig: { fetchEmbed, searchLinks }, dataset: { url: '' } })
 
       const input = screen.getByTestId('bookmark-url')
       input.focus()

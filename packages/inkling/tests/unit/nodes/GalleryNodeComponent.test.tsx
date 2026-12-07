@@ -1,23 +1,15 @@
 import type { GalleryImage } from '@kobato/document/types/gallery'
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isGalleryNode } from '@kobato/document/nodes/base/nodes/gallery/GalleryNode'
 import { type GalleryNodeInstance, GalleryNode } from '@kobato/document/nodes/GalleryNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { GalleryNodeComponent } from '@kobato/inkling/nodes/GalleryNodeComponent'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { $getNodeByKey, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
 
 vi.mock('@kobato/inkling/utils/get-image-dimensions', () => ({
   getImageDimensions: vi.fn(),
@@ -27,46 +19,38 @@ vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 
-function createSelection(
-  nodeKey: NodeKey,
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
-}
-
 const IMAGE_FILE_TYPES = { image: { mimeTypes: ['image/png'] } }
 
-function addGalleryNode(
-  editor: LexicalEditor,
-  images: GalleryImage[] = [
-    { src: '/one.png', fileName: 'one.png', width: 100, height: 100 },
-    { src: '/two.png', fileName: 'two.png', width: 100, height: 100 },
-  ],
-) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const galleryNode = new GalleryNode({
-          images,
-        })
-        $getRoot().append(galleryNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
+const DEFAULT_GALLERY_IMAGES: GalleryImage[] = [
+  { src: '/one.png', fileName: 'one.png', width: 100, height: 100 },
+  { src: '/two.png', fileName: 'two.png', width: 100, height: 100 },
+]
+
+interface GalleryMountOptions {
+  images?: GalleryImage[]
+  upload?: ReturnType<FileUploader['useFileUpload']>['upload']
+  cardConfig?: CardConfig
+  selected?: boolean
+}
+
+async function mountGalleryCard({
+  images = DEFAULT_GALLERY_IMAGES,
+  upload,
+  cardConfig,
+  selected = true,
+}: GalleryMountOptions = {}) {
+  const kit = await renderInComposer({ hostIntegration: { upload, fileTypes: IMAGE_FILE_TYPES, cardConfig } })
+  const nodeKey = await kit.addCard(() => new GalleryNode({ images }))
+  await kit.selectCard(nodeKey, { selected })
+  return { kit, nodeKey }
 }
 
 describe('GalleryNodeComponent', () => {
-  let editor: LexicalEditor
   let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
   let previewCount: number
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [GalleryNode], headless: false })
-    mockComposerContext(editor)
     vi.mocked(getImageDimensions).mockResolvedValue({ width: 100, height: 100 })
     previewCount = 0
     vi.spyOn(globalThis.URL, 'createObjectURL').mockImplementation(() => {
@@ -80,24 +64,8 @@ describe('GalleryNodeComponent', () => {
     vi.restoreAllMocks()
   })
 
-  function renderComponent(nodeKey: NodeKey, upload?: ReturnType<FileUploader['useFileUpload']>['upload']) {
-    const composerValue = createHostIntegrationValue({ upload, fileTypes: IMAGE_FILE_TYPES })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-    return render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <GalleryNodeComponent
-            captionEditor={createTestEditor({ nodes: [GalleryNode], headless: false })}
-            captionEditorInitialState={undefined}
-            nodeKey={nodeKey}
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
-  }
-
-  function readNodeImages(nodeKey: NodeKey): GalleryImage[] {
-    return editor.getEditorState().read(() => {
+  function readNodeImages(kit: ComposerKit, nodeKey: NodeKey): GalleryImage[] {
+    return kit.editor.getEditorState().read(() => {
       const node = unsafeCast<GalleryNodeInstance | null>($getNodeByKey(nodeKey))
       return node ? (node.images as GalleryImage[]) : []
     })
@@ -109,25 +77,20 @@ describe('GalleryNodeComponent', () => {
   }
 
   it('renders with the unified GalleryImage type', async () => {
-    const nodeKey = await addGalleryNode(editor)
-
-    renderComponent(nodeKey)
+    await mountGalleryCard()
 
     expect(screen.getAllByTestId('gallery-image')).toHaveLength(2)
   })
 
   it('adapts onChange to the file input', async () => {
-    const nodeKey = await addGalleryNode(editor)
-
-    renderComponent(nodeKey)
+    await mountGalleryCard()
 
     expect(document.querySelector('input[type="file"]')).not.toBeNull()
   })
 
   it('caps uploads at 9 images and shows the limit message', async () => {
-    const nodeKey = await addGalleryNode(editor)
     const upload = vi.fn().mockResolvedValue([])
-    renderComponent(nodeKey, upload)
+    await mountGalleryCard({ upload })
 
     const files = Array.from({ length: 8 }, (_, i) => new File(['x'], `extra-${i}.png`, { type: 'image/png' }))
     changeFileInput(files)
@@ -141,20 +104,19 @@ describe('GalleryNodeComponent', () => {
   })
 
   it('matches upload results to previews by fileName and revokes the previews on success', async () => {
-    const nodeKey = await addGalleryNode(editor)
     const upload = vi.fn().mockResolvedValue([
       { url: 'https://cdn.example.com/b.png', fileName: 'b.png' },
       { url: 'https://cdn.example.com/a.png', fileName: 'a.png' },
     ])
-    renderComponent(nodeKey, upload)
+    const { kit, nodeKey } = await mountGalleryCard({ upload })
 
     changeFileInput([new File(['x'], 'a.png', { type: 'image/png' }), new File(['x'], 'b.png', { type: 'image/png' })])
 
     await waitFor(() => {
-      expect(readNodeImages(nodeKey)).toHaveLength(4)
+      expect(readNodeImages(kit, nodeKey)).toHaveLength(4)
     })
 
-    const images = readNodeImages(nodeKey)
+    const images = readNodeImages(kit, nodeKey)
     expect(images[2]).toMatchObject({ fileName: 'a.png', src: 'https://cdn.example.com/a.png' })
     expect(images[3]).toMatchObject({ fileName: 'b.png', src: 'https://cdn.example.com/b.png' })
     expect(images[2].previewSrc).toBeUndefined()
@@ -165,9 +127,8 @@ describe('GalleryNodeComponent', () => {
   })
 
   it('strips and revokes the previews, writes the cleaned images, and shows the error on upload failure', async () => {
-    const nodeKey = await addGalleryNode(editor)
     const upload = vi.fn().mockResolvedValue(undefined)
-    renderComponent(nodeKey, upload)
+    const { kit, nodeKey } = await mountGalleryCard({ upload })
 
     changeFileInput([new File(['x'], 'a.png', { type: 'image/png' }), new File(['x'], 'b.png', { type: 'image/png' })])
 
@@ -180,7 +141,7 @@ describe('GalleryNodeComponent', () => {
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:gallery-preview-1')
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:gallery-preview-2')
 
-    const images = readNodeImages(nodeKey)
+    const images = readNodeImages(kit, nodeKey)
     expect(images).toHaveLength(4)
     expect(images[2]).toMatchObject({ fileName: 'a.png', width: 100, height: 100 })
     expect(images[2].src).toBeUndefined()
@@ -189,13 +150,12 @@ describe('GalleryNodeComponent', () => {
   })
 
   it('resyncs the rendered images when the node changes while the card stays mounted', async () => {
-    const nodeKey = await addGalleryNode(editor)
-    renderComponent(nodeKey)
+    const { kit, nodeKey } = await mountGalleryCard()
 
     expect(screen.getAllByTestId('gallery-image')).toHaveLength(2)
 
     await act(async () => {
-      editor.update(() => {
+      kit.editor.update(() => {
         const node = $getNodeByKey(nodeKey)
         if ($isGalleryNode(node)) {
           node.setImages([{ src: '/three.png', fileName: 'three.png', width: 100, height: 100 }])
@@ -208,11 +168,10 @@ describe('GalleryNodeComponent', () => {
   })
 
   it('writes back the resynced list after an external node change (no stale write-back)', async () => {
-    const nodeKey = await addGalleryNode(editor)
-    renderComponent(nodeKey)
+    const { kit, nodeKey } = await mountGalleryCard()
 
     await act(async () => {
-      editor.update(() => {
+      kit.editor.update(() => {
         const node = $getNodeByKey(nodeKey)
         if ($isGalleryNode(node)) {
           node.setImages([{ src: '/two.png', fileName: 'two.png', width: 100, height: 100 }])
@@ -224,14 +183,12 @@ describe('GalleryNodeComponent', () => {
     fireEvent.click(screen.getByTestId('delete-image'))
     await act(async () => undefined)
 
-    expect(readNodeImages(nodeKey)).toHaveLength(0)
+    expect(readNodeImages(kit, nodeKey)).toHaveLength(0)
   })
 
   it('revokes all tracked previews on unmount', async () => {
-    const nodeKey = await addGalleryNode(editor)
-
     const upload = vi.fn(() => new Promise<undefined>(() => undefined))
-    const { unmount } = renderComponent(nodeKey, upload)
+    const { kit } = await mountGalleryCard({ upload })
 
     changeFileInput([new File(['x'], 'a.png', { type: 'image/png' }), new File(['x'], 'b.png', { type: 'image/png' })])
 
@@ -240,76 +197,52 @@ describe('GalleryNodeComponent', () => {
     })
     expect(revokeObjectURLSpy).not.toHaveBeenCalled()
 
-    unmount()
+    kit.unmount()
 
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:gallery-preview-1')
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:gallery-preview-2')
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      cardConfig: CardConfig = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig, fileTypes: IMAGE_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <GalleryNodeComponent
-              captionEditor={createTestEditor({ nodes: [GalleryNode], headless: false })}
-              captionEditorInitialState={undefined}
-              nodeKey={nodeKey}
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="gallery"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="gallery"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountGalleryCard({ selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('keeps the toolbar visible while the card is editing', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      const { kit, nodeKey } = await mountGalleryCard({ cardConfig: { createSnippet: vi.fn() } })
+      await kit.selectCard(nodeKey, { editing: true })
 
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars()).toHaveLength(1)
     })
 
     it('hides the toolbar when the gallery has no images', async () => {
-      const nodeKey = await addGalleryNode(editor, [])
-      const { container } = renderWithToolbar(nodeKey)
+      await mountGalleryCard({ images: [] })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while files are dragged over the card', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey)
+      await mountGalleryCard()
 
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars()).toHaveLength(1)
 
       fireEvent.dragEnter(screen.getByTestId('gallery-container'))
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
 
       fireEvent.dragLeave(screen.getByTestId('gallery-container'))
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars()).toHaveLength(1)
     })
 
     it('renders add-images, separator, and snippet items when selected', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey, {}, { createSnippet: vi.fn() })
+      await mountGalleryCard({ cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -322,18 +255,16 @@ describe('GalleryNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey)
+      await mountGalleryCard()
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.getByTestId('add-gallery-image')).toBeTruthy()
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('clicks the hidden file input when the add-images item is clicked', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      renderWithToolbar(nodeKey)
+      await mountGalleryCard()
 
       const input = document.querySelector<HTMLInputElement>('input[type="file"]')!
       const clickSpy = vi.spyOn(input, 'click')
@@ -343,12 +274,11 @@ describe('GalleryNodeComponent', () => {
     })
 
     it('opens the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addGalleryNode(editor)
-      const { container } = renderWithToolbar(nodeKey, {}, { createSnippet: vi.fn() })
+      await mountGalleryCard({ cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

@@ -1,80 +1,34 @@
 import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
-import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
-import { CodeBlockNodeComponent } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => <div data-testid="card-caption-editor" />,
 }))
 
-function createSelection(
-  nodeKey: NodeKey = 'code-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
+interface SelectionOptions {
+  selected?: boolean
+  editing?: boolean
+}
+
+async function mountCodeBlockCard(
+  { darkMode = false, cardConfig }: { darkMode?: boolean; cardConfig?: CardConfig } = {},
+  selection: SelectionOptions = {},
 ) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
-}
-
-function createUiPrefsValue(darkMode: boolean) {
-  return { darkMode, labels: DEFAULT_LABELS }
-}
-
-function addCodeBlockNode(editor: LexicalEditor): Promise<NodeKey> {
-  return new Promise((resolve) => {
-    editor.update(
-      () => {
-        const node = new CodeBlockNode({ code: 'const a = 1', language: 'javascript' })
-        $getRoot().append(node)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
-}
-
-function renderComponent(nodeKey: NodeKey, darkMode: boolean) {
-  const composerValue = createHostIntegrationValue()
-  const uiPrefsValue = createUiPrefsValue(darkMode)
-  const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-  return render(
-    <InklingHostIntegrationProvider value={composerValue}>
-      <InklingUiPrefsContext.Provider value={uiPrefsValue}>
-        <CardSelectionStoreProvider>
-          <CodeBlockNodeComponent code="const a = 1" language="javascript" nodeKey={nodeKey} />
-        </CardSelectionStoreProvider>
-      </InklingUiPrefsContext.Provider>
-    </InklingHostIntegrationProvider>,
-  )
+  const kit = await renderInComposer({ darkMode, hostIntegration: { cardConfig } })
+  const nodeKey = await kit.addCard(() => new CodeBlockNode({ code: 'const a = 1', language: 'javascript' }))
+  await kit.selectCard(nodeKey, selection)
+  return { kit, nodeKey }
 }
 
 describe('CodeBlockNodeComponent', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    editor = createTestEditor({ nodes: [CodeBlockNode], headless: false })
-    mockComposerContext(editor)
-  })
-
   it('dispatches EDIT_CARD_COMMAND when the toolbar Edit button is clicked', async () => {
-    const nodeKey = await addCodeBlockNode(editor)
-    const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-
-    renderComponent(nodeKey, false)
+    const { kit, nodeKey } = await mountCodeBlockCard()
+    const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     fireEvent.click(screen.getByTestId('edit-code-block-card'))
 
@@ -82,64 +36,38 @@ describe('CodeBlockNodeComponent', () => {
   })
 
   it('renders a dark preview when darkMode is enabled', async () => {
-    const nodeKey = await addCodeBlockNode(editor)
+    await mountCodeBlockCard({ darkMode: true })
 
-    const { container } = renderComponent(nodeKey, true)
-
-    expect(container.querySelector('pre')).toHaveClass('bg-grey-950')
+    expect(document.body.querySelector('pre')).toHaveClass('bg-grey-950')
   })
 
   it('renders a light preview when darkMode is disabled', async () => {
-    const nodeKey = await addCodeBlockNode(editor)
+    await mountCodeBlockCard()
 
-    const { container } = renderComponent(nodeKey, false)
-
-    expect(container.querySelector('pre')).toHaveClass('bg-grey-100')
+    expect(document.body.querySelector('pre')).toHaveClass('bg-grey-100')
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      cardConfig: CardConfig = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig })
-      const uiPrefsValue = createUiPrefsValue(false)
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <InklingUiPrefsContext.Provider value={uiPrefsValue}>
-            <CardSelectionStoreProvider>
-              <CodeBlockNodeComponent code="const a = 1" language="javascript" nodeKey={nodeKey} />
-            </CardSelectionStoreProvider>
-          </InklingUiPrefsContext.Provider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="code-block"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="code-block"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addCodeBlockNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountCodeBlockCard({}, { selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addCodeBlockNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      await mountCodeBlockCard({}, { selected: true, editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders edit, separator, and snippet items when selected', async () => {
-      const nodeKey = await addCodeBlockNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      await mountCodeBlockCard({ cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -152,22 +80,20 @@ describe('CodeBlockNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addCodeBlockNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountCodeBlockCard()
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.getByTestId('edit-code-block-card')).toBeTruthy()
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addCodeBlockNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      await mountCodeBlockCard({ cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

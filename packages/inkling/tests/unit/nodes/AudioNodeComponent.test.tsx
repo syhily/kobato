@@ -1,73 +1,62 @@
-import type { FileUploader } from '@kobato/document/types/host-integration-config'
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { type AudioNodeInstance, AudioNode, $createAudioNode } from '@kobato/document/nodes/AudioNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { AudioNodeComponent } from '@kobato/inkling/nodes/AudioNodeComponent'
+import { type AudioNodeInstance, $createAudioNode } from '@kobato/document/nodes/AudioNode'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { $getNodeByKey, type NodeKey } from 'lexical'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+interface AudioDataset {
+  src?: string
+  title?: string
+  duration?: number
+  triggerFileDialog?: boolean
+  initialFile?: File
+}
 
-function createSelection(
-  nodeKey: NodeKey = 'audio-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
+interface AudioMountOptions {
+  dataset?: AudioDataset
+  upload?: ReturnType<FileUploader['useFileUpload']>['upload']
+  isLoading?: boolean
+  cardConfig?: CardConfig
+  selected?: boolean
 }
 
 const AUDIO_FILE_TYPES = { audio: { mimeTypes: ['audio/mpeg'] }, image: { mimeTypes: ['image/png'] } }
 
-function addAudioNode(editor: LexicalEditor) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const audioNode = new AudioNode({ src: '/audio.mp3', title: 'Episode 1', duration: 125 })
-        $getRoot().append(audioNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
+const POPULATED_DATASET: AudioDataset = { src: '/audio.mp3', title: 'Episode 1', duration: 125 }
+
+async function mountAudioCard({
+  dataset = {},
+  upload,
+  isLoading,
+  cardConfig,
+  selected = true,
+}: AudioMountOptions = {}) {
+  const kit = await renderInComposer({
+    hostIntegration: { upload, isLoading, fileTypes: AUDIO_FILE_TYPES, cardConfig },
   })
+  const nodeKey = await kit.addCard(() => $createAudioNode(dataset))
+  await kit.selectCard(nodeKey, { selected })
+  return { kit, nodeKey }
 }
 
-function addTriggerAudioNode(editor: LexicalEditor) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const audioNode = $createAudioNode({ triggerFileDialog: true })
-        $getRoot().append(audioNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
-}
-
-function readTriggerFileDialog(editor: LexicalEditor, nodeKey: NodeKey) {
-  return editor.getEditorState().read(() => {
+function readTriggerFileDialog(kit: ComposerKit, nodeKey: NodeKey) {
+  return kit.editor.getEditorState().read(() => {
     const node = unsafeCast<AudioNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }
 
 describe('AudioNodeComponent', () => {
-  let editor: LexicalEditor
   let createObjectURLSpy: ReturnType<typeof vi.spyOn>
   let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [AudioNode], headless: false })
-    mockComposerContext(editor)
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:audio-preview')
     revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
   })
@@ -76,45 +65,8 @@ describe('AudioNodeComponent', () => {
     vi.restoreAllMocks()
   })
 
-  interface RenderOptions {
-    src?: string
-    triggerFileDialog?: boolean
-    initialFile?: File
-    upload?: ReturnType<FileUploader['useFileUpload']>['upload']
-    isLoading?: boolean
-  }
-
-  function renderComponent(nodeKey: NodeKey, options: RenderOptions = {}) {
-    const {
-      src = '/audio.mp3',
-      triggerFileDialog = false,
-      initialFile,
-      upload = vi.fn(() => Promise.resolve(undefined)),
-      isLoading = false,
-    } = options
-    const composerValue = createHostIntegrationValue({ upload, isLoading, fileTypes: AUDIO_FILE_TYPES })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-    return render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <AudioNodeComponent
-            duration={125}
-            initialFile={initialFile}
-            nodeKey={nodeKey}
-            src={src}
-            thumbnailSrc=""
-            title="Episode 1"
-            triggerFileDialog={triggerFileDialog}
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
-  }
-
   it('renders with typed audio card props', async () => {
-    const nodeKey = await addAudioNode(editor)
-
-    renderComponent(nodeKey)
+    await mountAudioCard({ dataset: POPULATED_DATASET })
 
     expect(screen.getByTestId('audio-card-populated')).toBeTruthy()
     expect(unsafeCast<HTMLInputElement>(screen.getByTestId('audio-title')).value).toBe('Episode 1')
@@ -122,25 +74,22 @@ describe('AudioNodeComponent', () => {
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
     const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
-    const nodeKey = await addTriggerAudioNode(editor)
-
-    renderComponent(nodeKey, { src: '', triggerFileDialog: true })
+    const { kit, nodeKey } = await mountAudioCard({ dataset: { triggerFileDialog: true } })
 
     await waitFor(() => {
       expect(clickSpy).toHaveBeenCalledTimes(1)
     })
 
     await waitFor(() => {
-      expect(readTriggerFileDialog(editor, nodeKey)).toBe(false)
+      expect(readTriggerFileDialog(kit, nodeKey)).toBe(false)
     })
   })
 
   it('uploads the initial file when the card has no src', async () => {
-    const nodeKey = await addTriggerAudioNode(editor)
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['audio'], 'episode.mp3', { type: 'audio/mpeg' })
 
-    renderComponent(nodeKey, { src: '', initialFile: file, upload })
+    await mountAudioCard({ dataset: { initialFile: file }, upload })
 
     await waitFor(() => {
       expect(upload).toHaveBeenCalledWith([file])
@@ -151,82 +100,53 @@ describe('AudioNodeComponent', () => {
   })
 
   it('does not upload the initial file when the card already has a src', async () => {
-    const nodeKey = await addAudioNode(editor)
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['audio'], 'episode.mp3', { type: 'audio/mpeg' })
 
-    renderComponent(nodeKey, { src: '/audio.mp3', initialFile: file, upload })
+    await mountAudioCard({ dataset: { src: '/audio.mp3', initialFile: file }, upload })
 
-    await tick()
+    await act(async () => undefined)
     expect(upload).not.toHaveBeenCalled()
   })
 
   it('does not upload the initial file while the uploader is loading', async () => {
-    const nodeKey = await addTriggerAudioNode(editor)
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['audio'], 'episode.mp3', { type: 'audio/mpeg' })
 
-    renderComponent(nodeKey, { src: '', initialFile: file, upload, isLoading: true })
+    await mountAudioCard({ dataset: { initialFile: file }, upload, isLoading: true })
 
-    await tick()
+    await act(async () => undefined)
     expect(upload).not.toHaveBeenCalled()
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      { src = '/audio.mp3', cardConfig = {} } = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig, fileTypes: AUDIO_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <AudioNodeComponent
-              duration={125}
-              initialFile={undefined}
-              nodeKey={nodeKey}
-              src={src}
-              thumbnailSrc=""
-              title="Episode 1"
-              triggerFileDialog={false}
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="audio"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="audio"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountAudioCard({ dataset: POPULATED_DATASET, selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      const { kit, nodeKey } = await mountAudioCard({ dataset: POPULATED_DATASET })
+      await kit.selectCard(nodeKey, { editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar when the card has no src', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { src: '' })
+      await mountAudioCard({ dataset: { src: '', title: 'Episode 1', duration: 125 } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders edit, separator, and snippet items when selected and populated', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountAudioCard({ dataset: POPULATED_DATASET, cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -238,18 +158,16 @@ describe('AudioNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountAudioCard({ dataset: POPULATED_DATASET })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-      renderWithToolbar(nodeKey, { selected: true })
+      const { kit, nodeKey } = await mountAudioCard({ dataset: POPULATED_DATASET })
+      const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
       fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
 
@@ -257,12 +175,11 @@ describe('AudioNodeComponent', () => {
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addAudioNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountAudioCard({ dataset: POPULATED_DATASET, cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

@@ -1,20 +1,10 @@
-import type { CardConfig } from '@kobato/document/types/host-integration-config'
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 
-import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { ImageNodeComponent } from '@kobato/inkling/nodes/ImageNodeComponent'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
+import { $createImageNode } from '@kobato/document/nodes/ImageNode'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { getImageDimensions } from '@kobato/inkling/utils/get-image-dimensions'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
 
 vi.mock('@kobato/inkling/utils/get-image-dimensions', () => ({
   getImageDimensions: vi.fn(),
@@ -24,24 +14,35 @@ vi.mock('@kobato/inkling/components/ui/CardCaptionEditor', () => ({
   CardCaptionEditor: () => null,
 }))
 
-function createSelection(
-  nodeKey: NodeKey = 'img-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
+interface ImageDataset {
+  src?: string
+  alt?: string
+  href?: string
+  triggerFileDialog?: boolean
+  initialFile?: File
+}
+
+interface ImageMountOptions {
+  dataset?: ImageDataset
+  upload?: ReturnType<FileUploader['useFileUpload']>['upload']
+  fileTypes?: { image?: { mimeTypes: string[] } }
+  cardConfig?: CardConfig
+  selected?: boolean
+}
+
+async function mountImageCard({ dataset, upload, fileTypes, cardConfig, selected = true }: ImageMountOptions = {}) {
+  const kit = await renderInComposer({ hostIntegration: { upload, fileTypes, cardConfig } })
+  const nodeKey = await kit.addCard(() => $createImageNode(dataset ?? { src: '/image.png' }))
+  await kit.selectCard(nodeKey, { selected })
+  return { kit, nodeKey }
 }
 
 describe('ImageNodeComponent', () => {
-  let editor: LexicalEditor
   let createObjectURLSpy: ReturnType<typeof vi.spyOn>
   let revokeObjectURLSpy: ReturnType<typeof vi.spyOn>
 
-  beforeEach(async () => {
+  beforeEach(() => {
     vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [ImageNode], headless: false })
-    mockComposerContext(editor)
     vi.mocked(getImageDimensions).mockResolvedValue({ width: 100, height: 200 })
     createObjectURLSpy = vi.spyOn(globalThis.URL, 'createObjectURL').mockReturnValue('blob:image-preview')
     revokeObjectURLSpy = vi.spyOn(globalThis.URL, 'revokeObjectURL').mockImplementation(() => undefined)
@@ -51,64 +52,34 @@ describe('ImageNodeComponent', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders with typed refs when fileTypes is empty', () => {
-    const composerValue = createHostIntegrationValue()
-    const { wrapper: CardSelectionStoreProvider } = createSelection()
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ImageNodeComponent cardWidth="regular" nodeKey="img-1" src="/image.png" />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+  it('renders with typed refs when fileTypes is empty', async () => {
+    await mountImageCard({ dataset: { src: '/image.png' } })
 
     expect(screen.getByTestId('image-card-populated')).toBeTruthy()
   })
 
-  it('renders when image mimeTypes are provided', () => {
-    const composerValue = createHostIntegrationValue({
+  it('renders when image mimeTypes are provided', async () => {
+    await mountImageCard({
+      dataset: { src: '/image.png', alt: 'Alt text' },
       fileTypes: { image: { mimeTypes: ['image/png', 'image/jpeg'] } },
     })
-    const { wrapper: CardSelectionStoreProvider } = createSelection()
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ImageNodeComponent cardWidth="regular" nodeKey="img-1" src="/image.png" altText="Alt text" />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
 
     expect(screen.getByTestId('image-card-populated')).toBeTruthy()
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
     const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
-    const composerValue = createHostIntegrationValue({ fileTypes: { image: { mimeTypes: ['image/png'] } } })
-    const { wrapper: CardSelectionStoreProvider } = createSelection()
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ImageNodeComponent cardWidth="regular" nodeKey="img-1" src="" triggerFileDialog />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+
+    await mountImageCard({ dataset: { src: '', triggerFileDialog: true } })
 
     await waitFor(() => expect(clickSpy).toHaveBeenCalledTimes(1))
   })
 
   it('uploads the initial file when the card has no src', async () => {
     const upload = vi.fn(() => Promise.resolve(undefined))
-    const composerValue = createHostIntegrationValue({ fileTypes: { image: { mimeTypes: ['image/png'] } }, upload })
-    const { wrapper: CardSelectionStoreProvider } = createSelection()
     const file = new File(['image'], 'photo.png', { type: 'image/png' })
 
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ImageNodeComponent cardWidth="regular" nodeKey="img-1" src="" initialFile={file} />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    await mountImageCard({ dataset: { initialFile: file }, upload })
 
     await waitFor(() => expect(upload).toHaveBeenCalledWith([file]))
 
@@ -118,84 +89,42 @@ describe('ImageNodeComponent', () => {
 
   it('does not upload the initial file when the card already has a src', async () => {
     const upload = vi.fn(() => Promise.resolve(undefined))
-    const composerValue = createHostIntegrationValue({ fileTypes: { image: { mimeTypes: ['image/png'] } }, upload })
-    const { wrapper: CardSelectionStoreProvider } = createSelection()
     const file = new File(['image'], 'photo.png', { type: 'image/png' })
 
-    render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <ImageNodeComponent cardWidth="regular" nodeKey="img-1" src="/image.png" initialFile={file} />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
+    await mountImageCard({ dataset: { src: '/image.png', initialFile: file }, upload })
 
-    await tick()
+    await act(async () => undefined)
     expect(upload).not.toHaveBeenCalled()
   })
 
   describe('action toolbar', () => {
-    function addImageNode(editor: LexicalEditor, dataset: { src?: string } = { src: '/image.png' }) {
-      return new Promise<NodeKey>((resolve) => {
-        editor.update(
-          () => {
-            const imageNode = $createImageNode(dataset)
-            $getRoot().append(imageNode)
-          },
-          { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-        )
-      })
-    }
-
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      { src = '/image.png', href, cardConfig = {} }: { src?: string; href?: string; cardConfig?: CardConfig } = {},
-    ) {
-      const composerValue = createHostIntegrationValue({
-        fileTypes: { image: { mimeTypes: ['image/png'] } },
-        cardConfig,
-      })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <ImageNodeComponent cardWidth="regular" href={href} nodeKey={nodeKey} src={src} />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="image"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="image"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountImageCard({ selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar when the card has no src', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { src: '' })
+      await mountImageCard({ dataset: { src: '' } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('keeps the toolbar visible while the card is editing', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      const { kit, nodeKey } = await mountImageCard()
+      await kit.selectCard(nodeKey, { editing: true })
 
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars()).toHaveLength(1)
     })
 
     it('renders width, link, and snippet items in the menu toolbar', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountImageCard({ cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
 
@@ -219,50 +148,45 @@ describe('ImageNodeComponent', () => {
     })
 
     it('marks the link item active when the image has an href', async () => {
-      const nodeKey = await addImageNode(editor)
-      renderWithToolbar(nodeKey, { selected: true }, { href: 'https://example.com' })
+      await mountImageCard({ dataset: { src: '/image.png', href: 'https://example.com' } })
 
       expect(screen.getByRole('button', { name: 'Link' }).getAttribute('data-inkling-active')).toBe('true')
     })
 
     it('hides the width items and their separator for gif images', async () => {
-      const nodeKey = await addImageNode(editor, { src: '/image.gif' })
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { src: '/image.gif' })
+      await mountImageCard({ dataset: { src: '/image.gif' } })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       const labels = Array.from(toolbar.querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))
       expect(labels).toEqual(['Link'])
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountImageCard()
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(5)
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('swaps the menu toolbar for the link input when the link item is clicked', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountImageCard()
 
       fireEvent.click(screen.getByRole('button', { name: 'Link' }))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="link-input"]')).toBeTruthy()
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addImageNode(editor)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      await mountImageCard({ cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

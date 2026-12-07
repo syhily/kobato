@@ -1,125 +1,82 @@
 import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { type FileNodeInstance, FileNode, $createFileNode } from '@kobato/document/nodes/FileNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import FileNodeComponent from '@kobato/inkling/nodes/FileNodeComponent'
+import { type FileNodeInstance, $createFileNode } from '@kobato/document/nodes/FileNode'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor, tick } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { $getNodeByKey, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { $getNodeByKey, type NodeKey } from 'lexical'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+interface FileDataset {
+  src?: string
+  triggerFileDialog?: boolean
+  initialFile?: File
+  fileTitle?: string
+  fileName?: string
+  fileSize?: number
+}
 
-function createSelection(
-  nodeKey: NodeKey = 'file-1',
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
+interface FileMountOptions {
+  dataset?: FileDataset
+  upload?: ReturnType<FileUploader['useFileUpload']>['upload']
+  cardConfig?: CardConfig
+  selected?: boolean
 }
 
 const FILE_FILE_TYPES = { file: { mimeTypes: ['application/pdf'] } }
 
-function addFileNode(editor: LexicalEditor, dataset: { src?: string; triggerFileDialog?: boolean } = {}) {
-  return new Promise<NodeKey>((resolve) => {
-    editor.update(
-      () => {
-        const fileNode = $createFileNode(dataset)
-        $getRoot().append(fileNode)
-      },
-      { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-    )
-  })
+const POPULATED_DATASET: FileDataset = {
+  fileTitle: 'Report',
+  fileName: 'report.pdf',
+  fileSize: 12288,
+  src: '/report.pdf',
 }
 
-function readTriggerFileDialog(editor: LexicalEditor, nodeKey: NodeKey) {
-  return editor.getEditorState().read(() => {
+async function mountFileCard({ dataset = {}, upload, cardConfig, selected = true }: FileMountOptions = {}) {
+  const kit = await renderInComposer({ hostIntegration: { upload, fileTypes: FILE_FILE_TYPES, cardConfig } })
+  const nodeKey = await kit.addCard(() => $createFileNode(dataset))
+  await kit.selectCard(nodeKey, { selected })
+  return { kit, nodeKey }
+}
+
+function readTriggerFileDialog(kit: ComposerKit, nodeKey: NodeKey) {
+  return kit.editor.getEditorState().read(() => {
     const node = unsafeCast<FileNodeInstance | null>($getNodeByKey(nodeKey))
     return node?.__triggerFileDialog
   })
 }
 
 describe('FileNodeComponent', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [FileNode], headless: false })
-    mockComposerContext(editor)
-  })
-
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  interface RenderOptions {
-    fileSrc?: string
-    triggerFileDialog?: boolean
-    initialFile?: File
-    upload?: ReturnType<FileUploader['useFileUpload']>['upload']
-  }
-
-  function renderComponent(nodeKey: NodeKey, options: RenderOptions = {}) {
-    const { fileSrc = '', triggerFileDialog = false, initialFile, upload } = options
-    const composerValue = createHostIntegrationValue({ upload, fileTypes: FILE_FILE_TYPES })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
-    return render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <FileNodeComponent
-            fileDesc=""
-            fileDescPlaceholder="Add a description"
-            fileName=""
-            fileSize=""
-            fileSrc={fileSrc}
-            fileTitle=""
-            fileTitlePlaceholder="Add a title"
-            initialFile={initialFile}
-            nodeKey={nodeKey}
-            triggerFileDialog={triggerFileDialog}
-          />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
-  }
-
   it('renders the empty card when no file is set', async () => {
-    const nodeKey = await addFileNode(editor)
-
-    renderComponent(nodeKey)
+    await mountFileCard()
 
     expect(screen.getByTestId('media-placeholder')).toBeTruthy()
   })
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
     const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
-    const nodeKey = await addFileNode(editor, { triggerFileDialog: true })
-
-    renderComponent(nodeKey, { triggerFileDialog: true })
+    const { kit, nodeKey } = await mountFileCard({ dataset: { triggerFileDialog: true } })
 
     await waitFor(() => {
       expect(clickSpy).toHaveBeenCalledTimes(1)
     })
 
     await waitFor(() => {
-      expect(readTriggerFileDialog(editor, nodeKey)).toBe(false)
+      expect(readTriggerFileDialog(kit, nodeKey)).toBe(false)
     })
   })
 
   it('uploads the initial file when the card has no src', async () => {
-    const nodeKey = await addFileNode(editor)
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['file-body'], 'report.pdf', { type: 'application/pdf' })
 
-    renderComponent(nodeKey, { initialFile: file, upload })
+    await mountFileCard({ dataset: { initialFile: file }, upload })
 
     await waitFor(() => {
       expect(upload).toHaveBeenCalledWith([file])
@@ -127,86 +84,43 @@ describe('FileNodeComponent', () => {
   })
 
   it('does not upload the initial file when the card already has a src', async () => {
-    const nodeKey = await addFileNode(editor, { src: '/existing.pdf' })
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['file-body'], 'report.pdf', { type: 'application/pdf' })
 
-    renderComponent(nodeKey, { fileSrc: '/existing.pdf', initialFile: file, upload })
+    await mountFileCard({ dataset: { src: '/existing.pdf', initialFile: file }, upload })
 
-    await tick()
+    await act(async () => undefined)
     expect(upload).not.toHaveBeenCalled()
   })
 
   describe('action toolbar', () => {
-    const populatedProps = {
-      fileName: 'report.pdf',
-      fileSize: '12 KB',
-      fileSrc: '/report.pdf',
-    }
-
-    function renderWithToolbar(
-      nodeKey: NodeKey,
-      selection: { selected?: boolean; editing?: boolean } = {},
-      { populated = true, cardConfig = {} }: { populated?: boolean; cardConfig?: CardConfig } = {},
-    ) {
-      const composerValue = createHostIntegrationValue({ cardConfig, fileTypes: FILE_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-      const fileProps = populated ? populatedProps : { fileName: '', fileSize: '', fileSrc: '' }
-      return render(
-        <InklingHostIntegrationProvider value={composerValue}>
-          <CardSelectionStoreProvider>
-            <FileNodeComponent
-              fileDesc=""
-              fileDescPlaceholder="Add a description"
-              fileName={fileProps.fileName}
-              fileSize={fileProps.fileSize}
-              fileSrc={fileProps.fileSrc}
-              fileTitle="Report"
-              fileTitlePlaceholder="Add a title"
-              nodeKey={nodeKey}
-              triggerFileDialog={false}
-            />
-          </CardSelectionStoreProvider>
-        </InklingHostIntegrationProvider>,
-      )
-    }
-
-    function getToolbars(container: HTMLElement) {
-      return container.querySelectorAll('[data-inkling-card-toolbar="file-upload"]')
+    function getToolbars() {
+      return document.body.querySelectorAll('[data-inkling-card-toolbar="file-upload"]')
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      await mountFileCard({ dataset: POPULATED_DATASET, selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      const { kit, nodeKey } = await mountFileCard({ dataset: POPULATED_DATASET })
+      await kit.selectCard(nodeKey, { editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('hides the toolbar until the card is populated', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { populated: false })
+      await mountFileCard({ dataset: { src: '/report.pdf' } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars()).toHaveLength(0)
     })
 
     it('renders edit, separator, and snippet items when selected and populated', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(
-        nodeKey,
-        { selected: true },
-        {
-          cardConfig: { createSnippet: vi.fn() },
-        },
-      )
+      await mountFileCard({ dataset: POPULATED_DATASET, cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -218,19 +132,17 @@ describe('FileNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      await mountFileCard({ dataset: POPULATED_DATASET })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars()[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
       expect(screen.queryByRole('button', { name: 'Save as snippet' })).toBeNull()
       expect(screen.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      renderWithToolbar(nodeKey, { selected: true })
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
+      const { kit, nodeKey } = await mountFileCard({ dataset: POPULATED_DATASET })
+      const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
       fireEvent.click(screen.getByTestId('edit-file-upload-card'))
 
@@ -238,18 +150,11 @@ describe('FileNodeComponent', () => {
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addFileNode(editor, { src: '/report.pdf' })
-      const { container } = renderWithToolbar(
-        nodeKey,
-        { selected: true },
-        {
-          cardConfig: { createSnippet: vi.fn() },
-        },
-      )
+      await mountFileCard({ dataset: POPULATED_DATASET, cardConfig: { createSnippet: vi.fn() } })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars()
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

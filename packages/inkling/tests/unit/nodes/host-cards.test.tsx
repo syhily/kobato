@@ -14,29 +14,22 @@ import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
 import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
 import { getCardDragIcon, resolveCardIcon } from '@kobato/inkling/nodes/cards/card-menus'
 import { getRegisteredCardNodes } from '@kobato/inkling/nodes/cards/editor-card-nodes'
-import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
-import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { tick } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
-import { renderHook } from '@testing-library/react'
 import {
   $createParagraphNode,
   $getRoot,
   createCommand,
+  type CreateEditorArgs,
   DecoratorNode,
   type EditorState,
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+import { describe, expect, it } from 'vitest'
 
 const INSERT_MUSIC_PLAYER_COMMAND = createCommand('INSERT_MUSIC_PLAYER_COMMAND')
 
@@ -274,27 +267,17 @@ describe('host cards in the derived views', () => {
   })
 })
 
-describe('host card insert integration', () => {
+describe('host cards inserted through the composer', () => {
   let editor: LexicalEditor
 
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  function createHostEditor(nodes: Array<typeof musicPlayer.node>) {
-    return createHeadlessEditor({ namespace: 'test', nodes, onError: () => undefined })
-  }
-
-  async function mountRegistrar(target: LexicalEditor) {
-    mockComposerContext(target)
-    renderHook(() => CardInsertPlugin())
+  async function mountRegistrar(nodes: CreateEditorArgs['nodes']) {
+    const kit = await renderInComposer({ nodes })
+    editor = kit.editor
     await tick()
   }
 
   it('dispatches the host insert command and lands the node in the document', async () => {
-    editor = createHostEditor([musicPlayer.node])
-    registerCardCommands(editor, { store: createCardSelectionStore(), pickerStore: createCardPickerStore() })
-    await mountRegistrar(editor)
+    await mountRegistrar([...TEST_COMPOSER_NODES, musicPlayer.node])
 
     editor.update(() => {
       const paragraph = $createParagraphNode()
@@ -316,8 +299,7 @@ describe('host card insert integration', () => {
   })
 
   it('does not register the host insert command on an editor without the host node', async () => {
-    editor = createHostEditor([])
-    await mountRegistrar(editor)
+    await mountRegistrar([...TEST_COMPOSER_NODES])
 
     expect(editor.dispatchCommand(DERIVED_MUSIC_PLAYER_INSERT, { src: 'https://example.com/song.mp3' })).toBe(false)
   })
