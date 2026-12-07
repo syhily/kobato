@@ -1,8 +1,7 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { stripComments } from '@tests/arch/repo-comments'
 import { listDirectories, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
@@ -219,14 +218,19 @@ describe('structure conventions', () => {
       admin: ['public', 'account', 'admin'],
     }
     const offenders: string[] = []
+    const layerNames = unsafeCast<readonly string[]>(layers)
     for (const file of walkFiles('packages/api/src/contracts', { extensions: ['.ts'] })) {
       const first = file.slice('packages/api/src/contracts/'.length).split('/')[0]
-      const layer = unsafeCast<readonly string[]>(layers).includes(first) ? first : 'root'
-      const source = readRaw(file)
-      for (const match of source.matchAll(/@kobato\/api\/contracts\/(public|account|admin)\/[a-z0-9-]+/g)) {
-        if (!allowed[layer].includes(match[1])) {
-          offenders.push(`${file} → ${match[0]}`)
+      const layer = layerNames.includes(first) ? first : 'root'
+      for (const occurrence of importDeclarations(readSource(file))) {
+        if (!occurrence.specifier.startsWith('@kobato/api/contracts/')) {
+          continue
         }
+        const audience = occurrence.specifier.slice('@kobato/api/contracts/'.length).split('/')[0] ?? ''
+        if (!layerNames.includes(audience) || allowed[layer].includes(audience)) {
+          continue
+        }
+        offenders.push(`${file} → ${occurrence.specifier}`)
       }
     }
     expect(
@@ -239,15 +243,16 @@ describe('structure conventions', () => {
 
   it('pins no orphan contract modules — every module has at least one importer', () => {
     const referenced = new Set<string>()
-    const specifier = /@kobato\/api\/contracts\/(?:(?:public|account|admin)\/)?[a-z0-9-]+/g
     const sourceFiles = ['packages', 'apps'].flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))
     for (const file of sourceFiles) {
       const source = readRaw(file)
       if (!source.includes('@kobato/api/contracts/')) {
         continue
       }
-      for (const match of stripComments(source).matchAll(specifier)) {
-        referenced.add(match[0])
+      for (const specifier of importSpecifiers(readSource(file))) {
+        if (specifier.startsWith('@kobato/api/contracts/')) {
+          referenced.add(specifier)
+        }
       }
     }
     const orphans = walkFiles('packages/api/src/contracts', { extensions: ['.ts'] }).filter((rel) => {
@@ -262,14 +267,12 @@ describe('structure conventions', () => {
     for (const file of RE_EXPORT_FREE_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))) {
       const source = readSource(file)
       const rel = file
-      if (
-        /\bexport\s+(?:type\s+)?\*(?:\s+as\s+\w+)?\s*from\s*['"]/.test(source) ||
-        /\bexport\s+(?:type\s+)?\{[^{};]*\}\s*from\s*['"]/.test(source)
-      ) {
+      const declarations = importDeclarations(source)
+      if (declarations.some((occurrence) => occurrence.kind === 're-export')) {
         offenders.push(`${rel} — re-export with a \`from\` clause`)
         continue
       }
-      const imported = new Set(importDeclarations(source).flatMap((occurrence) => occurrence.bindings))
+      const imported = new Set(declarations.flatMap((occurrence) => occurrence.bindings))
       for (const match of source.matchAll(/\bexport\s+(?:type\s+)?\{([^{};]*)\}(?!\s*from)/g)) {
         for (const item of match[1].split(',')) {
           const parsed = LIST_ITEM_NAME.exec(item.trim())

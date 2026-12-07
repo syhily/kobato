@@ -1,5 +1,5 @@
 import { stripComments } from '@tests/arch/repo-comments'
-import { importDeclarations, importSpecifiers, isHoistedImport } from '@tests/arch/repo-imports'
+import { importDeclarations, importSpecifiers, isHoistedImport, isRuntimeImport } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 describe('repo-imports', () => {
@@ -44,6 +44,21 @@ describe('repo-imports', () => {
         text: "import('themes/dark', { async: true })",
       },
     ])
+  })
+})
+
+describe('isRuntimeImport', () => {
+  it('accepts hoisted value and dynamic value occurrences and rejects type-only, mock, and unmock ones', () => {
+    const runtime = (source: string): boolean[] =>
+      importDeclarations(source).map((occurrence) => isRuntimeImport(occurrence))
+    expect(runtime("import { a } from 'x'\nimport 'y'\nexport * from 'z'\nconst load = () => import('d')")).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ])
+    expect(runtime("import type { t } from 'x'\ntype K = typeof import('q')")).toEqual([false, false])
+    expect(runtime("vi.mock('m', () => ({}))\nvi.doUnmock('u')")).toEqual([false, false])
   })
 })
 

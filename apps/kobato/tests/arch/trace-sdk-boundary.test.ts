@@ -51,6 +51,10 @@ function valueImportSpecifiers(source: string): string[] {
     .map((occurrence) => occurrence.specifier)
 }
 
+function referencesTraceRuntime(specifier: string): boolean {
+  return specifier.includes('infra/trace/runtime')
+}
+
 function collectSourceFiles(): string[] {
   return SOURCE_DIRS.flatMap((dir) => walkFiles(dir, { extensions: SCANNED_EXTENSIONS, missing: 'skip' }))
 }
@@ -113,12 +117,11 @@ describe('trace SDK source boundary', () => {
 
   it('reaches the trace runtime only through the observability domain dynamic import', () => {
     const offenders: string[] = []
-    const runtimeSpecifier = /infra\/trace\/runtime$/
 
     for (const rel of collectSourceFiles()) {
       const source = readSource(rel)
       for (const occurrence of importDeclarations(source)) {
-        if (!runtimeSpecifier.test(occurrence.specifier)) {
+        if (!referencesTraceRuntime(occurrence.specifier)) {
           continue
         }
         if (occurrence.kind === 'dynamic') {
@@ -132,10 +135,21 @@ describe('trace SDK source boundary', () => {
     }
 
     expect(offenders).toEqual([])
-    const managerSource = readRaw('packages/server/src/domains/observability/runtime-manager.ts')
-    expect(managerSource).toContain("await import('@kobato/server/infra/trace/runtime')")
-    const serverSource = readRaw('apps/kobato/src/server.ts')
-    expect(serverSource).not.toContain('infra/trace/runtime')
+
+    const managerRuntimeImports = importDeclarations(
+      readSource('packages/server/src/domains/observability/runtime-manager.ts'),
+    ).filter((occurrence) => occurrence.specifier === '@kobato/server/infra/trace/runtime')
+    expect(managerRuntimeImports.length).toBeGreaterThan(0)
+    expect(managerRuntimeImports.every((occurrence) => occurrence.kind === 'dynamic')).toBe(true)
+    expect(readRaw('packages/server/src/domains/observability/runtime-manager.ts')).toMatch(
+      /await\s+import\(\s*['"]@kobato\/server\/infra\/trace\/runtime['"]\s*\)/,
+    )
+
+    expect(
+      importDeclarations(readSource('apps/kobato/src/server.ts')).some((occurrence) =>
+        referencesTraceRuntime(occurrence.specifier),
+      ),
+    ).toBe(false)
   })
 
   it('depends on the slim RUM package only — never the full RUM, browser-logs, or Replay recorder', () => {
@@ -166,17 +180,27 @@ describe('trace SDK source boundary', () => {
   })
 
   it('reaches the slim browser SDK only through the guarded dynamic import', () => {
-    const runtimeSource = readRaw('apps/sayaka/src/rum/openobserve-rum.ts')
     expect(
       valueImportSpecifiers(readSource('apps/sayaka/src/rum/openobserve-rum.ts')).filter((specifier) =>
         specifier.startsWith('@openobserve/'),
       ),
     ).toEqual(['@openobserve/browser-rum-slim'])
-    expect(runtimeSource).toMatch(/await import\('@openobserve\/browser-rum-slim'\)/)
+    expect(
+      importDeclarations(readSource('apps/sayaka/src/rum/openobserve-rum.ts')).some(
+        (occurrence) =>
+          occurrence.kind === 'dynamic' && occurrence.value && occurrence.specifier === '@openobserve/browser-rum-slim',
+      ),
+    ).toBe(true)
+    const runtimeSource = readRaw('apps/sayaka/src/rum/openobserve-rum.ts')
+    expect(runtimeSource).toMatch(/await\s+import\(\s*['"]@openobserve\/browser-rum-slim['"]\s*\)/)
 
     const hookSource = readRaw('apps/sayaka/src/rum/use-rum.ts')
 
-    expect(hookSource).not.toMatch(/from ['"][^'"]*openobserve-rum(\.ts)?['"]/)
+    expect(
+      importDeclarations(readSource('apps/sayaka/src/rum/use-rum.ts')).some(
+        (occurrence) => occurrence.kind !== 'dynamic' && /openobserve-rum(?:\.ts)?$/.test(occurrence.specifier),
+      ),
+    ).toBe(false)
     const loadCall = hookSource.indexOf('void loadRumModule()')
     const policyGuard = hookSource.indexOf('isRumDenied()')
     const schemaGuard = hookSource.indexOf('frontendRumBootstrapSchema.safeParse')

@@ -1,6 +1,6 @@
 import { stripComments } from '@tests/arch/repo-comments'
 import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importSpecifiers } from '@tests/arch/repo-imports'
+import { importDeclarations, importSpecifiers, isHoistedImport } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const CONSUMING_TREES = [
@@ -100,7 +100,6 @@ describe('server public surface', () => {
 
   it('the kobato app boots through startKobato and reaches the server package only through the composition root, the release layout seam, and the server-side modules its workspace mount needs', () => {
     const entry = readRaw(KOBATO_ENTRY)
-    expect(entry).toContain("from '@kobato/server/bootstrap/start-kobato'")
     expect(entry).toMatch(/await startKobato\(\{\s*listener:/)
     expect(entry).toContain("{ mode: 'bind' }")
     expect(entry).toContain("{ mode: 'host', server: getViteDevServer()?.httpServer ?? null }")
@@ -113,6 +112,7 @@ describe('server public surface', () => {
     expect(entry, 'the server entry carries no CLI dispatch — that is cli.ts').not.toContain('process.argv')
 
     const entryImports = serverSpecifiers(entry)
+    expect(entryImports).toContain('@kobato/server/bootstrap/start-kobato')
     const entryServerImports = scanned
       .filter(({ file }) => file.startsWith('apps/kobato/src/server') || file === KOBATO_ENTRY)
       .map(({ specifier }) => specifier)
@@ -121,11 +121,16 @@ describe('server public surface', () => {
     expect([...new Set(entryImports)].sort()).not.toContain('@kobato/server/infra/config')
 
     const cli = readRaw(KOBATO_CLI)
-    expect(cli).toContain("import('@/server')")
+    const cliOccurrences = importDeclarations(readSource(KOBATO_CLI))
     expect(
-      cli,
+      cliOccurrences.some(
+        (occurrence) => occurrence.kind === 'dynamic' && occurrence.value && occurrence.specifier === '@/server',
+      ),
+    ).toBe(true)
+    expect(
+      cliOccurrences.some((occurrence) => isHoistedImport(occurrence) && occurrence.specifier === '@/server'),
       'the CLI handles its flags before the server graph loads, so it never statically imports the server',
-    ).not.toContain("from '@/server'")
+    ).toBe(false)
     expect([...new Set(serverSpecifiers(cli))].sort()).toEqual([...KOBATO_CLI_SERVER_SEAM].sort())
 
     const appServerImports = scanned

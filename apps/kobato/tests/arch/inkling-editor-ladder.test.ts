@@ -1,6 +1,6 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { expectLivePaths, pathExists, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importSpecifiers } from '@tests/arch/repo-imports'
+import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -23,7 +23,6 @@ const RUNG_SPECIFIER =
 const FALLBACK_COMPOSER_FILE = /\/InklingComposer\.[^.]+$/
 const LADDER_RUNG_SPECIFIER = /^@kobato\/inkling\/components\/Inkling(?:HostComposer|Editor)$/
 const RELATIVE_LADDER_RUNG_SPECIFIER = /(?:^|\/)Inkling(?:HostComposer|Editor)$/
-const EXPORT_FROM = /export\s+(?:type\s+)?(?:\*(?:\s+as\s+[\w$]+)?|\{[^}]*\})\s*from\s*['"]([^'"]+)['"]/g
 
 interface ScannedSource {
   readonly file: string
@@ -46,8 +45,11 @@ function fallbackComposerFiles(files: readonly string[]): string[] {
 
 function ladderRungReexports(source: string): string[] {
   const specifiers: string[] = []
-  for (const match of source.matchAll(EXPORT_FROM)) {
-    const specifier = match[1]
+  for (const occurrence of importDeclarations(source)) {
+    const specifier = occurrence.specifier
+    if (occurrence.kind !== 're-export') {
+      continue
+    }
     if (LADDER_RUNG_SPECIFIER.test(specifier)) {
       specifiers.push(specifier)
     } else if (specifier.startsWith('.') && RELATIVE_LADDER_RUNG_SPECIFIER.test(specifier)) {

@@ -1,5 +1,5 @@
 import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { importDeclarations, isHoistedImport, type ImportOccurrence } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCANNED_EXTENSIONS: readonly string[] = ['.ts', '.tsx']
@@ -341,30 +341,61 @@ const INKLING_LABEL_RULE: ServerOnlyImportRule = {
 const INKLING_LABEL_LOADER = 'packages/inkling/src/labels/load-inkling-labels.ts'
 const ROOT_LABEL_READER = 'apps/kobato/src/ui/shared/use-inkling-labels.ts'
 const DOCUMENT_LABEL_READER = 'apps/kobato/src/ui/design/lib/use-document-labels.ts'
+
+function isLabelTableSpecifier(specifier: string): boolean {
+  return INKLING_LABEL_RULE.patterns.some((pattern) => pattern.test(specifier))
+}
+
+function labelTableSpecifiers(occurrences: readonly ImportOccurrence[]): string[] {
+  return occurrences
+    .filter(
+      (occurrence) => isHoistedImport(occurrence) && occurrence.value && isLabelTableSpecifier(occurrence.specifier),
+    )
+    .map((occurrence) => occurrence.specifier)
+}
+
+function dynamicallyImportsLabelTable(occurrences: readonly ImportOccurrence[], locale: string): boolean {
+  const specifier = `@kobato/api/floor/i18n/inkling-labels/${locale}`
+  return occurrences.some(
+    (occurrence) => occurrence.kind === 'dynamic' && occurrence.value && occurrence.specifier === specifier,
+  )
+}
+
 describe('inkling label bundle boundary', () => {
   it('client layers and the root route never value-import an Inkling label table', () => {
     expect(serverOnlyImportViolationsIn(collectScannedSources(), INKLING_LABEL_RULE)).toEqual([])
   })
 
   it('the client loader reaches the tables only through per-locale dynamic imports', () => {
-    const source = readRaw(INKLING_LABEL_LOADER)
-    expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
+    const loaderOccurrences = importDeclarations(readSource(INKLING_LABEL_LOADER))
+    expect(labelTableSpecifiers(loaderOccurrences)).toEqual([])
     for (const locale of ['en-US', 'zh-CN', 'zh-HK', 'zh-TW']) {
-      expect(source).toContain(`import('@kobato/api/floor/i18n/inkling-labels/${locale}')`)
+      expect(dynamicallyImportsLabelTable(loaderOccurrences, locale)).toBe(true)
     }
   })
 
   it('the workspace label hook reads the document-shell payload and never a table or the route loader', () => {
-    const source = readRaw(ROOT_LABEL_READER)
-    expect(source).toContain("from '@/ui/design/lib/use-document-labels'")
-    expect(source).not.toContain("from 'react-router'")
-    expect(source).not.toContain('useRouteLoaderData')
-    expect(source).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
+    const hookSource = readRaw(ROOT_LABEL_READER)
+    const hookOccurrences = importDeclarations(readSource(ROOT_LABEL_READER))
+    expect(
+      hookOccurrences.some(
+        (occurrence) => occurrence.kind === 'static' && occurrence.specifier === '@/ui/design/lib/use-document-labels',
+      ),
+    ).toBe(true)
+    expect(hookOccurrences.some((occurrence) => occurrence.specifier === 'react-router')).toBe(false)
+    expect(hookSource).not.toContain('useRouteLoaderData')
+    expect(labelTableSpecifiers(hookOccurrences)).toEqual([])
 
-    const documentReader = readRaw(DOCUMENT_LABEL_READER)
-    expect(documentReader).toContain("from '@/ui/design/lib/document-facts-context'")
-    expect(documentReader).not.toContain('useRouteLoaderData')
-    expect(documentReader).not.toMatch(/^import (?!type\b).*inkling-labels\//m)
+    const documentSource = readRaw(DOCUMENT_LABEL_READER)
+    expect(documentSource).not.toContain('useRouteLoaderData')
+    const documentOccurrences = importDeclarations(readSource(DOCUMENT_LABEL_READER))
+    expect(
+      documentOccurrences.some(
+        (occurrence) =>
+          occurrence.kind === 'static' && occurrence.specifier === '@/ui/design/lib/document-facts-context',
+      ),
+    ).toBe(true)
+    expect(labelTableSpecifiers(documentOccurrences)).toEqual([])
   })
 
   it('tripwire: reports a table import and ignores the type-only key import', () => {
@@ -403,5 +434,21 @@ describe('inkling label bundle boundary', () => {
       ).toBe(true)
     }
     expect(violations.some((v) => v.includes('types-only.ts'))).toBe(false)
+  })
+
+  it('tripwire: the label-table classifier flags hoisted and re-exported tables and ignores type-only and dynamic ones', () => {
+    const occurrences = importDeclarations(
+      [
+        "import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'",
+        "export { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'",
+        "import type { KobatoInklingLabelKey } from '@kobato/api/floor/i18n/inkling-labels/en-US'",
+        "export const load = () => import('@kobato/api/floor/i18n/inkling-labels/zh-HK')",
+      ].join('\n'),
+    )
+    expect(labelTableSpecifiers(occurrences)).toEqual([
+      '@kobato/api/floor/i18n/inkling-labels/zh-CN',
+      '@kobato/api/floor/i18n/inkling-labels/zh-TW',
+    ])
+    expect(dynamicallyImportsLabelTable(occurrences, 'zh-HK')).toBe(true)
   })
 })

@@ -21,6 +21,10 @@ export function isHoistedImport(occurrence: ImportOccurrence): boolean {
   return occurrence.kind === 'static' || occurrence.kind === 'side-effect' || occurrence.kind === 're-export'
 }
 
+export function isRuntimeImport(occurrence: ImportOccurrence): boolean {
+  return (isHoistedImport(occurrence) || occurrence.kind === 'dynamic') && occurrence.value
+}
+
 const TYPE_CLAUSE_PREFIX = /^type[\s{*]/
 
 const TYPE_BINDING_PREFIX = /^type\s+(?:[\w$]+|'[^']*'|"[^"]*")(\s+as\s+[\w$]+)?$/

@@ -7,6 +7,8 @@ import {
 } from '@kobato/server/infra/distribution/layout'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { readRaw, readSource } from '@tests/arch/repo-files'
+import { importDeclarations, isRuntimeImport } from '@tests/arch/repo-imports'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -69,8 +71,10 @@ const WRITERS: Party[] = [
   },
 ]
 
-function readSource(path: string): string {
-  return readFileSync(join(REPO_ROOT, path), 'utf-8')
+function importsReleaseLayout(file: string): boolean {
+  return importDeclarations(readSource(file)).some(
+    (occurrence) => isRuntimeImport(occurrence) && occurrence.specifier.endsWith('infra/distribution/layout'),
+  )
 }
 
 describe('contract: release layout', () => {
@@ -101,8 +105,8 @@ describe('contract: release layout', () => {
 
   it('every reader takes its release paths from the layout module, never a literal', () => {
     for (const { file, names, forbiddenLiterals } of READERS) {
-      const source = readSource(file)
-      expect(source, `${file} must import the release layout`).toContain('infra/distribution/layout')
+      expect(importsReleaseLayout(file), `${file} must import the release layout`).toBe(true)
+      const source = readRaw(file)
       for (const name of names) {
         expect(source, `${file} must reference ${name}`).toContain(name)
       }
@@ -114,8 +118,8 @@ describe('contract: release layout', () => {
 
   it('the packaging pipeline writes the layout the readers open', () => {
     for (const { file, names } of WRITERS) {
-      const source = readSource(file)
-      expect(source, `${file} must import the release layout`).toContain('infra/distribution/layout')
+      expect(importsReleaseLayout(file), `${file} must import the release layout`).toBe(true)
+      const source = readRaw(file)
       for (const name of names) {
         expect(source, `${file} must reference ${name}`).toContain(name)
       }
@@ -123,7 +127,7 @@ describe('contract: release layout', () => {
   })
 
   it('the manifest schema pins the layout id and the target shape', () => {
-    const source = readSource(LAYOUT_MODULE)
+    const source = readRaw(LAYOUT_MODULE)
     expect(source).toContain('layout: z.literal(RELEASE_LAYOUT_ID)')
     expect(source).toMatch(/target: z\.string\(\)\.trim\(\)\.min\(1\)/)
     expect(source).toMatch(/sha256: z\s*\.string\(\)\s*\.trim\(\)\s*\.regex\(\/\^\[0-9a-f\]\{64\}\$\/\)/)

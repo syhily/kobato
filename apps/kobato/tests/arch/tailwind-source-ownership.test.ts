@@ -1,5 +1,6 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname as posixDirname, join as posixJoin, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -72,10 +73,17 @@ describe('Tailwind source ownership', () => {
   })
 
   it('keeps the admin compilation on the kobato root route as the single eager document entry', () => {
-    const rootSource = readRaw('apps/kobato/src/root.tsx')
-
-    expect(rootSource).toMatch(/^import '@\/styles\/admin\.css'$/m)
-    expect(rootSource).not.toContain(`import('@/styles/admin.css')`)
+    const rootOccurrences = importDeclarations(readSource('apps/kobato/src/root.tsx'))
+    expect(
+      rootOccurrences.some(
+        (occurrence) => occurrence.kind === 'side-effect' && occurrence.specifier === '@/styles/admin.css',
+      ),
+    ).toBe(true)
+    expect(
+      rootOccurrences.some(
+        (occurrence) => occurrence.kind === 'dynamic' && occurrence.specifier === '@/styles/admin.css',
+      ),
+    ).toBe(false)
   })
 
   it('terminates every directive at-rule (an unterminated prelude silently swallows the next directive)', () => {
@@ -160,9 +168,12 @@ describe('Tailwind source ownership', () => {
   it('keeps modules from importing source partials directly', () => {
     for (const { sourceRoot } of SOURCE_ROOTS) {
       for (const file of walkFiles(sourceRoot, { extensions: MODULE_EXTENSIONS })) {
-        const source = readRaw(file)
+        const occurrences = importDeclarations(readSource(file))
         for (const { specifier } of SOURCE_PARTIALS) {
-          expect(source.includes(specifier), `${file}: ${specifier}`).toBe(false)
+          expect(
+            occurrences.some((occurrence) => occurrence.specifier.includes(specifier)),
+            `${file}: ${specifier}`,
+          ).toBe(false)
         }
       }
     }

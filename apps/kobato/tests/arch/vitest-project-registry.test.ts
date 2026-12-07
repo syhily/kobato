@@ -14,7 +14,8 @@ import {
 import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE, WARMUP_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { vitestTestBase } from '@kobato/test/vitest.base'
-import { expectLivePaths, pathExists, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { expectLivePaths, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -115,7 +116,18 @@ const SKIPPED_TREE_DIRS = new Set(['e2e', 'browser'])
 const WORKSPACE_BASES = ['apps', 'packages', 'tools'] as const
 
 const MOCK_REGISTERING_HELPERS = ['dialog-content-mock', 'mock-react-query'] as const
-const MOCK_CALL = /^\s*vi\.(?:do)?mock\(/m
+
+function hasMockRegistration(source: string): boolean {
+  return importDeclarations(source).some((occurrence) => occurrence.kind === 'mock')
+}
+
+function registersMocks(source: string): boolean {
+  const occurrences = importDeclarations(source)
+  return (
+    occurrences.some((occurrence) => occurrence.kind === 'mock') ||
+    MOCK_REGISTERING_HELPERS.some((name) => occurrences.some((occurrence) => occurrence.specifier.endsWith(`/${name}`)))
+  )
+}
 
 function inlineProjects(): InlineProject[] {
   return unsafeCast<InlineProject[]>(allTestProjects.filter((entry) => typeof entry !== 'string'))
@@ -248,7 +260,7 @@ function mockRegisteringHelperNames(): string[] {
     }
   }
   return files
-    .filter((file) => MOCK_CALL.test(readRaw(file)))
+    .filter((file) => hasMockRegistration(readSource(file)))
     .map(
       (file) =>
         file
@@ -257,13 +269,6 @@ function mockRegisteringHelperNames(): string[] {
           ?.replace(/\.tsx?$/, '') ?? file,
     )
     .sort()
-}
-
-function registersMocks(source: string): boolean {
-  if (MOCK_CALL.test(source)) {
-    return true
-  }
-  return MOCK_REGISTERING_HELPERS.some((name) => new RegExp(`(?:from|import\\()\\s*'[^']*/${name}'`).test(source))
 }
 
 describe('vitest project registry', () => {
@@ -372,7 +377,7 @@ describe('vitest project registry', () => {
         }
         continue
       }
-      const registers = registersMocks(readRaw(file))
+      const registers = registersMocks(readSource(file))
       if (registers && projects.some((name) => shared.has(name))) {
         offenders.push(`${file}: registers mocks on a shared threads pool but is not named *.iso.test.ts`)
       }

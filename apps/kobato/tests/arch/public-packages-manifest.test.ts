@@ -1,6 +1,7 @@
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { readRaw, walkFiles } from '@tests/arch/repo-files'
+import { readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
@@ -36,22 +37,15 @@ function packageName(specifier: string): string {
 
 function importHits(source: string): ImportHit[] {
   const hits: ImportHit[] = []
-  const record = (typeOnly: boolean, specifier: string | undefined) => {
-    if (specifier === undefined || specifier.startsWith('.') || specifier.startsWith('/')) {
-      return
+  for (const occurrence of importDeclarations(source)) {
+    if (occurrence.kind === 'mock' || occurrence.kind === 'unmock') {
+      continue
     }
-    hits.push({ typeOnly, name: packageName(specifier) })
-  }
-  for (const pattern of [
-    /^\s*import\s+(type\s+)?[^'"]*?from\s+['"]([^'"]+)['"]/gm,
-    /^\s*export\s+(type\s+)?[^'"]*?from\s+['"]([^'"]+)['"]/gm,
-  ]) {
-    for (const match of source.matchAll(pattern)) {
-      record(match[1] !== undefined, match[2])
+    const specifier = occurrence.specifier
+    if (specifier.startsWith('.') || specifier.startsWith('/')) {
+      continue
     }
-  }
-  for (const match of source.matchAll(/\bimport\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    record(false, match[1])
+    hits.push({ typeOnly: occurrence.typeOnly, name: packageName(specifier) })
   }
   return hits
 }
@@ -59,7 +53,7 @@ function importHits(source: string): ImportHit[] {
 function runtimeImports(dir: string): Map<string, ImportHit[]> {
   const imported = new Map<string, ImportHit[]>()
   for (const file of walkFiles(`${dir}/src`, { extensions: SCANNED_EXTENSIONS })) {
-    for (const hit of importHits(readRaw(file))) {
+    for (const hit of importHits(readSource(file))) {
       imported.set(hit.name, [...(imported.get(hit.name) ?? []), hit])
     }
   }
