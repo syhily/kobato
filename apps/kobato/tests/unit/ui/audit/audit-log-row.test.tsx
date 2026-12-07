@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import type { AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
+import type { AuditAction, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -9,6 +10,7 @@ import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
+import { AUDIT_ACTION_LABELS } from '@/ui/audit/filter-fields'
 
 function makeRow(overrides: Partial<AuditLogItemDto> = {}): AuditLogItemDto {
   return {
@@ -79,5 +81,37 @@ describe('AuditLogRow localized vocabulary', () => {
     expect(screen.getByText('Post')).toBeTruthy()
     expect(screen.getByLabelText('Expand details')).toBeTruthy()
     expect(screen.getByText(/IP:\s*203\.0\.113\.\*/)).toBeTruthy()
+  })
+
+  it('renders a localized label instead of the raw string for every previously unlabelled action', () => {
+    const previouslyUnlabelled: readonly AuditAction[] = [
+      'backup_downloaded',
+      'comment_delete_request_cancelled',
+      'comment_delete_requested',
+      'credential_login_failed',
+      'notification_admin_recalled',
+      'notification_broadcast_created',
+      'notification_broadcast_recalled',
+      'notification_direct_created',
+      'observability_assets_provisioned',
+      'observability_connection_tested',
+      'observability_provisioning_failed',
+      'storage_migration_cancel_requested',
+      'storage_migration_cancelled',
+      'storage_migration_completed',
+      'storage_migration_failed',
+      'storage_migration_resumed',
+      'storage_migration_started',
+      'webmention_verified',
+    ]
+
+    for (const action of previouslyUnlabelled) {
+      const view = renderRow('en-US', makeRow({ action, resourceType: 'system' }))
+      const label = uiMessagesEnUS[AUDIT_ACTION_LABELS[action]]
+      expect(label, action).toBeTruthy()
+      expect(screen.getByText(label), action).toBeTruthy()
+      expect(screen.queryByText(action), action).toBeNull()
+      view.unmount()
+    }
   })
 })

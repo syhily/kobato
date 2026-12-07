@@ -1,6 +1,6 @@
 import type { Database } from '@kobato/db/sqlite/database'
 import type { NewAuditLog } from '@kobato/db/sqlite/types'
-import type { AuditEventInput } from '@kobato/server/domains/audit/types'
+import type { AuditEventInput, AuditEventRecord } from '@kobato/server/domains/audit/types'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -26,16 +26,16 @@ function deadLetterPath(): string {
   return AUDIT_DEAD_LETTER_PATH
 }
 
-function deserializeFromDeadLetter(line: string): AuditEventInput | null {
+function deserializeFromDeadLetter(line: string): AuditEventRecord | null {
   return deserializeDeadLetterJsonLine(line, (raw) => {
     if (typeof raw.createdAt === 'number') {
       raw.createdAt = new Date(raw.createdAt)
     }
-    return unsafeCast<AuditEventInput>(raw)
+    return unsafeCast<AuditEventRecord>(raw)
   })
 }
 
-function toRow(e: AuditEventInput): NewAuditLog {
+function toRow(e: AuditEventRecord): NewAuditLog {
   return {
     action: e.action,
     actorId: e.actorId === null || e.actorId === undefined ? null : idFromString(e.actorId),
@@ -49,22 +49,22 @@ function toRow(e: AuditEventInput): NewAuditLog {
   }
 }
 
-class AuditLogBatcher extends InsertBatcher<AuditEventInput> {
+class AuditLogBatcher extends InsertBatcher<AuditEventRecord> {
   constructor(private readonly auditDb: Database) {
     super({ flushIntervalMs: 500, flushThreshold: 50 }, 'audit.batcher', () => auditDb)
   }
 
-  protected insertBatch(db: Database, events: AuditEventInput[]): void {
+  protected insertBatch(db: Database, events: AuditEventRecord[]): void {
     insertAuditLogRows(db, events.map(toRow))
   }
 
-  protected async onInsertFailed(events: AuditEventInput[], _error: unknown): Promise<FlushResult> {
+  protected async onInsertFailed(events: AuditEventRecord[], _error: unknown): Promise<FlushResult> {
     return insertPerRow(this.auditDb, events)
   }
 }
 
-async function insertPerRow(db: Database, events: AuditEventInput[]): Promise<FlushResult> {
-  const failedEvents: AuditEventInput[] = []
+async function insertPerRow(db: Database, events: AuditEventRecord[]): Promise<FlushResult> {
+  const failedEvents: AuditEventRecord[] = []
   let successCount = 0
 
   for (const e of events) {

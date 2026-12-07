@@ -1,3 +1,4 @@
+import type { AuditAction } from '@kobato/api/contracts/admin/audit'
 import type { RequestFacts } from '@kobato/server/infra/http/request-facts'
 
 export interface AuditContext {
@@ -7,7 +8,7 @@ export interface AuditContext {
 }
 
 export interface AuditEventInput {
-  action: string
+  action: AuditAction
   actorId?: number | string | null
   actorRole?: string | null
   resourceType: string
@@ -17,6 +18,8 @@ export interface AuditEventInput {
   userAgent?: string | null
   createdAt?: Date
 }
+
+export type AuditEventRecord = Omit<AuditEventInput, 'action'> & { action: string }
 
 export interface BatcherOptions {
   flushIntervalMs: number

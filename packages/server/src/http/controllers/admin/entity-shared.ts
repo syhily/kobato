@@ -1,3 +1,4 @@
+import type { AuditedSimpleEntity } from '@kobato/api/contracts/admin/audit'
 import type { ErrorMessageParams } from '@kobato/api/contracts/primitives'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { KobatoProcedureErrors } from '@kobato/api/rpc/error-map'
@@ -20,6 +21,14 @@ export type EntityVerbHandler<TInput, TOutput> = ProcedureHandler<
   ORPCErrorConstructorMap<KobatoProcedureErrors>
 >
 
+const ENTITY_AUDIT_ACTIONS: {
+  [E in AuditedSimpleEntity]: { created: `${E}_created`; updated: `${E}_updated`; deleted: `${E}_deleted` }
+} = {
+  tag: { created: 'tag_created', updated: 'tag_updated', deleted: 'tag_deleted' },
+  friend: { created: 'friend_created', updated: 'friend_updated', deleted: 'friend_deleted' },
+  category: { created: 'category_created', updated: 'category_updated', deleted: 'category_deleted' },
+}
+
 export interface SimpleEntityVerbs<
   TWireInput extends { id?: string },
   TDto extends { id: string },
@@ -35,7 +44,7 @@ export interface MakeSimpleEntityVerbsOptions<
   TDto extends { id: string },
   TKey extends string,
 > {
-  entity: string
+  entity: AuditedSimpleEntity
   key: TKey
   notFoundMessage: UiMessageId
   notFoundParams?: ErrorMessageParams
@@ -55,13 +64,14 @@ export function makeSimpleEntityVerbs<
 ): SimpleEntityVerbs<TWireInput, TDto, TKey> {
   const { entity, key, notFoundMessage, notFoundParams, passViewer, domainInput, upsert, remove } = options
   const viewerOf = (context: EntityVerbContext): ViewerIdentity | undefined => (passViewer ? context.viewer : undefined)
+  const actions = ENTITY_AUDIT_ACTIONS[entity]
 
   return {
     upsert: async ({ context, input }) => {
       const id = input.id !== undefined ? idFromString(input.id) : undefined
       const dto = await upsert(context.db, domainInput(id, input), viewerOf(context))
       recordAuditEventFromContext(context, {
-        action: id === undefined ? `${entity}_created` : `${entity}_updated`,
+        action: id === undefined ? actions.created : actions.updated,
         resourceType: entity,
         resourceId: dto.id,
       })
@@ -73,7 +83,7 @@ export function makeSimpleEntityVerbs<
         throw localizedOrpcError(context, 'NOT_FOUND', notFoundMessage, notFoundParams)
       }
       recordAuditEventFromContext(context, {
-        action: `${entity}_deleted`,
+        action: actions.deleted,
         resourceType: entity,
         resourceId: input.id,
       })

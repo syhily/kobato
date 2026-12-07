@@ -39,12 +39,12 @@ interface VerbsOverrides {
   passViewer?: boolean
 }
 
-function makeVerbs(overrides: VerbsOverrides = {}): SimpleEntityVerbs<FakeWireInput, FakeDto, 'post'> {
+function makeVerbs(overrides: VerbsOverrides = {}): SimpleEntityVerbs<FakeWireInput, FakeDto, 'tag'> {
   return makeSimpleEntityVerbs({
-    entity: 'post',
-    key: 'post',
+    entity: 'tag',
+    key: 'tag',
     notFoundMessage: 'taxonomy.error.notFound',
-    notFoundParams: { entity: 'post' },
+    notFoundParams: { entity: 'tag' },
     passViewer: overrides.passViewer ?? false,
     domainInput: (id, input) => ({ id, name: input.name }),
     upsert: overrides.upsert ?? (async () => dto),
@@ -52,8 +52,8 @@ function makeVerbs(overrides: VerbsOverrides = {}): SimpleEntityVerbs<FakeWireIn
   })
 }
 
-type UpsertOptions = Parameters<SimpleEntityVerbs<FakeWireInput, FakeDto, 'post'>['upsert']>[0]
-type DeleteOptions = Parameters<SimpleEntityVerbs<FakeWireInput, FakeDto, 'post'>['delete']>[0]
+type UpsertOptions = Parameters<SimpleEntityVerbs<FakeWireInput, FakeDto, 'tag'>['upsert']>[0]
+type DeleteOptions = Parameters<SimpleEntityVerbs<FakeWireInput, FakeDto, 'tag'>['delete']>[0]
 
 function upsertOptions(context: HandlerContext, input: FakeWireInput): UpsertOptions {
   return unsafeCast<UpsertOptions>({ context, input })
@@ -75,11 +75,11 @@ describe('makeSimpleEntityVerbs.upsert', () => {
 
     const result = await verbs.upsert(upsertOptions(context, { name: 'Seeded' }), { name: 'Seeded' })
 
-    expect(result).toEqual({ post: dto })
+    expect(result).toEqual({ tag: dto })
     expect(upsert).toHaveBeenCalledExactlyOnceWith(context.db, { id: undefined, name: 'Seeded' }, undefined)
     expect(recordAuditEventFromContext).toHaveBeenCalledExactlyOnceWith(context, {
-      action: 'post_created',
-      resourceType: 'post',
+      action: 'tag_created',
+      resourceType: 'tag',
       resourceId: '7',
     })
   })
@@ -91,11 +91,11 @@ describe('makeSimpleEntityVerbs.upsert', () => {
 
     const result = await verbs.upsert(upsertOptions(context, { id: '9', name: 'Seeded' }), { id: '9', name: 'Seeded' })
 
-    expect(result).toEqual({ post: dto })
+    expect(result).toEqual({ tag: dto })
     expect(upsert).toHaveBeenCalledExactlyOnceWith(context.db, { id: 9, name: 'Seeded' }, undefined)
     expect(recordAuditEventFromContext).toHaveBeenCalledExactlyOnceWith(context, {
-      action: 'post_updated',
-      resourceType: 'post',
+      action: 'tag_updated',
+      resourceType: 'tag',
       resourceId: '7',
     })
   })
@@ -108,7 +108,7 @@ describe('makeSimpleEntityVerbs.delete', () => {
 
     await expect(verbs.delete(deleteOptions(context, { id: '9' }), { id: '9' })).rejects.toMatchObject({
       code: 'NOT_FOUND',
-      data: { descriptor: { messageKey: 'taxonomy.error.notFound', params: { entity: 'post' } } },
+      data: { descriptor: { messageKey: 'taxonomy.error.notFound', params: { entity: 'tag' } } },
     })
     expect(recordAuditEventFromContext).not.toHaveBeenCalled()
   })
@@ -122,8 +122,8 @@ describe('makeSimpleEntityVerbs.delete', () => {
 
     expect(remove).toHaveBeenCalledExactlyOnceWith(context.db, 9, undefined)
     expect(recordAuditEventFromContext).toHaveBeenCalledExactlyOnceWith(context, {
-      action: 'post_deleted',
-      resourceType: 'post',
+      action: 'tag_deleted',
+      resourceType: 'tag',
       resourceId: '9',
     })
   })

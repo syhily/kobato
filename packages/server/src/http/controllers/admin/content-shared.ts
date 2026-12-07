@@ -4,6 +4,7 @@ import type { Database } from '@kobato/db/sqlite/database'
 import type { ViewerIdentity } from '@kobato/server/domains/auth/rbac'
 import type { UpsertMetaInputBase } from '@kobato/server/domains/content/entities/descriptor'
 import type { EntityMutations } from '@kobato/server/domains/content/entities/mutate'
+import type { ContentType } from '@kobato/server/domains/content/schemas/revision'
 import type { EntityVerbContext, EntityVerbHandler } from '@kobato/server/http/controllers/admin/entity-shared'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
@@ -37,6 +38,33 @@ export interface MakeContentEntityVerbsOptions<
   metaFromWire: (input: TWireInput) => TInput
 }
 
+type ContentAuditActionSets = {
+  [C in ContentType]: {
+    created: `${C}_created`
+    metaUpdated: `${C}_meta_updated`
+    deleted: `${C}_deleted`
+    restored: `${C}_restored`
+    unpublished: `${C}_unpublished`
+  }
+}
+
+const CONTENT_AUDIT_ACTIONS: ContentAuditActionSets = {
+  post: {
+    created: 'post_created',
+    metaUpdated: 'post_meta_updated',
+    deleted: 'post_deleted',
+    restored: 'post_restored',
+    unpublished: 'post_unpublished',
+  },
+  page: {
+    created: 'page_created',
+    metaUpdated: 'page_meta_updated',
+    deleted: 'page_deleted',
+    restored: 'page_restored',
+    unpublished: 'page_unpublished',
+  },
+}
+
 export function makeContentEntityVerbs<
   TWireInput extends { id?: string },
   TInput extends UpsertMetaInputBase,
@@ -48,6 +76,7 @@ export function makeContentEntityVerbs<
   const { mutations, listRevisionsForAdmin, passViewer, project, metaFromWire } = options
   const { entityType } = mutations
   const viewerOf = (context: EntityVerbContext): ViewerIdentity | undefined => (passViewer ? context.viewer : undefined)
+  const actions = CONTENT_AUDIT_ACTIONS[entityType]
 
   return {
     delete: async ({ context, input }) => {
@@ -56,7 +85,7 @@ export function makeContentEntityVerbs<
         throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotFound', { entity: entityType })
       }
       recordAuditEventFromContext(context, {
-        action: `${entityType}_deleted`,
+        action: actions.deleted,
         resourceType: entityType,
         resourceId: input.id,
       })
@@ -67,7 +96,7 @@ export function makeContentEntityVerbs<
         throw localizedOrpcError(context, 'NOT_FOUND', 'content.error.entityNotDeleted', { entity: entityType })
       }
       recordAuditEventFromContext(context, {
-        action: `${entityType}_restored`,
+        action: actions.restored,
         resourceType: entityType,
         resourceId: input.id,
       })
@@ -82,7 +111,7 @@ export function makeContentEntityVerbs<
     unpublish: async ({ context, input }) => {
       const dto = await mutations.unpublish(context.db, idFromString(input.id), viewerOf(context))
       recordAuditEventFromContext(context, {
-        action: `${entityType}_unpublished`,
+        action: actions.unpublished,
         resourceType: entityType,
         resourceId: input.id,
       })
@@ -100,7 +129,7 @@ export function makeContentEntityVerbs<
           ? await mutations.create(context.db, meta, sessionUserId, viewerOf(context))
           : await mutations.update(context.db, { ...meta, id: idFromString(input.id) }, viewerOf(context))
       recordAuditEventFromContext(context, {
-        action: input.id === undefined ? `${entityType}_created` : `${entityType}_meta_updated`,
+        action: input.id === undefined ? actions.created : actions.metaUpdated,
         resourceType: entityType,
         resourceId: dto.id,
       })

@@ -8,7 +8,7 @@ import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ChevronRightIcon } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useState } from 'react'
 
-import { ACTION_OPTIONS, RESOURCE_TYPE_OPTIONS } from '@/ui/audit/filter-fields'
+import { AUDIT_ACTION_LABELS, RESOURCE_TYPE_OPTIONS } from '@/ui/audit/filter-fields'
 import { Badge } from '@/ui/design/components/badge'
 import { cn } from '@/ui/design/lib/cn'
 interface AuditLogRowProps {
@@ -17,7 +17,7 @@ interface AuditLogRowProps {
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm:ss'
 
-const ACTION_LABEL_IDS = new Map(ACTION_OPTIONS.map((o) => [o.value, o.labelId]))
+const ACTION_LABEL_IDS = new Map(Object.entries(AUDIT_ACTION_LABELS))
 
 function isKnownRole(value: string): value is Role {
   return value in ROLE_LEVELS

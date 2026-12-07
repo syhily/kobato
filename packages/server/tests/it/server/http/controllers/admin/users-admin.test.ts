@@ -8,7 +8,7 @@ import { passkeyCredential } from '@kobato/db/sqlite/schema/passkey'
 import { user as userTable, verification } from '@kobato/db/sqlite/schema/user'
 import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { assertFormData, assertString } from '@kobato/server/tests/utils/assert'
+import { assertFormData, assertRecord, assertString } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -180,6 +180,41 @@ describe('admin users-admin controller', () => {
     const audit = await auditRowsFor('author_invited')
     expect(audit).toHaveLength(1)
     expect(audit[0]!.resourceId).toBe(String(rows[0]!.id))
+  })
+
+  it('records author_invite_rolled_back when the invite email fails and the account is rolled back', async () => {
+    withMailEnabled()
+    const fetchMock = installFetch()
+    fetchMock.enqueue(MAILGUN_URL, new Response('boom', { status: 500, statusText: 'Boom' }))
+    const viewerId = await seedViewer()
+
+    const response = await call('/inviteAuthor', { email: 'bob@example.com', name: 'Bob' }, viewerId)
+    expect(response.status).toBe(500)
+
+    const rows = await sqliteOf(db).select().from(userTable).where(eq(userTable.email, 'bob@example.com'))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.deletedAt).not.toBeNull()
+
+    expect(fetchMock.calls).toHaveLength(1)
+
+    const rolledBack = await auditRowsFor('author_invite_rolled_back')
+    expect(rolledBack).toHaveLength(1)
+    expect(rolledBack[0]!.resourceType).toBe('user')
+    expect(rolledBack[0]!.resourceId).toBe(String(rows[0]!.id))
+    expect(rolledBack[0]!.details).toMatchObject({
+      email: '{E}bob@example.com{/E}',
+      reason: 'upstream',
+      message: '500 Boom',
+    })
+    expect(await auditRowsFor('author_invited')).toHaveLength(0)
+
+    const errorBody = assertRecord(await response.json())
+    const serialized = JSON.stringify(errorBody)
+    expect(serialized).toContain('users.error.mailFailedRolledBack')
+    expect(serialized).not.toContain('"params"')
+    expect(serialized).not.toContain('"userId"')
+    expect(serialized).not.toContain('bob@example.com')
+    expect(serialized).not.toContain('500 Boom')
   })
 
   it('rejects an invite when rate limited', async () => {

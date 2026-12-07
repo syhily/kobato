@@ -9,8 +9,10 @@ import {
   muteUser,
   sendPasswordResetToUser,
   updateUserRoleWithGuard,
+  type InviteAuthorResult,
 } from '@kobato/server/domains/users/services/admin'
 import { implementAdmin, localizedOrpcError, passkeyGuard } from '@kobato/server/http/orpc-base'
+import { descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
 import { tryInviteByEmailRateLimit, tryInviteRateLimit } from '@kobato/server/infra/rate-limit'
 
@@ -55,14 +57,29 @@ const inviteAuthor = impl.inviteAuthor.handler(async ({ input, context }) => {
     context.viewer.name ??
     createServerTranslator(context.localization.locale).format('email.authorInvite.defaultInviter')
 
-  const result = await inviteAuthorWithRollback(
-    context.db,
-    input.name,
-    input.email,
-    origin,
-    inviterName,
-    context.viewer.email,
-  )
+  let result: InviteAuthorResult
+  try {
+    result = await inviteAuthorWithRollback(
+      context.db,
+      input.name,
+      input.email,
+      origin,
+      inviterName,
+      context.viewer.email,
+    )
+  } catch (err) {
+    if (err instanceof DomainError && err.descriptor.messageKey === 'users.error.mailFailedRolledBack') {
+      const params = err.descriptor.params ?? {}
+      recordAuditEventFromContext(context, {
+        action: 'author_invite_rolled_back',
+        resourceType: 'user',
+        resourceId: String(params.userId ?? ''),
+        details: { email: input.email, reason: params.reason, message: params.message },
+      })
+      throw new DomainError(err.code, descriptorFor(err.descriptor.messageKey), err.issues, err.retryable)
+    }
+    throw err
+  }
 
   recordAuditEventFromContext(context, {
     action: 'author_invited',

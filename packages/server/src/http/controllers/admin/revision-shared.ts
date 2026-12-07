@@ -1,3 +1,4 @@
+import type { AuditAction } from '@kobato/api/contracts/admin/audit'
 import type { RevisionContract } from '@kobato/api/rpc/admin/revision'
 import type { ContentEntityAdapter, SaveBodyOutcome, SaveBodyResult } from '@kobato/server/domains/content/lifecycle'
 import type { ContractImplementer } from '@kobato/server/http/contract-implementation'
@@ -13,8 +14,8 @@ import { createServerTranslator } from '@kobato/server/infra/i18n'
 
 export interface RevisionRouterAudit {
   resourceType: string
-  draftSavedAction: string
-  publishedAction: string
+  draftSavedAction: AuditAction
+  publishedAction: AuditAction
 }
 
 type RevisionRouterImplementer<TBase extends string> = Pick<

@@ -204,7 +204,15 @@ export async function inviteAuthorWithRollback(
       reason: sendResult.reason,
       message: sendResult.message,
     })
-    throw new DomainError('INTERNAL_SERVER_ERROR', descriptorFor('users.error.mailFailedRolledBack'))
+    throw new DomainError(
+      'INTERNAL_SERVER_ERROR',
+      descriptorFor('users.error.mailFailedRolledBack', {
+        userId: String(user.id),
+        email,
+        reason: sendResult.reason,
+        message: sendResult.message,
+      }),
+    )
   }
 
   return { success: true, userId: user.id }

@@ -15,7 +15,7 @@ function makeEvent(
   overrides: Partial<Parameters<typeof pushAuditEvent>[0]> = {},
 ): Parameters<typeof pushAuditEvent>[0] {
   return {
-    action: 'post.create',
+    action: 'post_created',
     actorId: 1,
     actorRole: 'admin',
     resourceType: 'post',
@@ -57,20 +57,20 @@ describe('audit batcher', () => {
 
     const rows = sqliteOf(databaseOf(handle)).select().from(auditLog).all()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.action).toBe('post.create')
+    expect(rows[0]!.action).toBe('post_created')
     expect(rows[0]!.actorId).toBe(1)
   })
 
   it('flushes multiple events as one batch', async () => {
-    pushAuditEvent(makeEvent({ action: 'a' }))
-    pushAuditEvent(makeEvent({ action: 'b' }))
+    pushAuditEvent(makeEvent({ action: 'login' }))
+    pushAuditEvent(makeEvent({ action: 'logout' }))
     const result = await flushAuditLog()
     expect(result).toEqual({ committed: 2, deadLettered: 0 })
     expect(sqliteOf(databaseOf(handle)).select().from(auditLog).all()).toHaveLength(2)
   })
 
   it('falls back to per-row inserts when the batch fails (bad row dead-letters, good row commits)', async () => {
-    pushAuditEvent(makeEvent({ action: 'good.action' }))
+    pushAuditEvent(makeEvent({ action: 'search' }))
     pushAuditEvent(makeEvent({ action: unsafeCast<never>(null) }))
 
     const result = await flushAuditLog()
@@ -79,7 +79,7 @@ describe('audit batcher', () => {
     expect(result.deadLettered).toBe(1)
     const rows = sqliteOf(databaseOf(handle)).select().from(auditLog).all()
     expect(rows).toHaveLength(1)
-    expect(rows[0]!.action).toBe('good.action')
+    expect(rows[0]!.action).toBe('search')
   })
 
   it('throws when pushing before initialization', async () => {
