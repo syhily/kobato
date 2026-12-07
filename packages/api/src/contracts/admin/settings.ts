@@ -1,9 +1,10 @@
 import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
+import type { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import type { SettingsBundle } from '@kobato/api/floor/settings/types'
-import type { Assert } from '@kobato/api/floor/utils/type-equals'
+import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
 
 import { type SettingsSection, SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
-import { SECTION_REGISTRY, settingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
+import { sectionAdminOutputSchemas, settingsBundleShape } from '@kobato/api/floor/settings/sections/registry'
 import z from 'zod'
 
 const settingsBundleSchema: z.ZodType<SettingsBundle> = z.object(settingsBundleShape)
@@ -35,27 +36,7 @@ export const adminSettingsUpdateInput = z.object({
 })
 export type AdminSettingsUpdateInput = z.output<typeof adminSettingsUpdateInput>
 
-const settingsSectionValueSchema = z.union([
-  SECTION_REGISTRY.general.schema,
-  SECTION_REGISTRY.assets.adminSchema,
-  SECTION_REGISTRY.navigation.schema,
-  SECTION_REGISTRY.socials.schema,
-  SECTION_REGISTRY.content.schema,
-  SECTION_REGISTRY.sidebar.schema,
-  SECTION_REGISTRY.comments.adminSchema,
-  SECTION_REGISTRY.webmentions.schema,
-  SECTION_REGISTRY.seo.schema,
-  SECTION_REGISTRY.mail.adminSchema,
-  SECTION_REGISTRY.newsletter.schema,
-  SECTION_REGISTRY.cache.schema,
-  SECTION_REGISTRY.rateLimit.schema,
-  SECTION_REGISTRY.fonts.schema,
-  SECTION_REGISTRY.backup.adminSchema,
-  SECTION_REGISTRY.limits.schema,
-  SECTION_REGISTRY.analytics.schema,
-  SECTION_REGISTRY.security.schema,
-  SECTION_REGISTRY.observability.schema,
-])
+const settingsSectionValueSchema = z.union(sectionAdminOutputSchemas)
 
 type SectionAdminOutput<Section extends SettingsSection> = (typeof SECTION_REGISTRY)[Section] extends {
   adminSchema: infer Schema extends z.ZodType
@@ -63,14 +44,11 @@ type SectionAdminOutput<Section extends SettingsSection> = (typeof SECTION_REGIS
   ? Schema
   : (typeof SECTION_REGISTRY)[Section]['schema']
 
-type _sectionValueUnionCoversEverySection = Assert<
-  {
-    [Section in SettingsSection]: z.output<SectionAdminOutput<Section>> extends z.output<
-      typeof settingsSectionValueSchema
-    >
-      ? true
-      : false
-  }[SettingsSection]
+type _sectionValueUnionOutputEqualsEverySectionOutput = Assert<
+  Equals<
+    z.output<typeof settingsSectionValueSchema>,
+    { [Section in SettingsSection]: z.output<SectionAdminOutput<Section>> }[SettingsSection]
+  >
 >
 
 export const adminSettingsUpdateOutput = z.object({
