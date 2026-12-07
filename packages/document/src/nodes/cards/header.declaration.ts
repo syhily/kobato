@@ -27,6 +27,6 @@ export const headerDeclaration = checkedCardDeclaration({
       }),
       shortcut: '/header',
     },
-  ],
+  ] as const,
   toolbarLabel: 'header',
 } satisfies CardDeclaration<'header', typeof BaseHeaderNode, readonly [], typeof headerNestedEditors>)

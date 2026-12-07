@@ -18,7 +18,7 @@ export const mathDeclaration = checkedCardDeclaration({
       priority: 17,
       shortcut: '/math',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   toolbarLabel: 'math',
 } satisfies CardDeclaration<'math', typeof BaseMathNode, readonly [], readonly []>)

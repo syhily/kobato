@@ -24,7 +24,7 @@ export const codeBlockDeclaration = checkedCardDeclaration({
       priority: 12,
       shortcut: '/code',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   dragIcon: 'codeblock',
   toolbarLabel: 'code-block',

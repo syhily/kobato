@@ -3,6 +3,8 @@ import { COMMENT_NODE_TYPES, FULL_EDITOR_NODE_TYPES } from '@kobato/api/floor/le
 import { lexicalEditorStateSchema } from '@kobato/api/floor/lexical/schema'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { COMMENT_EDITOR_NODES } from '@kobato/document/headless'
+import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'
+import { KobatoImageNode } from '@kobato/inkling/host-cards'
 import { describe, expect, it } from 'vitest'
 
 import { PAGE_EDITOR_NODES } from '@/ui/editor/page-editor-nodes'
@@ -137,6 +139,19 @@ describe('contract: lexical node whitelist', () => {
     mounted.add('paragraph')
     mounted.add('linebreak')
     expect(sorted([...mounted])).toEqual(sorted(FULL_EDITOR_NODE_TYPES))
+  })
+
+  it('mounts exactly the whitelisted cards, with KobatoImageNode in place of the assembled image class', () => {
+    const whitelisted = new Set<string>(FULL_EDITOR_NODE_TYPES)
+    const mounted = new Set<unknown>(PAGE_EDITOR_NODES)
+    for (const card of CARD_WRAPPER_NODES) {
+      if (card.nodeType === 'image') {
+        expect(mounted.has(card.node), 'the assembled image class stays unmounted').toBe(false)
+        expect(mounted.has(KobatoImageNode), 'image').toBe(true)
+        continue
+      }
+      expect(mounted.has(card.node), card.nodeType).toBe(whitelisted.has(card.nodeType))
+    }
   })
 
   it('derives the comment manifest from the markdown profile node set', () => {

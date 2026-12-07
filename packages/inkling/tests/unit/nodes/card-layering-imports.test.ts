@@ -3,12 +3,12 @@ import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const WRAPPER_LAYER_TARGETS = new Set([
-  'nodes/cards/card-wrappers',
   'nodes/cards/card-decorate',
   'nodes/cards/card-menus',
-  'nodes/cards/card-markdown-transformers',
   'nodes/cards/card-insert-commands',
   'nodes/decorate-card',
+  'packages/document/src/nodes/cards/card-wrappers',
+  'packages/document/src/nodes/cards/card-markdown-transformers',
 ])
 const FORBIDDEN_LAYERS = ['components', 'hooks', 'plugins'] as const
 
@@ -25,9 +25,13 @@ function runtimeImportSpecifiers(source: string): string[] {
   return [...statics, ...sideEffects, ...dynamics].map((match) => match[1])
 }
 
-function normalizeSpecifier(fromFile: string, specifier: string): string | null {
+function normalizeSpecifier(fromFile: string, rawSpecifier: string): string | null {
+  const specifier = rawSpecifier.replace(/\.tsx?$/, '')
   if (specifier.startsWith('@kobato/inkling/')) {
     return specifier.slice('@kobato/inkling/'.length)
+  }
+  if (specifier.startsWith('@kobato/document/')) {
+    return `packages/document/src/${specifier.slice('@kobato/document/'.length)}`
   }
   if (specifier.startsWith('./') || specifier.startsWith('../')) {
     const segments = fromFile.split('/')
@@ -53,8 +57,10 @@ function isWrapperLayerTarget(normalized: string): boolean {
   return (
     WRAPPER_LAYER_TARGETS.has(normalized) ||
     FORBIDDEN_LAYERS.some((layer) => normalized === layer || normalized.startsWith(`${layer}/`)) ||
-    /^nodes\/[A-Z][A-Za-z]*Node$/.test(normalized) ||
-    /^nodes\/([A-Z][A-Za-z]*NodeComponent|header\/HeaderNodeComponent)$/.test(normalized)
+    /^(?:nodes|packages\/document\/src\/nodes)\/[A-Z][A-Za-z]*Node$/.test(normalized) ||
+    /^(?:nodes|packages\/document\/src\/nodes)\/([A-Z][A-Za-z]*NodeComponent|header\/HeaderNodeComponent)$/.test(
+      normalized,
+    )
   )
 }
 
@@ -72,10 +78,7 @@ function wrapperLayerImportsOf(file: string): string[] {
   return wrapperLayerImportsOfSource(file.split(sep).join('/'), readFileSync(file, 'utf8'))
 }
 
-const REGISTRY_LAYER_FILES = [
-  'packages/inkling/src/nodes/cards/card-facts.ts',
-  'packages/inkling/src/nodes/cards/card-facts.ts',
-]
+const REGISTRY_LAYER_FILES = ['packages/inkling/src/nodes/cards/card-facts.ts']
 
 describe('card pipeline layering guard', () => {
   it('the editor card facts never value-import the wrapper layer', () => {
@@ -96,7 +99,7 @@ describe('card pipeline layering guard', () => {
     const normalized = runtimeImportSpecifiers(source).map((specifier) =>
       normalizeSpecifier('packages/inkling/src/nodes/cards/editor-card-nodes.ts', specifier),
     )
-    expect(normalized).not.toContain('nodes/cards/card-wrappers')
+    expect(normalized).not.toContain('packages/document/src/nodes/cards/card-wrappers')
   })
 
   it('self-check: the patterns match the real shim/component modules on disk', () => {
@@ -134,9 +137,16 @@ describe('card pipeline layering guard', () => {
     ])
     expect(judged(`import { useEffect } from 'react'`)).toEqual(['react'])
     expect(judged(`import { createRoot } from 'react-dom'`)).toEqual(['react-dom'])
-    expect(judged(`import { CARD_WRAPPER_NODES } from '@kobato/inkling/nodes/cards/card-wrappers'`)).toEqual([
-      '@kobato/inkling/nodes/cards/card-wrappers',
+    expect(judged(`import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers'`)).toEqual([
+      '@kobato/document/nodes/cards/card-wrappers',
     ])
+    expect(judged(`import { CARD_WRAPPER_NODES } from '@kobato/document/nodes/cards/card-wrappers.ts'`)).toEqual([
+      '@kobato/document/nodes/cards/card-wrappers.ts',
+    ])
+    expect(judged(`import { AudioNode } from '@kobato/document/nodes/AudioNode'`)).toEqual([
+      '@kobato/document/nodes/AudioNode',
+    ])
+    expect(judged(`import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'`)).toEqual([])
     expect(judged(`import { decorateCard } from '@kobato/inkling/nodes/decorate-card'`)).toEqual([
       '@kobato/inkling/nodes/decorate-card',
     ])
@@ -150,6 +160,11 @@ describe('card pipeline layering guard', () => {
     expect(judged(`import { renderHeaderCard } from '../header/HeaderNodeComponent'`)).toEqual([
       '../header/HeaderNodeComponent',
     ])
+
+    expect(judged(`import { resolveCardMenuEntries } from '@kobato/inkling/nodes/cards/card-menus.ts'`)).toEqual([
+      '@kobato/inkling/nodes/cards/card-menus.ts',
+    ])
+    expect(judged(`import { CARD_DECORATE_TARGETS } from './card-decorate.ts'`)).toEqual(['./card-decorate.ts'])
 
     expect(judged(`import '@kobato/inkling/nodes/AudioNode'`)).toEqual(['@kobato/inkling/nodes/AudioNode'])
     expect(judged(`const m = await import('@kobato/inkling/nodes/AudioNode')`)).toEqual([

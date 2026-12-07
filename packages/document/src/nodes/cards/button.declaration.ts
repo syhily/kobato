@@ -20,7 +20,7 @@ export const buttonDeclaration = checkedCardDeclaration({
       priority: 16,
       shortcut: '/button',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   toolbarLabel: 'button',
   markdown: { kind: 'fence' },

@@ -28,7 +28,7 @@ export const videoDeclaration = checkedCardDeclaration({
       priority: 13,
       shortcut: '/video',
     },
-  ],
+  ] as const,
   insert: { claimsMediaInsert: true },
   uploadType: 'video',
   toolbarLabel: 'video',

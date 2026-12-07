@@ -22,7 +22,7 @@ export const bookmarkDeclaration = checkedCardDeclaration({
       priority: 4,
       shortcut: '/bookmark [url]',
     },
-  ],
+  ] as const,
   insert: { requiresRangeSelection: true, insertCommandPriority: 'high' },
   toolbarLabel: 'bookmark',
   markdown: { kind: 'fence' },

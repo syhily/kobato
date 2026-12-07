@@ -4,6 +4,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { DEFAULT_HTML_NODES } from '@kobato/document/html/default-html-nodes'
 import { CARD_TRANSFORMERS, MARKDOWN_NODES } from '@kobato/document/markdown/round-trip'
 import { DEFAULT_BASE_NODES } from '@kobato/document/nodes/base/default-base-nodes'
+import { CARD_DECLARATIONS, type AnyCardDeclaration } from '@kobato/document/nodes/cards/index'
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
 import { describe, expect, it } from 'vitest'
 
@@ -37,51 +38,55 @@ function transformerSnapshot(transformers: readonly Transformer[]): string[] {
   })
 }
 
-describe('derived node sets match the pinned literals', () => {
-  it('@kobato/inkling/nodes/DefaultNodes (web editor node set)', () => {
+function declarationMarkdown(declaration: AnyCardDeclaration) {
+  return 'markdown' in declaration ? declaration.markdown : undefined
+}
+
+const CARD_NODE_TYPES = CARD_DECLARATIONS.map((declaration) => declaration.nodeType)
+const MARKDOWN_CARDS = CARD_DECLARATIONS.filter((declaration) => declarationMarkdown(declaration) !== undefined)
+const TRANSFORMER_CARD_NODE_TYPES = CARD_DECLARATIONS.flatMap((declaration) => {
+  const markdown = declarationMarkdown(declaration)
+  return markdown?.kind === 'fence' || declaration.nodeType === 'image' ? [declaration.nodeType] : []
+})
+const CARD_TYPES = new Set<string>(CARD_NODE_TYPES)
+
+function partitionCardTypes(types: readonly string[]): [string[], string[]] {
+  return [types.filter((type) => CARD_TYPES.has(type)), types.filter((type) => !CARD_TYPES.has(type))]
+}
+
+const WEB_EDITOR_BASE_NODE_TYPES = [
+  'extended-text',
+  'replace:text',
+  'heading',
+  'extended-heading',
+  'replace:heading',
+  'quote',
+  'extended-quote',
+  'replace:quote',
+  'list',
+  'listitem',
+  'aside',
+  'link',
+  'autolink',
+  'table',
+  'tablerow',
+  'tablecell',
+] as const
+
+const WEB_EDITOR_TAIL_NODE_TYPES = ['tk', 'at-link', 'at-link-search', 'zwnj', 'math-inline', 'footnote-ref'] as const
+
+describe('derived node sets match the declarations plus the hand-maintained remainder', () => {
+  it('@kobato/inkling/nodes/DefaultNodes (web editor node set, exact registration order)', () => {
     expect(nodeSetSnapshot(DEFAULT_NODES)).toEqual([
-      'extended-text',
-      'replace:text',
-      'heading',
-      'extended-heading',
-      'replace:heading',
-      'quote',
-      'extended-quote',
-      'replace:quote',
-      'list',
-      'listitem',
-      'aside',
-      'link',
-      'autolink',
-      'table',
-      'tablerow',
-      'tablecell',
-      'codeblock',
-      'horizontalrule',
-      'image',
-      'audio',
-      'video',
-      'callout',
-      'html',
-      'file',
-      'button',
-      'toggle',
-      'header',
-      'bookmark',
-      'gallery',
-      'math',
-      'footnotedefinition',
-      'tk',
-      'at-link',
-      'at-link-search',
-      'zwnj',
-      'math-inline',
-      'footnote-ref',
+      ...WEB_EDITOR_BASE_NODE_TYPES,
+      ...CARD_NODE_TYPES,
+      ...WEB_EDITOR_TAIL_NODE_TYPES,
     ])
   })
 
-  it('@kobato/inkling/nodes/base DEFAULT_BASE_NODES (base node set)', () => {
-    expect(nodeSetSnapshot(DEFAULT_BASE_NODES)).toEqual([
+  it('@kobato/document/nodes/base/default-base-nodes DEFAULT_BASE_NODES (base node set)', () => {
+    const [cards, rest] = partitionCardTypes(nodeSetSnapshot(DEFAULT_BASE_NODES))
+    expect(rest).toEqual([
       'extended-text',
       'replace:text',
       'extended-heading',
@@ -90,21 +95,6 @@ describe('derived node sets match the pinned literals', () => {
       'replace:quote',
       'markdown',
       'aside',
-      'codeblock',
-      'horizontalrule',
-      'image',
-      'audio',
-      'video',
-      'callout',
-      'html',
-      'file',
-      'button',
-      'toggle',
-      'header',
-      'bookmark',
-      'gallery',
-      'math',
-      'footnotedefinition',
       'tk',
       'at-link',
       'at-link-search',
@@ -112,10 +102,12 @@ describe('derived node sets match the pinned literals', () => {
       'math-inline',
       'footnote-ref',
     ])
+    expect(cards).toEqual(CARD_NODE_TYPES)
   })
 
   it('@kobato/document/html/default-html-nodes DEFAULT_HTML_NODES', () => {
-    expect(nodeSetSnapshot(DEFAULT_HTML_NODES)).toEqual([
+    const [cards, rest] = partitionCardTypes(nodeSetSnapshot(DEFAULT_HTML_NODES))
+    expect(rest).toEqual([
       'heading',
       'link',
       'autolink',
@@ -130,21 +122,6 @@ describe('derived node sets match the pinned literals', () => {
       'replace:quote',
       'markdown',
       'aside',
-      'codeblock',
-      'horizontalrule',
-      'image',
-      'audio',
-      'video',
-      'callout',
-      'html',
-      'file',
-      'button',
-      'toggle',
-      'header',
-      'bookmark',
-      'gallery',
-      'math',
-      'footnotedefinition',
       'tk',
       'at-link',
       'at-link-search',
@@ -155,47 +132,20 @@ describe('derived node sets match the pinned literals', () => {
       'tablerow',
       'tablecell',
     ])
+    expect(cards).toEqual(CARD_NODE_TYPES)
   })
 
-  it('@kobato/document/markdown/round-trip MARKDOWN_NODES', () => {
-    expect(nodeSetSnapshot(MARKDOWN_NODES)).toEqual([
-      'heading',
-      'quote',
-      'list',
-      'listitem',
-      'link',
-      'table',
-      'tablerow',
-      'tablecell',
-      'codeblock',
-      'horizontalrule',
-      'image',
-      'audio',
-      'video',
-      'callout',
-      'html',
-      'file',
-      'button',
-      'toggle',
-      'bookmark',
-      'gallery',
-      'markdown',
-    ])
+  it('@kobato/document/markdown/round-trip MARKDOWN_NODES mounts every card with a markdown spec', () => {
+    const [cards, rest] = partitionCardTypes(nodeSetSnapshot(MARKDOWN_NODES))
+    expect(rest).toEqual(['heading', 'quote', 'list', 'listitem', 'link', 'table', 'tablerow', 'tablecell', 'markdown'])
+    expect(cards).toEqual(MARKDOWN_CARDS.map((card) => card.nodeType))
   })
 
-  it('@kobato/document/markdown/round-trip CARD_TRANSFORMERS (by card node type)', () => {
-    expect(transformerSnapshot(CARD_TRANSFORMERS)).toEqual([
-      'image',
-      'audio',
-      'video',
-      'callout',
-      'html',
-      'file',
-      'button',
-      'toggle',
-      'bookmark',
-      'gallery',
-      'markdown',
-    ])
+  it('@kobato/document/markdown/round-trip CARD_TRANSFORMERS covers exactly the cards that own a transformer', () => {
+    const [cards, rest] = partitionCardTypes(transformerSnapshot(CARD_TRANSFORMERS))
+    expect(rest).toEqual(['markdown'])
+    expect(cards, 'the transformer-owning cards are exactly the fence cards plus image, in declaration order').toEqual(
+      TRANSFORMER_CARD_NODE_TYPES,
+    )
   })
 })

@@ -19,7 +19,7 @@ export const fileDeclaration = checkedCardDeclaration({
       priority: 15,
       shortcut: '/file',
     },
-  ],
+  ] as const,
   insert: {},
   uploadType: 'file',
   toolbarLabel: 'file-upload',

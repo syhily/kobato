@@ -1,3 +1,5 @@
+import type { CardMenuLabelKeys } from '@kobato/document/nodes/cards/card-declaration'
+
 import { audioDeclaration } from '@kobato/document/nodes/cards/audio.declaration'
 import { bookmarkDeclaration } from '@kobato/document/nodes/cards/bookmark.declaration'
 import { buttonDeclaration } from '@kobato/document/nodes/cards/button.declaration'
@@ -35,3 +37,5 @@ export const CARD_DECLARATIONS = [
 ]
 
 export type CardNodeType = (typeof CARD_DECLARATIONS)[number]['nodeType']
+
+export type CardMenuLabelKey = CardMenuLabelKeys<typeof CARD_DECLARATIONS>

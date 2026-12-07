@@ -1,8 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { CARD_DECLARATIONS } from '@kobato/document/nodes/cards/index'
+import { CARD_DECLARATIONS, type CardMenuLabelKey } from '@kobato/document/nodes/cards/index'
 import { TABLE_MENU_COPY } from '@kobato/inkling/nodes/table/table-menu-copy'
 
-export interface InklingLabels {
+type InklingCardMenuLabelKey = CardMenuLabelKey | 'menu.table.label' | 'menu.table.desc'
+
+export type InklingCardMenuLabels = { [Key in InklingCardMenuLabelKey]: string }
+export interface InklingLabels extends InklingCardMenuLabels {
   'placeholder.editor': string
   'url.paste.placeholder': string
   'link.input.placeholder': string
@@ -34,40 +37,6 @@ export interface InklingLabels {
 
   'menu.section.primary': string
   'menu.section.snippets': string
-  'menu.image.label': string
-  'menu.image.desc': string
-  'menu.gif.label': string
-  'menu.gif.desc': string
-  'menu.html.label': string
-  'menu.html.desc': string
-  'menu.file.label': string
-  'menu.file.desc': string
-  'menu.gallery.label': string
-  'menu.gallery.desc': string
-  'menu.header.label': string
-  'menu.header.desc': string
-  'menu.bookmark.label': string
-  'menu.bookmark.desc': string
-  'menu.divider.label': string
-  'menu.divider.desc': string
-  'menu.toggle.label': string
-  'menu.toggle.desc': string
-  'menu.video.label': string
-  'menu.video.desc': string
-  'menu.button.label': string
-  'menu.button.desc': string
-  'menu.audio.label': string
-  'menu.audio.desc': string
-  'menu.callout.label': string
-  'menu.callout.desc': string
-  'menu.math.label': string
-  'menu.math.desc': string
-  'menu.codeblock.label': string
-  'menu.codeblock.desc': string
-  'menu.table.label': string
-  'menu.table.desc': string
-  'menu.imageLibrary.label': string
-  'menu.imageLibrary.desc': string
 
   'upload.image.desc': string
   'upload.gallery.desc': string
@@ -190,17 +159,7 @@ export interface InklingLabels {
   'alt.imageUploadProgress': string
 }
 
-type InklingMenuLabelKey = {
-  [Key in keyof InklingLabels]: Key extends `menu.${string}`
-    ? Key extends 'menu.section.primary' | 'menu.section.snippets'
-      ? never
-      : Key
-    : never
-}[keyof InklingLabels]
-
-type InklingMenuFallbackLabels = Pick<InklingLabels, InklingMenuLabelKey>
-
-function cardMenuFallbackLabels(): InklingMenuFallbackLabels {
+function cardMenuFallbackLabels(): InklingCardMenuLabels {
   const labels: Record<string, string> = {}
   for (const declaration of CARD_DECLARATIONS) {
     const menu = 'menu' in declaration ? declaration.menu : undefined
@@ -213,7 +172,7 @@ function cardMenuFallbackLabels(): InklingMenuFallbackLabels {
   }
   labels['menu.table.label'] = TABLE_MENU_COPY.label
   labels['menu.table.desc'] = TABLE_MENU_COPY.desc
-  return unsafeCast<InklingMenuFallbackLabels>(labels)
+  return unsafeCast<InklingCardMenuLabels>(labels)
 }
 
 export const DEFAULT_LABELS: InklingLabels = {

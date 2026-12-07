@@ -27,7 +27,7 @@ export const galleryDeclaration = checkedCardDeclaration({
       priority: 5,
       shortcut: '/gallery',
     },
-  ],
+  ] as const,
   insert: {},
   toolbarLabel: 'gallery',
   markdown: { kind: 'fence' },

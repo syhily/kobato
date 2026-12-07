@@ -19,7 +19,7 @@ export const audioDeclaration = checkedCardDeclaration({
       priority: 14,
       shortcut: '/audio',
     },
-  ],
+  ] as const,
   insert: { claimsMediaInsert: true },
   uploadType: 'audio',
   toolbarLabel: 'audio',

@@ -16,7 +16,7 @@ export const calloutDeclaration = checkedCardDeclaration({
       priority: 9,
       shortcut: '/callout',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   toolbarLabel: 'callout',
   markdown: { kind: 'fence' },

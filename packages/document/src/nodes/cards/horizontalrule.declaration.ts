@@ -15,7 +15,7 @@ export const horizontalRuleDeclaration = checkedCardDeclaration({
       priority: 2,
       shortcut: '/hr',
     },
-  ],
+  ] as const,
   toolbarLabel: 'horizontalrule',
   markdown: { kind: 'exempt' },
 } satisfies CardDeclaration<'horizontalrule', typeof BaseHorizontalRuleNode, readonly [], readonly []>)

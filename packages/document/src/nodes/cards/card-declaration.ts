@@ -160,8 +160,9 @@ type CheckedQueryParams<Entry, Dataset> = Entry extends { queryParams?: infer Qu
   : never
 export type CardMenuEntryCheck<Menu, Dataset extends Record<string, unknown>> = {
   [I in keyof Menu]: Menu[I] extends object
-    ? Omit<Menu[I], 'insertParams' | 'queryParams'> &
-        ('insertParams' extends keyof Menu[I] ? { insertParams?: CheckedInsertParams<Menu[I], Dataset> } : unknown) &
+    ? Omit<Menu[I], 'insertParams' | 'queryParams'> & {
+        [ExtraKey in Exclude<keyof Menu[I], keyof CardMenuEntrySpec<Dataset>>]: never
+      } & ('insertParams' extends keyof Menu[I] ? { insertParams?: CheckedInsertParams<Menu[I], Dataset> } : unknown) &
         ('queryParams' extends keyof Menu[I] ? { queryParams?: CheckedQueryParams<Menu[I], Dataset> } : unknown)
     : Menu[I]
 }
@@ -179,6 +180,22 @@ type DeclarationNestedEditors<D> = D extends { nestedEditors?: infer N }
 export type CardDeclarationMenuDataset<D> = D extends { baseNode: infer B extends CardBaseNodeClass }
   ? CardMenuDataset<B, DeclarationTransientProps<D>, DeclarationNestedEditors<D>>
   : never
+export type CardMenuEntryLabelKeys<Entry> = Entry extends { labelKey: infer LabelKey extends string }
+  ? Entry extends { desc: string }
+    ? `menu.${LabelKey}.label` | `menu.${LabelKey}.desc`
+    : `menu.${LabelKey}.label`
+  : never
+
+type DeclarationMenuEntries<Declaration> = Declaration extends { menu?: infer Menu }
+  ? NonNullable<Menu> extends readonly (infer Entries)[]
+    ? Entries
+    : never
+  : never
+
+export type CardMenuLabelKeys<Declarations extends readonly unknown[]> = CardMenuEntryLabelKeys<
+  DeclarationMenuEntries<Declarations[number]>
+>
+
 type CardDeclarationMenuCheck<D> = D extends { menu?: infer Menu }
   ? Menu extends readonly unknown[]
     ? { menu?: CardMenuEntryCheck<Menu, CardDeclarationMenuDataset<D>> }

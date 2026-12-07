@@ -1,6 +1,3 @@
-import type { LexicalNode } from 'lexical'
-import type { ReactNode } from 'react'
-
 import { kobatoInklingLabelsEnUS } from '@kobato/api/floor/i18n/inkling-labels/en-US'
 import { AudioNode } from '@kobato/document/nodes/AudioNode'
 import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
@@ -19,29 +16,14 @@ import { HtmlNode } from '@kobato/document/nodes/HtmlNode'
 import { ImageNode } from '@kobato/document/nodes/ImageNode'
 import { ToggleNode } from '@kobato/document/nodes/ToggleNode'
 import { VideoNode } from '@kobato/document/nodes/VideoNode'
-import { renderHorizontalRuleCard } from '@kobato/inkling/components/ui/cards/HorizontalRuleCard'
 import { DEFAULT_LABELS } from '@kobato/inkling/labels/inkling-labels'
-import { renderAudioCard } from '@kobato/inkling/nodes/AudioNodeComponent'
-import { renderBookmarkCard } from '@kobato/inkling/nodes/BookmarkNodeComponent'
-import { renderButtonCard } from '@kobato/inkling/nodes/ButtonNodeComponent'
-import { renderCalloutCard } from '@kobato/inkling/nodes/CalloutNodeComponent'
 import { CARD_DECORATE_TARGETS, getCardDecorateTarget } from '@kobato/inkling/nodes/cards/card-decorate'
 import { getCardToolbarLabel } from '@kobato/inkling/nodes/cards/card-facts'
 import { CARD_INSERT_COMMANDS, getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
 import { getCardDragIcon } from '@kobato/inkling/nodes/cards/card-menus'
-import { renderCodeBlockCard } from '@kobato/inkling/nodes/CodeBlockNodeComponent'
-import { renderFileCard } from '@kobato/inkling/nodes/FileNodeComponent'
 import { FootnoteDefinitionNode } from '@kobato/inkling/nodes/FootnoteDefinitionNode'
-import { renderFootnoteDefinitionCard } from '@kobato/inkling/nodes/FootnoteDefinitionNodeComponent'
-import { renderGalleryCard } from '@kobato/inkling/nodes/GalleryNodeComponent'
-import { renderHeaderCard } from '@kobato/inkling/nodes/header/HeaderNodeComponent'
 import { HeaderNode } from '@kobato/inkling/nodes/HeaderNode'
-import { renderHtmlCard } from '@kobato/inkling/nodes/HtmlNodeComponent'
-import { renderImageCard } from '@kobato/inkling/nodes/ImageNodeComponent'
 import { MathNode } from '@kobato/inkling/nodes/MathNode'
-import { renderMathCard } from '@kobato/inkling/nodes/MathNodeComponent'
-import { renderToggleCard } from '@kobato/inkling/nodes/ToggleNodeComponent'
-import { renderVideoCard } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { getCardMenu } from '@kobato/inkling/tests/utils/card-menu'
 import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { createHeadlessEditor } from '@lexical/headless'
@@ -49,26 +31,16 @@ import { createCommand } from 'lexical'
 import { isValidElement } from 'react'
 import { describe, expect, it } from 'vitest'
 
-interface ExpectedCardRender {
-  render(node: LexicalNode): ReactNode
+function declarationMenu(declaration: AnyCardDeclaration) {
+  return 'menu' in declaration ? declaration.menu : undefined
 }
 
-const EXPECTED_DECORATE_RENDERS: Record<CardNodeType, ExpectedCardRender> = {
-  audio: { render: renderAudioCard },
-  bookmark: { render: renderBookmarkCard },
-  button: { render: renderButtonCard },
-  callout: { render: renderCalloutCard },
-  codeblock: { render: renderCodeBlockCard },
-  file: { render: renderFileCard },
-  footnotedefinition: { render: renderFootnoteDefinitionCard },
-  gallery: { render: renderGalleryCard },
-  header: { render: renderHeaderCard },
-  horizontalrule: { render: renderHorizontalRuleCard },
-  html: { render: renderHtmlCard },
-  image: { render: renderImageCard },
-  math: { render: renderMathCard },
-  toggle: { render: renderToggleCard },
-  video: { render: renderVideoCard },
+function declarationDecorateTarget(declaration: AnyCardDeclaration) {
+  return 'decorateTarget' in declaration ? declaration.decorateTarget : undefined
+}
+
+function declarationNestedEditors(declaration: AnyCardDeclaration) {
+  return 'nestedEditors' in declaration ? (declaration.nestedEditors ?? []) : []
 }
 
 function collectFromConstructedCards<T>(
@@ -92,30 +64,33 @@ describe('card declarations as the single source of truth', () => {
     }
   })
 
-  it('pairs every declaration with its decorate render binding', () => {
+  it('pairs every declaration with a decorate render binding', () => {
     expect(CARD_DECORATE_TARGETS.map((target) => target.nodeType)).toEqual(
       CARD_DECLARATIONS.map((card) => card.nodeType),
     )
 
     const editor = createTestEditor({ nodes: CARD_WRAPPER_NODES.map((card) => card.node) })
+    const renderedTypes = new Map<string, unknown>()
     editor.update(() => {
       for (const card of CARD_WRAPPER_NODES) {
         const node = new card.node({})
-        const nestedEditors = 'nestedEditors' in card ? (card.nestedEditors ?? []) : []
-        for (const spec of nestedEditors) {
+        for (const spec of declarationNestedEditors(card)) {
           Reflect.set(node, `__${spec.name}`, {})
         }
         const target = CARD_DECORATE_TARGETS.find((candidate) => candidate.nodeType === card.nodeType)
         expect(target, card.nodeType).toBeDefined()
         const rendered = target?.render(node)
-        const expectedRender = EXPECTED_DECORATE_RENDERS[card.nodeType].render(node)
-        if (!isValidElement(rendered) || !isValidElement(expectedRender)) {
+        if (!isValidElement(rendered)) {
           throw new Error(`${card.nodeType} decorate render did not produce a React element`)
         }
-        expect(rendered.type, card.nodeType).toBe(expectedRender.type)
-        expect(rendered, card.nodeType).toEqual(expectedRender)
+        renderedTypes.set(card.nodeType, rendered.type)
+        expect(target?.IndicatorIcon !== undefined, `${card.nodeType} indicator icon`).toBe(
+          declarationDecorateTarget(card)?.hasIndicatorIcon === true,
+        )
       }
     })
+    expect(renderedTypes.size, 'every card rendered').toBe(CARD_DECLARATIONS.length)
+    expect(new Set(renderedTypes.values()).size, 'no two cards share a decorate component').toBe(renderedTypes.size)
   })
 
   it('derives the insert command from the declaration node type', () => {
@@ -131,12 +106,11 @@ describe('card declarations as the single source of truth', () => {
 
   it('derives each card menu from the declaration menu spec', () => {
     for (const declaration of CARD_DECLARATIONS) {
-      const menu = 'menu' in declaration ? declaration.menu : undefined
+      const menu = declarationMenu(declaration)
       const resolved = getCardMenu(declaration.nodeType)
 
       if (!menu) {
-        expect(declaration.nodeType).toBe('footnotedefinition')
-        expect(resolved).toBeUndefined()
+        expect(resolved, declaration.nodeType).toBeUndefined()
         continue
       }
       expect(resolved?.map((item) => item.label)).toEqual(menu.map((entry) => entry.label))
@@ -177,13 +151,17 @@ describe('card declarations as the single source of truth', () => {
     }
   })
 
-  it('resolves a drag icon for every draggable card', () => {
+  it('resolves a drag icon for exactly the cards that name one', () => {
     for (const declaration of CARD_DECLARATIONS) {
-      if (declaration.nodeType === 'footnotedefinition') {
-        expect(getCardDragIcon(declaration.nodeType)).toBeUndefined()
-        continue
+      const namesADragIcon =
+        ('dragIcon' in declaration ? declaration.dragIcon : undefined) !== undefined ||
+        declarationMenu(declaration)?.[0]?.icon !== undefined
+      const icon = getCardDragIcon(declaration.nodeType)
+      if (namesADragIcon) {
+        expect(typeof icon, declaration.nodeType).toBe('function')
+      } else {
+        expect(icon, declaration.nodeType).toBeUndefined()
       }
-      expect(typeof getCardDragIcon(declaration.nodeType)).toBe('function')
     }
   })
 

@@ -19,7 +19,7 @@ export const htmlDeclaration = checkedCardDeclaration({
       priority: 18,
       shortcut: '/html',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   toolbarLabel: 'html',
   markdown: { kind: 'fence' },

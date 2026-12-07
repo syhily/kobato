@@ -20,7 +20,7 @@ export const toggleDeclaration = checkedCardDeclaration({
       priority: 16,
       shortcut: '/toggle',
     },
-  ],
+  ] as const,
   insert: { openInEditMode: true },
   toolbarLabel: 'toggle',
   markdown: { kind: 'fence' },

@@ -58,7 +58,7 @@ export const imageDeclaration = checkedCardDeclaration({
       isHidden: ({ config }) => !config?.imageLibrary,
       shortcut: '/library',
     },
-  ],
+  ] as const,
   insert: { claimsMediaInsert: true },
   uploadType: 'image',
   toolbarLabel: 'image',
