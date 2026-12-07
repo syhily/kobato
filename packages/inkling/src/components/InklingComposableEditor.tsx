@@ -1,5 +1,6 @@
 import type { CorePluginEntry, CorePluginScope } from '@kobato/inkling/plugins/core-plugin-list'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+import type { InklingNestedEditorPluginProps } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { EditorState, SerializedEditorState } from 'lexical'
 
@@ -22,7 +23,6 @@ export interface InklingComposableEditorProps {
   cursorDidExitAtTop?: () => void
   children?: ReactNode
   placeholder?: ReactElement
-  singleParagraph?: boolean
   placeholderText?: string
   className?: string
   contentEditableClassName?: string
@@ -35,6 +35,7 @@ export interface InklingComposableEditorProps {
   dataTestId?: string
   alignment?: boolean
   focusMode?: boolean
+  nestedEditorProtocol?: InklingNestedEditorPluginProps
   corePlugins: readonly CorePluginEntry[]
 }
 
@@ -47,7 +48,6 @@ const InklingComposableEditor = ({
   cursorDidExitAtTop,
   children,
   placeholder,
-  singleParagraph,
   placeholderText,
   className = '',
   contentEditableClassName,
@@ -60,6 +60,7 @@ const InklingComposableEditor = ({
   dataTestId,
   alignment,
   focusMode,
+  nestedEditorProtocol,
   corePlugins,
 }: InklingComposableEditorProps) => {
   const { historyState, onChange: sharedOnChange } = useSharedEditorStateContext()
@@ -125,7 +126,7 @@ const InklingComposableEditor = ({
     isSnippetsEnabled,
     registerAPI,
     isDragReorderEnabled,
-    singleParagraph,
+    nestedEditorProtocol,
     onBlur,
     onFocus,
     isTKEnabled,

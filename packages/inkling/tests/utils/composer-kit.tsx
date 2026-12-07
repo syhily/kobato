@@ -31,6 +31,7 @@ export interface ComposerKitOptions {
   darkMode?: boolean
   hostIntegration?: HostIntegrationValueOptions
   children?: ReactNode
+  wrapper?: (tree: ReactNode) => ReactNode
   composer?: Partial<
     Omit<
       InklingComposerProps,
@@ -107,6 +108,7 @@ export async function renderInComposer({
   darkMode = false,
   hostIntegration = {},
   children = null,
+  wrapper,
   composer = {},
   editor: editorOptions = {},
 }: ComposerKitOptions = {}): Promise<ComposerKit> {
@@ -130,26 +132,29 @@ export async function renderInComposer({
 
   let mountedChildren: ReactNode = children
 
-  const buildTree = () => (
-    <InklingComposerBase
-      cardConfig={hostIntegrationValue.cardConfig}
-      darkMode={darkMode}
-      dragScrollContainerSelector={hostIntegrationValue.dragScrollContainerSelector}
-      fileUploader={hostIntegrationValue.fileUploader}
-      initialEditorState={initialEditorState}
-      nodes={nodes}
-      onError={composerOnError}
-      {...composer}
-    >
-      <EditorProbe
-        onCapture={(probeCaptured) => {
-          captured = probeCaptured
-        }}
-      />
-      <InklingEditor {...editorOptions} />
-      <ComposerHost>{mountedChildren}</ComposerHost>
-    </InklingComposerBase>
-  )
+  const buildTree = () => {
+    const tree = (
+      <InklingComposerBase
+        cardConfig={hostIntegrationValue.cardConfig}
+        darkMode={darkMode}
+        dragScrollContainerSelector={hostIntegrationValue.dragScrollContainerSelector}
+        fileUploader={hostIntegrationValue.fileUploader}
+        initialEditorState={initialEditorState}
+        nodes={nodes}
+        onError={composerOnError}
+        {...composer}
+      >
+        <EditorProbe
+          onCapture={(probeCaptured) => {
+            captured = probeCaptured
+          }}
+        />
+        <InklingEditor {...editorOptions} />
+        <ComposerHost>{mountedChildren}</ComposerHost>
+      </InklingComposerBase>
+    )
+    return wrapper ? wrapper(tree) : tree
+  }
 
   const view = render(buildTree())
 

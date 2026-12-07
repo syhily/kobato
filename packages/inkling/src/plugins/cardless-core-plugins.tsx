@@ -10,7 +10,6 @@ import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlug
 import { InklingEditorEventPlugin } from '@kobato/inkling/plugins/InklingEditorEventPlugin'
 import MarkdownPastePlugin from '@kobato/inkling/plugins/MarkdownPastePlugin'
 import MarkdownShortcutPlugin from '@kobato/inkling/plugins/MarkdownShortcutPlugin'
-import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable'
 import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin'
@@ -86,11 +85,6 @@ export const CARDLESS_CORE_PLUGINS: readonly CorePluginEntry[] = [
     key: 'external-control',
     when: (scope) => scope.registerAPI !== undefined,
     render: ({ registerAPI }) => (registerAPI ? <ExternalControlPlugin registerAPI={registerAPI} /> : null),
-  },
-  {
-    key: 'restrict-content',
-    when: (scope) => scope.singleParagraph === true,
-    render: () => <RestrictContentPlugin paragraphs={1} />,
   },
   {
     key: 'editor-event-blur',

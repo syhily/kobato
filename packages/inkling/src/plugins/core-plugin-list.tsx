@@ -1,5 +1,6 @@
 import type { HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
+import type { InklingNestedEditorPluginProps } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
 import type { Transformer } from '@lexical/markdown'
 import type { HistoryState } from '@lexical/react/LexicalHistoryPlugin'
 import type { EditorState } from 'lexical'
@@ -26,7 +27,7 @@ export interface CorePluginScope {
   isSnippetsEnabled: boolean
   registerAPI?: (api: ExternalControlAPI | null) => void
   isDragReorderEnabled: boolean
-  singleParagraph?: boolean
+  nestedEditorProtocol?: InklingNestedEditorPluginProps
   onBlur?: () => void
   onFocus?: () => void
   isTKEnabled?: boolean

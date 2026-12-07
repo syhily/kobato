@@ -7,7 +7,6 @@ import {
   useWordCountSelectionCallback,
 } from '@kobato/inkling/hooks/useWordCountCallback'
 import ReplacementStringsPlugin from '@kobato/inkling/plugins/ReplacementStringsPlugin'
-import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
 import WordCountPlugin from '@kobato/inkling/plugins/WordCountPlugin'
 import { useCollaborationContext } from '@lexical/react/LexicalCollaborationContext'
 import { LexicalNestedComposer, type LexicalNestedComposerProps } from '@lexical/react/LexicalNestedComposer'
@@ -63,7 +62,6 @@ const InklingNestedComposer = ({
           onSelectionChange={wordCountOnSelectionChange ?? undefined}
         />
       ) : null}
-      <TKPlugin />
       <ReplacementStringsPlugin />
       {children}
     </LexicalNestedComposer>

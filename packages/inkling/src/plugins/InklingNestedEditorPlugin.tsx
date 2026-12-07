@@ -13,18 +13,20 @@ import { mergeRegister, COMMAND_PRIORITY_LOW, KEY_ENTER_COMMAND } from 'lexical'
 import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 export type FocusNextTarget = { focus: (fn: () => void) => void; getRootElement: () => HTMLElement | null }
 
+export interface InklingNestedEditorPluginProps {
+  focusOnEdit?: boolean
+  focusNext?: FocusNextTarget | null
+  hasSettingsPanel?: boolean
+  defaultInklingEnterBehaviour?: boolean
+}
+
 function InklingNestedEditorPlugin({
   focusOnEdit,
   focusNext,
   hasSettingsPanel,
 
   defaultInklingEnterBehaviour = false,
-}: {
-  focusOnEdit?: boolean
-  focusNext?: FocusNextTarget | null
-  hasSettingsPanel?: boolean
-  defaultInklingEnterBehaviour?: boolean
-}) {
+}: InklingNestedEditorPluginProps) {
   const [editor] = useLexicalComposerContext()
   const { nodeKey: parentCardNodeKey } = useContext(CardContext)
   const isParentCardEditing = useCardIsEditing(parentCardNodeKey)

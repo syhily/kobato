@@ -3,14 +3,12 @@ import InklingComposableEditor from '@kobato/inkling/components/InklingComposabl
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import CardContext from '@kobato/inkling/context/CardContext'
 import { useCardIsSelected } from '@kobato/inkling/context/CardSelectionStoreContext'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import {
   registerCaptionArrowHandoff,
   registerCaptionTypeToFocus,
   registerNestedEnterHandoff,
 } from '@kobato/inkling/plugins/behaviour/nested-editor-protocol'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
+import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import {
@@ -87,18 +85,16 @@ const InklingCaptionEditor = ({
 }: InklingCaptionEditorProps) => {
   const [parentEditor] = useLexicalComposerContext()
 
-  const { isEmojiEnabled } = useContext(InklingUiPrefsContext)
   return (
     <InklingNestedComposer initialEditor={captionEditor} initialEditorState={captionEditorInitialState}>
       <InklingComposableEditor
         className={className}
-        corePlugins={CARDLESS_CORE_PLUGINS}
+        corePlugins={NESTED_CORE_PLUGINS}
         markdownTransformers={MINIMAL_TRANSFORMERS}
         placeholder={<Placeholder text={placeholderText} />}
       >
         <CaptionPlugin parentEditor={parentEditor} />
         <RestrictContentPlugin paragraphs={paragraphs} />
-        {isEmojiEnabled !== false && <EmojiPickerPlugin />}
       </InklingComposableEditor>
     </InklingNestedComposer>
   )

@@ -108,6 +108,11 @@ function renderEmojiMenu(
   )
 }
 
+export function GatedEmojiPickerPlugin() {
+  const { isEmojiEnabled } = useContext(InklingUiPrefsContext)
+  return isEmojiEnabled !== false ? <EmojiPickerPlugin /> : null
+}
+
 export function EmojiPickerPlugin() {
   const [editor] = useLexicalComposerContext()
   const { emojiLocale } = useContext(InklingUiPrefsContext)

@@ -26,9 +26,6 @@ vi.mock('@kobato/inkling/plugins/WordCountPlugin', () => ({
   WordCountPlugin: vi.fn(() => null),
   default: vi.fn(() => null),
 }))
-vi.mock('@kobato/inkling/plugins/TKPlugin', () => ({
-  default: () => null,
-}))
 vi.mock('@kobato/inkling/plugins/ReplacementStringsPlugin', () => ({
   default: () => null,
 }))

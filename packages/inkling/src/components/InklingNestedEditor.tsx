@@ -3,13 +3,11 @@ import type { EditorThemeClasses, InitialEditorStateType, LexicalEditor } from '
 import { BASIC_TRANSFORMERS, MINIMAL_TRANSFORMERS } from '@kobato/document/markdown/transformers-core'
 import InklingComposableEditor from '@kobato/inkling/components/InklingComposableEditor'
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
-import InklingUiPrefsContext from '@kobato/inkling/context/InklingUiPrefsContext'
 import { type HiddenFormat } from '@kobato/inkling/plugins/behaviour/format-toolbar'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
-import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
-import InklingNestedEditorPlugin, { type FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
+import { type FocusNextTarget } from '@kobato/inkling/plugins/InklingNestedEditorPlugin'
+import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import RestrictContentPlugin from '@kobato/inkling/plugins/RestrictContentPlugin'
-import { type ReactNode, useContext } from 'react'
+import { type ReactNode } from 'react'
 
 const Placeholder = ({ text = 'Type here', className = '' }) => {
   return (
@@ -57,7 +55,6 @@ const InklingNestedEditor = ({
   children,
 }: InklingNestedEditorProps) => {
   const markdownTransformers = nodes === 'minimal' ? MINIMAL_TRANSFORMERS : BASIC_TRANSFORMERS
-  const { isEmojiEnabled } = useContext(InklingUiPrefsContext)
 
   return (
     <InklingNestedComposer
@@ -67,27 +64,23 @@ const InklingNestedEditor = ({
     >
       <InklingComposableEditor
         className={textClassName}
-        corePlugins={CARDLESS_CORE_PLUGINS}
+        corePlugins={NESTED_CORE_PLUGINS}
         dataTestId={dataTestId}
         hiddenFormats={hiddenFormats}
         inheritStyles={true}
         isDragEnabled={false}
         markdownTransformers={markdownTransformers}
+        nestedEditorProtocol={{
+          defaultInklingEnterBehaviour,
+          focusNext,
+          focusOnEdit: focusOnMount,
+          hasSettingsPanel,
+        }}
         placeholder={<Placeholder className={placeholderClassName} text={placeholderText} />}
         useDefaultClasses={useDefaultClasses}
       >
         {singleParagraph && <RestrictContentPlugin paragraphs={1} />}
-
         {children}
-
-        <InklingNestedEditorPlugin
-          focusOnEdit={focusOnMount}
-          defaultInklingEnterBehaviour={defaultInklingEnterBehaviour}
-          focusNext={focusNext}
-          hasSettingsPanel={hasSettingsPanel}
-        />
-
-        {isEmojiEnabled !== false && <EmojiPickerPlugin />}
       </InklingComposableEditor>
     </InklingNestedComposer>
   )

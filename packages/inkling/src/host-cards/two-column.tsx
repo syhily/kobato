@@ -16,7 +16,7 @@ import InklingComposableEditor from '@kobato/inkling/components/InklingComposabl
 import InklingNestedComposer from '@kobato/inkling/components/InklingNestedComposer'
 import { inklingHostCardMatches } from '@kobato/inkling/host-cards/menu-matches'
 import EDITOR_BASE_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import { useInklingI18n } from '@kobato/sdk/context/InklingHostContext'
 import { Columns2Icon } from 'lucide-react'
 
@@ -61,7 +61,7 @@ function TwoColumnPane({
     <TwoColumnPaneView side={side}>
       <InklingNestedComposer initialEditor={editor} initialEditorState={initialState}>
         <InklingComposableEditor
-          corePlugins={CARDLESS_CORE_PLUGINS}
+          corePlugins={NESTED_CORE_PLUGINS}
           inheritStyles={true}
           isDragEnabled={false}
           markdownTransformers={BASIC_TRANSFORMERS}

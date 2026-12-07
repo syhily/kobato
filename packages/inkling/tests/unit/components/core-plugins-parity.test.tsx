@@ -32,7 +32,6 @@ const PRE_CHANGE_CORE_PLUGIN_KEYS = [
   'card-picker-host',
   'external-control',
   'drag-drop-reorder',
-  'restrict-content',
   'editor-event-blur',
   'editor-event-focus',
   'markdown-paste',

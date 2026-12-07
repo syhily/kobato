@@ -4,7 +4,7 @@ import AtLinkPlugin from '@kobato/inkling/plugins/AtLinkPlugin'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
 import { CardMenuPlugin } from '@kobato/inkling/plugins/CardMenuPlugin'
 import EmEnDashPlugin from '@kobato/inkling/plugins/EmEnDashPlugin'
-import { EmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
+import { GatedEmojiPickerPlugin } from '@kobato/inkling/plugins/EmojiPickerPlugin'
 import FootnotePlugin from '@kobato/inkling/plugins/FootnotePlugin'
 import HorizontalRulePlugin from '@kobato/inkling/plugins/HorizontalRulePlugin'
 import InklingSelectorPlugin from '@kobato/inkling/plugins/InklingSelectorPlugin'
@@ -23,7 +23,7 @@ export const DEFAULT_FEATURE_PLUGINS: readonly FeaturePluginEntry[] = [
   { key: 'card-menu', Component: CardMenuPlugin },
   { key: 'snippet', Component: InklingSnippetPlugin },
   { key: 'selector', Component: InklingSelectorPlugin },
-  { key: 'emoji-picker', Component: EmojiPickerPlugin },
+  { key: 'emoji-picker', Component: GatedEmojiPickerPlugin },
   { key: 'at-link', Component: AtLinkPlugin },
   { key: 'em-en-dash', Component: EmEnDashPlugin },
   { key: 'typography', Component: TypographyPlugin },

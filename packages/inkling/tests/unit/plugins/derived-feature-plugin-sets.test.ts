@@ -1,6 +1,7 @@
 import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { DEFAULT_FEATURE_PLUGINS } from '@kobato/inkling/plugins/DefaultFeaturePlugins'
+import { NESTED_CORE_PLUGINS } from '@kobato/inkling/plugins/nested-core-plugins'
 import { describe, expect, it } from 'vitest'
 
 describe('default feature plugin set', () => {
@@ -40,6 +41,22 @@ describe('cardless core plugin set', () => {
 
   it('assigns every entry a unique render key', () => {
     const keys = CARDLESS_CORE_PLUGINS.map((entry) => entry.key)
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+})
+
+describe('nested core plugin set', () => {
+  const NESTED_ONLY_KEYS = ['nested-editor-protocol', 'emoji-picker']
+
+  it('is the cardless set plus the nested-only entries, order preserved', () => {
+    expect(NESTED_CORE_PLUGINS.map((entry) => entry.key)).toEqual([
+      ...CARDLESS_CORE_PLUGINS.map((entry) => entry.key),
+      ...NESTED_ONLY_KEYS,
+    ])
+  })
+
+  it('assigns every entry a unique render key', () => {
+    const keys = NESTED_CORE_PLUGINS.map((entry) => entry.key)
     expect(new Set(keys).size).toBe(keys.length)
   })
 })
