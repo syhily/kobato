@@ -4,6 +4,8 @@ import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage
 import { isStorageMigrationInFlightPhase } from '@kobato/api/contracts/admin/storage'
 import { formatBytes, formatDuration } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2Icon } from 'lucide-react'
 import { Link } from 'react-router'
@@ -12,8 +14,6 @@ import { toast } from 'sonner'
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/ui/design/components/card'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import {
   MIGRATION_PHASE_META,
   RUN_STATUS_META,

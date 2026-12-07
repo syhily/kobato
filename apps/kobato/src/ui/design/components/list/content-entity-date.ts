@@ -1,8 +1,7 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { formatDate } from '@kobato/api/floor/settings/format'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 interface ContentEntityDateOptions {
   published: boolean

@@ -3,6 +3,7 @@ import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { publishLocaleChange } from '@kobato/sdk/document/locale-sync'
+import { LocaleSyncProvider } from '@kobato/sdk/document/LocaleSyncProvider'
 import { mergeSectionPatch } from '@kobato/server/domains/settings/services/merge-section-patch'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 // @vitest-environment happy-dom
@@ -18,7 +19,6 @@ import {
 } from '@tests/utils/stub-settings-update'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { LocaleSyncProvider } from '@/ui/design/lib/LocaleSyncProvider'
 import { GeneralForm } from '@/ui/settings/general/GeneralForm'
 import { SettingsFlushProvider } from '@/ui/settings/shell/SettingsFlushProvider'
 import { SettingsPanel } from '@/ui/settings/shell/SettingsPanel'

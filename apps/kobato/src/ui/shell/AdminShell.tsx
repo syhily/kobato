@@ -1,9 +1,9 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { type ReactNode, type RefObject, createContext, use, useEffect, useMemo, useRef, useState } from 'react'
 
 import { SidebarInset, SidebarProvider } from '@/ui/design/components/sidebar'
 import { Toaster } from '@/ui/design/components/sonner'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { AdminMusicPlayerBar } from '@/ui/music/player/AdminMusicPlayerBar'
 import { AdminMusicPlayerFloat } from '@/ui/music/player/AdminMusicPlayerFloat'
 import { MusicPlayerProvider } from '@/ui/music/player/music-player-context'

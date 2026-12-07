@@ -5,11 +5,11 @@ import type { RumClientIdentity } from '@kobato/api/floor/settings/sections/obse
 import type { ObservabilitySettings } from '@kobato/api/floor/settings/types'
 
 import { formatDateTime } from '@kobato/api/floor/settings/format'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Controller, useWatch, type UseFormReturn } from 'react-hook-form'
 
 import { FieldLabel } from '@/ui/design/components/field'
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

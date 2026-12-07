@@ -1,10 +1,10 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 
 import type { FilterPillBarProps } from '@/ui/design/components/filter-bar/types'
 
 import { FilterAddButton } from '@/ui/design/components/filter-bar/add-button'
 import { FilterPill } from '@/ui/design/components/filter-bar/pill'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function FilterPillBar<K extends string>({
   fields,

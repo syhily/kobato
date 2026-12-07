@@ -1,11 +1,11 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
 import { idFromString } from '@kobato/api/floor/utils/id'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Link } from 'react-router'
 
 import { AnalyticsDashboard, type AnalyticsDashboardData } from '@/ui/analytics/AnalyticsDashboard'
 import { type AnalyticsState } from '@/ui/analytics/use-analytics-state'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function PostAnalyticsHeader({ post }: { post: AdminPostDto }) {
   const { t } = useI18n()

@@ -2,11 +2,11 @@ import type { LexicalEditorState, LexicalNodeJson } from '@kobato/api/floor/lexi
 
 import { lexicalNodeTextContent } from '@kobato/api/floor/lexical/walk'
 import { lexicalNodeFingerprint } from '@kobato/document/headless/equivalence'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { diff_match_patch } from 'diff-match-patch'
 
 import { Badge } from '@/ui/design/components/badge'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface DiffEntry {
   key: string

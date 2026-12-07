@@ -4,12 +4,12 @@ import type { CacheSettings } from '@kobato/api/floor/settings/types'
 
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Trash2Icon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { BucketCard } from '@/ui/settings/cache/BucketCard'
 import { type ClearStatus, idleClearStatus } from '@/ui/settings/cache/cache-status'
 import { CacheStatusLine } from '@/ui/settings/cache/CacheStatusLine'

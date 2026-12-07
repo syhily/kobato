@@ -11,6 +11,7 @@ import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { PencilIcon } from 'lucide-react'
 import { type FocusEvent, type SyntheticEvent, useRef, useState } from 'react'
@@ -20,7 +21,6 @@ import { useCommentGuest } from '@/ui/comments/use-comment-guest'
 import { Button } from '@/ui/design/components/Button'
 import { Input } from '@/ui/design/components/Input'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 export interface CommentReplyFormProps {
   commentKey: string
   user?: CommentFormUser

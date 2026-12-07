@@ -12,11 +12,9 @@ const SOURCE_ROOTS = [
 
 const MOTION_IMPORTERS = [
   'apps/kobato/src/root.tsx',
-  'apps/kobato/src/ui/design/components/document-shell/DocumentProviders.tsx',
-  'apps/kobato/src/ui/design/lib/motion-elements.ts',
   'apps/sayaka/src/root.tsx',
-  'apps/sayaka/src/ui/document/DocumentProviders.tsx',
-  'apps/sayaka/src/ui/design/lib/motion-elements.ts',
+  'packages/sdk/src/document/DocumentProviders.tsx',
+  'packages/sdk/src/document/motion-elements.ts',
 ]
 
 const VIEW_TRANSITION_SEAMS = ['packages/sdk/src/document/view-transition.ts']

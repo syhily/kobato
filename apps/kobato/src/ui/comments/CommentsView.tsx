@@ -2,6 +2,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 
 import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
@@ -17,7 +18,6 @@ import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfini
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { useListPage } from '@/ui/design/lib/use-list-page'
 

@@ -3,12 +3,11 @@ import type { SettingsSectionPatch } from '@kobato/api/floor/settings/types'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 export type SettingsCommitResult = { ok: true; section: unknown } | { ok: false }
 

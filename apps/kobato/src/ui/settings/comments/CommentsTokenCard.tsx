@@ -1,6 +1,7 @@
 import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/comments'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { type CommentsFormProps } from '@/ui/settings/comments/model'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

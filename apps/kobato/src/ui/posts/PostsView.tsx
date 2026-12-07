@@ -1,4 +1,5 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -11,7 +12,6 @@ import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useListPage } from '@/ui/design/lib/use-list-page'
 import { buildPostFilterFields, postFilterCodec } from '@/ui/posts/filter-fields'
 import { PostRow } from '@/ui/posts/PostRow'

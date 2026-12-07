@@ -1,9 +1,9 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQuery } from '@tanstack/react-query'
 
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { GROUP_META, GROUP_ORDER, TASK_CAPABILITIES } from '@/ui/jobs/meta'
 import { TaskCard } from '@/ui/jobs/TaskCard'
 

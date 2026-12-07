@@ -4,6 +4,7 @@ import type { DatadogRum, RumInitConfiguration } from '@openobserve/browser-rum-
 import { createRumIntakeProxyUrl } from '@kobato/api/client/rum-intake'
 import { RUM_RELAY_CLIENT_TOKEN } from '@kobato/api/floor/settings/telemetry/rum'
 import { orpc } from '@kobato/sdk/browser/client'
+import { getLogger } from '@kobato/sdk/document/logger'
 
 import type { RumBudgetSnapshot, RumBudgetStore } from '@/rum/rum-budget'
 import type { RumRouteContext } from '@/rum/rum-route'
@@ -11,7 +12,6 @@ import type { RumRouteContext } from '@/rum/rum-route'
 import { APP_VERSION } from '@/rum/app-identity'
 import { createRumEventPolicy } from '@/rum/rum-sanitizer'
 import { isSelfTelemetryRumUrl, isTraceableRumUrl } from '@/rum/rum-url-policy'
-import { getLogger } from '@/ui/design/lib/logger'
 
 const log = getLogger('rum')
 

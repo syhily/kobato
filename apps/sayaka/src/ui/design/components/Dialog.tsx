@@ -2,10 +2,10 @@ import type { ComponentProps } from 'react'
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 function Dialog({ ...props }: ComponentProps<typeof BaseDialog.Root>) {
   return <BaseDialog.Root data-slot="dialog" {...props} />

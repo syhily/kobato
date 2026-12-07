@@ -1,9 +1,9 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CheckIcon, Loader2Icon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export type RestoreStep = 'uploading' | 'decrypting' | 'extracting' | 'switching' | 'restarting'
 

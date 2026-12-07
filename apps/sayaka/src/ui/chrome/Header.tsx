@@ -8,6 +8,8 @@ import {
   useSiteIdentity,
   useSocialsSettings,
 } from '@kobato/sdk/document/blog-settings-context'
+import { SOCIAL_NETWORK_ICONS } from '@kobato/sdk/document/brand'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { safeRel } from '@kobato/sdk/document/link'
 import { MenuIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -18,9 +20,7 @@ import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
 import { BrandLogo } from '@/ui/design/components/BrandLogo'
 import { Button } from '@/ui/design/components/Button'
 import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
-import { SOCIAL_NETWORK_ICONS } from '@/ui/design/icons/brand'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { SearchIconButton } from '@/ui/Search'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 

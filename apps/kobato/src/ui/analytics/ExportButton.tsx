@@ -1,11 +1,11 @@
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { DownloadIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { buildAnalyticsInput, type AnalyticsScope, type AnalyticsState } from '@/ui/analytics/use-analytics-state'
 import { Button } from '@/ui/design/components/button'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface ExportButtonProps {
   state: AnalyticsState

@@ -2,10 +2,9 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { ReactNode } from 'react'
 
+import { getLogger } from '@kobato/sdk/document/logger'
 import { createContext, useCallback, useContext } from 'react'
 import { IntlContext, IntlProvider } from 'react-intl'
-
-import { getLogger } from '@/ui/design/lib/logger'
 
 const log = getLogger('i18n')
 

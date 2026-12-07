@@ -1,16 +1,16 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { ReactNode } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 import type { AdminInfiniteListSource, AdminListPageShape } from '@/ui/design/lib/use-admin-infinite-list'
 
 import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 

@@ -1,9 +1,9 @@
 import { subscribeChunkReload } from '@kobato/sdk/document/chunk-reload'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useEffect, useState } from 'react'
 
 import { BrandLogo } from '@/ui/design/components/BrandLogo'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 export function ChunkReloadOverlay() {
   const [pending, setPending] = useState(false)

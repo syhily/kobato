@@ -1,5 +1,6 @@
 import type { MyCommentsStatus } from '@kobato/api/contracts/account/comments'
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -8,7 +9,6 @@ import { FileTextIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterOptionItem, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import {

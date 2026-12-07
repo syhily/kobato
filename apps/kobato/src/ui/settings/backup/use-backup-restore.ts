@@ -1,17 +1,17 @@
 import type { RestoreProgressDto } from '@kobato/api/contracts/admin/backup'
+import type { ToastTranslator } from '@kobato/sdk/document/toast-api-error'
 
 import { extractApiErrorMessage } from '@kobato/api/client/error'
 import { decodeKobatoRpcResponse, serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import type { ToastTranslator } from '@/ui/design/lib/toast-api-error'
 import type { RestoreStep } from '@/ui/settings/backup/RestoreProgressPanel'
 
 import { isOrpcError } from '@/lib/orpc-error'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 import { waitForReady } from '@/ui/shared/wait-for-ready'
 
 const PROGRESS_POLL_MS = 500

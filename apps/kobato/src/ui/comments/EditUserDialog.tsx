@@ -3,6 +3,8 @@ import type { AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
 import { idStr } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -19,8 +21,6 @@ import {
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 
 const DEFAULT_BADGE_TEXT_COLOR = '#ffffff'

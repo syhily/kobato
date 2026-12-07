@@ -1,5 +1,6 @@
 import { idFromString } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Link } from 'react-router'
 
 import { isOrpcErrorWithCode } from '@/lib/orpc-error'
@@ -8,7 +9,6 @@ import { notFound } from '@/lib/route-status'
 import { titleMeta } from '@/seo/title-meta'
 import { PostAnalyticsHeader, PostAnalyticsView } from '@/ui/analytics/PostAnalyticsView'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/analytics'
 

@@ -5,12 +5,12 @@ import type { ReactNode } from 'react'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
 import { useSidebarSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useDocumentClock } from '@kobato/sdk/document/use-document-clock'
 import { Link } from 'react-router'
 
 import { Tooltip } from '@/ui/design/components/Tooltip'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
-import { useDocumentClock } from '@/ui/document/use-document-clock'
 import { SearchBar } from '@/ui/Search'
 
 const sidebarInnerClass = cn('mb-7 px-7 py-8', 'bg-canvas shadow-card', 'xl:sticky xl:top-7.5')

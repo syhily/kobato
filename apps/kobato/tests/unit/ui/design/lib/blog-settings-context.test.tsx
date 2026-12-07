@@ -4,13 +4,12 @@ import type { ReactNode } from 'react'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { useFontsSettings, useFontsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
 import { renderHook } from '@testing-library/react'
 import { documentFactsFor } from '@tests/utils/document-facts'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
-
-import { DocumentProviders } from '@/ui/design/components/document-shell/DocumentProviders'
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 
 const FONTS: FontsSettings = {
   og: { family: 'NotoSansCJK' },

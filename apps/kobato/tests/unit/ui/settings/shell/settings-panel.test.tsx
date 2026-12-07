@@ -6,7 +6,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 
 const logWarn = vi.hoisted(() => vi.fn())
 
-const loggerMod = await import('@/ui/design/lib/logger')
+const loggerMod = await import('@kobato/sdk/document/logger')
 vi.spyOn(loggerMod, 'getLogger').mockImplementation(
   unsafeCast<typeof loggerMod.getLogger>(() => ({
     debug: vi.fn(),

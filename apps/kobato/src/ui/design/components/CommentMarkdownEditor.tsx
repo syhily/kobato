@@ -6,6 +6,8 @@ import {
   MARKDOWN_ACTIONS,
   type MarkdownAction,
 } from '@kobato/sdk/document/comment-markdown-insert'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useCommentPreview } from '@kobato/sdk/document/use-comment-preview'
 import {
   BoldIcon,
@@ -26,8 +28,6 @@ import { Skeleton } from '@/ui/design/components/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
 import { Textarea } from '@/ui/design/components/textarea'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 const TOOLBAR_ITEMS: Record<MarkdownAction, { icon: LucideIcon; labelId: UiMessageId }> = {
   bold: { icon: BoldIcon, labelId: 'public.comments.toolbarBold' },

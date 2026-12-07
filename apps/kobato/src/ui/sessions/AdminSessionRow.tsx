@@ -4,6 +4,7 @@ import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { LogOutIcon, MonitorIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -11,7 +12,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avat
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { maskIp } from '@/ui/design/lib/mask'
 
 const DATE_FORMAT = 'yyyy-LL-dd HH:mm'

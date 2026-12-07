@@ -2,6 +2,7 @@ import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/imag
 
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
+import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { RotateCwIcon, SaveIcon, UploadIcon, XIcon } from 'lucide-react'
 import {
   type SubmitEventHandler,
@@ -27,7 +28,6 @@ import {
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { type I18nValue, useI18n } from '@/ui/design/lib/I18nProvider'
 const ImageEditorCanvas = lazy(() =>
   import('@/ui/design/components/image-edit/ImageEditorCanvas').then((m) => ({
     default: m.ImageEditorCanvas,

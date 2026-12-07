@@ -1,12 +1,11 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { InfiniteOptionsOut } from '@orpc/tanstack-query'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef } from 'react'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 export interface AdminListPageShape {
   hasMore: boolean

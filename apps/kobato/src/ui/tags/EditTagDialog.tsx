@@ -3,6 +3,7 @@ import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -20,7 +21,6 @@ import {
 import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface EditTagDialogProps {
   tag: AdminTagDto | null | undefined

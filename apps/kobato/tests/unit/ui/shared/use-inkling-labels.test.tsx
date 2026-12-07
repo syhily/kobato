@@ -2,11 +2,11 @@
 
 import { kobatoInklingLabelsZhCN } from '@kobato/api/floor/i18n/inkling-labels/zh-CN'
 import { kobatoInklingLabelsZhTW } from '@kobato/api/floor/i18n/inkling-labels/zh-TW'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { render } from '@testing-library/react'
 import { documentFactsFor } from '@tests/utils/document-facts'
 import { describe, expect, it } from 'vitest'
 
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 import { useKobatoInklingLabels } from '@/ui/shared/use-inkling-labels'
 
 function readLabels(labels: Record<string, string> | undefined) {

@@ -1,4 +1,5 @@
 import { MIN_PASSWORD_LENGTH } from '@kobato/api/floor/auth/security'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ArrowRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Form } from 'react-router'
@@ -7,7 +8,6 @@ import { PasswordToggle } from '@/ui/auth/PasswordToggle'
 import { Button } from '@/ui/design/components/button'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface ResetPasswordFormProps {
   action?: string

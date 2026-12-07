@@ -7,7 +7,11 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { setCsrfToken } from '@kobato/sdk/browser/client'
 import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { configureLogger } from '@kobato/sdk/document/logger'
 import { defaultTransition } from '@kobato/sdk/document/motion'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import { type ReactNode, useLayoutEffect, useMemo, useState } from 'react'
@@ -18,15 +22,14 @@ import { useChunkErrorRecovery, useReloadOnChunkError } from '@/document/use-chu
 import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
 import { loadRootBootstrap } from '@/lib/root-bootstrap'
 import { BrandLogo } from '@/ui/design/components/BrandLogo'
-import { DocumentProviders } from '@/ui/design/components/document-shell/DocumentProviders'
 import { DocumentShell } from '@/ui/design/components/document-shell/DocumentShell'
 import { Skeleton } from '@/ui/design/components/skeleton'
-import { I18nProvider } from '@/ui/design/lib/I18nProvider'
-import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 import '@/styles/admin.css'
 import { AdminErrorFallback } from '@/ui/shell/AdminErrorFallback'
 
 import type { Route } from './+types/root'
+
+configureLogger(import.meta.env.PROD ? 'info' : 'debug')
 
 export function meta({ loaderData, matches }: Route.MetaArgs) {
   return routeMeta(

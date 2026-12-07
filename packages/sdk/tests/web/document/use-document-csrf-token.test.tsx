@@ -1,12 +1,10 @@
-// @vitest-environment happy-dom
 import type { ReactNode } from 'react'
 
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { useDocumentCsrfToken } from '@kobato/sdk/document/use-document-csrf-token'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { renderHook } from '@testing-library/react'
-import { documentFactsFor } from '@tests/utils/document-facts'
 import { describe, expect, it } from 'vitest'
-
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
-import { useDocumentCsrfToken } from '@/ui/design/lib/use-document-csrf-token'
 
 function readToken(csrfToken: string | undefined) {
   return renderHook(() => useDocumentCsrfToken(), {

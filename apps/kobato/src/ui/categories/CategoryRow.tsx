@@ -1,5 +1,6 @@
 import type { AdminCategoryDto } from '@kobato/api/contracts/admin/categories'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ExternalLinkIcon, GripVerticalIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { Fragment, memo } from 'react'
 import { Link } from 'react-router'
@@ -8,7 +9,6 @@ import { Image } from '@/ui/design/components/Image'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { Tooltip } from '@/ui/design/components/tooltip'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useSortableRow } from '@/ui/design/lib/sortable'
 
 interface CategoryRowProps {

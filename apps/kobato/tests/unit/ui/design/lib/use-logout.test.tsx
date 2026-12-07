@@ -1,16 +1,15 @@
 // @vitest-environment happy-dom
 
+import type { DocumentFacts } from '@kobato/sdk/document/document-facts-context'
 import type { ReactNode } from 'react'
 
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { ORPCError } from '@orpc/server'
 import { renderHook } from '@testing-library/react'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { DocumentFacts } from '@/ui/design/lib/document-facts-context'
-
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 import { useLogout } from '@/ui/design/lib/use-logout'
 
 const assignMock = vi.fn()

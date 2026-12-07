@@ -1,20 +1,21 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
-import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 // @vitest-environment happy-dom
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { wrapWithI18n } from '@tests/utils/i18n-render'
-import { useEffect, useState } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { LocaleSyncFlushHost } from '@/ui/design/lib/LocaleSyncProvider'
+import type { LocaleSyncFlushHost } from '@kobato/sdk/document/LocaleSyncProvider'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
+import { publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
 import {
   LocaleSyncProvider,
   useLocaleSyncHostRegistration,
   useLocaleSyncPublish,
-} from '@/ui/design/lib/LocaleSyncProvider'
+} from '@kobato/sdk/document/LocaleSyncProvider'
+import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useEffect, useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const reload = vi.fn()
 
@@ -64,14 +65,13 @@ function renderDocument(
 ) {
   const locale = options.locale ?? 'zh-CN'
   return render(
-    wrapWithI18n(
+    <I18nProvider locale={locale} messages={locale === 'en-US' ? uiMessagesEnUS : uiMessagesZhCN}>
       <LocaleSyncProvider locale={locale} revision={options.revision ?? 'rev-1'}>
         {options.host ? <RegisterHost host={options.host} /> : null}
         {options.editor ? <UnsavedEditor /> : null}
         <PublishProbe />
-      </LocaleSyncProvider>,
-      { locale },
-    ),
+      </LocaleSyncProvider>
+    </I18nProvider>,
   )
 }
 

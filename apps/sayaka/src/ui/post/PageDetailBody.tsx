@@ -4,11 +4,11 @@ import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { InklingHostBridge } from '@kobato/sdk/document/InklingHostBridge'
 import { type ReactNode, useRef } from 'react'
 
 import { Footer } from '@/ui/chrome/Footer'
 import { Image } from '@/ui/design/components/Image'
-import { InklingHostBridge } from '@/ui/document/InklingHostBridge'
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
 import { useCodeCopyButtons } from '@/ui/post/use-code-copy-buttons'
 import { useFootnotePreviews } from '@/ui/post/use-footnote-previews'

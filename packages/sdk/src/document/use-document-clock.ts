@@ -1,6 +1,5 @@
+import { useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
 import { useEffect, useState } from 'react'
-
-import { useDocumentFacts } from '@/ui/document/document-facts-context'
 
 const REFRESH_MS = 60_000
 

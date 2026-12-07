@@ -1,10 +1,10 @@
 import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/types'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Controller } from 'react-hook-form'
 
 import { FieldLabel } from '@/ui/design/components/field'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SortableDragHandle, useSortableRow } from '@/ui/design/lib/sortable'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingsInput } from '@/ui/settings/shell/SettingsInput'

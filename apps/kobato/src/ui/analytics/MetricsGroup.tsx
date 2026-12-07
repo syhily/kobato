@@ -1,13 +1,13 @@
 import type { MetricGroup, MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
 
 import { METRIC_GROUP_TABS } from '@kobato/api/contracts/admin/analytics'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { METRIC_TYPE_LABEL_IDS } from '@/ui/analytics/metric-labels'
 import { MetricList } from '@/ui/analytics/MetricList'
 import { type AnalyticsScope } from '@/ui/analytics/use-analytics-state'
 import { Card } from '@/ui/design/components/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface MetricsGroupProps {
   group: MetricGroup

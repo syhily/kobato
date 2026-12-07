@@ -3,11 +3,11 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { ComponentType } from 'react'
 
 import { formatDisplayName } from '@kobato/api/floor/settings/format'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Bot, Globe, Laptop, MonitorCheck, Mouse, Smartphone, Tablet, Terminal } from 'lucide-react'
 
 import { METRIC_BRAND_ICONS } from '@/ui/analytics/metric-brands'
 import { metricValueLabelId } from '@/ui/analytics/metric-labels'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 type IconComponent = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>
 

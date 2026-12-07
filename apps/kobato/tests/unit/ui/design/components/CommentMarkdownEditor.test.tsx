@@ -12,7 +12,7 @@ import { CommentMarkdownEditor } from '@/ui/design/components/CommentMarkdownEdi
 
 const toastSpy = vi.hoisted(() => ({ toastApiError: vi.fn() }))
 
-vi.mock('@/ui/design/lib/toast-api-error', () => ({
+vi.mock('@kobato/sdk/document/toast-api-error', () => ({
   toastApiError: toastSpy.toastApiError,
 }))
 

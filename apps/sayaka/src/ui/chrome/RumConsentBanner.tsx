@@ -1,5 +1,6 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { Button } from '@/ui/design/components/Button'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 interface RumConsentBannerProps {
   onAccept: () => void

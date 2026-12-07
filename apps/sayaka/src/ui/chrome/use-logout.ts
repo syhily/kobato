@@ -1,7 +1,6 @@
 import { orpc, setCsrfToken } from '@kobato/sdk/browser/client'
+import { useDocumentCsrfToken } from '@kobato/sdk/document/use-document-csrf-token'
 import { useCallback } from 'react'
-
-import { useDocumentCsrfToken } from '@/ui/document/use-document-csrf-token'
 
 export function useLogout(): (redirectTo: string) => Promise<void> {
   const csrfToken = useDocumentCsrfToken()

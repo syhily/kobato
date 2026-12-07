@@ -3,6 +3,9 @@ import type { RouteObject } from 'react-router'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
@@ -11,9 +14,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import PublicLayoutRoute, { ErrorBoundary } from '@/routes/layout'
-import { DocumentFactsProvider } from '@/ui/document/document-facts-context'
-import { I18nProvider } from '@/ui/document/I18nProvider'
-import { ThemeProvider } from '@/ui/document/ThemeProvider'
 
 const testQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },

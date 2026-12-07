@@ -1,4 +1,5 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ChevronsUpDownIcon, InfoIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, UserIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -13,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/design/components/dropdown-menu'
 import { SidebarFooter, SidebarMenu, SidebarMenuItem } from '@/ui/design/components/sidebar'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useLogout } from '@/ui/design/lib/use-logout'
 import { VersionDialog } from '@/ui/shell/VersionDialog'
 

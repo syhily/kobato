@@ -5,6 +5,8 @@ import type { FragmentInstance, Ref } from 'react'
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { formatLocalDate, formatShowDate } from '@kobato/api/floor/settings/site-date'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useDocumentClock } from '@kobato/sdk/document/use-document-clock'
 import { SearchIcon } from 'lucide-react'
 import { memo } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -15,9 +17,7 @@ import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/ui/design/components/table'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
-import { useDocumentClock } from '@/ui/design/lib/use-document-clock'
 
 const DATE_FORMAT = 'yyyy-LL-dd'
 

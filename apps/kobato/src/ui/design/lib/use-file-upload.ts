@@ -1,12 +1,10 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { ToastTranslator } from '@kobato/sdk/document/toast-api-error'
 
 import { errorHttpStatus } from '@kobato/api/client/rpc-serialization'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
-
-import type { ToastTranslator } from '@/ui/design/lib/toast-api-error'
-
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 
 export interface FileUploadToast {
   title: string

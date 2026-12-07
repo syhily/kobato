@@ -1,11 +1,11 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { type SyntheticEvent, useCallback, useRef, useState } from 'react'
 
 import { Button } from '@/ui/design/components/Button'
 import { Input } from '@/ui/design/components/Input'
 import { Textarea } from '@/ui/design/components/Textarea'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { LazyPopup as Popup } from '@/ui/widgets/LazyPopup'
 export function FriendApplyForm() {
   const { t } = useI18n()

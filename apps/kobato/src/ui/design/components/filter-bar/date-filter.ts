@@ -1,8 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 export interface DateFilterValue {
   from: string

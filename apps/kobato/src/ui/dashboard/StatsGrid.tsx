@@ -1,10 +1,10 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ClockIcon, FileCheck2Icon, MessageSquareIcon, SquarePenIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import type { LucideIcon } from '@/ui/design/icons/types'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const TONE_CLASSES = {
   warn: { bg: 'bg-status-warn-bg', icon: 'text-status-warn-fg' },

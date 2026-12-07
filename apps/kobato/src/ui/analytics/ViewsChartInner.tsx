@@ -3,13 +3,13 @@ import type { TimeUnit } from '@kobato/api/floor/utils/date-range'
 
 import { escapeHtml } from '@kobato/api/floor/sanitize/escape-html'
 import { formatNumber } from '@kobato/api/floor/settings/format'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { VisArea, VisAxis, VisCrosshair, VisGroupedBar, VisLine, VisTooltip, VisXYContainer } from '@unovis/react'
 import { useId, useMemo } from 'react'
 
 import { formatTimeLabel, parseTimeLabel } from '@/ui/analytics/time-labels'
 import { getClientTimezone } from '@/ui/analytics/use-analytics-state'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface ChartDatum {
   x: number

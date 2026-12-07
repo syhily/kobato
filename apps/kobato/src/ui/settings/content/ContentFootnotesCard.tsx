@@ -1,8 +1,8 @@
 import type { ContentSettings } from '@kobato/api/floor/settings/types'
 
 import { DEFAULT_FOOTNOTES_SECTION_TITLE } from '@kobato/api/floor/settings/presentation'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

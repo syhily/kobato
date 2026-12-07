@@ -1,8 +1,7 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { Suspense, use } from 'react'
 import { browser } from 'react-dom'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 function ShortcutKeys({ isMac }: { isMac: boolean }) {
   const { t } = useI18n()

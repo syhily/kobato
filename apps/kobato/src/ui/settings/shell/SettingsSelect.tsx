@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 
+import { getLogger } from '@kobato/sdk/document/logger'
+
 import { Select } from '@/ui/design/components/select'
-import { getLogger } from '@/ui/design/lib/logger'
 import { isSettingsSkipCommit } from '@/ui/settings/shell/settings-change-verdict'
 
 const log = getLogger('settings.select')

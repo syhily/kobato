@@ -4,6 +4,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useState } from 'react'
 import { data, redirect, useNavigation } from 'react-router'
 
@@ -21,7 +22,6 @@ import { AdminInstallForm } from '@/ui/auth/AdminInstallForm'
 import { SetupLocaleSelect } from '@/ui/auth/SetupLocaleSelect'
 import { SetupTokenVerifyForm } from '@/ui/auth/SetupTokenVerifyForm'
 import { BrandLogo } from '@/ui/design/components/BrandLogo'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/index'
 

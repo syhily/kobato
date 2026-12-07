@@ -1,10 +1,10 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useShowOnScroll } from '@kobato/sdk/document/use-show-on-scroll'
 import { ArrowUpIcon } from 'lucide-react'
 
 import { Button } from '@/ui/design/components/Button'
 import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 export function ScrollTopButton() {
   const show = useShowOnScroll()

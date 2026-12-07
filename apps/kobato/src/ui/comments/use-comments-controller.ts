@@ -3,6 +3,8 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 import { idStr } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useCallback, useState, type Dispatch, type FragmentInstance, type RefCallback } from 'react'
 
@@ -10,8 +12,6 @@ import type { FilterPillsAction } from '@/ui/design/components/filter-bar/filter
 
 import { type CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 
 export interface StatusCounts {
   all: number

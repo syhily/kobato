@@ -4,10 +4,10 @@ import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { InklingHostBridge } from '@kobato/sdk/document/InklingHostBridge'
 import { type ReactNode, useRef } from 'react'
 import { Link } from 'react-router'
 
-import { InklingHostBridge } from '@/ui/document/InklingHostBridge'
 import { LikeShare } from '@/ui/LikeActions'
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'
 import { postMetaTagsClass } from '@/ui/post/postChrome'

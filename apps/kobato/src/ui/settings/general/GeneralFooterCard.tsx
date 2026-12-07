@@ -1,6 +1,7 @@
 import type { SiteIdentitySettings } from '@kobato/api/floor/settings/types'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { generalFormSchema, toFormValues, type GeneralFormValues } from '@/ui/settings/general/form-schema'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

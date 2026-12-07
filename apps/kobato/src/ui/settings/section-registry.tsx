@@ -2,6 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { SecretMasks } from '@kobato/api/floor/settings/secret-masks'
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
 import type { SettingsBundle } from '@kobato/api/floor/settings/types'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { ComponentType, ReactNode } from 'react'
 
 import {
@@ -32,8 +33,6 @@ import {
   SlidersHorizontal,
   Type,
 } from 'lucide-react'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 import { AnalyticsForm } from '@/ui/settings/AnalyticsForm'
 import { AssetsForm } from '@/ui/settings/AssetsForm'

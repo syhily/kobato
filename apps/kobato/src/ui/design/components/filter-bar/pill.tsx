@@ -1,3 +1,4 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 import { useMemo } from 'react'
 
@@ -21,7 +22,6 @@ import {
 } from '@/ui/design/components/filter-bar/editors'
 import { parseTextFilterValue, textFilterValueLabel } from '@/ui/design/components/filter-bar/text-filter'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface FilterPillProps<K extends string> {
   field: FilterFieldSpec<K> | undefined

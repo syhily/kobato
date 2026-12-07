@@ -2,13 +2,13 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { CommentMarkdownEditor } from '@/ui/comments/CommentMarkdownEditor'
 import { useCommentsActions } from '@/ui/comments/comments-context'
 import { Button } from '@/ui/design/components/Button'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 interface InlineOwnEditFormProps {
   comment: CommentItemType

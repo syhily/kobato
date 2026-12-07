@@ -3,6 +3,8 @@ import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCheckIcon,
@@ -22,8 +24,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/
 import { type ConfirmState, ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { Label } from '@/ui/design/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError, toastApiError } from '@/ui/design/lib/toast-api-error'
 import { invalidateUsersCache } from '@/ui/users/users-cache'
 
 type Role = NonNullable<AdminUserDto['role']>

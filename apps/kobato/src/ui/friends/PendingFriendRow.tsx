@@ -2,11 +2,11 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { friendPosterStoragePath, friendPosterStoragePathFromUrl } from '@kobato/api/floor/assets/images'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CheckIcon, ExternalLinkIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
 
 import { Badge } from '@/ui/design/components/badge'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface PendingFriendRowProps {
   friend: AdminFriendDto

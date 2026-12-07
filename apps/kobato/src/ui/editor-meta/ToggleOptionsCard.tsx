@@ -1,7 +1,8 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components/card'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { ToggleRow } from '@/ui/editor-meta/ToggleRow'
 
 export interface ToggleField {

@@ -1,8 +1,9 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import type { SettingsNavGroup } from '@/ui/settings/display'
 import type { SectionNavItem } from '@/ui/settings/section-registry'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
 import { useScrollSpyContext, useScrollSpyNav } from '@/ui/settings/shell/use-settings-scroll-spy'
 import { useSettingsSearch } from '@/ui/settings/shell/use-settings-search'

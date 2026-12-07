@@ -1,10 +1,10 @@
 import type { Friend } from '@kobato/api/floor/catalog/model'
 
 import { shuffle } from '@kobato/api/floor/utils/sampling'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMemo } from 'react'
 
 import { Image } from '@/ui/design/components/Image'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 export interface FriendsProps {
   friends: Friend[]

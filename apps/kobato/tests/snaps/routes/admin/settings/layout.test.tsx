@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -10,7 +11,6 @@ import { createMemoryRouter, Outlet, RouterProvider, useOutletContext } from 're
 import { describe, expect, it } from 'vitest'
 
 import SettingsLayoutRoute, { type SettingsOutletContext } from '@/routes/admin/settings/layout'
-import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 
 const CURRENT_USER = { id: '1', name: 'Alice', email: 'alice@example.com' }
 

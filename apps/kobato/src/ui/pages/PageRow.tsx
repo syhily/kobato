@@ -1,10 +1,10 @@
 import type { AdminPageDto } from '@kobato/api/contracts/admin/pages'
 
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { formatContentEntityDate } from '@/ui/design/components/list/content-entity-date'
 import { ContentEntityRow } from '@/ui/design/components/list/ContentEntityRow'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface PageRowProps {
   page: AdminPageDto

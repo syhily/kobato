@@ -1,10 +1,10 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { data } from 'react-router'
 
 import { titleMeta } from '@/seo/title-meta'
 import { getSayakaContext } from '@/server/request-context'
 import { listingHeaders } from '@/server/route-cache-headers'
 import { sinkUnhandledRejection, unwrapListingPayload } from '@/server/unwrap'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { CategoriesBody } from '@/ui/post/CategoriesBody'
 
 import type { Route } from './+types/categories'

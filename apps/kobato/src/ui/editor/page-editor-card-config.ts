@@ -1,8 +1,7 @@
 import type { CardConfig, LibraryImageItem } from '@kobato/document/types/host-integration-config'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { orpc } from '@kobato/sdk/browser/client'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 import { toSiteOwnedImageSrc } from '@/ui/editor/image-insert-override'
 import { makeRenderMath, resolveMathError } from '@/ui/editor/render-math'

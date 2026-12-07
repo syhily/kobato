@@ -1,5 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { FilterIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 
@@ -11,7 +12,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { Separator } from '@/ui/design/components/separator'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const ROLE_OPTIONS: { value: RoleFilter; labelId: UiMessageId }[] = [
   { value: 'all', labelId: 'admin.users.role.all' },

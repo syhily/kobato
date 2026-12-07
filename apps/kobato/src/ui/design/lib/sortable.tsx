@@ -10,9 +10,8 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { GripVerticalIcon } from 'lucide-react'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export const VERTICAL_AXIS_ONLY = [restrictToVerticalAxis]
 

@@ -1,11 +1,11 @@
 import type { RefObject } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useShowOnScroll } from '@kobato/sdk/document/use-show-on-scroll'
 import { ArrowUpIcon } from 'lucide-react'
 
 import { Button } from '@/ui/design/components/button'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface AdminScrollTopButtonProps {
   scrollRootRef?: RefObject<HTMLElement | null>

@@ -15,6 +15,8 @@ import { CSS } from '@dnd-kit/utilities'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GripVerticalIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -26,9 +28,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/ui/design/components
 import { ConfirmDialog, type ConfirmState } from '@/ui/design/components/ConfirmDialog'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SortableDragHandle, sortableIndexOf, useSortableRow, useSortableSensors } from '@/ui/design/lib/sortable'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import {
   isDragData,
   isSlotDropData,

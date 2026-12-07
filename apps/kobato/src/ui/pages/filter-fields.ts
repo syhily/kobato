@@ -1,10 +1,10 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ListChecksIcon, UserIcon } from 'lucide-react'
 
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'

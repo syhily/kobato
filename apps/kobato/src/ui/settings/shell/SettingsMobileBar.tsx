@@ -1,9 +1,9 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Input } from '@/ui/design/components/input'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useSettingsSearchFilter } from '@/ui/settings/shell/use-settings-search'
 
 export function SettingsMobileBar() {

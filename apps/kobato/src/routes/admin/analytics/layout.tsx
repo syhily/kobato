@@ -1,12 +1,12 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ActivityIcon, ChartLineIcon, LinkIcon } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 
 import { guardLoader } from '@/lib/guard-loader'
 import { titleMeta } from '@/seo/title-meta'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export const meta = titleMeta('meta.title.admin.analytics')
 

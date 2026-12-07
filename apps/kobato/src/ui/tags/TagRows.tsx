@@ -1,12 +1,12 @@
 import type { AdminTagDto } from '@kobato/api/contracts/admin/tags'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router'
 
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { TableCell, TableRow } from '@/ui/design/components/table'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 
 interface TagRowProps {

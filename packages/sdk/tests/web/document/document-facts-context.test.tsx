@@ -1,11 +1,8 @@
-// @vitest-environment happy-dom
-
+import { DocumentFactsProvider, useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
+import { documentFactsFor, TEST_DOCUMENT_FACTS } from '@kobato/sdk/tests/utils/document-facts'
 import { render } from '@testing-library/react'
-import { documentFactsFor, TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-import { DocumentFactsProvider, useDocumentFacts } from '@/ui/design/lib/document-facts-context'
 
 function Probe() {
   const facts = useDocumentFacts()

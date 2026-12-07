@@ -1,8 +1,7 @@
 import type { ComponentProps } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Toaster as Sonner } from 'sonner'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 type ToasterProps = ComponentProps<typeof Sonner>
 

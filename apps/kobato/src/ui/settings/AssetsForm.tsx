@@ -1,8 +1,8 @@
 import type { AssetsLoaderShape } from '@kobato/api/floor/settings/sections/assets'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useWatch } from 'react-hook-form'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

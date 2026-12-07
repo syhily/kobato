@@ -1,6 +1,6 @@
 import type { ObservabilityProvisionSummary } from '@kobato/api/contracts/admin/observability'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 export function ObservabilityProvisionSummaryLines({ summary }: { summary: ObservabilityProvisionSummary }) {
   const { t } = useI18n()

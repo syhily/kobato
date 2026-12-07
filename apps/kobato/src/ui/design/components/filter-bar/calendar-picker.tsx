@@ -1,13 +1,12 @@
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 import type { DateRange } from 'react-day-picker'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CalendarIcon } from 'lucide-react'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 import { Button } from '@/ui/design/components/button'
 import { Calendar } from '@/ui/design/components/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function parseRange(from: string, to: string): DateRange | undefined {
   const start = from ? new Date(`${from}T00:00:00`) : undefined

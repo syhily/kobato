@@ -1,12 +1,12 @@
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SearchIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 
 import { SearchShortcutHint } from '@/ui/design/components/SearchShortcutHint'
 import { SidebarHeader } from '@/ui/design/components/sidebar'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { AdminSearchDialog } from '@/ui/shell/AdminSearchDialog'
 
 interface AppSidebarHeaderProps {

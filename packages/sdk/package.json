@@ -33,7 +33,8 @@
   "dependencies": {
     "@kobato/api": "workspace:*",
     "cn": "catalog:",
-    "lucide-react": "catalog:"
+    "lucide-react": "catalog:",
+    "pino": "catalog:"
   },
   "devDependencies": {
     "@kobato/test": "workspace:*",
@@ -59,7 +60,10 @@
     "@orpc/tanstack-query": "catalog:",
     "@tanstack/react-query": "catalog:",
     "hono": "catalog:",
+    "motion": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-intl": "catalog:",
+    "sonner": "catalog:"
   }
 }

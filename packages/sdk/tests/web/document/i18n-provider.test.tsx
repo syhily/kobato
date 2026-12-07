@@ -1,18 +1,16 @@
-// @vitest-environment happy-dom
-
 import type { UiMessages } from '@kobato/api/floor/i18n/messages/ui/en-US'
+import type { Logger } from '@kobato/sdk/document/logger'
 
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { I18nProvider, useI18n } from '@kobato/sdk/document/I18nProvider'
 import { render } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Logger } from '@/ui/design/lib/logger'
-
 const logWarn = vi.hoisted(() => vi.fn())
 
-vi.mock('@/ui/design/lib/logger', async () => {
-  const actual = await vi.importActual<typeof import('@/ui/design/lib/logger')>('@/ui/design/lib/logger')
+vi.mock('@kobato/sdk/document/logger', async () => {
+  const actual = await vi.importActual<typeof import('@kobato/sdk/document/logger')>('@kobato/sdk/document/logger')
   const mockLogger: Logger = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -23,9 +21,6 @@ vi.mock('@/ui/design/lib/logger', async () => {
   }
   return { ...actual, getLogger: () => mockLogger }
 })
-
-const { useI18n } = await import('@/ui/design/lib/I18nProvider')
-const { wrapWithI18n } = await import('@tests/utils/i18n-render')
 
 const MESSAGES = unsafeCast<UiMessages>({
   ...uiMessagesZhCN,
@@ -47,7 +42,11 @@ function localize(
     result = localizeMessage(value, params)
     return null
   }
-  render(wrapWithI18n(<Probe />, { messages }))
+  render(
+    <I18nProvider locale="zh-CN" messages={messages}>
+      <Probe />
+    </I18nProvider>,
+  )
   return result
 }
 

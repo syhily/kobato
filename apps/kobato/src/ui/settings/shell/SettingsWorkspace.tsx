@@ -3,9 +3,9 @@ import type { SettingsBundle } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
 import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Children, Fragment, useCallback, useEffect, useMemo, useRef } from 'react'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { NAV_GROUP_LABEL_KEYS } from '@/ui/settings/display'
 import { SECTION_SCREENS, sectionNavItems, type SectionIcon } from '@/ui/settings/section-registry'
 import { SettingsFlushProvider, useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'

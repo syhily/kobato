@@ -6,9 +6,8 @@ import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { uiMessagesZhHK } from '@kobato/api/floor/i18n/messages/ui/zh-HK'
 import { uiMessagesZhTW } from '@kobato/api/floor/i18n/messages/ui/zh-TW'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { render, renderHook, type RenderHookOptions, type RenderHookResult } from '@testing-library/react'
-
-import { I18nProvider } from '@/ui/document/I18nProvider'
 
 const CATALOGS = {
   'en-US': uiMessagesEnUS,

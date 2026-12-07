@@ -1,11 +1,11 @@
 import type { DraftSummary } from '@kobato/api/contracts/admin/posts'
 import type { ReactNode } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 function renderNewPostLink(chunks: ReactNode[]): ReactNode {
   return (

@@ -1,5 +1,6 @@
 import { formatDateTime } from '@kobato/api/floor/settings/format'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CalendarClockIcon, CheckCircle2Icon, CircleDashedIcon, EyeOffIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 
@@ -13,7 +14,6 @@ import { Badge } from '@/ui/design/components/badge'
 import { LabelledRadioCard } from '@/ui/design/components/form/LabelledRadio'
 import { Label } from '@/ui/design/components/label'
 import { RadioGroup } from '@/ui/design/components/radio-group'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { DateTimePicker } from '@/ui/editor-meta/DateTimePicker'
 import { dateToLocalInputValue } from '@/ui/editor-shell/editor-datetime'
 

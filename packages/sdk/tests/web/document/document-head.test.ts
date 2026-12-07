@@ -1,9 +1,7 @@
+import { planDocumentHead } from '@kobato/sdk/document/document-head'
 import { DEFAULT_FONT_STACKS } from '@kobato/sdk/document/font-stacks'
-import { documentFactsFor } from '@tests/utils/document-facts'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { planDocumentHead } from '@/ui/design/components/document-shell/document-head'
 
 const FONTS = {
   global: [{ family: 'Global Sans', href: 'https://fonts.example.com/embedded/aaaa/result.css' }],
@@ -13,7 +11,7 @@ const FONTS = {
 
 const ASSET_ORIGIN = 'https://assets.example.com'
 
-describe('components/document-shell/document-head — planDocumentHead', () => {
+describe('document-head — planDocumentHead', () => {
   it('maps the document language and the absence of a theme to the hybrid color-scheme', () => {
     const plan = planDocumentHead(documentFactsFor({ locale: 'zh-TW', theme: null }), false)
 

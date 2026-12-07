@@ -1,8 +1,8 @@
 import { CONTENT_LANGUAGE_MAX_LENGTH, isContentLanguageInput } from '@kobato/api/floor/i18n/content-language'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface ContentLanguageFieldProps {
   id: string

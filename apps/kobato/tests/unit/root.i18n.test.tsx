@@ -9,6 +9,7 @@ import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 // @vitest-environment jsdom
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { prerenderToHtml } from '@tests/utils/render'
 import { act } from 'react'
 import { hydrateRoot } from 'react-dom/client'
@@ -17,7 +18,6 @@ import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 're
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ErrorBoundary, Layout } from '@/root'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()

@@ -2,6 +2,8 @@ import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/se
 
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { useCallback, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { toast } from 'sonner'
@@ -11,8 +13,6 @@ import { Button } from '@/ui/design/components/button'
 import { Card, CardContent } from '@/ui/design/components/card'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { toastApiError } from '@/ui/design/lib/toast-api-error'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 
 interface BrandingViewProps {

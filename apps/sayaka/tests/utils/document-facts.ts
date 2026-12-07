@@ -1,7 +1,7 @@
+import type { DocumentFacts } from '@kobato/sdk/document/document-facts-context'
+
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-
-import type { DocumentFacts } from '@/ui/document/document-facts-context'
 
 export const TEST_DOCUMENT_FACTS: DocumentFacts = {
   locale: 'zh-CN',

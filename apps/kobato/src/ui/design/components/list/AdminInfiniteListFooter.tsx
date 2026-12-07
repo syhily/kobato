@@ -1,6 +1,5 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { LoaderIcon } from 'lucide-react'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export function AdminInfiniteListFooter({
   noun,

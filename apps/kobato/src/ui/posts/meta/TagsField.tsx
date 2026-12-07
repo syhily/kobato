@@ -1,4 +1,5 @@
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -8,7 +9,6 @@ import { Button } from '@/ui/design/components/button'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface TagsFieldProps {
   values: string[]

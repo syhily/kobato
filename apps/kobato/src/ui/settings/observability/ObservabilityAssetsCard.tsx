@@ -4,13 +4,13 @@ import type {
 } from '@kobato/api/contracts/admin/observability'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { RefreshCwIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 import { ObservabilityProvisionSummaryLines } from '@/ui/settings/observability/ObservabilityProvisionSummaryLines'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

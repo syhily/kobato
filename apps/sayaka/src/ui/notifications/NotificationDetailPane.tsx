@@ -3,6 +3,8 @@ import type { NotificationDto } from '@kobato/api/contracts/public/notifications
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useNow } from '@kobato/sdk/document/use-now'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon, ExternalLinkIcon, Loader2Icon, SendIcon, Undo2Icon } from 'lucide-react'
@@ -23,8 +25,6 @@ import {
 import { Button } from '@/ui/design/components/Button'
 import { Textarea } from '@/ui/design/components/Textarea'
 import { cn } from '@/ui/design/lib/cn'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { formatNotificationTime, notificationMeta } from '@/ui/notifications/notification-meta'
 
 interface NotificationDetailPaneProps {

@@ -4,13 +4,13 @@ import { ROLE_LABEL_KEYS, ROLE_LEVELS, type Role } from '@kobato/api/floor/auth/
 import { sanitizeHtmlString } from '@kobato/api/floor/sanitize/sanitize-html'
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ChevronRightIcon } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useState } from 'react'
 
 import { ACTION_OPTIONS, RESOURCE_TYPE_OPTIONS } from '@/ui/audit/filter-fields'
 import { Badge } from '@/ui/design/components/badge'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 interface AuditLogRowProps {
   row: AuditLogItemDto
 }

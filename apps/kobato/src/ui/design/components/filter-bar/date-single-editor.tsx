@@ -1,3 +1,4 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CalendarIcon, CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
 
@@ -16,7 +17,6 @@ import {
   type SingleDateFilterValue,
 } from '@/ui/design/components/filter-bar/date-filter'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 export function parseDateInput(value: string): Date | undefined {
   if (!value) {
     return undefined

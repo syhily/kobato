@@ -5,16 +5,15 @@ import { uiMessagesFor } from '@kobato/api/floor/i18n/catalog'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
 import { Buffer } from 'node:buffer'
 import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { createMemoryRouter, Outlet, type RouteObject, RouterProvider } from 'react-router'
-
-import { DocumentFactsProvider } from '@/ui/document/document-facts-context'
-import { I18nProvider } from '@/ui/document/I18nProvider'
-import { ThemeProvider } from '@/ui/document/ThemeProvider'
 
 export const testQueryClient = new QueryClient({
   defaultOptions: {

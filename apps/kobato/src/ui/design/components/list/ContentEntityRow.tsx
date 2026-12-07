@@ -1,13 +1,13 @@
 import type { AdminMetaBaseDto } from '@kobato/api/contracts/admin/content-admin-base'
 import type { ReactNode } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ImageIcon, MessageSquareIcon, SquarePenIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Image } from '@/ui/design/components/Image'
 import { ContentEntityRowStatusPill } from '@/ui/design/components/list/ContentEntityRowStatusPill'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export type ContentEntityRowFacts = Pick<
   AdminMetaBaseDto,

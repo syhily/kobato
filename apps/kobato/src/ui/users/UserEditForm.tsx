@@ -1,6 +1,7 @@
 import type { AdminUserDto, AdminUserUpdateInput } from '@kobato/api/contracts/admin/users'
 
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { SaveIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -10,7 +11,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/ui/
 import { Checkbox } from '@/ui/design/components/checkbox'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { buildUserUpdatePayload } from '@/ui/users/user-update-payload'
 import { invalidateUsersCache } from '@/ui/users/users-cache'
 

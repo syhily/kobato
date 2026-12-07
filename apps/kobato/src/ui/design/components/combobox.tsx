@@ -2,10 +2,10 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CheckIcon, ChevronDownIcon, SearchIcon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 function Combobox<Value>(props: ComponentProps<typeof BaseCombobox.Root<Value, false>>) {
   return <BaseCombobox.Root data-slot="combobox" {...props} />

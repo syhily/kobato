@@ -3,18 +3,18 @@ import type { TocOpts } from '@kobato/api/floor/lexical/toc'
 
 import { generateToC } from '@kobato/api/floor/lexical/toc'
 import { useSeoSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { transitions } from '@kobato/sdk/document/motion'
-import { ChevronLeftIcon } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-
-import { cn } from '@/ui/design/lib/cn'
 import {
   EagerAnimatePresence,
   EagerMotionButton,
   EagerMotionDiv,
   EagerMotionSpan,
-} from '@/ui/design/lib/motion-elements'
-import { useI18n } from '@/ui/document/I18nProvider'
+} from '@kobato/sdk/document/motion-elements'
+import { ChevronLeftIcon } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+
+import { cn } from '@/ui/design/lib/cn'
 import { TocItems } from '@/ui/post/TocItems'
 
 const DEFAULT_TOC_CONFIG = {

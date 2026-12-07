@@ -2,12 +2,12 @@ import type { AdminMusicDto } from '@kobato/api/contracts/admin/music'
 import type { ReactNode } from 'react'
 
 import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { transitions } from '@kobato/sdk/document/motion'
+import { EagerAnimatePresence, EagerMotionDiv } from '@kobato/sdk/document/motion-elements'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { EagerAnimatePresence, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
 import { useMusicPlayerState } from '@/ui/music/player/music-player-context'
 
 interface MusicLibraryHeroProps {

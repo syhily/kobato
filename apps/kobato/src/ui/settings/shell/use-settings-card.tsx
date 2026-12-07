@@ -4,6 +4,8 @@ import type z from 'zod'
 
 import { zodIssueParams } from '@kobato/api/contracts/zod-message-ids'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { getLogger } from '@kobato/sdk/document/logger'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   type DefaultValues,
@@ -17,8 +19,6 @@ import {
 } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { getLogger } from '@/ui/design/lib/logger'
 import { useSettingsFlushContext } from '@/ui/settings/shell/SettingsFlushProvider'
 import { useSettingsMutation } from '@/ui/settings/use-settings-mutation'
 

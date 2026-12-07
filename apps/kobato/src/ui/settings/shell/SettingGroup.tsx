@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { Loader2Icon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface SettingGroupProps {
   title: string

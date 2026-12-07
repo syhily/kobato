@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const CSS = readFileSync('apps/kobato/src/ui/design/styles/tailwind.css', 'utf8')
-const SHELL_HEAD = readFileSync('apps/kobato/src/ui/design/components/document-shell/document-head.ts', 'utf8')
+const SHELL_HEAD = readFileSync('packages/sdk/src/document/document-head.ts', 'utf8')
 const ROOTS = ['apps/kobato/src/root.tsx', 'apps/sayaka/src/root.tsx'].map((file) => readFileSync(file, 'utf8'))
 
 function normalize(value: string): string {

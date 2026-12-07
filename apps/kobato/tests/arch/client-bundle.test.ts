@@ -404,7 +404,7 @@ describe('inkling label bundle boundary', () => {
     expect(
       documentOccurrences.some(
         (occurrence) =>
-          occurrence.kind === 'static' && occurrence.specifier === '@/ui/design/lib/document-facts-context',
+          occurrence.kind === 'static' && occurrence.specifier === '@kobato/sdk/document/document-facts-context',
       ),
     ).toBe(true)
     expect(labelTableSpecifiers(documentOccurrences)).toEqual([])

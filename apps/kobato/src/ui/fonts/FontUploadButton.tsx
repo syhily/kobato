@@ -1,6 +1,7 @@
 import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQueryClient } from '@tanstack/react-query'
 import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, UploadIcon } from 'lucide-react'
 import { type ChangeEvent, type RefObject, useEffect, useRef, useState } from 'react'
@@ -16,7 +17,6 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 
 type UploadPhase =

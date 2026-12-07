@@ -3,8 +3,7 @@ import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmenti
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { tryParseUrl } from '@kobato/api/floor/utils/safe-url'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
-
-import { useI18n } from '@/ui/document/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 function authorLabel(mention: PublicWebmentionWire): string {
   if (mention.authorName !== null && mention.authorName !== '') {

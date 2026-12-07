@@ -1,4 +1,5 @@
 import { dateFnsLocaleFor, formatDate } from '@kobato/api/floor/settings/format'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, type ComponentProps } from 'react'
 import {
@@ -12,7 +13,6 @@ import {
 
 import { Button, buttonVariants } from '@/ui/design/components/button'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export type CalendarProps = ComponentProps<typeof DayPicker> & {
   buttonVariant?: ComponentProps<typeof Button>['variant']

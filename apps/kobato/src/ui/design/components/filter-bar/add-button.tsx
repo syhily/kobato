@@ -1,3 +1,4 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { ArrowLeftIcon, FunnelIcon, FunnelPlusIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -8,7 +9,6 @@ import { Button } from '@/ui/design/components/button'
 import { DEFAULT_SINGLE_DATE_OPERATOR } from '@/ui/design/components/filter-bar/date-filter'
 import { InlineSearchList, SearchableOptionList } from '@/ui/design/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface FilterAddButtonProps<K extends string> {
   fields: readonly FilterFieldSpec<K>[]

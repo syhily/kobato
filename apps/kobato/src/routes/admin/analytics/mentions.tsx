@@ -1,11 +1,11 @@
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 import { awaitRootBootstrap, requireRoleFromBootstrap } from '@/lib/root-bootstrap'
 import { DateRangePicker } from '@/ui/analytics/DateRangePicker'
 import { useAnalyticsState } from '@/ui/analytics/use-analytics-state'
 import { Card, CardContent } from '@/ui/design/components/card'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 import type { Route } from './+types/mentions'
 

@@ -7,6 +7,10 @@ import type {
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import QQIcon from '@kobato/sdk/document/brand/qq.svg?react'
+import WechatIcon from '@kobato/sdk/document/brand/wechat.svg?react'
+import WeiboIcon from '@kobato/sdk/document/brand/weibo.svg?react'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
@@ -14,10 +18,6 @@ import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic,
 
 import { Button } from '@/ui/design/components/Button'
 import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
-import QQIcon from '@/ui/design/icons/brand/qq.svg?react'
-import WechatIcon from '@/ui/design/icons/brand/wechat.svg?react'
-import WeiboIcon from '@/ui/design/icons/brand/weibo.svg?react'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 
 export interface LikeButtonProps {

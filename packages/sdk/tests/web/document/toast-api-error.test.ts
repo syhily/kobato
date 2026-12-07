@@ -1,11 +1,10 @@
-// @vitest-environment happy-dom
+import { makeTranslator } from '@kobato/api/tests/utils/i18n'
+import { onMutationError, toastApiError } from '@kobato/sdk/document/toast-api-error'
 import { ORPCError } from '@orpc/client'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-const toastMock = vi.mocked(toast)
-import { makeTranslator } from '@kobato/api/tests/utils/i18n'
 
-import { onMutationError, toastApiError } from '@/ui/design/lib/toast-api-error'
+const toastMock = vi.mocked(toast)
 
 const tZhCN = makeTranslator('zh-CN')
 const tEnUS = makeTranslator('en-US')

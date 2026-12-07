@@ -1,3 +1,4 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
@@ -27,7 +28,6 @@ import {
 import { DateRangeCalendarPicker } from '@/ui/design/components/filter-bar/calendar-picker'
 import { SearchableOptionList } from '@/ui/design/components/filter-bar/option-list'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/design/components/popover'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 export function OptionsValueEditor<K extends string>({
   field,
   value,

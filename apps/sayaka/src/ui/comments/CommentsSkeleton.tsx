@@ -1,5 +1,6 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/document/I18nProvider'
 
 const SHIMMER_LINE_CLASS = 'h-4 rounded-input skeleton-shimmer animate-comments-shimmer motion-reduce:animate-none'
 

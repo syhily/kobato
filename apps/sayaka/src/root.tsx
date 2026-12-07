@@ -8,7 +8,10 @@ import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { setCsrfToken } from '@kobato/sdk/browser/client'
 import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
+import { configureLogger } from '@kobato/sdk/document/logger'
 import { defaultTransition } from '@kobato/sdk/document/motion'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { RouteWarmupScript } from '@kobato/warmup/RouteWarmupScript'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
@@ -28,9 +31,7 @@ import { getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup
 import { ErrorView } from '@/ui/chrome/ErrorView'
 import { NavigationSplash } from '@/ui/chrome/NavigationSplash'
 import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
-import { DocumentProviders } from '@/ui/document/DocumentProviders'
 import { DocumentShell } from '@/ui/document/DocumentShell'
-import { ThemeProvider } from '@/ui/document/ThemeProvider'
 
 const PublicErrorLayout = lazy(() =>
   Promise.all([import('@/styles/public.css'), import('@/ui/chrome/BaseLayout')]).then(([, module]) => ({
@@ -39,6 +40,8 @@ const PublicErrorLayout = lazy(() =>
 )
 
 import type { Route } from './+types/root'
+
+configureLogger(import.meta.env.PROD ? 'info' : 'debug')
 
 function collectTier2Chunks(manifest: Pick<WarmupManifest, 'tier2'>, criticalSet: Set<string>): string[] {
   const seen = new Set<string>()

@@ -2,6 +2,7 @@ import type { AdminFriendDto } from '@kobato/api/contracts/admin/friends'
 
 import { extractFriendHostSafe, retargetFriendPosterUrl } from '@kobato/api/floor/assets/images'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { SaveIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -21,7 +22,6 @@ import { CoverInputRow } from '@/ui/design/components/image-edit/CoverInputRow'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
 import { Textarea } from '@/ui/design/components/textarea'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface EditFriendDialogProps {
   friend: AdminFriendDto | null | undefined

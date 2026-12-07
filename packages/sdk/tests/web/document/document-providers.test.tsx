@@ -1,20 +1,18 @@
-// @vitest-environment happy-dom
-
 import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentFactsProvider, useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
+import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
 import { subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
+import { useLocaleSyncPublish } from '@kobato/sdk/document/LocaleSyncProvider'
+import { useTheme } from '@kobato/sdk/document/ThemeProvider'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
+import { stubMatchMedia } from '@kobato/sdk/tests/utils/stub-match-media'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { fireEvent, render } from '@testing-library/react'
-import { documentFactsFor } from '@tests/utils/document-facts'
-import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { DocumentProviders } from '@/ui/design/components/document-shell/DocumentProviders'
-import { DocumentFactsProvider, useDocumentFacts } from '@/ui/design/lib/document-facts-context'
-import { useLocaleSyncPublish } from '@/ui/design/lib/LocaleSyncProvider'
-import { useTheme } from '@/ui/design/lib/ThemeProvider'
 
 function StackProbe() {
   const facts = useDocumentFacts()
@@ -29,13 +27,13 @@ function StackProbe() {
 
 function renderProviders(facts = documentFactsFor()) {
   return renderToStaticMarkup(
-    wrapWithI18n(
+    <I18nProvider locale="zh-CN" messages={documentFactsFor().messages}>
       <DocumentFactsProvider value={facts}>
         <DocumentProviders>
           <StackProbe />
         </DocumentProviders>
-      </DocumentFactsProvider>,
-    ),
+      </DocumentFactsProvider>
+    </I18nProvider>,
   )
 }
 
@@ -51,6 +49,7 @@ function PublishProbe() {
 beforeEach(() => {
   FakeBroadcastChannel.instances.length = 0
   vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel)
+  stubMatchMedia()
 })
 
 afterEach(() => {
@@ -58,7 +57,7 @@ afterEach(() => {
   FakeBroadcastChannel.instances.length = 0
 })
 
-describe('components/document-shell/DocumentProviders', () => {
+describe('document/DocumentProviders', () => {
   it('mounts the theme provider with the document theme as its initial resolved theme', () => {
     expect(renderProviders(documentFactsFor({ theme: 'dark' }))).toContain('|dark|')
     expect(renderProviders(documentFactsFor({ theme: null }))).toContain('|light|')
@@ -92,13 +91,13 @@ describe('components/document-shell/DocumentProviders', () => {
     const received: unknown[] = []
     const unsubscribe = subscribeLocaleChange('listener', (announcement) => received.push(announcement))
     const { getByRole } = render(
-      wrapWithI18n(
+      <I18nProvider locale="zh-CN" messages={documentFactsFor().messages}>
         <DocumentFactsProvider value={documentFactsFor({ revision: 'boot-9' })}>
           <DocumentProviders>
             <PublishProbe />
           </DocumentProviders>
-        </DocumentFactsProvider>,
-      ),
+        </DocumentFactsProvider>
+      </I18nProvider>,
     )
 
     fireEvent.click(getByRole('button', { name: 'publish' }))
@@ -108,10 +107,7 @@ describe('components/document-shell/DocumentProviders', () => {
   })
 
   it('keeps the provider stack in the shared order: theme → settings → motion config → locale sync', () => {
-    const source = readFileSync(
-      resolve(process.cwd(), 'apps/kobato/src/ui/design/components/document-shell/DocumentProviders.tsx'),
-      'utf8',
-    )
+    const source = readFileSync(resolve(process.cwd(), 'packages/sdk/src/document/DocumentProviders.tsx'), 'utf8')
     const order = ['<ThemeProvider', '<BlogSettingsProvider', '<MotionConfig', '<LocaleSyncProvider'].map((tag) =>
       source.indexOf(tag),
     )

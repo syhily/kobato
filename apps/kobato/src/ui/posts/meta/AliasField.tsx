@@ -1,4 +1,5 @@
 import { slugShapeSchema, toSlug } from '@kobato/api/floor/utils/slug'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { XIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
@@ -7,7 +8,6 @@ import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface AliasFieldProps {
   values: string[]

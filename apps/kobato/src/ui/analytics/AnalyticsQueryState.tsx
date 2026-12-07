@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { Button } from '@/ui/design/components/button'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 export interface AnalyticsQueryStateProps {
   isError: boolean

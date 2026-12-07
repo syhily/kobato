@@ -115,7 +115,10 @@ describe('ui/admin/settings/shell/SettingsFlushProvider', () => {
     captured!.registerFlush('fonts', () => {
       throw new Error('boom')
     })
-    const logWarn = vi.spyOn(await import('@/ui/design/lib/logger').then((m) => m.getLogger('settings.flush')), 'warn')
+    const logWarn = vi.spyOn(
+      await import('@kobato/sdk/document/logger').then((m) => m.getLogger('settings.flush')),
+      'warn',
+    )
     await expect(captured!.flushAllAndWait()).resolves.toBe(false)
     logWarn.mockRestore()
   })

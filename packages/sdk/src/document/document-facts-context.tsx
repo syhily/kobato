@@ -1,10 +1,9 @@
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
+import type { I18nMessages } from '@kobato/sdk/document/I18nProvider'
 import type { ReactNode } from 'react'
 
 import { createContext, use } from 'react'
-
-import type { I18nMessages } from '@/ui/design/lib/I18nProvider'
 
 export interface DocumentFontFace {
   family: string

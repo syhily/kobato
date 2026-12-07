@@ -4,6 +4,9 @@ import type { RouteObject } from 'react-router'
 import { uiMessagesZhCN } from '@kobato/api/floor/i18n/messages/ui/zh-CN'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
+import { I18nProvider } from '@kobato/sdk/document/I18nProvider'
+import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { TEST_DOCUMENT_FACTS } from '@tests/utils/document-facts'
@@ -12,9 +15,6 @@ import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 
 import MyCommentsRoute from '@/routes/admin/me/comments'
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
-import { I18nProvider } from '@/ui/design/lib/I18nProvider'
-import { ThemeProvider } from '@/ui/design/lib/ThemeProvider'
 
 const CURRENT_USER = { id: '1', name: 'Alice', email: 'alice@example.com' }
 

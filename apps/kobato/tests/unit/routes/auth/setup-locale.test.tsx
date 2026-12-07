@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from 'react'
 
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { asRoute } from '@kobato/test/route-test-utils'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { documentFactsFor } from '@tests/utils/document-facts'
@@ -10,7 +11,6 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
 import AdminInstallRouteRaw from '@/routes/auth/setup/index'
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()

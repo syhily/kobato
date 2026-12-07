@@ -4,11 +4,11 @@ import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/co
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQuery } from '@tanstack/react-query'
 import { Controller } from 'react-hook-form'
 
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
 import { type AvatarCardState, type CommentsFormProps } from '@/ui/settings/comments/model'
 import { SortableSourceRow } from '@/ui/settings/comments/SortableSourceRow'

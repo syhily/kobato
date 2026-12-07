@@ -2,6 +2,7 @@ import type { SaveBodyOutput } from '@kobato/api/contracts/admin/revision'
 import type { LexicalEditorState } from '@kobato/api/floor/lexical/schema'
 
 import { areLexicalEditorStatesEquivalent } from '@kobato/document/headless/equivalence'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMutation } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -14,7 +15,6 @@ import type {
   UseEditorPersistenceArgs,
 } from '@/ui/editor-shell/editor-shell-types'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAutosave } from '@/ui/editor-shell/drafts/use-autosave'
 import { useLocalDraft } from '@/ui/editor-shell/drafts/use-local-draft'
 import { deriveBannerSlug } from '@/ui/editor-shell/editor-shell-derived'

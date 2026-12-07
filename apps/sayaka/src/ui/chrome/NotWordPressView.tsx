@@ -1,4 +1,4 @@
-import { useI18n } from '@/ui/document/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
 export function NotWordPressView() {
   const { t } = useI18n()

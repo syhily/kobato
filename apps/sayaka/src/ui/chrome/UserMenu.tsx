@@ -1,5 +1,6 @@
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
 import { ROLE_LABEL_KEYS } from '@kobato/api/floor/auth/roles'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { BellIcon, LogOutIcon, MessageSquareIcon, MonitorIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -16,7 +17,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/ui/design/components/DropdownMenu'
-import { useI18n } from '@/ui/document/I18nProvider'
 import { warmNotificationsDrawerChunk } from '@/ui/notifications/LazyNotificationsDrawer'
 import { NotificationBadge } from '@/ui/notifications/NotificationBadge'
 

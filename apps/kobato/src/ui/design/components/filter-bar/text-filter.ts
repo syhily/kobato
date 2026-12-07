@@ -1,6 +1,6 @@
-import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
+import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export interface TextFilterOperatorOption {
   value: string

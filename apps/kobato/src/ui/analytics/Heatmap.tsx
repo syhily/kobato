@@ -2,6 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQuery } from '@tanstack/react-query'
 import { type KeyboardEvent, useMemo, useRef, useState } from 'react'
 
@@ -12,7 +13,6 @@ import { useAnalyticsQueryData } from '@/ui/analytics/use-analytics-query'
 import { buildAnalyticsInput, type AnalyticsScope, type HeatmapMetric } from '@/ui/analytics/use-analytics-state'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 const WEEKDAY_LABEL_IDS: readonly UiMessageId[] = [
   'admin.analytics.weekday.mon',
   'admin.analytics.weekday.tue',

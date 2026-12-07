@@ -1,12 +1,12 @@
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { useTheme } from '@kobato/sdk/document/ThemeProvider'
 import { MoonIcon, SettingsIcon, SunIcon } from 'lucide-react'
 
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
 import { SidebarMenuItem } from '@/ui/design/components/sidebar'
 import { Switch } from '@/ui/design/components/switch'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { useTheme } from '@/ui/design/lib/ThemeProvider'
 import { NavMenuItem } from '@/ui/shell/NavMenuItem'
 
 interface NavSettingsProps {

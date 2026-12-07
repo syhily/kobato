@@ -3,6 +3,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 
 import { formatBytes, formatDateTime } from '@kobato/api/floor/settings/format'
 import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { UI_SYMBOLS } from '@kobato/sdk/ui-symbols'
 import { CheckIcon, CopyIcon, ExternalLinkIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
@@ -19,7 +20,6 @@ import {
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 interface ImageDetailDialogProps {
   image: AdminImageDto | null
   open: boolean

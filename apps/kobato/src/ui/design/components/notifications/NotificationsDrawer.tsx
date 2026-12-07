@@ -3,6 +3,8 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useInvalidateNotifications, usePatchNotificationReadState } from '@kobato/sdk/browser/use-notifications'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+import { onMutationError } from '@kobato/sdk/document/toast-api-error'
 import { useMutation } from '@tanstack/react-query'
 import { CheckCheckIcon, SquarePenIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -14,8 +16,6 @@ import { NotificationDetailPane } from '@/ui/design/components/notifications/Not
 import { NotificationListPane } from '@/ui/design/components/notifications/NotificationListPane'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/ui/design/components/sheet'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { onMutationError } from '@/ui/design/lib/toast-api-error'
 
 interface NotificationsDrawerProps {
   open: boolean

@@ -2,9 +2,9 @@ import type { SidebarSettings, SidebarWidget } from '@kobato/api/floor/settings/
 
 import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useFieldArray } from 'react-hook-form'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { resolveSortableMove, useSortableSensors, VERTICAL_AXIS_ONLY } from '@/ui/design/lib/sortable'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
 import { SettingGroupContent } from '@/ui/settings/shell/SettingGroupContent'

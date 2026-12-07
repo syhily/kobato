@@ -1,6 +1,7 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
-import { useI18n } from '@/ui/design/lib/I18nProvider'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
+
 import { formatWallClockDateTime } from '@/ui/editor-shell/wall-clock'
 
 interface CreateModeBannerProps {

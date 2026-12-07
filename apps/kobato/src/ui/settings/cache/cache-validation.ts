@@ -1,10 +1,10 @@
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
+
 import {
   CACHE_PREFIX_PATTERN,
   PROTECTED_CACHE_PREFIXES,
   type CacheBucketId,
 } from '@kobato/api/floor/settings/cache-bucket'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
 
 import { SECONDS_PER_HOUR } from '@/ui/settings/cache/cache-constants'
 

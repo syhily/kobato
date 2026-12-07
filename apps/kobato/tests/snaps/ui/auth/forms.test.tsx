@@ -1,9 +1,9 @@
+import { DocumentFactsProvider } from '@kobato/sdk/document/document-facts-context'
 import { documentFactsFor } from '@tests/utils/document-facts'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AdminInstallForm } from '@/ui/auth/AdminInstallForm'
-import { DocumentFactsProvider } from '@/ui/design/lib/document-facts-context'
 
 vi.mock('@simplewebauthn/browser', () => ({
   startAuthentication: vi.fn(),

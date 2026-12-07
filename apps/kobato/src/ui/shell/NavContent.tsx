@@ -1,4 +1,5 @@
 import { hasAtLeast } from '@kobato/api/floor/auth/roles'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import {
   AtSignIcon,
   FileTextIcon,
@@ -15,7 +16,6 @@ import { useLocation } from 'react-router'
 import type { AdminShellProps } from '@/ui/shell/AdminShell'
 
 import { SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuBadge } from '@/ui/design/components/sidebar'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { NavMenuItem } from '@/ui/shell/NavMenuItem'
 
 interface NavContentProps {

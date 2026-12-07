@@ -1,13 +1,11 @@
 import type { FileUploader } from '@kobato/document/types/host-integration-config'
+import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { STORAGE_ROUTE_PREFIX } from '@kobato/api/floor/assets/asset-url'
 import { orpc } from '@kobato/sdk/browser/client'
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useMemo } from 'react'
 import { toast } from 'sonner'
-
-import type { I18nValue } from '@/ui/design/lib/I18nProvider'
-
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
 

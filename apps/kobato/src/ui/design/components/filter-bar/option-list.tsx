@@ -1,3 +1,4 @@
+import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
@@ -5,7 +6,6 @@ import type { FilterOptionItem, FilterOptionRenderer } from '@/ui/design/compone
 
 import { Input } from '@/ui/design/components/input'
 import { cn } from '@/ui/design/lib/cn'
-import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface SearchableOptionListProps {
   options: readonly FilterOptionItem[]
