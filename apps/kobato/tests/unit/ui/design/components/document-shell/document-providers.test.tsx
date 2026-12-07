@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
+import { subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 import { fireEvent, render } from '@testing-library/react'
 import { documentFactsFor } from '@tests/utils/document-facts'
@@ -10,9 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DocumentProviders } from '@/ui/design/components/document-shell/DocumentProviders'
-import { useAssetsSettingsOptional } from '@/ui/design/lib/blog-settings-context'
 import { DocumentFactsProvider, useDocumentFacts } from '@/ui/design/lib/document-facts-context'
-import { subscribeLocaleChange } from '@/ui/design/lib/locale-sync'
 import { useLocaleSyncPublish } from '@/ui/design/lib/LocaleSyncProvider'
 import { useTheme } from '@/ui/design/lib/ThemeProvider'
 

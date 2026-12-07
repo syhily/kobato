@@ -2,6 +2,7 @@ import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/p
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useMutation } from '@tanstack/react-query'
 
 import { commentFlags } from '@/ui/comments/comment-item/comment-flags'
@@ -19,7 +20,6 @@ import {
   AlertDialogTrigger,
 } from '@/ui/design/components/AlertDialog'
 import { cn } from '@/ui/design/lib/cn'
-import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 
 interface CommentActionsProps {

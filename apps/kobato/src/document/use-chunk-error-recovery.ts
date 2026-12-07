@@ -1,7 +1,6 @@
+import { isChunkLoadError } from '@kobato/sdk/document/chunk-error'
+import { triggerChunkReload } from '@kobato/sdk/document/chunk-reload'
 import { useEffect } from 'react'
-
-import { isChunkLoadError } from '@/ui/design/lib/chunk-error'
-import { triggerChunkReload } from '@/ui/design/lib/chunk-reload'
 
 export function useChunkErrorRecovery(): void {
   useEffect(() => {

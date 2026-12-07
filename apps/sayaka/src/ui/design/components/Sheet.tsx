@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react'
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { XIcon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 import { useI18n } from '@/ui/document/I18nProvider'
 
 function Sheet({ ...props }: ComponentProps<typeof BaseDialog.Root>) {

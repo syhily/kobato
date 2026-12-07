@@ -1,4 +1,5 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import {
   type ComponentProps,
   type ReactNode,
@@ -10,7 +11,6 @@ import {
 } from 'react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 export type TooltipPlacement = 'top' | 'left'
 
 const PUBLIC_BASE_CLASS =

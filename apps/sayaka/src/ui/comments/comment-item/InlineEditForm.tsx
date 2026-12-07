@@ -1,10 +1,10 @@
 import type { CommentItemWire as CommentItemType } from '@kobato/api/contracts/public/comments'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { commentBodyPlainText } from '@/ui/comments/comment-body-helpers'
 import { CommentMarkdownEditor } from '@/ui/comments/CommentMarkdownEditor'
 import { useCommentsActions, useCommentsIdentity } from '@/ui/comments/comments-context'
 import { Button } from '@/ui/design/components/Button'

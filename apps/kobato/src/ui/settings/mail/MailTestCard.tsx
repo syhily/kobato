@@ -1,13 +1,13 @@
 import type { MailLoaderShape } from '@kobato/api/floor/settings/sections/mail'
 
 import { orpc } from '@kobato/sdk/browser/client'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { useMutation } from '@tanstack/react-query'
 import { SendIcon } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import { Button } from '@/ui/design/components/button'
 import { Input } from '@/ui/design/components/input'
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

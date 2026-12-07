@@ -1,6 +1,7 @@
 import type { AdminMusicDto, ListMusicOutput } from '@kobato/api/contracts/admin/music'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useDebouncedSearch } from '@kobato/sdk/document/use-debounced-search'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Music2Icon, PlusIcon, SearchIcon } from 'lucide-react'
 import { type ReactNode, isValidElement, useState } from 'react'
@@ -9,7 +10,6 @@ import { Button } from '@/ui/design/components/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { useDebouncedSearch } from '@/ui/design/lib/use-debounced-search'
 import { AddMusicDialog } from '@/ui/music/AddMusicDialog'
 export interface MusicPickerDialogProps {
   trigger?: ReactNode

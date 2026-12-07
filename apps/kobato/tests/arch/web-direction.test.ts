@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 const UI_ROOT = 'apps/kobato/src/ui/design'
 const WORKSPACE_UI_ROOT = 'apps/kobato/src/ui'
 const SDK_BROWSER_ROOT = 'packages/sdk/src/browser'
+const SDK_DOCUMENT_ROOT = 'packages/sdk/src/document'
 const APP_SOURCE_ROOT = 'apps/kobato/src'
 const APP_SERVER_SIDE = ['apps/kobato/src/server.ts', 'apps/kobato/src/server', 'apps/kobato/src/cli.ts'] as const
 const CLIENT_TREES = [
@@ -85,15 +86,18 @@ describe('web direction', () => {
   })
 
   it('keeps route title/meta resolution in the app layer: no web package, workspace module, or api browser hook imports @kobato/api/floor/catalog/seo', () => {
-    expectLivePaths([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT], 'the seo-boundary scan roots')
+    expectLivePaths([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT, SDK_DOCUMENT_ROOT], 'the seo-boundary scan roots')
     expect(
-      offendersImporting([UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT], ['@kobato/api/floor/catalog/seo']),
+      offendersImporting(
+        [UI_ROOT, WORKSPACE_UI_ROOT, SDK_BROWSER_ROOT, SDK_DOCUMENT_ROOT],
+        ['@kobato/api/floor/catalog/seo'],
+      ),
     ).toEqual([])
   })
 
   it('keeps root route data behind the document shell: no web package module or api browser hook reads useRouteLoaderData', () => {
-    expectLivePaths([UI_ROOT, SDK_BROWSER_ROOT], 'the document-shell scan roots')
-    const offenders = [UI_ROOT, SDK_BROWSER_ROOT]
+    expectLivePaths([UI_ROOT, SDK_BROWSER_ROOT, SDK_DOCUMENT_ROOT], 'the document-shell scan roots')
+    const offenders = [UI_ROOT, SDK_BROWSER_ROOT, SDK_DOCUMENT_ROOT]
       .flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'], missing: 'skip' }))
       .filter((file) => /\buseRouteLoaderData\b/.test(readSource(file)))
       .sort()

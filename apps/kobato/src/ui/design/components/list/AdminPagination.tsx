@@ -1,3 +1,4 @@
+import { computePageWindow } from '@kobato/sdk/document/pagination'
 import { useMemo } from 'react'
 
 import {
@@ -7,7 +8,6 @@ import {
   PaginationItem,
   PaginationLink,
 } from '@/ui/design/components/pagination'
-import { computePageWindow } from '@/ui/design/lib/pagination'
 
 interface AdminPaginationProps {
   totalPages: number

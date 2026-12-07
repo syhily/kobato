@@ -1,9 +1,8 @@
+import type { VariantProps } from '@kobato/sdk/document/cva'
 import type { QRCodeSVG as QRCodeSVGComponent } from 'qrcode.react'
 import type { ReactNode } from 'react'
 
 import { Suspense, lazy, useCallback, useState } from 'react'
-
-import type { VariantProps } from '@/ui/design/lib/cva'
 
 import { Button, buttonVariants } from '@/ui/design/components/Button'
 import { IconButtonContent } from '@/ui/design/components/IconButtonContent'

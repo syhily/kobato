@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
 
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 function Empty({ className, ...props }: ComponentProps<'div'>) {
   return (

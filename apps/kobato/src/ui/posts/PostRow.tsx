@@ -1,11 +1,11 @@
 import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { PinIcon } from 'lucide-react'
 
 import { formatContentEntityDate } from '@/ui/design/components/list/content-entity-date'
 import { ContentEntityRow } from '@/ui/design/components/list/ContentEntityRow'
 import { ContentEntityRowStatusPill } from '@/ui/design/components/list/ContentEntityRowStatusPill'
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 
 interface PostRowProps {

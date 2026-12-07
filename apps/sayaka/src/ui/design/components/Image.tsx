@@ -1,11 +1,11 @@
 import type { ImgHTMLAttributes, Ref } from 'react'
 
 import { getImageSrcset, getImageUrl } from '@kobato/api/floor/assets/images'
+import { useAssetsSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useImageLoaded } from '@kobato/sdk/document/use-image-loaded'
+import { useThumbhashBackground } from '@kobato/sdk/document/use-thumbhash-bg'
 
 import { cn } from '@/ui/design/lib/cn'
-import { useImageLoaded } from '@/ui/design/lib/use-image-loaded'
-import { useThumbhashBackground } from '@/ui/design/lib/use-thumbhash-bg'
-import { useAssetsSettings, useSiteIdentity } from '@/ui/document/blog-settings-context'
 
 export interface RawImageProps extends Omit<
   ImgHTMLAttributes<HTMLImageElement>,

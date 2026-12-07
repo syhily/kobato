@@ -1,7 +1,5 @@
+import { computePageWindow, DENSE_THRESHOLD } from '@kobato/sdk/document/pagination'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { computePageWindow, DENSE_THRESHOLD } from '@/ui/design/lib/pagination'
 
 describe('computePageWindow', () => {
   describe('edge cases', () => {

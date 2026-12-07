@@ -3,6 +3,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { GlobeIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -13,7 +14,6 @@ import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfini
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/design/components/tabs'
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 

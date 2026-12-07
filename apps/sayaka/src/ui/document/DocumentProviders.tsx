@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
+import { defaultTransition } from '@kobato/sdk/document/motion'
 import { MotionConfig } from 'motion/react'
 
-import { defaultTransition } from '@/ui/design/lib/motion'
-import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 import { useDocumentFacts } from '@/ui/document/document-facts-context'
 import { LocaleSyncProvider } from '@/ui/document/LocaleSyncProvider'
 import { ThemeProvider } from '@/ui/document/ThemeProvider'

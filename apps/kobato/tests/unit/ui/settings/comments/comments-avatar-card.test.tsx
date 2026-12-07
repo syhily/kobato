@@ -14,10 +14,10 @@ import type { CommentsLoaderShape } from '@kobato/api/floor/settings/sections/co
 
 import { projectCommentsForAdmin } from '@kobato/api/floor/settings/projection'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { installSettingsUpdateStub, type SettingsUpdateStub } from '@tests/utils/stub-settings-update'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 import { CommentsForm } from '@/ui/settings/comments/CommentsForm'
 
 const baseComments: CommentsLoaderShape = projectCommentsForAdmin(TEST_BLOG_SETTINGS_BUNDLE.comments!)

@@ -1,6 +1,7 @@
 import type { MetricRow } from '@kobato/api/contracts/admin/analytics'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 
@@ -12,7 +13,6 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/ui/desig
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { useHydrated } from '@/ui/design/lib/use-hydrated'
 
 const LazyLocationsMapInner = lazy(() =>
   import('@/ui/analytics/LocationsMapInner').then((module) => ({

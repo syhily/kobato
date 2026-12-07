@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'
@@ -25,7 +24,7 @@ beforeEach(() => {
 })
 
 async function freshLock() {
-  return import('@/ui/design/lib/viewport-zoom-lock')
+  return import('@kobato/sdk/document/viewport-zoom-lock')
 }
 
 describe('viewport-zoom-lock', () => {

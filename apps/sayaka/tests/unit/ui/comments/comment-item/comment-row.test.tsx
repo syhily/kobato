@@ -2,6 +2,7 @@
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeComment } from '@kobato/api/tests/utils/catalog'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { act } from '@testing-library/react'
 import { makeLeafContext } from '@tests/utils/comments-leaf'
@@ -10,7 +11,6 @@ import { describe, expect, it } from 'vitest'
 
 import { flashCommentTarget, getCommentFlashSnapshot } from '@/ui/comments/comment-item/comment-flash'
 import { CommentRow } from '@/ui/comments/comment-item/CommentRow'
-import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 
 mockTanstackQuery()
 

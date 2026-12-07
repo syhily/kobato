@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { useRender } from '@base-ui/react/use-render'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 const badgeVariants = cva(
   'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-interactive focus-visible:border-ring focus-visible:shadow-focus aria-invalid:border-destructive [&>svg]:pointer-events-none [&>svg]:size-3',

@@ -4,11 +4,11 @@ import type { ReactNode } from 'react'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
 import { safeHref } from '@kobato/api/floor/utils/safe-url'
+import { useSidebarSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { Link } from 'react-router'
 
 import { Tooltip } from '@/ui/design/components/Tooltip'
 import { cn } from '@/ui/design/lib/cn'
-import { useSidebarSettings, useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { useDocumentClock } from '@/ui/document/use-document-clock'
 import { SearchBar } from '@/ui/Search'

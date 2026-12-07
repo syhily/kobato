@@ -2,6 +2,7 @@ import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/adm
 
 import { idStr } from '@kobato/api/floor/utils/id'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { commentBodyPlainText } from '@kobato/sdk/document/comment-body-helpers'
 import { useMutation } from '@tanstack/react-query'
 import { SendIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -18,7 +19,6 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Label } from '@/ui/design/components/label'
-import { commentBodyPlainText } from '@/ui/design/lib/comment-body-helpers'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
 

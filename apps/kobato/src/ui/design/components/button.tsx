@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { useRender } from '@base-ui/react/use-render'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 const buttonVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive [&_[data-icon=lg]]:size-5 [&_[data-icon=sm]]:size-3 [&_[data-icon]]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4',

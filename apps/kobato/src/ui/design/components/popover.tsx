@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 
 import { Popover as BasePopover } from '@base-ui/react/popover'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 function Popover({ ...props }: ComponentProps<typeof BasePopover.Root>) {
   return <BasePopover.Root data-slot="popover" {...props} />

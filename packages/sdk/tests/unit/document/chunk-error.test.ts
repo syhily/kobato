@@ -1,7 +1,5 @@
+import { isChunkLoadError } from '@kobato/sdk/document/chunk-error'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { isChunkLoadError } from '@/ui/design/lib/chunk-error'
 
 describe('isChunkLoadError', () => {
   it('matches Chrome / Edge dynamic import failures', () => {

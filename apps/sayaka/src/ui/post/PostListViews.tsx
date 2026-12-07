@@ -2,13 +2,13 @@ import type { ListingPostCard, ListingPostCardWithMetadata } from '@kobato/api/f
 import type { ReactNode } from 'react'
 
 import { formatShowDate } from '@kobato/api/floor/settings/site-date'
+import { useSidebarSettings, useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { EyeIcon, HeartIcon, MessageCircleMoreIcon, PenLineIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/Button'
 import { Image } from '@/ui/design/components/Image'
 import { cn } from '@/ui/design/lib/cn'
-import { useSidebarSettings, useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { Pagination } from '@/ui/post/Pagination'
 import { postTitleClass } from '@/ui/post/postChrome'

@@ -1,7 +1,5 @@
+import { applyMarkdownAction, MARKDOWN_ACTIONS } from '@kobato/sdk/document/comment-markdown-insert'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { applyMarkdownAction, MARKDOWN_ACTIONS } from '@/ui/design/lib/comment-markdown-insert'
 
 function model(value: string, selectionStart: number, selectionEnd = selectionStart) {
   return { value, selectionStart, selectionEnd }

@@ -1,11 +1,11 @@
 import type { MySessionItem } from '@kobato/api/contracts/account/self'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { LogOutIcon, MonitorIcon } from 'lucide-react'
 
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { maskIp } from '@/ui/design/lib/mask'

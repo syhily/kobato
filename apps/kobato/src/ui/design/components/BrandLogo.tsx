@@ -1,8 +1,8 @@
 import type { ImgHTMLAttributes } from 'react'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { useAssetsSettingsOptional } from '@kobato/sdk/document/blog-settings-context'
 
-import { useAssetsSettingsOptional } from '@/ui/design/lib/blog-settings-context'
 import { cn } from '@/ui/design/lib/cn'
 
 export interface BrandLogoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {

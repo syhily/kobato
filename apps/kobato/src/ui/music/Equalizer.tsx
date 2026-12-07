@@ -1,5 +1,6 @@
+import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+
 import { EagerMotionDiv } from '@/ui/design/lib/motion-elements'
-import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 
 const BAR_HEIGHTS = [3, 14, 3] as const
 const BAR_BASES = [3, 2, 4] as const

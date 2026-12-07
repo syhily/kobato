@@ -16,6 +16,7 @@ const CLIENT_LAYERS = [
   'apps/sayaka/src/rum',
   'packages/api/src/contracts',
   'packages/sdk/src/browser',
+  'packages/sdk/src/document',
   'packages/api/src/floor/catalog/seo',
   'packages/api/src/floor/sanitize',
   'packages/document/src/headless',

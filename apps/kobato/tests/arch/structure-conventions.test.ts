@@ -15,6 +15,7 @@ const WEB_SRC_ROOTS = [
   'apps/kobato/src/ui',
   'apps/sayaka/src/ui',
   'packages/sdk/src/browser',
+  'packages/sdk/src/document',
 ]
 
 const RE_EXPORT_FREE_ROOTS = ['packages/server/src', 'packages/api/src', 'packages/db/src', 'packages/sdk/src']

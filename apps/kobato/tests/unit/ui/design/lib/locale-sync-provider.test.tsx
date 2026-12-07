@@ -1,4 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { publishLocaleChange, subscribeLocaleChange } from '@kobato/sdk/document/locale-sync'
 import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
 // @vitest-environment happy-dom
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -9,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LocaleSyncFlushHost } from '@/ui/design/lib/LocaleSyncProvider'
 
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { publishLocaleChange, subscribeLocaleChange } from '@/ui/design/lib/locale-sync'
 import {
   LocaleSyncProvider,
   useLocaleSyncHostRegistration,

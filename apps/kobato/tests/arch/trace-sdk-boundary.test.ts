@@ -17,6 +17,7 @@ const SOURCE_DIRS = [
   'packages/server/src',
   'packages/api/src/contracts',
   'packages/api/src/floor',
+  'packages/sdk/src',
   'apps/kobato/src/ui/design',
 ]
 

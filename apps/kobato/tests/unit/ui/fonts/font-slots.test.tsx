@@ -6,13 +6,12 @@ import type { ReactNode } from 'react'
 import type { Mock } from 'vitest'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { installStubKobato } from '@tests/utils/stub-kobato'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 const settingsState = vi.hoisted(() => {
   const state: { fonts: FontsSettings | undefined; revalidate: Mock } = { fonts: undefined, revalidate: vi.fn() }

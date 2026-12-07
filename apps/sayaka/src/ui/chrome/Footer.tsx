@@ -1,6 +1,6 @@
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 
-import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { useDocumentClock } from '@/ui/document/use-document-clock'
 

@@ -39,7 +39,7 @@ queryMocks.queryClient = {
   cancelQueries: vi.fn(),
 }
 
-vi.mock('@/ui/design/lib/use-debounced-search', () => ({
+vi.mock('@kobato/sdk/document/use-debounced-search', () => ({
   useDebouncedSearch: () => [debouncedSearch.value, debouncedSearch.setInput],
 }))
 

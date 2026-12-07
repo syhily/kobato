@@ -1,16 +1,13 @@
-// @vitest-environment happy-dom
-
-import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-import type { LocaleChangeAnnouncement } from '@/ui/design/lib/locale-sync'
+import type { LocaleChangeAnnouncement } from '@kobato/sdk/document/locale-sync'
 
 import {
   SETTINGS_LOCALE_CHANNEL,
   createLocaleSyncOrigin,
   publishLocaleChange,
   subscribeLocaleChange,
-} from '@/ui/design/lib/locale-sync'
+} from '@kobato/sdk/document/locale-sync'
+import { FakeBroadcastChannel } from '@kobato/test/fake-broadcast-channel'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 function collect() {
   const received: LocaleChangeAnnouncement[] = []

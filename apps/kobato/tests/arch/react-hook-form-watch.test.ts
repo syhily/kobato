@@ -7,6 +7,7 @@ const SCANNED_ROOTS = [
   'packages/inkling/src/hooks/',
   'apps/kobato/src/ui/design/',
   'apps/sayaka/src/ui/comments/',
+  'packages/sdk/src/document/',
 ]
 const WATCH_CALL = /\.\s*watch\s*\(/
 

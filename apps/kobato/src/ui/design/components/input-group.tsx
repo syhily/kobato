@@ -1,10 +1,11 @@
 import type { ComponentProps } from 'react'
 
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
+
 import { buttonVariants, type ButtonProps } from '@/ui/design/components/button'
 import { Input } from '@/ui/design/components/input'
 import { Textarea } from '@/ui/design/components/textarea'
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 function InputGroup({ className, ...props }: ComponentProps<'fieldset'>) {
   return (

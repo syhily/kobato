@@ -42,8 +42,7 @@ const TOOL_DIRECTIVES: readonly string[] = [
 ]
 
 const AUDITED_NOTICES: Readonly<Record<string, number>> = {
-  'apps/kobato/src/ui/design/lib/cva.ts': 1,
-  'apps/sayaka/src/ui/design/lib/cva.ts': 1,
+  'packages/sdk/src/document/cva.ts': 1,
   'packages/inkling/src/hooks/useInklingTextEntity.ts': 1,
   'packages/inkling/src/hooks/useTypeaheadTriggerMatch.ts': 1,
   'packages/inkling/tests/utils/get-dom-range-rect.ts': 1,

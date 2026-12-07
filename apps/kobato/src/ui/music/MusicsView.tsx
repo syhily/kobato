@@ -2,6 +2,7 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import {
   ArrowDownAZ,
   ArrowUpAZ,
@@ -25,7 +26,6 @@ import {
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
 import { AlbumCard } from '@/ui/music/AlbumCard'
 import { MusicLibraryHero } from '@/ui/music/MusicLibraryHero'
 import { useMusicPlayerActions } from '@/ui/music/player/music-player-context'

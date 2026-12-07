@@ -6,6 +6,8 @@ import type {
 
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
+import { useHydrated } from '@kobato/sdk/document/use-hydrated'
 import { useMutation } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
 import { startTransition, Suspense, lazy, useCallback, useEffect, useOptimistic, useRef, useState } from 'react'
@@ -15,8 +17,6 @@ import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import QQIcon from '@/ui/design/icons/brand/qq.svg?react'
 import WechatIcon from '@/ui/design/icons/brand/wechat.svg?react'
 import WeiboIcon from '@/ui/design/icons/brand/weibo.svg?react'
-import { useHydrated } from '@/ui/design/lib/use-hydrated'
-import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { QRDialog } from '@/ui/widgets/QRDialog'
 

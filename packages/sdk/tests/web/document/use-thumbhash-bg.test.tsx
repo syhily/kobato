@@ -1,5 +1,4 @@
-// @vitest-environment happy-dom
-import { renderHook } from '@tests/utils/hook'
+import { renderHookValue } from '@kobato/sdk/tests/utils/hook'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const VALID_THUMBHASH_A = 'cucFBwBdaXiMlnV7h/h3toZnxfXGTF8M'
@@ -12,25 +11,25 @@ beforeEach(() => {
 describe('lib/useThumbhashBackground — initial-return gating', () => {
   it('returns undefined when thumbhash is undefined', async () => {
     const { useThumbhashBackground } = await importModule()
-    const style = renderHook(() => useThumbhashBackground(undefined))
+    const style = renderHookValue(() => useThumbhashBackground(undefined))
     expect(style).toBeUndefined()
   })
 
   it('returns undefined when thumbhash is undefined and loaded is true', async () => {
     const { useThumbhashBackground } = await importModule()
-    const style = renderHook(() => useThumbhashBackground(undefined, true))
+    const style = renderHookValue(() => useThumbhashBackground(undefined, true))
     expect(style).toBeUndefined()
   })
 
   it('returns undefined when loaded is true (image already loaded)', async () => {
     const { useThumbhashBackground } = await importModule()
-    const style = renderHook(() => useThumbhashBackground(VALID_THUMBHASH_A, true))
+    const style = renderHookValue(() => useThumbhashBackground(VALID_THUMBHASH_A, true))
     expect(style).toBeUndefined()
   })
 
   it('returns undefined for a valid thumbhash on first server render', async () => {
     const { useThumbhashBackground } = await importModule()
-    const style = renderHook(() => useThumbhashBackground(VALID_THUMBHASH_A))
+    const style = renderHookValue(() => useThumbhashBackground(VALID_THUMBHASH_A))
     expect(style).toBeUndefined()
   })
 })
@@ -64,24 +63,24 @@ describe('lib/useThumbhashBackground — decode-failure fallback', () => {
       }),
     }))
     const { useThumbhashBackground } = await importModule()
-    expect(() => renderHook(() => useThumbhashBackground(VALID_THUMBHASH_A))).not.toThrow()
+    expect(() => renderHookValue(() => useThumbhashBackground(VALID_THUMBHASH_A))).not.toThrow()
   })
 })
 
 describe('lib/useThumbhashBackground — input transitions', () => {
   it('returns undefined when loaded is true even with a valid thumbhash', async () => {
     const { useThumbhashBackground } = await importModule()
-    expect(renderHook(() => useThumbhashBackground(VALID_THUMBHASH_A, true))).toBeUndefined()
+    expect(renderHookValue(() => useThumbhashBackground(VALID_THUMBHASH_A, true))).toBeUndefined()
   })
 
   it('returns undefined on server render for any thumbhash', async () => {
     const { useThumbhashBackground } = await importModule()
-    expect(renderHook(() => useThumbhashBackground(VALID_THUMBHASH_B))).toBeUndefined()
+    expect(renderHookValue(() => useThumbhashBackground(VALID_THUMBHASH_B))).toBeUndefined()
   })
 })
 
 async function importModule() {
-  return import('@/ui/design/lib/use-thumbhash-bg')
+  return import('@kobato/sdk/document/use-thumbhash-bg')
 }
 
 function decodeBase64(value: string): Uint8Array {

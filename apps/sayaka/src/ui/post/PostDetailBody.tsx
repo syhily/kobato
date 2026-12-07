@@ -3,10 +3,10 @@ import type { ClientTag, CommentFormUser, DetailPostShell, DraftMarker } from '@
 import type { MarkdownHeading } from '@kobato/api/floor/lexical/headings'
 
 import { useMusicPlayers } from '@kobato/sdk/cards/use-music-players'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { type ReactNode, useRef } from 'react'
 import { Link } from 'react-router'
 
-import { useSiteIdentity } from '@/ui/document/blog-settings-context'
 import { InklingHostBridge } from '@/ui/document/InklingHostBridge'
 import { LikeShare } from '@/ui/LikeActions'
 import { DetailBodyChrome } from '@/ui/post/DetailBodyChrome'

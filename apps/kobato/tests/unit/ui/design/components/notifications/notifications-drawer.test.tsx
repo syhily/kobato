@@ -4,12 +4,11 @@ import type { NotificationDto } from '@kobato/api/contracts/public/notifications
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 import { fireEvent, render as rtlRender, screen, within } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 vi.mock('react-router', async () => {
   const actual = await vi.importActual<typeof import('react-router')>('react-router')

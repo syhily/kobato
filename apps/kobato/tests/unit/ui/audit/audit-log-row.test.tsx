@@ -3,12 +3,12 @@
 import type { AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { describe, expect, it } from 'vitest'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 function makeRow(overrides: Partial<AuditLogItemDto> = {}): AuditLogItemDto {
   return {

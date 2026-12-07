@@ -1,7 +1,7 @@
+import { subscribeChunkReload } from '@kobato/sdk/document/chunk-reload'
 import { useEffect, useState } from 'react'
 
 import { BrandLogo } from '@/ui/design/components/BrandLogo'
-import { subscribeChunkReload } from '@/ui/design/lib/chunk-reload'
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/document/I18nProvider'
 

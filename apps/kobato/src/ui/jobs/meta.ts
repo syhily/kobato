@@ -3,10 +3,9 @@ import type { StorageMigrationStatus } from '@kobato/api/contracts/admin/storage
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 
 import { formatLocalDate } from '@kobato/api/floor/settings/site-date'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 
 import type { BadgeProps } from '@/ui/design/components/badge'
-
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 
 export type TaskKey = JobSummaryDto['taskKey']
 

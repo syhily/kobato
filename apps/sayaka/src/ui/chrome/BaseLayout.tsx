@@ -2,6 +2,7 @@ import type { NavigationItem } from '@kobato/api/floor/settings/types'
 import type { ReactNode } from 'react'
 
 import { useUnreadNotificationCount } from '@kobato/sdk/browser/use-notifications'
+import { useNavigationSettings } from '@kobato/sdk/document/blog-settings-context'
 import { useState } from 'react'
 
 import type { HeaderCurrentUser } from '@/ui/chrome/Header'
@@ -11,7 +12,6 @@ import { Header } from '@/ui/chrome/Header'
 import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
 import { ScrollTopButton } from '@/ui/chrome/ScrollTopButton'
 import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
-import { useNavigationSettings } from '@/ui/document/blog-settings-context'
 import { useI18n } from '@/ui/document/I18nProvider'
 import { LazyNotificationsDrawer } from '@/ui/notifications/LazyNotificationsDrawer'
 

@@ -2,6 +2,12 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { LucideIcon } from 'lucide-react'
 
 import {
+  applyMarkdownAction,
+  MARKDOWN_ACTIONS,
+  type MarkdownAction,
+} from '@kobato/sdk/document/comment-markdown-insert'
+import { useCommentPreview } from '@kobato/sdk/document/use-comment-preview'
+import {
   BoldIcon,
   CodeIcon,
   ItalicIcon,
@@ -14,9 +20,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { applyMarkdownAction, MARKDOWN_ACTIONS, type MarkdownAction } from '@/ui/comments/comment-markdown-insert'
 import { CommentContentHtml } from '@/ui/comments/CommentContentHtml'
-import { useCommentPreview } from '@/ui/comments/use-comment-preview'
 import { Button } from '@/ui/design/components/Button'
 import { Skeleton } from '@/ui/design/components/Skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/design/components/Tabs'

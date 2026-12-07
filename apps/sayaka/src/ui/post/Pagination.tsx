@@ -1,9 +1,9 @@
+import { computePageWindow } from '@kobato/sdk/document/pagination'
 import { MoreHorizontalIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { chipActive, chipBase, chipResting } from '@/ui/design/components/Pagination'
 import { cn } from '@/ui/design/lib/cn'
-import { computePageWindow } from '@/ui/design/lib/pagination'
 import { useI18n } from '@/ui/document/I18nProvider'
 
 export interface PaginationProps {

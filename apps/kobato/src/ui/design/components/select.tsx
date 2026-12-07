@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react'
 
 import { Select as BaseSelect } from '@base-ui/react/select'
+import { cva, type VariantProps } from '@kobato/sdk/document/cva'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 
 import { cn } from '@/ui/design/lib/cn'
-import { cva, type VariantProps } from '@/ui/design/lib/cva'
 
 function Select<Value>(props: ComponentProps<typeof BaseSelect.Root<Value>>) {
   return <BaseSelect.Root data-slot="select" highlightItemOnHover {...props} />

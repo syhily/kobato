@@ -12,12 +12,11 @@ function renderUi(ui: ReactElement) {
 import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
 import type { Mock } from 'vitest'
 
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { UseFileUploadOptions } from '@/ui/design/lib/use-file-upload'
-
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 typedQueryMocks()
 

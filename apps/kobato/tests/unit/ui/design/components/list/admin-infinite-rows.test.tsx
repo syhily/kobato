@@ -2,11 +2,11 @@
 
 import type { FragmentInstance, RefCallback } from 'react'
 
+import { useInfiniteScrollSentinel } from '@kobato/sdk/document/use-infinite-scroll-sentinel'
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
-import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
 
 interface TestRow {
   id: string

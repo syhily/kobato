@@ -1,9 +1,9 @@
 import { THEME_COOKIE, THEME_COOKIE as STORAGE_KEY } from '@kobato/api/floor/utils/theme-cookie'
+import { transitionViewIfSupported } from '@kobato/sdk/document/view-transition'
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { getLogger } from '@/ui/design/lib/logger'
-import { transitionViewIfSupported } from '@/ui/design/lib/view-transition'
 
 const logger = getLogger('theme')
 

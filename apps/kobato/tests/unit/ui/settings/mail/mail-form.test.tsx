@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 
 typedQueryMocks()
 
-const settingsContextMod = await import('@/ui/design/lib/blog-settings-context')
+const settingsContextMod = await import('@kobato/sdk/document/blog-settings-context')
 vi.spyOn(settingsContextMod, 'useSiteIdentity').mockImplementation(
   unsafeCast<typeof settingsContextMod.useSiteIdentity>(() => ({
     author: { email: 'admin@example.com' },

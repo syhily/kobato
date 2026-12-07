@@ -2,6 +2,7 @@ import type { Comments as CommentsData } from '@kobato/api/contracts/public/comm
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { makeComment } from '@kobato/api/tests/utils/catalog'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { mockTanstackQuery } from '@kobato/test/mock-react-query'
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -10,7 +11,6 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Comments } from '@/ui/comments/Comments'
-import { BlogSettingsProvider } from '@/ui/document/blog-settings-context'
 
 mockTanstackQuery()
 

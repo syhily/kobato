@@ -1,7 +1,5 @@
+import { safeRel } from '@kobato/sdk/document/link'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { safeRel } from '@/ui/design/lib/link'
 
 describe('safeRel', () => {
   it('returns existing rel when target is not _blank', () => {

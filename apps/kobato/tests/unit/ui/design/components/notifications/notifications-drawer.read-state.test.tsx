@@ -5,11 +5,10 @@ import type { ReactElement, ReactNode } from 'react'
 import type { MockInstance } from 'vitest'
 
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
+import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react'
 import { wrapWithI18n } from '@tests/utils/i18n-render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-import { BlogSettingsProvider } from '@/ui/design/lib/blog-settings-context'
 
 const harness = vi.hoisted(() => ({
   client: null as QueryClient | null,

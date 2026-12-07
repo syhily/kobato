@@ -1,10 +1,10 @@
 import type { SecuritySettings } from '@kobato/api/floor/settings/types'
 
 import { isValidPasskeyDomain } from '@kobato/api/floor/auth/network'
+import { useSiteIdentity } from '@kobato/sdk/document/blog-settings-context'
 import { Controller } from 'react-hook-form'
 
 import { FieldLabel } from '@/ui/design/components/field'
-import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'

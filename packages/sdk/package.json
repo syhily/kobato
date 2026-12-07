@@ -15,6 +15,13 @@
       ],
       "default": "./tests/*"
     },
+    "./document/*": {
+      "types": [
+        "./src/document/*.ts",
+        "./src/document/*.tsx"
+      ],
+      "default": "./src/document/*"
+    },
     "./*": {
       "types": [
         "./src/*.ts",

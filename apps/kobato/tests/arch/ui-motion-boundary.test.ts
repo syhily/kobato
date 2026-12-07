@@ -1,5 +1,5 @@
 import { expectLivePaths, readSource, walkFiles } from '@tests/arch/repo-files'
-import { importSpecifiers } from '@tests/arch/repo-imports'
+import { specifiersOf } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SOURCE_ROOTS = [
@@ -19,16 +19,13 @@ const MOTION_IMPORTERS = [
   'apps/sayaka/src/ui/design/lib/motion-elements.ts',
 ]
 
-const VIEW_TRANSITION_SEAMS = [
-  'apps/kobato/src/ui/design/lib/view-transition.ts',
-  'apps/sayaka/src/ui/document/view-transition.ts',
-]
+const VIEW_TRANSITION_SEAMS = ['packages/sdk/src/document/view-transition.ts']
 
 describe('UI motion boundaries', () => {
   it('confines motion/react imports to the document providers and eager motion seams', () => {
     const allowed = new Set(MOTION_IMPORTERS)
     const offenders = SOURCE_ROOTS.flatMap((root) => walkFiles(root, { extensions: ['.ts', '.tsx'] }))
-      .filter((file) => importSpecifiers(readSource(file)).includes('motion/react'))
+      .filter((file) => specifiersOf(file).includes('motion/react'))
       .filter((file) => !allowed.has(file))
 
     expectLivePaths(MOTION_IMPORTERS, 'the motion importer audit')

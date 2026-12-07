@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
+import { DEFAULT_FONT_STACKS } from '@kobato/sdk/document/font-stacks'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-
-import { DEFAULT_FONT_STACKS } from '@/ui/design/lib/font-stacks'
 
 const CSS = readFileSync('apps/kobato/src/ui/design/styles/tailwind.css', 'utf8')
 const SHELL_HEAD = readFileSync('apps/kobato/src/ui/design/components/document-shell/document-head.ts', 'utf8')

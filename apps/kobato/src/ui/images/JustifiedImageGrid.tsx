@@ -2,17 +2,17 @@ import type { AdminImageDto } from '@kobato/api/contracts/admin/images'
 import type { FragmentInstance, Ref } from 'react'
 
 import { getImageUrl } from '@kobato/api/floor/assets/images'
+import { useMediaQuery } from '@kobato/sdk/cards/use-media-query'
+import { transitions } from '@kobato/sdk/document/motion'
 import { useMemo } from 'react'
 
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { cn } from '@/ui/design/lib/cn'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { transitions } from '@/ui/design/lib/motion'
 import { EagerMotionButton, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { useDevicePixelRatio } from '@/ui/design/lib/use-device-pixel-ratio'
 import { useElementWidth } from '@/ui/design/lib/use-element-width'
-import { useMediaQuery } from '@/ui/design/lib/use-media-query'
 
 export interface JustifiedImageGridProps {
   images: AdminImageDto[]

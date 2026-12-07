@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
+import { transitions } from '@kobato/sdk/document/motion'
 import { XIcon } from 'lucide-react'
 import { use, useEffect, useRef, useState } from 'react'
 import { browser, createPortal } from 'react-dom'
 
 import { cn } from '@/ui/design/lib/cn'
-import { transitions } from '@/ui/design/lib/motion'
 import { EagerAnimatePresence, EagerMotionButton, EagerMotionDiv } from '@/ui/design/lib/motion-elements'
 import { useI18n } from '@/ui/document/I18nProvider'
 
