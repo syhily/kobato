@@ -1,13 +1,13 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isCodeBlockNode, CodeBlockNode } from '@kobato/document/nodes/CodeBlockNode'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
 import { PASTE_MARKDOWN_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
 import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { $isHeadingNode, HeadingNode, registerRichText } from '@lexical/rich-text'
-import { act, renderHook } from '@testing-library/react'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $isHeadingNode, HeadingNode } from '@lexical/rich-text'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -15,12 +15,8 @@ import {
   $isLineBreakNode,
   $isParagraphNode,
   $isTextNode,
-  createEditor,
 } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-registerCardDecorateAdapter()
 
 class MockDataTransfer {
   private readonly data = new Map<string, string>()
@@ -36,74 +32,47 @@ class MockDataTransfer {
 
 const originalDataTransfer = globalThis.DataTransfer
 
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [HeadingNode, CodeBlockNode, HorizontalRuleNode],
-    onError: () => undefined,
-    theme: {},
-  })
-}
-
-type TestEditor = ReturnType<typeof createTestEditor>
-
-function TestWrapper({ children, editor }: { children: ReactNode; editor: TestEditor }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
-}
-
-async function pasteMarkdown(editor: TestEditor, text: string, allowBr: boolean) {
+async function pasteMarkdown(kit: ComposerKit, text: string, allowBr: boolean) {
   await act(async () => {
-    editor.dispatchCommand(PASTE_MARKDOWN_COMMAND, { text, allowBr })
+    kit.editor.dispatchCommand(PASTE_MARKDOWN_COMMAND, { text, allowBr })
   })
 }
 
 describe('MarkdownPastePlugin', () => {
-  let editor: TestEditor
+  let kit: ComposerKit
 
   beforeEach(async () => {
     globalThis.DataTransfer = unsafeCast<typeof DataTransfer>(MockDataTransfer)
 
     await loadPasteDialectChunk()
 
-    editor = createTestEditor()
-
-    const rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
-
-    await act(async () => {
-      editor.update(() => {
-        const paragraph = $createParagraphNode()
-        const text = $createTextNode('')
-        paragraph.append(text)
-        $getRoot().append(paragraph)
-        text.select()
-      })
+    kit = await renderInComposer({
+      nodes: [HeadingNode, CodeBlockNode, HorizontalRuleNode],
+      barePlugins: QUIET_PLUGINS,
     })
 
-    await act(async () => {
-      renderHook(() => MarkdownPastePlugin(), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
+    await updateEditor(kit.editor, () => {
+      const root = $getRoot()
+      root.clear()
+      const paragraph = $createParagraphNode()
+      const text = $createTextNode('')
+      paragraph.append(text)
+      root.append(paragraph)
+      text.select()
     })
 
-    registerRichText(editor)
+    kit.renderHook(() => MarkdownPastePlugin())
+    await act(async () => undefined)
   })
 
   afterEach(() => {
     globalThis.DataTransfer = originalDataTransfer
-    document.body.innerHTML = ''
   })
 
   it('converts pasted markdown into rich text (# Title becomes a heading)', async () => {
-    await pasteMarkdown(editor, '# Title', false)
+    await pasteMarkdown(kit, '# Title', false)
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const heading = $getRoot().getFirstChild()
       expect($isHeadingNode(heading)).toBe(true)
       expect(heading?.getTextContent()).toBe('Title')
@@ -115,9 +84,9 @@ describe('MarkdownPastePlugin', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true }))
     })
 
-    await pasteMarkdown(editor, '# Title', false)
+    await pasteMarkdown(kit, '# Title', false)
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       expect($isParagraphNode(paragraph)).toBe(true)
       expect(paragraph?.getTextContent()).toBe('# Title')
@@ -129,9 +98,9 @@ describe('MarkdownPastePlugin', () => {
   })
 
   it('strips <br> tags from converted markdown when allowBr is false', async () => {
-    await pasteMarkdown(editor, 'a  \nb', false)
+    await pasteMarkdown(kit, 'a  \nb', false)
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       expect($isParagraphNode(paragraph)).toBe(true)
       expect($isParagraphNode(paragraph) && paragraph.getChildren().some((node) => $isLineBreakNode(node))).toBe(false)
@@ -139,9 +108,9 @@ describe('MarkdownPastePlugin', () => {
   })
 
   it('keeps <br> line breaks when allowBr is true', async () => {
-    await pasteMarkdown(editor, 'a  \nb', true)
+    await pasteMarkdown(kit, 'a  \nb', true)
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       expect($isParagraphNode(paragraph)).toBe(true)
       expect($isParagraphNode(paragraph) && paragraph.getChildren().some((node) => $isLineBreakNode(node))).toBe(true)
@@ -151,9 +120,9 @@ describe('MarkdownPastePlugin', () => {
   describe('paste dialect coverage', () => {
     it('turns a pasted inkling:* card fence into a code block card, not the named card', async () => {
       const json = '{"url":"https://example.com","title":"Example"}'
-      await pasteMarkdown(editor, '```inkling:bookmark\n' + json + '\n```', false)
+      await pasteMarkdown(kit, '```inkling:bookmark\n' + json + '\n```', false)
 
-      editor.getEditorState().read(() => {
+      kit.editor.getEditorState().read(() => {
         const children = $getRoot().getChildren()
         expect(children).toHaveLength(1)
 
@@ -167,9 +136,9 @@ describe('MarkdownPastePlugin', () => {
     })
 
     it('converts ==marked== into highlight-formatted text', async () => {
-      await pasteMarkdown(editor, '==marked==', false)
+      await pasteMarkdown(kit, '==marked==', false)
 
-      editor.getEditorState().read(() => {
+      kit.editor.getEditorState().read(() => {
         const paragraph = $getRoot().getFirstChild()
         expect($isParagraphNode(paragraph)).toBe(true)
 
@@ -183,9 +152,9 @@ describe('MarkdownPastePlugin', () => {
     })
 
     it('converts ~sub~ and ^sup^ into subscript- and superscript-formatted text', async () => {
-      await pasteMarkdown(editor, '~sub~ and ^sup^', false)
+      await pasteMarkdown(kit, '~sub~ and ^sup^', false)
 
-      editor.getEditorState().read(() => {
+      kit.editor.getEditorState().read(() => {
         const paragraph = $getRoot().getFirstChild()
         expect($isParagraphNode(paragraph)).toBe(true)
         if (!$isParagraphNode(paragraph)) {
@@ -200,9 +169,9 @@ describe('MarkdownPastePlugin', () => {
     })
 
     it('flattens a footnote into a superscript ref plus plain body text, links stripped', async () => {
-      await pasteMarkdown(editor, 'Here is a note.[^1]\n\n[^1]: The footnote text.', false)
+      await pasteMarkdown(kit, 'Here is a note.[^1]\n\n[^1]: The footnote text.', false)
 
-      editor.getEditorState().read(() => {
+      kit.editor.getEditorState().read(() => {
         const children = $getRoot().getChildren()
         expect(children).toHaveLength(3)
 

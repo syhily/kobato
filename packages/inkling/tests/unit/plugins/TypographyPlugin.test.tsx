@@ -1,132 +1,115 @@
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+
 import { TypographyPlugin } from '@kobato/inkling/plugins/TypographyPlugin'
+import { QUIET_PLUGINS, renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
-import { registerRichText } from '@lexical/rich-text'
-import { act, renderHook } from '@testing-library/react'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  createEditor,
 } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [],
-    onError: () => undefined,
-    theme: {},
-  })
+function getEditorText(kit: ComposerKit): string {
+  return kit.editor.getEditorState().read(() => $getRoot().getTextContent())
 }
 
-function getEditorText(editor: ReturnType<typeof createTestEditor>): string {
-  return editor.getEditorState().read(() => $getRoot().getTextContent())
-}
-
-async function typeText(editor: ReturnType<typeof createTestEditor>, text: string): Promise<void> {
+async function typeText(kit: ComposerKit, text: string): Promise<void> {
   for (const char of text) {
     await act(async () => {
-      editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
+      kit.editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
     })
 
     await tick()
   }
 }
-async function undo(editor: ReturnType<typeof createTestEditor>): Promise<void> {
-  await act(async () => {
-    editor.dispatchCommand(UNDO_COMMAND, undefined)
-  })
-}
 
-function TestWrapper({ children, editor }: { children: ReactNode; editor: ReturnType<typeof createTestEditor> }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
+async function undo(kit: ComposerKit): Promise<void> {
+  await act(async () => {
+    kit.editor.dispatchCommand(UNDO_COMMAND, undefined)
+  })
 }
 
 describe('TypographyPlugin', () => {
-  let editor: ReturnType<typeof createTestEditor>
-  const historyState = createEmptyHistoryState()
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
 
-  beforeEach(async () => {
-    editor = createTestEditor()
+  async function mountTypography(): Promise<ComposerKit> {
+    const kit = await renderInComposer({ barePlugins: QUIET_PLUGINS })
 
-    const rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
+      const root = $getRoot()
+      root.clear()
       const paragraph = $createParagraphNode()
       const text = $createTextNode('')
       paragraph.append(text)
-      $getRoot().append(paragraph)
+      root.append(paragraph)
       text.select()
     })
 
-    await act(async () => {
-      renderHook(() => HistoryPlugin({ externalHistoryState: historyState }), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-      renderHook(() => TypographyPlugin(), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-    })
-
-    registerRichText(editor)
-  })
+    kit.renderHook(() => TypographyPlugin())
+    await act(async () => undefined)
+    return kit
+  }
 
   it('replaces three dots with an ellipsis as they are typed', async () => {
-    await typeText(editor, '...')
-    expect(getEditorText(editor)).toBe('…')
+    const kit = await mountTypography()
+
+    await typeText(kit, '...')
+    expect(getEditorText(kit)).toBe('…')
   })
 
   it('replaces a straight quote with a directional quote as it is typed', async () => {
-    await typeText(editor, '"a"')
-    expect(getEditorText(editor)).toBe('“a”')
+    const kit = await mountTypography()
+
+    await typeText(kit, '"a"')
+    expect(getEditorText(kit)).toBe('“a”')
   })
 
   it('undoes the ellipsis replacement back to the original dots', async () => {
-    await typeText(editor, '...')
-    expect(getEditorText(editor)).toBe('…')
+    const kit = await mountTypography()
 
-    await undo(editor)
-    expect(getEditorText(editor)).toBe('...')
+    await typeText(kit, '...')
+    expect(getEditorText(kit)).toBe('…')
+
+    await undo(kit)
+    expect(getEditorText(kit)).toBe('...')
   })
 
   it('undoes the smart-quote replacement back to the straight quote', async () => {
-    await typeText(editor, '"')
-    expect(getEditorText(editor)).toBe('“')
+    const kit = await mountTypography()
 
-    await undo(editor)
-    expect(getEditorText(editor)).toBe('"')
+    await typeText(kit, '"')
+    expect(getEditorText(kit)).toBe('“')
+
+    await undo(kit)
+    expect(getEditorText(kit)).toBe('"')
   })
 
   it('does not rewrite text typed during IME composition', async () => {
-    const composing = vi.spyOn(editor, 'isComposing').mockReturnValue(true)
+    const kit = await mountTypography()
+    const composing = vi.spyOn(kit.editor, 'isComposing').mockReturnValue(true)
 
-    await typeText(editor, '"...')
-    expect(getEditorText(editor)).toBe('"...')
+    await typeText(kit, '"...')
+    expect(getEditorText(kit)).toBe('"...')
 
     composing.mockRestore()
 
-    await typeText(editor, 'x')
-    expect(getEditorText(editor)).toBe('“…x')
+    await typeText(kit, 'x')
+    expect(getEditorText(kit)).toBe('“…x')
   })
 
   it('leaves text typed after composition ends subject to replacement again', async () => {
-    const composing = vi.spyOn(editor, 'isComposing').mockReturnValue(true)
-    await typeText(editor, 'a')
+    const kit = await mountTypography()
+    const composing = vi.spyOn(kit.editor, 'isComposing').mockReturnValue(true)
+    await typeText(kit, 'a')
     composing.mockRestore()
 
-    await typeText(editor, '...')
-    expect(getEditorText(editor)).toBe('a…')
+    await typeText(kit, '...')
+    expect(getEditorText(kit)).toBe('a…')
   })
 })

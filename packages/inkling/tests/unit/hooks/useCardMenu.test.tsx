@@ -15,7 +15,7 @@ const NODES_WITHOUT_TABLE_FAMILY = TEST_COMPOSER_NODES.filter(
 )
 
 async function openMenuComposer(labels?: InklingLabelsInput, nodes?: ComposerKitOptions['nodes']) {
-  return renderInComposer(labels ? { composer: { labels }, nodes } : { nodes })
+  return renderInComposer(labels ? { labels, nodes } : { nodes })
 }
 
 describe('useCardMenu', () => {

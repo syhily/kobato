@@ -37,7 +37,11 @@ const POPULATED_DATASET: FileDataset = {
 async function mountFileCard({ dataset = {}, upload, cardConfig, selected = true }: FileMountOptions = {}) {
   const kit = await renderInComposer({ hostIntegration: { upload, fileTypes: FILE_FILE_TYPES, cardConfig } })
   const nodeKey = await kit.addCard(() => $createFileNode(dataset))
-  await kit.selectCard(nodeKey, { selected })
+  if (selected) {
+    await kit.selectCard(nodeKey)
+  } else {
+    await kit.deselectCard(nodeKey)
+  }
   return { kit, nodeKey }
 }
 

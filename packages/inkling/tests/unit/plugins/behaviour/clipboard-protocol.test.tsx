@@ -1,10 +1,9 @@
 import { isSafeUrl } from '@kobato/document/nodes/base/utils/is-safe-url'
 import { getModifierState, isPasteableLinkUrl } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { MarkdownPastePlugin } from '@kobato/inkling/plugins/MarkdownPastePlugin'
-import { createLexicalComposerContext, LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { act, renderHook } from '@testing-library/react'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { act } from '@testing-library/react'
 import { createEditor } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 function createTestEditor() {
@@ -14,16 +13,6 @@ function createTestEditor() {
     onError: () => undefined,
     theme: {},
   })
-}
-
-type TestEditor = ReturnType<typeof createTestEditor>
-
-function TestWrapper({ children, editor }: { children: ReactNode; editor: TestEditor }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
 }
 
 describe('getModifierState', () => {
@@ -93,14 +82,10 @@ describe('protocol-owned modifier listeners', () => {
 
 describe('MarkdownPastePlugin modifier state', () => {
   it('tracks Shift through the shared modifier state without re-registering the paste listener', async () => {
-    const editor = createTestEditor()
-    const registerSpy = vi.spyOn(editor, 'registerCommand')
+    const kit = await renderInComposer({ barePlugins: [] })
+    const registerSpy = vi.spyOn(kit.editor, 'registerCommand')
 
-    await act(async () => {
-      renderHook(() => MarkdownPastePlugin(), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-    })
+    kit.renderHook(() => MarkdownPastePlugin())
 
     const registrations = registerSpy.mock.calls.length
     expect(registrations).toBeGreaterThan(0)
@@ -108,12 +93,12 @@ describe('MarkdownPastePlugin modifier state', () => {
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', shiftKey: true }))
     })
-    expect(getModifierState(editor).current).toBe(true)
+    expect(getModifierState(kit.editor).current).toBe(true)
 
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', shiftKey: false }))
     })
-    expect(getModifierState(editor).current).toBe(false)
+    expect(getModifierState(kit.editor).current).toBe(false)
 
     expect(registerSpy.mock.calls.length).toBe(registrations)
   })

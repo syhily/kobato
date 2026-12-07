@@ -4,12 +4,10 @@ type ResolveDropArgs = Parameters<typeof import('@kobato/inkling/utils/draggable
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
 import DragDropReorderPlugin from '@kobato/inkling/plugins/DragDropReorderPlugin'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { cardDrag, imageDrag } from '@kobato/inkling/tests/utils/draggable-fixtures'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { render } from '@testing-library/react'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 interface CapturedContainerOptions {
@@ -48,14 +46,6 @@ vi.spyOn(reorderRulesMod, 'resolveDrop').mockImplementation(
   ),
 )
 
-function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
-}
-
 function captureContainerOptions(): CapturedContainerOptions {
   if (!captured.containerOptions) {
     throw new Error('expected the plugin to have rendered its container options')
@@ -78,13 +68,15 @@ function settleEditor(): Promise<void> {
 }
 
 describe('DragDropReorderPlugin onDrop result mapping', () => {
+  let kit: ComposerKit
   let editor: LexicalEditor
   let imageKey: NodeKey
 
   beforeEach(async () => {
     captured.containerOptions = undefined
     captured.resolveDrop.mockReset()
-    editor = createTestEditor({ nodes: [ImageNode], headless: false, root: true })
+    kit = await renderInComposer({ nodes: [ImageNode], barePlugins: QUIET_PLUGINS })
+    editor = kit.editor
     await updateEditor(editor, () => {
       const root = $getRoot()
       root.clear()
@@ -93,11 +85,7 @@ describe('DragDropReorderPlugin onDrop result mapping', () => {
       root.append(image)
       imageKey = image.getKey()
     })
-    render(
-      <TestWrapper editor={editor}>
-        <DragDropReorderPlugin />
-      </TestWrapper>,
-    )
+    kit.render(<DragDropReorderPlugin />)
   })
 
   afterEach(() => {

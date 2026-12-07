@@ -1,17 +1,14 @@
-import type { FileUploader } from '@kobato/document/types/host-integration-config'
+import type { CardConfig, FileUploader } from '@kobato/document/types/host-integration-config'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
 import { type VideoNodeInstance, VideoNode, $createVideoNode } from '@kobato/document/nodes/VideoNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { VideoNodeComponent } from '@kobato/inkling/nodes/VideoNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { CollaborationContext } from '@lexical/react/LexicalCollaborationContext'
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { CARDLESS_CORE_PLUGINS } from '@kobato/inkling/plugins/cardless-core-plugins'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { $getNodeByKey, $getRoot, createEditor, type LexicalEditor, type NodeKey } from 'lexical'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockedFunction } from 'vitest'
 
@@ -23,23 +20,6 @@ const extractVideoMetadata = vi
 afterAll(() => {
   vi.restoreAllMocks()
 })
-
-function createSelection(
-  nodeKey: NodeKey = 'video-1',
-  { selected = true, editing = true }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
-}
-
-function createCollaborationContext() {
-  return { color: '#000000', isCollabActive: false, name: 'test', yjsDocMap: new Map() }
-}
-
-function createLexicalComposerContext(editor: LexicalEditor): [LexicalEditor, { getTheme: () => undefined }] {
-  return [editor, { getTheme: () => undefined }]
-}
 
 type UploadFunction = ReturnType<FileUploader['useFileUpload']>['upload']
 type UploadMock = Omit<ReturnType<FileUploader['useFileUpload']>, 'upload'> & {
@@ -102,14 +82,12 @@ function readVideoFields(editor: LexicalEditor, nodeKey: NodeKey) {
 }
 
 describe('VideoNodeComponent', () => {
-  let editor: LexicalEditor
   let captionEditor: LexicalEditor
   let createObjectURLSpy: MockedFunction<typeof globalThis.URL.createObjectURL>
   let revokeObjectURLSpy: MockedFunction<typeof globalThis.URL.revokeObjectURL>
 
   beforeEach(() => {
     vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [VideoNode], headless: false, root: true })
     captionEditor = createEditor({ namespace: 'caption', nodes: MINIMAL_NODES, onError: () => undefined })
     extractVideoMetadata.mockResolvedValue({
       duration: 61,
@@ -132,75 +110,91 @@ describe('VideoNodeComponent', () => {
     thumbnail?: string
     customThumbnail?: string
     triggerFileDialog?: boolean
-    uploads?: Record<string, UploadMock>
   }
 
-  function renderComponent(nodeKey: NodeKey, isLoopChecked: boolean, options: RenderOptions = {}) {
+  interface MountOptions {
+    uploads?: Record<string, UploadMock>
+    cardConfig?: CardConfig
+  }
+
+  const ROOTLESS_BEHAVIOUR_PLUGINS = CARDLESS_CORE_PLUGINS.filter(
+    (entry) =>
+      entry.key !== 'rich-text' &&
+      entry.key !== 'markdown-shortcut' &&
+      entry.key !== 'link' &&
+      entry.key !== 'autolink',
+  )
+
+  async function mountVideoKit({ uploads, cardConfig }: MountOptions = {}): Promise<ComposerKit> {
+    return renderInComposer({
+      nodes: [VideoNode],
+      barePlugins: ROOTLESS_BEHAVIOUR_PLUGINS,
+      hostIntegration: { uploads, fileTypes: VIDEO_FILE_TYPES, cardConfig },
+    })
+  }
+
+  async function renderComponent(
+    mounted: ComposerKit,
+    nodeKey: NodeKey,
+    isLoopChecked: boolean,
+    options: RenderOptions = {},
+  ) {
     const {
       initialFile,
       thumbnail = 'https://example.com/thumb.jpg',
       customThumbnail = '',
       triggerFileDialog = false,
-      uploads = {},
     } = options
-    const collaborationValue = createCollaborationContext()
-    const composerValue = createLexicalComposerContext(editor)
-    const inklingComposerValue = createHostIntegrationValue({ uploads, fileTypes: VIDEO_FILE_TYPES })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey)
+    await mounted.selectCard(nodeKey, { editing: true })
 
-    return render(
-      <CollaborationContext.Provider value={collaborationValue}>
-        <LexicalComposerContext.Provider value={composerValue}>
-          <InklingHostIntegrationProvider value={inklingComposerValue}>
-            <CardSelectionStoreProvider>
-              <VideoNodeComponent
-                captionEditor={captionEditor}
-                captionEditorInitialState={undefined}
-                cardWidth="regular"
-                customThumbnail={customThumbnail}
-                initialFile={initialFile}
-                isLoopChecked={isLoopChecked}
-                nodeKey={nodeKey}
-                thumbnail={thumbnail}
-                totalDuration="1:23"
-                triggerFileDialog={triggerFileDialog}
-              />
-            </CardSelectionStoreProvider>
-          </InklingHostIntegrationProvider>
-        </LexicalComposerContext.Provider>
-      </CollaborationContext.Provider>,
+    return mounted.render(
+      <VideoNodeComponent
+        captionEditor={captionEditor}
+        captionEditorInitialState={undefined}
+        cardWidth="regular"
+        customThumbnail={customThumbnail}
+        initialFile={initialFile}
+        isLoopChecked={isLoopChecked}
+        nodeKey={nodeKey}
+        thumbnail={thumbnail}
+        totalDuration="1:23"
+        triggerFileDialog={triggerFileDialog}
+      />,
     )
   }
 
   it('disables loop on the node when the loop toggle is switched off', async () => {
-    const nodeKey = await addVideoNode(editor, true)
+    const mounted = await mountVideoKit()
+    const nodeKey = await addVideoNode(mounted.editor, true)
 
-    renderComponent(nodeKey, true)
+    await renderComponent(mounted, nodeKey, true)
     fireEvent.click(screen.getByTestId('loop-video'))
 
     await waitFor(() => {
-      expect(readLoop(editor, nodeKey)).toBe(false)
+      expect(readLoop(mounted.editor, nodeKey)).toBe(false)
     })
   })
 
   it('enables loop on the node when the loop toggle is switched on', async () => {
-    const nodeKey = await addVideoNode(editor, false)
+    const mounted = await mountVideoKit()
+    const nodeKey = await addVideoNode(mounted.editor, false)
 
-    renderComponent(nodeKey, false)
+    await renderComponent(mounted, nodeKey, false)
     fireEvent.click(screen.getByTestId('loop-video'))
 
     await waitFor(() => {
-      expect(readLoop(editor, nodeKey)).toBe(true)
+      expect(readLoop(mounted.editor, nodeKey)).toBe(true)
     })
   })
 
   it('surfaces the exact metadata error and writes nothing when metadata extraction fails', async () => {
-    const nodeKey = await addVideoNode(editor, false)
+    const videoUpload = createUploadMock()
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload } })
+    const nodeKey = await addVideoNode(mounted.editor, false)
     extractVideoMetadata.mockRejectedValue(new Error('Failed to load video metadata'))
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
-    const videoUpload = createUploadMock()
 
-    renderComponent(nodeKey, false, { initialFile: file, thumbnail: '', uploads: { video: videoUpload } })
+    await renderComponent(mounted, nodeKey, false, { initialFile: file, thumbnail: '' })
 
     await waitFor(() => {
       expect(screen.getByTestId('media-placeholder-errors')).toHaveTextContent(
@@ -209,7 +203,7 @@ describe('VideoNodeComponent', () => {
     })
 
     expect(videoUpload.upload).not.toHaveBeenCalled()
-    expect(readVideoFields(editor, nodeKey)).toMatchObject({
+    expect(readVideoFields(mounted.editor, nodeKey)).toMatchObject({
       src: 'https://example.com/video.mp4',
       thumbnailSrc: 'https://example.com/thumb.jpg',
       fileName: '',
@@ -218,7 +212,6 @@ describe('VideoNodeComponent', () => {
   })
 
   it('writes the full patch, uploads a synthesized thumbnail, and clears the preview', async () => {
-    const nodeKey = await addVideoNode(editor, false)
     const thumbnailBlob = new Blob(['thumb'], { type: 'image/jpeg' })
     extractVideoMetadata.mockResolvedValue({
       duration: 61,
@@ -234,17 +227,16 @@ describe('VideoNodeComponent', () => {
     const thumbnailUpload = createUploadMock({
       upload: vi.fn().mockResolvedValue([{ url: 'https://cdn.example.com/clip.mp4.jpg' }]),
     })
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload } })
+    const nodeKey = await addVideoNode(mounted.editor, false)
 
-    renderComponent(nodeKey, false, {
-      initialFile: file,
-      uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload },
-    })
+    await renderComponent(mounted, nodeKey, false, { initialFile: file })
 
     await waitFor(() => {
-      expect(readVideoFields(editor, nodeKey)?.src).toBe('https://cdn.example.com/clip.mp4')
+      expect(readVideoFields(mounted.editor, nodeKey)?.src).toBe('https://cdn.example.com/clip.mp4')
     })
 
-    expect(readVideoFields(editor, nodeKey)).toMatchObject({
+    expect(readVideoFields(mounted.editor, nodeKey)).toMatchObject({
       src: 'https://cdn.example.com/clip.mp4',
       duration: 61,
       fileName: 'clip.mp4',
@@ -269,8 +261,16 @@ describe('VideoNodeComponent', () => {
   })
 
   it('keeps custom thumbnail dimensions when a custom thumbnail is set', async () => {
+    const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
+    const videoUpload = createUploadMock({
+      upload: vi.fn().mockResolvedValue([{ url: 'https://cdn.example.com/clip.mp4' }]),
+    })
+    const thumbnailUpload = createUploadMock({
+      upload: vi.fn().mockResolvedValue([{ url: 'https://cdn.example.com/clip.mp4.jpg' }]),
+    })
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload } })
     let nodeKey = ''
-    await updateEditor(editor, () => {
+    await updateEditor(mounted.editor, () => {
       const videoNode = $createVideoNode({
         src: 'https://example.com/video.mp4',
         thumbnailSrc: 'https://example.com/thumb.jpg',
@@ -282,25 +282,16 @@ describe('VideoNodeComponent', () => {
       nodeKey = videoNode.getKey()
     })
 
-    const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
-    const videoUpload = createUploadMock({
-      upload: vi.fn().mockResolvedValue([{ url: 'https://cdn.example.com/clip.mp4' }]),
-    })
-    const thumbnailUpload = createUploadMock({
-      upload: vi.fn().mockResolvedValue([{ url: 'https://cdn.example.com/clip.mp4.jpg' }]),
-    })
-
-    renderComponent(nodeKey, false, {
+    await renderComponent(mounted, nodeKey, false, {
       initialFile: file,
       customThumbnail: 'https://example.com/custom.jpg',
-      uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload },
     })
 
     await waitFor(() => {
-      expect(readVideoFields(editor, nodeKey)?.src).toBe('https://cdn.example.com/clip.mp4')
+      expect(readVideoFields(mounted.editor, nodeKey)?.src).toBe('https://cdn.example.com/clip.mp4')
     })
 
-    expect(readVideoFields(editor, nodeKey)).toMatchObject({
+    expect(readVideoFields(mounted.editor, nodeKey)).toMatchObject({
       thumbnailWidth: 111,
       thumbnailHeight: 55,
       thumbnailSrc: 'https://cdn.example.com/clip.mp4.jpg',
@@ -308,21 +299,19 @@ describe('VideoNodeComponent', () => {
   })
 
   it('clears the preview and leaves the node untouched when the upload returns no url', async () => {
-    const nodeKey = await addVideoNode(editor, false)
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
     const videoUpload = createUploadMock({ upload: vi.fn().mockResolvedValue([{}]) })
     const thumbnailUpload = createUploadMock()
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload } })
+    const nodeKey = await addVideoNode(mounted.editor, false)
 
-    renderComponent(nodeKey, false, {
-      initialFile: file,
-      uploads: { video: videoUpload, mediaThumbnail: thumbnailUpload },
-    })
+    await renderComponent(mounted, nodeKey, false, { initialFile: file })
 
     await waitFor(() => {
       expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob:video-thumb-preview')
     })
 
-    expect(readVideoFields(editor, nodeKey)).toMatchObject({
+    expect(readVideoFields(mounted.editor, nodeKey)).toMatchObject({
       src: 'https://example.com/video.mp4',
       thumbnailSrc: 'https://example.com/thumb.jpg',
       fileName: '',
@@ -333,30 +322,32 @@ describe('VideoNodeComponent', () => {
 
   it('opens the file dialog once when triggerFileDialog is true', async () => {
     const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined)
+    const mounted = await mountVideoKit()
     let nodeKey = ''
-    await updateEditor(editor, () => {
+    await updateEditor(mounted.editor, () => {
       const videoNode = $createVideoNode({ triggerFileDialog: true })
       $getRoot().append(videoNode)
       nodeKey = videoNode.getKey()
     })
 
-    renderComponent(nodeKey, false, { triggerFileDialog: true, thumbnail: '' })
+    await renderComponent(mounted, nodeKey, false, { triggerFileDialog: true, thumbnail: '' })
 
     await waitFor(() => {
       expect(clickSpy).toHaveBeenCalledTimes(1)
     })
 
     await waitFor(() => {
-      expect(readVideoFields(editor, nodeKey)?.triggerFileDialog).toBe(false)
+      expect(readVideoFields(mounted.editor, nodeKey)?.triggerFileDialog).toBe(false)
     })
   })
 
   it('uploads the initial file even when the card already has a src', async () => {
-    const nodeKey = await addVideoNode(editor, false)
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
     const videoUpload = createUploadMock()
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload } })
+    const nodeKey = await addVideoNode(mounted.editor, false)
 
-    renderComponent(nodeKey, false, { initialFile: file, uploads: { video: videoUpload } })
+    await renderComponent(mounted, nodeKey, false, { initialFile: file })
 
     await waitFor(() => {
       expect(videoUpload.upload).toHaveBeenCalledWith([file])
@@ -364,11 +355,12 @@ describe('VideoNodeComponent', () => {
   })
 
   it('does not upload the initial file while the uploader is loading', async () => {
-    const nodeKey = await addVideoNode(editor, false)
     const file = new File(['video'], 'clip.mp4', { type: 'video/mp4' })
     const videoUpload = createUploadMock({ isLoading: true })
+    const mounted = await mountVideoKit({ uploads: { video: videoUpload } })
+    const nodeKey = await addVideoNode(mounted.editor, false)
 
-    renderComponent(nodeKey, false, { initialFile: file, uploads: { video: videoUpload } })
+    await renderComponent(mounted, nodeKey, false, { initialFile: file })
 
     await tick()
     expect(videoUpload.upload).not.toHaveBeenCalled()
@@ -376,38 +368,33 @@ describe('VideoNodeComponent', () => {
   })
 
   describe('action toolbar', () => {
-    function renderWithToolbar(
+    async function renderWithToolbar(
+      mounted: ComposerKit,
       nodeKey: NodeKey,
       selection: { selected?: boolean; editing?: boolean } = {},
-      { thumbnail = 'https://example.com/thumb.jpg', customThumbnail = '', cardConfig = {} } = {},
+      { thumbnail = 'https://example.com/thumb.jpg', customThumbnail = '' } = {},
     ) {
-      const collaborationValue = createCollaborationContext()
-      const composerValue = createLexicalComposerContext(editor)
-      const inklingComposerValue = createHostIntegrationValue({ cardConfig, fileTypes: VIDEO_FILE_TYPES })
-      const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, { editing: false, ...selection })
+      if (selection.selected === false) {
+        await mounted.deselectCard(nodeKey)
+      } else {
+        await mounted.selectCard(nodeKey, { editing: selection.editing ?? false })
+      }
 
-      return render(
-        <CollaborationContext.Provider value={collaborationValue}>
-          <LexicalComposerContext.Provider value={composerValue}>
-            <InklingHostIntegrationProvider value={inklingComposerValue}>
-              <CardSelectionStoreProvider>
-                <VideoNodeComponent
-                  captionEditor={captionEditor}
-                  captionEditorInitialState={undefined}
-                  cardWidth="regular"
-                  customThumbnail={customThumbnail}
-                  initialFile={undefined}
-                  isLoopChecked={false}
-                  nodeKey={nodeKey}
-                  thumbnail={thumbnail}
-                  totalDuration="1:23"
-                  triggerFileDialog={false}
-                />
-              </CardSelectionStoreProvider>
-            </InklingHostIntegrationProvider>
-          </LexicalComposerContext.Provider>
-        </CollaborationContext.Provider>,
+      const container = mounted.render(
+        <VideoNodeComponent
+          captionEditor={captionEditor}
+          captionEditorInitialState={undefined}
+          cardWidth="regular"
+          customThumbnail={customThumbnail}
+          initialFile={undefined}
+          isLoopChecked={false}
+          nodeKey={nodeKey}
+          thumbnail={thumbnail}
+          totalDuration="1:23"
+          triggerFileDialog={false}
+        />,
       )
+      return { container }
     }
 
     function getToolbars(container: HTMLElement) {
@@ -415,29 +402,34 @@ describe('VideoNodeComponent', () => {
     }
 
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: false })
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: false })
 
       expect(getToolbars(container)).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: true, editing: true })
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: true, editing: true })
 
       expect(getToolbars(container)).toHaveLength(0)
     })
 
     it('hides the toolbar when the card has no thumbnail', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { thumbnail: '' })
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: true }, { thumbnail: '' })
 
       expect(getToolbars(container)).toHaveLength(0)
     })
 
     it('shows the toolbar when only a custom thumbnail is set', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(
+        mounted,
         nodeKey,
         { selected: true },
         { thumbnail: '', customThumbnail: 'https://example.com/custom.jpg' },
@@ -447,8 +439,9 @@ describe('VideoNodeComponent', () => {
     })
 
     it('renders edit, separator, and snippet items when selected and populated', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      const mounted = await mountVideoKit({ cardConfig: { createSnippet: vi.fn() } })
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: true })
 
       const toolbars = getToolbars(container)
       expect(toolbars).toHaveLength(1)
@@ -463,8 +456,9 @@ describe('VideoNodeComponent', () => {
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: true })
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: true })
 
       const toolbar = getToolbars(container)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
@@ -473,9 +467,10 @@ describe('VideoNodeComponent', () => {
     })
 
     it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-      renderWithToolbar(nodeKey, { selected: true })
+      const mounted = await mountVideoKit()
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const dispatchSpy = vi.spyOn(mounted.editor, 'dispatchCommand')
+      await renderWithToolbar(mounted, nodeKey, { selected: true })
 
       fireEvent.click(screen.getByTestId('edit-video-card'))
 
@@ -483,8 +478,9 @@ describe('VideoNodeComponent', () => {
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addVideoNode(editor, false)
-      const { container } = renderWithToolbar(nodeKey, { selected: true }, { cardConfig: { createSnippet: vi.fn() } })
+      const mounted = await mountVideoKit({ cardConfig: { createSnippet: vi.fn() } })
+      const nodeKey = await addVideoNode(mounted.editor, false)
+      const { container } = await renderWithToolbar(mounted, nodeKey, { selected: true })
 
       fireEvent.click(screen.getByTestId('create-snippet'))
 

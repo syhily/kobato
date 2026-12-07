@@ -1,11 +1,9 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $isHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HorizontalRulePlugin } from '@kobato/inkling/plugins/HorizontalRulePlugin'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
-import { registerRichText } from '@lexical/rich-text'
-import { act, renderHook } from '@testing-library/react'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -15,32 +13,16 @@ import {
   $isRangeSelection,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  type LexicalEditor,
 } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
-}
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('HorizontalRulePlugin shortcut listener', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    editor = createTestEditor({ nodes: [HorizontalRuleNode], headless: false, root: true })
-  })
-
   afterEach(() => {
     vi.restoreAllMocks()
-    document.body.innerHTML = ''
   })
 
-  function trackNativeSelection() {
+  function trackNativeSelection(kit: ComposerKit) {
+    const editor = kit.editor
     let lastAnchorKey: string | null = null
     editor.registerUpdateListener(({ editorState }) => {
       editorState.read(() => {
@@ -57,29 +39,27 @@ describe('HorizontalRulePlugin shortcut listener', () => {
     })
   }
 
-  async function mountPlugin() {
-    const historyState = createEmptyHistoryState()
-    await act(async () => {
-      renderHook(() => HistoryPlugin({ externalHistoryState: historyState }), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-      renderHook(() => HorizontalRulePlugin(), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-    })
-    registerRichText(editor)
+  async function mountPlugin(): Promise<ComposerKit> {
+    const kit = await renderInComposer({ nodes: [HorizontalRuleNode], barePlugins: QUIET_PLUGINS })
+    trackNativeSelection(kit)
+    kit.renderHook(() => HorizontalRulePlugin())
+    await act(async () => undefined)
+    return kit
   }
 
-  async function setContent(texts: string[]): Promise<string[]> {
+  async function setContent(kit: ComposerKit, texts: string[]): Promise<string[]> {
+    const editor = kit.editor
     const keys: string[] = []
     await updateEditor(editor, () => {
+      const root = $getRoot()
+      root.clear()
       for (const text of texts) {
         const paragraph = $createParagraphNode()
         paragraph.append($createTextNode(text))
-        $getRoot().append(paragraph)
+        root.append(paragraph)
         keys.push(paragraph.getKey())
       }
-      const first = $getRoot().getFirstChild()
+      const first = root.getFirstChild()
       if ($isParagraphNode(first)) {
         first.select()
       }
@@ -87,10 +67,10 @@ describe('HorizontalRulePlugin shortcut listener', () => {
     return keys
   }
 
-  async function typeText(text: string) {
+  async function typeText(kit: ComposerKit, text: string) {
     const typeChar = (char: string) =>
       act(async () => {
-        editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
+        kit.editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
       })
     for (const char of text) {
       await typeChar(char)
@@ -98,96 +78,95 @@ describe('HorizontalRulePlugin shortcut listener', () => {
     }
   }
 
-  function rootChildTypes(): string[] {
-    return editor.getEditorState().read(() =>
+  function rootChildTypes(kit: ComposerKit): string[] {
+    return kit.editor.getEditorState().read(() =>
       $getRoot()
         .getChildren()
         .map((node) => node.getType()),
     )
   }
 
-  it('transforms a typed --- paragraph into an HR card when a next sibling exists', async () => {
-    trackNativeSelection()
-    await mountPlugin()
-    const [, afterKey] = await setContent(['', 'after'])
-
-    await typeText('---')
-
-    expect(rootChildTypes()).toEqual(['horizontalrule', 'paragraph'])
-    editor.getEditorState().read(() => {
-      const root = $getRoot()
-      expect($isHorizontalRuleNode(root.getFirstChild())).toBe(true)
-      const after = root.getChildAtIndex(1)
-      expect($isParagraphNode(after)).toBe(true)
-      expect(after?.getKey()).toBe(afterKey)
-      expect(after?.getTextContent()).toBe('after')
+  function readSelectionAnchor(kit: ComposerKit, expectedTopLevelKey: string) {
+    kit.editor.getEditorState().read(() => {
       const selection = $getSelection()
       expect($isRangeSelection(selection)).toBe(true)
       if (!$isRangeSelection(selection)) {
         throw new Error('Expected a range selection')
       }
       expect(selection.anchor.offset).toBe(0)
-      expect(selection.anchor.getNode().getTopLevelElement()?.getKey()).toBe(afterKey)
+      expect(selection.anchor.getNode().getTopLevelElement()?.getKey()).toBe(expectedTopLevelKey)
     })
+  }
+
+  it('transforms a typed --- paragraph into an HR card when a next sibling exists', async () => {
+    const kit = await mountPlugin()
+    const [, afterKey] = await setContent(kit, ['', 'after'])
+
+    await typeText(kit, '---')
+
+    expect(rootChildTypes(kit)).toEqual(['horizontalrule', 'paragraph'])
+    kit.editor.getEditorState().read(() => {
+      const root = $getRoot()
+      expect($isHorizontalRuleNode(root.getFirstChild())).toBe(true)
+      const after = root.getChildAtIndex(1)
+      expect($isParagraphNode(after)).toBe(true)
+      expect(after?.getKey()).toBe(afterKey)
+      expect(after?.getTextContent()).toBe('after')
+    })
+    readSelectionAnchor(kit, afterKey ?? '')
   })
 
   it('creates a fresh paragraph after the rule when the --- paragraph is the last block', async () => {
-    trackNativeSelection()
-    await mountPlugin()
-    const [paragraphKey] = await setContent([''])
+    const kit = await mountPlugin()
+    const [paragraphKey] = await setContent(kit, [''])
 
-    await typeText('---')
+    await typeText(kit, '---')
 
-    expect(rootChildTypes()).toEqual(['horizontalrule', 'paragraph'])
-    editor.getEditorState().read(() => {
+    expect(rootChildTypes(kit)).toEqual(['horizontalrule', 'paragraph'])
+    kit.editor.getEditorState().read(() => {
       const root = $getRoot()
       const trailing = root.getChildAtIndex(1)
       expect($isParagraphNode(trailing)).toBe(true)
       expect(trailing?.getTextContent()).toBe('')
       expect(trailing?.getKey()).not.toBe(paragraphKey)
-      const selection = $getSelection()
-      expect($isRangeSelection(selection)).toBe(true)
-      if (!$isRangeSelection(selection)) {
-        throw new Error('Expected a range selection')
-      }
-      expect(selection.anchor.getNode().getTopLevelElement()?.getKey()).toBe(trailing?.getKey())
     })
+    readSelectionAnchor(
+      kit,
+      kit.editor.getEditorState().read(() => $getRoot().getChildAtIndex(1)?.getKey() ?? ''),
+    )
   })
 
   it.each(['***', '___'])('transforms a typed %s paragraph into an HR card', async (marker) => {
-    trackNativeSelection()
-    await mountPlugin()
-    await setContent([''])
+    const kit = await mountPlugin()
+    await setContent(kit, [''])
 
-    await typeText(marker)
+    await typeText(kit, marker)
 
-    expect(rootChildTypes()).toEqual(['horizontalrule', 'paragraph'])
+    expect(rootChildTypes(kit)).toEqual(['horizontalrule', 'paragraph'])
   })
 
   it('does not transform text that merely contains dashes (a---b)', async () => {
-    trackNativeSelection()
-    await mountPlugin()
-    await setContent([''])
+    const kit = await mountPlugin()
+    await setContent(kit, [''])
 
-    await typeText('a---b')
+    await typeText(kit, 'a---b')
 
-    expect(rootChildTypes()).toEqual(['paragraph'])
-    expect(editor.getEditorState().read(() => $getRoot().getTextContent())).toBe('a---b')
+    expect(rootChildTypes(kit)).toEqual(['paragraph'])
+    expect(kit.editor.getEditorState().read(() => $getRoot().getTextContent())).toBe('a---b')
   })
 
   it('keeps the restored --- paragraph on undo of the HR creation (historic-tag gate)', async () => {
-    trackNativeSelection()
-    await mountPlugin()
-    await setContent([''])
-    await typeText('---')
-    expect(rootChildTypes()).toEqual(['horizontalrule', 'paragraph'])
+    const kit = await mountPlugin()
+    await setContent(kit, [''])
+    await typeText(kit, '---')
+    expect(rootChildTypes(kit)).toEqual(['horizontalrule', 'paragraph'])
 
     await act(async () => {
-      editor.dispatchCommand(UNDO_COMMAND, undefined)
+      kit.editor.dispatchCommand(UNDO_COMMAND, undefined)
     })
     await tick()
 
-    expect(rootChildTypes()).toEqual(['paragraph'])
-    expect(editor.getEditorState().read(() => $getRoot().getTextContent())).toBe('---')
+    expect(rootChildTypes(kit)).toEqual(['paragraph'])
+    expect(kit.editor.getEditorState().read(() => $getRoot().getTextContent())).toBe('---')
   })
 })

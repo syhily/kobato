@@ -29,7 +29,11 @@ describe('ToggleNodeComponent', () => {
   ) {
     const kit = await renderInComposer({ hostIntegration: { cardConfig } })
     const nodeKey = await kit.addCard(() => $createToggleNode())
-    await kit.selectCard(nodeKey, selection)
+    if (selection.selected === false) {
+      await kit.deselectCard(nodeKey)
+    } else {
+      await kit.selectCard(nodeKey, { editing: selection.editing })
+    }
     const host = kit.render(
       <ToggleNodeComponent
         contentEditor={createToggleContentEditor()}

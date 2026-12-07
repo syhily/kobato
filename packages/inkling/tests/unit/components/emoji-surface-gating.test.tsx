@@ -121,7 +121,7 @@ describe('emoji surface gating (isEmojiEnabled)', () => {
     it.each(EMOJI_MODES)('$label', async ({ enabled, expectsMenu }) => {
       await searchEmojis('smile')
       const kit = await renderInComposer({
-        composer: { isEmojiEnabled: enabled },
+        isEmojiEnabled: enabled,
         nodes: surface.nodes,
         wrapper: surface.wrapper,
       })

@@ -84,7 +84,11 @@ describe('BookmarkNodeComponent', () => {
     ) {
       const kit = await renderInComposer({ hostIntegration: { cardConfig, fileTypes: IMAGE_FILE_TYPES } })
       const nodeKey = await kit.addCard(() => $createBookmarkNode({ url: 'https://example.com', metadata: { title } }))
-      await kit.selectCard(nodeKey, selection)
+      if (selection.selected === false) {
+        await kit.deselectCard(nodeKey)
+      } else {
+        await kit.selectCard(nodeKey, { editing: selection.editing })
+      }
       return { kit, nodeKey }
     }
 
@@ -166,20 +170,25 @@ describe('BookmarkNodeComponent', () => {
       })
     })
 
-    it('submits the input value on Enter dispatched from the main editor', async () => {
+    it('keeps main-editor Enter for the selected empty bookmark instead of submitting the url input', async () => {
       const fetchEmbed = vi.fn().mockResolvedValue(embedResponse)
-      const { kit, nodeKey } = await mountBookmarkCard({ cardConfig: { fetchEmbed }, dataset: { url: '' } })
+      const { kit } = await mountBookmarkCard({ cardConfig: { fetchEmbed }, dataset: { url: '' } })
 
       fireEvent.change(screen.getByTestId('bookmark-url'), { target: { value: 'https://example.com/page' } })
       kit.editor.getRootElement()?.focus()
       kit.editor.dispatchCommand(KEY_ENTER_COMMAND, new KeyboardEvent('keydown', { key: 'Enter' }))
 
-      expect(fetchEmbed).toHaveBeenCalledTimes(1)
-      expect(fetchEmbed).toHaveBeenCalledWith('https://example.com/page', { type: 'bookmark' })
+      expect(fetchEmbed).not.toHaveBeenCalled()
 
       await waitFor(() => {
-        expect(readAppliedBookmark(kit, nodeKey)).toEqual({ title: 'Fetched title', url: 'https://example.com/page' })
+        expect(screen.queryByTestId('bookmark-url')).toBeNull()
       })
+
+      kit.editor.getEditorState().read(() => {
+        const root = $getRoot()
+        expect(root.getChildren().map((node) => node.getType())).toEqual(['paragraph', 'paragraph'])
+      })
+      expect(kit.cardSelectionStore.getState()).toEqual({ isEditingCard: false, selectedCardKey: null })
     })
 
     it('submits a dropdown selection with its type', async () => {

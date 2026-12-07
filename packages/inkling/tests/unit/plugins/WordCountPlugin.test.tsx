@@ -59,9 +59,7 @@ describe('WordCountPlugin', () => {
   }> {
     const kit =
       existingKit ??
-      (await renderInComposer(
-        composerLanguage === undefined ? {} : { composer: { wordCountLanguage: composerLanguage } },
-      ))
+      (await renderInComposer(composerLanguage === undefined ? {} : { wordCountLanguage: composerLanguage }))
     const propsRef = { current: props }
     const hook = kit.renderHook(() => WordCountPlugin({ ...propsRef.current }))
     return {

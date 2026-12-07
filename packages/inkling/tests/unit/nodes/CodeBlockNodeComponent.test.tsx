@@ -21,7 +21,11 @@ async function mountCodeBlockCard(
 ) {
   const kit = await renderInComposer({ darkMode, hostIntegration: { cardConfig } })
   const nodeKey = await kit.addCard(() => new CodeBlockNode({ code: 'const a = 1', language: 'javascript' }))
-  await kit.selectCard(nodeKey, selection)
+  if (selection.selected === false) {
+    await kit.deselectCard(nodeKey)
+  } else {
+    await kit.selectCard(nodeKey, { editing: selection.editing })
+  }
   return { kit, nodeKey }
 }
 

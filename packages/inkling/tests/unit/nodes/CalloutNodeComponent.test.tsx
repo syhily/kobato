@@ -24,7 +24,11 @@ describe('CalloutNodeComponent', () => {
   ) {
     const kit = await renderInComposer({ hostIntegration: { cardConfig } })
     const nodeKey = await kit.addCard(() => $createCalloutNode({}))
-    await kit.selectCard(nodeKey, selection)
+    if (selection.selected === false) {
+      await kit.deselectCard(nodeKey)
+    } else {
+      await kit.selectCard(nodeKey, { editing: selection.editing })
+    }
     const host = kit.render(
       <CalloutNodeComponent
         backgroundColor="blue"

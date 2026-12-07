@@ -38,7 +38,11 @@ async function mountButtonCard(
 ) {
   const kit = await renderInComposer({ hostIntegration: { cardConfig } })
   const nodeKey = await kit.addCard(() => new ButtonNode(dataset ?? BUTTON_DATASET))
-  await kit.selectCard(nodeKey, { selected: selection.selected, editing: selection.editing ?? true })
+  if (selection.selected === false) {
+    await kit.deselectCard(nodeKey)
+  } else {
+    await kit.selectCard(nodeKey, { editing: selection.editing ?? true })
+  }
   return { kit, nodeKey }
 }
 

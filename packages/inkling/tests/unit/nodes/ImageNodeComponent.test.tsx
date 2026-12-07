@@ -33,7 +33,11 @@ interface ImageMountOptions {
 async function mountImageCard({ dataset, upload, fileTypes, cardConfig, selected = true }: ImageMountOptions = {}) {
   const kit = await renderInComposer({ hostIntegration: { upload, fileTypes, cardConfig } })
   const nodeKey = await kit.addCard(() => $createImageNode(dataset ?? { src: '/image.png' }))
-  await kit.selectCard(nodeKey, { selected })
+  if (selected) {
+    await kit.selectCard(nodeKey)
+  } else {
+    await kit.deselectCard(nodeKey)
+  }
   return { kit, nodeKey }
 }
 
@@ -114,10 +118,11 @@ describe('ImageNodeComponent', () => {
       expect(getToolbars()).toHaveLength(0)
     })
 
-    it('keeps the toolbar visible while the card is editing', async () => {
+    it('keeps the toolbar visible when the edit command targets the card (images have no edit mode)', async () => {
       const { kit, nodeKey } = await mountImageCard()
       await kit.selectCard(nodeKey, { editing: true })
 
+      expect(kit.cardSelectionStore.getState()).toEqual({ isEditingCard: false, selectedCardKey: nodeKey })
       expect(getToolbars()).toHaveLength(1)
     })
 

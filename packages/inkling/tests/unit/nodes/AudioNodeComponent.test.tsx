@@ -40,7 +40,11 @@ async function mountAudioCard({
     hostIntegration: { upload, isLoading, fileTypes: AUDIO_FILE_TYPES, cardConfig },
   })
   const nodeKey = await kit.addCard(() => $createAudioNode(dataset))
-  await kit.selectCard(nodeKey, { selected })
+  if (selected) {
+    await kit.selectCard(nodeKey)
+  } else {
+    await kit.deselectCard(nodeKey)
+  }
   return { kit, nodeKey }
 }
 

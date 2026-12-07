@@ -15,13 +15,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 const QUIET_CORE_PLUGINS = CORE_PLUGINS.filter((entry) => entry.key !== 'markdown-paste')
 
 async function mountRestrictContent(paragraphs: number): Promise<ComposerKit> {
-  const kit = await renderInComposer({ editor: { corePlugins: QUIET_CORE_PLUGINS } })
+  const kit = await renderInComposer({ plugins: QUIET_CORE_PLUGINS })
   kit.renderHook(() => RestrictContentPlugin({ paragraphs }))
   return kit
 }
 
 async function openComposer(): Promise<ComposerKit> {
-  return renderInComposer({ editor: { corePlugins: QUIET_CORE_PLUGINS } })
+  return renderInComposer({ plugins: QUIET_CORE_PLUGINS })
 }
 
 beforeAll(() => loadPasteDialectChunk())

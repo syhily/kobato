@@ -1,10 +1,10 @@
-import type { LexicalEditor, NodeKey } from 'lexical'
+import type { NodeKey } from 'lexical'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import useFloatingPanel from '@kobato/inkling/hooks/useFloatingPanel'
-import { LexicalComposerContext, type LexicalComposerContextWithEditor } from '@lexical/react/LexicalComposerContext'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { act, render, screen } from '@testing-library/react'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 class MockResizeObserver {
@@ -72,18 +72,6 @@ function Harness({ cardWidth = 'regular' }: { cardWidth?: string }) {
 function KeyHarnessInner({ cardKey }: { cardKey: NodeKey }) {
   const { ref } = useFloatingPanel({ cardWidth: 'regular', cardKey })
   return <div ref={ref} data-testid="settings-panel" />
-}
-
-function KeyHarness({ cardKey, editor }: { cardKey: NodeKey; editor: LexicalEditor }) {
-  const composerContextValue = useMemo<LexicalComposerContextWithEditor>(
-    () => [editor, { getTheme: () => null }],
-    [editor],
-  )
-  return (
-    <LexicalComposerContext.Provider value={composerContextValue}>
-      <KeyHarnessInner cardKey={cardKey} />
-    </LexicalComposerContext.Provider>
-  )
 }
 
 function findContainerObserver(container: Element) {
@@ -154,12 +142,12 @@ describe('useFloatingPanel', () => {
     expect(panel.style.transform).toBe(`translate(${375 / 2 - 160}px, 320px)`)
   })
 
-  it('resolves the card element from the card key via editor.getElementByKey', () => {
+  it('resolves the card element from the card key via editor.getElementByKey', async () => {
     const cardElement = document.createElement('div')
-    const getElementByKey = vi.fn<(key: NodeKey) => HTMLElement | null>(() => cardElement)
-    const editor = unsafeCast<LexicalEditor>({ getElementByKey })
+    const kit = await renderInComposer({ barePlugins: [] })
+    const getElementByKey = vi.spyOn(kit.editor, 'getElementByKey').mockReturnValue(cardElement)
 
-    render(<KeyHarness cardKey="card-1" editor={editor} />)
+    kit.render(<KeyHarnessInner cardKey="card-1" />)
 
     expect(getElementByKey).toHaveBeenCalledWith('card-1')
   })

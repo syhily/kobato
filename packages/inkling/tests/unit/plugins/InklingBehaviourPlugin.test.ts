@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from 'vitest'
 const CORE_PLUGINS_WITHOUT_BEHAVIOUR = CORE_PLUGINS.filter((entry) => entry.key !== 'behaviour')
 
 async function renderBehaviourPlugin(): Promise<{ kit: ComposerKit } & ComposerRenderedHook<null>> {
-  const kit = await renderInComposer({ editor: { corePlugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR } })
+  const kit = await renderInComposer({ plugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR })
   return { kit, ...kit.renderHook(() => InklingBehaviourPlugin({})) }
 }
 
@@ -66,7 +66,7 @@ describe('InklingBehaviourPlugin', () => {
   })
 
   it('registers its command listeners once per mount, not per render', async () => {
-    const kit = await renderInComposer({ editor: { corePlugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR } })
+    const kit = await renderInComposer({ plugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR })
     const registerCommandSpy = vi.spyOn(kit.editor, 'registerCommand')
 
     const { rerender, unmount } = kit.renderHook(() => InklingBehaviourPlugin({}))

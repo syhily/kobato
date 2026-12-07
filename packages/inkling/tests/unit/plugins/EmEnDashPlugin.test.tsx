@@ -1,111 +1,87 @@
+import type { ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+
 import { EmEnDashPlugin } from '@kobato/inkling/plugins/EmEnDashPlugin'
+import { QUIET_PLUGINS, renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
-import { registerRichText } from '@lexical/rich-text'
-import { act, renderHook } from '@testing-library/react'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  createEditor,
 } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [],
-    onError: () => undefined,
-    theme: {},
-  })
+function getEditorText(kit: ComposerKit): string {
+  return kit.editor.getEditorState().read(() => $getRoot().getTextContent())
 }
 
-function getEditorText(editor: ReturnType<typeof createTestEditor>): string {
-  return editor.getEditorState().read(() => $getRoot().getTextContent())
-}
-
-async function typeText(editor: ReturnType<typeof createTestEditor>, text: string): Promise<void> {
+async function typeText(kit: ComposerKit, text: string): Promise<void> {
   for (const char of text) {
     await act(async () => {
-      editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
+      kit.editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
     })
     await tick()
   }
 }
 
-async function undo(editor: ReturnType<typeof createTestEditor>): Promise<void> {
+async function undo(kit: ComposerKit): Promise<void> {
   await act(async () => {
-    editor.dispatchCommand(UNDO_COMMAND, undefined)
+    kit.editor.dispatchCommand(UNDO_COMMAND, undefined)
   })
 }
 
-function TestWrapper({ children, editor }: { children: ReactNode; editor: ReturnType<typeof createTestEditor> }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
+async function mountEmEnDash(): Promise<ComposerKit> {
+  const kit = await renderInComposer({ nodes: [], barePlugins: QUIET_PLUGINS })
+
+  await updateEditor(kit.editor, () => {
+    const root = $getRoot()
+    root.clear()
+    const paragraph = $createParagraphNode()
+    const text = $createTextNode('')
+    paragraph.append(text)
+    root.append(paragraph)
+    text.select()
+  })
+
+  kit.renderHook(() => EmEnDashPlugin())
+  await act(async () => undefined)
+  return kit
 }
 
 describe('EmEnDashPlugin', () => {
-  let editor: ReturnType<typeof createTestEditor>
-  const historyState = createEmptyHistoryState()
-
-  beforeEach(async () => {
-    editor = createTestEditor()
-
-    const rootElement = document.createElement('div')
-    rootElement.setAttribute('contenteditable', 'true')
-    document.body.appendChild(rootElement)
-    editor.setRootElement(rootElement)
-
-    await updateEditor(editor, () => {
-      const paragraph = $createParagraphNode()
-      const text = $createTextNode('')
-      paragraph.append(text)
-      $getRoot().append(paragraph)
-      text.select()
-    })
-
-    await act(async () => {
-      renderHook(() => HistoryPlugin({ externalHistoryState: historyState }), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-      renderHook(() => EmEnDashPlugin(), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-    })
-
-    registerRichText(editor)
-  })
-
   it('replaces three dashes with an em dash', async () => {
-    await typeText(editor, '---')
-    expect(getEditorText(editor)).toBe('—')
+    const kit = await mountEmEnDash()
+
+    await typeText(kit, '---')
+    expect(getEditorText(kit)).toBe('—')
   })
 
   it('replaces two dashes followed by whitespace with an en dash', async () => {
-    await typeText(editor, 'a-- ')
-    expect(getEditorText(editor)).toBe('a– ')
+    const kit = await mountEmEnDash()
+
+    await typeText(kit, 'a-- ')
+    expect(getEditorText(kit)).toBe('a– ')
   })
 
   it('undoes em dash replacement back to the original dashes', async () => {
-    await typeText(editor, '---')
-    expect(getEditorText(editor)).toBe('—')
+    const kit = await mountEmEnDash()
 
-    await undo(editor)
-    expect(getEditorText(editor)).toBe('---')
+    await typeText(kit, '---')
+    expect(getEditorText(kit)).toBe('—')
+
+    await undo(kit)
+    expect(getEditorText(kit)).toBe('---')
   })
 
   it('undoes en dash replacement back to the original dashes and space', async () => {
-    await typeText(editor, 'a-- ')
-    expect(getEditorText(editor)).toBe('a– ')
+    const kit = await mountEmEnDash()
 
-    await undo(editor)
-    expect(getEditorText(editor)).toBe('a-- ')
+    await typeText(kit, 'a-- ')
+    expect(getEditorText(kit)).toBe('a– ')
+
+    await undo(kit)
+    expect(getEditorText(kit)).toBe('a-- ')
   })
 })

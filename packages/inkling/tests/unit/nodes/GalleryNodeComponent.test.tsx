@@ -41,7 +41,11 @@ async function mountGalleryCard({
 }: GalleryMountOptions = {}) {
   const kit = await renderInComposer({ hostIntegration: { upload, fileTypes: IMAGE_FILE_TYPES, cardConfig } })
   const nodeKey = await kit.addCard(() => new GalleryNode({ images }))
-  await kit.selectCard(nodeKey, { selected })
+  if (selected) {
+    await kit.selectCard(nodeKey)
+  } else {
+    await kit.deselectCard(nodeKey)
+  }
   return { kit, nodeKey }
 }
 
@@ -214,10 +218,11 @@ describe('GalleryNodeComponent', () => {
       expect(getToolbars()).toHaveLength(0)
     })
 
-    it('keeps the toolbar visible while the card is editing', async () => {
+    it('keeps the toolbar visible when the edit command targets the card (galleries have no edit mode)', async () => {
       const { kit, nodeKey } = await mountGalleryCard({ cardConfig: { createSnippet: vi.fn() } })
       await kit.selectCard(nodeKey, { editing: true })
 
+      expect(kit.cardSelectionStore.getState()).toEqual({ isEditingCard: false, selectedCardKey: nodeKey })
       expect(getToolbars()).toHaveLength(1)
     })
 

@@ -14,7 +14,11 @@ interface SelectionOptions {
 async function mountHtmlCard(selection: SelectionOptions = {}, cardConfig: CardConfig = {}) {
   const kit = await renderInComposer({ hostIntegration: { cardConfig } })
   const nodeKey = await kit.addCard(() => new HtmlNode({ html: '<p>Hello</p>' }))
-  await kit.selectCard(nodeKey, selection)
+  if (selection.selected === false) {
+    await kit.deselectCard(nodeKey)
+  } else {
+    await kit.selectCard(nodeKey, { editing: selection.editing })
+  }
   return { kit, nodeKey }
 }
 

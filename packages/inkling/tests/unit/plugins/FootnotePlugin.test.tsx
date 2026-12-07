@@ -1,68 +1,47 @@
+import type { FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
+
 import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import { createFootnoteHandle, type FootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
+import { createFootnoteHandle } from '@kobato/inkling/plugins/behaviour/footnote-handle'
 import { $collectFootnoteSnapshot, registerFootnotes } from '@kobato/inkling/plugins/behaviour/footnotes'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { LexicalComposerContext, createLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
-import { registerRichText } from '@lexical/rich-text'
-import { act, renderHook } from '@testing-library/react'
+import { QUIET_PLUGINS, renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
   CONTROLLED_TEXT_INSERTION_COMMAND,
   UNDO_COMMAND,
-  type LexicalEditor,
 } from 'lexical'
-import { type ReactNode, type ContextType, useMemo } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-function TestWrapper({ children, editor }: { children: ReactNode; editor: LexicalEditor }) {
-  const contextValue = useMemo<ContextType<typeof LexicalComposerContext>>(
-    () => [editor, createLexicalComposerContext(null, {})],
-    [editor],
-  )
-  return <LexicalComposerContext.Provider value={contextValue}>{children}</LexicalComposerContext.Provider>
-}
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 describe('FootnotePlugin undo semantics', () => {
-  let editor: LexicalEditor
-  let handle: FootnoteHandle
-
-  beforeEach(() => {
-    editor = createTestEditor({ nodes: DEFAULT_NODES, headless: false, root: true })
-    handle = createFootnoteHandle()
-  })
-
   afterEach(() => {
     vi.restoreAllMocks()
-    document.body.innerHTML = ''
   })
 
-  async function mountHistory() {
-    const historyState = createEmptyHistoryState()
-    await act(async () => {
-      renderHook(() => HistoryPlugin({ externalHistoryState: historyState }), {
-        wrapper: ({ children }) => <TestWrapper editor={editor}>{children}</TestWrapper>,
-      })
-    })
-    registerRichText(editor)
-    registerFootnotes(editor, handle)
+  async function mountFootnotes(handle: FootnoteHandle): Promise<ComposerKit> {
+    const kit = await renderInComposer({ nodes: DEFAULT_NODES, barePlugins: QUIET_PLUGINS })
+    registerFootnotes(kit.editor, handle)
+    await act(async () => undefined)
+    return kit
   }
 
-  async function setContent(text: string) {
-    await updateEditor(editor, () => {
+  async function setContent(kit: ComposerKit, text: string) {
+    await updateEditor(kit.editor, () => {
+      const root = $getRoot()
+      root.clear()
       const paragraph = $createParagraphNode()
       paragraph.append($createTextNode(text))
-      $getRoot().append(paragraph)
+      root.append(paragraph)
       paragraph.selectEnd()
     })
   }
 
-  async function typeText(text: string) {
+  async function typeText(kit: ComposerKit, text: string) {
     const typeChar = (char: string) =>
       act(async () => {
-        editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
+        kit.editor.dispatchCommand(CONTROLLED_TEXT_INSERTION_COMMAND, char)
       })
     for (const char of text) {
       await typeChar(char)
@@ -70,45 +49,45 @@ describe('FootnotePlugin undo semantics', () => {
     }
   }
 
-  function rootChildTypes(): string[] {
-    return editor.getEditorState().read(() =>
+  function rootChildTypes(kit: ComposerKit): string[] {
+    return kit.editor.getEditorState().read(() =>
       $getRoot()
         .getChildren()
         .map((node) => node.getType()),
     )
   }
 
-  function footnoteCounts(): { refs: number; definitions: number } {
-    return editor.getEditorState().read(() => {
+  function footnoteCounts(kit: ComposerKit): { refs: number; definitions: number } {
+    return kit.editor.getEditorState().read(() => {
       const snapshot = $collectFootnoteSnapshot()
       return { refs: snapshot.refs.length, definitions: snapshot.definitions.length }
     })
   }
 
-  function firstParagraphText(): string {
-    return editor.getEditorState().read(() => $getRoot().getFirstChild()?.getTextContent() ?? '')
+  function firstParagraphText(kit: ComposerKit): string {
+    return kit.editor.getEditorState().read(() => $getRoot().getFirstChild()?.getTextContent() ?? '')
   }
 
   it('reverts the whole `^ ` insertion with one undo (the insertion merges into the typing entry)', async () => {
-    await mountHistory()
-    await setContent('hello')
+    const kit = await mountFootnotes(createFootnoteHandle())
+    await setContent(kit, 'hello')
 
-    await typeText(' ^ ')
+    await typeText(kit, ' ^ ')
 
-    expect(rootChildTypes()).toEqual(['paragraph', 'footnotedefinition'])
-    expect(footnoteCounts()).toEqual({ refs: 1, definitions: 1 })
-    expect(firstParagraphText()).toBe('hello 1')
+    expect(rootChildTypes(kit)).toEqual(['paragraph', 'footnotedefinition'])
+    expect(footnoteCounts(kit)).toEqual({ refs: 1, definitions: 1 })
+    expect(firstParagraphText(kit)).toBe('hello 1')
 
     await act(async () => {
-      editor.dispatchCommand(UNDO_COMMAND, undefined)
+      kit.editor.dispatchCommand(UNDO_COMMAND, undefined)
     })
     await tick()
 
-    expect(rootChildTypes()).toEqual(['paragraph'])
-    expect(footnoteCounts()).toEqual({ refs: 0, definitions: 0 })
-    expect(firstParagraphText()).toBe('hello')
+    expect(rootChildTypes(kit)).toEqual(['paragraph'])
+    expect(footnoteCounts(kit)).toEqual({ refs: 0, definitions: 0 })
+    expect(firstParagraphText(kit)).toBe('hello')
 
     await tick()
-    expect(footnoteCounts()).toEqual({ refs: 0, definitions: 0 })
+    expect(footnoteCounts(kit)).toEqual({ refs: 0, definitions: 0 })
   })
 })

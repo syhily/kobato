@@ -33,7 +33,11 @@ describe('HeaderNodeComponent', () => {
       },
     })
     const nodeKey = await kit.addCard(() => $createHeaderNode({}))
-    await kit.selectCard(nodeKey, selection)
+    if (selection.selected === false) {
+      await kit.deselectCard(nodeKey)
+    } else {
+      await kit.selectCard(nodeKey, { editing: selection.editing })
+    }
     const host = kit.render(
       <HeaderNodeComponent
         alignment="left"

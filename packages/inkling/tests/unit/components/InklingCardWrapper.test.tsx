@@ -12,6 +12,8 @@ async function renderWrapper({ cardConfig, select }: { cardConfig?: CardConfig; 
   const nodeKey = await kit.addCard(() => new HtmlNode({ html: '<p>Hello</p>' }))
   if (select) {
     await kit.selectCard(nodeKey)
+  } else {
+    await kit.deselectCard(nodeKey)
   }
   const host = kit.render(
     <InklingCardWrapper nodeKey={nodeKey}>

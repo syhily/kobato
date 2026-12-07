@@ -12,7 +12,7 @@ async function mountComposerWithExternalControl(): Promise<{
   registerAPI: (api: ExternalControlAPI | null) => void
 }> {
   const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-  const kit = await renderInComposer({ editor: { registerAPI } })
+  const kit = await renderInComposer({ registerAPI })
   const api = registerAPI.mock.calls[0]?.[0]
   if (!api) {
     throw new Error('expected the plugin to register an API object')

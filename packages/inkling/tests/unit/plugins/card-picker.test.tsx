@@ -10,7 +10,6 @@ import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
 import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
-import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
@@ -245,15 +244,9 @@ describe('autoOpenOnInsert', () => {
 
   it('keeps the same-tick insert request alive — the picker dialog stays in the document', async () => {
     const kit = await mountRegistrar()
-    await seedSelection(kit)
 
     await act(async () => {
-      await updateEditor(kit.editor, () => {
-        kit.editor.dispatchCommand(INSERT_CARD_COMMAND, {
-          cardNode: new pickerWidget.node({}),
-          openPicker: true,
-        })
-      })
+      await kit.addCard(() => new pickerWidget.node({}), { openPicker: true })
       await tick()
     })
 
@@ -358,25 +351,13 @@ describe('the variant picker channel (registerCardPicker)', () => {
 
   it('writes the pick request when INSERT_CARD_COMMAND carries openPicker: true', async () => {
     const kit = await renderInComposer({ nodes: COMPOSER_NODES })
-    await updateEditor(kit.editor, () => {
-      const paragraph = $createParagraphNode()
-      $getRoot().append(paragraph)
-      paragraph.select()
-    })
 
-    await updateEditor(kit.editor, () => {
-      kit.editor.dispatchCommand(INSERT_CARD_COMMAND, {
-        cardNode: new pickerWidget.node({}),
-        openPicker: true,
-      })
-    })
+    await kit.addCard(() => new pickerWidget.node({}), { openPicker: true })
 
     expect(kit.cardPickerStore.getState().request).toMatchObject({ nodeType: 'pickerWidget', fromInsert: true })
 
     kit.cardPickerStore.setState({ request: null })
-    await updateEditor(kit.editor, () => {
-      kit.editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: new pickerWidget.node({}) })
-    })
+    await kit.addCard(() => new pickerWidget.node({}))
     expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 })

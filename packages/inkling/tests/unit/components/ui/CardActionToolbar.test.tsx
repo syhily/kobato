@@ -27,7 +27,11 @@ const BUTTON_DATASET = {
 async function renderToolbar({ selected = true, editing = false, cardConfig = {}, props = {} }: ToolbarOptions = {}) {
   const kit = await renderInComposer({ hostIntegration: { cardConfig } })
   const nodeKey = await kit.addCard(() => new ButtonNode({ ...BUTTON_DATASET }))
-  await kit.selectCard(nodeKey, { selected, editing })
+  if (selected) {
+    await kit.selectCard(nodeKey, { editing })
+  } else {
+    await kit.deselectCard(nodeKey)
+  }
   const host = kit.render(<CardActionToolbar nodeKey={nodeKey} {...props} />)
   return { kit, nodeKey, host }
 }
