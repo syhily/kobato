@@ -33,7 +33,7 @@ const EXCLUDED: readonly ExcludedHook[] = [
     file: 'packages/server/src/infra/job-registry.ts',
     hook: '__resetJobRegistrationsForTests',
     reason:
-      'entries are filled by top-level registerJob calls in nine modules and are never re-created in a reused worker',
+      'entries are filled by top-level registerJob calls in ten modules and are never re-created in a reused worker',
   },
   {
     file: 'packages/server/src/infra/job-registry.ts',

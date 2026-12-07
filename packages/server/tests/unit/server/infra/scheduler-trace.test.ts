@@ -10,7 +10,7 @@ const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => u
 const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => unsafeCast<never>(undefined))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { scheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { registerJob, rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
@@ -64,7 +64,7 @@ afterEach(async () => {
 
 describe('trace jobs — scheduler perimeter', () => {
   it('records job.run with the registered name and catalog task key, never payloads', async () => {
-    scheduleJob({
+    registerJob({
       name: 'webmention-outbox',
       task: { key: 'webmention-outbox' },
       nextDelayMs: () => 10,
@@ -72,6 +72,7 @@ describe('trace jobs — scheduler perimeter', () => {
         await withSpanAsync('job.child', async () => 'ok')
       },
     })
+    rescheduleJob('webmention-outbox')
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -88,11 +89,12 @@ describe('trace jobs — scheduler perimeter', () => {
   })
 
   it('records an unbound job with only the registered name', async () => {
-    scheduleJob({
+    registerJob({
       name: 'adhoc-sweep',
       nextDelayMs: () => 10,
       run: () => undefined,
     })
+    rescheduleJob('adhoc-sweep')
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -101,7 +103,7 @@ describe('trace jobs — scheduler perimeter', () => {
   })
 
   it('marks a throwing run as an error without exporting its message', async () => {
-    scheduleJob({
+    registerJob({
       name: 'backup',
       task: { key: 'backup', recordHistory: true },
       nextDelayMs: () => 10,
@@ -109,6 +111,7 @@ describe('trace jobs — scheduler perimeter', () => {
         throw new Error('secret backup failure')
       },
     })
+    rescheduleJob('backup')
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 

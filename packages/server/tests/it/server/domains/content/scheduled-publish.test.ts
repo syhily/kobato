@@ -8,7 +8,7 @@ import { getBlogSettingsBundleSync, getBlogSettingsSnapshotSync } from '@kobato/
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { countEntryFiles } from '@kobato/server/infra/cache/file-store'
 import { __resetCacheCountersForTests, bumpCounter, getCounter, set } from '@kobato/server/infra/cache/registry'
-import { startJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
@@ -86,7 +86,7 @@ describe('scheduled-publish job', () => {
     bumpCounter('searchResult')
     const generationBefore = await getCounter('searchResult')
 
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     await vi.advanceTimersByTimeAsync(HOUR_MS - 60_000)
     expect(await feedRowCount()).toBe(1)
@@ -103,7 +103,7 @@ describe('scheduled-publish job', () => {
     await seedScheduledPost(new Date(Date.now() + 2 * HOUR_MS))
     await warmFeed()
 
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     await vi.advanceTimersByTimeAsync(HOUR_MS)
     expect(await feedRowCount()).toBe(0)
@@ -116,7 +116,7 @@ describe('scheduled-publish job', () => {
 
   it('stays suspended with nothing scheduled — caches are left alone', async () => {
     await warmFeed()
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     expect(vi.getTimerCount()).toBeGreaterThan(0)
     await vi.advanceTimersByTimeAsync(10 * 60_000)
@@ -131,7 +131,7 @@ describe('scheduled-publish job', () => {
       '<xml>stale</xml>',
     )
 
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
     expect(await sitemapRowCount()).toBe(1)
     await vi.advanceTimersByTimeAsync(HOUR_MS)
     expect(await sitemapRowCount()).toBe(0)
@@ -139,7 +139,7 @@ describe('scheduled-publish job', () => {
 
   it('a meta update that moves the schedule earlier re-arms the timer', async () => {
     const postId = await seedScheduledPost(new Date(Date.now() + 2 * HOUR_MS))
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const res = await callRpc(
@@ -156,7 +156,7 @@ describe('scheduled-publish job', () => {
 
   it('cancelling the schedule (publishedAt: null) disarms the pending fire', async () => {
     const postId = await seedScheduledPost(new Date(Date.now() + HOUR_MS))
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     const ctx = makeAuthedCtx({ role: 'admin', db })
     const res = await callRpc('/admin/posts/upsertMeta', { id: String(postId), title: 'Post', publishedAt: null }, ctx)
@@ -173,7 +173,7 @@ describe('scheduled-publish job', () => {
     expect(createRes.status).toBe(200)
     const { post: created } = await parseRpcJson<{ post: { id: string } }>(createRes)
 
-    startJob('content.scheduled-publish')
+    rescheduleJob('content.scheduled-publish')
 
     const publishRes = await callRpc(
       '/admin/posts/publishLatest',

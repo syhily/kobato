@@ -7,7 +7,7 @@ import {
   resetPendingEncryptedUploads,
 } from '@kobato/server/domains/backup/pending-uploads'
 import { ActionFailure } from '@kobato/server/infra/http/errors'
-import { startJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -127,7 +127,7 @@ describe('pending encrypted uploads — registered sweep timer', () => {
     const token = parkEncryptedUpload(makeEntry())
     vi.advanceTimersByTime(TTL_MS + 1)
 
-    startJob('backup.pending-upload-sweep')
+    rescheduleJob('backup.pending-upload-sweep')
     await vi.advanceTimersByTimeAsync(60_000 + 1)
 
     expect(claimEncryptedUploadForDecrypt(token)).toEqual({ ok: false, reason: 'missing' })

@@ -6,7 +6,7 @@ import { post } from '@kobato/db/sqlite/schema/post'
 import { webmention } from '@kobato/db/sqlite/schema/webmention'
 import { REVERIFY_BATCH_SIZE } from '@kobato/server/domains/webmentions/reverify'
 import { WEBMENTION_MIN_DELAY_MS } from '@kobato/server/domains/webmentions/scheduler'
-import { startJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -83,7 +83,7 @@ afterEach(() => {
 describe('webmentions/reverify scheduler throttle', () => {
   it('fires a waterline-crossed row at the throttle floor — never before', async () => {
     await seedRow(new Date(Date.now() - DAY_MS - 60_000))
-    startJob('webmentions.reverify')
+    rescheduleJob('webmentions.reverify')
 
     await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
@@ -95,7 +95,7 @@ describe('webmentions/reverify scheduler throttle', () => {
 
   it('waits for the 24h waterline instead of firing early', async () => {
     await seedRow(new Date(Date.now() - DAY_MS + HOUR_MS))
-    startJob('webmentions.reverify')
+    rescheduleJob('webmentions.reverify')
 
     await vi.advanceTimersByTimeAsync(HOUR_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
@@ -105,7 +105,7 @@ describe('webmentions/reverify scheduler throttle', () => {
   })
 
   it('self-heals from suspension when a qualifying row appears', async () => {
-    startJob('webmentions.reverify')
+    rescheduleJob('webmentions.reverify')
     expect(vi.getTimerCount()).toBeGreaterThan(0)
 
     await seedRow(new Date(Date.now() - DAY_MS - 60_000))
@@ -117,7 +117,7 @@ describe('webmentions/reverify scheduler throttle', () => {
     for (let i = 0; i < REVERIFY_BATCH_SIZE + 1; i++) {
       await seedRow(new Date(Date.now() - DAY_MS - 60_000))
     }
-    startJob('webmentions.reverify')
+    rescheduleJob('webmentions.reverify')
 
     await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS)
     expect(mockFetch.calls).toHaveLength(REVERIFY_BATCH_SIZE)

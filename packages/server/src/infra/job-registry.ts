@@ -16,15 +16,14 @@ export interface ScheduledJobTask {
   recordHistory?: boolean
 }
 
-export interface ScheduledJobOptions {
+export interface JobRegistration {
   name: string
   nextDelayMs: () => number | null
   run: () => Promise<void> | void
-  suspendedRetryMs?: number
   task?: ScheduledJobTask
 }
 
-export interface ScheduledJob {
+interface ScheduledJob {
   reschedule(): void
   stop(): void
 }
@@ -33,13 +32,6 @@ export interface TaskLiveState {
   suspended: boolean
   nextRunAt: Date | null
   running: boolean
-}
-
-interface JobRegistration {
-  name: string
-  nextDelayMs: () => number | null
-  run: () => Promise<void> | void
-  task?: ScheduledJobTask
 }
 
 interface JobEntry extends JobRegistration {
@@ -116,25 +108,24 @@ function wrapWithHistory(taskKey: string, run: () => Promise<void> | void): () =
   }
 }
 
-const REGISTERED_JOBS_KEY = 'infra/job-registry.registeredJobs'
-
-const storedJobs = readDevHostValue(REGISTERED_JOBS_KEY)
-const registeredJobs: ScheduledJob[] = Array.isArray(storedJobs) ? unsafeCast<ScheduledJob[]>(storedJobs) : []
-writeDevHostValue(REGISTERED_JOBS_KEY, registeredJobs)
+const SUSPENDED_RETRY_MS = 30_000
 
 export const MAX_TIMER_DELAY_MS = 24 * 60 * 60 * 1000
 
-export function scheduleJob(options: ScheduledJobOptions): ScheduledJob {
-  const jobLog = getLogger(options.name)
-  const suspendedRetryMs = options.suspendedRetryMs ?? 30_000
+function createJob(registration: JobRegistration): ScheduledJob {
+  const jobLog = getLogger(registration.name)
   let timer: NodeJS.Timeout | null = null
+  let stopped = false
 
-  const track = options.task === undefined ? noopTracker : createTaskTracker(options.task.key)
-  const run = options.task?.recordHistory === true ? wrapWithHistory(options.task.key, options.run) : options.run
+  const track = registration.task === undefined ? noopTracker : createTaskTracker(registration.task.key)
+  const run =
+    registration.task?.recordHistory === true
+      ? wrapWithHistory(registration.task.key, registration.run)
+      : registration.run
   const traceAttributes =
-    options.task === undefined
-      ? { 'job.name': options.name }
-      : { 'job.name': options.name, 'job.task_key': options.task.key }
+    registration.task === undefined
+      ? { 'job.name': registration.name }
+      : { 'job.name': registration.name, 'job.task_key': registration.task.key }
   const execute = (): Promise<void> | void =>
     isTraceActive()
       ? withSpanAsync('job.run', { attributes: traceAttributes }, async (span) => {
@@ -145,25 +136,23 @@ export function scheduleJob(options: ScheduledJobOptions): ScheduledJob {
 
   const job: ScheduledJob = {
     reschedule() {
+      stopped = false
       if (timer !== null) {
         clearTimeout(timer)
         timer = null
       }
-      if (!registeredJobs.includes(job)) {
-        registeredJobs.push(job)
-      }
       let delayMs: number | null
       try {
-        delayMs = options.nextDelayMs()
+        delayMs = registration.nextDelayMs()
       } catch (error) {
         jobLog.error('scheduled job failed to compute its next run', {
           err: error instanceof Error ? error.message : String(error),
         })
-        delayMs = suspendedRetryMs
+        delayMs = SUSPENDED_RETRY_MS
       }
       if (delayMs === null) {
         track.suspended()
-        timer = setTimeout(() => job.reschedule(), suspendedRetryMs)
+        timer = setTimeout(() => job.reschedule(), SUSPENDED_RETRY_MS)
       } else if (delayMs > MAX_TIMER_DELAY_MS) {
         timer = setTimeout(() => job.reschedule(), MAX_TIMER_DELAY_MS)
       } else {
@@ -177,7 +166,9 @@ export function scheduleJob(options: ScheduledJobOptions): ScheduledJob {
               jobLog.error('scheduled job run failed', { err: error instanceof Error ? error.message : String(error) })
             } finally {
               track.finished()
-              job.reschedule()
+              if (!stopped) {
+                job.reschedule()
+              }
             }
           })()
         }, delayMs)
@@ -185,35 +176,25 @@ export function scheduleJob(options: ScheduledJobOptions): ScheduledJob {
       timer.unref()
     },
     stop() {
+      stopped = true
       if (timer !== null) {
         clearTimeout(timer)
         timer = null
       }
-      const index = registeredJobs.indexOf(job)
-      if (index !== -1) {
-        registeredJobs.splice(index, 1)
-      }
     },
   }
 
-  registeredJobs.push(job)
-  job.reschedule()
   return job
 }
 
-export function stopAllScheduledJobs(): void {
-  for (let i = registeredJobs.length - 1; i >= 0; i--) {
-    registeredJobs[i]!.stop()
-  }
+function arm(entry: JobEntry): void {
+  entry.instance ??= createJob(entry)
+  entry.instance.reschedule()
 }
 
-const stopAllJobsHook = async (): Promise<void> => {
-  stopAllScheduledJobs()
+function entryByName(name: string): JobEntry | undefined {
+  return entries.find((candidate) => candidate.name === name)
 }
-registerShutdownHook(stopAllJobsHook, 0)
-onDevHostDispose('infra/job-registry', () => {
-  unregisterShutdownHook(stopAllJobsHook)
-})
 
 export function registerJob(registration: JobRegistration): void {
   const index = entries.findIndex((entry) => entry.name === registration.name)
@@ -228,6 +209,44 @@ export function registerJob(registration: JobRegistration): void {
   }
   entries.push({ ...registration, instance: undefined })
 }
+
+export function rescheduleJob(name: string): void {
+  const entry = entryByName(name)
+  if (entry !== undefined) {
+    arm(entry)
+  }
+}
+
+export function stopJob(name: string): void {
+  const entry = entryByName(name)
+  if (entry === undefined) {
+    return
+  }
+  entry.instance?.stop()
+  entry.instance = undefined
+}
+
+export function startAllRegisteredJobs(): void {
+  for (const entry of entries) {
+    arm(entry)
+  }
+  log.debug('background jobs started', { count: entries.length })
+}
+
+export function stopAllScheduledJobs(): void {
+  for (const entry of entries) {
+    entry.instance?.stop()
+    entry.instance = undefined
+  }
+}
+
+const stopAllJobsHook = async (): Promise<void> => {
+  stopAllScheduledJobs()
+}
+registerShutdownHook(stopAllJobsHook, 0)
+onDevHostDispose('infra/job-registry', () => {
+  unregisterShutdownHook(stopAllJobsHook)
+})
 
 let getHandle: (() => DatabaseHandle) | null = null
 
@@ -244,35 +263,6 @@ export function jobHandle(): DatabaseHandle {
 
 export function jobDb(): Database {
   return databaseOf(jobHandle())
-}
-
-function arm(entry: JobEntry): void {
-  entry.instance ??= scheduleJob({
-    name: entry.name,
-    nextDelayMs: entry.nextDelayMs,
-    run: entry.run,
-    task: entry.task,
-  })
-  entry.instance.reschedule()
-}
-
-export function startJob(name: string): void {
-  const entry = entries.find((candidate) => candidate.name === name)
-  if (!entry) {
-    return
-  }
-  arm(entry)
-}
-
-export function startAllRegisteredJobs(): void {
-  for (const entry of entries) {
-    arm(entry)
-  }
-  log.debug('background jobs started', { count: entries.length })
-}
-
-export function rescheduleJob(name: string): void {
-  entries.find((candidate) => candidate.name === name)?.instance?.reschedule()
 }
 
 export function __resetJobRegistrationsForTests(): void {

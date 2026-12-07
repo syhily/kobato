@@ -14,7 +14,7 @@ import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/
 const where = vi.fn().mockResolvedValue(undefined)
 const db = { delete: vi.fn(() => ({ where })) }
 
-const { setJobHandleGetter, startJob, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+const { rescheduleJob, setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { sweepExpiredKvEntries } = await import('@kobato/server/infra/cache/kv-maintenance')
 const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-registry')
 
@@ -38,7 +38,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('sweeps both auth tables and every cache bucket when the hourly timer fires', async () => {
-    startJob('kv.maintenance')
+    rescheduleJob('kv.maintenance')
     expect(vi.getTimerCount()).toBe(1)
     expect(db.delete).not.toHaveBeenCalled()
 
@@ -48,7 +48,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('resolves the db lazily at fire time, not at schedule time', async () => {
-    startJob('kv.maintenance')
+    rescheduleJob('kv.maintenance')
 
     const freshDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
     currentDb = freshDb
@@ -59,7 +59,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('reschedules the next sweep after each run', async () => {
-    startJob('kv.maintenance')
+    rescheduleJob('kv.maintenance')
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
     expect(db.delete).toHaveBeenCalledTimes(2)
     expect(vi.getTimerCount()).toBe(1)
@@ -69,14 +69,14 @@ describe('kv-maintenance scheduler', () => {
 
   it('logs the error and still reschedules when the SQL sweep fails', async () => {
     where.mockRejectedValueOnce(new Error('sweep failed'))
-    startJob('kv.maintenance')
+    rescheduleJob('kv.maintenance')
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
     expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
     expect(vi.getTimerCount()).toBe(1)
   })
 
   it('stops the scheduler', () => {
-    startJob('kv.maintenance')
+    rescheduleJob('kv.maintenance')
     expect(vi.getTimerCount()).toBe(1)
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)

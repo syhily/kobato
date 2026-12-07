@@ -11,8 +11,7 @@ import { wireAccessLogBatcher } from '@kobato/server/domains/analytics/services/
 import { wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/services/env-beacon'
 import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
-import { onDevHostDispose } from '@kobato/server/infra/dev-host-state'
-import { scheduleJob, type ScheduledJob } from '@kobato/server/infra/job-registry'
+import { registerJob, rescheduleJob, stopJob } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
@@ -34,8 +33,6 @@ const engine = new ManagedEngine<AnalyticsHandle>(
 
 wireAccessLogBatcher({ getWriter: () => analyticsWriterOf(engine.get()) })
 wireDeviceEnvBeaconBatcher({ getWriter: () => analyticsWriterOf(engine.get()) })
-
-let maintenanceJob: ScheduledJob | null = null
 
 let analyticsMutationLock: Promise<void> = Promise.resolve()
 
@@ -61,15 +58,12 @@ export async function runAnalyticsMaintenance(): Promise<void> {
   await withAnalyticsMutationLock(() => runAccessLogRetention(handle, getLogger('analytics.maintenance')))
 }
 
-export function scheduleNextAnalyticsMaintenance(): void {
-  maintenanceJob ??= scheduleJob({
-    name: 'analytics.maintenance',
-    task: { key: 'analytics-retention', recordHistory: true },
-    nextDelayMs: nextDailyMaintenanceDelayMs,
-    run: runAnalyticsMaintenance,
-  })
-  maintenanceJob.reschedule()
-}
+registerJob({
+  name: 'analytics.maintenance',
+  task: { key: 'analytics-retention', recordHistory: true },
+  nextDelayMs: nextDailyMaintenanceDelayMs,
+  run: runAnalyticsMaintenance,
+})
 
 export async function initAnalyticsDatabase(db: Database): Promise<void> {
   wireAnalyticsQueryTelemetry()
@@ -77,7 +71,7 @@ export async function initAnalyticsDatabase(db: Database): Promise<void> {
   await withAnalyticsMutationLock(() =>
     runAnalyticsBlobMigrationAtBoot(db, engine.get(), getLogger('analytics.blob-migration')),
   )
-  scheduleNextAnalyticsMaintenance()
+  rescheduleJob('analytics.maintenance')
 }
 
 export function getAnalyticsHandle(): AnalyticsHandle {
@@ -121,15 +115,6 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
 }
 
 export async function closeAnalyticsForRestore(): Promise<void> {
-  stopAnalyticsMaintenance()
+  stopJob('analytics.maintenance')
   await engine.closeForSwap()
 }
-
-function stopAnalyticsMaintenance(): void {
-  if (maintenanceJob !== null) {
-    maintenanceJob.stop()
-    maintenanceJob = null
-  }
-}
-
-onDevHostDispose('bootstrap/analytics-lifecycle', stopAnalyticsMaintenance)

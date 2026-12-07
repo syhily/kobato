@@ -9,7 +9,7 @@ const purgeExpired = vi
 
 const PINNED_NOW = new Date('2026-01-15T12:00:00.000Z')
 
-const { setJobHandleGetter, startJob, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+const { rescheduleJob, setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { nextDailyMaintenanceDelayMs } = await import('@kobato/server/infra/job-timing')
 await import('@kobato/server/domains/auth/token-purge-scheduler')
 
@@ -32,7 +32,7 @@ describe('auth token-purge scheduler', () => {
   })
 
   it('runs purgeExpired with the lazily-resolved db when the timer fires', async () => {
-    startJob('auth.token-purge')
+    rescheduleJob('auth.token-purge')
     expect(purgeExpired).not.toHaveBeenCalled()
 
     const freshDb = {}
@@ -44,7 +44,7 @@ describe('auth token-purge scheduler', () => {
   })
 
   it('reschedules the next run after the job completes', async () => {
-    startJob('auth.token-purge')
+    rescheduleJob('auth.token-purge')
     await advanceToNextRun()
     expect(purgeExpired).toHaveBeenCalledTimes(1)
     expect(vi.getTimerCount()).toBe(1)
@@ -53,7 +53,7 @@ describe('auth token-purge scheduler', () => {
   })
 
   it('stops the scheduler', () => {
-    startJob('auth.token-purge')
+    rescheduleJob('auth.token-purge')
     expect(vi.getTimerCount()).toBe(1)
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)

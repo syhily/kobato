@@ -10,8 +10,8 @@ const {
   rescheduleJob,
   setJobHandleGetter,
   startAllRegisteredJobs,
-  startJob,
   stopAllScheduledJobs,
+  stopJob,
 } = await import('@kobato/server/infra/job-registry')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
   await import('@kobato/server/infra/dev-host-state')
@@ -66,29 +66,99 @@ describe('job registry', () => {
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('reschedule is a no-op before boot start — it never creates the job', () => {
-    const db = {}
-    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
-    registerJob({ name: 'test.nudged', nextDelayMs: () => 1_000, run: vi.fn() })
-
-    rescheduleJob('test.nudged')
-    expect(vi.getTimerCount()).toBe(0)
-
-    startJob('test.nudged')
-    expect(vi.getTimerCount()).toBe(1)
-  })
-
-  it('startJob creates-or-reschedules a single registered job', () => {
+  it('rescheduleJob arms a registered-but-unarmed job', () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
-    registerJob({ name: 'test.single', nextDelayMs: () => 5_000, run })
+    registerJob({ name: 'test.arm-later', nextDelayMs: () => 1_000, run })
 
-    startJob('test.single')
+    expect(vi.getTimerCount()).toBe(0)
+    rescheduleJob('test.arm-later')
     expect(vi.getTimerCount()).toBe(1)
 
-    expect(() => startJob('test.never-registered')).not.toThrow()
+    vi.advanceTimersByTime(1_000)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('rescheduleJob re-times an armed job and ignores unknown names', async () => {
+    const db = {}
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const run = vi.fn()
+    const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
+    registerJob({ name: 'test.single', nextDelayMs, run })
+
+    rescheduleJob('test.single')
+    vi.advanceTimersByTime(4_999)
+    expect(run).not.toHaveBeenCalled()
+
+    rescheduleJob('test.single')
     expect(vi.getTimerCount()).toBe(1)
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(run).toHaveBeenCalledTimes(1)
+
+    expect(() => rescheduleJob('test.never-registered')).not.toThrow()
+    expect(vi.getTimerCount()).toBe(1)
+  })
+
+  it('a run that settles after stopJob does not resurrect the stopped instance', async () => {
+    const db = {}
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const run = vi.fn(() => gate)
+    registerJob({ name: 'test.stopped-mid-run', nextDelayMs: () => 1_000, run })
+    rescheduleJob('test.stopped-mid-run')
+
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(run).toHaveBeenCalledTimes(1)
+
+    stopJob('test.stopped-mid-run')
+
+    release()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('stopJob disarms the job but keeps the registration so a later rescheduleJob re-arms it', () => {
+    const db = {}
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const run = vi.fn()
+    registerJob({ name: 'test.stopped', nextDelayMs: () => 1_000, run })
+    rescheduleJob('test.stopped')
+    expect(vi.getTimerCount()).toBe(1)
+
+    stopJob('test.stopped')
+    expect(vi.getTimerCount()).toBe(0)
+
+    rescheduleJob('test.stopped')
+    expect(vi.getTimerCount()).toBe(1)
+    vi.advanceTimersByTime(1_000)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('startAllRegisteredJobs arms every registered job, including one that was stopped', () => {
+    const db = {}
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const runA = vi.fn()
+    const runB = vi.fn()
+    registerJob({ name: 'test.all-a', nextDelayMs: () => 1_000, run: runA })
+    registerJob({ name: 'test.all-b', nextDelayMs: () => 2_000, run: runB })
+
+    startAllRegisteredJobs()
+    expect(vi.getTimerCount()).toBe(2)
+
+    stopJob('test.all-a')
+    expect(vi.getTimerCount()).toBe(1)
+
+    startAllRegisteredJobs()
+    expect(vi.getTimerCount()).toBe(2)
+    vi.advanceTimersByTime(1_000)
+    expect(runA).toHaveBeenCalledTimes(1)
+    expect(runB).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1_000)
+    expect(runB).toHaveBeenCalledTimes(1)
   })
 
   it('re-registering a name replaces the entry and keeps an armed job armed exactly once', () => {

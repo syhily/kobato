@@ -7,18 +7,21 @@ import { closeAnalyticsDatabase, openAnalyticsDatabase } from '@kobato/db/duckdb
 import {
   __adoptAnalyticsHandleForTests,
   __resetAnalyticsEngineForTests,
+  closeAnalyticsForRestore,
+  initAnalyticsDatabase,
   runAnalyticsMaintenance,
   snapshotAnalyticsTo,
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { stopJob } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
-import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
+import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 let analyticsHandle: AnalyticsHandle
 let stagingDir: string
@@ -178,5 +181,33 @@ describe('snapshotAnalyticsTo', () => {
     await snapshot
     await maintenance
     expect(await accessLogPaths(analyticsHandle)).toEqual(['/new'])
+  })
+})
+
+describe('the analytics.maintenance restore wiring', () => {
+  it('closeAnalyticsForRestore disarms the maintenance job and initAnalyticsDatabase re-arms it', async () => {
+    let fresh: AnalyticsHandle | null = null
+    vi.useFakeTimers()
+    try {
+      const base = vi.getTimerCount()
+      await initAnalyticsDatabase(getTestDb())
+      expect(vi.getTimerCount()).toBe(base + 1)
+
+      await closeAnalyticsForRestore()
+      expect(vi.getTimerCount()).toBe(base)
+
+      fresh = await createTestAnalyticsDb()
+      __resetAnalyticsEngineForTests()
+      __adoptAnalyticsHandleForTests(fresh)
+      await initAnalyticsDatabase(getTestDb())
+      expect(vi.getTimerCount()).toBe(base + 1)
+    } finally {
+      stopJob('analytics.maintenance')
+      vi.useRealTimers()
+      if (fresh?.closed === false) {
+        await closeTestAnalyticsDb(fresh)
+      }
+      __resetAnalyticsEngineForTests()
+    }
   })
 })
