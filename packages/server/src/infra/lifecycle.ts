@@ -18,10 +18,16 @@ interface ShutdownHook {
   priority: number
 }
 
+export interface RestartReplayStep {
+  readonly name: string
+  readonly run: (db: Database) => Promise<void> | void
+}
+
 export interface RestartInputs {
   app: Hono<any>
   getDb: () => Database
   refreshSettings: (db: Database) => Promise<unknown>
+  replaySteps: readonly RestartReplayStep[]
 }
 
 export interface LifecycleContainer {
@@ -199,12 +205,27 @@ export async function restartServer(): Promise<void> {
       })
       setHttpServer(newServer)
 
+      let refreshed = true
       try {
         await inputs.refreshSettings(inputs.getDb())
       } catch (err) {
+        refreshed = false
         restartLog.warn('refreshBlogSettings failed during restart; continuing', {
           err: err instanceof Error ? err.message : String(err),
         })
+      }
+
+      if (refreshed) {
+        for (const step of inputs.replaySteps) {
+          try {
+            await step.run(inputs.getDb())
+          } catch (err) {
+            restartLog.warn('restart replay step failed', {
+              step: step.name,
+              err: err instanceof Error ? err.message : String(err),
+            })
+          }
+        }
       }
 
       setServerPhase('running')

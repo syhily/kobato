@@ -11,6 +11,7 @@ import { emptyLexicalBody } from '@kobato/server/tests/utils/lexical'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

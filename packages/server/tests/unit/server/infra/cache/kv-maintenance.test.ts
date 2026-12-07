@@ -14,7 +14,9 @@ import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/
 const where = vi.fn().mockResolvedValue(undefined)
 const db = { delete: vi.fn(() => ({ where })) }
 
-const { rescheduleJob, setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+const { setJobHandleGetter, startAllRegisteredJobs, stopAllScheduledJobs } =
+  await import('@kobato/server/infra/job-registry')
+const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 const { sweepExpiredKvEntries } = await import('@kobato/server/infra/cache/kv-maintenance')
 const { CACHE_DECLARATIONS } = await import('@kobato/api/floor/settings/cache-registry')
 
@@ -22,6 +24,7 @@ const SWEEP_INTERVAL_MS = 60 * 60 * 1000
 
 let currentDb = db
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: currentDb }) })
+wireJobRunRecorder({ getDb: () => unsafeCast<never>(currentDb) })
 
 describe('kv-maintenance scheduler', () => {
   beforeEach(() => {
@@ -38,7 +41,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('sweeps both auth tables and every cache bucket when the hourly timer fires', async () => {
-    rescheduleJob('kv.maintenance')
+    startAllRegisteredJobs()
     expect(vi.getTimerCount()).toBe(1)
     expect(db.delete).not.toHaveBeenCalled()
 
@@ -48,7 +51,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('resolves the db lazily at fire time, not at schedule time', async () => {
-    rescheduleJob('kv.maintenance')
+    startAllRegisteredJobs()
 
     const freshDb = { delete: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })) }
     currentDb = freshDb
@@ -59,7 +62,7 @@ describe('kv-maintenance scheduler', () => {
   })
 
   it('reschedules the next sweep after each run', async () => {
-    rescheduleJob('kv.maintenance')
+    startAllRegisteredJobs()
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
     expect(db.delete).toHaveBeenCalledTimes(2)
     expect(vi.getTimerCount()).toBe(1)
@@ -69,14 +72,14 @@ describe('kv-maintenance scheduler', () => {
 
   it('logs the error and still reschedules when the SQL sweep fails', async () => {
     where.mockRejectedValueOnce(new Error('sweep failed'))
-    rescheduleJob('kv.maintenance')
+    startAllRegisteredJobs()
     await vi.advanceTimersByTimeAsync(SWEEP_INTERVAL_MS)
     expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
     expect(vi.getTimerCount()).toBe(1)
   })
 
   it('stops the scheduler', () => {
-    rescheduleJob('kv.maintenance')
+    startAllRegisteredJobs()
     expect(vi.getTimerCount()).toBe(1)
     stopAllScheduledJobs()
     expect(vi.getTimerCount()).toBe(0)

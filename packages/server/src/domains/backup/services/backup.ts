@@ -123,9 +123,16 @@ export class BackupEncryptionMisconfiguredError extends Error {
   }
 }
 
+function requireEncryptionPasswordResolver(): () => string | null {
+  if (encryptionPasswordResolver === null) {
+    throw new Error('backup encryption resolved before wireBackupEncryption')
+  }
+  return encryptionPasswordResolver
+}
+
 export function resolveStoredEncryptionPassword(): string | null {
   try {
-    return encryptionPasswordResolver?.() ?? null
+    return requireEncryptionPasswordResolver()()
   } catch (error) {
     if (error instanceof BackupEncryptionMisconfiguredError) {
       return null
@@ -183,7 +190,7 @@ async function createBackupUnchecked(
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
   const backupId = `${timestamp}-${randomBytes(8).toString('hex')}`
   const override = options.passwordOverride?.trim()
-  const password = override !== undefined && override !== '' ? override : (encryptionPasswordResolver?.() ?? null)
+  const password = override !== undefined && override !== '' ? override : requireEncryptionPasswordResolver()()
   const key = buildBackupS3Key(backupId, password !== null)
   const attemptId = randomBytes(6).toString('hex')
   const stagingPath = path.join(tmpdir(), `kobato-backup-${backupId}-${attemptId}.db`)

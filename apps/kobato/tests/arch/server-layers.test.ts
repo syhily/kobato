@@ -371,7 +371,7 @@ describe('server layers', () => {
       dbValueImports(
         importDeclarations(
           [
-            "import '@kobato/server/render/warmup/content-cache'",
+            "import '@kobato/server/domains/analytics/services/batcher'",
             "import { type Database } from '@kobato/db/sqlite/database'",
             '',
           ].join('\n'),

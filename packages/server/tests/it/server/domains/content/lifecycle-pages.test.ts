@@ -13,6 +13,7 @@ import {
   stubMusicResolver,
 } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 function auditInfos() {

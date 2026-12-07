@@ -102,6 +102,7 @@ describe('listenKobato', () => {
       app,
       getDb: () => unsafeCast<Database>({}),
       refreshSettings: () => Promise.resolve(undefined),
+      replaySteps: [],
     })
     await restartServer()
 

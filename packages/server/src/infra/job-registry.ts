@@ -1,3 +1,4 @@
+import type { TaskKey } from '@kobato/api/contracts/admin/jobs'
 import type { Database, DatabaseHandle } from '@kobato/db/sqlite/database'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -12,7 +13,7 @@ import { isTraceActive, withSpanAsync } from '@kobato/server/infra/trace/facade'
 const log = getLogger('job-registry')
 
 export interface ScheduledJobTask {
-  key: string
+  key: TaskKey
   recordHistory?: boolean
 }
 
@@ -23,19 +24,24 @@ export interface JobRegistration {
   task?: ScheduledJobTask
 }
 
-interface ScheduledJob {
+export interface JobHandle {
   reschedule(): void
   stop(): void
+}
+
+export interface RegisteredJobSnapshot {
+  name: string
+  taskKey: TaskKey | undefined
+}
+
+interface JobEntry extends JobRegistration {
+  instance: JobHandle | undefined
 }
 
 export interface TaskLiveState {
   suspended: boolean
   nextRunAt: Date | null
   running: boolean
-}
-
-interface JobEntry extends JobRegistration {
-  instance: ScheduledJob | undefined
 }
 
 const ENTRIES_KEY = 'infra/job-registry.entries'
@@ -102,7 +108,14 @@ function wrapWithHistory(taskKey: string, run: () => Promise<void> | void): () =
       await run()
       finishJobRun(runId, 'success')
     } catch (error) {
-      finishJobRun(runId, 'failed', error instanceof Error ? error.message : String(error))
+      try {
+        finishJobRun(runId, 'failed', error instanceof Error ? error.message : String(error))
+      } catch (wiringError) {
+        log.error('job history recording failed', {
+          taskKey,
+          err: wiringError instanceof Error ? wiringError.message : String(wiringError),
+        })
+      }
       throw error
     }
   }
@@ -112,7 +125,7 @@ const SUSPENDED_RETRY_MS = 30_000
 
 export const MAX_TIMER_DELAY_MS = 24 * 60 * 60 * 1000
 
-function createJob(registration: JobRegistration): ScheduledJob {
+function createJob(registration: JobRegistration): JobHandle {
   const jobLog = getLogger(registration.name)
   let timer: NodeJS.Timeout | null = null
   let stopped = false
@@ -134,7 +147,7 @@ function createJob(registration: JobRegistration): ScheduledJob {
         })
       : run()
 
-  const job: ScheduledJob = {
+  const job: JobHandle = {
     reschedule() {
       stopped = false
       if (timer !== null) {
@@ -196,7 +209,23 @@ function entryByName(name: string): JobEntry | undefined {
   return entries.find((candidate) => candidate.name === name)
 }
 
-export function registerJob(registration: JobRegistration): void {
+function armByName(name: string): void {
+  const entry = entryByName(name)
+  if (entry !== undefined) {
+    arm(entry)
+  }
+}
+
+function disarmByName(name: string): void {
+  const entry = entryByName(name)
+  if (entry === undefined) {
+    return
+  }
+  entry.instance?.stop()
+  entry.instance = undefined
+}
+
+export function registerJob(registration: JobRegistration): JobHandle {
   const index = entries.findIndex((entry) => entry.name === registration.name)
   if (index !== -1) {
     const armed = entries[index]!.instance !== undefined
@@ -205,25 +234,21 @@ export function registerJob(registration: JobRegistration): void {
     if (armed) {
       arm(entries[index]!)
     }
-    return
+  } else {
+    entries.push({ ...registration, instance: undefined })
   }
-  entries.push({ ...registration, instance: undefined })
+  return {
+    reschedule() {
+      armByName(registration.name)
+    },
+    stop() {
+      disarmByName(registration.name)
+    },
+  }
 }
 
-export function rescheduleJob(name: string): void {
-  const entry = entryByName(name)
-  if (entry !== undefined) {
-    arm(entry)
-  }
-}
-
-export function stopJob(name: string): void {
-  const entry = entryByName(name)
-  if (entry === undefined) {
-    return
-  }
-  entry.instance?.stop()
-  entry.instance = undefined
+export function __registeredJobsForTests(): RegisteredJobSnapshot[] {
+  return entries.map((entry) => ({ name: entry.name, taskKey: entry.task?.key }))
 }
 
 export function startAllRegisteredJobs(): void {

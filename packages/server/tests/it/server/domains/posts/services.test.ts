@@ -18,6 +18,7 @@ import {
 } from '@kobato/server/tests/utils/lexical'
 import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()

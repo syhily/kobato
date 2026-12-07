@@ -43,7 +43,10 @@ function setPhase(phase: RestorePhase, error?: string): void {
 }
 
 export function tryBeginRestore(): boolean {
-  if (deps === null || current !== null) {
+  if (deps === null) {
+    throw new Error('restore machine used before wireRestoreMachine')
+  }
+  if (current !== null) {
     return false
   }
   current = { phase: 'draining', startedAt: new Date().toISOString() }

@@ -13,28 +13,30 @@ describe('infra/db/job-run-recorder — unwired', () => {
     resetJobFailureNotifier()
   })
 
-  it('startJobRun returns null', () => {
-    expect(startJobRun('backup', 'scheduled')).toBeNull()
+  it('startJobRun throws before the boot wired the recorder', () => {
+    expect(() => startJobRun('backup', 'scheduled')).toThrow('job run recorder used before wireJobRunRecorder')
   })
 
-  it('finishJobRun is a silent no-op, even with a real-looking id', () => {
-    expect(() => finishJobRun(1, 'failed', 'boom')).not.toThrow()
-    expect(() => finishJobRun(null, 'success')).not.toThrow()
+  it('finishJobRun throws with or without a run id', () => {
+    expect(() => finishJobRun(1, 'failed', 'boom')).toThrow('job run recorder used before wireJobRunRecorder')
+    expect(() => finishJobRun(null, 'success')).toThrow('job run recorder used before wireJobRunRecorder')
   })
 
-  it('a wired notifier stays silent while the recorder itself is unwired', () => {
+  it('a wired notifier cannot mask the unwired recorder', () => {
     const notify = vi.fn()
     wireJobFailureNotifier(notify)
 
-    expect(() => finishJobRun(1, 'failed', 'boom')).not.toThrow()
+    expect(() => finishJobRun(1, 'failed', 'boom')).toThrow('job run recorder used before wireJobRunRecorder')
     expect(notify).not.toHaveBeenCalled()
   })
 
-  it('listJobRuns returns an empty page', () => {
-    expect(listJobRuns({ taskKey: 'backup', offset: 0, limit: 20 })).toEqual({ items: [], total: 0 })
+  it('listJobRuns throws instead of returning an empty page', () => {
+    expect(() => listJobRuns({ taskKey: 'backup', offset: 0, limit: 20 })).toThrow(
+      'job run recorder used before wireJobRunRecorder',
+    )
   })
 
-  it('latestJobRunsByTask returns an empty map', () => {
-    expect(latestJobRunsByTask().size).toBe(0)
+  it('latestJobRunsByTask throws instead of returning an empty map', () => {
+    expect(() => latestJobRunsByTask()).toThrow('job run recorder used before wireJobRunRecorder')
   })
 })

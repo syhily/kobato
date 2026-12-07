@@ -1,5 +1,6 @@
 import '@kobato/server/infra/distribution/native-require'
 import type { ServerType } from '@hono/node-server'
+import type { Database } from '@kobato/db/sqlite/database'
 import type { Env } from '@kobato/server/http/hono-env'
 import type { InstallGatePolicy } from '@kobato/server/http/middlewares/install-gate'
 import type { Hono } from 'hono'
@@ -21,7 +22,7 @@ import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/se
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
-import { configureRestart, setHttpServer, setServerPhase } from '@kobato/server/infra/lifecycle'
+import { configureRestart, setHttpServer, setServerPhase, type RestartReplayStep } from '@kobato/server/infra/lifecycle'
 import { getLogger, root } from '@kobato/server/infra/logger'
 import '@kobato/server/domains/analytics/geoip/scheduler'
 import '@kobato/server/domains/audit/services/scheduler'
@@ -67,6 +68,12 @@ export const BOOT_STEPS: readonly BootStep[] = [
     run: (ctx) => hydrateBlogSettings(ctx.db),
   },
   {
+    name: 'render-warmup',
+    run: async () => {
+      await import('@kobato/server/render/warmup/content-cache')
+    },
+  },
+  {
     name: 'observability-runtime',
     run: () => syncObservabilityRuntime(),
   },
@@ -88,7 +95,6 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
   {
     name: 'job-registry',
-    once: true,
     run: () => startAllRegisteredJobs(),
   },
   {
@@ -128,6 +134,19 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
 ]
 
+const RESTART_REPLAY_STEP_NAMES = ['job-registry', 'observability-runtime'] as const
+
+export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = RESTART_REPLAY_STEP_NAMES.map((name) => {
+  const step = BOOT_STEPS.find((candidate) => candidate.name === name)
+  if (step === undefined) {
+    throw new Error(`restart replay names a missing boot step: ${name}`)
+  }
+  if (step.once === true) {
+    throw new Error(`restart replay names a once boot step: ${name}`)
+  }
+  return { name: step.name, run: (db: Database) => step.run({ db }) }
+})
+
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
   await bootDatabase()
 
@@ -147,7 +166,7 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
     root.info('🚧 Dev server started')
   }
 
-  configureRestart({ app, getDb, refreshSettings: refreshBlogSettings })
+  configureRestart({ app, getDb, refreshSettings: refreshBlogSettings, replaySteps: RESTART_REPLAY_STEPS })
 
   await runBootSteps(BOOT_STEPS, { db: getDb() })
 

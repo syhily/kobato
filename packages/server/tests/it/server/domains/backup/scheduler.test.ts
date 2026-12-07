@@ -26,13 +26,15 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 
 const lifecycle = await import('@kobato/server/infra/lifecycle')
 const hooksBeforeScheduler = lifecycle.__getLifecycleContainer().hooks.length
-const { rescheduleJob, setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
+const { setJobHandleGetter, stopAllScheduledJobs } = await import('@kobato/server/infra/job-registry')
 const { rescheduleBackup } = await import('@kobato/server/domains/backup/scheduler')
 const hooksRegisteredByTheScheduler = lifecycle.__getLifecycleContainer().hooks.slice(hooksBeforeScheduler)
 
 const { getTestDb } = await import('@kobato/server/tests/utils/integration-db')
+const { wireJobRunRecorder } = await import('@kobato/server/infra/db/job-run-recorder')
 const testDb = getTestDb()
 setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db: testDb }) })
+wireJobRunRecorder({ getDb: () => testDb })
 
 function bundleWith(backup: Record<string, unknown>): typeof TEST_BLOG_SETTINGS_BUNDLE {
   return unsafeCast<typeof TEST_BLOG_SETTINGS_BUNDLE>({
@@ -54,22 +56,22 @@ describe('backup scheduler', () => {
     stopAllScheduledJobs()
   })
 
-  it('retries when scheduled backup is disabled in settings', () => {
+  it('retries when scheduled backup is disabled in settings', async () => {
     setBlogSettingsBundleForTests(bundleWith({ scheduled: { enabled: false }, retention: { enabled: false } }))
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
   })
 
   it('never runs the backup while settings are not hydrated', async () => {
     setBlogSettingsBundleForTests(undefined)
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     await vi.advanceTimersByTimeAsync(10 * 60_000)
     expect(createBackup).not.toHaveBeenCalled()
   })
 
   it('never runs the backup when scheduled backup is disabled', async () => {
     setBlogSettingsBundleForTests(bundleWith({ scheduled: { enabled: false }, retention: { enabled: false } }))
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     await vi.advanceTimersByTimeAsync(10 * 60_000)
     expect(createBackup).not.toHaveBeenCalled()
   })
@@ -78,7 +80,7 @@ describe('backup scheduler', () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
     )
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     await vi.advanceTimersByTimeAsync(3_600_000)
     expect(createBackup).toHaveBeenCalled()
     expect(cleanupOldBackups).toHaveBeenCalledWith(expect.objectContaining({}), 7)
@@ -91,7 +93,7 @@ describe('backup scheduler', () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: true, days: 7 } }),
     )
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     __clearLogCaptureForTests()
     await vi.advanceTimersByTimeAsync(3_600_000)
 
@@ -108,7 +110,7 @@ describe('backup scheduler', () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
     )
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
   })
 
   it('resets retry attempt and reschedules on settings change', async () => {
@@ -123,7 +125,7 @@ describe('backup scheduler', () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
     )
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     stopAllScheduledJobs()
     await vi.advanceTimersByTimeAsync(10 * 3_600_000)
     expect(createBackup).not.toHaveBeenCalled()
@@ -134,7 +136,7 @@ describe('backup scheduler', () => {
     setBlogSettingsBundleForTests(
       bundleWith({ scheduled: { enabled: true, frequency: 'daily' }, retention: { enabled: false } }),
     )
-    rescheduleJob('backup.scheduler')
+    await rescheduleBackup()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
 
     await hooksRegisteredByTheScheduler[0]!.fn()

@@ -1,6 +1,6 @@
 import { findNextScheduledPublishAt } from '@kobato/db/sqlite/operations/content/post-schedule'
 import { invalidateContent } from '@kobato/server/domains/content/invalidate'
-import { jobDb, registerJob, rescheduleJob } from '@kobato/server/infra/job-registry'
+import { jobDb, registerJob } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('content.scheduled-publish')
@@ -19,7 +19,7 @@ function runScheduledPublish(): void {
   log.info('Scheduled publish reached; public caches invalidated')
 }
 
-registerJob({
+const scheduledPublishJob = registerJob({
   name: 'content.scheduled-publish',
   task: { key: 'scheduled-publish', recordHistory: true },
   nextDelayMs: nextScheduledPublishDelayMs,
@@ -27,5 +27,5 @@ registerJob({
 })
 
 export function rescheduleScheduledPublish(): void {
-  rescheduleJob('content.scheduled-publish')
+  scheduledPublishJob.reschedule()
 }

@@ -43,8 +43,8 @@ describe('services/backup — encryption resolver (fail closed on misconfigurati
     resetBackupEncryption()
   })
 
-  it('returns null when unwired or when encryption is off', () => {
-    expect(resolveStoredEncryptionPassword()).toBeNull()
+  it('throws when unwired and returns null when encryption is off', () => {
+    expect(() => resolveStoredEncryptionPassword()).toThrow('backup encryption resolved before wireBackupEncryption')
     wireBackupEncryption({ resolveEncryptionPassword: () => null })
     expect(resolveStoredEncryptionPassword()).toBeNull()
   })

@@ -11,7 +11,6 @@ import { finishJobRun, startJobRun } from '@kobato/server/infra/db/job-run-recor
 import {
   __resetSchedulerTaskStatesForTests,
   registerJob,
-  rescheduleJob,
   stopAllScheduledJobs,
 } from '@kobato/server/infra/job-registry'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
@@ -60,8 +59,12 @@ describe('adminJobsRouter.list', () => {
   })
 
   it('merges the live scheduler state for armed tasks', async () => {
-    registerJob({ name: 'test.backup', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: () => undefined })
-    rescheduleJob('test.backup')
+    registerJob({
+      name: 'test.backup',
+      task: { key: 'backup' },
+      nextDelayMs: () => 60_000,
+      run: () => undefined,
+    }).reschedule()
 
     const res = await call(adminJobsRouter.list, undefined, { context: ctx })
     const backup = res.tasks.find((task) => task.taskKey === 'backup')!

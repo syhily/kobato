@@ -98,6 +98,7 @@ describe('update/job scheduleSelfRestart (default restart)', () => {
       app: unsafeCast<RestartInputs['app']>({ fetch: vi.fn() }),
       getDb: () => unsafeCast<Database>({}),
       refreshSettings: () => Promise.resolve(undefined),
+      replaySteps: [],
     }
     childProcessMocks.spawn.mockReset().mockImplementation(() => {
       calls.order.push('spawn')

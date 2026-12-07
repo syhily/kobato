@@ -5,7 +5,7 @@ import {
   authFlowContext,
   authFlowFormData,
   safeActionRedirect,
-  wireAuthFlow,
+  authFlowOutputOf,
 } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic, passkeyGuard } from '@kobato/server/http/orpc-base'
 import { DomainError, descriptorFor } from '@kobato/server/infra/http/errors'
@@ -29,7 +29,7 @@ const authFinish = implementPublic(passkeyContract).authFinish.handler(async ({ 
     authFlowFormData({ passkey_response: input.response, passkey_challenge: input.challenge }),
     safeActionRedirect(input.redirectTo, context),
   )
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 export const passkeyRouter = implementPublic(passkeyContract).router({

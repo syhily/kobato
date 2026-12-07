@@ -4,7 +4,7 @@ import { upsertWebmentionOutbox } from '@kobato/db/sqlite/operations/engagement/
 import { webmentionOutbox } from '@kobato/db/sqlite/schema/webmention'
 import { OUTBOX_BATCH_SIZE } from '@kobato/server/domains/webmentions/outbox'
 import { WEBMENTION_MIN_DELAY_MS, rescheduleWebmentionOutbox } from '@kobato/server/domains/webmentions/scheduler'
-import { rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __setDnsLookupForTests } from '@kobato/server/infra/safe-fetch'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { htmlResponse, installFetch } from '@kobato/test/fetch'
@@ -56,7 +56,7 @@ afterEach(() => {
 describe('webmentions/outbox scheduler throttle', () => {
   it('fires a send-now row at the throttle floor — never before', async () => {
     await seedDueRow()
-    rescheduleJob('webmentions.outbox')
+    rescheduleWebmentionOutbox()
 
     await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
@@ -69,7 +69,7 @@ describe('webmentions/outbox scheduler throttle', () => {
 
   it('clamps a sub-floor waterline up to the floor', async () => {
     await seedDueRow(new Date(Date.now() + WEBMENTION_MIN_DELAY_MS / 2))
-    rescheduleJob('webmentions.outbox')
+    rescheduleWebmentionOutbox()
 
     await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS / 2 + 100)
     expect(mockFetch.calls).toHaveLength(0)
@@ -81,7 +81,7 @@ describe('webmentions/outbox scheduler throttle', () => {
 
   it('waits for a far-future waterline instead of firing early', async () => {
     await seedDueRow(new Date(Date.now() + HOUR_MS))
-    rescheduleJob('webmentions.outbox')
+    rescheduleWebmentionOutbox()
 
     await vi.advanceTimersByTimeAsync(HOUR_MS - 1)
     expect(mockFetch.calls).toHaveLength(0)
@@ -92,7 +92,7 @@ describe('webmentions/outbox scheduler throttle', () => {
   })
 
   it('stays suspended with nothing pending — the enqueue nudge arms the timer promptly', async () => {
-    rescheduleJob('webmentions.outbox')
+    rescheduleWebmentionOutbox()
     expect(vi.getTimerCount()).toBeGreaterThan(0)
 
     await seedDueRow()
@@ -109,7 +109,7 @@ describe('webmentions/outbox scheduler throttle', () => {
     for (let i = 0; i < OUTBOX_BATCH_SIZE + 1; i++) {
       await seedDueRow()
     }
-    rescheduleJob('webmentions.outbox')
+    rescheduleWebmentionOutbox()
 
     await vi.advanceTimersByTimeAsync(WEBMENTION_MIN_DELAY_MS)
     expect(mockFetch.calls).toHaveLength(OUTBOX_BATCH_SIZE)

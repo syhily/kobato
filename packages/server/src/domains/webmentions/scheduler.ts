@@ -6,23 +6,23 @@ import { findNextWebmentionReverifyDueAt } from '@kobato/db/sqlite/operations/en
 import { runWebmentionInboxBatch } from '@kobato/server/domains/webmentions/inbox'
 import { runWebmentionOutboxBatch } from '@kobato/server/domains/webmentions/outbox'
 import { runWebmentionReverifyBatch } from '@kobato/server/domains/webmentions/reverify'
-import { jobDb, registerJob, rescheduleJob } from '@kobato/server/infra/job-registry'
+import { jobDb, registerJob, type JobHandle, type ScheduledJobTask } from '@kobato/server/infra/job-registry'
 import { getLogger } from '@kobato/server/infra/logger'
 
 export const WEBMENTION_MIN_DELAY_MS = 1_000
 
 interface QueueJobRow {
   name: string
-  task: { key: string }
+  task: ScheduledJobTask
   findNextDueAt: (db: Database) => Date | 'now' | null
   runBatch: (db: Database) => Promise<number>
 }
 
-function registerQueueJob(row: QueueJobRow): void {
+function registerQueueJob(row: QueueJobRow): JobHandle {
   const log = getLogger(`${row.name}-scheduler`)
   const label = `Webmention ${row.name.slice('webmentions.'.length)}`
 
-  registerJob({
+  const jobHandle = registerJob({
     name: row.name,
     task: row.task,
     nextDelayMs: () => {
@@ -42,23 +42,24 @@ function registerQueueJob(row: QueueJobRow): void {
       }
     },
   })
+  return jobHandle
 }
 
-registerQueueJob({
+const inboxJob = registerQueueJob({
   name: 'webmentions.inbox',
   task: { key: 'webmention-inbox' },
   findNextDueAt: findNextWebmentionInboxDueAt,
   runBatch: runWebmentionInboxBatch,
 })
 
-registerQueueJob({
+const outboxJob = registerQueueJob({
   name: 'webmentions.outbox',
   task: { key: 'webmention-outbox' },
   findNextDueAt: findNextWebmentionOutboxDueAt,
   runBatch: runWebmentionOutboxBatch,
 })
 
-registerQueueJob({
+const reverifyJob = registerQueueJob({
   name: 'webmentions.reverify',
   task: { key: 'webmention-reverify' },
   findNextDueAt: findNextWebmentionReverifyDueAt,
@@ -66,9 +67,13 @@ registerQueueJob({
 })
 
 export function rescheduleWebmentionInbox(): void {
-  rescheduleJob('webmentions.inbox')
+  inboxJob.reschedule()
 }
 
 export function rescheduleWebmentionOutbox(): void {
-  rescheduleJob('webmentions.outbox')
+  outboxJob.reschedule()
+}
+
+export function rescheduleWebmentionReverify(): void {
+  reverifyJob.reschedule()
 }

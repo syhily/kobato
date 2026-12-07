@@ -14,7 +14,7 @@ import {
 } from '@kobato/server/bootstrap/analytics-lifecycle'
 import { flushAccessLog, pushAccessEvent } from '@kobato/server/domains/analytics/services/batcher'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { stopJob } from '@kobato/server/infra/job-registry'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { closeTestAnalyticsDb, createTestAnalyticsDb } from '@kobato/server/tests/utils/analytics-db'
 import { getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { randomUUID } from 'node:crypto'
@@ -202,7 +202,7 @@ describe('the analytics.maintenance restore wiring', () => {
       await initAnalyticsDatabase(getTestDb())
       expect(vi.getTimerCount()).toBe(base + 1)
     } finally {
-      stopJob('analytics.maintenance')
+      stopAllScheduledJobs()
       vi.useRealTimers()
       if (fresh?.closed === false) {
         await closeTestAnalyticsDb(fresh)

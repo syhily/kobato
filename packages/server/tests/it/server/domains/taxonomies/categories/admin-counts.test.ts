@@ -2,6 +2,7 @@ import { sqliteOf } from '@kobato/db/sqlite/database'
 import { post } from '@kobato/db/sqlite/schema/post'
 import { category } from '@kobato/db/sqlite/schema/taxonomy'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

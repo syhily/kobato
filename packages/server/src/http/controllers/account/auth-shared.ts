@@ -14,7 +14,7 @@ export function authFlowContext(context: HandlerContext): SigninFlowContext {
   }
 }
 
-export function wireAuthFlow(result: AuthFlowResult, context: HandlerContext): AuthFlowOutput {
+export function authFlowOutputOf(result: AuthFlowResult, context: HandlerContext): AuthFlowOutput {
   if (result.setCookie !== undefined) {
     context.responseHeaders.append('Set-Cookie', result.setCookie)
   }

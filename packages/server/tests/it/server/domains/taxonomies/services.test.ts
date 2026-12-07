@@ -6,6 +6,7 @@ import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/sc
 import { assertInstance } from '@kobato/server/tests/utils/assert'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

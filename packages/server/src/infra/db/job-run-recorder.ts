@@ -40,7 +40,7 @@ export function resetJobFailureNotifier(): void {
 
 function maybeNotifyFailure(taskKey: string, error: string | null): void {
   if (notifyFailure === null) {
-    return
+    throw new Error('job failure notices ran before wireJobFailureNotifier')
   }
   const now = Date.now()
   const last = lastFailureNoticeAt.get(taskKey)
@@ -69,7 +69,7 @@ export function sweepOrphanedJobRuns(db: Database): void {
 
 export function startJobRun(taskKey: string, trigger: JobRunTrigger): number | null {
   if (resolveDb === null) {
-    return null
+    throw new Error('job run recorder used before wireJobRunRecorder')
   }
   try {
     return startJobRunOp(resolveDb(), taskKey, trigger)
@@ -80,17 +80,22 @@ export function startJobRun(taskKey: string, trigger: JobRunTrigger): number | n
 }
 
 export function finishJobRun(runId: number | null, status: 'success' | 'failed' | 'cancelled', error?: string): void {
-  if (resolveDb === null || runId === null) {
+  if (resolveDb === null) {
+    throw new Error('job run recorder used before wireJobRunRecorder')
+  }
+  if (runId === null) {
     return
   }
+  const truncatedError = error === undefined ? null : error.slice(0, ERROR_MAX_CHARS)
+  let taskKey: string | null
   try {
-    const truncatedError = error === undefined ? null : error.slice(0, ERROR_MAX_CHARS)
-    const taskKey = finishJobRunOp(resolveDb(), runId, status, truncatedError)
-    if (status === 'failed' && taskKey !== null) {
-      maybeNotifyFailure(taskKey, truncatedError)
-    }
+    taskKey = finishJobRunOp(resolveDb(), runId, status, truncatedError)
   } catch (cause) {
     log.warn('finishJobRun failed', { runId, err: cause instanceof Error ? cause.message : String(cause) })
+    return
+  }
+  if (status === 'failed' && taskKey !== null) {
+    maybeNotifyFailure(taskKey, truncatedError)
   }
 }
 
@@ -99,14 +104,14 @@ export function listJobRuns(filter: { taskKey: string; offset: number; limit: nu
   total: number
 } {
   if (resolveDb === null) {
-    return { items: [], total: 0 }
+    throw new Error('job run recorder used before wireJobRunRecorder')
   }
   return listJobRunsOp(resolveDb(), filter)
 }
 
 export function latestJobRunsByTask(): Map<string, JobRunRow> {
   if (resolveDb === null) {
-    return new Map()
+    throw new Error('job run recorder used before wireJobRunRecorder')
   }
   return latestJobRunsByTaskOp(resolveDb())
 }

@@ -12,6 +12,7 @@ import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ct
 import { callRpc, parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()

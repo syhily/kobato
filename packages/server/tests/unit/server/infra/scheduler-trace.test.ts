@@ -10,7 +10,7 @@ const startJobRun = vi.spyOn(recorder, 'startJobRun').mockImplementation(() => u
 const finishJobRun = vi.spyOn(recorder, 'finishJobRun').mockImplementation(() => unsafeCast<never>(undefined))
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { registerJob, rescheduleJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import { registerJob, stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
 import { __resetTraceFacadeForTests, withSpanAsync } from '@kobato/server/infra/trace/facade'
 import { startTraceRuntime, stopTraceRuntime } from '@kobato/server/infra/trace/runtime'
 import { TestMetricReader } from '@kobato/test/in-memory-metric-reader'
@@ -71,8 +71,7 @@ describe('trace jobs — scheduler perimeter', () => {
       run: async () => {
         await withSpanAsync('job.child', async () => 'ok')
       },
-    })
-    rescheduleJob('webmention-outbox')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -93,8 +92,7 @@ describe('trace jobs — scheduler perimeter', () => {
       name: 'adhoc-sweep',
       nextDelayMs: () => 10,
       run: () => undefined,
-    })
-    rescheduleJob('adhoc-sweep')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 
@@ -110,8 +108,7 @@ describe('trace jobs — scheduler perimeter', () => {
       run: async () => {
         throw new Error('secret backup failure')
       },
-    })
-    rescheduleJob('backup')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(10)
     await handle.forceFlush()
 

@@ -18,7 +18,7 @@ import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/
 import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { findFirstAdmin } from '@kobato/server/domains/users/services/admin'
-import { wireAuthFlow } from '@kobato/server/http/controllers/account/auth-shared'
+import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -77,10 +77,10 @@ const verifyToken = implementPublic(accountSetupContract).verifyToken.handler(
 
 const install = implementPublic(accountSetupContract).install.handler(async ({ input, context }) => {
   if (context.session.get('setupTokenVerified') !== true) {
-    return wireAuthFlow(authFlowError('auth.setup.error.tokenNotVerified'), context)
+    return authFlowOutputOf(authFlowError('auth.setup.error.tokenNotVerified'), context)
   }
   if (!(await verifiedForLiveToken(context))) {
-    return wireAuthFlow(authFlowError('auth.setup.error.tokenExpired'), context)
+    return authFlowOutputOf(authFlowError('auth.setup.error.tokenExpired'), context)
   }
   const parsed = signUpAdminSchema.safeParse({
     title: input.title,
@@ -90,7 +90,7 @@ const install = implementPublic(accountSetupContract).install.handler(async ({ i
     locale: input.locale,
   })
   if (!parsed.success) {
-    return wireAuthFlow(authFlowValidationError('auth.setup.error.formIncomplete', parsed.error.issues), context)
+    return authFlowOutputOf(authFlowValidationError('auth.setup.error.formIncomplete', parsed.error.issues), context)
   }
   const result = await signUpInitialAdminWithSession(context.db, {
     ...parsed.data,
@@ -98,7 +98,7 @@ const install = implementPublic(accountSetupContract).install.handler(async ({ i
     request: context.request,
     clientAddress: context.clientAddress,
   })
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 async function verifiedForLiveToken(context: {

@@ -8,6 +8,7 @@ import { postMutations } from '@kobato/server/domains/posts/descriptor'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
+import '@kobato/server/render/warmup/content-cache'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const indexPostFromRevisionMock = vi.spyOn(

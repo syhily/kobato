@@ -4,7 +4,6 @@ import {
   __resetSchedulerTaskStatesForTests,
   getSchedulerTaskState,
   registerJob,
-  rescheduleJob,
   stopAllScheduledJobs,
 } from '@kobato/server/infra/job-registry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -29,8 +28,7 @@ describe('infra/job-registry — long-delay chunking', () => {
   it('arms a capped re-evaluation timer instead of the raw delay', () => {
     const run = vi.fn()
     const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout')
-    registerJob({ name: 'test-long-delay', nextDelayMs: () => THIRTY_DAYS_MS, run })
-    rescheduleJob('test-long-delay')
+    registerJob({ name: 'test-long-delay', nextDelayMs: () => THIRTY_DAYS_MS, run }).reschedule()
 
     const rawDelays = setTimeoutSpy.mock.calls.map((call) => call[1])
     expect(rawDelays).not.toContain(THIRTY_DAYS_MS)
@@ -40,8 +38,7 @@ describe('infra/job-registry — long-delay chunking', () => {
 
   it('never runs the job while the delay still exceeds the cap', () => {
     const run = vi.fn()
-    registerJob({ name: 'test-no-early-run', nextDelayMs: () => THIRTY_DAYS_MS, run })
-    rescheduleJob('test-no-early-run')
+    registerJob({ name: 'test-no-early-run', nextDelayMs: () => THIRTY_DAYS_MS, run }).reschedule()
 
     vi.advanceTimersByTime(3 * MAX_TIMER_DELAY_MS)
     expect(run).not.toHaveBeenCalled()
@@ -50,8 +47,7 @@ describe('infra/job-registry — long-delay chunking', () => {
   it('runs once the recomputed delay fits under the cap', () => {
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(THIRTY_DAYS_MS).mockReturnValue(60_000)
-    registerJob({ name: 'test-chunked-converge', nextDelayMs, run })
-    rescheduleJob('test-chunked-converge')
+    registerJob({ name: 'test-chunked-converge', nextDelayMs, run }).reschedule()
 
     vi.advanceTimersByTime(MAX_TIMER_DELAY_MS)
     expect(run).not.toHaveBeenCalled()
@@ -75,8 +71,7 @@ describe('infra/job-registry — task live state & history', () => {
   })
 
   it('exposes an armed job’s nextRunAt estimate', () => {
-    registerJob({ name: 'test-state', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: vi.fn() })
-    rescheduleJob('test-state')
+    registerJob({ name: 'test-state', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: vi.fn() }).reschedule()
     const state = getSchedulerTaskState('backup')
     expect(state).not.toBeNull()
     expect(state!.suspended).toBe(false)
@@ -86,8 +81,7 @@ describe('infra/job-registry — task live state & history', () => {
   })
 
   it('marks the task suspended when nextDelayMs returns null', () => {
-    registerJob({ name: 'test-suspended', task: { key: 'backup' }, nextDelayMs: () => null, run: vi.fn() })
-    rescheduleJob('test-suspended')
+    registerJob({ name: 'test-suspended', task: { key: 'backup' }, nextDelayMs: () => null, run: vi.fn() }).reschedule()
     const state = getSchedulerTaskState('backup')
     expect(state).toEqual({ suspended: true, nextRunAt: null, running: false })
   })
@@ -97,8 +91,12 @@ describe('infra/job-registry — task live state & history', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    registerJob({ name: 'test-running', task: { key: 'backup' }, nextDelayMs: () => 60_000, run: () => gate })
-    rescheduleJob('test-running')
+    registerJob({
+      name: 'test-running',
+      task: { key: 'backup' },
+      nextDelayMs: () => 60_000,
+      run: () => gate,
+    }).reschedule()
 
     await vi.advanceTimersByTimeAsync(60_000)
     expect(getSchedulerTaskState('backup')!.running).toBe(true)
@@ -115,8 +113,7 @@ describe('infra/job-registry — task live state & history', () => {
       task: { key: 'backup', recordHistory: true },
       nextDelayMs: () => 60_000,
       run: vi.fn(),
-    })
-    rescheduleJob('test-history-ok')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(60_000)
     expect(startJobRun).toHaveBeenCalledWith('backup', 'scheduled')
     expect(finishJobRun).toHaveBeenCalledWith(42, 'success')
@@ -130,8 +127,7 @@ describe('infra/job-registry — task live state & history', () => {
       run: () => {
         throw new Error('boom')
       },
-    })
-    rescheduleJob('test-history-fail')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(60_000)
     expect(finishJobRun).toHaveBeenCalledWith(42, 'failed', 'boom')
   })
@@ -142,16 +138,14 @@ describe('infra/job-registry — task live state & history', () => {
       task: { key: 'webmention-outbox' },
       nextDelayMs: () => 60_000,
       run: vi.fn(),
-    })
-    rescheduleJob('test-no-history')
+    }).reschedule()
     await vi.advanceTimersByTimeAsync(60_000)
     expect(startJobRun).not.toHaveBeenCalled()
     expect(finishJobRun).not.toHaveBeenCalled()
   })
 
   it('leaves zero side effects without a task', async () => {
-    registerJob({ name: 'test-untracked', nextDelayMs: () => 60_000, run: vi.fn() })
-    rescheduleJob('test-untracked')
+    registerJob({ name: 'test-untracked', nextDelayMs: () => 60_000, run: vi.fn() }).reschedule()
     await vi.advanceTimersByTimeAsync(60_000)
     expect(getSchedulerTaskState('test-untracked')).toBeNull()
     expect(startJobRun).not.toHaveBeenCalled()
@@ -160,8 +154,7 @@ describe('infra/job-registry — task live state & history', () => {
   it('keeps the live state untouched across chunked re-arms (>24h)', async () => {
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000
     const nextDelayMs = vi.fn().mockReturnValueOnce(THIRTY_DAYS_MS).mockReturnValue(60_000)
-    registerJob({ name: 'test-chunked-state', task: { key: 'backup' }, nextDelayMs, run: vi.fn() })
-    rescheduleJob('test-chunked-state')
+    registerJob({ name: 'test-chunked-state', task: { key: 'backup' }, nextDelayMs, run: vi.fn() }).reschedule()
 
     expect(getSchedulerTaskState('backup')).toEqual({
       suspended: false,

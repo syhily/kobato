@@ -54,6 +54,14 @@ describe('backup/restore-machine', () => {
     machine.abortRestoreClaim()
   })
 
+  it('throws when the machine is unwired instead of reporting busy', async () => {
+    machine.resetRestoreMachine()
+    expect(() => machine.tryBeginRestore()).toThrow('restore machine used before wireRestoreMachine')
+    await expect(machine.withRestoreClaim(async () => null)).rejects.toThrow(
+      'restore machine used before wireRestoreMachine',
+    )
+  })
+
   it('runs the chain in order: drain → prepare → swap → reopen → after → complete', async () => {
     const order: string[] = []
     drainMock.mockImplementationOnce(async () => void order.push('drain'))

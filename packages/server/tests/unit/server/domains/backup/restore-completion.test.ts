@@ -8,11 +8,9 @@ import { join } from 'node:path'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const lifecycleModule = await import('@kobato/server/infra/lifecycle')
-const jobRegistryModule = await import('@kobato/server/infra/job-registry')
 const restoreModule = await import('@kobato/server/domains/backup/services/restore')
 
 const restartServer = vi.spyOn(lifecycleModule, 'restartServer').mockResolvedValue(unsafeCast<never>(undefined))
-const rescheduleJob = vi.spyOn(jobRegistryModule, 'rescheduleJob')
 const rollbackPreRestoreFiles = vi.spyOn(restoreModule, 'rollbackPreRestoreFiles')
 const cleanupPreRestoreFiles = vi.spyOn(restoreModule, 'cleanupPreRestoreFiles')
 
@@ -34,14 +32,12 @@ afterEach(() => {
   __setEnginePathsForTests(null)
   rmSync(join(enginePaths.database, '..'), { recursive: true, force: true })
   restartServer.mockClear()
-  rescheduleJob.mockClear()
   rollbackPreRestoreFiles.mockClear()
   cleanupPreRestoreFiles.mockClear()
 })
 
 afterAll(() => {
   restartServer.mockRestore()
-  rescheduleJob.mockRestore()
   rollbackPreRestoreFiles.mockRestore()
   cleanupPreRestoreFiles.mockRestore()
 })
@@ -155,21 +151,12 @@ describe('backup/restore-completion', () => {
     expect(deps.wipeCache).toHaveBeenCalledTimes(1)
   })
 
-  it('reschedules the archive job only once the database is live again', async () => {
-    const deps = makeDeps()
-
-    await createRestoreCompletion(deps)(true, undefined)
-
-    expect(rescheduleJob).toHaveBeenCalledWith('audit.scheduler')
-  })
-
   it('never restarts into a dead handle when the reopen fails', async () => {
     const deps = makeDeps()
     deps.reopenDatabase.mockRejectedValue(new Error('reopen failed'))
 
     await createRestoreCompletion(deps)(true, undefined)
 
-    expect(rescheduleJob).not.toHaveBeenCalled()
     expect(deps.migrateDatabase).not.toHaveBeenCalled()
     expect(restartServer).not.toHaveBeenCalled()
     expect(cleanupPreRestoreFiles).not.toHaveBeenCalled()

@@ -11,7 +11,7 @@ import { wireAccessLogBatcher } from '@kobato/server/domains/analytics/services/
 import { wireDeviceEnvBeaconBatcher } from '@kobato/server/domains/analytics/services/env-beacon'
 import { getBatcher } from '@kobato/server/infra/db/batcher-registry'
 import { resolveAnalyticsPath, resolveMigrationsRoot } from '@kobato/server/infra/db/paths'
-import { registerJob, rescheduleJob, stopJob } from '@kobato/server/infra/job-registry'
+import { registerJob } from '@kobato/server/infra/job-registry'
 import { nextDailyMaintenanceDelayMs } from '@kobato/server/infra/job-timing'
 import { getLogger } from '@kobato/server/infra/logger'
 import { registerProductStateReset } from '@kobato/server/infra/test-state'
@@ -58,7 +58,7 @@ export async function runAnalyticsMaintenance(): Promise<void> {
   await withAnalyticsMutationLock(() => runAccessLogRetention(handle, getLogger('analytics.maintenance')))
 }
 
-registerJob({
+const analyticsMaintenanceJob = registerJob({
   name: 'analytics.maintenance',
   task: { key: 'analytics-retention', recordHistory: true },
   nextDelayMs: nextDailyMaintenanceDelayMs,
@@ -71,7 +71,7 @@ export async function initAnalyticsDatabase(db: Database): Promise<void> {
   await withAnalyticsMutationLock(() =>
     runAnalyticsBlobMigrationAtBoot(db, engine.get(), getLogger('analytics.blob-migration')),
   )
-  rescheduleJob('analytics.maintenance')
+  analyticsMaintenanceJob.reschedule()
 }
 
 export function getAnalyticsHandle(): AnalyticsHandle {
@@ -115,6 +115,6 @@ export async function snapshotAnalyticsTo(stagingPath: string): Promise<boolean>
 }
 
 export async function closeAnalyticsForRestore(): Promise<void> {
-  stopJob('analytics.maintenance')
+  analyticsMaintenanceJob.stop()
   await engine.closeForSwap()
 }

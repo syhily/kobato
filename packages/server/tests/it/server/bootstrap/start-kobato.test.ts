@@ -6,6 +6,7 @@ import { BOOT_STEPS, startKobato } from '@kobato/server/bootstrap/start-kobato'
 import { buildSessionWithSid, commitSession, getSession } from '@kobato/server/domains/auth/session-storage'
 import { liveSetupToken } from '@kobato/server/domains/auth/setup-token'
 import { abortRestoreClaim, peekRestoreJobPhase, tryBeginRestore } from '@kobato/server/domains/backup/restore-machine'
+import { warmContentRenderCaches } from '@kobato/server/domains/content/render-warmup'
 import { buildInstallSectionRows, seedInstallSections } from '@kobato/server/domains/settings/services/install-flow'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { finishJobRun, listJobRuns, startJobRun } from '@kobato/server/infra/db/job-run-recorder'
@@ -65,7 +66,6 @@ describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
       'secrets-migration',
       'settings-refresh',
       'comment-backfill',
-      'job-registry',
     ])
   })
 
@@ -90,12 +90,17 @@ describe('bootstrap/start-kobato over the real engine', () => {
   })
 
   it('proves the booted wire seams by behaviour', async () => {
+    await runBootSteps(BOOT_STEPS, { db: getTestDb() })
     const runId = startJobRun('boot-order.probe', 'manual')
     expect(runId).not.toBeNull()
     finishJobRun(runId, 'success')
     const page = listJobRuns({ taskKey: 'boot-order.probe', offset: 0, limit: 10 })
     expect(page.total).toBe(1)
     expect(page.items[0]?.status).toBe('success')
+
+    expect(() =>
+      warmContentRenderCaches({ slug: 'boot-order-warm', title: 'Boot Order Warm', summary: '', cover: '' }),
+    ).not.toThrow()
 
     const [seeded] = await sqliteOf(getTestDb())
       .insert(userTable)

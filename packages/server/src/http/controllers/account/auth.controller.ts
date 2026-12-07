@@ -24,7 +24,7 @@ import {
   authFlowContext,
   authFlowFormData,
   safeActionRedirect,
-  wireAuthFlow,
+  authFlowOutputOf,
 } from '@kobato/server/http/controllers/account/auth-shared'
 import { implementPublic } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
@@ -153,7 +153,7 @@ const login = implementPublic(accountAuthContract).login.handler(async ({ input,
     authFlowFormData({ email: input.email, password: input.password }),
     safeActionRedirect(input.redirectTo, context),
   )
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 const logoutFlow = implementPublic(accountAuthContract).logout.handler(async ({ input, context }) => {
@@ -178,7 +178,7 @@ const magicLink = implementPublic(accountAuthContract).magicLink.handler(async (
     authFlowFormData({ magic_token: input.token }),
     safeActionRedirect(input.redirectTo, context),
   )
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 const otpVerify = implementPublic(accountAuthContract).otpVerify.handler(async ({ input, context }) => {
@@ -188,17 +188,17 @@ const otpVerify = implementPublic(accountAuthContract).otpVerify.handler(async (
     authFlowFormData({ otp_code: input.code }),
     safeActionRedirect(input.redirectTo, context),
   )
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 const otpResend = implementPublic(accountAuthContract).otpResend.handler(async ({ context }) => {
   const result = await handleOtpResend(authFlowContext(context), context.request)
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 const otpCancel = implementPublic(accountAuthContract).otpCancel.handler(async ({ input, context }) => {
   const result = await handleOtpCancel(authFlowContext(context), safeActionRedirect(input.redirectTo, context))
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 const passwordResetRequest = implementPublic(accountAuthContract).passwordResetRequest.handler(
@@ -210,7 +210,7 @@ const passwordResetRequest = implementPublic(accountAuthContract).passwordResetR
       authFlowFormData({ email: input.email }),
       { hasApprovedComments },
     )
-    return wireAuthFlow(result, context)
+    return authFlowOutputOf(result, context)
   },
 )
 
@@ -222,7 +222,7 @@ const passwordReset = implementPublic(accountAuthContract).passwordReset.handler
     safeActionRedirect(input.redirectTo, context),
     input.purpose,
   )
-  return wireAuthFlow(result, context)
+  return authFlowOutputOf(result, context)
 })
 
 export const authRouter = implementPublic(accountAuthContract).router({

@@ -45,6 +45,7 @@ function restartInputs(): RestartInputs {
     app: unsafeCast<RestartInputs['app']>({ fetch: { bind: vi.fn(() => vi.fn()) } }),
     getDb: () => unsafeCast<Database>({ id: 'db' }),
     refreshSettings: vi.fn(() => Promise.resolve(undefined)),
+    replaySteps: [],
   }
 }
 
@@ -184,7 +185,7 @@ describe('lifecycle', () => {
       order.push('refresh')
       return Promise.resolve(undefined)
     })
-    configureRestart({ app, getDb: () => db, refreshSettings: refresh })
+    configureRestart({ app, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
     setHttpServer(unsafeCast<ServerType>(fakeServer))
     const info = unsafeCast<AddressInfo>({ address: '127.0.0.1', family: 'IPv4', port: 3000 })
     serveMock.mockImplementation((_options, listeningListener) => {
@@ -221,7 +222,7 @@ describe('lifecycle', () => {
     const fakeServer = unsafeCast<ServerType>({ close: vi.fn((cb: (err?: Error) => void) => cb()) })
     const refresh = vi.fn().mockRejectedValue(new Error('refresh failed'))
     const db = unsafeCast<Database>({ id: 'db' })
-    configureRestart({ app: restartInputs().app, getDb: () => db, refreshSettings: refresh })
+    configureRestart({ app: restartInputs().app, getDb: () => db, refreshSettings: refresh, replaySteps: [] })
     setHttpServer(fakeServer)
     serveMock.mockImplementation(() => unsafeCast<ServerType>({ close: vi.fn() }))
     setServerPhase('running')

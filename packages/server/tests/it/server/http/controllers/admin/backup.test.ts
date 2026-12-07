@@ -44,6 +44,7 @@ const restoreFromStagedBackup = vi.spyOn(restoreModule, 'restoreFromStagedBackup
 const assertStagedBackupContainsAdmin = vi
   .spyOn(restoreModule, 'assertStagedBackupContainsAdmin')
   .mockResolvedValue(undefined)
+const wireBackupEncryption = backupModule.wireBackupEncryption
 
 const db = getTestDb()
 
@@ -64,6 +65,7 @@ beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
   initAllBatchers(getTestDatabaseHandle())
+  wireBackupEncryption({ resolveEncryptionPassword: () => null })
   __setStorageBackendForTests('s3', s3Memory.backend)
   __setStorageBackendForTests('local', localMemory.backend)
   __setEnginePathsForTests(enginePaths)

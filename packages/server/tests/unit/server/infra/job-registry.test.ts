@@ -7,11 +7,9 @@ const {
   jobDb,
   jobHandle,
   registerJob,
-  rescheduleJob,
   setJobHandleGetter,
   startAllRegisteredJobs,
   stopAllScheduledJobs,
-  stopJob,
 } = await import('@kobato/server/infra/job-registry')
 const { __installDevHostStateForTests, __resetDevHostStateForTests } =
   await import('@kobato/server/infra/dev-host-state')
@@ -66,41 +64,56 @@ describe('job registry', () => {
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('rescheduleJob arms a registered-but-unarmed job', () => {
+  it('a registration handle arms a registered-but-unarmed job', () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
-    registerJob({ name: 'test.arm-later', nextDelayMs: () => 1_000, run })
+    const job = registerJob({ name: 'test.arm-later', nextDelayMs: () => 1_000, run })
 
     expect(vi.getTimerCount()).toBe(0)
-    rescheduleJob('test.arm-later')
+    job.reschedule()
     expect(vi.getTimerCount()).toBe(1)
 
     vi.advanceTimersByTime(1_000)
     expect(run).toHaveBeenCalledTimes(1)
   })
 
-  it('rescheduleJob re-times an armed job and ignores unknown names', async () => {
+  it('a handle re-times an armed job', async () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
     const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
-    registerJob({ name: 'test.single', nextDelayMs, run })
+    const job = registerJob({ name: 'test.single', nextDelayMs, run })
 
-    rescheduleJob('test.single')
+    job.reschedule()
     vi.advanceTimersByTime(4_999)
     expect(run).not.toHaveBeenCalled()
 
-    rescheduleJob('test.single')
+    job.reschedule()
     expect(vi.getTimerCount()).toBe(1)
     await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
-
-    expect(() => rescheduleJob('test.never-registered')).not.toThrow()
-    expect(vi.getTimerCount()).toBe(1)
   })
 
-  it('a run that settles after stopJob does not resurrect the stopped instance', async () => {
+  it('startAllRegisteredJobs re-times an armed job from a fresh delay evaluation', async () => {
+    const db = {}
+    setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
+    const run = vi.fn()
+    const nextDelayMs = vi.fn().mockReturnValueOnce(5_000).mockReturnValue(1_000)
+    registerJob({ name: 'test.retimed', nextDelayMs, run })
+
+    startAllRegisteredJobs()
+    vi.advanceTimersByTime(4_999)
+    expect(run).not.toHaveBeenCalled()
+
+    startAllRegisteredJobs()
+    expect(nextDelayMs).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(1)
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+
+  it('a run that settles after the handle stopped does not resurrect the stopped instance', async () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     let release!: () => void
@@ -108,31 +121,31 @@ describe('job registry', () => {
       release = resolve
     })
     const run = vi.fn(() => gate)
-    registerJob({ name: 'test.stopped-mid-run', nextDelayMs: () => 1_000, run })
-    rescheduleJob('test.stopped-mid-run')
+    const job = registerJob({ name: 'test.stopped-mid-run', nextDelayMs: () => 1_000, run })
+    job.reschedule()
 
     await vi.advanceTimersByTimeAsync(1_000)
     expect(run).toHaveBeenCalledTimes(1)
 
-    stopJob('test.stopped-mid-run')
+    job.stop()
 
     release()
     await vi.advanceTimersByTimeAsync(0)
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('stopJob disarms the job but keeps the registration so a later rescheduleJob re-arms it', () => {
+  it('stop disarms the job but keeps the registration so a later reschedule re-arms it', () => {
     const db = {}
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const run = vi.fn()
-    registerJob({ name: 'test.stopped', nextDelayMs: () => 1_000, run })
-    rescheduleJob('test.stopped')
+    const job = registerJob({ name: 'test.stopped', nextDelayMs: () => 1_000, run })
+    job.reschedule()
     expect(vi.getTimerCount()).toBe(1)
 
-    stopJob('test.stopped')
+    job.stop()
     expect(vi.getTimerCount()).toBe(0)
 
-    rescheduleJob('test.stopped')
+    job.reschedule()
     expect(vi.getTimerCount()).toBe(1)
     vi.advanceTimersByTime(1_000)
     expect(run).toHaveBeenCalledTimes(1)
@@ -143,13 +156,13 @@ describe('job registry', () => {
     setJobHandleGetter({ getDatabaseHandle: () => unsafeCast<never>({ db }) })
     const runA = vi.fn()
     const runB = vi.fn()
-    registerJob({ name: 'test.all-a', nextDelayMs: () => 1_000, run: runA })
+    const jobA = registerJob({ name: 'test.all-a', nextDelayMs: () => 1_000, run: runA })
     registerJob({ name: 'test.all-b', nextDelayMs: () => 2_000, run: runB })
 
     startAllRegisteredJobs()
     expect(vi.getTimerCount()).toBe(2)
 
-    stopJob('test.all-a')
+    jobA.stop()
     expect(vi.getTimerCount()).toBe(1)
 
     startAllRegisteredJobs()

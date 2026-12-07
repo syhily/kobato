@@ -32,7 +32,7 @@ export async function runPostPublishHooks(
   warnings: ErrorMessageDescriptor[],
 ): Promise<void> {
   if (impl === null) {
-    return
+    throw new Error('post-publish hooks ran before wirePostPublishHook')
   }
   try {
     await impl(db, meta, body, warnings)
