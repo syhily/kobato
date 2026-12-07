@@ -14,9 +14,8 @@ import {
 } from '@kobato/db/sqlite/operations/content/post-feature'
 import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
 import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { hydratePostImages, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
+import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
 import { toClientPostFromMeta } from '@kobato/server/domains/posts/repos/shared'
-import { toSidebarPostLink } from '@kobato/server/floor/catalog/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 const FEATURE_POST_COUNT = 3
@@ -117,6 +116,5 @@ export async function selectSidebarPosts(db: Database, selection: SidebarSelecti
     const meta = metaById.get(id)
     return meta === undefined ? [] : [meta]
   })
-  const posts = await hydratePostList(db, ordered, { images: false })
-  return posts.map(toSidebarPostLink)
+  return ordered.map((meta) => ({ slug: meta.slug, title: meta.title, permalink: `/posts/${meta.slug}` }))
 }

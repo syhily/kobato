@@ -258,6 +258,15 @@ describe('posts/repos/hydrate — hydratePostList', () => {
     expect(posts[0]?.bodyHtml).toBeNull()
     expect(posts[0]?.bodyHtmlFeed).toBeNull()
   })
+  it('skips tag hydration when tags: false', async () => {
+    const tid = await seedTag('React')
+    const pid = await seedPost({ slug: 'h-no-tags', publishedRevisionId: 1 })
+    await linkTag(pid, tid)
+    const rows = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, pid))
+    const { hydratePostList } = await import('@kobato/server/domains/posts/repos/hydrate')
+    const posts = await hydratePostList(db, rows, { tags: false })
+    expect(posts[0]?.tags).toEqual([])
+  })
   it('joins published revisions when revision: published', async () => {
     const revId = await seedContent({ type: 'post', revisionNo: 1, status: 'published' })
     const pid = await seedPost({ slug: 'h-full', publishedRevisionId: revId })

@@ -10,7 +10,7 @@ import { recordAuditEventFromContext } from '@kobato/server/domains/audit/servic
 import { searchRootPath } from '@kobato/server/domains/content/urls'
 import { getClientPostsWithMetadata, getPostsBySlugs } from '@kobato/server/domains/posts/services/public-query'
 import { searchPostOptions, searchPosts } from '@kobato/server/domains/posts/services/search-query'
-import { toClientPost, toListingPostCard } from '@kobato/server/floor/catalog/projection'
+import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingOverflowSignal, parseListingPage } from '@kobato/server/http/pipelines/pagination'
 import { createServerTranslator } from '@kobato/server/infra/i18n'
@@ -57,8 +57,8 @@ export async function searchPipeline(
       return overflow
     }
   }
-  const hitPosts = await getPostsBySlugs(db, hits, searchPostOptions())
-  const posts = hitPosts.map((p) => toListingPostCard(toClientPost(p)))
+  const hitPosts = await getPostsBySlugs(db, hits, { ...searchPostOptions(), tags: false })
+  const posts = hitPosts.map(toListingPostCard)
   const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
     likes: true,
     views: true,

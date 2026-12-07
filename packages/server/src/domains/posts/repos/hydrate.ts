@@ -38,6 +38,7 @@ export function buildPublicPostFilters(
 export interface HydratePostListOptions {
   revision?: 'none' | 'published'
   images?: boolean
+  tags?: boolean
 }
 
 export async function hydratePostList(
@@ -48,15 +49,19 @@ export async function hydratePostList(
   if (metas.length === 0) {
     return []
   }
-  const revisions = options.revision === 'published' ? await hydratePublishedRevisions(db, metas) : null
-  const tagMap = await findTagNamesByPostIds(
-    db,
-    metas.map((m) => m.id),
-  )
-  const categoryMap = await findCategoryNamesByIds(
-    db,
-    metas.map((m) => m.categoryId).filter((id): id is number => id !== null),
-  )
+  const [revisions, tagMap, categoryMap] = await Promise.all([
+    options.revision === 'published' ? hydratePublishedRevisions(db, metas) : null,
+    options.tags === false
+      ? new Map<number, string[]>()
+      : findTagNamesByPostIds(
+          db,
+          metas.map((m) => m.id),
+        ),
+    findCategoryNamesByIds(
+      db,
+      metas.map((m) => m.categoryId).filter((id): id is number => id !== null),
+    ),
+  ])
   const posts = metas.map((meta) => {
     const revision =
       revisions === null || meta.publishedRevisionId === null ? null : (revisions.get(meta.publishedRevisionId) ?? null)

@@ -8,12 +8,10 @@ import { contentListingsContract } from '@kobato/api/rpc/public/content'
 import {
   countPublicPosts,
   getClientPostsWithMetadata,
-  listClientPosts,
   listPublicPostCardsPaginated,
 } from '@kobato/server/domains/posts/services/public-query'
 import { findCategoryBySlug, listAllCategories } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { findTagBySlug } from '@kobato/server/domains/taxonomies/tags/service'
-import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, resourceRateLimit } from '@kobato/server/http/orpc-base'
 import { loadHomeData } from '@kobato/server/http/pipelines/home'
@@ -187,8 +185,10 @@ const archives = impl.archives.use(resourceRateLimit).handler(async ({ input, co
       rpcReadCache(context, 'listing', ['content.archives'], LISTING_READ_CACHE, async () => {
         const db = context.db
         const listingNowIso = new Date().toISOString()
-        const rawPosts = await listClientPosts(db, { includeHidden: true, includeScheduled: false, limit: 10_000 })
-        const posts = rawPosts.map(toListingPostCard)
+        const posts = await listPublicPostCardsPaginated(db, 1, 10_000, {
+          includeHidden: true,
+          includeScheduled: false,
+        })
         const resolvedPosts = await getClientPostsWithMetadata(db, posts, {
           likes: true,
           views: true,

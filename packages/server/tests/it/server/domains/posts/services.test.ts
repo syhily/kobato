@@ -463,6 +463,24 @@ describe('posts/services/public-query — listPublicPostCardsPaginated / listCli
     const cards = await listPublicPostCardsPaginated(db, 1, 2)
     expect(cards).toHaveLength(2)
   })
+  it('skips the unused tag query when projecting cards', async () => {
+    const tid = await seedTag('React')
+    const pid = await seedPost({ slug: 'card-query', publishedRevisionId: 1 })
+    await linkTag(pid, tid)
+    const { drizzle } = await import('drizzle-orm/node-sqlite')
+    const queries: string[] = []
+    const counting = drizzle({
+      client: sqliteEngineOf(getTestDatabaseHandle()).client,
+      logger: { logQuery: (query) => queries.push(query) },
+    })
+    const { listPublicPostCardsPaginated } = await import('@kobato/server/domains/posts/services/public-query')
+
+    const cards = await listPublicPostCardsPaginated(unsafeCast<Database>(counting), 1, 10)
+
+    expect(cards).toHaveLength(1)
+    expect(queries).toHaveLength(2)
+    expect(queries.some((query) => query.includes('"post_tag"'))).toBe(false)
+  })
   it('listClientPosts returns posts with empty body', async () => {
     await seedPost({ slug: 'cl', publishedRevisionId: 1 })
     const { listClientPosts } = await import('@kobato/server/domains/posts/services/public-query')
@@ -644,6 +662,7 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     expect(new Set(rows.map((r) => r.slug)).size).toBe(5)
     const postTableQueries = queries.filter((q) => q.includes('"post"'))
     expect(postTableQueries).toHaveLength(2)
+    expect(queries).toHaveLength(2)
   })
 })
 

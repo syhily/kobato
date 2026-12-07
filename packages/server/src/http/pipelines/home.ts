@@ -1,6 +1,5 @@
 import type { ContentRedirectSignal, HomeExtra } from '@kobato/api/contracts/public/content'
 import type { ListingPageLoaderData } from '@kobato/api/floor/catalog/listing'
-import type { ClientPost, ListingPostCard } from '@kobato/api/floor/catalog/model'
 import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
@@ -12,6 +11,7 @@ import { selectFeaturePosts, selectSidebarPosts } from '@kobato/server/domains/p
 import { countPublicPosts, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/services/public-query'
 import { getCategoryLinks } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
+import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
@@ -19,21 +19,6 @@ import { selectSidebarTags, sidebarSelectionSeed } from '@kobato/server/http/pip
 
 function homeMergeTailWhenLessThan(homePageSize: number): number {
   return Math.max(0, homePageSize - 2)
-}
-
-function toFeaturePostCards(posts: ClientPost[]): ListingPostCard[] {
-  return posts.map((post) => ({
-    id: post.id,
-    slug: post.slug,
-    title: post.title,
-    summary: post.summary,
-    cover: post.cover,
-    coverThumbhash: post.coverThumbhash,
-    permalink: post.permalink,
-    category: post.category,
-    date: post.date,
-    published: post.published,
-  }))
 }
 
 export async function loadHomeData({
@@ -103,7 +88,7 @@ export async function loadHomeData({
 
       return {
         categoryLinks,
-        featurePosts: toFeaturePostCards(featurePosts),
+        featurePosts: featurePosts.map(toListingPostCard),
         sidebar: {
           posts: await sidebarPostsPromise,
           tags: selectSidebarTags(tags, sidebarSelection),

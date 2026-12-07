@@ -59,7 +59,7 @@ export async function listPublicPostCardsPaginated(
     limit: pageSize,
     offset,
   })
-  const posts = await hydratePostList(db, metas)
+  const posts = await hydratePostList(db, metas, { tags: false })
   return posts.map(toListingPostCard)
 }
 
@@ -95,7 +95,7 @@ export async function getClientPostsWithMetadata<PostLike extends { id: string }
 export async function getPostsBySlugs(
   db: Database,
   slugs: readonly string[],
-  options?: PostVisibilityOptions,
+  options?: PostVisibilityOptions & { tags?: boolean },
 ): Promise<Post[]> {
   if (slugs.length === 0) {
     return []
@@ -111,5 +111,5 @@ export async function getPostsBySlugs(
   })
   const order = new Map(slugs.map((slug, index) => [slug, index]))
   filteredRows.sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0))
-  return hydratePostList(db, filteredRows)
+  return hydratePostList(db, filteredRows, { tags: options?.tags })
 }
