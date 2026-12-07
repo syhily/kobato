@@ -1,4 +1,4 @@
-const DEFAULT_TIMEOUT_MS = 10_000
+import { fetchManual, SUITE_FETCH_TIMEOUT_MS } from '@kobato/pack/instance/process'
 
 function isExpiredCookie(setCookie: string): boolean {
   let maxAge: number | null = null
@@ -67,15 +67,14 @@ export interface JarFetch {
 
 export function createJarFetch(origin: string, options: JarFetchOptions = {}): JarFetch {
   const jar = createCookieJar()
-  const { timeoutMs = DEFAULT_TIMEOUT_MS } = options
+  const { timeoutMs = SUITE_FETCH_TIMEOUT_MS } = options
   const send = async (path: string, init: RequestInit = {}): Promise<Response> => {
     const headers = new Headers(init.headers)
     const cookie = jar.header()
     if (cookie !== undefined) {
       headers.set('cookie', cookie)
     }
-    const signal = init.signal ?? (timeoutMs === null ? undefined : AbortSignal.timeout(timeoutMs))
-    const res = await fetch(`${origin}${path}`, { ...init, headers, redirect: 'manual', signal })
+    const res = await fetchManual(`${origin}${path}`, { ...init, headers, redirect: 'manual' }, timeoutMs)
     jar.store(res)
     return res
   }

@@ -1,5 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { waitForServerHttp } from '@kobato/pack/instance/server-process'
 import { stopServerOrFail } from '@kobato/pack/instance/smoke-suite'
 import { bootKobato } from '@kobato/pack/instance/split-smoke-boot'
@@ -53,16 +54,18 @@ export async function runRestrictedPhase(ctx: SmokeContext): Promise<void> {
     },
   )
   await check(ctx, 'POST /webmention through sayaka answers the captured 410 once receiving is disabled', async () => {
-    const res = await fetch(`${ctx.sayakaOrigin}/webmention`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        source: 'https://sender.example/blog/mentioning',
-        target: 'http://127.0.0.1/x',
-      }).toString(),
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const res = await fetchManual(
+      `${ctx.sayakaOrigin}/webmention`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          source: 'https://sender.example/blog/mentioning',
+          target: 'http://127.0.0.1/x',
+        }).toString(),
+      },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     if (res.status !== 410 || (await res.text()) !== DISABLED_WEBMENTION_BODY) {
       throw new Error(`disabled receive answered ${res.status}`)
     }

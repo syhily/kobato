@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { fetchManual } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { seedSmokePost } from '@kobato/pack/instance/split-smoke-fixtures'
 
@@ -37,11 +37,11 @@ export async function runSeededPostPhase(ctx: SmokeContext): Promise<void> {
     if (ctx.seededPost === null || seededPostEtag === null) {
       throw new Error('skipped: no seeded post ETag captured')
     }
-    const res = await fetch(`${ctx.sayakaOrigin}/posts/${ctx.seededPost.slug}`, {
-      headers: { 'if-none-match': seededPostEtag },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const res = await fetchManual(
+      `${ctx.sayakaOrigin}/posts/${ctx.seededPost.slug}`,
+      { headers: { 'if-none-match': seededPostEtag } },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     if (res.status !== 304) {
       throw new Error(`got ${res.status}`)
     }

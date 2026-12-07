@@ -1,7 +1,7 @@
 import type { ReleaseApp } from '@kobato/server/infra/distribution/layout'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { fail, writeLine } from '@kobato/pack/instance/process'
+import { fail, fetchManual, writeLine } from '@kobato/pack/instance/process'
 import { prepareRelease, type ReleaseSource } from '@kobato/pack/instance/release-instance'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
 import { spawnSync } from 'node:child_process'
@@ -77,7 +77,7 @@ function serviceActive(service: string): string | null {
 
 async function httpStatus(url: string, expected: number): Promise<string | null> {
   try {
-    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(2_000) })
+    const res = await fetchManual(url, {}, 2_000)
     return res.status === expected ? String(res.status) : null
   } catch {
     return null

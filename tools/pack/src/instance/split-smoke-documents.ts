@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { fetchManual } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { extractAssetUrls, extractCspNonces } from '@kobato/pack/instance/split-smoke-probes'
 
@@ -69,11 +69,11 @@ export async function runDocumentsPhase(ctx: SmokeContext): Promise<void> {
     if (homeEtag === null) {
       throw new Error('skipped: no ETag captured from the home document')
     }
-    const res = await fetch(`${ctx.sayakaOrigin}/`, {
-      headers: { 'if-none-match': homeEtag },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const res = await fetchManual(
+      `${ctx.sayakaOrigin}/`,
+      { headers: { 'if-none-match': homeEtag } },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     if (res.status !== 304) {
       throw new Error(`got ${res.status}`)
     }

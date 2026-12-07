@@ -1,6 +1,7 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 
 const INVALID_WEBMENTION_BODY =
@@ -15,13 +16,15 @@ export async function runInboundPhase(ctx: SmokeContext): Promise<void> {
       throw new Error('skipped: post seeding failed')
     }
     const formPost = (params: Record<string, string>, body?: string): Promise<Response> =>
-      fetch(`${ctx.sayakaOrigin}/webmention`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: body ?? new URLSearchParams(params).toString(),
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      fetchManual(
+        `${ctx.sayakaOrigin}/webmention`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          body: body ?? new URLSearchParams(params).toString(),
+        },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
     const invalid = await formPost({ source: 'not-a-url', target: `http://127.0.0.1/posts/${ctx.seededPost.slug}` })
     if (invalid.status !== 400 || (await invalid.text()) !== INVALID_WEBMENTION_BODY) {
       throw new Error(`invalid form answered ${invalid.status}`)
@@ -57,12 +60,11 @@ export async function runInboundPhase(ctx: SmokeContext): Promise<void> {
   })
   await check(ctx, 'RUM intake through sayaka answers the captured disabled 404 and the compressed 415', async () => {
     const rumPost = (init: RequestInit): Promise<Response> =>
-      fetch(`${ctx.sayakaOrigin}/api/rum/intake/rum/v1/default/rum?o2-api-key=forged`, {
-        method: 'POST',
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-        ...init,
-      })
+      fetchManual(
+        `${ctx.sayakaOrigin}/api/rum/intake/rum/v1/default/rum?o2-api-key=forged`,
+        { ...init, method: 'POST' },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
     const disabled = await rumPost({ body: '{"type":"view"}' })
     if (
       disabled.status !== 404 ||

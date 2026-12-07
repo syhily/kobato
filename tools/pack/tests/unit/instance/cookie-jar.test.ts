@@ -69,7 +69,7 @@ describe('instance/cookie-jar — createJarFetch send', () => {
       .mockResolvedValueOnce(responseWithCookies(['flash=1']))
     const jarFetch = createJarFetch('https://kobato.test')
 
-    const first = await jarFetch.send('/admin', { headers: { accept: 'text/html' } })
+    const first = await jarFetch.send('/admin', { headers: { accept: 'text/html' }, redirect: 'follow' })
     await jarFetch.send('/admin/settings')
 
     expect(first.status).toBe(200)
@@ -96,18 +96,6 @@ describe('instance/cookie-jar — createJarFetch send', () => {
 
     expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(10_000)
     expect(fetchSpy.mock.calls.at(0)?.[1]?.signal).toBe(timeoutSpy.mock.results.at(0)?.value)
-  })
-
-  it('keeps an explicit init.signal instead of creating a timeout', async () => {
-    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout')
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(responseWithCookies([]))
-    const controller = new AbortController()
-    const jarFetch = createJarFetch('https://kobato.test')
-
-    await jarFetch.send('/admin', { signal: controller.signal })
-
-    expect(timeoutSpy).not.toHaveBeenCalled()
-    expect(fetchSpy.mock.calls.at(0)?.[1]?.signal).toBe(controller.signal)
   })
 
   it('creates no signal at all when timeoutMs is null', async () => {

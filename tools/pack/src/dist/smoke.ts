@@ -4,7 +4,15 @@ import { TARBALL_MAX_BYTES } from '@kobato/pack/dist/budget'
 import { describeSource, parseReleaseSources, type ReleaseSources } from '@kobato/pack/dist/sources'
 import { scanAccessEvents } from '@kobato/pack/instance/analytics'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
-import { fail, fetchManual, pickFreePort, scrubbedParentEnv, sleep, writeLine } from '@kobato/pack/instance/process'
+import {
+  FETCH_TIMEOUT_MS,
+  fail,
+  fetchManual,
+  pickFreePort,
+  scrubbedParentEnv,
+  sleep,
+  writeLine,
+} from '@kobato/pack/instance/process'
 import {
   prepareRelease,
   releaseInstanceEnv,
@@ -467,11 +475,11 @@ async function runManaged(sources: ReleaseSources) {
             const PAGE_VIEWS = 3
             await check(`${PAGE_VIEWS} page views recorded over HTTP (sayaka origin)`, async () => {
               for (let i = 0; i < PAGE_VIEWS; i++) {
-                const res = await fetch(`${publicBaseUrl}/`, {
-                  headers: { 'user-agent': BROWSER_UA },
-                  redirect: 'manual',
-                  signal: AbortSignal.timeout(5_000),
-                })
+                const res = await fetchManual(
+                  `${publicBaseUrl}/`,
+                  { headers: { 'user-agent': BROWSER_UA } },
+                  FETCH_TIMEOUT_MS,
+                )
                 if (res.status !== 200) {
                   throw new Error(`page view ${i + 1}: expected 200, got ${res.status}`)
                 }

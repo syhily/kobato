@@ -3,7 +3,7 @@ import type { BootedServer } from '@kobato/pack/instance/server-process'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
-import { pickFreePort, scrubbedParentEnv, writeLine } from '@kobato/pack/instance/process'
+import { fetchManual, pickFreePort, scrubbedParentEnv, writeLine } from '@kobato/pack/instance/process'
 import { REFERENCE_FRONT_DOCUMENT, startReferenceFront } from '@kobato/pack/instance/reference-front'
 import { bootServerProcess, waitForServerHttp } from '@kobato/pack/instance/server-process'
 import {
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
       const frontOrigin = front.origin
 
       await check('the reference front serves its own document outside the forwarded families', async () => {
-        const res = await fetch(`${frontOrigin}/`)
+        const res = await fetchManual(`${frontOrigin}/`)
         assert(res.status === 200, `expected 200, got ${res.status}`)
         assert((await res.text()) === REFERENCE_FRONT_DOCUMENT, 'unexpected document body')
       })
@@ -99,12 +99,12 @@ async function main(): Promise<void> {
         async () => {
           const body = JSON.stringify({ json: { scope: 'public' } })
           const [viaFront, direct] = await Promise.all([
-            fetch(`${frontOrigin}/rpc/public/content/bootstrap`, {
+            fetchManual(`${frontOrigin}/rpc/public/content/bootstrap`, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body,
             }),
-            fetch(`${kobatoOrigin}/rpc/public/content/bootstrap`, {
+            fetchManual(`${kobatoOrigin}/rpc/public/content/bootstrap`, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
               body,
@@ -135,8 +135,8 @@ async function main(): Promise<void> {
 
       await check('forwarded /admin/signin is kobato workspace shell with a nonce CSP', async () => {
         const [viaFront, direct] = await Promise.all([
-          fetch(`${frontOrigin}/admin/signin`),
-          fetch(`${kobatoOrigin}/admin/signin`),
+          fetchManual(`${frontOrigin}/admin/signin`),
+          fetchManual(`${kobatoOrigin}/admin/signin`),
         ])
         assert(viaFront.status === 200 && direct.status === 200, `status ${viaFront.status} vs kobato ${direct.status}`)
         const csp = viaFront.headers.get('Content-Security-Policy') ?? ''
@@ -149,18 +149,18 @@ async function main(): Promise<void> {
       })
 
       await check('forwarded /editor/post/new is the shell too', async () => {
-        const res = await fetch(`${frontOrigin}/editor/post/new`)
+        const res = await fetchManual(`${frontOrigin}/editor/post/new`, { redirect: 'follow' })
         assert(res.status === 200, `expected 200, got ${res.status}`)
         assert((res.headers.get('Content-Type') ?? '').startsWith('text/html'), 'expected the shell document')
       })
 
       await check('a forwarded /admin/assets miss answers kobato 404, not the front own', async () => {
-        const res = await fetch(`${frontOrigin}/admin/assets/missing.js`)
+        const res = await fetchManual(`${frontOrigin}/admin/assets/missing.js`)
         assert(res.status === 404, `expected 404, got ${res.status}`)
       })
 
       await check('POST /webmention over the 16 KiB cap answers 413 before kobato is contacted', async () => {
-        const res = await fetch(`${frontOrigin}/webmention`, {
+        const res = await fetchManual(`${frontOrigin}/webmention`, {
           method: 'POST',
           headers: { 'content-type': 'application/x-www-form-urlencoded' },
           body: `source=${'a'.repeat(20 * 1024)}&target=https://example.com/`,
@@ -169,7 +169,7 @@ async function main(): Promise<void> {
       })
 
       await check('POST /api/rum/intake/* over the 1 MiB cap answers 413 with no-store', async () => {
-        const res = await fetch(`${frontOrigin}/api/rum/intake/test`, {
+        const res = await fetchManual(`${frontOrigin}/api/rum/intake/test`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: 'a'.repeat(1024 * 1024 + 1),
@@ -179,7 +179,7 @@ async function main(): Promise<void> {
       })
 
       await check('POST /api/rum/intake/* with a compressed batch is vetoed with 415', async () => {
-        const res = await fetch(`${frontOrigin}/api/rum/intake/test`, {
+        const res = await fetchManual(`${frontOrigin}/api/rum/intake/test`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'content-encoding': 'gzip' },
           body: 'e30=',
@@ -188,7 +188,7 @@ async function main(): Promise<void> {
       })
 
       await check('an in-range RUM batch is relayed to kobato and answered no-store', async () => {
-        const res = await fetch(`${frontOrigin}/api/rum/intake/test`, {
+        const res = await fetchManual(`${frontOrigin}/api/rum/intake/test`, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ type: 'event', name: 'smoke' }),
@@ -206,7 +206,7 @@ async function main(): Promise<void> {
           port: await pickFreePort(),
         })
         extraFronts.push(dead)
-        const res = await fetch(`${dead.origin}/admin/signin`)
+        const res = await fetchManual(`${dead.origin}/admin/signin`)
         assert(res.status === 502, `expected 502, got ${res.status}`)
         const body = await res.text()
         assert(body.includes('Bad Gateway'), 'expected the plain-text reason phrase')

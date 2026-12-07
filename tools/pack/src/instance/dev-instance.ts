@@ -1,6 +1,6 @@
 import type { BootedServer } from '@kobato/pack/instance/server-process'
 
-import { scrubbedParentEnv, sleep } from '@kobato/pack/instance/process'
+import { fetchManual, scrubbedParentEnv, sleep } from '@kobato/pack/instance/process'
 import { bootServerProcess, stopServerProcess } from '@kobato/pack/instance/server-process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -82,9 +82,7 @@ async function waitForDevServer(server: BootedServer, probePath: string): Promis
       throw new Error(`DEV server exited during boot (code ${server.exitState.code}); see ${server.logPath}`)
     }
     try {
-      const res = await fetch(`http://127.0.0.1:${server.port}${probePath}`, {
-        signal: AbortSignal.timeout(HEALTH_FETCH_TIMEOUT_MS),
-      })
+      const res = await fetchManual(`http://127.0.0.1:${server.port}${probePath}`, {}, HEALTH_FETCH_TIMEOUT_MS)
       if (res.status === 200 || res.status === 303) {
         return server
       }

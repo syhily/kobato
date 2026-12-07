@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { fetchManual } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { extractAssetUrls, postRpc } from '@kobato/pack/instance/split-smoke-probes'
 import { createHash } from 'node:crypto'
@@ -52,11 +52,11 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (etag === null) {
         throw new Error('no etag on the favicon answer')
       }
-      const conditional = await fetch(`${ctx.sayakaOrigin}/favicon.svg`, {
-        headers: { 'if-none-match': etag },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const conditional = await fetchManual(
+        `${ctx.sayakaOrigin}/favicon.svg`,
+        { headers: { 'if-none-match': etag } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (conditional.status !== 304) {
         throw new Error(`conditional favicon answered ${conditional.status}`)
       }
@@ -183,11 +183,11 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (wireDigest !== pageDigest) {
         throw new Error('calendar body diverged from the procedure answer')
       }
-      const conditional = await fetch(`${ctx.sayakaOrigin}/images/calendar/2026/0617.png`, {
-        headers: { 'if-none-match': etag },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const conditional = await fetchManual(
+        `${ctx.sayakaOrigin}/images/calendar/2026/0617.png`,
+        { headers: { 'if-none-match': etag } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (conditional.status !== 304 || conditional.headers.get('etag') === null) {
         throw new Error(`conditional calendar answered ${conditional.status}`)
       }

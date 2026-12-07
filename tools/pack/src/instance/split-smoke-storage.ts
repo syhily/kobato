@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { fetchManual } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import {
   SMOKE_FONT_BYTES,
@@ -32,11 +32,11 @@ export async function runStoragePhase(ctx: SmokeContext): Promise<void> {
       if (body !== SMOKE_FONT_BYTES) {
         throw new Error(`body drifted: ${JSON.stringify(body)}`)
       }
-      const range = await fetch(`${ctx.sayakaOrigin}${path}`, {
-        headers: { range: 'bytes=0-4' },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const range = await fetchManual(
+        `${ctx.sayakaOrigin}${path}`,
+        { headers: { range: 'bytes=0-4' } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (
         range.status !== 206 ||
         range.headers.get('content-range') !== `bytes 0-4/${SMOKE_FONT_BYTES.length}` ||
@@ -45,19 +45,19 @@ export async function runStoragePhase(ctx: SmokeContext): Promise<void> {
         throw new Error(`range answered ${range.status} range=${range.headers.get('content-range')}`)
       }
       const etag = page.headers.get('etag')
-      const conditional = await fetch(`${ctx.sayakaOrigin}${path}`, {
-        headers: { 'if-none-match': etag ?? '' },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const conditional = await fetchManual(
+        `${ctx.sayakaOrigin}${path}`,
+        { headers: { 'if-none-match': etag ?? '' } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (conditional.status !== 304) {
         throw new Error(`conditional font answered ${conditional.status}`)
       }
-      const unsatisfiable = await fetch(`${ctx.sayakaOrigin}${path}`, {
-        headers: { range: 'bytes=99999-' },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const unsatisfiable = await fetchManual(
+        `${ctx.sayakaOrigin}${path}`,
+        { headers: { range: 'bytes=99999-' } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (
         unsatisfiable.status !== 416 ||
         unsatisfiable.headers.get('content-range') !== `bytes */${SMOKE_FONT_BYTES.length}`
@@ -88,21 +88,21 @@ export async function runStoragePhase(ctx: SmokeContext): Promise<void> {
     if (body !== SMOKE_STORAGE_BYTES) {
       throw new Error(`body drifted: ${JSON.stringify(body)}`)
     }
-    const range = await fetch(`${ctx.sayakaOrigin}${path}`, {
-      headers: { range: 'bytes=4-19' },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const range = await fetchManual(
+      `${ctx.sayakaOrigin}${path}`,
+      { headers: { range: 'bytes=4-19' } },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     const rangeText = await range.text()
     if (range.status !== 206 || rangeText !== 'quick brown fox ') {
       throw new Error(`range answered ${range.status} body=${JSON.stringify(rangeText)}`)
     }
     const etag = page.headers.get('etag')
-    const conditional = await fetch(`${ctx.sayakaOrigin}${path}`, {
-      headers: { 'if-none-match': etag ?? '' },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const conditional = await fetchManual(
+      `${ctx.sayakaOrigin}${path}`,
+      { headers: { 'if-none-match': etag ?? '' } },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     if (conditional.status !== 304) {
       throw new Error(`conditional storage answered ${conditional.status}`)
     }
@@ -139,11 +139,11 @@ export async function runStoragePhase(ctx: SmokeContext): Promise<void> {
       if (body !== SMOKE_SVG_BODY) {
         throw new Error('body drifted from the seeded svg bytes')
       }
-      const conditional = await fetch(`${ctx.sayakaOrigin}${path}`, {
-        headers: { 'if-none-match': etag },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(10_000),
-      })
+      const conditional = await fetchManual(
+        `${ctx.sayakaOrigin}${path}`,
+        { headers: { 'if-none-match': etag } },
+        SUITE_FETCH_TIMEOUT_MS,
+      )
       if (conditional.status !== 304) {
         throw new Error(`conditional svg answered ${conditional.status}`)
       }

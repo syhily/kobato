@@ -1,6 +1,6 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { fetchManual, writeLine } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual, writeLine } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import {
   assertHydratedSetupForm,
@@ -51,11 +51,11 @@ export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
         ['/apple-touch-icon.png', 'image/png'],
       ]
       for (const [path, contentType] of cases) {
-        const res = await fetch(`${ctx.sayakaOrigin}${path}`, {
-          headers: { 'sec-fetch-dest': 'image' },
-          redirect: 'manual',
-          signal: AbortSignal.timeout(10_000),
-        })
+        const res = await fetchManual(
+          `${ctx.sayakaOrigin}${path}`,
+          { headers: { 'sec-fetch-dest': 'image' } },
+          SUITE_FETCH_TIMEOUT_MS,
+        )
         if (res.status !== 200) {
           throw new Error(`${path} answered ${res.status} while no admin exists`)
         }

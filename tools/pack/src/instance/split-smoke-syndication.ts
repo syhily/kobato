@@ -1,7 +1,7 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { fetchManual } from '@kobato/pack/instance/process'
+import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
 import { postRpc, strongEtag } from '@kobato/pack/instance/split-smoke-probes'
 
@@ -73,11 +73,11 @@ export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
     if (feedEtag === null) {
       throw new Error('skipped: no feed ETag captured')
     }
-    const res = await fetch(`${ctx.sayakaOrigin}/feed`, {
-      headers: { 'if-none-match': feedEtag },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    })
+    const res = await fetchManual(
+      `${ctx.sayakaOrigin}/feed`,
+      { headers: { 'if-none-match': feedEtag } },
+      SUITE_FETCH_TIMEOUT_MS,
+    )
     if (res.status !== 304) {
       throw new Error(`got ${res.status}`)
     }

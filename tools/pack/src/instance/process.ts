@@ -3,7 +3,8 @@ import type { ChildProcess } from 'node:child_process'
 import { createServer } from 'node:net'
 import process from 'node:process'
 
-const FETCH_TIMEOUT_MS = 5_000
+export const FETCH_TIMEOUT_MS = 5_000
+export const SUITE_FETCH_TIMEOUT_MS = 10_000
 
 export function fail(message: string): never {
   console.error(message)
@@ -34,8 +35,16 @@ export function pickFreePort(): Promise<number> {
   })
 }
 
-export async function fetchManual(url: string): Promise<Response> {
-  return fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+export async function fetchManual(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs: number | null = FETCH_TIMEOUT_MS,
+): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    redirect: init.redirect ?? 'manual',
+    signal: init.signal ?? (timeoutMs === null ? undefined : AbortSignal.timeout(timeoutMs)),
+  })
 }
 
 export function scrubbedParentEnv(options: { drop?: string[] } = {}): Record<string, string> {
