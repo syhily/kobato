@@ -1,31 +1,12 @@
-import { $isImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { $isImageNode } from '@kobato/document/nodes/ImageNode'
 import { useCardMenu } from '@kobato/inkling/hooks/useCardMenu'
-import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
-import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
-import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationWrapper } from '@kobato/inkling/tests/utils/host-integration-wrapper'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, renderHook } from '@testing-library/react'
-import { $createParagraphNode, $getRoot, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { act } from '@testing-library/react'
+import { $createParagraphNode, $getRoot } from 'lexical'
+import { describe, expect, it } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
-
-function createImageEditor(): LexicalEditor {
-  return createTestEditor({ nodes: [ImageNode] })
-}
-
-async function mountInsertRegistrar(editor: LexicalEditor) {
-  mockComposerContext(editor)
-  renderHook(() => CardInsertPlugin())
-  await tick()
-}
-
-async function placeCaret(editor: LexicalEditor) {
+async function placeCaret(editor: ComposerKit['editor']) {
   await updateEditor(editor, () => {
     const root = $getRoot()
     root.clear()
@@ -35,7 +16,7 @@ async function placeCaret(editor: LexicalEditor) {
   })
 }
 
-function readInsertedImage(editor: LexicalEditor) {
+function readInsertedImage(editor: ComposerKit['editor']) {
   return editor.getEditorState().read(() => {
     const node = $getRoot()
       .getChildren()
@@ -48,21 +29,11 @@ function readInsertedImage(editor: LexicalEditor) {
 }
 
 describe('card declaration menu data → CardInsertPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
   async function insertImageEntry(query: string, commandParams?: string[]) {
-    editor = createImageEditor()
-    registerCardCommands(editor, { store: createCardSelectionStore(), pickerStore: createCardPickerStore() })
-    await mountInsertRegistrar(editor)
-    await placeCaret(editor)
+    const kit = await renderInComposer()
+    await placeCaret(kit.editor)
 
-    const { result } = renderHook(() => useCardMenu(editor, query, { commandParams }), {
-      wrapper: createHostIntegrationWrapper(),
-    })
+    const { result } = kit.renderHook(() => useCardMenu(kit.editor, query, { commandParams }))
     const item = result.current.cardMenu.items.find((entry) => entry.label === 'Image')
     expect(item).toBeDefined()
 
@@ -70,24 +41,24 @@ describe('card declaration menu data → CardInsertPlugin', () => {
       result.current.insert(item!.insertCommand!, item)
     })
     await tick()
-    return item!
+    return { item: item!, kit }
   }
 
   it("constructs the image from the declaration's insertParams (__triggerFileDialog)", async () => {
-    const item = await insertImageEntry('image')
+    const { item, kit } = await insertImageEntry('image')
 
     expect(item.insertParams).toEqual({ triggerFileDialog: true })
 
-    const image = readInsertedImage(editor)
+    const image = readInsertedImage(kit.editor)
     expect(image).toEqual({ triggerFileDialog: true, src: '' })
   })
 
   it('maps a typed slash param through the declaration queryParams onto the constructed image', async () => {
-    const item = await insertImageEntry('image', ['https://example.com/typed.png'])
+    const { item, kit } = await insertImageEntry('image', ['https://example.com/typed.png'])
 
     expect(item.queryParams).toEqual(['src'])
 
-    expect(readInsertedImage(editor)).toEqual({
+    expect(readInsertedImage(kit.editor)).toEqual({
       triggerFileDialog: false,
       src: 'https://example.com/typed.png',
     })

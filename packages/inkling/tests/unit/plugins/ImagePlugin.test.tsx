@@ -1,45 +1,43 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ImageNode, type ImageNodeInstance, INSERT_IMAGE_COMMAND } from '@kobato/document/nodes/ImageNode'
+import { VideoNode } from '@kobato/document/nodes/VideoNode'
 import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, renderHook } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { act } from '@testing-library/react'
+import { $createParagraphNode, $createTextNode, $getRoot, type CreateEditorArgs } from 'lexical'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+const NODES_WITHOUT_VIDEO_MEDIA_CLAIM = TEST_COMPOSER_NODES.filter(
+  (node) => node !== unsafeCast<NonNullable<CreateEditorArgs['nodes']>[number]>(VideoNode),
+)
+
+async function openComposer(): Promise<{ kit: ComposerKit }> {
+  const kit = await renderInComposer({ nodes: NODES_WITHOUT_VIDEO_MEDIA_CLAIM })
+  return { kit }
+}
 
 describe('Image insert commands (CardInsertPlugin)', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: [ImageNode], headless: false })
-    mockComposerContext(editor)
-  })
-
-  it('returns null', () => {
-    const { result } = renderHook(() => CardInsertPlugin())
-    expect(result.current).toBeNull()
+  it('returns null', async () => {
+    const { kit } = await openComposer()
+    const hook = kit.renderHook(() => CardInsertPlugin())
+    expect(hook.result.current).toBeNull()
   })
 
   it('registers INSERT_IMAGE_COMMAND and dispatches INSERT_CARD_COMMAND', async () => {
-    const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
-
-    renderHook(() => CardInsertPlugin())
+    const { kit } = await openComposer()
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
-      editor.update(() => {
+      kit.editor.update(() => {
         $getRoot().append($createParagraphNode().append($createTextNode('')))
       })
     })
 
     await act(async () => {
-      editor.dispatchCommand(INSERT_IMAGE_COMMAND, { src: 'https://example.com/image.png' })
+      kit.editor.dispatchCommand(INSERT_IMAGE_COMMAND, { src: 'https://example.com/image.png' })
     })
 
     const insertPayload: unknown = dispatchCommandSpy.mock.calls.find(
@@ -49,12 +47,11 @@ describe('Image insert commands (CardInsertPlugin)', () => {
   })
 
   it('registers INSERT_MEDIA_COMMAND for image type', async () => {
-    const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
-
-    renderHook(() => CardInsertPlugin())
+    const { kit } = await openComposer()
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
-      editor.dispatchCommand(INSERT_MEDIA_COMMAND, {
+      kit.editor.dispatchCommand(INSERT_MEDIA_COMMAND, {
         type: 'image',
         file: new File([], 'test.png', { type: 'image/png' }),
       })
@@ -67,12 +64,12 @@ describe('Image insert commands (CardInsertPlugin)', () => {
   })
 
   it('does nothing for non-image INSERT_MEDIA_COMMAND', async () => {
-    renderHook(() => CardInsertPlugin())
+    const { kit } = await openComposer()
 
-    const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
-      editor.dispatchCommand(INSERT_MEDIA_COMMAND, {
+      kit.editor.dispatchCommand(INSERT_MEDIA_COMMAND, {
         type: 'video',
         file: new File([], 'test.mp4', { type: 'video/mp4' }),
       })
@@ -82,12 +79,12 @@ describe('Image insert commands (CardInsertPlugin)', () => {
   })
 
   it('does not dispatch INSERT_CARD_COMMAND for invalid dataset', async () => {
-    renderHook(() => CardInsertPlugin())
+    const { kit } = await openComposer()
 
-    const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
-      Reflect.apply(editor.dispatchCommand.bind(editor), editor, [INSERT_IMAGE_COMMAND, 'not-an-object'])
+      Reflect.apply(kit.editor.dispatchCommand.bind(kit.editor), kit.editor, [INSERT_IMAGE_COMMAND, 'not-an-object'])
     })
 
     expect(dispatchCommandSpy).toHaveBeenCalledTimes(1)

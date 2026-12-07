@@ -1,5 +1,5 @@
 import type { InsertCardPayload } from '@kobato/inkling/plugins/behaviour/types'
-import type { AnyLexicalCommand, Klass, LexicalEditor, LexicalNode } from 'lexical'
+import type { AnyLexicalCommand, Klass, LexicalNode } from 'lexical'
 
 import { AudioNode, INSERT_AUDIO_COMMAND } from '@kobato/document/nodes/AudioNode'
 import { BookmarkNode, INSERT_BOOKMARK_COMMAND } from '@kobato/document/nodes/BookmarkNode'
@@ -15,23 +15,22 @@ import { HeaderNode, INSERT_HEADER_COMMAND } from '@kobato/inkling/nodes/HeaderN
 import { INSERT_MEDIA_COMMAND } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
 import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { renderHook } from '@testing-library/react'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_CRITICAL } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
-
-async function mountRegistrar(editor: LexicalEditor) {
-  mockComposerContext(editor)
-  renderHook(() => CardInsertPlugin())
-  await tick()
+async function openComposer(): Promise<ComposerKit> {
+  return renderInComposer()
 }
 
-function captureInsertCard(editor: LexicalEditor) {
+async function mountOwnCardInsertPlugin(kit: ComposerKit) {
+  const hook = kit.renderHook(() => CardInsertPlugin())
+  await tick()
+  return hook
+}
+
+function captureInsertCard(editor: ComposerKit['editor']) {
   const ref: { payload: InsertCardPayload | undefined } = { payload: undefined }
   const removeListener = editor.registerCommand(
     INSERT_CARD_COMMAND,
@@ -117,20 +116,13 @@ const INSERT_MATRIX: MatrixRow[] = [
 ]
 
 describe('CardInsertPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
   it.each(INSERT_MATRIX)(
     '$card: a valid dataset returns true and fires INSERT_CARD_COMMAND with the wrapper node and matrix openInEditMode',
     async ({ node, command, dataset, openInEditMode, requiresRangeSelection }) => {
-      editor = createTestEditor({ nodes: [node] })
-      await mountRegistrar(editor)
+      const kit = await openComposer()
 
       if (requiresRangeSelection) {
-        await updateEditor(editor, () => {
+        await updateEditor(kit.editor, () => {
           const root = $getRoot()
           root.clear()
           const paragraph = $createParagraphNode()
@@ -140,9 +132,9 @@ describe('CardInsertPlugin', () => {
         })
       }
 
-      const { ref, removeListener } = captureInsertCard(editor)
+      const { ref, removeListener } = captureInsertCard(kit.editor)
 
-      const dispatched = editor.dispatchCommand(command, dataset)
+      const dispatched = kit.editor.dispatchCommand(command, dataset)
       expect(dispatched).toBe(true)
       expect(ref.payload).toBeDefined()
       expect(ref.payload?.cardNode).toBeInstanceOf(node)
@@ -158,15 +150,14 @@ describe('CardInsertPlugin', () => {
 
   it.each(INSERT_MATRIX.filter(({ card }) => ['header', 'html', 'video'].includes(card)))(
     '$card: null, string, and array payloads return false and never fire INSERT_CARD_COMMAND',
-    async ({ node, command }) => {
-      editor = createTestEditor({ nodes: [node] })
-      await mountRegistrar(editor)
+    async ({ command }) => {
+      const kit = await openComposer()
 
-      const { ref, removeListener } = captureInsertCard(editor)
+      const { ref, removeListener } = captureInsertCard(kit.editor)
 
-      expect(editor.dispatchCommand(command, null)).toBe(false)
-      expect(editor.dispatchCommand(command, 'not-an-object')).toBe(false)
-      expect(editor.dispatchCommand(command, [])).toBe(false)
+      expect(kit.editor.dispatchCommand(command, null)).toBe(false)
+      expect(kit.editor.dispatchCommand(command, 'not-an-object')).toBe(false)
+      expect(kit.editor.dispatchCommand(command, [])).toBe(false)
       expect(ref.payload).toBeUndefined()
 
       removeListener()
@@ -174,62 +165,57 @@ describe('CardInsertPlugin', () => {
   )
 
   it('bookmark: with no range selection the insert command returns false and never fires INSERT_CARD_COMMAND', async () => {
-    editor = createTestEditor({ nodes: [BookmarkNode] })
-    await mountRegistrar(editor)
+    const kit = await openComposer()
 
-    const { ref, removeListener } = captureInsertCard(editor)
+    const { ref, removeListener } = captureInsertCard(kit.editor)
 
-    expect(editor.dispatchCommand(INSERT_BOOKMARK_COMMAND, { url: 'https://example.com' })).toBe(false)
+    expect(kit.editor.dispatchCommand(INSERT_BOOKMARK_COMMAND, { url: 'https://example.com' })).toBe(false)
     expect(ref.payload).toBeUndefined()
 
     removeListener()
   })
 
   it("audio: claims INSERT_MEDIA_COMMAND for the 'audio' type and re-dispatches INSERT_AUDIO_COMMAND", async () => {
-    editor = createTestEditor({ nodes: [AudioNode] })
-    await mountRegistrar(editor)
+    const kit = await openComposer()
 
-    const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
+    const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
     const file = new File([], 'test.mp3', { type: 'audio/mpeg' })
 
-    const claimed = editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'audio', file })
+    const claimed = kit.editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'audio', file })
     expect(claimed).toBe(true)
     expect(dispatchSpy).toHaveBeenCalledWith(INSERT_AUDIO_COMMAND, { initialFile: file })
   })
 
   it("video: claims INSERT_MEDIA_COMMAND for the 'video' type and re-dispatches INSERT_VIDEO_COMMAND", async () => {
-    editor = createTestEditor({ nodes: [VideoNode] })
-    await mountRegistrar(editor)
+    const kit = await openComposer()
 
-    const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
+    const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
     const file = new File([], 'test.mp4', { type: 'video/mp4' })
 
-    const claimed = editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'video', file })
+    const claimed = kit.editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'video', file })
     expect(claimed).toBe(true)
     expect(dispatchSpy).toHaveBeenCalledWith(INSERT_VIDEO_COMMAND, { initialFile: file })
   })
 
   it("media: a 'file'-type payload is claimed by no handler (the File gap, pinned as current behavior)", async () => {
-    editor = createTestEditor({ nodes: [AudioNode, ImageNode, VideoNode] })
-    await mountRegistrar(editor)
+    const kit = await openComposer()
 
     const file = new File([], 'test.pdf', { type: 'application/pdf' })
-    expect(editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'file', file })).toBe(false)
+    expect(kit.editor.dispatchCommand(INSERT_MEDIA_COMMAND, { type: 'file', file })).toBe(false)
   })
 
   it('header: registers its insert command once per mount, not once per render', async () => {
-    editor = createTestEditor({ nodes: [HeaderNode] })
-    mockComposerContext(editor)
-    const registerSpy = vi.spyOn(editor, 'registerCommand')
+    const kit = await renderInComposer()
+    const registerSpy = vi.spyOn(kit.editor, 'registerCommand')
 
     const headerRegistrations = () =>
       registerSpy.mock.calls.filter(([command]) => command === INSERT_HEADER_COMMAND).length
 
-    const { rerender } = renderHook(() => CardInsertPlugin())
+    const hook = await mountOwnCardInsertPlugin(kit)
     expect(headerRegistrations()).toBe(1)
 
-    rerender()
-    rerender()
+    hook.rerender()
+    hook.rerender()
     expect(headerRegistrations()).toBe(1)
   })
 })

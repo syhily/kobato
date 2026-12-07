@@ -1,17 +1,17 @@
 import type { CardConfig, ListOptionItem } from '@kobato/document/types/host-integration-config'
 import type { ListOptionSection } from '@kobato/inkling/hooks/useSearchLinks'
-import type { ReactNode, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { AtLinkNode, AtLinkSearchNode } from '@kobato/document/nodes/base/nodes/at-link/index'
 import { ZWNJNode } from '@kobato/document/nodes/base/nodes/zwnj/ZWNJNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { AtLinkPlugin, InklingAtLinkPlugin } from '@kobato/inkling/plugins/AtLinkPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
+import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import trackEvent from '@kobato/inkling/utils/analytics'
-import { $isLinkNode, LinkNode } from '@lexical/link'
-import { act, renderHook } from '@testing-library/react'
+import { $isLinkNode } from '@lexical/link'
+import { act } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
@@ -21,47 +21,18 @@ import {
   $isRangeSelection,
   $nodesOfType,
   CONTROLLED_TEXT_INSERTION_COMMAND,
-  createEditor,
-  type LexicalEditor,
   type LexicalNode,
 } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+vi.mock('@kobato/inkling/utils/analytics', async (importActual) => {
+  const actual = await importActual<typeof import('@kobato/inkling/utils/analytics')>()
+  return { ...actual, default: vi.fn() }
+})
 
-vi.mock('@kobato/inkling/utils/analytics', () => ({
-  default: vi.fn(),
-}))
-
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [AtLinkNode, AtLinkSearchNode, ZWNJNode, LinkNode],
-    theme: { atLink: 'at-link', atLinkIcon: 'at-link-icon', atLinkSearch: 'at-link-search' },
-    onError: () => undefined,
-  })
-}
-
-const atLinkContextValue = {
-  fileUploader: { useFileUpload: () => ({ upload: vi.fn() }) },
-  cardConfig: {},
-  darkMode: false,
-  enableMultiplayer: false,
-  createWebsocketProvider: vi.fn(),
-  onError: vi.fn(),
-}
-
-const searchLinksContextValue = {
-  ...atLinkContextValue,
-  cardConfig: { searchLinks: vi.fn() },
-}
-
-const contextWrapper = (value: typeof atLinkContextValue) =>
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <InklingHostIntegrationProvider value={value}>{children}</InklingHostIntegrationProvider>
-  }
+const NODES_WITHOUT_AT_LINK = TEST_COMPOSER_NODES.filter(
+  (node) => node !== AtLinkNode && node !== AtLinkSearchNode && node !== ZWNJNode,
+)
 
 interface PopupProps {
   atLinkNode: LexicalNode
@@ -78,14 +49,25 @@ function popupProps(result: { current: unknown }): PopupProps | null {
 }
 
 describe('AtLinkPlugin', () => {
-  let editor: LexicalEditor
-  let rootElement: HTMLDivElement
+  async function mountAtLinkWrapper(
+    searchLinks: NonNullable<CardConfig['searchLinks']> | undefined,
+    nodes?: ComposerKitOptions['nodes'],
+  ) {
+    const kit = await renderInComposer({
+      nodes,
+      hostIntegration: searchLinks ? { cardConfig: { searchLinks } } : {},
+    })
+    return { kit, ...kit.renderHook(() => AtLinkPlugin()) }
+  }
 
-  function mountInklingPlugin(searchLinks: NonNullable<CardConfig['searchLinks']>, siteUrl?: string) {
-    mockComposerContext(editor)
-    editor.setRootElement(rootElement)
-    editor.setEditable(false)
-    return renderHook(() => InklingAtLinkPlugin({ searchLinks, siteUrl }))
+  async function mountInklingPlugin(
+    searchLinks: NonNullable<CardConfig['searchLinks']>,
+    siteUrl?: string,
+  ): Promise<{ kit: ComposerKit } & { result: { current: ReactElement | null } }> {
+    const kit = await renderInComposer()
+    kit.editor.setEditable(false)
+    const hook = kit.renderHook(() => InklingAtLinkPlugin({ searchLinks, siteUrl }))
+    return { kit, result: hook.result }
   }
 
   async function actFlush() {
@@ -94,24 +76,24 @@ describe('AtLinkPlugin', () => {
     })
   }
 
-  async function actUpdate(updateFn: () => void) {
+  async function actUpdate(kit: ComposerKit, updateFn: () => void) {
     await act(async () => {
-      await updateEditor(editor, updateFn)
+      await updateEditor(kit.editor, updateFn)
     })
     await actFlush()
   }
 
-  async function actDispatch(...args: Parameters<LexicalEditor['dispatchCommand']>) {
+  async function actDispatch(kit: ComposerKit, ...args: Parameters<ComposerKit['editor']['dispatchCommand']>) {
     let result = false
     await act(async () => {
-      result = editor.dispatchCommand(...args)
+      result = kit.editor.dispatchCommand(...args)
     })
     await actFlush()
     return result
   }
 
-  async function buildFocusedAtLink(query: string) {
-    await actUpdate(() => {
+  async function buildFocusedAtLink(kit: ComposerKit, query: string) {
+    await actUpdate(kit, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -120,9 +102,9 @@ describe('AtLinkPlugin', () => {
       root.append(paragraph)
       text.select(6, 6)
     })
-    expect(await actDispatch(CONTROLLED_TEXT_INSERTION_COMMAND, '@')).toBe(true)
+    expect(await actDispatch(kit, CONTROLLED_TEXT_INSERTION_COMMAND, '@')).toBe(true)
     if (query) {
-      await actUpdate(() => {
+      await actUpdate(kit, () => {
         const searchNode = $nodesOfType(AtLinkNode)[0].getChildAtIndex(1)
         if (searchNode instanceof AtLinkSearchNode) {
           searchNode.setTextContent(query)
@@ -132,39 +114,22 @@ describe('AtLinkPlugin', () => {
     }
   }
 
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor()
-    rootElement = document.createElement('div')
-    document.body.appendChild(rootElement)
-    return () => {
-      rootElement.remove()
-    }
-  })
+  it('renders null when searchLinks is not provided', async () => {
+    const { result } = await mountAtLinkWrapper(undefined)
 
-  it('renders null when searchLinks is not provided', () => {
-    mockComposerContext(editor)
-
-    const { result } = renderHook(() => AtLinkPlugin(), {
-      wrapper: contextWrapper(atLinkContextValue),
-    })
     expect(result.current).toBeNull()
   })
 
-  it('renders null when the at-link nodes are not registered', () => {
-    const bareEditor = createEditor({ namespace: 'test', nodes: [], onError: () => undefined })
-    mockComposerContext(bareEditor)
+  it('renders null when the at-link nodes are not registered', async () => {
+    const { result } = await mountAtLinkWrapper(vi.fn(), NODES_WITHOUT_AT_LINK)
 
-    const { result } = renderHook(() => AtLinkPlugin(), {
-      wrapper: contextWrapper(searchLinksContextValue),
-    })
     expect(result.current).toBeNull()
   })
 
   it('renders the popup while an at-link is focused and closes it when the selection moves away', async () => {
-    const { result } = mountInklingPlugin(vi.fn().mockResolvedValue([]))
+    const { kit, result } = await mountInklingPlugin(vi.fn().mockResolvedValue([]))
 
-    await actUpdate(() => {
+    await actUpdate(kit, () => {
       const root = $getRoot()
       root.clear()
       const first = $createParagraphNode()
@@ -175,13 +140,13 @@ describe('AtLinkPlugin', () => {
     })
     expect(result.current).toBeNull()
 
-    expect(await actDispatch(CONTROLLED_TEXT_INSERTION_COMMAND, '@')).toBe(true)
+    expect(await actDispatch(kit, CONTROLLED_TEXT_INSERTION_COMMAND, '@')).toBe(true)
 
     expect(result.current).not.toBeNull()
     expect(popupProps(result)?.query).toBe('')
     expect(popupProps(result)?.atLinkNode.getType()).toBe('at-link')
 
-    await actUpdate(() => {
+    await actUpdate(kit, () => {
       const first = $getRoot().getFirstChild()
       if ($isElementNode(first)) {
         first.select(0, 0)
@@ -192,7 +157,7 @@ describe('AtLinkPlugin', () => {
   })
 
   it('feeds the search results to the popup and commits the selected item as a link', async () => {
-    const { result } = mountInklingPlugin(
+    const { kit, result } = await mountInklingPlugin(
       vi
         .fn()
         .mockResolvedValue([
@@ -201,7 +166,7 @@ describe('AtLinkPlugin', () => {
       'https://example.com',
     )
 
-    await buildFocusedAtLink('Emo')
+    await buildFocusedAtLink(kit, 'Emo')
     await act(async () => {
       await new Promise<void>((resolve) => {
         setTimeout(resolve, 200)
@@ -219,7 +184,7 @@ describe('AtLinkPlugin', () => {
     })
     await actFlush()
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       const link = $isElementNode(paragraph) ? paragraph.getChildAtIndex(1) : null
       expect($isLinkNode(link)).toBe(true)
@@ -239,9 +204,9 @@ describe('AtLinkPlugin', () => {
   })
 
   it('reverts to "@" + query text when the selection has no value', async () => {
-    const { result } = mountInklingPlugin(vi.fn().mockResolvedValue([]))
+    const { kit, result } = await mountInklingPlugin(vi.fn().mockResolvedValue([]))
 
-    await buildFocusedAtLink('zz-no-results')
+    await buildFocusedAtLink(kit, 'zz-no-results')
     await act(async () => {
       await new Promise<void>((resolve) => {
         setTimeout(resolve, 200)
@@ -255,7 +220,7 @@ describe('AtLinkPlugin', () => {
     })
     await actFlush()
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
 
       expect($isElementNode(paragraph) ? paragraph.getTextContent() : null).toBe('hello @zz-no-results')

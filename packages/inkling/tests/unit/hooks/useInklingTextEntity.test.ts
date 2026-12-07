@@ -1,13 +1,9 @@
 import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { renderHook } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, createEditor, TextNode } from 'lexical'
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+import { $createParagraphNode, $createTextNode, $getRoot, $isElementNode, TextNode } from 'lexical'
+import { describe, expect, it } from 'vitest'
 
 class MentionNode extends TextNode {
   static getType() {
@@ -23,27 +19,26 @@ function $createMentionNode(text: string) {
   return new MentionNode(text)
 }
 
-function createTestEditor() {
-  return createEditor({
-    namespace: 'test',
-    nodes: [MentionNode],
-    onError: () => undefined,
-  })
+const MATCH_AT = (text: string) => {
+  const match = /^@\w+/.exec(text)
+  return match ? { start: 0, end: match[0].length } : null
+}
+
+function $matchToMention(node: TextNode): TextNode {
+  return $createMentionNode(node.getTextContent())
+}
+
+async function mountTextEntityHook(): Promise<ComposerKit> {
+  const kit = await renderInComposer({ nodes: [MentionNode, ...TEST_COMPOSER_NODES] })
+  kit.renderHook(() => useInklingTextEntity(MATCH_AT, MentionNode, $matchToMention))
+  return kit
 }
 
 describe('useInklingTextEntity', () => {
   it('creates an entity node when text matches', async () => {
-    const editor = createTestEditor()
-    mockComposerContext(editor)
+    const kit = await mountTextEntityHook()
 
-    const getMatch = (text: string) => {
-      const match = /^@\w+/.exec(text)
-      return match ? { start: 0, end: match[0].length } : null
-    }
-
-    renderHook(() => useInklingTextEntity(getMatch, MentionNode, (node) => $createMentionNode(node.getTextContent())))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -51,7 +46,7 @@ describe('useInklingTextEntity', () => {
       root.append(paragraph)
     })
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       const child = $isElementNode(paragraph) ? paragraph.getFirstChild() : null
       expect(child).toBeInstanceOf(MentionNode)
@@ -60,17 +55,9 @@ describe('useInklingTextEntity', () => {
   })
 
   it('does not replace text when there is no match', async () => {
-    const editor = createTestEditor()
-    mockComposerContext(editor)
+    const kit = await mountTextEntityHook()
 
-    const getMatch = (text: string) => {
-      const match = /^@\w+/.exec(text)
-      return match ? { start: 0, end: match[0].length } : null
-    }
-
-    renderHook(() => useInklingTextEntity(getMatch, MentionNode, (node) => $createMentionNode(node.getTextContent())))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -78,7 +65,7 @@ describe('useInklingTextEntity', () => {
       root.append(paragraph)
     })
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       const child = $isElementNode(paragraph) ? paragraph.getFirstChild() : null
       expect(child).toBeInstanceOf(TextNode)
@@ -88,17 +75,9 @@ describe('useInklingTextEntity', () => {
   })
 
   it('reverts an entity node when it no longer matches', async () => {
-    const editor = createTestEditor()
-    mockComposerContext(editor)
+    const kit = await mountTextEntityHook()
 
-    const getMatch = (text: string) => {
-      const match = /^@\w+/.exec(text)
-      return match ? { start: 0, end: match[0].length } : null
-    }
-
-    renderHook(() => useInklingTextEntity(getMatch, MentionNode, (node) => $createMentionNode(node.getTextContent())))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -106,7 +85,7 @@ describe('useInklingTextEntity', () => {
       root.append(paragraph)
     })
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       const child = $isElementNode(paragraph) ? paragraph.getFirstChild() : null
       expect(child).toBeInstanceOf(TextNode)
@@ -116,17 +95,10 @@ describe('useInklingTextEntity', () => {
   })
 
   it('uses the default TextNode when nodeType is not provided', async () => {
-    const editor = createTestEditor()
-    mockComposerContext(editor)
+    const kit = await renderInComposer({ nodes: [MentionNode, ...TEST_COMPOSER_NODES] })
+    kit.renderHook(() => useInklingTextEntity(MATCH_AT, MentionNode, $matchToMention))
 
-    const getMatch = (text: string) => {
-      const match = /^@\w+/.exec(text)
-      return match ? { start: 0, end: match[0].length } : null
-    }
-
-    renderHook(() => useInklingTextEntity(getMatch, MentionNode, (node) => $createMentionNode(node.getTextContent())))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -134,7 +106,7 @@ describe('useInklingTextEntity', () => {
       root.append(paragraph)
     })
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       const paragraph = $getRoot().getFirstChild()
       const child = $isElementNode(paragraph) ? paragraph.getFirstChild() : null
       expect(child).toBeInstanceOf(MentionNode)

@@ -1,19 +1,34 @@
-import { $isFileNode } from '@kobato/document/nodes/FileNode'
-import { $createImageNode, $isImageNode, ImageNode, type ImageNodeInstance } from '@kobato/document/nodes/ImageNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import type { ImageNodeInstance } from '@kobato/document/nodes/ImageNode'
+
+import { generateDecoratorNode } from '@kobato/document/nodes/base/generate-decorator-node'
+import { defineCard } from '@kobato/document/nodes/cards/host-cards'
+import { $isImageNode } from '@kobato/document/nodes/ImageNode'
 import { useMediaCardUpload, type UseMediaCardUploadOptions } from '@kobato/inkling/hooks/useMediaCardUpload'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, render } from '@testing-library/react'
-import { $getRoot, type LexicalEditor, type LexicalNode, type NodeKey } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { tick } from '@kobato/inkling/tests/utils/test-editor'
+import { act } from '@testing-library/react'
+import { $getRoot, type LexicalNode } from 'lexical'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+const uploadScratch = defineCard({
+  nodeType: 'uploadScratch',
+  baseNode: generateDecoratorNode({
+    nodeType: 'uploadScratch',
+    properties: [{ name: 'triggerFileDialog', default: false }] as const,
+  }),
+  insert: {},
+  toolbarLabel: 'upload-scratch',
+  render: () => null,
+})
 
-function Harness({ nodeKey, guard }: { nodeKey: NodeKey; guard: (node: unknown) => node is LexicalNode }) {
+type UploadScratchNode = LexicalNode & { triggerFileDialog: boolean }
+
+function $isUploadScratchNode(node: unknown): node is UploadScratchNode {
+  return node instanceof uploadScratch.node
+}
+
+function Harness({ nodeKey, guard }: { nodeKey: string; guard: (node: unknown) => node is LexicalNode }) {
   const { fileInputRef } = useMediaCardUpload({
     kind: 'image',
     nodeKey,
@@ -21,66 +36,49 @@ function Harness({ nodeKey, guard }: { nodeKey: NodeKey; guard: (node: unknown) 
     triggerFileDialog: true,
     onFiles: vi.fn(),
   })
-  return <input type="file" ref={fileInputRef} />
+  return <input type="file" data-testid="upload-input" ref={fileInputRef} />
 }
 
-async function insertImageNode(editor: LexicalEditor): Promise<NodeKey> {
-  let nodeKey: NodeKey = ''
-  await updateEditor(editor, () => {
-    const node = $createImageNode({ triggerFileDialog: true })
-    $getRoot().append(node)
-    nodeKey = node.getKey()
-  })
-  return nodeKey
-}
-
-function readTriggerFlag(editor: LexicalEditor): boolean | undefined {
-  return editor.getEditorState().read(() => {
+function readTriggerFlag(kit: ComposerKit): boolean | undefined {
+  return kit.editor.getEditorState().read(() => {
     const node = $getRoot().getFirstChildOrThrow()
-    return $isImageNode(node) ? node.triggerFileDialog : undefined
+    return $isUploadScratchNode(node) ? node.triggerFileDialog : undefined
   })
+}
+
+async function mountUploadHarness(guard: (node: unknown) => node is LexicalNode) {
+  const kit = await renderInComposer({ nodes: [...TEST_COMPOSER_NODES, uploadScratch.node] })
+  const nodeKey = await kit.addCard(() => new uploadScratch.node({ triggerFileDialog: true }))
+  kit.render(<Harness nodeKey={nodeKey} guard={guard} />)
+  const input = document.querySelector<HTMLInputElement>('[data-testid="upload-input"]')
+  if (!input) {
+    throw new Error('expected the harness to render its file input')
+  }
+  const clickSpy = vi.spyOn(input, 'click')
+  return { kit, clickSpy }
 }
 
 describe('useMediaCardUpload', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    editor = createTestEditor({ nodes: [ImageNode] })
-    mockComposerContext(editor)
-  })
-
   it('opens the picker and clears the node flag through the matching guard', async () => {
-    const nodeKey = await insertImageNode(editor)
-    const { container } = render(
-      <InklingHostIntegrationProvider value={createHostIntegrationValue()}>
-        <Harness nodeKey={nodeKey} guard={$isImageNode} />
-      </InklingHostIntegrationProvider>,
-    )
-    const clickSpy = vi.spyOn(container.querySelector('input')!, 'click')
+    const { kit, clickSpy } = await mountUploadHarness($isUploadScratchNode)
 
     await act(async () => {
       await tick()
     })
 
     expect(clickSpy).toHaveBeenCalledTimes(1)
-    expect(readTriggerFlag(editor)).toBe(false)
+    expect(readTriggerFlag(kit)).toBe(false)
   })
 
   it('leaves the node flag alone when the guard does not match the node', async () => {
-    const nodeKey = await insertImageNode(editor)
-    const { container } = render(
-      <InklingHostIntegrationProvider value={createHostIntegrationValue()}>
-        <Harness nodeKey={nodeKey} guard={$isFileNode} />
-      </InklingHostIntegrationProvider>,
-    )
-    const clickSpy = vi.spyOn(container.querySelector('input')!, 'click')
+    const { kit, clickSpy } = await mountUploadHarness($isImageNode)
 
     await act(async () => {
       await tick()
     })
 
     expect(clickSpy).toHaveBeenCalledTimes(1)
-    expect(readTriggerFlag(editor)).toBe(true)
+    expect(readTriggerFlag(kit)).toBe(true)
   })
 
   it('types the options guard as a type predicate, not a boolean guard (audit §4-6)', () => {

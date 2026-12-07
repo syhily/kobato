@@ -2,105 +2,62 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import BASIC_NODES from '@kobato/document/nodes/BasicNodes'
 import MINIMAL_NODES from '@kobato/document/nodes/MinimalNodes'
-import { ToggleNode, $createToggleNode } from '@kobato/document/nodes/ToggleNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
+import { $createToggleNode } from '@kobato/document/nodes/ToggleNode'
 import { ToggleNodeComponent } from '@kobato/inkling/nodes/ToggleNodeComponent'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { createTestEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { CollaborationContext } from '@lexical/react/LexicalCollaborationContext'
-import { LexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { createEditor, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { fireEvent, within } from '@testing-library/react'
+import { createEditor } from 'lexical'
+import { describe, expect, it, vi } from 'vitest'
 
-function createLexicalComposerContext(editor: LexicalEditor): [LexicalEditor, { getTheme: () => undefined }] {
-  return [editor, { getTheme: () => undefined }]
+function createToggleHeadingEditor() {
+  return createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => undefined })
 }
 
-function createCollaborationContext() {
-  return { color: '#000000', isCollabActive: false, name: 'test', yjsDocMap: new Map() }
+function createToggleContentEditor() {
+  return createEditor({ namespace: 'toggle-content', nodes: BASIC_NODES, onError: () => undefined })
 }
 
-function createSelection(
-  nodeKey: NodeKey,
-  { selected = true, editing = false }: { selected?: boolean; editing?: boolean } = {},
-) {
-  return createCardSelectionStoreWrapper({
-    initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-  })
-}
-
-function getToolbars(container: HTMLElement) {
-  return container.querySelectorAll('[data-inkling-card-toolbar="toggle"]')
+function getToolbars(host: HTMLElement) {
+  return host.querySelectorAll('[data-inkling-card-toolbar="toggle"]')
 }
 
 describe('ToggleNodeComponent', () => {
-  let editor: LexicalEditor
-  let headingEditor: LexicalEditor
-  let contentEditor: LexicalEditor
-
-  beforeEach(() => {
-    editor = createTestEditor({ nodes: [ToggleNode], headless: false })
-    headingEditor = createEditor({ namespace: 'toggle-heading', nodes: MINIMAL_NODES, onError: () => undefined })
-    contentEditor = createEditor({ namespace: 'toggle-content', nodes: BASIC_NODES, onError: () => undefined })
-  })
-
-  function addToggleNode(editor: LexicalEditor) {
-    return new Promise<NodeKey>((resolve) => {
-      editor.update(
-        () => {
-          const toggleNode = $createToggleNode()
-          $getRoot().append(toggleNode)
-        },
-        { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-      )
-    })
-  }
-
-  function renderComponent(
-    nodeKey: NodeKey,
+  async function renderComponent(
     selection: { selected?: boolean; editing?: boolean } = {},
     cardConfig: CardConfig = {},
   ) {
-    const collaborationValue = createCollaborationContext()
-    const composerValue = createLexicalComposerContext(editor)
-    const inklingComposerValue = createHostIntegrationValue({ cardConfig })
-    const { wrapper: CardSelectionStoreProvider } = createSelection(nodeKey, selection)
-    return render(
-      <CollaborationContext.Provider value={collaborationValue}>
-        <LexicalComposerContext.Provider value={composerValue}>
-          <InklingHostIntegrationProvider value={inklingComposerValue}>
-            <CardSelectionStoreProvider>
-              <ToggleNodeComponent contentEditor={contentEditor} headingEditor={headingEditor} nodeKey={nodeKey} />
-            </CardSelectionStoreProvider>
-          </InklingHostIntegrationProvider>
-        </LexicalComposerContext.Provider>
-      </CollaborationContext.Provider>,
+    const kit = await renderInComposer({ hostIntegration: { cardConfig } })
+    const nodeKey = await kit.addCard(() => $createToggleNode())
+    await kit.selectCard(nodeKey, selection)
+    const host = kit.render(
+      <ToggleNodeComponent
+        contentEditor={createToggleContentEditor()}
+        headingEditor={createToggleHeadingEditor()}
+        nodeKey={nodeKey}
+      />,
     )
+    return { host, kit, nodeKey }
   }
 
   describe('action toolbar', () => {
     it('hides the toolbar when the card is not selected', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const { container } = renderComponent(nodeKey, { selected: false })
+      const { host } = await renderComponent({ selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars(host)).toHaveLength(0)
     })
 
     it('hides the toolbar while the card is editing', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const { container } = renderComponent(nodeKey, { selected: true, editing: true })
+      const { host } = await renderComponent({ selected: true, editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars(host)).toHaveLength(0)
     })
 
     it('renders edit, separator, and snippet items when selected', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const { container } = renderComponent(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      const { host } = await renderComponent({ selected: true }, { createSnippet: vi.fn() })
+      const scope = within(host)
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars(host)
       expect(toolbars).toHaveLength(1)
       const toolbar = toolbars[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
@@ -108,35 +65,33 @@ describe('ToggleNodeComponent', () => {
       const labels = Array.from(toolbar.querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))
       expect(labels).toEqual(['Edit', 'Save as snippet'])
       expect(toolbar.querySelectorAll('button svg')).toHaveLength(2)
-      expect(screen.getByTestId('create-snippet')).toBeTruthy()
+      expect(scope.getByTestId('create-snippet')).toBeTruthy()
     })
 
     it('hides the snippet item and its separator when createSnippet is not configured', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const { container } = renderComponent(nodeKey, { selected: true })
+      const { host } = await renderComponent({ selected: true })
+      const scope = within(host)
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars(host)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
-      expect(screen.queryByTestId('create-snippet')).toBeNull()
+      expect(scope.queryByTestId('create-snippet')).toBeNull()
     })
 
     it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-      renderComponent(nodeKey, { selected: true })
+      const { kit, nodeKey, host } = await renderComponent({ selected: true })
+      const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      fireEvent.click(within(host).getByRole('button', { name: 'Edit' }))
 
       expect(dispatchSpy).toHaveBeenCalledWith(EDIT_CARD_COMMAND, { cardKey: nodeKey })
     })
 
     it('swaps the menu toolbar for the snippet input when the snippet item is clicked', async () => {
-      const nodeKey = await addToggleNode(editor)
-      const { container } = renderComponent(nodeKey, { selected: true }, { createSnippet: vi.fn() })
+      const { host } = await renderComponent({ selected: true }, { createSnippet: vi.fn() })
 
-      fireEvent.click(screen.getByTestId('create-snippet'))
+      fireEvent.click(within(host).getByTestId('create-snippet'))
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars(host)
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()

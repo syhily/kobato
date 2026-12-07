@@ -1,48 +1,25 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import SlashCardMenuPlugin from '@kobato/inkling/plugins/SlashCardMenuPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { act, screen, waitFor } from '@testing-library/react'
 import {
   $createParagraphNode,
   $createTextNode,
   $getRoot,
   $isElementNode,
-  createEditor,
   KEY_ARROW_DOWN_COMMAND,
   KEY_ARROW_UP_COMMAND,
   KEY_ENTER_COMMAND,
-  type LexicalEditor,
 } from 'lexical'
-import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+async function setupSlashPlugin(): Promise<{ kit: ComposerKit }> {
+  const kit = await renderInComposer()
+  const rootElement = kit.editor.getRootElement()
+  rootElement?.focus()
 
-function createTestEditor(): LexicalEditor {
-  return createEditor({
-    namespace: 'test',
-    nodes: DEFAULT_NODES,
-    onError: () => undefined,
-    theme: {},
-  })
-}
-
-async function setupSlashPlugin() {
-  const editor = createTestEditor()
-  const rootElement = document.createElement('div')
-  rootElement.setAttribute('contenteditable', 'true')
-  document.body.appendChild(rootElement)
-  editor.setRootElement(rootElement)
-  rootElement.focus()
-
-  await updateEditor(editor, () => {
+  await updateEditor(kit.editor, () => {
     const paragraph = $createParagraphNode()
     paragraph.append($createTextNode(''))
     $getRoot().append(paragraph)
@@ -50,6 +27,9 @@ async function setupSlashPlugin() {
   })
 
   function getAnchorNode(): Node | null {
+    if (!rootElement) {
+      return null
+    }
     const textSpan = rootElement.querySelector('[data-lexical-text="true"]')
     if (textSpan?.firstChild) {
       return textSpan.firstChild
@@ -58,12 +38,7 @@ async function setupSlashPlugin() {
     if (!paragraph) {
       return null
     }
-    return unsafeCast<Node>({
-      nodeType: Node.TEXT_NODE,
-      nodeValue: '',
-      parentNode: paragraph,
-      textContent: '',
-    })
+    return document.createTextNode('')
   }
 
   vi.spyOn(window, 'getSelection').mockImplementation(() =>
@@ -107,18 +82,7 @@ async function setupSlashPlugin() {
     value: 0,
   })
 
-  const contextValue = createHostIntegrationValue()
-
-  mockComposerContext(editor)
-  const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
-
-  render(
-    <InklingHostIntegrationProvider value={contextValue}>
-      <SlashCardMenuPlugin />
-    </InklingHostIntegrationProvider>,
-  )
-
-  return { editor, rootElement, dispatchCommandSpy }
+  return { kit }
 }
 
 function selectedMenuIndex(): string | null | undefined {
@@ -127,7 +91,6 @@ function selectedMenuIndex(): string | null | undefined {
 
 describe('SlashCardMenuPlugin', () => {
   beforeEach(() => {
-    document.body.innerHTML = ''
     vi.restoreAllMocks()
     Element.prototype.scrollIntoView = vi.fn()
   })
@@ -153,14 +116,14 @@ describe('SlashCardMenuPlugin', () => {
   })
 
   it('filters the menu when typing a query', async () => {
-    const { editor } = await setupSlashPlugin()
+    const { kit } = await setupSlashPlugin()
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: '/', bubbles: true }))
     })
 
     await act(async () => {
-      await updateEditor(editor, () => {
+      await updateEditor(kit.editor, () => {
         const paragraph = $getRoot().getFirstChild()
         if ($isElementNode(paragraph)) {
           paragraph.clear()
@@ -177,14 +140,15 @@ describe('SlashCardMenuPlugin', () => {
   })
 
   it('dispatches the insert command when selecting an item from the menu', async () => {
-    const { editor, dispatchCommandSpy } = await setupSlashPlugin()
+    const { kit } = await setupSlashPlugin()
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: '/', bubbles: true }))
     })
 
     await act(async () => {
-      await updateEditor(editor, () => {
+      await updateEditor(kit.editor, () => {
         const paragraph = $getRoot().getFirstChild()
         if ($isElementNode(paragraph)) {
           paragraph.clear()
@@ -207,14 +171,15 @@ describe('SlashCardMenuPlugin', () => {
   })
 
   it('inserts the selected item from the flat list when Enter is pressed', async () => {
-    const { editor, dispatchCommandSpy } = await setupSlashPlugin()
+    const { kit } = await setupSlashPlugin()
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: '/', bubbles: true }))
     })
 
     await act(async () => {
-      await updateEditor(editor, () => {
+      await updateEditor(kit.editor, () => {
         const paragraph = $getRoot().getFirstChild()
         if ($isElementNode(paragraph)) {
           paragraph.clear()
@@ -228,7 +193,7 @@ describe('SlashCardMenuPlugin', () => {
     })
 
     await act(async () => {
-      editor.dispatchCommand(KEY_ENTER_COMMAND, new KeyboardEvent('keydown', { key: 'Enter' }))
+      kit.editor.dispatchCommand(KEY_ENTER_COMMAND, new KeyboardEvent('keydown', { key: 'Enter' }))
     })
 
     await waitFor(() => {
@@ -241,7 +206,7 @@ describe('SlashCardMenuPlugin', () => {
   })
 
   it('moves the rendered selection on arrow keys and wraps around at both ends', async () => {
-    const { editor } = await setupSlashPlugin()
+    const { kit } = await setupSlashPlugin()
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: '/', bubbles: true }))
@@ -256,7 +221,7 @@ describe('SlashCardMenuPlugin', () => {
     expect(selectedMenuIndex()).toBe('0')
 
     await act(async () => {
-      editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      kit.editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
     })
     await waitFor(() => {
       expect(selectedMenuIndex()).toBe('1')
@@ -264,7 +229,7 @@ describe('SlashCardMenuPlugin', () => {
 
     await act(async () => {
       for (let i = 0; i < itemCount - 1; i++) {
-        editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+        kit.editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
       }
     })
     await waitFor(() => {
@@ -272,7 +237,7 @@ describe('SlashCardMenuPlugin', () => {
     })
 
     await act(async () => {
-      editor.dispatchCommand(KEY_ARROW_UP_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+      kit.editor.dispatchCommand(KEY_ARROW_UP_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowUp' }))
     })
     await waitFor(() => {
       expect(selectedMenuIndex()).toBe(String(itemCount - 1))
@@ -280,7 +245,7 @@ describe('SlashCardMenuPlugin', () => {
   })
 
   it('resets the keyboard selection to the first item when the query rebuilds the menu', async () => {
-    const { editor } = await setupSlashPlugin()
+    const { kit } = await setupSlashPlugin()
 
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keypress', { key: '/', bubbles: true }))
@@ -291,15 +256,16 @@ describe('SlashCardMenuPlugin', () => {
     })
 
     await act(async () => {
-      editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
-      editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      kit.editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+      kit.editor.dispatchCommand(KEY_ARROW_DOWN_COMMAND, new KeyboardEvent('keydown', { key: 'ArrowDown' }))
     })
     await waitFor(() => {
       expect(selectedMenuIndex()).toBe('2')
     })
 
     await act(async () => {
-      await updateEditor(editor, () => {
+      await tick()
+      await updateEditor(kit.editor, () => {
         const paragraph = $getRoot().getFirstChild()
         if ($isElementNode(paragraph)) {
           paragraph.clear()

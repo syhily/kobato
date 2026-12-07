@@ -1,25 +1,21 @@
 import { ExtendedTextNode } from '@kobato/document/nodes/base/nodes/ExtendedTextNode'
 import { TKNode } from '@kobato/document/nodes/base/nodes/TKNode'
 import CardContext, { type CardContextValue } from '@kobato/inkling/context/CardContext'
-import { TKHandleContext } from '@kobato/inkling/context/TKHandleContext'
 import { useInklingTextEntity } from '@kobato/inkling/hooks/useInklingTextEntity'
-import { createTKHandle, type TKHandle } from '@kobato/inkling/plugins/behaviour/tk-handle'
 import { getTKMatch } from '@kobato/inkling/plugins/behaviour/tk-matcher'
 import TKPlugin from '@kobato/inkling/plugins/TKPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { render, screen } from '@testing-library/react'
-import { $createTextNode, type LexicalEditor } from 'lexical'
-import React from 'react'
+import { renderInComposer, type ComposerKit, type ComposerKitOptions } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { screen, within } from '@testing-library/react'
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
 
 vi.mock('@kobato/inkling/hooks/useInklingTextEntity', () => ({
   useInklingTextEntity: vi.fn(),
 }))
+
+const NODES_WITHOUT_TK = TEST_COMPOSER_NODES.filter((node) => node !== TKNode)
 
 function createCardContextValue(overrides: Partial<CardContextValue> = {}): CardContextValue {
   return {
@@ -30,83 +26,92 @@ function createCardContextValue(overrides: Partial<CardContextValue> = {}): Card
   }
 }
 
-function mockComposerEditor(editor: LexicalEditor) {
-  mockComposerContext(editor)
+async function openComposer(options?: ComposerKitOptions) {
+  return renderInComposer(options)
 }
 
-function renderTKPlugin(handle: TKHandle, cardValue: CardContextValue) {
-  return render(
-    <TKHandleContext.Provider value={handle}>
-      <CardContext.Provider value={cardValue}>
-        <TKPlugin />
-      </CardContext.Provider>
-    </TKHandleContext.Provider>,
+function mountTKPlugin(kit: ComposerKit, cardValue: CardContextValue) {
+  return kit.render(
+    <CardContext.Provider value={cardValue}>
+      <TKPlugin />
+    </CardContext.Provider>,
   )
 }
 
-describe('TKPlugin', () => {
-  let editor: LexicalEditor
-  let handle: TKHandle
+async function renderTKPlugin(cardValue: CardContextValue) {
+  const kit = await openComposer()
+  const host = mountTKPlugin(kit, cardValue)
+  return { host, kit }
+}
 
+describe('TKPlugin', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    document.body.innerHTML = '<div data-lexical-editor="true"></div>'
-    handle = createTKHandle()
   })
 
-  it('throws when TKNode is not registered', () => {
-    editor = createTestEditor({ headless: false })
-    mockComposerEditor(editor)
-
+  it('throws when TKNode is not registered', async () => {
+    const kit = await openComposer({ nodes: NODES_WITHOUT_TK })
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const cardValue = createCardContextValue()
     expect(() => {
-      renderTKPlugin(handle, cardValue)
+      kit.render(
+        <CardContext.Provider value={cardValue}>
+          <TKPlugin />
+        </CardContext.Provider>,
+      )
     }).toThrow('TKPlugin: TKNode not registered on editor')
 
     consoleError.mockRestore()
+    kit.unmount()
   })
 
-  it('returns null when in nested editor', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    mockComposerEditor(editor)
+  it('returns null when in nested editor', async () => {
+    const kit = await openComposer()
 
-    const cardValue = createCardContextValue({ nodeKey: 'card-1' })
-    const { container } = renderTKPlugin(handle, cardValue)
+    let paragraphKey = ''
+    await updateEditor(kit.editor, () => {
+      const paragraph = $createParagraphNode()
+      paragraphKey = paragraph.getKey()
+      $getRoot().append(paragraph)
+    })
 
-    expect(container.firstChild).toBeNull()
+    kit.tkHandle.setState({
+      tkNodeMap: {
+        [paragraphKey]: ['tk-1'],
+      },
+      tkCount: 1,
+    })
+
+    const host = mountTKPlugin(kit, createCardContextValue({ nodeKey: 'card-1' }))
+
+    expect(within(host).queryByTestId('tk-indicator')).toBeNull()
   })
 
-  it('returns null when editor has no root parent', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    mockComposerEditor(editor)
+  it('returns null when editor has no root parent', async () => {
+    const kit = await openComposer()
 
-    editor.setRootElement(null)
+    kit.editor.setRootElement(null)
+    const hook = kit.renderHook(() => TKPlugin())
 
-    const cardValue = createCardContextValue()
-    const { container } = renderTKPlugin(handle, cardValue)
-
-    expect(container.firstChild).toBeNull()
+    expect(hook.result.current).toBeNull()
   })
 
-  it('renders TK indicators for top-level editor', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
-    mockComposerEditor(editor)
+  it('renders TK indicators for top-level editor', async () => {
+    const kit = await openComposer()
 
     const paragraph = document.createElement('p')
     paragraph.setAttribute('data-lexical-decorator', 'true')
     document.body.appendChild(paragraph)
 
-    handle.setState({
+    kit.tkHandle.setState({
       tkNodeMap: {
         'paragraph-key': ['tk-1', 'tk-2'],
       },
       tkCount: 2,
     })
 
-    vi.spyOn(editor, 'getElementByKey').mockImplementation((key: string) => {
+    vi.spyOn(kit.editor, 'getElementByKey').mockImplementation((key: string) => {
       if (key === 'paragraph-key') {
         return paragraph
       }
@@ -114,52 +119,39 @@ describe('TKPlugin', () => {
     })
 
     const cardValue = createCardContextValue()
-    renderTKPlugin(handle, cardValue)
+    mountTKPlugin(kit, cardValue)
 
     expect(screen.getAllByTestId('tk-indicator')).toHaveLength(1)
   })
 
-  it('does not render indicator when parent container is missing', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
-    mockComposerEditor(editor)
+  it('does not render indicator when parent container is missing', async () => {
+    const kit = await openComposer()
 
-    handle.setState({
+    kit.tkHandle.setState({
       tkNodeMap: {
         'missing-key': ['tk-1'],
       },
       tkCount: 1,
     })
 
-    vi.spyOn(editor, 'getElementByKey').mockReturnValue(null)
+    vi.spyOn(kit.editor, 'getElementByKey').mockReturnValue(null)
 
     const cardValue = createCardContextValue()
-    const { container } = renderTKPlugin(handle, cardValue)
+    const host = mountTKPlugin(kit, cardValue)
 
-    expect(container.firstChild).toBeNull()
+    expect(within(host).queryByTestId('tk-indicator')).toBeNull()
   })
 
-  it('removes editor on unmount', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
-    mockComposerEditor(editor)
+  it('removes editor on unmount', async () => {
+    const { kit } = await renderTKPlugin(createCardContextValue())
+    const removeEditor = vi.spyOn(kit.tkHandle, 'removeEditor')
 
-    const removeEditor = vi.spyOn(handle, 'removeEditor')
-
-    const cardValue = createCardContextValue()
-    const { unmount } = renderTKPlugin(handle, cardValue)
-
-    unmount()
-    expect(removeEditor).toHaveBeenCalledWith(editor.getKey())
+    kit.unmount()
+    expect(removeEditor).toHaveBeenCalledWith(kit.editor.getKey())
   })
 
-  it('wires the real TK matcher and node classes into useInklingTextEntity', () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
-    mockComposerEditor(editor)
-
-    const cardValue = createCardContextValue()
-    renderTKPlugin(handle, cardValue)
+  it('wires the real TK matcher and node classes into useInklingTextEntity', async () => {
+    await renderTKPlugin(createCardContextValue())
 
     const [getMatch, targetNode, createNode, nodeType] = vi.mocked(useInklingTextEntity).mock.calls[0]
     expect(getMatch).toBe(getTKMatch)
@@ -169,18 +161,13 @@ describe('TKPlugin', () => {
   })
 
   it('the createTKNode passed to the hook builds a TKNode with the text content', async () => {
-    editor = createTestEditor({ nodes: [TKNode, ExtendedTextNode], headless: false })
-    editor.setRootElement(document.querySelector<HTMLElement>('[data-lexical-editor]')!)
-    mockComposerEditor(editor)
-
-    const cardValue = createCardContextValue()
-    renderTKPlugin(handle, cardValue)
+    const { kit } = await renderTKPlugin(createCardContextValue())
 
     const [, , createTKNode] = vi.mocked(useInklingTextEntity).mock.calls[0]
 
     let isTKNode = false
     let textContent = ''
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const tkNode = createTKNode($createTextNode('TK test'))
       isTKNode = tkNode instanceof TKNode
       textContent = tkNode.getTextContent()

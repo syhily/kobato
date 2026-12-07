@@ -1,36 +1,30 @@
 import type { ExternalControlAPI } from '@kobato/inkling/plugins/ExternalControlPlugin'
 
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { ExternalControlPlugin } from '@kobato/inkling/plugins/ExternalControlPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { renderHook } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { $createHorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+async function mountComposerWithExternalControl(): Promise<{
+  api: ExternalControlAPI
+  kit: ComposerKit
+  registerAPI: (api: ExternalControlAPI | null) => void
+}> {
+  const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
+  const kit = await renderInComposer({ editor: { registerAPI } })
+  const api = registerAPI.mock.calls[0]?.[0]
+  if (!api) {
+    throw new Error('expected the plugin to register an API object')
+  }
+  return { api, kit, registerAPI }
+}
 
 describe('ExternalControlPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ headless: false })
-  })
-
   it('registers an API object via registerAPI', async () => {
-    mockComposerContext(editor)
-
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
+    const { api, registerAPI } = await mountComposerWithExternalControl()
 
     expect(registerAPI).toHaveBeenCalledTimes(1)
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
     expect(api).toBeTruthy()
     expect(typeof api.serialize).toBe('function')
     expect(typeof api.editorIsEmpty).toBe('function')
@@ -43,32 +37,18 @@ describe('ExternalControlPlugin', () => {
   })
 
   it('serializes editor state', async () => {
-    mockComposerContext(editor)
-
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
+    const { api } = await mountComposerWithExternalControl()
 
     const json = api.serialize()
     expect(JSON.parse(json)).toHaveProperty('root')
   })
 
   it('reports editorIsEmpty', async () => {
-    mockComposerContext(editor)
-
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
+    const { api, kit } = await mountComposerWithExternalControl()
 
     expect(api.editorIsEmpty()).toBe(true)
 
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const paragraph = $createParagraphNode()
       paragraph.append($createTextNode('hello'))
       $getRoot().append(paragraph)
@@ -78,36 +58,22 @@ describe('ExternalControlPlugin', () => {
   })
 
   it('inserts paragraphs at top and bottom', async () => {
-    mockComposerContext(editor)
-
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
+    const { api, kit } = await mountComposerWithExternalControl()
 
     api.insertParagraphAtTop()
     api.insertParagraphAtBottom()
 
     await tick()
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       expect($getRoot().getChildrenSize()).toBe(2)
     })
   })
 
   it('passes rootStart default selection to editor.focus for position top', async () => {
-    mockComposerContext(editor)
+    const { api, kit } = await mountComposerWithExternalControl()
 
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
-
-    const focusSpy = vi.spyOn(editor, 'focus')
+    const focusSpy = vi.spyOn(kit.editor, 'focus')
 
     api.focusEditor({ position: 'top' })
     expect(focusSpy).toHaveBeenCalledWith(expect.any(Function), { defaultSelection: 'rootStart' })
@@ -120,19 +86,11 @@ describe('ExternalControlPlugin', () => {
   })
 
   it('reports lastNodeIsDecorator for decorator nodes', async () => {
-    editor = createEditor({ namespace: 'test', nodes: [HorizontalRuleNode], onError: () => undefined })
-    mockComposerContext(editor)
-
-    const registerAPI = vi.fn<(api: ExternalControlAPI | null) => void>()
-    renderHook(() => ExternalControlPlugin({ registerAPI }))
-    const api = registerAPI.mock.calls[0][0]
-    if (!api) {
-      throw new Error('expected the plugin to register an API object')
-    }
+    const { api, kit } = await mountComposerWithExternalControl()
 
     expect(api.lastNodeIsDecorator()).toBe(false)
 
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       $getRoot().append($createHorizontalRuleNode())
     })
 

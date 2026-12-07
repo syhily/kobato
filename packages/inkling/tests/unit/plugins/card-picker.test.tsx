@@ -10,35 +10,23 @@ import { defineCard } from '@kobato/document/nodes/cards/host-cards'
 import { useCardPicker } from '@kobato/inkling/hooks/useCardPicker'
 import { useCardWriter } from '@kobato/inkling/hooks/useCardWriter'
 import { getCardInsertRegistrations } from '@kobato/inkling/nodes/cards/card-insert-commands'
-import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
-import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { INSERT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
-import { CardInsertPlugin } from '@kobato/inkling/plugins/CardInsertPlugin'
-import { CardPickerHostPlugin } from '@kobato/inkling/plugins/CardPickerHostPlugin'
 import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
-import { createCardPickerStoreWrapper } from '@kobato/inkling/tests/utils/card-picker-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { TEST_COMPOSER_NODES } from '@kobato/inkling/tests/utils/composer-nodes'
 import { createTestEditor, tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { HistoryPlugin, createEmptyHistoryState } from '@lexical/react/LexicalHistoryPlugin'
-import { act, render, renderHook } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import {
   $createParagraphNode,
   $getNodeByKey,
   $getRoot,
   HISTORY_MERGE_TAG,
   UNDO_COMMAND,
-  type LexicalEditor,
   type LexicalNode,
   type NodeKey,
 } from 'lexical'
 import { readdirSync, readFileSync } from 'node:fs'
-import { useMemo, type ContextType, type ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+import { describe, expect, it, vi } from 'vitest'
 
 const pickerRender = vi.fn((_props: CardPickerRenderProps) => <div data-testid="picker-dialog" />)
 
@@ -73,14 +61,20 @@ const pickerlessWidget = defineCard({
 
 const FIXTURE_NODES = [pickerWidget.node, manualPickerWidget.node, pickerlessWidget.node]
 
-async function appendCard(editor: LexicalEditor, card: (typeof FIXTURE_NODES)[number], dataset = {}): Promise<NodeKey> {
-  let key: NodeKey = ''
-  await updateEditor(editor, () => {
-    const node = new card(dataset)
-    $getRoot().append(node)
-    key = node.getKey()
-  })
-  return key
+const COMPOSER_NODES = [...TEST_COMPOSER_NODES, ...FIXTURE_NODES]
+
+const CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK = CORE_PLUGINS.filter(
+  (entry) => entry.key !== 'card-picker-host',
+)
+
+type FixtureCard = typeof pickerWidget | typeof manualPickerWidget | typeof pickerlessWidget
+
+async function appendFixtureCard(
+  kit: ComposerKit,
+  card: FixtureCard,
+  dataset: Record<string, string> = {},
+): Promise<NodeKey> {
+  return kit.addCard(() => new card.node(dataset))
 }
 
 describe('the pick seam registration', () => {
@@ -107,18 +101,15 @@ describe('the pick seam registration', () => {
 })
 
 describe('useCardPicker', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: FIXTURE_NODES })
-    mockComposerContext(editor)
-  })
+  async function mountPickerHarness() {
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
+    const hook = kit.renderHook(() => useCardPicker())
+    return { kit, result: hook.result, store: kit.cardPickerStore }
+  }
 
   it('opens the picker for a card that declares one and closes it again', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    const { result } = renderHook(() => useCardPicker(), { wrapper })
+    const { kit, result, store } = await mountPickerHarness()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
 
     act(() => result.current.open(nodeKey))
     expect(store.getState().request).toEqual({ nodeKey, nodeType: 'pickerWidget' })
@@ -128,9 +119,8 @@ describe('useCardPicker', () => {
   })
 
   it('no-ops for a pickerless card and for a missing node', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const pickerlessKey = await appendCard(editor, pickerlessWidget.node)
-    const { result } = renderHook(() => useCardPicker(), { wrapper })
+    const { kit, result, store } = await mountPickerHarness()
+    const pickerlessKey = await appendFixtureCard(kit, pickerlessWidget)
 
     act(() => result.current.open(pickerlessKey))
     act(() => result.current.open('missing-key'))
@@ -138,119 +128,104 @@ describe('useCardPicker', () => {
   })
 
   it('no-ops on a read-only editor — a read-only surface never originates pick requests', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    const { result } = renderHook(() => useCardPicker(), { wrapper })
+    const { kit, result, store } = await mountPickerHarness()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
 
-    editor.setEditable(false)
+    kit.editor.setEditable(false)
     act(() => result.current.open(nodeKey))
     expect(store.getState().request).toBeNull()
 
-    editor.setEditable(true)
+    kit.editor.setEditable(true)
     act(() => result.current.open(nodeKey))
     expect(store.getState().request).toEqual({ nodeKey, nodeType: 'pickerWidget' })
   })
 })
 
 describe('CardPickerHostPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: FIXTURE_NODES, headless: false })
-    mockComposerContext(editor)
-  })
+  async function mountHostPlugin() {
+    return renderInComposer({ nodes: COMPOSER_NODES })
+  }
 
   it('renders the picker spec exactly once for the active request, with editor/nodeKey/close', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    const view = render(<CardPickerHostPlugin />, { wrapper })
+    const kit = await mountHostPlugin()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
 
-    expect(view.queryByTestId('picker-dialog')).toBeNull()
+    expect(screen.queryByTestId('picker-dialog')).toBeNull()
     expect(pickerRender).not.toHaveBeenCalled()
 
     act(() => {
-      store.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
+      kit.cardPickerStore.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
     })
-    expect(view.getAllByTestId('picker-dialog')).toHaveLength(1)
+    expect(screen.getAllByTestId('picker-dialog')).toHaveLength(1)
     expect(pickerRender).toHaveBeenCalledTimes(1)
     const renderProps = pickerRender.mock.calls[0]?.[0]
-    expect(renderProps).toMatchObject({ editor, nodeKey, fromInsert: false })
+    expect(renderProps?.editor).toBe(kit.editor)
+    expect(renderProps).toMatchObject({ nodeKey, fromInsert: false })
     expect(typeof renderProps?.close).toBe('function')
 
     const close = unsafeCast<() => void>(pickerRender.mock.calls[0]?.[0].close)
     act(() => close())
-    expect(store.getState().request).toBeNull()
-    expect(view.queryByTestId('picker-dialog')).toBeNull()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
+    expect(screen.queryByTestId('picker-dialog')).toBeNull()
   })
 
   it('drops the request when the card is deleted while the picker is open', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    render(<CardPickerHostPlugin />, { wrapper })
+    const kit = await mountHostPlugin()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
 
     act(() => {
-      store.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
+      kit.cardPickerStore.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
     })
-    expect(store.getState().request).not.toBeNull()
+    expect(kit.cardPickerStore.getState().request).not.toBeNull()
 
     await act(async () => {
-      await updateEditor(editor, () => {
+      await updateEditor(kit.editor, () => {
         $getNodeByKey(nodeKey)?.remove()
       })
       await tick()
     })
-    expect(store.getState().request).toBeNull()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 
   it('drops the request immediately when the node is already gone at registration', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    await updateEditor(editor, () => {
+    const kit = await mountHostPlugin()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
+    await updateEditor(kit.editor, () => {
       $getNodeByKey(nodeKey)?.remove()
     })
 
-    store.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
-    render(<CardPickerHostPlugin />, { wrapper })
-    expect(store.getState().request).toBeNull()
+    act(() => {
+      kit.cardPickerStore.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
+    })
+    expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 
   it('drops the active request on unmount — the readOnly toggle must not strand it', async () => {
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const nodeKey = await appendCard(editor, pickerWidget.node, { src: 'x' })
-    const view = render(<CardPickerHostPlugin />, { wrapper })
+    const kit = await mountHostPlugin()
+    const nodeKey = await appendFixtureCard(kit, pickerWidget, { src: 'x' })
 
     act(() => {
-      store.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
+      kit.cardPickerStore.setState({ request: { nodeKey, nodeType: 'pickerWidget' } })
     })
-    expect(view.queryByTestId('picker-dialog')).not.toBeNull()
+    expect(screen.queryByTestId('picker-dialog')).not.toBeNull()
 
-    view.unmount()
-    expect(store.getState().request).toBeNull()
+    kit.unmount()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 })
 
 describe('autoOpenOnInsert', () => {
-  let editor: LexicalEditor
-
-  let pickerStore: ReturnType<typeof createCardPickerStore>
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: FIXTURE_NODES })
-    pickerStore = createCardPickerStore()
-    registerCardCommands(editor, { store: createCardSelectionStore(), pickerStore })
-    mockComposerContext(editor)
-  })
-
   async function mountRegistrar() {
-    const harness = createCardPickerStoreWrapper({ store: pickerStore })
-    renderHook(() => CardInsertPlugin(), { wrapper: harness.wrapper })
+    const kit = await renderInComposer({
+      nodes: COMPOSER_NODES,
+      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
+    })
     await tick()
-    return harness.store
+    return kit
   }
 
-  async function seedSelection() {
-    await updateEditor(editor, () => {
+  async function seedSelection(kit: ComposerKit) {
+    await updateEditor(kit.editor, () => {
       const paragraph = $createParagraphNode()
       $getRoot().append(paragraph)
       paragraph.select()
@@ -258,32 +233,32 @@ describe('autoOpenOnInsert', () => {
   }
 
   it('opens the picker on the freshly inserted node', async () => {
-    const store = await mountRegistrar()
-    await seedSelection()
+    const kit = await mountRegistrar()
+    await seedSelection(kit)
 
     act(() => {
-      editor.dispatchCommand(resolveCardInsertCommand('pickerWidget'), {})
+      kit.editor.dispatchCommand(resolveCardInsertCommand('pickerWidget'), {})
     })
 
-    const request = store.getState().request
+    const request = kit.cardPickerStore.getState().request
     expect(request?.nodeType).toBe('pickerWidget')
 
     await tick()
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       expect($getNodeByKey(request?.nodeKey ?? '')?.getType()).toBe('pickerWidget')
     })
   })
 
   it('does not open the picker for an insert without the flag', async () => {
-    const store = await mountRegistrar()
-    await seedSelection()
+    const kit = await mountRegistrar()
+    await seedSelection(kit)
 
     act(() => {
-      editor.dispatchCommand(resolveCardInsertCommand('manualPickerWidget'), {})
+      kit.editor.dispatchCommand(resolveCardInsertCommand('manualPickerWidget'), {})
     })
 
-    expect(store.getState().request).toBeNull()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 
   it('never opens the picker on an editor-state load — only the insert command triggers it', async () => {
@@ -293,15 +268,13 @@ describe('autoOpenOnInsert', () => {
     })
     const serialized = JSON.stringify(source.getEditorState().toJSON())
 
-    editor = createTestEditor({ nodes: FIXTURE_NODES })
-    mockComposerContext(editor)
-    editor.setEditorState(editor.parseEditorState(serialized))
-    const store = await mountRegistrar()
+    const kit = await mountRegistrar()
+    kit.editor.setEditorState(kit.editor.parseEditorState(serialized))
     await tick()
 
-    expect(store.getState().request).toBeNull()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       expect($getRoot().getFirstChild()?.getType()).toBe('pickerWidget')
     })
   })
@@ -343,40 +316,26 @@ describe('the variant picker channel (registerCardPicker)', () => {
   })
 
   it('opens the override picker from useCardPicker for a built-in card node', async () => {
-    const editor = createTestEditor({ nodes: [AudioNode] })
-    mockComposerContext(editor)
-    let nodeKey: NodeKey = ''
-    await updateEditor(editor, () => {
-      const node = new AudioNode({ src: 'https://example.com/song.mp3' })
-      $getRoot().append(node)
-      nodeKey = node.getKey()
-    })
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
+    const nodeKey = await kit.addCard(() => new AudioNode({ src: 'https://example.com/song.mp3' }))
 
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const { result } = renderHook(() => useCardPicker(), { wrapper })
-    act(() => result.current.open(nodeKey))
-    expect(store.getState().request).toEqual({ nodeKey, nodeType: 'audio' })
+    const hook = kit.renderHook(() => useCardPicker())
+    act(() => hook.result.current.open(nodeKey))
+    expect(kit.cardPickerStore.getState().request).toEqual({ nodeKey, nodeType: 'audio' })
   })
 
   it('renders the override picker in the host plugin', async () => {
-    const editor = createTestEditor({ nodes: [AudioNode], headless: false })
-    mockComposerContext(editor)
-    let nodeKey: NodeKey = ''
-    await updateEditor(editor, () => {
-      const node = new AudioNode({ src: 'https://example.com/song.mp3' })
-      $getRoot().append(node)
-      nodeKey = node.getKey()
-    })
+    const kit = await renderInComposer({ nodes: COMPOSER_NODES })
+    const nodeKey = await kit.addCard(() => new AudioNode({ src: 'https://example.com/song.mp3' }))
 
-    const { store, wrapper } = createCardPickerStoreWrapper()
-    const view = render(<CardPickerHostPlugin />, { wrapper })
     act(() => {
-      store.setState({ request: { nodeKey, nodeType: 'audio' } })
+      kit.cardPickerStore.setState({ request: { nodeKey, nodeType: 'audio' } })
     })
-    expect(view.getAllByTestId('audio-picker')).toHaveLength(1)
+    expect(screen.getAllByTestId('audio-picker')).toHaveLength(1)
     expect(audioPickerRender).toHaveBeenCalledTimes(1)
     const audioRenderProps = audioPickerRender.mock.calls[0]?.[0]
-    expect(audioRenderProps).toMatchObject({ editor, nodeKey, fromInsert: false })
+    expect(audioRenderProps?.editor).toBe(kit.editor)
+    expect(audioRenderProps).toMatchObject({ nodeKey, fromInsert: false })
     expect(typeof audioRenderProps?.close).toBe('function')
   })
 
@@ -385,28 +344,32 @@ describe('the variant picker channel (registerCardPicker)', () => {
 
     expect(resolveCardPicker('audioAutoOpenVariant')?.autoOpenOnInsert).toBe(true)
   })
+
   it('writes the pick request when INSERT_CARD_COMMAND carries openPicker: true', async () => {
-    const editor = createTestEditor({ nodes: FIXTURE_NODES })
-    mockComposerContext(editor)
-    const pickerStore = createCardPickerStore()
-    registerCardCommands(editor, { store: createCardSelectionStore(), pickerStore })
-    await updateEditor(editor, () => {
+    const kit = await renderInComposer({
+      nodes: COMPOSER_NODES,
+      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
+    })
+    await updateEditor(kit.editor, () => {
       const paragraph = $createParagraphNode()
       $getRoot().append(paragraph)
       paragraph.select()
     })
 
-    await updateEditor(editor, () => {
-      editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: new pickerWidget.node({}), openPicker: true })
+    await updateEditor(kit.editor, () => {
+      kit.editor.dispatchCommand(INSERT_CARD_COMMAND, {
+        cardNode: new pickerWidget.node({}),
+        openPicker: true,
+      })
     })
 
-    expect(pickerStore.getState().request).toMatchObject({ nodeType: 'pickerWidget', fromInsert: true })
+    expect(kit.cardPickerStore.getState().request).toMatchObject({ nodeType: 'pickerWidget', fromInsert: true })
 
-    pickerStore.setState({ request: null })
-    await updateEditor(editor, () => {
-      editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: new pickerWidget.node({}) })
+    kit.cardPickerStore.setState({ request: null })
+    await updateEditor(kit.editor, () => {
+      kit.editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: new pickerWidget.node({}) })
     })
-    expect(pickerStore.getState().request).toBeNull()
+    expect(kit.cardPickerStore.getState().request).toBeNull()
   })
 })
 
@@ -422,86 +385,62 @@ describe('the picker host mount gate', () => {
 })
 
 describe('the insert-then-pick undo entry (fromInsert)', () => {
-  let editor: LexicalEditor
-  let pickerStore: ReturnType<typeof createCardPickerStore>
-
   type PickerWidgetNode = LexicalNode & { src: string }
   const isPickerWidgetNode = (node: unknown): node is PickerWidgetNode => node instanceof pickerWidget.node
 
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ nodes: FIXTURE_NODES })
-    pickerStore = createCardPickerStore()
-    registerCardCommands(editor, { store: createCardSelectionStore(), pickerStore })
-    mockComposerContext(editor)
-  })
-
-  async function mountHistoryAndRegistrar() {
-    const harness = createCardPickerStoreWrapper({ store: pickerStore })
-    const actual = await vi.importActual<typeof import('@lexical/react/LexicalComposerContext')>(
-      '@lexical/react/LexicalComposerContext',
-    )
-    function HistoryWrapper({ children }: { children: ReactNode }) {
-      const contextValue = useMemo<ContextType<typeof actual.LexicalComposerContext>>(
-        () => [editor, actual.createLexicalComposerContext(null, {})],
-        [],
-      )
-      return (
-        <actual.LexicalComposerContext.Provider value={contextValue}>{children}</actual.LexicalComposerContext.Provider>
-      )
-    }
-    const historyState = createEmptyHistoryState()
-    await act(async () => {
-      renderHook(() => HistoryPlugin({ externalHistoryState: historyState }), { wrapper: HistoryWrapper })
-      renderHook(() => CardInsertPlugin(), { wrapper: harness.wrapper })
-      await tick()
+  async function mountRegistrar() {
+    const kit = await renderInComposer({
+      nodes: COMPOSER_NODES,
+      editor: { corePlugins: CORE_PLUGINS_WITHOUT_PICKER_HOST_STALE_EXISTENCE_CHECK },
     })
+    await tick()
+    return kit
   }
 
-  async function insertWithAutoOpen(): Promise<NodeKey> {
-    await updateEditor(editor, () => {
+  async function insertWithAutoOpen(kit: ComposerKit): Promise<NodeKey> {
+    await updateEditor(kit.editor, () => {
       const paragraph = $createParagraphNode()
       $getRoot().append(paragraph)
       paragraph.select()
     })
     await act(async () => {
-      editor.dispatchCommand(resolveCardInsertCommand('pickerWidget'), {})
+      kit.editor.dispatchCommand(resolveCardInsertCommand('pickerWidget'), {})
 
       await tick()
     })
-    const request = pickerStore.getState().request
+    const request = kit.cardPickerStore.getState().request
     expect(request?.nodeType).toBe('pickerWidget')
     expect(request?.fromInsert).toBe(true)
     return request?.nodeKey ?? ''
   }
 
-  function readCardSrc(nodeKey: NodeKey): string | null {
-    return editor.getEditorState().read(() => {
+  function readCardSrc(kit: ComposerKit, nodeKey: NodeKey): string | null {
+    return kit.editor.getEditorState().read(() => {
       const node = $getNodeByKey(nodeKey)
       return isPickerWidgetNode(node) ? node.src : null
     })
   }
 
-  function cardExists(nodeKey: NodeKey): boolean {
-    return editor.getEditorState().read(() => $getNodeByKey(nodeKey) !== null)
+  function cardExists(kit: ComposerKit, nodeKey: NodeKey): boolean {
+    return kit.editor.getEditorState().read(() => $getNodeByKey(nodeKey) !== null)
   }
 
-  async function undo() {
+  async function undo(kit: ComposerKit) {
     await act(async () => {
-      editor.dispatchCommand(UNDO_COMMAND, undefined)
+      kit.editor.dispatchCommand(UNDO_COMMAND, undefined)
       await tick()
     })
   }
 
   it('merges a from-insert pick write into the insert entry — one undo retracts both', async () => {
-    await mountHistoryAndRegistrar()
-    const nodeKey = await insertWithAutoOpen()
+    const kit = await mountRegistrar()
+    const nodeKey = await insertWithAutoOpen(kit)
 
     const seenTags: string[][] = []
-    editor.registerUpdateListener(({ tags }) => {
+    kit.editor.registerUpdateListener(({ tags }) => {
       seenTags.push([...tags])
     })
-    const { result } = renderHook(() => useCardWriter(nodeKey, isPickerWidgetNode))
+    const { result } = kit.renderHook(() => useCardWriter(nodeKey, isPickerWidgetNode))
     await act(async () => {
       result.current(
         (node) => {
@@ -511,32 +450,32 @@ describe('the insert-then-pick undo entry (fromInsert)', () => {
       )
       await tick()
     })
-    expect(readCardSrc(nodeKey)).toBe('picked')
+    expect(readCardSrc(kit, nodeKey)).toBe('picked')
     expect(seenTags.some((tags) => tags.includes(HISTORY_MERGE_TAG))).toBe(true)
 
-    await undo()
-    expect(cardExists(nodeKey)).toBe(false)
+    await undo(kit)
+    expect(cardExists(kit, nodeKey)).toBe(false)
   })
 
   it('keeps an unflagged pick write a discrete undo entry (the replace path)', async () => {
-    await mountHistoryAndRegistrar()
-    const nodeKey = await insertWithAutoOpen()
+    const kit = await mountRegistrar()
+    const nodeKey = await insertWithAutoOpen(kit)
 
-    const { result } = renderHook(() => useCardWriter(nodeKey, isPickerWidgetNode))
+    const { result } = kit.renderHook(() => useCardWriter(nodeKey, isPickerWidgetNode))
     await act(async () => {
       result.current((node) => {
         node.src = 'picked'
       })
       await tick()
     })
-    expect(readCardSrc(nodeKey)).toBe('picked')
+    expect(readCardSrc(kit, nodeKey)).toBe('picked')
 
-    await undo()
-    expect(cardExists(nodeKey)).toBe(true)
-    expect(readCardSrc(nodeKey)).toBe('')
+    await undo(kit)
+    expect(cardExists(kit, nodeKey)).toBe(true)
+    expect(readCardSrc(kit, nodeKey)).toBe('')
 
-    await undo()
-    expect(cardExists(nodeKey)).toBe(false)
+    await undo(kit)
+    expect(cardExists(kit, nodeKey)).toBe(false)
   })
 })
 

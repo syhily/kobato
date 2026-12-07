@@ -2,156 +2,124 @@ import type { CardConfig } from '@kobato/document/types/host-integration-config'
 
 import { ButtonNode } from '@kobato/document/nodes/ButtonNode'
 import { CardActionToolbar, type CardToolbarItem } from '@kobato/inkling/components/ui/CardActionToolbar'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
 import { EDIT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { createEditor, $getRoot, type LexicalEditor, type NodeKey } from 'lexical'
-import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
+import { fireEvent, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+function getToolbars(host: HTMLElement, card = 'button') {
+  return host.querySelectorAll(`[data-inkling-card-toolbar="${card}"]`)
+}
 
-function getToolbars(container: HTMLElement, card = 'button') {
-  return container.querySelectorAll(`[data-inkling-card-toolbar="${card}"]`)
+interface ToolbarOptions {
+  selected?: boolean
+  editing?: boolean
+  cardConfig?: CardConfig
+  props?: Partial<Parameters<typeof CardActionToolbar>[0]>
+}
+
+const BUTTON_DATASET = {
+  buttonText: 'Subscribe',
+  buttonUrl: 'https://example.com',
+  alignment: 'center',
+} as const
+
+async function renderToolbar({ selected = true, editing = false, cardConfig = {}, props = {} }: ToolbarOptions = {}) {
+  const kit = await renderInComposer({ hostIntegration: { cardConfig } })
+  const nodeKey = await kit.addCard(() => new ButtonNode({ ...BUTTON_DATASET }))
+  await kit.selectCard(nodeKey, { selected, editing })
+  const host = kit.render(<CardActionToolbar nodeKey={nodeKey} {...props} />)
+  return { kit, nodeKey, host }
 }
 
 describe('CardActionToolbar', () => {
-  let editor: LexicalEditor
-  let nodeKey: NodeKey
-
-  beforeEach(async () => {
-    editor = createEditor({ namespace: 'test', nodes: [ButtonNode], onError: () => undefined })
-    mockComposerContext(editor)
-    nodeKey = await new Promise<NodeKey>((resolve) => {
-      editor.update(
-        () => {
-          const node = new ButtonNode({
-            buttonText: 'Subscribe',
-            buttonUrl: 'https://example.com',
-            alignment: 'center',
-          })
-          $getRoot().append(node)
-        },
-        { onUpdate: () => resolve(editor.getEditorState().read(() => $getRoot().getFirstChildOrThrow().getKey())) },
-      )
-    })
-  })
-
-  function renderToolbar({
-    selected = true,
-    editing = false,
-    cardConfig = {},
-    props = {},
-  }: {
-    selected?: boolean
-    editing?: boolean
-    cardConfig?: CardConfig
-    props?: Partial<Parameters<typeof CardActionToolbar>[0]>
-  } = {}) {
-    const composerValue = createHostIntegrationValue({ cardConfig })
-    const { wrapper: CardSelectionStoreProvider } = createCardSelectionStoreWrapper({
-      initialState: { selectedCardKey: selected ? nodeKey : null, isEditingCard: editing },
-    })
-    return render(
-      <InklingHostIntegrationProvider value={composerValue}>
-        <CardSelectionStoreProvider>
-          <CardActionToolbar nodeKey={nodeKey} {...props} />
-        </CardSelectionStoreProvider>
-      </InklingHostIntegrationProvider>,
-    )
-  }
-
   describe('visibility', () => {
-    it('renders the menu toolbar with the card attribute when selected', () => {
-      const { container } = renderToolbar()
+    it('renders the menu toolbar with the card attribute when selected', async () => {
+      const { host } = await renderToolbar()
 
-      const toolbars = getToolbars(container)
+      const toolbars = getToolbars(host)
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeTruthy()
     })
 
-    it('hides the menu toolbar when the card is not selected', () => {
-      const { container } = renderToolbar({ selected: false })
+    it('hides the menu toolbar when the card is not selected', async () => {
+      const { host } = await renderToolbar({ selected: false })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars(host)).toHaveLength(0)
     })
 
-    it('hides the menu toolbar while editing by default', () => {
-      const { container } = renderToolbar({ editing: true })
+    it('hides the menu toolbar while editing by default', async () => {
+      const { host } = await renderToolbar({ editing: true })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars(host)).toHaveLength(0)
     })
 
-    it('keeps the menu toolbar while editing when hideWhileEditing is false', () => {
-      const { container } = renderToolbar({
+    it('keeps the menu toolbar while editing when hideWhileEditing is false', async () => {
+      const { host } = await renderToolbar({
         editing: true,
         props: { hideWhileEditing: false },
       })
 
-      expect(getToolbars(container)).toHaveLength(1)
+      expect(getToolbars(host)).toHaveLength(1)
     })
 
-    it('hides the menu toolbar when visibleWhen is false', () => {
-      const { container } = renderToolbar({ props: { visibleWhen: false } })
+    it('hides the menu toolbar when visibleWhen is false', async () => {
+      const { host } = await renderToolbar({ props: { visibleWhen: false } })
 
-      expect(getToolbars(container)).toHaveLength(0)
+      expect(getToolbars(host)).toHaveLength(0)
     })
   })
 
   describe('default items', () => {
-    it('renders edit, separator, and snippet items', () => {
-      const { container } = renderToolbar({ cardConfig: { createSnippet: vi.fn() } })
+    it('renders edit, separator, and snippet items', async () => {
+      const { host } = await renderToolbar({ cardConfig: { createSnippet: vi.fn() } })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars(host)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
       const labels = Array.from(toolbar.querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))
       expect(labels).toEqual(['Edit', 'Save as snippet'])
-      expect(screen.getByTestId('create-snippet')).toBeTruthy()
+      expect(within(host).getByTestId('create-snippet')).toBeTruthy()
     })
 
-    it('hides the snippet item and the default separator without createSnippet', () => {
-      const { container } = renderToolbar()
+    it('hides the snippet item and the default separator without createSnippet', async () => {
+      const { host } = await renderToolbar()
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars(host)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(1)
-      expect(screen.queryByTestId('create-snippet')).toBeNull()
+      expect(within(host).queryByTestId('create-snippet')).toBeNull()
     })
 
-    it('passes the edit item dataTestId through', () => {
-      renderToolbar({ props: { items: [{ kind: 'edit', dataTestId: 'edit-test-card' }] } })
+    it('passes the edit item dataTestId through', async () => {
+      const { host } = await renderToolbar({ props: { items: [{ kind: 'edit', dataTestId: 'edit-test-card' }] } })
 
-      expect(screen.getByTestId('edit-test-card')).toBeTruthy()
+      expect(within(host).getByTestId('edit-test-card')).toBeTruthy()
     })
 
-    it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', () => {
-      const dispatchSpy = vi.spyOn(editor, 'dispatchCommand')
-      renderToolbar()
+    it('dispatches EDIT_CARD_COMMAND for the card when the edit item is clicked', async () => {
+      const { kit, nodeKey, host } = await renderToolbar()
+      const dispatchSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+      fireEvent.click(within(host).getByRole('button', { name: 'Edit' }))
 
       expect(dispatchSpy).toHaveBeenCalledWith(EDIT_CARD_COMMAND, { cardKey: nodeKey })
     })
   })
 
   describe('snippet flow', () => {
-    it('swaps the menu toolbar for the snippet input and back', () => {
-      const { container } = renderToolbar({ cardConfig: { createSnippet: vi.fn() } })
+    it('swaps the menu toolbar for the snippet input and back', async () => {
+      const { host } = await renderToolbar({ cardConfig: { createSnippet: vi.fn() } })
+      const scope = within(host)
 
-      fireEvent.click(screen.getByTestId('create-snippet'))
+      fireEvent.click(scope.getByTestId('create-snippet'))
 
-      let toolbars = getToolbars(container)
+      let toolbars = getToolbars(host)
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeNull()
       expect(toolbars[0].querySelector('[data-testid="snippet-name"]')).toBeTruthy()
 
-      fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Escape' })
+      fireEvent.keyDown(scope.getByTestId('snippet-name'), { key: 'Escape' })
 
-      toolbars = getToolbars(container)
+      toolbars = getToolbars(host)
       expect(toolbars).toHaveLength(1)
       expect(toolbars[0].querySelector('ul')).toBeTruthy()
     })
@@ -166,9 +134,9 @@ describe('CardActionToolbar', () => {
       onClick: vi.fn(),
     }
 
-    it('renders custom items with their handlers and active state', () => {
+    it('renders custom items with their handlers and active state', async () => {
       const onClick = vi.fn()
-      const { container } = renderToolbar({
+      const { host } = await renderToolbar({
         props: {
           items: [
             { kind: 'custom', icon: 'imgWide', label: 'Wide width', isActive: true, onClick },
@@ -179,32 +147,32 @@ describe('CardActionToolbar', () => {
         cardConfig: { createSnippet: vi.fn() },
       })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars(host)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(3)
 
-      const wide = screen.getByRole('button', { name: 'Wide width' })
+      const wide = within(host).getByRole('button', { name: 'Wide width' })
       expect(wide.getAttribute('data-inkling-active')).toBe('true')
 
       fireEvent.click(wide)
       expect(onClick).toHaveBeenCalledTimes(1)
     })
 
-    it('hides custom items flagged hide', () => {
-      const { container } = renderToolbar({
+    it('hides custom items flagged hide', async () => {
+      const { host } = await renderToolbar({
         props: { items: [{ ...addItem, hide: true }, { kind: 'snippet' }] },
       })
 
-      const toolbar = getToolbars(container)[0]
-      expect(screen.queryByTestId('add-gallery-image')).toBeNull()
+      const toolbar = getToolbars(host)[0]
+      expect(within(host).queryByTestId('add-gallery-image')).toBeNull()
       expect(toolbar.querySelectorAll('li')).toHaveLength(0)
     })
 
-    it('honors an explicit separator hide over the createSnippet gate', () => {
-      const { container } = renderToolbar({
+    it('honors an explicit separator hide over the createSnippet gate', async () => {
+      const { host } = await renderToolbar({
         props: { items: [{ ...addItem }, { kind: 'separator', hide: false }, { kind: 'snippet' }] },
       })
 
-      const toolbar = getToolbars(container)[0]
+      const toolbar = getToolbars(host)[0]
       expect(toolbar.querySelectorAll('li')).toHaveLength(2)
     })
   })

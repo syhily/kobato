@@ -5,23 +5,24 @@ import {
   PASTE_MARKDOWN_COMMAND,
 } from '@kobato/inkling/plugins/behaviour/clipboard-protocol'
 import { loadPasteDialectChunk } from '@kobato/inkling/plugins/behaviour/paste-dialect-chunk'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import { RestrictContentPlugin } from '@kobato/inkling/plugins/RestrictContentPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { renderHook } from '@testing-library/react'
-import {
-  $createParagraphNode,
-  $createTextNode,
-  $getRoot,
-  COMMAND_PRIORITY_LOW,
-  PASTE_COMMAND,
-  type LexicalEditor,
-} from 'lexical'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { $createParagraphNode, $createTextNode, $getRoot, COMMAND_PRIORITY_LOW, PASTE_COMMAND } from 'lexical'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+const QUIET_CORE_PLUGINS = CORE_PLUGINS.filter((entry) => entry.key !== 'markdown-paste')
+
+async function mountRestrictContent(paragraphs: number): Promise<ComposerKit> {
+  const kit = await renderInComposer({ editor: { corePlugins: QUIET_CORE_PLUGINS } })
+  kit.renderHook(() => RestrictContentPlugin({ paragraphs }))
+  return kit
+}
+
+async function openComposer(): Promise<ComposerKit> {
+  return renderInComposer({ editor: { corePlugins: QUIET_CORE_PLUGINS } })
+}
 
 beforeAll(() => loadPasteDialectChunk())
 
@@ -30,19 +31,10 @@ afterEach(() => {
 })
 
 describe('RestrictContentPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(() => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ headless: false })
-  })
-
   it('mount smoke: the registered transform applies the restriction on update', async () => {
-    mockComposerContext(editor)
+    const kit = await mountRestrictContent(2)
 
-    renderHook(() => RestrictContentPlugin({ paragraphs: 2 }))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createTextNode('one')))
@@ -51,15 +43,13 @@ describe('RestrictContentPlugin', () => {
       root.selectEnd()
     })
 
-    editor.getEditorState().read(() => {
+    kit.editor.getEditorState().read(() => {
       expect($getRoot().getChildrenSize()).toBe(2)
     })
   })
 
   it('calls preventDefault on the plain-text markdown paste path', async () => {
-    mockComposerContext(editor)
-
-    renderHook(() => RestrictContentPlugin({ paragraphs: 2 }))
+    const kit = await mountRestrictContent(2)
 
     vi.stubGlobal('ClipboardEvent', class extends Event {})
 
@@ -72,21 +62,22 @@ describe('RestrictContentPlugin', () => {
     Object.defineProperty(event, 'clipboardData', { value: clipboardData })
     Object.defineProperty(event, 'preventDefault', { value: preventDefault })
 
-    const handled = editor.dispatchCommand(PASTE_COMMAND, event)
+    const handled = kit.editor.dispatchCommand(PASTE_COMMAND, event)
 
     expect(handled).toBe(true)
     expect(preventDefault).toHaveBeenCalled()
   })
 
-  it('wins over an earlier-registered low-priority general paste handler', () => {
-    const generalHandler = vi.fn(() => true)
-    editor.registerCommand(PASTE_COMMAND, generalHandler, COMMAND_PRIORITY_LOW)
-    mockComposerContext(editor)
+  it('wins over an earlier-registered low-priority general paste handler', async () => {
+    const kit = await openComposer()
 
-    renderHook(() => RestrictContentPlugin({ paragraphs: 1 }))
+    const generalHandler = vi.fn(() => true)
+    kit.editor.registerCommand(PASTE_COMMAND, generalHandler, COMMAND_PRIORITY_LOW)
+
+    kit.renderHook(() => RestrictContentPlugin({ paragraphs: 1 }))
 
     const markdownPayloads: Array<{ text: string; allowBr: boolean }> = []
-    editor.registerCommand(
+    kit.editor.registerCommand(
       PASTE_MARKDOWN_COMMAND,
       (payload) => {
         markdownPayloads.push(payload)
@@ -105,7 +96,7 @@ describe('RestrictContentPlugin', () => {
       },
     })
 
-    const handled = editor.dispatchCommand(PASTE_COMMAND, event)
+    const handled = kit.editor.dispatchCommand(PASTE_COMMAND, event)
 
     expect(handled).toBe(true)
     expect(generalHandler).not.toHaveBeenCalled()

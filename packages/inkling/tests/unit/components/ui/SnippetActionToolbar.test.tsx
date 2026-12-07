@@ -1,62 +1,33 @@
+import type { CardConfig } from '@kobato/document/types/host-integration-config'
+
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { SnippetActionToolbar } from '@kobato/inkling/components/ui/SnippetActionToolbar'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
+import { renderInComposer } from '@kobato/inkling/tests/utils/composer-kit'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
-import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen } from '@testing-library/react'
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
-
-function createTestEditor(): LexicalEditor {
-  return createEditor({ namespace: 'test', onError: () => undefined })
-}
-
-function selectText(editor: LexicalEditor, text: string): Promise<void> {
-  return updateEditor(editor, () => {
+async function renderToolbarWithSelection(cardConfig: CardConfig) {
+  const kit = await renderInComposer({ hostIntegration: { cardConfig } })
+  await updateEditor(kit.editor, () => {
     const root = $getRoot()
     root.clear()
     const paragraph = $createParagraphNode()
-    const textNode = $createTextNode(text)
+    const textNode = $createTextNode('hello snippet')
     paragraph.append(textNode)
     root.append(paragraph)
-    textNode.select(0, text.length)
+    textNode.select(0, 'hello snippet'.length)
   })
-}
-
-function renderToolbar(
-  createSnippet: ((args: { name: string; value: string }) => void) | undefined,
-  onClose: () => void,
-) {
-  const composerValue = createHostIntegrationValue({
-    cardConfig: { createSnippet, snippets: [] as Array<{ name: string; value: string }> },
-  })
-  return render(
-    <InklingHostIntegrationProvider value={composerValue}>
-      <SnippetActionToolbar onClose={onClose} />
-    </InklingHostIntegrationProvider>,
-  )
+  return kit
 }
 
 describe('SnippetActionToolbar', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    editor = createTestEditor()
-    mockComposerContext(editor)
-  })
-
   it('saves the current selection as a snippet', async () => {
-    await selectText(editor, 'hello snippet')
     const createSnippet = vi.fn()
     const onClose = vi.fn()
-
-    renderToolbar(createSnippet, onClose)
+    const kit = await renderToolbarWithSelection({ createSnippet, snippets: [] })
+    kit.render(<SnippetActionToolbar onClose={onClose} />)
 
     fireEvent.change(screen.getByTestId('snippet-name'), { target: { value: 'My snippet' } })
     fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Enter' })
@@ -73,10 +44,9 @@ describe('SnippetActionToolbar', () => {
   })
 
   it('does nothing when no snippet name is given', async () => {
-    await selectText(editor, 'hello snippet')
     const createSnippet = vi.fn()
-
-    renderToolbar(createSnippet, vi.fn())
+    const kit = await renderToolbarWithSelection({ createSnippet, snippets: [] })
+    kit.render(<SnippetActionToolbar onClose={vi.fn()} />)
 
     fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Enter' })
 
@@ -84,10 +54,9 @@ describe('SnippetActionToolbar', () => {
   })
 
   it('closes without creating when createSnippet is not configured', async () => {
-    await selectText(editor, 'hello snippet')
     const onClose = vi.fn()
-
-    renderToolbar(undefined, onClose)
+    const kit = await renderToolbarWithSelection({})
+    kit.render(<SnippetActionToolbar onClose={onClose} />)
 
     fireEvent.change(screen.getByTestId('snippet-name'), { target: { value: 'My snippet' } })
     fireEvent.keyDown(screen.getByTestId('snippet-name'), { key: 'Enter' })

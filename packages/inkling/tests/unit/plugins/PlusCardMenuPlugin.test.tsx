@@ -1,59 +1,28 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { INSERT_HTML_COMMAND } from '@kobato/document/nodes/HtmlNode'
-import { InklingHostIntegrationProvider } from '@kobato/inkling/context/InklingHostIntegrationContext'
-import DEFAULT_NODES from '@kobato/inkling/nodes/DefaultNodes'
-import PlusCardMenuPlugin from '@kobato/inkling/plugins/PlusCardMenuPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createHostIntegrationValue } from '@kobato/inkling/tests/utils/host-integration-context'
+import { renderInComposer, type ComposerKit } from '@kobato/inkling/tests/utils/composer-kit'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, render, screen, waitFor } from '@testing-library/react'
-import { $createParagraphNode, $createTextNode, $getRoot, createEditor, type LexicalEditor } from 'lexical'
-import React from 'react'
+import { act, screen, waitFor } from '@testing-library/react'
+import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+async function setupPlusPlugin(): Promise<{
+  kit: ComposerKit
+  paragraphElement: Element | null
+}> {
+  const kit = await renderInComposer()
+  const rootElement = kit.editor.getRootElement()
 
-function createTestEditor(): LexicalEditor {
-  return createEditor({
-    namespace: 'test',
-    nodes: DEFAULT_NODES,
-    onError: () => undefined,
-    theme: {},
-  })
-}
-
-async function setupPlusPlugin() {
-  const editor = createTestEditor()
-  const rootElement = document.createElement('div')
-  rootElement.setAttribute('contenteditable', 'true')
-  document.body.appendChild(rootElement)
-  editor.setRootElement(rootElement)
-
-  let paragraphElement: Element | null = null
-
-  await updateEditor(editor, () => {
+  await updateEditor(kit.editor, () => {
     const paragraph = $createParagraphNode()
     paragraph.append($createTextNode(''))
     $getRoot().append(paragraph)
     paragraph.select()
   })
 
-  paragraphElement = rootElement.querySelector('p')
+  const paragraphElement = rootElement?.querySelector('p') ?? null
 
-  const contextValue = createHostIntegrationValue()
-
-  mockComposerContext(editor)
-  const dispatchCommandSpy = vi.spyOn(editor, 'dispatchCommand')
-
-  render(
-    <InklingHostIntegrationProvider value={contextValue}>
-      <PlusCardMenuPlugin />
-    </InklingHostIntegrationProvider>,
-  )
-
-  return { editor, rootElement, paragraphElement, dispatchCommandSpy }
+  return { kit, paragraphElement }
 }
 
 function mockSelectionWithParagraph(paragraphElement: Element | null) {
@@ -75,7 +44,6 @@ function mockSelectionWithParagraph(paragraphElement: Element | null) {
 
 describe('PlusCardMenuPlugin', () => {
   beforeEach(() => {
-    document.body.innerHTML = ''
     vi.restoreAllMocks()
   })
 
@@ -85,11 +53,11 @@ describe('PlusCardMenuPlugin', () => {
   })
 
   it('shows the plus button when the cursor is on an empty paragraph', async () => {
-    const { editor, paragraphElement } = await setupPlusPlugin()
+    const { kit, paragraphElement } = await setupPlusPlugin()
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
 
     await act(async () => {
-      await updateEditor(editor, () => undefined)
+      await updateEditor(kit.editor, () => undefined)
     })
 
     await waitFor(() => {
@@ -100,11 +68,11 @@ describe('PlusCardMenuPlugin', () => {
   })
 
   it('opens the card menu when the plus button is clicked', async () => {
-    const { editor, paragraphElement } = await setupPlusPlugin()
+    const { kit, paragraphElement } = await setupPlusPlugin()
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
 
     await act(async () => {
-      await updateEditor(editor, () => undefined)
+      await updateEditor(kit.editor, () => undefined)
     })
 
     await waitFor(() => {
@@ -125,11 +93,12 @@ describe('PlusCardMenuPlugin', () => {
   })
 
   it('dispatches the insert command when selecting an item from the menu', async () => {
-    const { editor, paragraphElement, dispatchCommandSpy } = await setupPlusPlugin()
+    const { kit, paragraphElement } = await setupPlusPlugin()
     const selectionSpy = mockSelectionWithParagraph(paragraphElement)
+    const dispatchCommandSpy = vi.spyOn(kit.editor, 'dispatchCommand')
 
     await act(async () => {
-      await updateEditor(editor, () => undefined)
+      await updateEditor(kit.editor, () => undefined)
     })
 
     await waitFor(() => {

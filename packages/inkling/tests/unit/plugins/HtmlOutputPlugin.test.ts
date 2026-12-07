@@ -1,107 +1,103 @@
-import { $createHorizontalRuleNode, HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { $createHorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
 import { HtmlOutputPlugin } from '@kobato/inkling/plugins/HtmlOutputPlugin'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
-import { createTestEditor, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { act, renderHook } from '@testing-library/react'
-import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot, type LexicalEditor } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '@kobato/inkling/tests/utils/composer-kit'
+import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { act } from '@testing-library/react'
+import { $createLineBreakNode, $createParagraphNode, $createTextNode, $getRoot } from 'lexical'
+import { type ReactElement } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
+async function mountHtmlOutput(
+  setHtml: (html: string) => void,
+  options: { html?: string; debounceMs?: number } = {},
+): Promise<{ hook: ComposerRenderedHook<ReactElement>; kit: ComposerKit }> {
+  const kit = await renderInComposer()
+  const hook = kit.renderHook(() => HtmlOutputPlugin({ html: options.html, setHtml, debounceMs: options.debounceMs }))
+  return { hook, kit }
+}
+
+function triggerChange(hook: ComposerRenderedHook<ReactElement>): void {
+  unsafeCast<{ props: { onChange: () => void } }>(hook.result.current).props.onChange()
+}
 
 describe('HtmlOutputPlugin', () => {
-  let editor: LexicalEditor
-  let setHtml: (html: string) => void
-
-  beforeEach(async () => {
-    vi.clearAllMocks()
-    editor = createTestEditor({ headless: false })
-    setHtml = vi.fn<(html: string) => void>()
-
-    mockComposerContext(editor)
-  })
-
   it('calls setHtml with the generated HTML when the editor has text', async () => {
-    await updateEditor(editor, () => {
+    const setHtml = vi.fn<(html: string) => void>()
+    const { hook, kit } = await mountHtmlOutput(setHtml)
+
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createTextNode('hello')))
     })
 
-    const { result } = renderHook(() => HtmlOutputPlugin({ setHtml }))
-
-    await act(async () => {
-      ;(result.current as { props: { onChange: () => void } }).props.onChange()
-    })
+    triggerChange(hook)
 
     expect(setHtml).toHaveBeenCalledWith(expect.stringContaining('hello'))
     expect(setHtml).not.toHaveBeenCalledWith('')
   })
 
   it('calls setHtml with an empty string when the editor is empty', async () => {
-    await updateEditor(editor, () => {
+    const setHtml = vi.fn<(html: string) => void>()
+    const { hook, kit } = await mountHtmlOutput(setHtml)
+
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createTextNode('remove me')))
     })
 
-    const { result } = renderHook(() => HtmlOutputPlugin({ setHtml }))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       $getRoot().clear()
     })
 
-    await act(async () => {
-      ;(result.current as { props: { onChange: () => void } }).props.onChange()
-    })
+    triggerChange(hook)
 
     expect(setHtml).toHaveBeenLastCalledWith('')
   })
 
   it('calls setHtml with an empty string when the editor only contains an empty paragraph', async () => {
-    await updateEditor(editor, () => {
+    const setHtml = vi.fn<(html: string) => void>()
+    const { hook, kit } = await mountHtmlOutput(setHtml)
+
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createTextNode('remove me')))
     })
 
-    const { result } = renderHook(() => HtmlOutputPlugin({ setHtml }))
-
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createLineBreakNode()))
     })
 
-    await act(async () => {
-      ;(result.current as { props: { onChange: () => void } }).props.onChange()
-    })
+    triggerChange(hook)
 
     expect(setHtml).toHaveBeenLastCalledWith('')
   })
 
   it('calls setHtml with the card markup when the document only contains a text-less card', async () => {
-    const cardEditor = createTestEditor({ headless: false, nodes: [HorizontalRuleNode] })
-    mockComposerContext(cardEditor)
+    const setHtml = vi.fn<(html: string) => void>()
+    const { hook, kit } = await mountHtmlOutput(setHtml)
 
-    await updateEditor(cardEditor, () => {
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createHorizontalRuleNode())
     })
 
-    const { result } = renderHook(() => HtmlOutputPlugin({ setHtml }))
-
-    await act(async () => {
-      ;(result.current as { props: { onChange: () => void } }).props.onChange()
-    })
+    triggerChange(hook)
 
     expect(setHtml).toHaveBeenLastCalledWith('<hr>')
   })
 
   it('debounces rapid changes into a single setHtml call when debounceMs is set', async () => {
-    await updateEditor(editor, () => {
+    const setHtml = vi.fn<(html: string) => void>()
+    const { hook, kit } = await mountHtmlOutput(setHtml, { debounceMs: 100 })
+
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       root.append($createParagraphNode().append($createTextNode('hello')))
@@ -109,13 +105,10 @@ describe('HtmlOutputPlugin', () => {
 
     vi.useFakeTimers()
     try {
-      const { result } = renderHook(() => HtmlOutputPlugin({ setHtml, debounceMs: 100 }))
-      const onChange = () => (result.current as { props: { onChange: () => void } }).props.onChange()
-
       act(() => {
-        onChange()
-        onChange()
-        onChange()
+        triggerChange(hook)
+        triggerChange(hook)
+        triggerChange(hook)
       })
 
       expect(setHtml).not.toHaveBeenCalled()

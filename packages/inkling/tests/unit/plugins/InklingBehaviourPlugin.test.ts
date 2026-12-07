@@ -1,59 +1,47 @@
-import { HorizontalRuleNode } from '@kobato/document/nodes/HorizontalRuleNode'
-import { type ImageNodeInstance, $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
-import { registerCardDecorateAdapter } from '@kobato/inkling/nodes/decorate-card'
+import { type ImageNodeInstance, $createImageNode } from '@kobato/document/nodes/ImageNode'
 import {
   DESELECT_CARD_COMMAND,
   INSERT_CARD_COMMAND,
   SELECT_CARD_COMMAND,
 } from '@kobato/inkling/plugins/behaviour/commands'
+import { CORE_PLUGINS } from '@kobato/inkling/plugins/CorePlugins'
 import InklingBehaviourPlugin from '@kobato/inkling/plugins/InklingBehaviourPlugin'
-import { createCardSelectionStoreWrapper } from '@kobato/inkling/tests/utils/card-selection-store'
-import { mockComposerContext } from '@kobato/inkling/tests/utils/composer-context'
+import { renderInComposer, type ComposerKit, type ComposerRenderedHook } from '@kobato/inkling/tests/utils/composer-kit'
 import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
-import { renderHook } from '@testing-library/react'
 import {
+  COMMAND_PRIORITY_HIGH,
+  COMMAND_PRIORITY_NORMAL,
   $createParagraphNode,
   $createTextNode,
   $getRoot,
-  COMMAND_PRIORITY_HIGH,
-  createEditor,
-  type LexicalEditor,
-  type LexicalNodeConfig,
 } from 'lexical'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-registerCardDecorateAdapter()
+const CORE_PLUGINS_WITHOUT_BEHAVIOUR = CORE_PLUGINS.filter((entry) => entry.key !== 'behaviour')
 
-vi.mock('@lexical/react/LexicalComposerContext', () => ({
-  useLexicalComposerContext: vi.fn(),
-}))
-
-function createTestEditor(nodes: LexicalNodeConfig[] = []) {
-  return createEditor({
-    namespace: 'test',
-    nodes: [ImageNode, HorizontalRuleNode, ...nodes],
-    onError: () => undefined,
-  })
-}
-
-function renderPlugin() {
-  return renderHook(() => InklingBehaviourPlugin({}), { wrapper: createCardSelectionStoreWrapper().wrapper })
+async function renderBehaviourPlugin(): Promise<{ kit: ComposerKit } & ComposerRenderedHook<null>> {
+  const kit = await renderInComposer({ editor: { corePlugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR } })
+  return { kit, ...kit.renderHook(() => InklingBehaviourPlugin({})) }
 }
 
 describe('InklingBehaviourPlugin', () => {
-  let editor: LexicalEditor
-
-  beforeEach(async () => {
-    vi.clearAllMocks()
-    editor = createTestEditor()
-    mockComposerContext(editor)
-  })
-
   it('renders and registers commands as an aggregator', async () => {
-    renderPlugin()
+    const { kit } = await renderBehaviourPlugin()
 
     let imageNode: ImageNodeInstance
-    await updateEditor(editor, () => {
+    let insertedCardNode
+    let insertDispatched = false
+    let selectDispatched = false
+    const removeListener = kit.editor.registerCommand(
+      INSERT_CARD_COMMAND,
+      (payload) => {
+        insertedCardNode = payload.cardNode
+        return false
+      },
+      COMMAND_PRIORITY_NORMAL,
+    )
+
+    await updateEditor(kit.editor, () => {
       const root = $getRoot()
       root.clear()
       const paragraph = $createParagraphNode()
@@ -62,29 +50,26 @@ describe('InklingBehaviourPlugin', () => {
       paragraph.select()
 
       imageNode = $createImageNode({ src: '/image.png' })
+      insertDispatched = kit.editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: imageNode })
     })
 
-    let insertedCardNode
-    const removeListener = editor.registerCommand(
-      INSERT_CARD_COMMAND,
-      (payload) => {
-        insertedCardNode = payload.cardNode
-        return true
-      },
-      0,
-    )
+    await updateEditor(kit.editor, () => {
+      selectDispatched = kit.editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: imageNode!.getKey() })
+    })
 
-    expect(editor.dispatchCommand(INSERT_CARD_COMMAND, { cardNode: imageNode! })).toBe(true)
+    expect(insertDispatched).toBe(true)
     expect(insertedCardNode).toBeDefined()
-    expect(editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey: imageNode!.getKey() })).toBe(true)
+    expect(kit.cardSelectionStore.getState().selectedCardKey).toBe(imageNode!.getKey())
+    expect(selectDispatched).toBe(true)
 
     removeListener()
   })
 
-  it('registers its command listeners once per mount, not per render', () => {
-    const registerCommandSpy = vi.spyOn(editor, 'registerCommand')
+  it('registers its command listeners once per mount, not per render', async () => {
+    const kit = await renderInComposer({ editor: { corePlugins: CORE_PLUGINS_WITHOUT_BEHAVIOUR } })
+    const registerCommandSpy = vi.spyOn(kit.editor, 'registerCommand')
 
-    const { rerender, unmount } = renderPlugin()
+    const { rerender, unmount } = kit.renderHook(() => InklingBehaviourPlugin({}))
     const registrationsAfterMount = registerCommandSpy.mock.calls.length
     expect(registrationsAfterMount).toBeGreaterThan(0)
 
@@ -97,27 +82,23 @@ describe('InklingBehaviourPlugin', () => {
   })
 
   it('scopes outside-click deselect to the editor root when no containerElem is passed', async () => {
-    const root = document.createElement('div')
-    root.contentEditable = 'true'
-    document.body.appendChild(root)
-    editor.setRootElement(root)
+    const { kit } = await renderBehaviourPlugin()
+
     const querySelectorSpy = vi.spyOn(document, 'querySelector')
 
-    renderPlugin()
-
     let cardKey = ''
-    await updateEditor(editor, () => {
+    await updateEditor(kit.editor, () => {
       const image = $createImageNode({ src: '/image.png' })
       $getRoot().append(image)
       cardKey = image.getKey()
     })
 
-    await updateEditor(editor, () => {
-      editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey })
+    await updateEditor(kit.editor, () => {
+      kit.editor.dispatchCommand(SELECT_CARD_COMMAND, { cardKey })
     })
 
     const deselected: string[] = []
-    const unregister = editor.registerCommand(
+    const unregister = kit.editor.registerCommand(
       DESELECT_CARD_COMMAND,
       ({ cardKey: deselectedKey }) => {
         deselected.push(deselectedKey)
@@ -136,7 +117,6 @@ describe('InklingBehaviourPlugin', () => {
 
     unregister()
     querySelectorSpy.mockRestore()
-    root.remove()
     outsideElement.remove()
   })
 })
