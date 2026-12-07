@@ -13,10 +13,15 @@ export function loadPasteDialect(load: LoadPasteDialect): Promise<PasteDialectCh
   if (loadedChunk) {
     return Promise.resolve(loadedChunk)
   }
-  pendingChunk ??= load().then((chunk) => {
-    loadedChunk = chunk
-    return chunk
-  })
+  pendingChunk ??= load()
+    .then((chunk) => {
+      loadedChunk = chunk
+      return chunk
+    })
+    .catch((error: unknown) => {
+      pendingChunk = null
+      throw error
+    })
   return pendingChunk
 }
 

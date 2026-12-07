@@ -16,10 +16,14 @@ export const MarkdownPastePlugin = () => {
 
   useEffect(() => {
     if (typeof requestIdleCallback === 'function') {
-      const handle = requestIdleCallback(() => void loadPasteDialectChunk())
+      const handle = requestIdleCallback(() => {
+        void loadPasteDialectChunk().catch(() => undefined)
+      })
       return () => cancelIdleCallback(handle)
     }
-    const timeout = setTimeout(() => void loadPasteDialectChunk(), 0)
+    const timeout = setTimeout(() => {
+      void loadPasteDialectChunk().catch(() => undefined)
+    }, 0)
     return () => clearTimeout(timeout)
   }, [])
 
