@@ -48,7 +48,6 @@
   },
   "devDependencies": {
     "@kobato/api": "workspace:*",
-    "@kobato/test": "workspace:*",
     "@napi-rs/cli": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",

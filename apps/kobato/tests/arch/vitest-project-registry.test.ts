@@ -1,17 +1,13 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { DEMO_UNIT_INCLUDE } from '@kobato/test/projects/demo-unit'
-import { DOCUMENT_UNIT_INCLUDE } from '@kobato/test/projects/document-unit'
-import { INKLING_UNIT_INCLUDE } from '@kobato/test/projects/inkling-unit'
+import { demoUnitProject } from '@kobato/test/projects/demo-unit'
+import { documentUnitProject } from '@kobato/test/projects/document-unit'
+import { inklingUnitProject } from '@kobato/test/projects/inkling-unit'
 import {
   allTestProjects,
   demoUnitConfigPath,
-  fontsUnitConfigPath,
   documentUnitConfigPath,
   inklingUnitConfigPath,
-  packUnitConfigPath,
-  warmupUnitConfigPath,
 } from '@kobato/test/projects/registry'
-import { FONTS_UNIT_INCLUDE, PACK_UNIT_INCLUDE, WARMUP_UNIT_INCLUDE } from '@kobato/test/projects/unit-includes'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { vitestTestBase } from '@kobato/test/vitest.base'
 import { expectLivePaths, pathExists, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
@@ -43,6 +39,12 @@ type InlineProject = {
   }
 }
 
+type ConfigPathProject = {
+  include: readonly string[]
+  name: string
+  pool: string
+}
+
 const PINNED_INLINE_PROJECT_NAMES = [
   'db-unit',
   'db-iso-unit',
@@ -68,16 +70,12 @@ const PINNED_INLINE_PROJECT_NAMES = [
   'sayaka-unit',
   'sayaka-it',
   'sayaka-snaps',
+  'pack-unit',
+  'fonts-unit',
+  'warmup-unit',
 ] as const
 
-const PINNED_CONFIG_PATH_ENTRIES = [
-  documentUnitConfigPath,
-  inklingUnitConfigPath,
-  demoUnitConfigPath,
-  packUnitConfigPath,
-  fontsUnitConfigPath,
-  warmupUnitConfigPath,
-] as const
+const PINNED_CONFIG_PATH_ENTRIES = [documentUnitConfigPath, inklingUnitConfigPath, demoUnitConfigPath] as const
 
 const VM_THREAD_PROJECTS = [
   'sdk-web-unit',
@@ -98,8 +96,6 @@ const ISOLATED_PROJECTS = [
   'app-it',
   'app-duckdb',
 ] as const
-
-const PATH_CONFIG_THREAD_PROJECTS = ['pack-unit', 'fonts-unit', 'warmup-unit'] as const
 
 const ISOLATE_CONSTRAINT =
   'isolate: false is the default: rename the file to *.iso.test.ts instead of flipping the default'
@@ -158,15 +154,16 @@ function patternMatches(pattern: string, file: string): boolean {
   return nameRe.test(file.slice(dirMatch[0].length))
 }
 
-function configPathIncludes(): Array<readonly [readonly string[], string]> {
-  return [
-    [DOCUMENT_UNIT_INCLUDE, 'document-unit'],
-    [INKLING_UNIT_INCLUDE, 'inkling-unit'],
-    [DEMO_UNIT_INCLUDE, 'demo-unit'],
-    [PACK_UNIT_INCLUDE, 'pack-unit'],
-    [FONTS_UNIT_INCLUDE, 'fonts-unit'],
-    [WARMUP_UNIT_INCLUDE, 'warmup-unit'],
-  ] as const
+function configPathFactories(): InlineProject[] {
+  return unsafeCast<InlineProject[]>([documentUnitProject(), inklingUnitProject([]), demoUnitProject([])])
+}
+
+function configPathProjects(): ConfigPathProject[] {
+  return configPathFactories().map((project) => ({
+    include: project.test?.include ?? [],
+    name: project.test?.name ?? '(unnamed)',
+    pool: project.test?.pool ?? 'threads',
+  }))
 }
 
 function projectsMatching(file: string): string[] {
@@ -178,9 +175,9 @@ function projectsMatching(file: string): string[] {
       names.push(project.test?.name ?? '(unnamed)')
     }
   }
-  for (const [include, name] of configPathIncludes()) {
-    if (include.some((pattern) => patternMatches(pattern, file))) {
-      names.push(name)
+  for (const project of configPathProjects()) {
+    if (project.include.some((pattern) => patternMatches(pattern, file))) {
+      names.push(project.name)
     }
   }
   return names
@@ -283,22 +280,16 @@ describe('vitest project registry', () => {
   it('the shared-worker base is the default and pins four workers', () => {
     expect(vitestTestBase.maxWorkers).toBe(4)
     expect(vitestTestBase.isolate, ISOLATE_CONSTRAINT).toBe(false)
-    for (const project of inlineProjects()) {
+    for (const project of [...inlineProjects(), ...configPathFactories()]) {
       expect(project.test?.maxWorkers, `${project.test?.name} maxWorkers`).toBe(4)
     }
     const sourceChecks: Array<[string, string]> = [
       [documentUnitConfigPath, 'documentUnitProject('],
       [inklingUnitConfigPath, 'inklingUnitProject('],
       [demoUnitConfigPath, 'demoUnitProject('],
-      [packUnitConfigPath, 'PACK_UNIT_INCLUDE'],
-      [fontsUnitConfigPath, 'FONTS_UNIT_INCLUDE'],
-      [warmupUnitConfigPath, 'WARMUP_UNIT_INCLUDE'],
     ]
     for (const [path, marker] of sourceChecks) {
       expect(readRaw(path), path).toContain(marker)
-    }
-    for (const path of [packUnitConfigPath, fontsUnitConfigPath, warmupUnitConfigPath]) {
-      expect(readRaw(path), path).toContain('vitestTestBase')
     }
     for (const path of [
       ...configPathEntries(),
@@ -307,6 +298,9 @@ describe('vitest project registry', () => {
       'tools/test/src/projects/inkling-unit.ts',
       'tools/test/src/projects/sdk-projects.ts',
       'tools/test/src/projects/demo-unit.ts',
+      'tools/test/src/projects/pack-unit.ts',
+      'tools/test/src/projects/fonts-unit.ts',
+      'tools/test/src/projects/warmup-unit.ts',
     ]) {
       expect(readRaw(path), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)
     }
@@ -354,7 +348,7 @@ describe('vitest project registry', () => {
 
   it('every registered project matches at least one test file', () => {
     const files = allDiskTestFiles()
-    const names = [...PINNED_INLINE_PROJECT_NAMES, ...configPathIncludes().map(([, name]) => name)]
+    const names = [...PINNED_INLINE_PROJECT_NAMES, ...configPathProjects().map((project) => project.name)]
     for (const name of names) {
       const matched = files.filter((file) => projectsMatching(file).includes(name))
       expect(matched.length, `project ${name} matches no test file`).toBeGreaterThan(0)
@@ -366,7 +360,12 @@ describe('vitest project registry', () => {
   })
 
   it('a shared threads pool never carries a mock-registering file and *.iso.test.ts runs only isolated', () => {
-    const shared = new Set<string>([...sharedThreadProjects(), ...PATH_CONFIG_THREAD_PROJECTS])
+    const shared = new Set<string>([
+      ...sharedThreadProjects(),
+      ...configPathProjects()
+        .filter((project) => project.pool === 'threads')
+        .map((project) => project.name),
+    ])
     const isolated = new Set<string>(ISOLATED_PROJECTS)
     const offenders: string[] = []
     for (const file of allDiskTestFiles()) {

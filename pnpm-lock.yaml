@@ -1288,9 +1288,6 @@ importers:
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
       '@napi-rs/cli':
         specifier: 'catalog:'
         version: 3.11.1(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.11)
@@ -1742,9 +1739,6 @@ importers:
       '@kobato/api':
         specifier: workspace:*
         version: link:../api
-      '@kobato/test':
-        specifier: workspace:*
-        version: link:../../tools/test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

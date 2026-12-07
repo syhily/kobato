@@ -10,7 +10,6 @@
   },
   "devDependencies": {
     "@kobato/api": "workspace:*",
-    "@kobato/test": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "happy-dom": "catalog:",
