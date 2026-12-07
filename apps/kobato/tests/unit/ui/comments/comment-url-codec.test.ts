@@ -4,15 +4,14 @@ import { describe, expect, it } from 'vitest'
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import {
-  buildCommentFilterFields,
-  commentFilterCodec,
+  buildCommentFilterCodec,
   commentFiltersFromSearch,
   commentFiltersToSearch,
   parseCommentFiltersFromSearchParams,
   type CommentFilterFieldKey,
 } from '@/ui/comments/filter-fields'
 
-const fields = buildCommentFilterFields(tZhCN)
+const codec = buildCommentFilterCodec(tZhCN)
 const fromSearch = (search: string) => commentFiltersFromSearch(search, tZhCN)
 
 describe('commentFiltersFromSearch — exact param names', () => {
@@ -97,7 +96,7 @@ describe('parseCommentFiltersFromSearchParams', () => {
   })
 })
 
-describe('commentFilterCodec.toQuery — the typed list query', () => {
+describe('buildCommentFilterCodec — the typed list query', () => {
   it('merges every active field’s toQuery patch', () => {
     const filters: ActiveFilter<CommentFilterFieldKey>[] = [
       { field: 'status', value: 'pending', label: '待审核' },
@@ -109,7 +108,7 @@ describe('commentFilterCodec.toQuery — the typed list query', () => {
 
     const expectedEnd = new Date('2024-03-15')
     expectedEnd.setHours(23, 59, 59, 999)
-    expect(commentFilterCodec.toQuery(filters, fields)).toEqual({
+    expect(codec.toQuery(filters)).toEqual({
       status: 'pending',
       pageKey: 'page-1',
       userId: 'user-42',
@@ -124,11 +123,11 @@ describe('commentFilterCodec.toQuery — the typed list query', () => {
       { field: 'text', value: JSON.stringify({ op: 'contains', value: '' }), label: '内容' },
       { field: 'date', value: JSON.stringify({ date: '', op: 'is-or-less' }), label: '时间' },
     ]
-    expect(commentFilterCodec.toQuery(filters, fields)).toEqual({})
+    expect(codec.toQuery(filters)).toEqual({})
   })
 
   it('returns the typed CommentsFilterQuery for a parsed search', () => {
-    expect(commentFilterCodec.toQuery(fromSearch('?status=approved&q=foo&match=does-not-contain'), fields)).toEqual({
+    expect(codec.toQuery(fromSearch('?status=approved&q=foo&match=does-not-contain'))).toEqual({
       status: 'approved',
       q: 'foo',
       match: 'does-not-contain',

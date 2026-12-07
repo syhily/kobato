@@ -50,8 +50,8 @@ const { FilterPillBar } = await import('@/ui/design/components/filter-bar/Filter
 const listPageMod = await import('@/ui/design/lib/use-list-page')
 const adminListMod = await import('@/ui/design/lib/use-admin-infinite-list')
 vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typeof listPageMod.useListPage>[0]) => {
-  const { fields, codec, source } = options
-  const query = codec.toQuery(filters, fields)
+  const { codec, source } = options
+  const query = codec.toQuery(filters)
   const list = adminListMod.useAdminInfiniteList({
     namespace: source.namespace,
     pageSize: source.pageSize,
@@ -60,7 +60,7 @@ vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typ
     noun: source.noun,
   })
   const bar = {
-    fields: options.fields,
+    fields: codec.fields,
     filters,
     search: {},
     onAddFilter: vi.fn(),

@@ -1,7 +1,6 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { FolderIcon, ListChecksIcon, TagsIcon, UserIcon } from 'lucide-react'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
@@ -9,7 +8,7 @@ import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/f
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
-import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type PostFilterFieldKey = 'status' | 'category' | 'tag' | 'author'
 
@@ -29,11 +28,7 @@ const POST_STATUS_FIELDS: Record<Exclude<PostStatusFilter, 'deleted'>, { publish
   unlisted: { published: true, visible: false },
 }
 
-export function deriveStatusFields(status: PostStatusFilter): {
-  deletedStatus: 'all' | 'deleted' | 'normal'
-  published?: boolean
-  visible?: boolean
-} {
+export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, POST_STATUS_FIELDS)
 }
 
@@ -63,7 +58,7 @@ export function buildPostFilterFields(
       icon: ListChecksIcon,
       kind: 'options',
       options: POST_STATUS_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) })),
-      toQuery: (value) => unsafeCast<FilterQueryPatch>(deriveStatusFields(unsafeCast<PostStatusFilter>(value))),
+      toQuery: (value) => deriveStatusFields(value),
     },
     {
       key: 'category',
@@ -97,12 +92,16 @@ export function buildPostFilterFields(
 
 const URL_FILTER_FIELDS = ['status', 'category', 'tag'] as const
 
-export const postFilterCodec: ListFilterCodec<PostFilterFieldKey, PostsFilterQuery> = {
-  toQuery: (filters, fields) => unsafeCast<PostsFilterQuery>(filtersToQueryRecord(filters, fields)),
-  url: {
-    fromSearch: postFiltersFromSearch,
-    toSearch: postFiltersToSearch,
-  },
+export function buildPostFilterCodec(
+  sources: PostFilterFieldSources,
+  t: I18nValue['t'],
+): ListFilterCodec<PostFilterFieldKey, PostsFilterQuery> {
+  const fields = buildPostFilterFields(sources, t)
+  return {
+    fields,
+    toQuery: (filters) => filtersToQuery(filters, fields),
+    url: { fromSearch: postFiltersFromSearch, toSearch: postFiltersToSearch },
+  }
 }
 
 export function postFiltersFromSearch(search: string, t: I18nValue['t']): ActiveFilter<PostFilterFieldKey>[] {

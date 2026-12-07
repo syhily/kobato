@@ -1,7 +1,6 @@
 import type { AuditLogActorDto, AuditLogItemDto } from '@kobato/api/contracts/admin/audit'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -17,13 +16,9 @@ let filters: ActiveFilter<AuditLogFilterFieldKey>[] = []
 
 let dispatch = vi.fn()
 
-let actors: AuditLogActorDto[] = []
-
 mocks.filters = filters
 
 mocks.dispatch = dispatch
-
-mocks.actors = actors
 
 mocks.infinite = {
   data: undefined,
@@ -59,12 +54,11 @@ mocks.mutation = {
 }
 
 const { FilterPillBar } = await import('@/ui/design/components/filter-bar/FilterPillBar')
-const { buildAuditFilterFields } = await import('@/ui/audit/filter-fields')
 const listPageMod = await import('@/ui/design/lib/use-list-page')
 const adminListMod = await import('@/ui/design/lib/use-admin-infinite-list')
 vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typeof listPageMod.useListPage>[0]) => {
-  const { fields, codec, source } = options
-  const query = codec.toQuery(filters, fields)
+  const { codec, source } = options
+  const query = codec.toQuery(filters)
   const list = adminListMod.useAdminInfiniteList({
     namespace: source.namespace,
     pageSize: source.pageSize,
@@ -73,7 +67,7 @@ vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typ
     noun: source.noun,
   })
   const bar = {
-    fields: buildAuditFilterFields(actors, tZhCN),
+    fields: codec.fields,
     filters,
     search: {},
     onAddFilter: vi.fn(),
@@ -146,10 +140,8 @@ describe('snapshot: AuditLogView branches', () => {
   beforeEach(() => {
     filters = []
     dispatch = vi.fn()
-    actors = ACTORS
     mocks.filters = filters
     mocks.dispatch = dispatch
-    mocks.actors = actors
     mocks.infinite = {
       data: undefined,
       isLoading: false,

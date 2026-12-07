@@ -17,7 +17,7 @@ import {
   singleDateFilterLabel,
 } from '@/ui/design/components/filter-bar/date-filter'
 import { parseTextFilterValue, textFilterValueLabel } from '@/ui/design/components/filter-bar/text-filter'
-import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type CommentFilterFieldKey = 'status' | 'page' | 'author' | 'text' | 'date'
 
@@ -246,10 +246,16 @@ export function commentFiltersToSearch(
   return serialized ? `?${serialized}` : ''
 }
 
-export const commentFilterCodec: ListFilterCodec<CommentFilterFieldKey, CommentsFilterQuery> = {
-  toQuery: (filters, fields) => unsafeCast<CommentsFilterQuery>(filtersToQueryRecord(filters, fields)),
-  url: {
-    fromSearch: commentFiltersFromSearch,
-    toSearch: commentFiltersToSearch,
-  },
+export function buildCommentFilterCodec(
+  t: I18nValue['t'],
+): ListFilterCodec<CommentFilterFieldKey, CommentsFilterQuery> {
+  const fields = buildCommentFilterFields(t)
+  return {
+    fields,
+    toQuery: (filters) => filtersToQuery(filters, fields),
+    url: {
+      fromSearch: commentFiltersFromSearch,
+      toSearch: commentFiltersToSearch,
+    },
+  }
 }

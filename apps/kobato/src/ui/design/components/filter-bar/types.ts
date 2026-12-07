@@ -14,7 +14,7 @@ export interface FilterOptionItem {
 
 export type FilterOptionRenderer = (option: FilterOptionItem, selected: boolean) => ReactNode
 
-export type FilterQueryPatch = Record<string, string | undefined>
+export type FilterQueryPatch = Record<string, string | boolean | undefined>
 
 interface FilterFieldBase<K extends string> {
   key: K

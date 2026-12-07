@@ -15,7 +15,7 @@ import { MemoryRouter } from 'react-router'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { buildCommentFilterFields, commentFilterCodec } = await import('@/ui/comments/filter-fields')
+const { buildCommentFilterCodec } = await import('@/ui/comments/filter-fields')
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
 
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
@@ -27,7 +27,7 @@ let approveAnswer: () => unknown
 let deleteAnswer: () => unknown
 let resolveDeletionAnswer: () => unknown
 
-const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
+const commentFilterCodec = buildCommentFilterCodec(tZhCN)
 
 function makeWrapper() {
   const queryClient = new QueryClient({
@@ -70,7 +70,6 @@ async function setupController(pageComments: AdminComment[], statusCounts?: Admi
   const view = renderHook(
     () => {
       const page = useListPage({
-        fields: COMMENT_FILTER_FIELDS,
         codec: commentFilterCodec,
         source: {
           namespace: orpcQuery.admin.comments.loadAll,

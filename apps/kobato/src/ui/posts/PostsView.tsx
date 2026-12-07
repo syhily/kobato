@@ -13,7 +13,7 @@ import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { useListPage } from '@/ui/design/lib/use-list-page'
-import { buildPostFilterFields, postFilterCodec } from '@/ui/posts/filter-fields'
+import { buildPostFilterCodec } from '@/ui/posts/filter-fields'
 import { PostRow } from '@/ui/posts/PostRow'
 
 const SORT_OPTIONS = [
@@ -33,9 +33,9 @@ export function PostsView() {
     orpcQuery.admin.users.list.queryOptions({ input: { limit: 100, hasPosts: true } }),
   )
 
-  const fields = useMemo(
+  const codec = useMemo(
     () =>
-      buildPostFilterFields(
+      buildPostFilterCodec(
         {
           categories: categoriesData?.categories ?? [],
           tags: (tagsData?.tags ?? []).map((tag) => tag.name),
@@ -50,8 +50,7 @@ export function PostsView() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 
   const { pills, headerFilters, list } = useListPage({
-    fields,
-    codec: postFilterCodec,
+    codec,
     source: {
       namespace: orpcQuery.admin.posts.list,
       pageSize: PAGE_SIZE,

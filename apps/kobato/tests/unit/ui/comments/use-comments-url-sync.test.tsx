@@ -18,9 +18,9 @@ import type { ListFilterCodec, ListPageHeaderFilters, ListPageSource } from '@/u
 
 const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 const { useListPage } = await import('@/ui/design/lib/use-list-page')
-const { buildCommentFilterFields, commentFilterCodec } = await import('@/ui/comments/filter-fields')
+const { buildCommentFilterCodec } = await import('@/ui/comments/filter-fields')
 
-const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
+const COMMENT_FILTER_CODEC = buildCommentFilterCodec(tZhCN)
 
 type Pills = ReturnType<typeof useFilterPills<CommentFilterFieldKey>>
 
@@ -42,16 +42,14 @@ function commentsListSource() {
 
 function Probe<TInput, TPage extends AdminListPageShape, TRow>({
   sinkRef,
-  fields,
   codec,
   source,
 }: {
   sinkRef: { current: ListPageSink | null }
-  fields: typeof COMMENT_FILTER_FIELDS
   codec: ListFilterCodec<CommentFilterFieldKey, CommentsFilterQuery>
   source: ListPageSource<CommentsFilterQuery, TInput, TPage, TRow>
 }) {
-  const page = useListPage({ fields, codec, source })
+  const page = useListPage({ codec, source })
   useEffect(() => {
     sinkRef.current = { pills: page.pills, query: page.query, headerFilters: page.headerFilters }
   })
@@ -80,14 +78,7 @@ function setup(initialPath: string) {
     [
       {
         path: '*',
-        element: (
-          <Probe
-            sinkRef={sink}
-            fields={COMMENT_FILTER_FIELDS}
-            codec={commentFilterCodec}
-            source={commentsListSource()}
-          />
-        ),
+        element: <Probe sinkRef={sink} codec={COMMENT_FILTER_CODEC} source={commentsListSource()} />,
       },
     ],
     {

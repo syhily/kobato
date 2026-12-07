@@ -2,14 +2,10 @@ import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
 import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
-import {
-  buildPageFilterFields as buildPageFilterFieldsBase,
-  deriveStatusFields,
-  pageFilterCodec,
-  type PageFilterFieldKey,
-} from '@/ui/pages/filter-fields'
+import { buildPageFilterCodec, deriveStatusFields, type PageFilterFieldKey } from '@/ui/pages/filter-fields'
 
-const fields = buildPageFilterFieldsBase([{ id: 'u-1', name: '雨帆' }], tZhCN)
+const codec = buildPageFilterCodec([{ id: 'u-1', name: '雨帆' }], tZhCN)
+const fields = codec.fields
 
 function fieldSpec(key: PageFilterFieldKey) {
   const field = fields.find((f) => f.key === key)
@@ -19,21 +15,27 @@ function fieldSpec(key: PageFilterFieldKey) {
   return field
 }
 
-describe('ui/admin/pages/pageFilterCodec.toQuery — the typed list query', () => {
+describe('ui/admin/pages/buildPageFilterCodec — the typed list query', () => {
   it('merges the active pills into the PagesFilterQuery', () => {
     const pills: ActiveFilter<PageFilterFieldKey>[] = [
       { field: 'status', value: 'draft', label: '草稿' },
       { field: 'author', value: 'u-1', label: '雨帆' },
     ]
-    expect(pageFilterCodec.toQuery(pills, fields)).toEqual({
+    expect(codec.toQuery(pills)).toEqual({
       deletedStatus: 'normal',
       published: false,
       authorId: 'u-1',
     })
   })
 
+  it('yields the wire-accepted boolean for a published pill', () => {
+    const query = codec.toQuery([{ field: 'status', value: 'published', label: '已发布' }])
+    expect(query.published).toBe(true)
+    expect(query.deletedStatus).toBe('normal')
+  })
+
   it('returns an empty query when no pills are active', () => {
-    expect(pageFilterCodec.toQuery([], fields)).toEqual({})
+    expect(codec.toQuery([])).toEqual({})
   })
 })
 
@@ -52,6 +54,10 @@ describe('ui/admin/pages/deriveStatusFields', () => {
 
   it('maps deleted to the deleted flag only', () => {
     expect(deriveStatusFields('deleted')).toEqual({ deletedStatus: 'deleted' })
+  })
+
+  it('maps an unknown status to the unfiltered query', () => {
+    expect(deriveStatusFields('bogus')).toEqual({ deletedStatus: 'normal' })
   })
 })
 

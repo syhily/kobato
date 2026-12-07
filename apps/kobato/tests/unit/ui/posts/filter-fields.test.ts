@@ -3,23 +3,23 @@ import { describe, expect, it } from 'vitest'
 
 import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import {
-  buildPostFilterFields as buildPostFilterFieldsBase,
+  buildPostFilterCodec,
   deriveStatusFields,
-  postFilterCodec,
   type PostFilterFieldKey,
   postFiltersFromSearch as postFiltersFromSearchBase,
   postFiltersToSearch,
 } from '@/ui/posts/filter-fields'
 
-const buildPostFilterFields = (sources: Parameters<typeof buildPostFilterFieldsBase>[0]) =>
-  buildPostFilterFieldsBase(sources, tZhCN)
+const codec = buildPostFilterCodec(
+  {
+    categories: [{ id: 'c-1', name: '前端' }],
+    tags: ['react'],
+    authors: [{ id: 'u-1', name: '雨帆' }],
+  },
+  tZhCN,
+)
+const fields = codec.fields
 const postFiltersFromSearch = (search: string) => postFiltersFromSearchBase(search, tZhCN)
-
-const fields = buildPostFilterFields({
-  categories: [{ id: 'c-1', name: '前端' }],
-  tags: ['react'],
-  authors: [{ id: 'u-1', name: '雨帆' }],
-})
 
 function fieldSpec(key: PostFilterFieldKey) {
   const field = fields.find((f) => f.key === key)
@@ -48,6 +48,10 @@ describe('ui/admin/posts/deriveStatusFields', () => {
 
   it('maps deleted to the deleted flag only', () => {
     expect(deriveStatusFields('deleted')).toEqual({ deletedStatus: 'deleted' })
+  })
+
+  it('maps an unknown status to the unfiltered query', () => {
+    expect(deriveStatusFields('bogus')).toEqual({ deletedStatus: 'normal' })
   })
 })
 
@@ -89,7 +93,7 @@ describe('ui/admin/posts/buildPostFilterFields — toQuery projections', () => {
   })
 })
 
-describe('ui/admin/posts/postFilterCodec.toQuery — the typed list query', () => {
+describe('ui/admin/posts/buildPostFilterCodec — the typed list query', () => {
   it('merges the active pills into the PostsFilterQuery', () => {
     const pills: ActiveFilter<PostFilterFieldKey>[] = [
       { field: 'status', value: 'unlisted', label: '不列出' },
@@ -97,7 +101,7 @@ describe('ui/admin/posts/postFilterCodec.toQuery — the typed list query', () =
       { field: 'tag', value: 'react', label: 'react' },
       { field: 'author', value: 'u-1', label: '雨帆' },
     ]
-    expect(postFilterCodec.toQuery(pills, fields)).toEqual({
+    expect(codec.toQuery(pills)).toEqual({
       deletedStatus: 'normal',
       published: true,
       visible: false,
@@ -107,8 +111,15 @@ describe('ui/admin/posts/postFilterCodec.toQuery — the typed list query', () =
     })
   })
 
+  it('yields the wire-accepted boolean for a published pill', () => {
+    const query = codec.toQuery([{ field: 'status', value: 'published', label: '已发布' }])
+    expect(query.published).toBe(true)
+    expect(query.visible).toBe(true)
+    expect(query.deletedStatus).toBe('normal')
+  })
+
   it('returns an empty query when no pills are active', () => {
-    expect(postFilterCodec.toQuery([], fields)).toEqual({})
+    expect(codec.toQuery([])).toEqual({})
   })
 })
 

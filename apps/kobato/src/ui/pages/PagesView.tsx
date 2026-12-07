@@ -12,7 +12,7 @@ import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { useListPage } from '@/ui/design/lib/use-list-page'
-import { buildPageFilterFields, pageFilterCodec } from '@/ui/pages/filter-fields'
+import { buildPageFilterCodec } from '@/ui/pages/filter-fields'
 import { PageRow } from '@/ui/pages/PageRow'
 
 const PAGE_SIZE = 10
@@ -23,11 +23,10 @@ export function PagesView() {
     orpcQuery.admin.users.list.queryOptions({ input: { limit: 100, hasPages: true } }),
   )
 
-  const fields = useMemo(() => buildPageFilterFields(usersData?.users ?? [], t), [usersData, t])
+  const codec = useMemo(() => buildPageFilterCodec(usersData?.users ?? [], t), [usersData, t])
 
   const { headerFilters, list } = useListPage({
-    fields,
-    codec: pageFilterCodec,
+    codec,
     source: {
       namespace: orpcQuery.admin.pages.list,
       pageSize: PAGE_SIZE,

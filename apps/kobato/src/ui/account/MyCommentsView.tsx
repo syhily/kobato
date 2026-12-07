@@ -11,7 +11,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
-import { buildMyCommentFilterFields, myCommentFilterCodec } from '@/ui/account/filter-fields'
+import { buildMyCommentFilterCodec } from '@/ui/account/filter-fields'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Badge } from '@/ui/design/components/badge'
@@ -50,10 +50,9 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
   const { t, tRich } = useI18n()
   const queryClient = useQueryClient()
 
-  const fields = useMemo(() => buildMyCommentFilterFields(entityOptions, t), [entityOptions, t])
+  const codec = useMemo(() => buildMyCommentFilterCodec(entityOptions, t), [entityOptions, t])
   const { headerFilters, list } = useListPage({
-    fields,
-    codec: myCommentFilterCodec,
+    codec,
     source: {
       namespace: orpcQuery.account.comments.loadMine,
       pageSize: PAGE_SIZE,

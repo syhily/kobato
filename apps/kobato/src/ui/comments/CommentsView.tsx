@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react'
 import { AdminCommentRow } from '@/ui/comments/AdminCommentRow'
 import { EditCommentDialog } from '@/ui/comments/EditCommentDialog'
 import { EditUserDialog } from '@/ui/comments/EditUserDialog'
-import { buildCommentFilterFields, commentFilterCodec } from '@/ui/comments/filter-fields'
+import { buildCommentFilterCodec } from '@/ui/comments/filter-fields'
 import { ReplyCommentDialog } from '@/ui/comments/ReplyCommentDialog'
 import { useCommentsController } from '@/ui/comments/use-comments-controller'
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
@@ -34,10 +34,9 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
   const [replyTarget, setReplyTarget] = useState<AdminComment | null>(null)
   const [editUserTarget, setEditUserTarget] = useState<AdminComment | null>(null)
 
-  const fields = useMemo(() => buildCommentFilterFields(t), [t])
+  const codec = useMemo(() => buildCommentFilterCodec(t), [t])
   const { pills, headerFilters, list } = useListPage({
-    fields,
-    codec: commentFilterCodec,
+    codec,
     source: {
       namespace: orpcQuery.admin.comments.loadAll,
       pageSize: PAGE_SIZE,

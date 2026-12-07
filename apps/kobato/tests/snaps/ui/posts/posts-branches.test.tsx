@@ -2,7 +2,6 @@ import type { AdminPostDto } from '@kobato/api/contracts/admin/posts'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { makeAdminPost } from '@kobato/api/tests/utils/catalog'
-import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { type InfiniteMockSlot, type QueryMockSlot, typedQueryMocks } from '@tests/utils/query-mocks'
 import { renderInRouter, stableHtml } from '@tests/utils/render'
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -18,17 +17,9 @@ let filters: ActiveFilter<PostFilterFieldKey>[] = []
 
 let dispatch = vi.fn()
 
-let sources = {
-  categories: unsafeCast<{ id: string; name: string }[]>([]),
-  tags: unsafeCast<string[]>([]),
-  authors: unsafeCast<{ id: string; name: string }[]>([]),
-}
-
 mocks.filters = filters
 
 mocks.dispatch = dispatch
-
-mocks.sources = sources
 
 mocks.infinite = {
   data: undefined,
@@ -55,12 +46,11 @@ mocks.query = {
 } satisfies QueryMockSlot
 
 const { FilterPillBar } = await import('@/ui/design/components/filter-bar/FilterPillBar')
-const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
 const listPageMod = await import('@/ui/design/lib/use-list-page')
 const adminListMod = await import('@/ui/design/lib/use-admin-infinite-list')
 vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typeof listPageMod.useListPage>[0]) => {
-  const { fields, codec, source } = options
-  const query = codec.toQuery(filters, fields)
+  const { codec, source } = options
+  const query = codec.toQuery(filters)
   const list = adminListMod.useAdminInfiniteList({
     namespace: source.namespace,
     pageSize: source.pageSize,
@@ -69,7 +59,7 @@ vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typ
     noun: source.noun,
   })
   const bar = {
-    fields: buildPostFilterFields(sources, tZhCN),
+    fields: codec.fields,
     filters,
     search: {},
     onAddFilter: vi.fn(),
@@ -126,11 +116,14 @@ describe('snapshot: PostsView branches', () => {
   beforeEach(() => {
     filters = []
     dispatch = vi.fn()
-    sources = { categories: [], tags: [], authors: [] }
     mocks.filters = filters
     mocks.dispatch = dispatch
-    mocks.sources = sources
     resetQueries()
+    mocks.query.data = {
+      categories: [{ id: 'c-1', name: '前端' }],
+      tags: [{ name: 'react' }],
+      users: [{ id: 'u-1', name: '雨帆' }],
+    }
   })
 
   it('renders the skeleton when the list query is pending and there are no rows', () => {
@@ -191,7 +184,6 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the category pill with the resolved option label', () => {
     setList([])
-    sources.categories = [{ id: 'c-1', name: '前端' }]
     filters = [{ field: 'category', value: 'c-1', label: '前端' }]
     mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
@@ -201,7 +193,6 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the tag pill', () => {
     setList([])
-    sources.tags = ['react']
     filters = [{ field: 'tag', value: 'react', label: 'react' }]
     mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))
@@ -211,7 +202,6 @@ describe('snapshot: PostsView branches', () => {
 
   it('renders the author pill with the resolved option label', () => {
     setList([])
-    sources.authors = [{ id: 'u-1', name: '雨帆' }]
     filters = [{ field: 'author', value: 'u-1', label: '雨帆' }]
     mocks.filters = filters
     const html = stableHtml(renderInRouter(<PostsView />, '/admin/posts'))

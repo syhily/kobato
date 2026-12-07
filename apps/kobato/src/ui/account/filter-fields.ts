@@ -3,7 +3,6 @@ import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
 import { parseCommentEntity, serializeCommentEntity } from '@kobato/api/contracts/public/comments'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { FileTextIcon, ListChecksIcon, SearchIcon } from 'lucide-react'
 
@@ -17,7 +16,7 @@ import {
   textFilterLabel,
   type TextFilterValue,
 } from '@/ui/comments/filter-fields'
-import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type MyCommentFilterFieldKey = 'status' | 'page' | 'text'
 
@@ -102,31 +101,38 @@ function resolveEntityLabel(fields: readonly FilterFieldSpec<MyCommentFilterFiel
   return initialItems?.find((option) => option.value === value)?.label ?? value
 }
 
-export const myCommentFilterCodec: ListFilterCodec<MyCommentFilterFieldKey, MyCommentsFilterQuery> = {
-  toQuery: (filters, fields) => unsafeCast<MyCommentsFilterQuery>(filtersToQueryRecord(filters, fields)),
-  url: {
-    fromSearch: (search, t, fields) => {
-      const params = new URLSearchParams(search)
-      const filters: ActiveFilter<MyCommentFilterFieldKey>[] = []
-      const status = params.get('status')
-      const statusOption = status !== null ? MY_STATUS_OPTIONS.find((option) => option.value === status) : undefined
-      if (status !== null && statusOption) {
-        filters.push({ field: 'status', value: status, label: t(statusOption.labelId) })
-      }
-      const entity = parseCommentEntity(params.get('entity'))
-      if (entity) {
-        const value = serializeCommentEntity(entity)
-        filters.push({ field: 'page', value, label: resolveEntityLabel(fields, value) })
-      }
-      const q = (params.get('q') ?? '').trim()
-      if (q) {
-        const value: TextFilterValue = { op: DEFAULT_TEXT_OPERATOR, value: q }
-        filters.push({ field: 'text', value: JSON.stringify(value), label: textFilterLabel(value, t) })
-      }
-      return filters
+export function buildMyCommentFilterCodec(
+  entityOptions: readonly FilterOptionItem[],
+  t: I18nValue['t'],
+): ListFilterCodec<MyCommentFilterFieldKey, MyCommentsFilterQuery> {
+  const fields = buildMyCommentFilterFields(entityOptions, t)
+  return {
+    fields,
+    toQuery: (filters) => filtersToQuery(filters, fields),
+    url: {
+      fromSearch: (search) => {
+        const params = new URLSearchParams(search)
+        const filters: ActiveFilter<MyCommentFilterFieldKey>[] = []
+        const status = params.get('status')
+        const statusOption = status !== null ? MY_STATUS_OPTIONS.find((option) => option.value === status) : undefined
+        if (status !== null && statusOption) {
+          filters.push({ field: 'status', value: status, label: t(statusOption.labelId) })
+        }
+        const entity = parseCommentEntity(params.get('entity'))
+        if (entity) {
+          const value = serializeCommentEntity(entity)
+          filters.push({ field: 'page', value, label: resolveEntityLabel(fields, value) })
+        }
+        const q = (params.get('q') ?? '').trim()
+        if (q) {
+          const value: TextFilterValue = { op: DEFAULT_TEXT_OPERATOR, value: q }
+          filters.push({ field: 'text', value: JSON.stringify(value), label: textFilterLabel(value, t) })
+        }
+        return filters
+      },
+      toSearch: myCommentFiltersToSearch,
     },
-    toSearch: myCommentFiltersToSearch,
-  },
+  }
 }
 
 function myCommentFiltersToSearch(

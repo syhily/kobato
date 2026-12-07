@@ -9,8 +9,7 @@ import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
 import {
-  buildCommentFilterFields,
-  commentFilterCodec,
+  buildCommentFilterCodec,
   isTextFilterOperator,
   parseTextFilter,
   textFilterLabel as textFilterLabelBase,
@@ -28,7 +27,7 @@ import {
 import { type SingleDateFilterValue } from '@/ui/design/components/filter-bar/date-filter'
 import { useListPage } from '@/ui/design/lib/use-list-page'
 
-const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
+const commentFilterCodec = buildCommentFilterCodec(tZhCN)
 const textFilterLabel = (value: Parameters<typeof textFilterLabelBase>[0]) => textFilterLabelBase(value, tZhCN)
 
 function makeWrapper() {
@@ -154,7 +153,6 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
 describe('ui/admin/comments/useCommentsController hook', () => {
   function useCommentsPage() {
     return useListPage({
-      fields: COMMENT_FILTER_FIELDS,
       codec: commentFilterCodec,
       source: {
         namespace: orpcQuery.admin.comments.loadAll,

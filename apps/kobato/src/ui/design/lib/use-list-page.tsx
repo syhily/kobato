@@ -15,12 +15,13 @@ import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
 
 export interface ListFilterUrlCodec<K extends string> {
-  fromSearch(search: string, t: I18nValue['t'], fields: readonly FilterFieldSpec<K>[]): ActiveFilter<K>[]
+  fromSearch(search: string, t: I18nValue['t']): ActiveFilter<K>[]
   toSearch(filters: ActiveFilter<K>[], currentSearch: string): string | null
 }
 
 export interface ListFilterCodec<K extends string, Q extends object> {
-  toQuery(filters: ActiveFilter<K>[], fields: readonly FilterFieldSpec<K>[]): Q
+  fields: readonly FilterFieldSpec<K>[]
+  toQuery: (filters: ActiveFilter<K>[]) => Q
   url?: ListFilterUrlCodec<K>
 }
 
@@ -38,17 +39,11 @@ export interface ListPageHeaderFilters {
 }
 
 interface UseListPageOptions<K extends string, Q extends object, TInput, TPage extends AdminListPageShape, TRow> {
-  fields: readonly FilterFieldSpec<K>[]
   codec: ListFilterCodec<K, Q>
   source: ListPageSource<Q, TInput, TPage, TRow>
 }
 
-interface UseListPageFiltersOptions<K extends string, Q extends object> {
-  fields: readonly FilterFieldSpec<K>[]
-  codec: ListFilterCodec<K, Q>
-}
-
-export interface ListPageFilters<K extends string, Q extends object> {
+interface ListPageFilters<K extends string, Q extends object> {
   pills: ReturnType<typeof useFilterPills<K>>
   query: Q
   headerFilters: ListPageHeaderFilters
@@ -61,12 +56,13 @@ interface ListPageResult<K extends string, Q extends object, TInput, TPage exten
   list: ReturnType<typeof useAdminInfiniteList<TInput, TPage, TRow>>
 }
 
-export function useListPageFilters<K extends string, Q extends object>({
-  fields,
+function useListPageFilters<K extends string, Q extends object>({
   codec,
-}: UseListPageFiltersOptions<K, Q>): ListPageFilters<K, Q> {
-  const pills = useListPills({ fields, url: codec.url })
-  const query = useMemo(() => codec.toQuery(pills.filters, fields), [codec, fields, pills.filters])
+}: {
+  codec: ListFilterCodec<K, Q>
+}): ListPageFilters<K, Q> {
+  const pills = useListPills({ fields: codec.fields, url: codec.url })
+  const query = useMemo(() => codec.toQuery(pills.filters), [codec, pills.filters])
   const headerFilters = useMemo<ListPageHeaderFilters>(
     () => ({ bar: <FilterPillBar {...pills.bar} />, expanded: pills.hasFilters }),
     [pills.bar, pills.hasFilters],
@@ -75,11 +71,10 @@ export function useListPageFilters<K extends string, Q extends object>({
 }
 
 export function useListPage<K extends string, Q extends object, TInput, TPage extends AdminListPageShape, TRow>({
-  fields,
   codec,
   source,
 }: UseListPageOptions<K, Q, TInput, TPage, TRow>): ListPageResult<K, Q, TInput, TPage, TRow> {
-  const filters = useListPageFilters({ fields, codec })
+  const filters = useListPageFilters({ codec })
   const list = useAdminInfiniteList({
     namespace: source.namespace,
     pageSize: source.pageSize,
@@ -101,13 +96,13 @@ function useListPills<K extends string>({
   const { search } = useLocation()
   const navigate = useNavigate()
 
-  const [initialFilters] = useState(() => (url ? url.fromSearch(search, t, fields) : []))
+  const [initialFilters] = useState(() => (url ? url.fromSearch(search, t) : []))
   const pills = useFilterPills({ fields, initial: initialFilters })
 
   const [lastSearch, setLastSearch] = useState(search)
   if (url && search !== lastSearch) {
-    const before = url.fromSearch(lastSearch, t, fields)
-    const after = url.fromSearch(search, t, fields)
+    const before = url.fromSearch(lastSearch, t)
+    const after = url.fromSearch(search, t)
     for (const filter of after) {
       const current = pills.filters.find((candidate) => candidate.field === filter.field)
       if (!current || current.value !== filter.value) {

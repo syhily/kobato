@@ -1,14 +1,13 @@
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ListChecksIcon, UserIcon } from 'lucide-react'
 
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
-import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type PageFilterFieldKey = 'status' | 'author'
 
@@ -26,10 +25,7 @@ const PAGE_STATUS_FIELDS: Record<Exclude<PageStatusFilter, 'deleted'>, { publish
   draft: { published: false },
 }
 
-export function deriveStatusFields(status: PageStatusFilter): {
-  deletedStatus: 'all' | 'deleted' | 'normal'
-  published?: boolean
-} {
+export function deriveStatusFields(status: string): FilterQueryPatch {
   return deriveStatusQueryFields(status, PAGE_STATUS_FIELDS)
 }
 
@@ -50,7 +46,7 @@ export function buildPageFilterFields(
       icon: ListChecksIcon,
       kind: 'options',
       options: PAGE_STATUS_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) })),
-      toQuery: (value) => unsafeCast<FilterQueryPatch>(deriveStatusFields(unsafeCast<PageStatusFilter>(value))),
+      toQuery: (value) => deriveStatusFields(value),
     },
     {
       key: 'author',
@@ -63,6 +59,13 @@ export function buildPageFilterFields(
   ]
 }
 
-export const pageFilterCodec: ListFilterCodec<PageFilterFieldKey, PagesFilterQuery> = {
-  toQuery: (filters, fields) => unsafeCast<PagesFilterQuery>(filtersToQueryRecord(filters, fields)),
+export function buildPageFilterCodec(
+  authors: readonly { id: string; name: string }[],
+  t: I18nValue['t'],
+): ListFilterCodec<PageFilterFieldKey, PagesFilterQuery> {
+  const fields = buildPageFilterFields(authors, t)
+  return {
+    fields,
+    toQuery: (filters) => filtersToQuery(filters, fields),
+  }
 }

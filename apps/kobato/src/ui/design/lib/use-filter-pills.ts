@@ -1,3 +1,4 @@
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useQueries } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -191,8 +192,8 @@ function sameFilters<K extends string>(a: ActiveFilter<K>[] | undefined, b: Acti
 export function filtersToQueryRecord<K extends string>(
   filters: readonly ActiveFilter<K>[],
   fields: readonly FilterFieldSpec<K>[],
-): Record<string, string> {
-  const out: Record<string, string> = {}
+): Record<string, string | boolean> {
+  const out: Record<string, string | boolean> = {}
   for (const filter of filters) {
     const field = fields.find((f) => f.key === filter.field)
     if (!field) {
@@ -206,6 +207,14 @@ export function filtersToQueryRecord<K extends string>(
     }
   }
   return out
+}
+
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters
+export function filtersToQuery<K extends string, Q extends object>(
+  filters: readonly ActiveFilter<K>[],
+  fields: readonly FilterFieldSpec<K>[],
+): Q {
+  return unsafeCast<Q>(filtersToQueryRecord(filters, fields))
 }
 
 function resolveFieldQueryPatch<K extends string>(field: FilterFieldSpec<K>, raw: string): FilterQueryPatch {

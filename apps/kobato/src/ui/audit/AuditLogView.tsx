@@ -6,7 +6,7 @@ import { DownloadIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
-import { auditFilterCodec, buildAuditFilterFields } from '@/ui/audit/filter-fields'
+import { buildAuditFilterCodec } from '@/ui/audit/filter-fields'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,7 +37,7 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
   const { t } = useI18n()
   const actorsQuery = useQuery(orpcQuery.admin.auditLog.actors.queryOptions())
   const actors = useMemo(() => actorsQuery.data ?? [], [actorsQuery.data])
-  const fields = useMemo(() => buildAuditFilterFields(actors, t), [actors, t])
+  const codec = useMemo(() => buildAuditFilterCodec(actors, t), [actors, t])
 
   const actorsError = actorsQuery.error
   useEffect(() => {
@@ -50,8 +50,7 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
   const [includeFullIp, setIncludeFullIp] = useState(false)
 
   const { query, headerFilters, list } = useListPage({
-    fields,
-    codec: auditFilterCodec,
+    codec,
     source: {
       namespace: orpcQuery.admin.auditLog.list,
       pageSize: PAGE_SIZE,

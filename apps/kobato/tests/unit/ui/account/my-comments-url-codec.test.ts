@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest'
 
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
-import { buildMyCommentFilterFields, myCommentFilterCodec } from '@/ui/account/filter-fields'
+import { buildMyCommentFilterCodec } from '@/ui/account/filter-fields'
 
-const codec = myCommentFilterCodec
+const codec = buildMyCommentFilterCodec([{ value: 'post:1', label: 'Post One' }], tZhCN)
+const bareCodec = buildMyCommentFilterCodec([], tZhCN)
 const urlCodec = codec.url!
-const fields = buildMyCommentFilterFields([{ value: 'post:1', label: 'Post One' }], tZhCN)
-const bareFields = buildMyCommentFilterFields([], tZhCN)
-const fromSearch = (search: string) => urlCodec.fromSearch(search, tZhCN, fields)
+const fromSearch = (search: string) => urlCodec.fromSearch(search, tZhCN)
 
 describe('my-comment codec fromSearch — exact param names', () => {
   it('parses status, entity and q into pills', () => {
@@ -30,7 +29,7 @@ describe('my-comment codec fromSearch — exact param names', () => {
   })
 
   it('falls back to the serialized entity value when the field options have no match', () => {
-    expect(urlCodec.fromSearch('?entity=post:9', tZhCN, bareFields)).toEqual([
+    expect(bareCodec.url!.fromSearch('?entity=post:9', tZhCN)).toEqual([
       { field: 'page', value: 'post:9', label: 'post:9' },
     ])
   })
@@ -80,9 +79,9 @@ describe('my-comment codec toSearch — exact param names', () => {
   })
 })
 
-describe('myCommentFilterCodec.toQuery — the my-comments query shape', () => {
+describe('buildMyCommentFilterCodec — the my-comments query shape', () => {
   it('derives status, entity and the trimmed q from the pills', () => {
-    expect(codec.toQuery(fromSearch('?status=pending&q=hello&entity=post:1'), fields)).toEqual({
+    expect(codec.toQuery(fromSearch('?status=pending&q=hello&entity=post:1'))).toEqual({
       status: 'pending',
       entity: 'post:1',
       q: 'hello',
@@ -90,7 +89,7 @@ describe('myCommentFilterCodec.toQuery — the my-comments query shape', () => {
   })
 
   it('stays empty when no pills are active', () => {
-    expect(codec.toQuery([], fields)).toEqual({})
+    expect(codec.toQuery([])).toEqual({})
   })
 
   it('drops an all status pill, a whitespace-only text pill and keeps the entity pill', () => {
@@ -99,6 +98,6 @@ describe('myCommentFilterCodec.toQuery — the my-comments query shape', () => {
       { field: 'page', value: 'post:1', label: 'Post One' },
       { field: 'text', value: JSON.stringify({ op: 'contains', value: '   ' }), label: '内容' },
     ]
-    expect(codec.toQuery(filters, fields)).toEqual({ entity: 'post:1' })
+    expect(codec.toQuery(filters)).toEqual({ entity: 'post:1' })
   })
 })

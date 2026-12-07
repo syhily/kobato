@@ -2,13 +2,12 @@ import type { AuditAction, AuditLogActorDto } from '@kobato/api/contracts/admin/
 import type { UiMessageId } from '@kobato/api/floor/i18n/messages/ui/en-US'
 import type { I18nValue } from '@kobato/sdk/document/I18nProvider'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { CalendarIcon, ListChecksIcon, NetworkIcon, SearchIcon, UserIcon } from 'lucide-react'
 
 import type { FilterFieldSpec, FilterOptionItem } from '@/ui/design/components/filter-bar/types'
 import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
-import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
+import { filtersToQuery } from '@/ui/design/lib/use-filter-pills'
 
 export type AuditLogFilterFieldKey = 'action' | 'resourceType' | 'actor' | 'ip' | 'date'
 
@@ -224,6 +223,13 @@ export function buildAuditFilterFields(
   ]
 }
 
-export const auditFilterCodec: ListFilterCodec<AuditLogFilterFieldKey, AuditFilterQuery> = {
-  toQuery: (filters, fields) => unsafeCast<AuditFilterQuery>(filtersToQueryRecord(filters, fields)),
+export function buildAuditFilterCodec(
+  actors: AuditLogActorDto[],
+  t: I18nValue['t'],
+): ListFilterCodec<AuditLogFilterFieldKey, AuditFilterQuery> {
+  const fields = buildAuditFilterFields(actors, t)
+  return {
+    fields,
+    toQuery: (filters) => filtersToQuery(filters, fields),
+  }
 }
