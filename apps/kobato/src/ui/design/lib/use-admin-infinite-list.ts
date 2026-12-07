@@ -8,7 +8,7 @@ import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { toastApiError } from '@/ui/design/lib/toast-api-error'
 import { useInfiniteScrollSentinel } from '@/ui/design/lib/use-infinite-scroll-sentinel'
 
-interface AdminListPageShape {
+export interface AdminListPageShape {
   hasMore: boolean
   total?: number
 }

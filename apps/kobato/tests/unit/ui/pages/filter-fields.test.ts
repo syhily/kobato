@@ -1,9 +1,11 @@
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { describe, expect, it } from 'vitest'
 
+import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import {
   buildPageFilterFields as buildPageFilterFieldsBase,
   deriveStatusFields,
+  pageFilterCodec,
   type PageFilterFieldKey,
 } from '@/ui/pages/filter-fields'
 
@@ -16,6 +18,24 @@ function fieldSpec(key: PageFilterFieldKey) {
   }
   return field
 }
+
+describe('ui/admin/pages/pageFilterCodec.toQuery — the typed list query', () => {
+  it('merges the active pills into the PagesFilterQuery', () => {
+    const pills: ActiveFilter<PageFilterFieldKey>[] = [
+      { field: 'status', value: 'draft', label: '草稿' },
+      { field: 'author', value: 'u-1', label: '雨帆' },
+    ]
+    expect(pageFilterCodec.toQuery(pills, fields)).toEqual({
+      deletedStatus: 'normal',
+      published: false,
+      authorId: 'u-1',
+    })
+  })
+
+  it('returns an empty query when no pills are active', () => {
+    expect(pageFilterCodec.toQuery([], fields)).toEqual({})
+  })
+})
 
 describe('ui/admin/pages/deriveStatusFields', () => {
   it('maps all to the normal (unfiltered) flags', () => {

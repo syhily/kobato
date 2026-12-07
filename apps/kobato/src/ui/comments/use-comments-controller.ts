@@ -4,15 +4,14 @@ import { idStr } from '@kobato/api/floor/utils/id'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useCallback, useState, type Dispatch } from 'react'
+import { useCallback, useState, type Dispatch, type FragmentInstance, type RefCallback } from 'react'
 
 import type { FilterPillsAction } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
-import { type CommentFilterFieldKey, type CommentsFilterQuery } from '@/ui/comments/filter-fields'
+import { type CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import { type ConfirmState } from '@/ui/design/components/ConfirmDialog'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
 
 export interface StatusCounts {
   all: number
@@ -21,10 +20,19 @@ export interface StatusCounts {
   deleteRequested: number
 }
 
-const PAGE_SIZE = 10
-
 export type AdminCommentsPage = Awaited<ReturnType<typeof orpc.admin.comments.loadAll>>
 export type AdminCommentsData = InfiniteData<AdminCommentsPage, number>
+
+export interface CommentList {
+  rows: AdminComment[]
+  total: number
+  firstPage: AdminCommentsPage | undefined
+  isLoading: boolean
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  sentinelRef: RefCallback<FragmentInstance>
+  patchPages: (patch: (data: AdminCommentsData) => AdminCommentsData) => void
+}
 
 const ZERO_STATUS_COUNTS: StatusCounts = { all: 0, pending: 0, approved: 0, deleteRequested: 0 }
 
@@ -125,35 +133,16 @@ export interface CommentActions extends CommentIntents {
 }
 
 export interface UseCommentsControllerOptions {
+  list: CommentList
   dispatch: Dispatch<FilterPillsAction<CommentFilterFieldKey>>
-  queryInput: CommentsFilterQuery
   intents: CommentIntents
 }
 
-export function useCommentsController({ dispatch, queryInput, intents }: UseCommentsControllerOptions) {
+export function useCommentsController({ list, dispatch, intents }: UseCommentsControllerOptions) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
 
-  const {
-    rows: comments,
-    total,
-    firstPage,
-    isLoading,
-    hasNextPage,
-    isFetchingNextPage,
-    sentinelRef,
-    patchPages,
-  } = useAdminInfiniteList({
-    namespace: orpcQuery.admin.comments.loadAll,
-    pageSize: PAGE_SIZE,
-    buildInput: (offset) => ({
-      offset,
-      limit: PAGE_SIZE,
-      ...queryInput,
-    }),
-    selectRows: (page) => page.comments,
-    noun: 'admin.list.noun.comments',
-  })
+  const { rows: comments, total, firstPage, isLoading, hasNextPage, isFetchingNextPage, sentinelRef, patchPages } = list
   const statusCounts = firstPage?.statusCounts ?? ZERO_STATUS_COUNTS
 
   const approveComment = useCallback(

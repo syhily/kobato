@@ -4,12 +4,15 @@ import { describe, expect, it } from 'vitest'
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 
 import {
+  buildCommentFilterFields,
+  commentFilterCodec,
   commentFiltersFromSearch,
   commentFiltersToSearch,
   parseCommentFiltersFromSearchParams,
   type CommentFilterFieldKey,
 } from '@/ui/comments/filter-fields'
 
+const fields = buildCommentFilterFields(tZhCN)
 const fromSearch = (search: string) => commentFiltersFromSearch(search, tZhCN)
 
 describe('commentFiltersFromSearch — exact param names', () => {
@@ -91,5 +94,44 @@ describe('parseCommentFiltersFromSearchParams', () => {
     expect(parseCommentFiltersFromSearchParams(new URLSearchParams('status=approved'), tZhCN)).toEqual([
       { field: 'status', value: 'approved', label: '已审核' },
     ])
+  })
+})
+
+describe('commentFilterCodec.toQuery — the typed list query', () => {
+  it('merges every active field’s toQuery patch', () => {
+    const filters: ActiveFilter<CommentFilterFieldKey>[] = [
+      { field: 'status', value: 'pending', label: '待审核' },
+      { field: 'page', value: 'page-1', label: 'Page' },
+      { field: 'author', value: 'user-42', label: 'Author' },
+      { field: 'text', value: JSON.stringify({ op: 'contains', value: 'foo' }), label: 'Text' },
+      { field: 'date', value: JSON.stringify({ date: '2024-03-15', op: 'is-greater' }), label: 'Date' },
+    ]
+
+    const expectedEnd = new Date('2024-03-15')
+    expectedEnd.setHours(23, 59, 59, 999)
+    expect(commentFilterCodec.toQuery(filters, fields)).toEqual({
+      status: 'pending',
+      pageKey: 'page-1',
+      userId: 'user-42',
+      q: 'foo',
+      match: 'contains',
+      createdAfter: expectedEnd.toISOString(),
+    })
+  })
+
+  it('contributes nothing for empty codec defaults (fresh instant-added pills)', () => {
+    const filters: ActiveFilter<CommentFilterFieldKey>[] = [
+      { field: 'text', value: JSON.stringify({ op: 'contains', value: '' }), label: '内容' },
+      { field: 'date', value: JSON.stringify({ date: '', op: 'is-or-less' }), label: '时间' },
+    ]
+    expect(commentFilterCodec.toQuery(filters, fields)).toEqual({})
+  })
+
+  it('returns the typed CommentsFilterQuery for a parsed search', () => {
+    expect(commentFilterCodec.toQuery(fromSearch('?status=approved&q=foo&match=does-not-contain'), fields)).toEqual({
+      status: 'approved',
+      q: 'foo',
+      match: 'does-not-contain',
+    })
   })
 })

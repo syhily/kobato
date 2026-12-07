@@ -6,16 +6,14 @@ import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/design/components/select'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
-import { buildPostFilterFields, postFiltersUrlCodec, type PostsFilterQuery } from '@/ui/posts/filter-fields'
+import { useListPage } from '@/ui/design/lib/use-list-page'
+import { buildPostFilterFields, postFilterCodec } from '@/ui/posts/filter-fields'
 import { PostRow } from '@/ui/posts/PostRow'
 
 const SORT_OPTIONS = [
@@ -48,28 +46,23 @@ export function PostsView() {
     [categoriesData, tagsData, usersData, t],
   )
 
-  const pills = useFilterPillsUrl({ fields, codec: postFiltersUrlCodec })
-
   const [sortBy, setSortBy] = useState<'publishedAt' | 'updatedAt'>('publishedAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
-    namespace: orpcQuery.admin.posts.list,
-    pageSize: PAGE_SIZE,
-    buildInput: (offset) => ({
-      ...pills.queryInput<PostsFilterQuery>(),
-      offset,
-      limit: PAGE_SIZE,
-      sortBy,
-      sortOrder,
-    }),
-    selectRows: (page) => page.posts,
-    noun: 'admin.list.noun.posts',
+  const { pills, headerFilters, list } = useListPage({
+    fields,
+    codec: postFilterCodec,
+    source: {
+      namespace: orpcQuery.admin.posts.list,
+      pageSize: PAGE_SIZE,
+      buildInput: (offset, query) => ({ ...query, offset, limit: PAGE_SIZE, sortBy, sortOrder }),
+      selectRows: (page) => page.posts,
+      noun: 'admin.list.noun.posts',
+    },
   })
+  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
 
   const sortValue = `${sortBy}-${sortOrder}`
-
-  const filterBar = <FilterPillBar {...pills.bar} />
 
   return (
     <>
@@ -80,7 +73,7 @@ export function PostsView() {
               {t('admin.posts.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
             </>
           }
-          filters={{ bar: filterBar, expanded: pills.hasFilters }}
+          filters={headerFilters}
         >
           <Select
             items={SORT_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelId) }))}

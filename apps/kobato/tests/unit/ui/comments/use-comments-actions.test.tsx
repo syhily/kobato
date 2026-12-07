@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { makeAdminComment } from '@kobato/api/tests/utils/catalog'
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { ORPCError } from '@orpc/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
@@ -14,11 +15,11 @@ import { MemoryRouter } from 'react-router'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
+const { buildCommentFilterFields, commentFilterCodec } = await import('@/ui/comments/filter-fields')
 import type { AdminCommentsPage, CommentIntents } from '@/ui/comments/use-comments-controller'
 
 const { useCommentsController } = await import('@/ui/comments/use-comments-controller')
-const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
+const { useListPage } = await import('@/ui/design/lib/use-list-page')
 
 const toastMock = vi.mocked(toast)
 
@@ -68,13 +69,23 @@ async function setupController(pageComments: AdminComment[], statusCounts?: Admi
   const intents = makeIntents()
   const view = renderHook(
     () => {
-      const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
+      const page = useListPage({
+        fields: COMMENT_FILTER_FIELDS,
+        codec: commentFilterCodec,
+        source: {
+          namespace: orpcQuery.admin.comments.loadAll,
+          pageSize: 10,
+          buildInput: (offset, query) => ({ offset, limit: 10, ...query }),
+          selectRows: (page) => page.comments,
+          noun: 'admin.list.noun.comments',
+        },
+      })
       const controller = useCommentsController({
-        dispatch: pills.dispatch,
-        queryInput: pills.queryInput(),
+        list: page.list,
+        dispatch: page.pills.dispatch,
         intents,
       })
-      return { ...controller, filters: pills.filters }
+      return { ...controller, filters: page.pills.filters }
     },
     { wrapper: makeWrapper() },
   )

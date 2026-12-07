@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { useQueries } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -129,24 +128,6 @@ export function useFilterPills<K extends string>({ fields, initial, value, onCha
     return out
   }, [searchFields, searchResults, debouncedInputs, filters])
 
-  // oxlint-disable-next-line typescript/no-unnecessary-type-parameters
-  const queryInput = useCallback(<TQuery extends object = Record<string, string>>(): TQuery => {
-    const out: Record<string, string> = {}
-    for (const filter of filters) {
-      const field = fields.find((f) => f.key === filter.field)
-      if (!field) {
-        continue
-      }
-      const patch = resolveFieldQueryPatch(field, filter.value)
-      for (const [key, patchValue] of Object.entries(patch)) {
-        if (patchValue !== undefined) {
-          out[key] = patchValue
-        }
-      }
-    }
-    return unsafeCast<TQuery>(out)
-  }, [fields, filters])
-
   const text = useCallback(
     (key: K): TextFilterValue => {
       const field = fields.find((f) => f.key === key)
@@ -186,7 +167,7 @@ export function useFilterPills<K extends string>({ fields, initial, value, onCha
     [fields, filters, search, dispatch],
   )
 
-  return { filters, hasFilters: filters.length > 0, dispatch, queryInput, text, dateSingle, dateRange, bar }
+  return { filters, hasFilters: filters.length > 0, dispatch, text, dateSingle, dateRange, bar }
 }
 
 function sameFilters<K extends string>(a: ActiveFilter<K>[] | undefined, b: ActiveFilter<K>[] | undefined): boolean {
@@ -205,6 +186,26 @@ function sameFilters<K extends string>(a: ActiveFilter<K>[] | undefined, b: Acti
       filter.label === other.label
     )
   })
+}
+
+export function filtersToQueryRecord<K extends string>(
+  filters: readonly ActiveFilter<K>[],
+  fields: readonly FilterFieldSpec<K>[],
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const filter of filters) {
+    const field = fields.find((f) => f.key === filter.field)
+    if (!field) {
+      continue
+    }
+    const patch = resolveFieldQueryPatch(field, filter.value)
+    for (const [key, patchValue] of Object.entries(patch)) {
+      if (patchValue !== undefined) {
+        out[key] = patchValue
+      }
+    }
+  }
+  return out
 }
 
 function resolveFieldQueryPatch<K extends string>(field: FilterFieldSpec<K>, raw: string): FilterQueryPatch {

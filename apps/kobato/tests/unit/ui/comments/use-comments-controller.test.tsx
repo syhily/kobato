@@ -8,12 +8,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook } from '@tests/utils/hook'
 import { describe, expect, it } from 'vitest'
 
-import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
-
 import {
-  type CommentFilterFieldKey,
   buildCommentFilterFields,
-  type CommentsFilterQuery,
+  commentFilterCodec,
   isTextFilterOperator,
   parseTextFilter,
   textFilterLabel as textFilterLabelBase,
@@ -29,7 +26,7 @@ import {
   type AdminCommentsPage,
 } from '@/ui/comments/use-comments-controller'
 import { type SingleDateFilterValue } from '@/ui/design/components/filter-bar/date-filter'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
+import { useListPage } from '@/ui/design/lib/use-list-page'
 
 const COMMENT_FILTER_FIELDS = buildCommentFilterFields(tZhCN)
 const textFilterLabel = (value: Parameters<typeof textFilterLabelBase>[0]) => textFilterLabelBase(value, tZhCN)
@@ -155,30 +152,44 @@ describe('ui/admin/comments/useCommentsController page patches', () => {
 })
 
 describe('ui/admin/comments/useCommentsController hook', () => {
+  function useCommentsPage() {
+    return useListPage({
+      fields: COMMENT_FILTER_FIELDS,
+      codec: commentFilterCodec,
+      source: {
+        namespace: orpcQuery.admin.comments.loadAll,
+        pageSize: 10,
+        buildInput: (offset, query) => ({ offset, limit: 10, ...query }),
+        selectRows: (page) => page.comments,
+        noun: 'admin.list.noun.comments',
+      },
+    })
+  }
+  type Page = ReturnType<typeof useCommentsPage>
+  type Controller = ReturnType<typeof useCommentsController>
+
   function renderController(
-    initial: ActiveFilter<CommentFilterFieldKey>[],
-    options: { actions?: Array<(r: { pills: Pills; controller: Controller }) => void> } = {},
+    initialPath: string,
+    options: { actions?: Array<(r: { page: Page; controller: Controller }) => void> } = {},
   ) {
     return renderHook(
       () => {
-        const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial })
+        const page = useCommentsPage()
         const controller = useCommentsController({
-          dispatch: pills.dispatch,
-          queryInput: pills.queryInput<CommentsFilterQuery>(),
+          list: page.list,
+          dispatch: page.pills.dispatch,
           intents,
         })
-        return { pills, controller }
+        return { page, controller }
       },
-      { wrapper: makeWrapper(), actions: options.actions },
+      { wrapper: makeWrapper(), actions: options.actions, initialPath },
     )
   }
-  type Pills = ReturnType<typeof useFilterPills<CommentFilterFieldKey>>
-  type Controller = ReturnType<typeof useCommentsController>
 
   it('starts with the provided filters and an empty pending list', () => {
-    const { pills, controller } = renderController([{ field: 'status', value: 'pending', label: '待审' }])
-    expect(pills.filters).toHaveLength(1)
-    expect(pills.queryInput<CommentsFilterQuery>().status).toBe('pending')
+    const { page, controller } = renderController('/comments?status=pending')
+    expect(page.pills.filters).toEqual([{ field: 'status', value: 'pending', label: '待审核' }])
+    expect(page.query.status).toBe('pending')
     expect(controller.comments).toEqual([])
     expect(controller.total).toBe(0)
     expect(controller.statusCounts).toEqual({ all: 0, pending: 0, approved: 0, deleteRequested: 0 })
@@ -187,37 +198,31 @@ describe('ui/admin/comments/useCommentsController hook', () => {
   })
 
   it('derives the page and author query input from the pills', () => {
-    const { pills } = renderController([
-      { field: 'page', value: 'page-1', label: 'Page' },
-      { field: 'author', value: 'user-42', label: 'Author' },
-    ])
-    expect(pills.queryInput<CommentsFilterQuery>()).toEqual({ pageKey: 'page-1', userId: 'user-42' })
+    const { page } = renderController('/comments?pageKey=page-1&userId=user-42')
+    expect(page.query).toEqual({ pageKey: 'page-1', userId: 'user-42' })
   })
 
   it('parses text and date filters through the typed accessors', () => {
     const text: TextFilterValue = { op: 'contains', value: 'hello' }
     const date: SingleDateFilterValue = { date: '2024-03-15', op: 'is-greater' }
-    const { pills } = renderController([
-      { field: 'text', value: JSON.stringify(text), label: 'Text' },
-      { field: 'date', value: JSON.stringify(date), label: 'Date' },
-    ])
-    expect(pills.text('text')).toEqual(text)
-    expect(pills.dateSingle('date')).toEqual(date)
+    const { page } = renderController('/comments?q=hello&date=2024-03-15&dateOp=is-greater')
+    expect(page.pills.text('text')).toEqual(text)
+    expect(page.pills.dateSingle('date')).toEqual(date)
     const expectedEnd = new Date('2024-03-15')
     expectedEnd.setHours(23, 59, 59, 999)
-    expect(pills.queryInput<CommentsFilterQuery>().createdAfter).toBe(expectedEnd.toISOString())
+    expect(page.query.createdAfter).toBe(expectedEnd.toISOString())
   })
 
   it('adds and replaces filters', () => {
-    const { pills } = renderController([], {
+    const { page } = renderController('/comments', {
       actions: [
-        (r) => r.pills.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审' }),
-        (r) => r.pills.dispatch({ type: 'addFilter', field: 'author', value: 'user-1', label: 'Author' }),
-        (r) => r.pills.dispatch({ type: 'addFilter', field: 'status', value: 'approved', label: '已通过' }),
+        (r) => r.page.pills.dispatch({ type: 'addFilter', field: 'status', value: 'pending', label: '待审' }),
+        (r) => r.page.pills.dispatch({ type: 'addFilter', field: 'author', value: 'user-1', label: 'Author' }),
+        (r) => r.page.pills.dispatch({ type: 'addFilter', field: 'status', value: 'approved', label: '已通过' }),
       ],
     })
-    expect(pills.filters).toHaveLength(2)
-    expect(pills.queryInput<CommentsFilterQuery>().status).toBe('approved')
+    expect(page.pills.filters).toHaveLength(2)
+    expect(page.query.status).toBe('approved')
   })
 
   it('invalidateList invalidates the cached loadAll pages for the active filter input', () => {
@@ -230,10 +235,10 @@ describe('ui/admin/comments/useCommentsController hook', () => {
     wrapper.queryClient.setQueryData(listKey, makeData(makePage([])))
     const controller = renderHook(
       () => {
-        const pills = useFilterPills({ fields: COMMENT_FILTER_FIELDS, initial: [] })
+        const page = useCommentsPage()
         return useCommentsController({
-          dispatch: pills.dispatch,
-          queryInput: pills.queryInput<CommentsFilterQuery>(),
+          list: page.list,
+          dispatch: page.pills.dispatch,
           intents,
         })
       },

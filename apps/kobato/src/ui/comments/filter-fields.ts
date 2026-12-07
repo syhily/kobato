@@ -8,7 +8,7 @@ import { CalendarIcon, FileTextIcon, ListChecksIcon, SearchIcon, UserIcon } from
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
 import type { I18nValue } from '@/ui/design/lib/I18nProvider'
-import type { FilterUrlCodec } from '@/ui/design/lib/use-filter-pills-url'
+import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import {
   DEFAULT_SINGLE_DATE_OPERATOR,
@@ -17,6 +17,7 @@ import {
   singleDateFilterLabel,
 } from '@/ui/design/components/filter-bar/date-filter'
 import { parseTextFilterValue, textFilterValueLabel } from '@/ui/design/components/filter-bar/text-filter'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type CommentFilterFieldKey = 'status' | 'page' | 'author' | 'text' | 'date'
 
@@ -245,7 +246,10 @@ export function commentFiltersToSearch(
   return serialized ? `?${serialized}` : ''
 }
 
-export const commentFiltersUrlCodec: FilterUrlCodec<CommentFilterFieldKey> = {
-  fromSearch: commentFiltersFromSearch,
-  toSearch: commentFiltersToSearch,
+export const commentFilterCodec: ListFilterCodec<CommentFilterFieldKey, CommentsFilterQuery> = {
+  toQuery: (filters, fields) => unsafeCast<CommentsFilterQuery>(filtersToQueryRecord(filters, fields)),
+  url: {
+    fromSearch: commentFiltersFromSearch,
+    toSearch: commentFiltersToSearch,
+  },
 }

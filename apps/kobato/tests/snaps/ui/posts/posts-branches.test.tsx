@@ -54,28 +54,43 @@ mocks.query = {
   refetch: vi.fn(),
 } satisfies QueryMockSlot
 
+const { FilterPillBar } = await import('@/ui/design/components/filter-bar/FilterPillBar')
 const { buildPostFilterFields } = await import('@/ui/posts/filter-fields')
-const filterPillsMod = await import('@/ui/design/lib/use-filter-pills')
-const filterPillsUrlMod = await import('@/ui/design/lib/use-filter-pills-url')
-vi.spyOn(filterPillsUrlMod, 'useFilterPillsUrl').mockImplementation(() =>
-  unsafeCast<ReturnType<typeof filterPillsMod.useFilterPills>>({
+const listPageMod = await import('@/ui/design/lib/use-list-page')
+const adminListMod = await import('@/ui/design/lib/use-admin-infinite-list')
+vi.spyOn(listPageMod, 'useListPage').mockImplementation((options: Parameters<typeof listPageMod.useListPage>[0]) => {
+  const { fields, codec, source } = options
+  const query = codec.toQuery(filters, fields)
+  const list = adminListMod.useAdminInfiniteList({
+    namespace: source.namespace,
+    pageSize: source.pageSize,
+    buildInput: (offset) => source.buildInput(offset, query),
+    selectRows: source.selectRows,
+    noun: source.noun,
+  })
+  const bar = {
+    fields: buildPostFilterFields(sources, tZhCN),
     filters,
-    hasFilters: filters.length > 0,
-    dispatch,
-    queryInput: () => ({}),
-    text: () => ({ op: 'contains', value: '' }),
-    dateSingle: () => null,
-    dateRange: () => null,
-    bar: {
-      fields: buildPostFilterFields(sources, tZhCN),
+    search: {},
+    onAddFilter: vi.fn(),
+    onRemoveFilter: vi.fn(),
+    onClearFilters: vi.fn(),
+  }
+  return unsafeCast<ReturnType<typeof listPageMod.useListPage>>({
+    pills: {
       filters,
-      search: {},
-      onAddFilter: vi.fn(),
-      onRemoveFilter: vi.fn(),
-      onClearFilters: vi.fn(),
+      hasFilters: filters.length > 0,
+      dispatch,
+      text: () => ({ op: 'contains', value: '' }),
+      dateSingle: () => null,
+      dateRange: () => null,
+      bar,
     },
-  }),
-)
+    query,
+    headerFilters: { bar: <FilterPillBar {...bar} />, expanded: filters.length > 0 },
+    list,
+  })
+})
 
 afterAll(() => {
   vi.restoreAllMocks()

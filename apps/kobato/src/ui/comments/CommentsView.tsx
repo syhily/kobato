@@ -1,30 +1,32 @@
 import type { AdminCommentWire as AdminComment } from '@kobato/api/contracts/admin/comments'
 
 import { idStr } from '@kobato/api/floor/utils/id'
+import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { AdminCommentRow } from '@/ui/comments/AdminCommentRow'
 import { EditCommentDialog } from '@/ui/comments/EditCommentDialog'
 import { EditUserDialog } from '@/ui/comments/EditUserDialog'
-import { buildCommentFilterFields, commentFiltersUrlCodec, type CommentsFilterQuery } from '@/ui/comments/filter-fields'
+import { buildCommentFilterFields, commentFilterCodec } from '@/ui/comments/filter-fields'
 import { ReplyCommentDialog } from '@/ui/comments/ReplyCommentDialog'
 import { useCommentsController } from '@/ui/comments/use-comments-controller'
 import { ConfirmDialog } from '@/ui/design/components/ConfirmDialog'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
-import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
+import { useListPage } from '@/ui/design/lib/use-list-page'
 
 export interface CommentsViewProps {
   currentUserName: string
   currentUserEmail: string
 }
+
+const PAGE_SIZE = 10
 
 export function CommentsView({ currentUserName, currentUserEmail }: CommentsViewProps) {
   const { t } = useI18n()
@@ -33,7 +35,17 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
   const [editUserTarget, setEditUserTarget] = useState<AdminComment | null>(null)
 
   const fields = useMemo(() => buildCommentFilterFields(t), [t])
-  const pills = useFilterPillsUrl({ fields, codec: commentFiltersUrlCodec })
+  const { pills, headerFilters, list } = useListPage({
+    fields,
+    codec: commentFilterCodec,
+    source: {
+      namespace: orpcQuery.admin.comments.loadAll,
+      pageSize: PAGE_SIZE,
+      buildInput: (offset, query) => ({ offset, limit: PAGE_SIZE, ...query }),
+      selectRows: (page) => page.comments,
+      noun: 'admin.list.noun.comments',
+    },
+  })
 
   const {
     comments,
@@ -47,8 +59,8 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
     updateCommentBody,
     invalidateList,
   } = useCommentsController({
+    list,
     dispatch: pills.dispatch,
-    queryInput: pills.queryInput<CommentsFilterQuery>(),
     intents: {
       edit: setEditTarget,
       reply: setReplyTarget,
@@ -58,15 +70,13 @@ export function CommentsView({ currentUserName, currentUserEmail }: CommentsView
 
   const parentLookup = useMemo(() => new Map(comments.map((c) => [idStr(c.id), c])), [comments])
 
-  const filterBar = <FilterPillBar {...pills.bar} />
-
   return (
     <>
       <AdminListPage>
         <AdminListPage.Header
           title={t('admin.comments.title')}
           description={t('admin.comments.description')}
-          filters={{ bar: filterBar, expanded: pills.hasFilters }}
+          filters={headerFilters}
         />
 
         <AdminListPage.Body>

@@ -6,13 +6,15 @@ import { tZhCN } from '@kobato/api/tests/utils/i18n'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { installStubKobato, type StubbedKobato } from '@tests/utils/stub-kobato'
+import { ListChecksIcon } from 'lucide-react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CommentFilterFieldKey } from '@/ui/comments/filter-fields'
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
+import type { FilterFieldSpec } from '@/ui/design/components/filter-bar/types'
 
 const { buildCommentFilterFields } = await import('@/ui/comments/filter-fields')
-const { useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
+const { filtersToQueryRecord, useFilterPills } = await import('@/ui/design/lib/use-filter-pills')
 
 type SearchInput = { key?: string; q?: string }
 
@@ -41,6 +43,31 @@ function makeWrapper() {
 function renderPills(options: Parameters<typeof useFilterPills<CommentFilterFieldKey>>[0]) {
   return renderHook(() => useFilterPills(options), { wrapper: makeWrapper() })
 }
+
+describe('filtersToQueryRecord', () => {
+  it('skips a filter whose field is absent from fields', () => {
+    const statusOnly = COMMENT_FILTER_FIELDS.filter((field) => field.key === 'status')
+    const filters: ActiveFilter<CommentFilterFieldKey>[] = [
+      { field: 'status', value: 'pending', label: '待审核' },
+      { field: 'page', value: 'page-1', label: 'Page' },
+    ]
+    expect(filtersToQueryRecord(filters, statusOnly)).toEqual({ status: 'pending' })
+  })
+
+  it('skips undefined patch values', () => {
+    const fields: FilterFieldSpec<'kept'>[] = [
+      {
+        key: 'kept',
+        label: 'Kept',
+        icon: ListChecksIcon,
+        kind: 'options',
+        options: [],
+        toQuery: (value) => ({ kept: value, dropped: undefined }),
+      },
+    ]
+    expect(filtersToQueryRecord([{ field: 'kept', value: 'x', label: 'X' }], fields)).toEqual({ kept: 'x' })
+  })
+})
 
 describe('useFilterPills — uncontrolled reducer', () => {
   it('adds, replaces (one pill per field), removes and clears filters', () => {
@@ -110,43 +137,6 @@ describe('useFilterPills — controlled mode', () => {
   })
 })
 
-describe('useFilterPills — queryInput merging', () => {
-  it('merges every active field’s toQuery patch', () => {
-    const { result } = renderPills({
-      fields: COMMENT_FILTER_FIELDS,
-      initial: [
-        { field: 'status', value: 'pending', label: '待审核' },
-        { field: 'page', value: 'page-1', label: 'Page' },
-        { field: 'author', value: 'user-42', label: 'Author' },
-        { field: 'text', value: JSON.stringify({ op: 'contains', value: 'foo' }), label: 'Text' },
-        { field: 'date', value: JSON.stringify({ date: '2024-03-15', op: 'is-greater' }), label: 'Date' },
-      ],
-    })
-
-    const expectedEnd = new Date('2024-03-15')
-    expectedEnd.setHours(23, 59, 59, 999)
-    expect(result.current.queryInput()).toEqual({
-      status: 'pending',
-      pageKey: 'page-1',
-      userId: 'user-42',
-      q: 'foo',
-      match: 'contains',
-      createdAfter: expectedEnd.toISOString(),
-    })
-  })
-
-  it('contributes nothing for empty codec defaults (fresh instant-added pills)', () => {
-    const { result } = renderPills({
-      fields: COMMENT_FILTER_FIELDS,
-      initial: [
-        { field: 'text', value: JSON.stringify({ op: 'contains', value: '' }), label: '内容' },
-        { field: 'date', value: JSON.stringify({ date: '', op: 'is-or-less' }), label: '时间' },
-      ],
-    })
-    expect(result.current.queryInput()).toEqual({})
-  })
-})
-
 describe('useFilterPills — codec fallbacks', () => {
   it('falls back to the editor default on malformed JSON and never throws', () => {
     const { result } = renderPills({
@@ -160,7 +150,6 @@ describe('useFilterPills — codec fallbacks', () => {
     expect(result.current.text('text')).toEqual({ op: 'contains', value: '' })
     expect(result.current.dateSingle('date')).toBeNull()
     expect(result.current.dateRange('date')).toBeNull()
-    expect(result.current.queryInput()).toEqual({})
   })
 
   it('returns the parsed codec values through the typed accessors', () => {

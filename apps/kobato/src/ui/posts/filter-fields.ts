@@ -6,9 +6,10 @@ import { FolderIcon, ListChecksIcon, TagsIcon, UserIcon } from 'lucide-react'
 import type { ActiveFilter } from '@/ui/design/components/filter-bar/filter-pills-reducer'
 import type { FilterFieldSpec, FilterQueryPatch } from '@/ui/design/components/filter-bar/types'
 import type { I18nValue } from '@/ui/design/lib/I18nProvider'
-import type { FilterUrlCodec } from '@/ui/design/lib/use-filter-pills-url'
+import type { ListFilterCodec } from '@/ui/design/lib/use-list-page'
 
 import { deriveStatusQueryFields } from '@/ui/design/components/filter-bar/status-fields'
+import { filtersToQueryRecord } from '@/ui/design/lib/use-filter-pills'
 
 export type PostFilterFieldKey = 'status' | 'category' | 'tag' | 'author'
 
@@ -96,6 +97,14 @@ export function buildPostFilterFields(
 
 const URL_FILTER_FIELDS = ['status', 'category', 'tag'] as const
 
+export const postFilterCodec: ListFilterCodec<PostFilterFieldKey, PostsFilterQuery> = {
+  toQuery: (filters, fields) => unsafeCast<PostsFilterQuery>(filtersToQueryRecord(filters, fields)),
+  url: {
+    fromSearch: postFiltersFromSearch,
+    toSearch: postFiltersToSearch,
+  },
+}
+
 export function postFiltersFromSearch(search: string, t: I18nValue['t']): ActiveFilter<PostFilterFieldKey>[] {
   const params = new URLSearchParams(search)
   const pills: ActiveFilter<PostFilterFieldKey>[] = []
@@ -146,9 +155,4 @@ export function postFiltersToSearch(filters: ActiveFilter<PostFilterFieldKey>[],
   }
   const serialized = params.toString()
   return serialized ? `?${serialized}` : ''
-}
-
-export const postFiltersUrlCodec: FilterUrlCodec<PostFilterFieldKey> = {
-  fromSearch: postFiltersFromSearch,
-  toSearch: postFiltersToSearch,
 }

@@ -8,15 +8,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { RotateCcwIcon, SearchIcon, SquarePenIcon, Trash2Icon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
-import { buildMyCommentFilterFields, buildMyCommentFilterUrlCodec, MY_STATUS_OPTIONS } from '@/ui/account/filter-fields'
+import { buildMyCommentFilterFields, myCommentFilterCodec } from '@/ui/account/filter-fields'
 import { MyEditCommentDialog } from '@/ui/account/MyEditCommentDialog'
-import { parseTextFilter } from '@/ui/comments/filter-fields'
 import { Avatar, AvatarFallback, AvatarImage } from '@/ui/design/components/avatar'
 import { Badge } from '@/ui/design/components/badge'
 import { Button } from '@/ui/design/components/button'
 import { CommentContentHtml } from '@/ui/design/components/CommentContentHtml'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
@@ -25,8 +23,7 @@ import { useSiteIdentity } from '@/ui/design/lib/blog-settings-context'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { onMutationError } from '@/ui/design/lib/toast-api-error'
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPillsUrl } from '@/ui/design/lib/use-filter-pills-url'
+import { useListPage } from '@/ui/design/lib/use-list-page'
 
 const ADMIN_DATE_FORMAT = 'yyyy-LL-dd HH:mm'
 
@@ -54,38 +51,19 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
   const queryClient = useQueryClient()
 
   const fields = useMemo(() => buildMyCommentFilterFields(entityOptions, t), [entityOptions, t])
-  const codec = useMemo(() => buildMyCommentFilterUrlCodec({ entityOptions }), [entityOptions])
-  const pills = useFilterPillsUrl({ fields, codec })
-
-  const activeStatusParam = pills.filters.find((filter) => filter.field === 'status')?.value
-  const activeStatus =
-    activeStatusParam === undefined
-      ? undefined
-      : MY_STATUS_OPTIONS.find((option) => option.value === activeStatusParam)?.value
-  const activeEntity = pills.filters.find((filter) => filter.field === 'page')?.value ?? null
-  const activeText = pills.filters.find((filter) => filter.field === 'text')
-  const q = activeText ? (parseTextFilter(activeText.value)?.value.trim() ?? '') : ''
-
-  const {
-    rows: items,
-    total,
-    isLoading,
-    hasNextPage,
-    isFetchingNextPage,
-    sentinelRef,
-  } = useAdminInfiniteList({
-    namespace: orpcQuery.account.comments.loadMine,
-    pageSize: PAGE_SIZE,
-    buildInput: (offset) => ({
-      offset,
-      limit: PAGE_SIZE,
-      ...(activeStatus ? { status: activeStatus } : {}),
-      ...(q ? { q } : {}),
-      ...(activeEntity ? { entity: activeEntity } : {}),
-    }),
-    selectRows: (page) => page.items,
-    noun: 'admin.list.noun.comments',
+  const { headerFilters, list } = useListPage({
+    fields,
+    codec: myCommentFilterCodec,
+    source: {
+      namespace: orpcQuery.account.comments.loadMine,
+      pageSize: PAGE_SIZE,
+      buildInput: (offset, query) => ({ offset, limit: PAGE_SIZE, ...query }),
+      selectRows: (page) => page.items,
+      noun: 'admin.list.noun.comments',
+    },
   })
+
+  const { rows: items, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
 
   const invalidateList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: orpcQuery.account.comments.loadMine.key() })
@@ -123,14 +101,12 @@ export function MyCommentsView({ entityOptions, currentUser }: MyCommentsViewPro
 
   const [editTarget, setEditTarget] = useState<MyCommentItem | null>(null)
 
-  const filterBar = <FilterPillBar {...pills.bar} />
-
   return (
     <AdminListPage>
       <AdminListPage.Header
         title={t('public.chrome.myComments')}
         description={t('admin.my.comments.description')}
-        filters={{ bar: filterBar, expanded: pills.hasFilters }}
+        filters={headerFilters}
       />
 
       <div className="flex items-center justify-between gap-3">

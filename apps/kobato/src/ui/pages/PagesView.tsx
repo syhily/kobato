@@ -6,15 +6,13 @@ import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
 import { ContentEntityRowsSkeleton } from '@/ui/design/components/list/ContentEntityRowsSkeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
-import { buildPageFilterFields, type PagesFilterQuery } from '@/ui/pages/filter-fields'
+import { useListPage } from '@/ui/design/lib/use-list-page'
+import { buildPageFilterFields, pageFilterCodec } from '@/ui/pages/filter-fields'
 import { PageRow } from '@/ui/pages/PageRow'
 
 const PAGE_SIZE = 10
@@ -27,17 +25,18 @@ export function PagesView() {
 
   const fields = useMemo(() => buildPageFilterFields(usersData?.users ?? [], t), [usersData, t])
 
-  const pills = useFilterPills({ fields })
-
-  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
-    namespace: orpcQuery.admin.pages.list,
-    pageSize: PAGE_SIZE,
-    buildInput: (offset) => ({ ...pills.queryInput<PagesFilterQuery>(), offset, limit: PAGE_SIZE }),
-    selectRows: (page) => page.pages,
-    noun: 'admin.list.noun.pages',
+  const { headerFilters, list } = useListPage({
+    fields,
+    codec: pageFilterCodec,
+    source: {
+      namespace: orpcQuery.admin.pages.list,
+      pageSize: PAGE_SIZE,
+      buildInput: (offset, query) => ({ ...query, offset, limit: PAGE_SIZE }),
+      selectRows: (page) => page.pages,
+      noun: 'admin.list.noun.pages',
+    },
   })
-
-  const filterBar = <FilterPillBar {...pills.bar} />
+  const { rows, total, isLoading, hasNextPage, isFetchingNextPage, sentinelRef } = list
 
   return (
     <>
@@ -48,7 +47,7 @@ export function PagesView() {
               {t('admin.pages.title')} <span className="text-sm font-normal text-muted-foreground">{total}</span>
             </>
           }
-          filters={{ bar: filterBar, expanded: pills.hasFilters }}
+          filters={headerFilters}
         >
           <Button type="button" size="sm" render={<Link to="/editor/page/new" />}>
             <PlusIcon data-icon />

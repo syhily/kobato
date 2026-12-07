@@ -5,6 +5,7 @@ import { type ActiveFilter } from '@/ui/design/components/filter-bar/filter-pill
 import {
   buildPostFilterFields as buildPostFilterFieldsBase,
   deriveStatusFields,
+  postFilterCodec,
   type PostFilterFieldKey,
   postFiltersFromSearch as postFiltersFromSearchBase,
   postFiltersToSearch,
@@ -85,6 +86,29 @@ describe('ui/admin/posts/buildPostFilterFields — toQuery projections', () => {
     const author = fieldSpec('author')
     expect(author.options).toEqual([{ value: 'u-1', label: '雨帆' }])
     expect(author.toQuery('u-1')).toEqual({ authorId: 'u-1' })
+  })
+})
+
+describe('ui/admin/posts/postFilterCodec.toQuery — the typed list query', () => {
+  it('merges the active pills into the PostsFilterQuery', () => {
+    const pills: ActiveFilter<PostFilterFieldKey>[] = [
+      { field: 'status', value: 'unlisted', label: '不列出' },
+      { field: 'category', value: 'c-1', label: '前端' },
+      { field: 'tag', value: 'react', label: 'react' },
+      { field: 'author', value: 'u-1', label: '雨帆' },
+    ]
+    expect(postFilterCodec.toQuery(pills, fields)).toEqual({
+      deletedStatus: 'normal',
+      published: true,
+      visible: false,
+      categoryId: 'c-1',
+      tag: 'react',
+      authorId: 'u-1',
+    })
+  })
+
+  it('returns an empty query when no pills are active', () => {
+    expect(postFilterCodec.toQuery([], fields)).toEqual({})
   })
 })
 

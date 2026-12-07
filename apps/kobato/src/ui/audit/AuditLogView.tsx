@@ -4,7 +4,7 @@ import { DownloadIcon, SearchIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { AuditLogRow } from '@/ui/audit/AuditLogRow'
-import { type AuditFilterQuery, buildAuditFilterFields } from '@/ui/audit/filter-fields'
+import { auditFilterCodec, buildAuditFilterFields } from '@/ui/audit/filter-fields'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +18,6 @@ import {
 import { Button } from '@/ui/design/components/button'
 import { Checkbox } from '@/ui/design/components/checkbox'
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/ui/design/components/empty'
-import { FilterPillBar } from '@/ui/design/components/filter-bar/FilterPillBar'
 import { AdminInfiniteListFooter } from '@/ui/design/components/list/AdminInfiniteListFooter'
 import { AdminInfiniteRows } from '@/ui/design/components/list/AdminInfiniteRows'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
@@ -26,8 +25,7 @@ import { Skeleton } from '@/ui/design/components/skeleton'
 import { useI18n } from '@/ui/design/lib/I18nProvider'
 import { skeletonKeys } from '@/ui/design/lib/skeleton-keys'
 import { toastApiError } from '@/ui/design/lib/toast-api-error'
-import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
-import { useFilterPills } from '@/ui/design/lib/use-filter-pills'
+import { useListPage } from '@/ui/design/lib/use-list-page'
 
 const PAGE_SIZE = 20
 
@@ -40,7 +38,6 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
   const actorsQuery = useQuery(orpcQuery.admin.auditLog.actors.queryOptions())
   const actors = useMemo(() => actorsQuery.data ?? [], [actorsQuery.data])
   const fields = useMemo(() => buildAuditFilterFields(actors, t), [actors, t])
-  const pills = useFilterPills({ fields })
 
   const actorsError = actorsQuery.error
   useEffect(() => {
@@ -52,26 +49,29 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
   const [exportOpen, setExportOpen] = useState(false)
   const [includeFullIp, setIncludeFullIp] = useState(false)
 
-  const { rows, isLoading, error, reset, hasNextPage, isFetchingNextPage, sentinelRef } = useAdminInfiniteList({
-    namespace: orpcQuery.admin.auditLog.list,
-    pageSize: PAGE_SIZE,
-    buildInput: (offset) => ({ offset, limit: PAGE_SIZE, ...pills.queryInput<AuditFilterQuery>() }),
-    selectRows: (page) => page.items,
+  const { query, headerFilters, list } = useListPage({
+    fields,
+    codec: auditFilterCodec,
+    source: {
+      namespace: orpcQuery.admin.auditLog.list,
+      pageSize: PAGE_SIZE,
+      buildInput: (offset, q) => ({ offset, limit: PAGE_SIZE, ...q }),
+      selectRows: (page) => page.items,
+    },
   })
+  const { rows, isLoading, error, reset, hasNextPage, isFetchingNextPage, sentinelRef } = list
 
   const exportMutation = useMutation(orpcQuery.admin.auditLog.exportCsv.mutationOptions())
 
-  const { queryInput } = pills
   const handleExport = useCallback(async () => {
     try {
-      const input = queryInput<AuditFilterQuery>()
       const result = await exportMutation.mutateAsync({
-        action: input.action,
-        resourceType: input.resourceType,
-        actorId: input.actorId,
-        ip: input.ip,
-        dateFrom: input.dateFrom,
-        dateTo: input.dateTo,
+        action: query.action,
+        resourceType: query.resourceType,
+        actorId: query.actorId,
+        ip: query.ip,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
         includeFullIp,
       })
 
@@ -88,16 +88,14 @@ export function AuditLogView({ retentionDays }: AuditLogViewProps) {
     } catch (error) {
       toastApiError(error, 'admin.toast.auditExportFailed', t)
     }
-  }, [queryInput, exportMutation, includeFullIp, t])
-
-  const filterBar = <FilterPillBar {...pills.bar} />
+  }, [query, exportMutation, includeFullIp, t])
 
   return (
     <AdminListPage>
       <AdminListPage.Header
         title={t('admin.audit.title')}
         description={t('admin.audit.description', { days: retentionDays })}
-        filters={{ bar: filterBar, expanded: pills.hasFilters }}
+        filters={headerFilters}
       >
         <Button
           type="button"
