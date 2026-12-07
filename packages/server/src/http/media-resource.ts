@@ -3,6 +3,7 @@ import type { StoredLocalObject } from '@kobato/server/domains/storage/local-obj
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
+import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { openStoredLocalObject } from '@kobato/server/domains/storage/local-object'
 
 export interface MediaRepresentation {
@@ -56,10 +57,6 @@ export function parseByteRange(
   return { start, end: Math.min(end, size - 1) }
 }
 
-export function mediaMatchesValidator(ifNoneMatch: string | undefined, etag: string): boolean {
-  return ifNoneMatch !== undefined && (ifNoneMatch === etag || ifNoneMatch === '*')
-}
-
 export type MediaFileAnswer =
   | { kind: 'not-modified'; answer: ResourceNotModified }
   | { kind: 'range-not-satisfiable'; answer: RangeNotSatisfiable }
@@ -73,7 +70,7 @@ export function mediaBodyAnswer(
   const cacheControl = `${representation.cacheControl}, no-transform`
   const varyFields: { vary?: string } = representation.vary === undefined ? {} : { vary: representation.vary }
   const varyHeader: Record<string, string> = representation.vary === undefined ? {} : { Vary: representation.vary }
-  if (mediaMatchesValidator(input.ifNoneMatch, body.etag)) {
+  if (etagHeaderMatches(input.ifNoneMatch, body.etag)) {
     return {
       kind: 'not-modified',
       answer: {

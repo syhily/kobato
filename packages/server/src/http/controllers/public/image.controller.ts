@@ -18,10 +18,11 @@ import { findCategoryBySlug } from '@kobato/server/domains/taxonomies/categories
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import '@kobato/server/render/warmup/content-cache'
 import { through } from '@kobato/server/infra/cache/registry'
-import { contentEtag, etagHeaderMatches } from '@kobato/server/infra/http/etag'
+import { contentEtag } from '@kobato/server/infra/http/etag'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { isValid, parse, format } from 'date-fns'
@@ -149,23 +150,18 @@ async function calendarAnswer(input: CalendarImageInput, context: HandlerContext
     () => renderCalendar(date, theme, localization.locale, settings),
   )
   const etag = contentEtag(buffer)
-  if (etagHeaderMatches(input.ifNoneMatch, etag)) {
-    return {
-      kind: 'not-modified',
+  return resourceAnswer(
+    {
+      ifNoneMatch: input.ifNoneMatch,
       etag,
+      body: () => new Blob([new Uint8Array(buffer)], { type: CALENDAR_CONTENT_TYPE }),
+    },
+    {
       contentType: CALENDAR_CONTENT_TYPE,
       cacheControl: CALENDAR_CACHE_CONTROL,
       contentLanguage: localization.locale,
-    }
-  }
-  return {
-    kind: 'ok',
-    body: new Blob([new Uint8Array(buffer)], { type: CALENDAR_CONTENT_TYPE }),
-    etag,
-    contentType: CALENDAR_CONTENT_TYPE,
-    cacheControl: CALENDAR_CACHE_CONTROL,
-    contentLanguage: localization.locale,
-  }
+    },
+  )
 }
 
 const imagesRateLimit = rateLimitByIp('images', 'resource')

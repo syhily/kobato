@@ -18,7 +18,7 @@ describe('contract: cache-control on derived assets', () => {
     expect(source).toContain("'public, no-cache'")
     expect(source).not.toContain('public, max-age=3600')
     expect(source).toContain('contentEtag')
-    expect(source).toContain('etagHeaderMatches')
+    expect(source).toContain('resourceAnswer')
   })
 
   it('avatar answers emit a cache-control header (not a cache-busting default)', () => {

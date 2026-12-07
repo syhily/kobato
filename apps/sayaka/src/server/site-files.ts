@@ -1,6 +1,7 @@
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
 import { createHash } from 'node:crypto'
 
 const ASSET_CACHE_CONTROL = 'public, max-age=3600, must-revalidate'
@@ -12,21 +13,6 @@ function contentEtag(content: string): string {
   const hash = createHash('sha1')
   hash.update(content)
   return `"${hash.digest('hex').slice(0, 32)}"`
-}
-
-function etagHeaderMatches(header: string | null | undefined, etag: string): boolean {
-  if (header === null || header === undefined) {
-    return false
-  }
-  const target = etag.startsWith('W/') ? etag.slice(2) : etag
-  return header.split(',').some((raw) => {
-    const candidate = raw.trim()
-    if (candidate === '*') {
-      return true
-    }
-    const comparable = candidate.startsWith('W/') ? candidate.slice(2) : candidate
-    return candidate !== '' && comparable === target
-  })
 }
 
 export function tagsRedirectResponse(): Response {

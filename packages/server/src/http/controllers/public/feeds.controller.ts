@@ -1,4 +1,3 @@
-import type { ResourceNotModified, ResourceOk } from '@kobato/api/contracts/primitives'
 import type { FeedOutput } from '@kobato/api/contracts/public/feeds'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
@@ -7,9 +6,10 @@ import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/c
 import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
 import { contentNotFound } from '@kobato/server/http/content-not-found'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
-import { contentEtag, etagHeaderMatches } from '@kobato/server/infra/http/etag'
+import { contentEtag } from '@kobato/server/infra/http/etag'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 
 const impl = implementPublic(feedsContract)
@@ -36,27 +36,6 @@ function cacheKeyFor(scope: FeedScope): string {
   return 'all'
 }
 
-function feedRepresentation(body: string, kind: keyof typeof CONTENT_TYPES, locale: string): ResourceOk {
-  return {
-    kind: 'ok',
-    body,
-    etag: contentEtag(body),
-    contentType: CONTENT_TYPES[kind],
-    cacheControl: FEED_CACHE_CONTROL,
-    contentLanguage: locale,
-  }
-}
-
-function notModified(answer: ResourceOk | ResourceNotModified): ResourceNotModified {
-  return {
-    kind: 'not-modified',
-    etag: answer.etag,
-    contentType: answer.contentType,
-    cacheControl: answer.cacheControl,
-    contentLanguage: answer.contentLanguage,
-  }
-}
-
 async function feedAnswer(
   context: HandlerContext,
   kind: keyof typeof CONTENT_TYPES,
@@ -76,11 +55,11 @@ async function feedAnswer(
     { scope: cacheKeyFor(scope), locale, version: APP_VERSION, settingsRevision: revisions.feed },
     () => generateFeeds(db, { ...scope, locale, settings }),
   )
-  const answer = feedRepresentation(kind === 'rss' ? feed.rss : feed.atom, kind, locale)
-  if (etagHeaderMatches(ifNoneMatch, answer.etag)) {
-    return notModified(answer)
-  }
-  return answer
+  const body = kind === 'rss' ? feed.rss : feed.atom
+  return resourceAnswer(
+    { ifNoneMatch, etag: contentEtag(body), body: () => body },
+    { contentType: CONTENT_TYPES[kind], cacheControl: FEED_CACHE_CONTROL, contentLanguage: locale },
+  )
 }
 
 const feedRateLimit = rateLimitByIp('feed', 'resource')

@@ -122,6 +122,29 @@ describe('mediaFileAnswer', () => {
     expect(answer.kind).toBe('not-modified')
   })
 
+  it('answers not-modified for a weak W/"…" If-None-Match tag', () => {
+    const answer = mediaFileAnswer(object(), input({ ifNoneMatch: `W/"${BODY.length}-${mtimeMs}"` }), REPRESENTATION)
+    expect(answer.kind).toBe('not-modified')
+  })
+
+  it('answers not-modified for a list of validators containing the etag', () => {
+    const answer = mediaFileAnswer(
+      object(),
+      input({ ifNoneMatch: `"other", "${BODY.length}-${mtimeMs}"` }),
+      REPRESENTATION,
+    )
+    expect(answer.kind).toBe('not-modified')
+  })
+
+  it('answers not-modified rather than a 206 when If-None-Match matches and a range is present', () => {
+    const answer = mediaFileAnswer(
+      object(),
+      input({ ifNoneMatch: `"${BODY.length}-${mtimeMs}"`, range: 'bytes=0-4' }),
+      REPRESENTATION,
+    )
+    expect(answer.kind).toBe('not-modified')
+  })
+
   it('ignores a non-matching If-None-Match and streams 200', async () => {
     const answer = mediaFileAnswer(object(), input({ ifNoneMatch: '"999-0"' }), REPRESENTATION)
     if (answer.kind !== 'stream') {

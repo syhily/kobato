@@ -3,7 +3,6 @@ import {
   type DetailEtagInput,
   type RepresentationFingerprint,
   contentEtag,
-  etagHeaderMatches,
   listingEtag,
   listingCalendarDay,
   listingRepresentation,
@@ -295,23 +294,5 @@ describe('server/infra/http/etag — contentEtag', () => {
     expect(contentEtag('<rss>same</rss>')).toBe(tag)
     expect(contentEtag(Buffer.from('<rss>same</rss>'))).toBe(tag)
     expect(contentEtag('<rss>other</rss>')).not.toBe(tag)
-  })
-})
-
-describe('server/infra/http/etag — etagHeaderMatches', () => {
-  const tag = contentEtag('body')
-
-  it('matches an exact tag and a comma-separated list', () => {
-    expect(etagHeaderMatches(tag, tag)).toBe(true)
-    expect(etagHeaderMatches(`"other", ${tag}`, tag)).toBe(true)
-    expect(etagHeaderMatches(`"other"`, tag)).toBe(false)
-    expect(etagHeaderMatches(null, tag)).toBe(false)
-    expect(etagHeaderMatches('', tag)).toBe(false)
-  })
-
-  it('accepts the wildcard and performs the weak comparison RFC 9110 specifies', () => {
-    expect(etagHeaderMatches('*', tag)).toBe(true)
-    expect(etagHeaderMatches(`W/${tag}`, tag)).toBe(true)
-    expect(etagHeaderMatches(tag, `W/${tag}`)).toBe(true)
   })
 })
