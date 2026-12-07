@@ -1,6 +1,7 @@
 import type { FeedOutput } from '@kobato/api/contracts/public/feeds'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { feedsContract } from '@kobato/api/rpc/public/feeds'
 import { resolveCategoryBySlugOrName } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { resolveTagBySlugOrName } from '@kobato/server/domains/taxonomies/tags/service'
@@ -9,7 +10,6 @@ import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import { through } from '@kobato/server/infra/cache/registry'
-import { contentEtag } from '@kobato/server/infra/http/etag'
 import { generateFeeds } from '@kobato/server/render/feed/generator'
 
 const impl = implementPublic(feedsContract)
@@ -57,7 +57,7 @@ async function feedAnswer(
   )
   const body = kind === 'rss' ? feed.rss : feed.atom
   return resourceAnswer(
-    { ifNoneMatch, etag: contentEtag(body), body: () => body },
+    { ifNoneMatch, etag: await contentEtag(body), body: () => body },
     { contentType: CONTENT_TYPES[kind], cacheControl: FEED_CACHE_CONTROL, contentLanguage: locale },
   )
 }

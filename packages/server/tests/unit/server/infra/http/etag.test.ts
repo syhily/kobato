@@ -2,7 +2,6 @@ import { representationRevisionsFor } from '@kobato/server/floor/settings/repres
 import {
   type DetailEtagInput,
   type RepresentationFingerprint,
-  contentEtag,
   listingEtag,
   listingCalendarDay,
   listingRepresentation,
@@ -284,15 +283,5 @@ describe('server/infra/http/etag — listing calendar day', () => {
     } finally {
       vi.useRealTimers()
     }
-  })
-})
-
-describe('server/infra/http/etag — contentEtag', () => {
-  it('is a strong tag over the exact bytes and is stable for the same bytes', () => {
-    const tag = contentEtag('<rss>same</rss>')
-    expect(tag).toMatch(/^"[0-9a-f]{32}"$/)
-    expect(contentEtag('<rss>same</rss>')).toBe(tag)
-    expect(contentEtag(Buffer.from('<rss>same</rss>'))).toBe(tag)
-    expect(contentEtag('<rss>other</rss>')).not.toBe(tag)
   })
 })

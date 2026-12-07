@@ -1,16 +1,15 @@
-import type { MediaResourceOutput, RangeNotSatisfiable, ResourceNotModified } from '@kobato/api/contracts/primitives'
+import type {
+  MediaResourceOutput,
+  RangeNotSatisfiable,
+  ResourceNotModified,
+  ResourceRepresentation,
+} from '@kobato/api/contracts/primitives'
 import type { StoredLocalObject } from '@kobato/server/domains/storage/local-object'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { RESOURCE_STREAM_HEADER } from '@kobato/api/client/resource-stream'
-import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
+import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
 import { openStoredLocalObject } from '@kobato/server/domains/storage/local-object'
-
-export interface MediaRepresentation {
-  contentType: string
-  cacheControl: string
-  vary?: string
-}
 
 export interface MediaFileHeadersInput {
   ifNoneMatch: string | undefined
@@ -58,30 +57,21 @@ export function parseByteRange(
 }
 
 export type MediaFileAnswer =
-  | { kind: 'not-modified'; answer: ResourceNotModified }
-  | { kind: 'range-not-satisfiable'; answer: RangeNotSatisfiable }
+  | { kind: ResourceNotModified['kind']; answer: ResourceNotModified }
+  | { kind: RangeNotSatisfiable['kind']; answer: RangeNotSatisfiable }
   | { kind: 'stream'; output: ReadableStream<Uint8Array>; status: number; headers: Record<string, string> }
 
 export function mediaBodyAnswer(
   body: MediaBody,
   input: MediaFileHeadersInput,
-  representation: MediaRepresentation,
+  representation: ResourceRepresentation,
 ): MediaFileAnswer {
   const cacheControl = `${representation.cacheControl}, no-transform`
   const varyFields: { vary?: string } = representation.vary === undefined ? {} : { vary: representation.vary }
   const varyHeader: Record<string, string> = representation.vary === undefined ? {} : { Vary: representation.vary }
-  if (etagHeaderMatches(input.ifNoneMatch, body.etag)) {
-    return {
-      kind: 'not-modified',
-      answer: {
-        kind: 'not-modified',
-        etag: body.etag,
-        contentType: representation.contentType,
-        cacheControl,
-        contentLanguage: null,
-        ...varyFields,
-      },
-    }
+  const notModified = notModifiedVerdict(input.ifNoneMatch, body.etag, { ...representation, cacheControl })
+  if (notModified !== null) {
+    return { kind: notModified.kind, answer: notModified }
   }
   const baseHeaders: Record<string, string> = {
     'Content-Type': representation.contentType,
@@ -101,7 +91,7 @@ export function mediaBodyAnswer(
         contentRange: `bytes */${body.size}`,
         contentType: representation.contentType,
         cacheControl,
-        contentLanguage: null,
+        contentLanguage: representation.contentLanguage,
         ...varyFields,
       },
     }
@@ -130,7 +120,7 @@ export function mediaBodyAnswer(
 export function mediaFileAnswer(
   object: StoredLocalObject,
   input: MediaFileHeadersInput,
-  representation: MediaRepresentation,
+  representation: ResourceRepresentation,
 ): MediaFileAnswer {
   return mediaBodyAnswer(
     { size: object.size, etag: object.etag, open: (start, end) => openStoredLocalObject(object.absPath, start, end) },

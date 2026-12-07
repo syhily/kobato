@@ -54,6 +54,7 @@ const embedded = impl.embedded.handler(async ({ input, context }): Promise<Embed
       {
         contentType: contentTypeForKey(storageKey),
         cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL,
+        contentLanguage: null,
       },
     ),
   )

@@ -18,6 +18,7 @@ export type ImageResolveThumbhashOutput = z.output<typeof imageResolveThumbhashO
 export const ogImageInputSchema = z.object({
   slug: z.string().trim().max(2000),
   category: z.boolean().optional(),
+  ifNoneMatch: z.string().trim().optional(),
 })
 export type OgImageInput = z.input<typeof ogImageInputSchema>
 
@@ -29,7 +30,7 @@ export const calendarImageInputSchema = z.object({
 })
 export type CalendarImageInput = z.input<typeof calendarImageInputSchema>
 
-export const ogImageOutputSchema = z.union([resourceRedirectSchema, resourceBinaryOkSchema])
+export const ogImageOutputSchema = z.union([resourceRedirectSchema, resourceNotModifiedSchema, resourceBinaryOkSchema])
 export type OgImageOutput = z.output<typeof ogImageOutputSchema>
 
 export const calendarImageOutputSchema = z.union([resourceNotModifiedSchema, resourceBinaryOkSchema])

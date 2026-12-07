@@ -139,9 +139,3 @@ function listingInstant(payload: unknown): Date {
 export function listingCalendarDay(payload: unknown, localization: AppLocalization): string {
   return formatLocalDate(listingInstant(payload), 'yyyy-MM-dd', localization)
 }
-
-export function contentEtag(content: string | Uint8Array): string {
-  const hash = createHash('sha1')
-  hash.update(content)
-  return `"${hash.digest('hex').slice(0, 32)}"`
-}

@@ -3,6 +3,7 @@ import type { AvatarImageInput, AvatarImageOutput } from '@kobato/api/contracts/
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { avatarImageUrl } from '@kobato/api/floor/assets/avatar'
+import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { avatarContract } from '@kobato/api/rpc/public/avatar'
 import {
   defaultAvatarPath,
@@ -11,11 +12,18 @@ import {
   serveAvatar,
 } from '@kobato/server/domains/comments/services/avatar'
 import { implementPublic, localizedOrpcError, rateLimitByIp, resourceRateLimit } from '@kobato/server/http/orpc-base'
+import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
 
 const impl = implementPublic(avatarContract)
 
 const AVATAR_CACHE_CONTROL = 'public, max-age=604800'
+
+export const AVATAR_REPRESENTATION = {
+  contentType: 'image/png',
+  cacheControl: AVATAR_CACHE_CONTROL,
+  contentLanguage: null,
+} as const
 
 const AVATAR_IP_RATE_BUCKET = { windowSeconds: 60, maxAttempts: 3000 }
 const AVATAR_RATE_BUCKET = { windowSeconds: 1, maxAttempts: 5 }
@@ -41,13 +49,14 @@ async function avatarImageAnswer(input: AvatarImageInput, context: HandlerContex
   if (avatar.kind === 'redirect') {
     return avatarRedirect()
   }
-  return {
-    kind: 'ok',
-    body: new Blob([new Uint8Array(avatar.buffer)], { type: 'image/png' }),
-    contentType: 'image/png',
-    cacheControl: AVATAR_CACHE_CONTROL,
-    contentLanguage: null,
-  }
+  return resourceAnswer(
+    {
+      ifNoneMatch: input.ifNoneMatch,
+      etag: await contentEtag(avatar.buffer),
+      body: () => new Blob([new Uint8Array(avatar.buffer)], { type: AVATAR_REPRESENTATION.contentType }),
+    },
+    AVATAR_REPRESENTATION,
+  )
 }
 
 const image = impl.image

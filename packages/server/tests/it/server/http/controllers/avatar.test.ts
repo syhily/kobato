@@ -3,6 +3,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
+import { Buffer } from 'node:buffer'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { avatarRouter } = await import('@kobato/server/http/controllers/public/avatar.controller')
@@ -49,7 +50,7 @@ describe('avatarRouter.image', () => {
     setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
   })
 
-  const callImage = (input: { hash: string; size?: string }, clientAddress?: string) =>
+  const callImage = (input: { hash: string; size?: string; ifNoneMatch?: string }, clientAddress?: string) =>
     call(avatarRouter.image, input, {
       context: makePublicCtx({ db, ...(clientAddress === undefined ? {} : { clientAddress }) }),
     })
@@ -100,6 +101,53 @@ describe('avatarRouter.image', () => {
       serve.mockClear()
       await callImage({ hash: 'abc' })
       expect(serve).toHaveBeenCalledWith(expect.anything(), 'abc', 128)
+    } finally {
+      serve.mockRestore()
+    }
+  })
+
+  it('answers a rendered PNG with the avatar profile and a strong content etag', async () => {
+    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const serve = vi.spyOn(sizeSpy, 'serveAvatar')
+    serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) })
+    try {
+      const answer = await callImage({ hash: 'abcdef0123456789' })
+      expect(answer).toMatchObject({
+        kind: 'ok',
+        contentType: 'image/png',
+        cacheControl: 'public, max-age=604800',
+        contentLanguage: null,
+      })
+      if (answer.kind !== 'ok') {
+        throw new Error('expected an ok answer')
+      }
+      expect(answer.etag).toMatch(/^"[0-9a-f]{32}"$/)
+      const bytes = new Uint8Array(await answer.body.arrayBuffer())
+      expect(Array.from(bytes)).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    } finally {
+      serve.mockRestore()
+    }
+  })
+
+  it('answers not-modified for a matching If-None-Match and re-serves the PNG otherwise', async () => {
+    const sizeSpy = await import('@kobato/server/domains/comments/services/avatar')
+    const serve = vi.spyOn(sizeSpy, 'serveAvatar')
+    serve.mockResolvedValue({ kind: 'png', buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47]) })
+    try {
+      const first = await callImage({ hash: 'abcdef0123456789' })
+      if (first.kind !== 'ok') {
+        throw new Error('expected an ok answer')
+      }
+      const cached = await callImage({ hash: 'abcdef0123456789', ifNoneMatch: first.etag })
+      expect(cached).toEqual({
+        kind: 'not-modified',
+        etag: first.etag,
+        contentType: 'image/png',
+        cacheControl: 'public, max-age=604800',
+        contentLanguage: null,
+      })
+      const stale = await callImage({ hash: 'abcdef0123456789', ifNoneMatch: '"stale"' })
+      expect(stale.kind).toBe('ok')
     } finally {
       serve.mockRestore()
     }

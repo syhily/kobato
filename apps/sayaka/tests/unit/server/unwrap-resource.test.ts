@@ -106,6 +106,25 @@ describe('unwrapResource — envelope answers win over a stale capture', () => {
     expect(takeStream).not.toHaveBeenCalled()
   })
 
+  it('relays a not-modified envelope that varies, without a route profile', async () => {
+    const response = await unwrapResource(
+      Promise.resolve({
+        kind: 'not-modified',
+        etag: '"ab554873464b79043dc5fa009ad77f8b"',
+        contentType: 'application/json; charset=utf-8',
+        cacheControl: 'public, no-cache',
+        contentLanguage: 'zh-CN',
+        vary: 'Accept',
+      }),
+    )
+    expect(response.status).toBe(304)
+    expect(response.headers.get('Vary')).toBe('Accept')
+    expect(response.headers.get('ETag')).toBe('"ab554873464b79043dc5fa009ad77f8b"')
+    expect(response.headers.get('Content-Language')).toBe('zh-CN')
+    expect(response.headers.get('X-Content-Type-Options')).toBeNull()
+    await expect(response.text()).resolves.toBe('')
+  })
+
   it('relays a redirect envelope even when a captured stream is still held for the procedure', async () => {
     const response = await unwrapResource(
       Promise.resolve({

@@ -1,11 +1,11 @@
-import type { ResourceProfile } from '@kobato/server/http/pipelines/resource-read'
+import type { ResourceRepresentation } from '@kobato/api/contracts/primitives'
 
 import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { describe, expect, it, vi } from 'vitest'
 
 const ETAG = '"0a1b2c3d4e5f6071"'
 const OTHER_ETAG = '"7c1d0e9a4b8f2356"'
-const PROFILE: ResourceProfile = {
+const PROFILE: ResourceRepresentation = {
   contentType: 'application/xml; charset=utf-8',
   cacheControl: 'public, no-cache',
   contentLanguage: 'zh-CN',
@@ -41,6 +41,18 @@ describe('resource read runner — not-modified verdict', () => {
 
     expect(body).not.toHaveBeenCalled()
   })
+
+  it('vary passes through to the not-modified answer', () => {
+    const verdict = resourceAnswer(
+      { ifNoneMatch: ETAG, etag: ETAG, body: () => 'payload' },
+      {
+        ...PROFILE,
+        vary: 'Accept',
+      },
+    )
+
+    expect(verdict).toMatchObject({ kind: 'not-modified', vary: 'Accept' })
+  })
 })
 
 describe('resource read runner — ok verdict', () => {
@@ -62,5 +74,17 @@ describe('resource read runner — ok verdict', () => {
     expect(different.kind).toBe('ok')
     expect(missingBody).toHaveBeenCalledTimes(1)
     expect(differentBody).toHaveBeenCalledTimes(1)
+  })
+
+  it('vary passes through to the ok answer', () => {
+    const verdict = resourceAnswer(
+      { ifNoneMatch: undefined, etag: ETAG, body: () => 'payload' },
+      {
+        ...PROFILE,
+        vary: 'Accept',
+      },
+    )
+
+    expect(verdict).toMatchObject({ kind: 'ok', vary: 'Accept' })
   })
 })

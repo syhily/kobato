@@ -1,19 +1,18 @@
+import type { ResourceRepresentation } from '@kobato/api/contracts/primitives'
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
-import { etagHeaderMatches } from '@kobato/api/floor/utils/etag'
-import { createHash } from 'node:crypto'
+import { PUBLIC_REVALIDATED_CACHE_CONTROL } from '@kobato/api/floor/utils/cache-control'
+import { contentEtag } from '@kobato/api/floor/utils/etag'
+import { notModifiedVerdict } from '@kobato/api/floor/utils/resource-verdict'
 
-const ASSET_CACHE_CONTROL = 'public, max-age=3600, must-revalidate'
+import { unwrapResource } from '@/server/unwrap'
+
 const MANIFEST_CACHE_CONTROL = 'public, no-cache'
 const REDIRECT_CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800, immutable'
 const DEFAULT_MANIFEST_NAME = 'Site'
-
-function contentEtag(content: string): string {
-  const hash = createHash('sha1')
-  hash.update(content)
-  return `"${hash.digest('hex').slice(0, 32)}"`
-}
+const MANIFEST_CONTENT_TYPE = 'application/json; charset=utf-8'
+const ROBOTS_CONTENT_TYPE = 'text/plain; charset=utf-8'
 
 export function tagsRedirectResponse(): Response {
   return new Response(null, {
@@ -38,7 +37,7 @@ export function searchRedirectResponse(query: string | undefined): Response {
   })
 }
 
-export function robotsTxtResponse(bundle: BlogSettingsBundle | null): Response {
+export async function robotsTxtResponse(bundle: BlogSettingsBundle | null): Promise<Response> {
   const custom = bundle?.assets?.branding?.robotsTxt
   let body: string
   if (typeof custom === 'string' && custom.length > 0) {
@@ -47,20 +46,22 @@ export function robotsTxtResponse(bundle: BlogSettingsBundle | null): Response {
     const website = bundle?.siteIdentity?.website ?? ''
     body = website ? `User-agent: *\nAllow: /\nSitemap: ${website}/sitemap.xml` : 'User-agent: *\nAllow: /\n'
   }
-  return new Response(body, {
-    status: 200,
-    headers: {
-      'Cache-Control': ASSET_CACHE_CONTROL,
-      'Content-Type': 'text/plain; charset=utf-8',
-    },
-  })
+  return unwrapResource(
+    Promise.resolve({
+      kind: 'ok',
+      body,
+      contentType: ROBOTS_CONTENT_TYPE,
+      cacheControl: PUBLIC_REVALIDATED_CACHE_CONTROL,
+      contentLanguage: null,
+    }),
+  )
 }
 
-export function manifestResponse(
+export async function manifestResponse(
   bundle: BlogSettingsBundle | null,
   locale: string,
   ifNoneMatch: string | undefined,
-): Response {
+): Promise<Response> {
   const siteIdentity = bundle?.siteIdentity
   const name = siteIdentity?.title || DEFAULT_MANIFEST_NAME
   const branding = bundle?.assets?.branding
@@ -84,25 +85,15 @@ export function manifestResponse(
     theme_color: '#ffffff',
     background_color: '#ffffff',
   })
-  const etag = contentEtag(body)
-  if (etagHeaderMatches(ifNoneMatch, etag)) {
-    return new Response(null, {
-      status: 304,
-      headers: {
-        'Cache-Control': MANIFEST_CACHE_CONTROL,
-        'Content-Language': locale,
-        'Content-Type': 'application/json; charset=utf-8',
-        ETag: etag,
-      },
-    })
+  const representation: ResourceRepresentation = {
+    contentType: MANIFEST_CONTENT_TYPE,
+    cacheControl: MANIFEST_CACHE_CONTROL,
+    contentLanguage: locale,
   }
-  return new Response(body, {
-    status: 200,
-    headers: {
-      'Cache-Control': MANIFEST_CACHE_CONTROL,
-      'Content-Language': locale,
-      'Content-Type': 'application/json; charset=utf-8',
-      ETag: etag,
-    },
-  })
+  const etag = await contentEtag(body)
+  return unwrapResource(
+    Promise.resolve(
+      notModifiedVerdict(ifNoneMatch, etag, representation) ?? { kind: 'ok', ...representation, etag, body },
+    ),
+  )
 }

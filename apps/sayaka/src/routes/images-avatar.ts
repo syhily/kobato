@@ -14,6 +14,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
       ctx.client.public.avatar.image({
         hash: filename.slice(0, -'.png'.length),
         size: new URL(request.url).searchParams.get('s') ?? undefined,
+        ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
       }),
     ),
     { profile: 'binary' },

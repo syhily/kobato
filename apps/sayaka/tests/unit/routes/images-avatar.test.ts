@@ -6,6 +6,10 @@ import { describe, expect, it } from 'vitest'
 
 import { loader as avatarLoader } from '@/routes/images-avatar'
 
+function lowercasedHeaders(response: Response): Record<string, string> {
+  return Object.fromEntries([...response.headers].map(([name, value]) => [name.toLowerCase(), value]))
+}
+
 describe('avatar image resource route', () => {
   it('relays the ok envelope with the weekly cache profile and no Content-Language', async () => {
     const stub = createStubKobato({
@@ -24,7 +28,7 @@ describe('avatar image resource route', () => {
     })
     const response = await avatarLoader(unsafeCast<never>(args))
     expect(stubCallsFor(stub, 'public.avatar.image')).toEqual([
-      { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: '256' } },
+      { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: '256', ifNoneMatch: undefined } },
     ])
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toBe('image/png')
@@ -50,11 +54,45 @@ describe('avatar image resource route', () => {
     })
     const response = await avatarLoader(unsafeCast<never>(args))
     expect(stubCallsFor(stub, 'public.avatar.image')).toEqual([
-      { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: undefined } },
+      { path: 'public.avatar.image', input: { hash: 'abcdef0123456789', size: undefined, ifNoneMatch: undefined } },
     ])
     expect(response.status).toBe(302)
     expect(response.headers.get('Location')).toBe('/images/default-avatar.png')
     expect(response.headers.get('Cache-Control')).toBeNull()
+  })
+
+  it('forwards the inbound if-none-match and answers a body-less 304', async () => {
+    const etag = '"ab554873464b79043dc5fa009ad77f8b"'
+    const stub = createStubKobato({
+      'public.avatar.image': () => ({
+        kind: 'not-modified',
+        etag,
+        contentType: 'image/png',
+        cacheControl: 'public, max-age=604800',
+        contentLanguage: null,
+      }),
+    })
+    const { args } = makeSayakaLoaderArgs({
+      stub,
+      request: new Request('http://localhost/images/avatar/abcdef0123456789.png?s=256', {
+        headers: { 'If-None-Match': `W/${etag}` },
+      }),
+      params: { filename: 'abcdef0123456789.png' },
+    })
+    const response = await avatarLoader(unsafeCast<never>(args))
+    expect(stubCallsFor(stub, 'public.avatar.image')[0]?.input).toMatchObject({
+      hash: 'abcdef0123456789',
+      size: '256',
+      ifNoneMatch: `W/${etag}`,
+    })
+    expect(response.status).toBe(304)
+    expect(lowercasedHeaders(response)).toEqual({
+      'cache-control': 'public, max-age=604800',
+      'content-type': 'image/png',
+      etag,
+      'x-content-type-options': 'nosniff',
+    })
+    await expect(response.text()).resolves.toBe('')
   })
 
   it('answers 404 for a non-png filename and for a procedure NOT_FOUND', async () => {

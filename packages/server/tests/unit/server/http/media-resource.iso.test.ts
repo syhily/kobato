@@ -7,7 +7,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-const REPRESENTATION = { contentType: 'text/plain; charset=utf-8', cacheControl: 'public, max-age=31536000, immutable' }
+const REPRESENTATION = {
+  contentType: 'text/plain; charset=utf-8',
+  cacheControl: 'public, max-age=31536000, immutable',
+  contentLanguage: null,
+}
 const WIRE_CACHE_CONTROL = `${REPRESENTATION.cacheControl}, no-transform`
 
 describe('parseByteRange', () => {
@@ -103,7 +107,7 @@ describe('mediaFileAnswer', () => {
     expect(await readBody(answer)).toBe(BODY)
   })
 
-  it('answers not-modified when If-None-Match equals the etag', () => {
+  it('answers not-modified for a matching If-None-Match with the media envelope', () => {
     const answer = mediaFileAnswer(object(), input({ ifNoneMatch: `"${BODY.length}-${mtimeMs}"` }), REPRESENTATION)
     expect(answer).toEqual({
       kind: 'not-modified',
@@ -115,25 +119,6 @@ describe('mediaFileAnswer', () => {
         contentLanguage: null,
       },
     })
-  })
-
-  it('answers not-modified when If-None-Match is *', () => {
-    const answer = mediaFileAnswer(object(), input({ ifNoneMatch: '*' }), REPRESENTATION)
-    expect(answer.kind).toBe('not-modified')
-  })
-
-  it('answers not-modified for a weak W/"…" If-None-Match tag', () => {
-    const answer = mediaFileAnswer(object(), input({ ifNoneMatch: `W/"${BODY.length}-${mtimeMs}"` }), REPRESENTATION)
-    expect(answer.kind).toBe('not-modified')
-  })
-
-  it('answers not-modified for a list of validators containing the etag', () => {
-    const answer = mediaFileAnswer(
-      object(),
-      input({ ifNoneMatch: `"other", "${BODY.length}-${mtimeMs}"` }),
-      REPRESENTATION,
-    )
-    expect(answer.kind).toBe('not-modified')
   })
 
   it('answers not-modified rather than a 206 when If-None-Match matches and a range is present', () => {
@@ -231,6 +216,7 @@ describe('mediaBodyAnswer', () => {
   const REPRESENTATION = {
     contentType: 'image/webp',
     cacheControl: 'public, max-age=31536000, immutable',
+    contentLanguage: null,
     vary: 'Accept',
   }
   const answer = (overrides: { ifNoneMatch?: string; range?: string } = {}) =>
@@ -294,6 +280,7 @@ describe('mediaBodyAnswer', () => {
       {
         contentType: 'image/jpeg',
         cacheControl: 'public, max-age=31536000, immutable',
+        contentLanguage: null,
       },
     )
     if (result.kind !== 'stream') {

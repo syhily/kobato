@@ -91,6 +91,9 @@ describe('robots.txt route — the settings bundle is the only input', () => {
   it('serves the bare allow-all body when no website is configured', async () => {
     const response = await invokeSiteFile(robotsLoader, '/robots.txt', {})
     expect(await response.text()).toBe('User-agent: *\nAllow: /\n')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600, must-revalidate')
+    expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
+    expect(response.headers.get('ETag')).toBeNull()
   })
 
   it('serves the custom robots.txt verbatim when branding overrides it', async () => {
@@ -98,6 +101,9 @@ describe('robots.txt route — the settings bundle is the only input', () => {
       assets: { branding: { robotsTxt: 'User-agent: GPTBot\nDisallow: /' } },
     })
     expect(await response.text()).toBe('User-agent: GPTBot\nDisallow: /')
+    expect(response.headers.get('Cache-Control')).toBe('public, max-age=3600, must-revalidate')
+    expect(response.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
+    expect(response.headers.get('ETag')).toBeNull()
   })
 
   it('waits for the shared bootstrap (one procedure call per document request)', async () => {

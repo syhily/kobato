@@ -8,6 +8,7 @@ import type {
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
 import { brandingVersionSuffix } from '@kobato/api/floor/settings/presentation'
+import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { joinUrl } from '@kobato/api/floor/utils/urls'
 import { imagesContract } from '@kobato/api/rpc/public/images'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
@@ -22,7 +23,6 @@ import { resourceAnswer } from '@kobato/server/http/pipelines/resource-read'
 import { APP_VERSION } from '@kobato/server/infra/app-identity'
 import '@kobato/server/render/warmup/content-cache'
 import { through } from '@kobato/server/infra/cache/registry'
-import { contentEtag } from '@kobato/server/infra/http/etag'
 import { renderCalendar } from '@kobato/server/render/calendar/render'
 import { drawOpenGraph } from '@kobato/server/render/og/render'
 import { isValid, parse, format } from 'date-fns'
@@ -32,6 +32,12 @@ const impl = implementPublic(imagesContract)
 const OG_CACHE_CONTROL = 'public, max-age=3600'
 const CALENDAR_CACHE_CONTROL = 'public, no-cache'
 const CALENDAR_CONTENT_TYPE = 'image/png'
+
+export const OG_REPRESENTATION = {
+  contentType: 'image/png',
+  cacheControl: OG_CACHE_CONTROL,
+  contentLanguage: null,
+} as const
 
 const CALENDAR_TIME_REGEX = /^\d{4}$/
 const MIN_CALENDAR_YEAR = 1970
@@ -86,13 +92,14 @@ async function ogAnswer(input: OgImageInput, context: HandlerContext): Promise<O
     },
     () => drawOpenGraph({ title: entity.title, summary, cover: entity.cover }, settings),
   )
-  return {
-    kind: 'ok',
-    body: new Blob([new Uint8Array(buffer)], { type: 'image/png' }),
-    contentType: 'image/png',
-    cacheControl: OG_CACHE_CONTROL,
-    contentLanguage: null,
-  }
+  return resourceAnswer(
+    {
+      ifNoneMatch: input.ifNoneMatch,
+      etag: await contentEtag(buffer),
+      body: () => new Blob([new Uint8Array(buffer)], { type: OG_REPRESENTATION.contentType }),
+    },
+    OG_REPRESENTATION,
+  )
 }
 
 const postOgAdapter: OgAdapter = {
@@ -149,7 +156,7 @@ async function calendarAnswer(input: CalendarImageInput, context: HandlerContext
     },
     () => renderCalendar(date, theme, localization.locale, settings),
   )
-  const etag = contentEtag(buffer)
+  const etag = await contentEtag(buffer)
   return resourceAnswer(
     {
       ifNoneMatch: input.ifNoneMatch,

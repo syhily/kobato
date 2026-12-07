@@ -3,7 +3,8 @@ import type { KobatoResourceStream } from '@kobato/api/client/resource-stream'
 import type {
   MediaResourceOutput,
   ResourceBinaryOk,
-  ResourceOutput,
+  ResourceNotModified,
+  ResourceOk,
   ResourceRedirect,
 } from '@kobato/api/contracts/primitives'
 import type { DetailPageComments } from '@kobato/api/contracts/public/comments'
@@ -192,7 +193,12 @@ function streamResponse(captured: KobatoResourceStream): Response {
   return new Response(captured.body, { status: captured.status, headers: captured.headers })
 }
 
-export type ResourceAnswer = ResourceOutput | MediaResourceOutput | ResourceBinaryOk | ResourceRedirect
+export type ResourceAnswer =
+  | ResourceNotModified
+  | (Omit<ResourceOk, 'etag'> & { etag?: string })
+  | MediaResourceOutput
+  | ResourceBinaryOk
+  | ResourceRedirect
 
 export async function unwrapResource(
   promise: Promise<ResourceAnswer>,

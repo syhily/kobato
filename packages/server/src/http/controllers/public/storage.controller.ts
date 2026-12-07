@@ -1,6 +1,7 @@
 import type { StorageObjectOutput } from '@kobato/api/contracts/public/storage'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { contentEtag } from '@kobato/api/floor/utils/etag'
 import { storageContract } from '@kobato/api/rpc/public/storage'
 import { resolveImageVariant } from '@kobato/server/domains/storage/image-variant'
 import { lookupStoredLocalObject } from '@kobato/server/domains/storage/local-object'
@@ -15,7 +16,6 @@ import {
 } from '@kobato/server/http/media-resource'
 import { implementPublic, localizedOrpcError, localizedOrpcErrorDescriptor } from '@kobato/server/http/orpc-base'
 import { descriptorFor } from '@kobato/server/infra/http/errors'
-import { contentEtag } from '@kobato/server/infra/http/etag'
 import { DEFAULT_PUBLIC_CACHE_CONTROL, contentTypeForKey } from '@kobato/server/infra/storage/key-policy'
 
 const impl = implementPublic(storageContract)
@@ -73,7 +73,11 @@ const object = impl.object.handler(async ({ input, context }): Promise<StorageOb
   }
 
   const headers = { ifNoneMatch: input.ifNoneMatch, range: input.range }
-  const original = { contentType: contentTypeForKey(key), cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL }
+  const original = {
+    contentType: contentTypeForKey(key),
+    cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL,
+    contentLanguage: null,
+  }
   const transform = parseTransformRequest(input.search ?? '')
   if (transform === null) {
     return mediaAnswerOutput(context, mediaFileAnswer(lookup, headers, original))
@@ -91,9 +95,10 @@ const object = impl.object.handler(async ({ input, context }): Promise<StorageOb
   }
   return mediaAnswerOutput(
     context,
-    mediaBodyAnswer(mediaBufferBody(resolution.buffer, contentEtag(resolution.buffer)), headers, {
+    mediaBodyAnswer(mediaBufferBody(resolution.buffer, await contentEtag(resolution.buffer)), headers, {
       contentType: resolution.contentType,
       cacheControl: DEFAULT_PUBLIC_CACHE_CONTROL,
+      contentLanguage: null,
       vary: 'Accept',
     }),
   )

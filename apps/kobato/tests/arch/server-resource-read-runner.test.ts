@@ -3,14 +3,10 @@ import { describe, expect, it } from 'vitest'
 
 const SRC = 'packages/server/src'
 const NOT_MODIFIED = /['"]not-modified['"]/
-const ANSWERS = [
-  'packages/server/src/http/media-resource.ts',
-  'packages/server/src/http/pipelines/public-read.ts',
-  'packages/server/src/http/pipelines/resource-read.ts',
-]
+const ANSWERS = ['packages/server/src/http/pipelines/public-read.ts']
 
 describe('conditional resource read verdicts', () => {
-  it('only the two shared runners and the media answer write a not-modified payload under src/', () => {
+  it('only the content read runner writes a not-modified payload under src/', () => {
     const sites = walkFiles(SRC, { extensions: ['.ts'] }).filter((file) => NOT_MODIFIED.test(readSource(file)))
     expect(
       sites,

@@ -181,7 +181,7 @@ interface BinaryOk {
 type OgAnswer = OgImageOutput
 type CalendarAnswer = CalendarImageOutput
 
-async function callOg(input: { slug: string; category?: boolean }): Promise<OgAnswer> {
+async function callOg(input: { slug: string; category?: boolean; ifNoneMatch?: string }): Promise<OgAnswer> {
   const ctx = makePublicCtx({ db })
   return unsafeCast<OgAnswer>(await call(imageRouter.og, input, { context: ctx }))
 }
@@ -211,10 +211,37 @@ describe('imageRouter.og', () => {
     expect(answer.contentType).toBe('image/png')
     expect(answer.cacheControl).toBe('public, max-age=3600')
     expect(answer.contentLanguage).toBeNull()
-    expect(answer.etag).toBeUndefined()
+    expect(answer.etag).toMatch(/^"[0-9a-f]{32}"$/)
     expect(answer.body).toBeInstanceOf(Blob)
     const bytes = new Uint8Array(await answer.body.arrayBuffer())
     expect(Array.from(bytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
+  })
+
+  it('answers not-modified with the og profile for a matching If-None-Match', async () => {
+    await seedLivePost('og-post')
+    const first = await callOg({ slug: 'og-post' })
+    if (first.kind !== 'ok') {
+      throw new Error('expected an ok answer')
+    }
+    const cached = await callOg({ slug: 'og-post', ifNoneMatch: first.etag })
+    expect(cached).toEqual({
+      kind: 'not-modified',
+      etag: first.etag,
+      contentType: 'image/png',
+      cacheControl: 'public, max-age=3600',
+      contentLanguage: null,
+    })
+  })
+
+  it('re-renders the PNG when the If-None-Match names another representation', async () => {
+    await seedLivePost('og-post')
+    const answer = await callOg({ slug: 'og-post', ifNoneMatch: '"stale"' })
+    expect(answer.kind).toBe('ok')
+    if (answer.kind !== 'ok') {
+      throw new Error('expected an ok answer')
+    }
+    const bytes = new Uint8Array(await answer.body.arrayBuffer())
+    expect(bytes.length).toBeGreaterThan(0)
   })
 
   it('renders a page OG image when no post matches', async () => {
