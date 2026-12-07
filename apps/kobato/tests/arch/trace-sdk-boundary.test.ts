@@ -2,7 +2,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { expectLivePaths, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
-import { importDeclarations } from '@tests/arch/repo-imports'
+import { importDeclarations, isHoistedImport } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const model = createWorkspaceModel(REPO_ROOT)
@@ -113,20 +113,20 @@ describe('trace SDK source boundary', () => {
 
   it('reaches the trace runtime only through the observability domain dynamic import', () => {
     const offenders: string[] = []
-    const staticFrom = /import\s+(?:type\s+)?[^'"]*?from\s+['"]([^'"]*infra\/trace\/runtime)['"]/g
-    const sideEffect = /import\s+['"]([^'"]*infra\/trace\/runtime)['"]/g
-    const dynamic = /import\s*\(\s*['"]([^'"]*infra\/trace\/runtime)['"]\s*\)/g
+    const runtimeSpecifier = /infra\/trace\/runtime$/
 
     for (const rel of collectSourceFiles()) {
-      const source = readRaw(rel)
-      for (const pattern of [staticFrom, sideEffect]) {
-        for (const match of source.matchAll(pattern)) {
-          offenders.push(`${rel} statically imports ${match[1]}`)
+      const source = readSource(rel)
+      for (const occurrence of importDeclarations(source)) {
+        if (!runtimeSpecifier.test(occurrence.specifier)) {
+          continue
         }
-      }
-      for (const match of source.matchAll(dynamic)) {
-        if (rel !== 'packages/server/src/domains/observability/runtime-manager.ts') {
-          offenders.push(`${rel} dynamically imports ${match[1]}`)
+        if (occurrence.kind === 'dynamic') {
+          if (rel !== 'packages/server/src/domains/observability/runtime-manager.ts') {
+            offenders.push(`${rel} dynamically imports ${occurrence.specifier}`)
+          }
+        } else if (isHoistedImport(occurrence)) {
+          offenders.push(`${rel} statically imports ${occurrence.specifier}`)
         }
       }
     }
@@ -197,14 +197,15 @@ describe('trace SDK source boundary', () => {
     const logsRuntimeSpecifier = /(?:^|\/)logs-runtime(?:\.ts)?$/
     for (const rel of collectSourceFiles()) {
       const source = readSource(rel)
-      for (const specifier of valueImportSpecifiers(source)) {
-        if (logsRuntimeSpecifier.test(specifier) && rel !== 'packages/server/src/infra/trace/runtime.ts') {
-          offenders.push(`${rel} imports ${specifier}`)
+      for (const occurrence of importDeclarations(source)) {
+        if (!logsRuntimeSpecifier.test(occurrence.specifier)) {
+          continue
         }
-      }
-
-      for (const match of source.matchAll(/import\s*\(\s*['"]([^'"]*(?:^|\/)logs-runtime(?:\.ts)?)['"]\s*\)/g)) {
-        offenders.push(`${rel} dynamically imports ${match[1]}`)
+        if (occurrence.kind === 'dynamic') {
+          offenders.push(`${rel} dynamically imports ${occurrence.specifier}`)
+        } else if (occurrence.value && rel !== 'packages/server/src/infra/trace/runtime.ts') {
+          offenders.push(`${rel} imports ${occurrence.specifier}`)
+        }
       }
     }
 

@@ -2,31 +2,12 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
 import { stripComments } from '@tests/arch/repo-comments'
 import { listDirectories, readRaw, readSource, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path/posix'
 import { describe, expect, it } from 'vitest'
 
 const LIST_ITEM_NAME = /^(?:type\s+)?(\w+)(?:\s+as\s+(\w+))?$/
-
-function importedNamesOf(source: string): Set<string> {
-  const names = new Set<string>()
-  for (const match of source.matchAll(
-    /import\s+(?:type\s+)?(?:(\w+)\s*,\s*)?(?:\*\s+as\s+(\w+)|\{([^{}]*)\}|(\w+))\s*from\s*['"][^'"]*['"]/g,
-  )) {
-    for (const name of [match[1], match[2], match[4]]) {
-      if (name) {
-        names.add(name)
-      }
-    }
-    for (const item of match[3]?.split(',') ?? []) {
-      const parsed = LIST_ITEM_NAME.exec(item.trim())
-      if (parsed) {
-        names.add(parsed[2] ?? parsed[1])
-      }
-    }
-  }
-  return names
-}
 
 const UI_ROOT = 'apps/kobato/src/ui'
 
@@ -288,7 +269,7 @@ describe('structure conventions', () => {
         offenders.push(`${rel} — re-export with a \`from\` clause`)
         continue
       }
-      const imported = importedNamesOf(source)
+      const imported = new Set(importDeclarations(source).flatMap((occurrence) => occurrence.bindings))
       for (const match of source.matchAll(/\bexport\s+(?:type\s+)?\{([^{};]*)\}(?!\s*from)/g)) {
         for (const item of match[1].split(',')) {
           const parsed = LIST_ITEM_NAME.exec(item.trim())

@@ -2,10 +2,8 @@ import { uiMessagesForScope } from '@kobato/api/floor/i18n/catalog'
 import { PUBLIC_MESSAGE_PREFIXES, isPublicMessageKey } from '@kobato/api/floor/i18n/catalog-scope'
 import { SUPPORTED_LOCALES } from '@kobato/api/floor/i18n/locales'
 import { uiMessagesEnUS } from '@kobato/api/floor/i18n/messages/ui/en-US'
-import { REPO_ROOT } from '@kobato/test/repo-root'
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
-import { resolveWorkspaceSpecifier } from '@tests/arch/workspace-specifier'
-import { join, relative } from 'node:path'
+import { importClosure, resolveImport } from '@tests/arch/workspace-specifier'
 import { describe, expect, it } from 'vitest'
 
 const APP_ENTRY = 'apps/sayaka/src/root.tsx'
@@ -26,55 +24,21 @@ const DECLARED_WORKSPACE_KEYS: Record<string, readonly string[]> = {
 
 const CATALOG_KEYS = new Set(Object.keys(uiMessagesEnUS))
 
-function valueSpecifiers(source: string): string[] {
-  const specifiers: string[] = []
-  const fromRegex =
-    /import\s+(type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s+as\s+[\w$]+)?(?:[\w$]+)?\s*from\s*['"]([^'"]+)['"]/g
-  for (const match of source.matchAll(fromRegex)) {
-    if (match[1] === undefined) {
-      specifiers.push(match[2]!)
-    }
-  }
-  for (const match of source.matchAll(/import\s*['"]([^'"]+)['"]/g)) {
-    specifiers.push(match[1]!)
-  }
-  for (const match of source.matchAll(/import\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) {
-    specifiers.push(match[1]!)
-  }
-  return specifiers
-}
-
-function resolveSpecifier(fromFile: string, specifier: string): string | null {
-  if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
-    return null
-  }
-  const resolved = resolveWorkspaceSpecifier(join(REPO_ROOT, fromFile), specifier)
-  return resolved === null ? null : relative(REPO_ROOT, resolved).replaceAll('\\', '/')
-}
-
-function collectPublicGraph(): Map<string, string> {
-  const entries: string[] = [APP_ENTRY]
-  for (const dir of PUBLIC_ENTRY_DIRS) {
-    entries.push(...walkFiles(dir, { extensions: SCANNED_EXTENSIONS }))
-  }
-
-  const reached = new Map<string, string>()
-  const queue = [...entries]
-  while (queue.length > 0) {
-    const rel = queue.pop()!
-    if (reached.has(rel) || SERVER_ONLY_PREFIXES.some((prefix) => rel.startsWith(prefix))) {
-      continue
-    }
-    const source = readRaw(rel)
-    reached.set(rel, source)
-    for (const specifier of valueSpecifiers(source)) {
-      const resolved = resolveSpecifier(rel, specifier)
-      if (resolved !== null && !reached.has(resolved)) {
-        queue.push(resolved)
+function collectPublicGraph(): ReadonlyMap<string, string> {
+  const entries = [APP_ENTRY, ...PUBLIC_ENTRY_DIRS.flatMap((dir) => walkFiles(dir, { extensions: SCANNED_EXTENSIONS }))]
+  return importClosure(entries, {
+    follow: (occurrence) => occurrence.value,
+    resolve: (fromFile, specifier) => {
+      if (specifier === '@kobato/server' || specifier.startsWith('@kobato/server/')) {
+        return null
       }
-    }
-  }
-  return reached
+      const resolved = resolveImport(fromFile, specifier)
+      if (resolved === null || SERVER_ONLY_PREFIXES.some((prefix) => resolved.startsWith(prefix))) {
+        return null
+      }
+      return resolved
+    },
+  })
 }
 
 function referencedMessageKeys(source: string): string[] {

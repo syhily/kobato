@@ -1,11 +1,25 @@
 import { stripComments } from '@tests/arch/repo-comments'
-import { importDeclarations, importSpecifiers } from '@tests/arch/repo-imports'
+import { importDeclarations, importSpecifiers, isHoistedImport } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 describe('repo-imports', () => {
   it('keeps an import whose line carries a // or a block comment inside a string', () => {
     expect(importSpecifiers(stripComments("const u = 'a//b'; import 'p'"))).toEqual(['p'])
     expect(importSpecifiers(stripComments("const v = 'x/*y*/z'; import 'q'"))).toEqual(['q'])
+  })
+
+  it('marks static, side-effect and re-export forms as hoisted and the rest as body-evaluated', () => {
+    const hoisted = (source: string): boolean[] =>
+      importDeclarations(source).map((occurrence) => isHoistedImport(occurrence))
+    expect(hoisted("import { a } from 'static'\nimport 'side-effect'\nexport * from 'star-export'")).toEqual([
+      true,
+      true,
+      true,
+    ])
+    expect(hoisted("import type { t } from 'typed'")).toEqual([true])
+    expect(
+      hoisted("const load = () => import('dynamic')\nvi.mock('mocked', factory)\nvi.doUnmock('unmocked')"),
+    ).toEqual([false, false, false])
   })
 
   it('extracts static, dynamic, vi.mock, and side-effect import specifiers, and none from comments', () => {
@@ -71,7 +85,7 @@ describe('importDeclarations', () => {
     ])
   })
 
-  it('reports kind for every import form including the vitest mock calls', () => {
+  it('reports kind for every import form including the vitest mock and unmock calls', () => {
     const source = [
       "import binding from 'static-default'",
       "import { named } from 'static-named'",
@@ -101,8 +115,8 @@ describe('importDeclarations', () => {
       're-export-type-star re-export',
       'mocked mock',
       'do-mocked mock',
-      'unmocked mock',
-      'do-unmocked mock',
+      'unmocked unmock',
+      'do-unmocked unmock',
     ])
   })
 
@@ -151,8 +165,8 @@ describe('importDeclarations', () => {
     expect(forms('vi.mock("double", () => ({}))')).toEqual(['double mock'])
     expect(forms('vi.mock(`backtick`, () => ({}))')).toEqual(['backtick mock'])
     expect(forms("vi.doMock('do-mocked', () => ({}))")).toEqual(['do-mocked mock'])
-    expect(forms("vi.unmock('unmocked')")).toEqual(['unmocked mock'])
-    expect(forms("vi.doUnmock('do-unmocked')")).toEqual(['do-unmocked mock'])
+    expect(forms("vi.unmock('unmocked')")).toEqual(['unmocked unmock'])
+    expect(forms("vi.doUnmock('do-unmocked')")).toEqual(['do-unmocked unmock'])
     expect(forms("vi.mock(import('wrapped'), () => ({}))")).toEqual(['wrapped mock', 'wrapped dynamic'])
     expect(forms("vi.mock(await import('awaited'), () => ({}))")).toEqual(['awaited mock', 'awaited dynamic'])
   })
@@ -184,7 +198,7 @@ describe('importDeclarations', () => {
 
   it('accepts whitespace and newlines between vi and the mock method', () => {
     expect(forms(['vi', "  .mock('spread', factory)"].join('\n'))).toEqual(['spread mock'])
-    expect(forms('vi .unmock("spaced")')).toEqual(['spaced mock'])
+    expect(forms('vi .unmock("spaced")')).toEqual(['spaced unmock'])
   })
 
   it('reports a multi-line mock call', () => {

@@ -1,15 +1,14 @@
 import { expectLivePaths, readRaw, walkFiles } from '@tests/arch/repo-files'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { describe, expect, it } from 'vitest'
 
 const SCAN_TREES = ['apps/kobato/tests/unit', 'apps/kobato/tests/snaps'] as const
 
-const CLIENT_SPECIFIER = /(['"`])@kobato\/sdk\/browser\/client\1/
-const ORPC_QUERY_MOCK =
-  /vi\.(?:do[mM]|m)ock\(\s*(?:(?:await\s+)?import\(\s*)?(['"`])@kobato\/sdk\/browser\/orpc-query\1/
+const CLIENT_SPECIFIER = '@kobato/sdk/browser/client'
+const ORPC_QUERY_SPECIFIER = '@kobato/sdk/browser/orpc-query'
+const SETTINGS_MUTATION_SPECIFIER = '@/ui/settings/use-settings-mutation'
 const QUOTED_ORPC_QUERY_ACCESSOR = /(['"`])orpcQuery\1/
 const ORPC_QUERY_PROPERTY_KEY = /\borpcQuery\s*:/
-const SETTINGS_MUTATION_MOCK =
-  /vi\.(?:do[mM]|m)ock\(\s*(?:(?:await\s+)?import\(\s*)?(['"`])@\/ui\/settings\/use-settings-mutation\1/
 const QUOTED_SETTINGS_MUTATION_ACCESSOR = /(['"`])useSettingsMutation\1/
 const SETTINGS_MUTATION_PROPERTY_KEY = /\buseSettingsMutation\s*:/
 const TEST_EXTENSIONS: readonly string[] = ['.test.ts', '.test.tsx']
@@ -38,7 +37,7 @@ function callArguments(source: string, callee: string): string[] {
 }
 
 function fakesSdkBrowserClient(source: string): boolean {
-  return CLIENT_SPECIFIER.test(source)
+  return importDeclarations(source).some((occurrence) => occurrence.specifier === CLIENT_SPECIFIER)
 }
 
 function spiedAccessors(source: string): string[] {
@@ -50,7 +49,11 @@ function spiedAccessors(source: string): string[] {
 }
 
 function fakesOrpcQuery(source: string): boolean {
-  if (ORPC_QUERY_MOCK.test(source)) {
+  if (
+    importDeclarations(source).some(
+      (occurrence) => occurrence.kind === 'mock' && occurrence.specifier === ORPC_QUERY_SPECIFIER,
+    )
+  ) {
     return true
   }
   return spiedAccessors(source).some(
@@ -59,7 +62,11 @@ function fakesOrpcQuery(source: string): boolean {
 }
 
 function fakesSettingsMutation(source: string): boolean {
-  if (SETTINGS_MUTATION_MOCK.test(source)) {
+  if (
+    importDeclarations(source).some(
+      (occurrence) => occurrence.kind === 'mock' && occurrence.specifier === SETTINGS_MUTATION_SPECIFIER,
+    )
+  ) {
     return true
   }
   return spiedAccessors(source).some(
@@ -118,6 +125,7 @@ describe('workspace stub seam', () => {
         true,
       ],
       ['orpc-query backtick specifier', 'vi.mock(`@kobato/sdk/browser/orpc-query`, () => ({ orpcQuery: {} }))', true],
+      ['orpc-query unmock', "vi.unmock('@kobato/sdk/browser/orpc-query', factory)", false],
       ['client backtick specifier', 'const mod = await import(`@kobato/sdk/browser/client`)', true],
       [
         'settings-mutation mock',
@@ -137,6 +145,7 @@ describe('workspace stub seam', () => {
         true,
       ],
       ['settings-mutation backtick mock', 'vi.mock(`@/ui/settings/use-settings-mutation`, () => ({}))', true],
+      ['settings-mutation doUnmock', "vi.doUnmock('@/ui/settings/use-settings-mutation', factory)", false],
       [
         'settings-mutation spy',
         "vi.spyOn(await import('@/ui/settings/use-settings-mutation'), 'useSettingsMutation')",

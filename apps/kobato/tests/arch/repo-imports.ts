@@ -1,7 +1,7 @@
 import { isWordCode, readWordAt, walkJsTokens } from '@tests/arch/js-tokens'
 import { stripComments } from '@tests/arch/repo-comments'
 
-export type ImportKind = 'static' | 'side-effect' | 'dynamic' | 're-export' | 'mock'
+export type ImportKind = 'static' | 'side-effect' | 'dynamic' | 're-export' | 'mock' | 'unmock'
 
 export interface ImportOccurrence {
   readonly kind: ImportKind
@@ -17,13 +17,19 @@ export function importSpecifiers(source: string): string[] {
   return importDeclarations(source).map((occurrence) => occurrence.specifier)
 }
 
+export function isHoistedImport(occurrence: ImportOccurrence): boolean {
+  return occurrence.kind === 'static' || occurrence.kind === 'side-effect' || occurrence.kind === 're-export'
+}
+
 const TYPE_CLAUSE_PREFIX = /^type[\s{*]/
 
 const TYPE_BINDING_PREFIX = /^type\s+(?:[\w$]+|'[^']*'|"[^"]*")(\s+as\s+[\w$]+)?$/
 
 const CLAUSE_TERMINATOR_CODES: ReadonlySet<number> = new Set([40, 41, 46, 59, 61, 91])
 
-const MOCK_METHODS: ReadonlySet<string> = new Set(['mock', 'doMock', 'unmock', 'doUnmock'])
+const MOCK_METHODS: ReadonlySet<string> = new Set(['mock', 'doMock'])
+
+const UNMOCK_METHODS: ReadonlySet<string> = new Set(['unmock', 'doUnmock'])
 
 function skipWhitespaceAt(source: string, at: number): number {
   let j = at
@@ -453,9 +459,11 @@ function parseMockAt(source: string, start: number, keywordEnd: number): ImportO
     return null
   }
   const methodEnd = readWordAt(source, dotAt + 1)
-  if (!MOCK_METHODS.has(source.slice(dotAt + 1, methodEnd))) {
+  const method = source.slice(dotAt + 1, methodEnd)
+  if (!MOCK_METHODS.has(method) && !UNMOCK_METHODS.has(method)) {
     return null
   }
+  const kind: ImportKind = UNMOCK_METHODS.has(method) ? 'unmock' : 'mock'
   const openAt = skipWhitespaceAt(source, methodEnd)
   if (source.charCodeAt(openAt) !== 40) {
     return null
@@ -483,7 +491,7 @@ function parseMockAt(source: string, start: number, keywordEnd: number): ImportO
       return null
     }
     return {
-      kind: 'mock',
+      kind,
       specifier: specifier.specifier,
       value: true,
       typeOnly: false,
@@ -505,7 +513,7 @@ function parseMockAt(source: string, start: number, keywordEnd: number): ImportO
     return null
   }
   return {
-    kind: 'mock',
+    kind,
     specifier: specifier.specifier,
     value: true,
     typeOnly: false,

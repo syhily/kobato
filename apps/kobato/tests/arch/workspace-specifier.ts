@@ -1,10 +1,13 @@
 import type { ExportTarget } from '@tests/arch/repo-graph'
+import type { ImportOccurrence } from '@tests/arch/repo-imports'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { REPO_ROOT } from '@kobato/test/repo-root'
+import { readRaw } from '@tests/arch/repo-files'
 import { createWorkspaceModel } from '@tests/arch/repo-graph'
+import { importDeclarations } from '@tests/arch/repo-imports'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 
 const model = createWorkspaceModel(REPO_ROOT)
 
@@ -263,4 +266,41 @@ export function resolveWorkspaceSpecifierForNode(specifier: string): string | nu
     }
   }
   return null
+}
+
+export interface ImportClosureOptions {
+  readonly follow: (occurrence: ImportOccurrence) => boolean
+  readonly resolve?: (fromFile: string, specifier: string) => string | null
+}
+
+export function resolveImport(fromFile: string, specifier: string): string | null {
+  const resolved = resolveWorkspaceSpecifier(join(REPO_ROOT, fromFile), specifier)
+  if (resolved === null) {
+    return null
+  }
+  return relative(REPO_ROOT, resolved).split(sep).join('/')
+}
+
+export function importClosure(entries: readonly string[], options: ImportClosureOptions): ReadonlyMap<string, string> {
+  const resolve = options.resolve ?? resolveImport
+  const reached = new Map<string, string>()
+  const queue = [...entries]
+  for (let i = 0; i < queue.length; i += 1) {
+    const file = queue[i]!
+    if (reached.has(file)) {
+      continue
+    }
+    const source = readRaw(file)
+    reached.set(file, source)
+    for (const occurrence of importDeclarations(source)) {
+      if (!options.follow(occurrence)) {
+        continue
+      }
+      const target = resolve(file, occurrence.specifier)
+      if (target !== null && !reached.has(target)) {
+        queue.push(target)
+      }
+    }
+  }
+  return reached
 }
