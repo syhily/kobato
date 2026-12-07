@@ -276,6 +276,13 @@ describe('scanner rules', () => {
     expect(rules('export const tag = `${base}-CN`', 'fixture.ts')).toEqual([])
   })
 
+  it('flags a Han literal outside JSX and leaves JSX-covered Han copy to the copy rules', () => {
+    expect(rules("export const label = '保存'", 'fixture.ts')).toEqual(['han-literal'])
+    expect(rules('export function A() { return <p>保存</p> }')).toEqual(['jsx-text'])
+    expect(rules("export function A() { return <p>{'保存'}</p> }")).toEqual(['jsx-text'])
+    expect(rules('export function A() { return <img alt="封面图" /> }')).toEqual(['jsx-attribute'])
+  })
+
   it('reports a stable 1-based line and column', () => {
     const [violation] = scanSourceForI18nLiterals('type A = 1\nexport const tag = "zh-CN"\n', 'fixture.ts')
 

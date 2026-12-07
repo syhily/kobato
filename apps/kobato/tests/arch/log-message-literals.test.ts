@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 const ALLOWLIST: readonly LogMessageAllowlistEntry[] = [
   { path: 'packages/server/src/domains/webmentions/queue-run.ts', text: 'options.rowThrewMessage' },
   { path: 'packages/server/src/infra/trace/config.ts', text: 'message' },
-  { path: 'packages/server/src/infra/logger.ts', rule: 'dynamic-message', text: 'wrap(ctx)' },
+  { path: 'packages/server/src/infra/logger.ts', rules: ['dynamic-message'], text: 'wrap(ctx)' },
 ]
 
 function scanFixture(source: string): ReturnType<typeof scanSourceForLogMessages> {
