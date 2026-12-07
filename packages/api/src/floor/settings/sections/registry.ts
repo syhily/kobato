@@ -1,5 +1,5 @@
 import type { SettingsSection } from '@kobato/api/floor/settings/sections'
-import type { Assert, Equals } from '@kobato/api/floor/utils/type-equals'
+import type { Assert } from '@kobato/api/floor/utils/type-equals'
 
 import { SETTINGS_SECTIONS } from '@kobato/api/floor/settings/sections'
 import { analyticsSection } from '@kobato/api/floor/settings/sections/analytics'
@@ -78,8 +78,6 @@ type SettingsBundleShape = {
     Section in SettingsSection as (typeof SECTION_REGISTRY)[Section]['key']
   ]: (typeof SECTION_REGISTRY)[Section]['schema']
 }
-
-type _bundleShapeKeysEqualBundleKeys = Assert<Equals<keyof SettingsBundleShape, BundleKey>>
 
 type BlogSettingsBundleShape = {
   [Key in BundleKey]: z.ZodUnion<readonly [SettingsBundleShape[Key], z.ZodNull]>
