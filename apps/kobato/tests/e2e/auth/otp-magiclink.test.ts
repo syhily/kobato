@@ -1,6 +1,6 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { E2eClient, bootstrapCsrfToken, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { e2eEnv } from '@kobato/pack/instance/client/e2e-env'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { SmtpCapture, extractMagicLinkPath, extractOtpCode } from '@kobato/server/tests/utils/smtp-capture'
 import process from 'node:process'
 import { DatabaseSync } from 'node:sqlite'
@@ -27,22 +27,21 @@ function setLoginMethod(method: 'password' | 'magic-link'): void {
 
 const capture = new SmtpCapture()
 
-let mailSession: { client: E2eClient; csrf: string } | null = null
+let mailSession: { client: SuiteClient; csrf: string } | null = null
 
-async function assertAdminSession(client: E2eClient): Promise<void> {
-  await getAdminCsrfToken(client)
+async function assertAdminSession(client: SuiteClient): Promise<void> {
+  await client.adminCsrf()
 }
 
 beforeAll(async () => {
   const port = await capture.start()
 
-  const admin = new E2eClient(env.baseUrl)
-  const { flow } = await loginAdmin(admin, env)
+  const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+  const { flow } = await admin.login({ email: env.adminEmail, password: env.adminPassword })
   expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
-  const csrfToken = await getAdminCsrfToken(admin)
+  const csrfToken = await admin.adminCsrf()
   mailSession = { client: admin, csrf: csrfToken }
-  const updated = await callE2eRpc(
-    admin,
+  const updatedAnswer = await admin.rpc(
     '/admin/settings/update',
     {
       section: 'mail',
@@ -61,19 +60,18 @@ beforeAll(async () => {
         },
       },
     },
-    csrfToken,
+    { csrfToken },
   )
-  expect(updated.status).toBe(200)
+  expect(updatedAnswer.status).toBe(200)
 })
 
 afterAll(async () => {
   try {
     if (mailSession !== null) {
-      await callE2eRpc(
-        mailSession.client,
+      await mailSession.client.rpc(
         '/admin/settings/update',
         { section: 'mail', payload: { mail: { enabled: false } } },
-        mailSession.csrf,
+        { csrfToken: mailSession.csrf },
       )
     }
   } finally {
@@ -83,8 +81,8 @@ afterAll(async () => {
 
 describe('OTP signin (HTTP e2e)', () => {
   it('password login stages an OTP, the mailed code completes the signin', async () => {
-    const client = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(client, env)
+    const client = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await client.login({ email: env.adminEmail, password: env.adminPassword })
 
     expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
     expect(flow.to).toContain('action=verifyotp')
@@ -93,16 +91,16 @@ describe('OTP signin (HTTP e2e)', () => {
     expect(mail.to).toContain(env.adminEmail)
     const code = extractOtpCode(mail)
 
-    const csrfToken = await bootstrapCsrfToken(client)
-    const verified = await callE2eRpc<{ type: string; to?: string }>(
-      client,
+    const csrfToken = await client.bootstrapCsrf()
+    const verifiedAnswer = await client.rpc<{ type: string; to?: string }>(
       '/account/auth/otpVerify',
       { code, redirectTo: '/admin' },
-      csrfToken,
+      { csrfToken },
     )
-    expect(verified.status).toBe(200)
-    expect(verified.json.type).toBe('redirect')
-    expect(verified.json.to).toBe('/admin')
+    expect(verifiedAnswer.status).toBe(200)
+    const verified = await verifiedAnswer.json()
+    expect(verified.type).toBe('redirect')
+    expect(verified.to).toBe('/admin')
     expect(client.cookieHeader()).toContain('__session=')
 
     const admin = await client.get('/admin')
@@ -116,17 +114,17 @@ describe('magic-link signin (HTTP e2e)', () => {
   it('identify sends the link, the mailed token signs in exactly once', async () => {
     setLoginMethod('magic-link')
     try {
-      const client = new E2eClient(env.baseUrl)
-      const csrfToken = await bootstrapCsrfToken(client)
+      const client = new SuiteClient(env.baseUrl, { timeoutMs: null })
+      const csrfToken = await client.bootstrapCsrf()
 
-      const identified = await callE2eRpc<{ kind: string; message?: string }>(
-        client,
+      const identifiedAnswer = await client.rpc<{ kind: string; message?: string }>(
         '/account/auth/identify',
         { email: env.adminEmail, redirectTo: '/admin' },
-        csrfToken,
+        { csrfToken },
       )
-      expect(identified.status).toBe(200)
-      expect(identified.json.kind).toBe('magic-link-sent')
+      expect(identifiedAnswer.status).toBe(200)
+      const identified = await identifiedAnswer.json()
+      expect(identified.kind).toBe('magic-link-sent')
 
       const mail = await capture.nextMessage()
       expect(mail.to).toContain(env.adminEmail)
@@ -145,15 +143,15 @@ describe('magic-link signin (HTTP e2e)', () => {
       expect(statusJson?.action).toBe('magiclink')
       expect(statusJson?.magicToken).toBe(token)
 
-      const consumed = await callE2eRpc<{ type: string; to?: string }>(
-        client,
+      const consumedAnswer = await client.rpc<{ type: string; to?: string }>(
         '/account/auth/magicLink',
         { token, redirectTo: '/admin' },
-        csrfToken,
+        { csrfToken },
       )
-      expect(consumed.status).toBe(200)
-      expect(consumed.json.type).toBe('redirect')
-      expect(consumed.json.to).toBe('/admin')
+      expect(consumedAnswer.status).toBe(200)
+      const consumed = await consumedAnswer.json()
+      expect(consumed.type).toBe('redirect')
+      expect(consumed.to).toBe('/admin')
       expect(client.cookieHeader()).toContain('__session=')
 
       const adminPage = await client.get('/admin')
@@ -161,17 +159,17 @@ describe('magic-link signin (HTTP e2e)', () => {
 
       await assertAdminSession(client)
 
-      const anonymous = new E2eClient(env.baseUrl)
-      const anonCsrf = await bootstrapCsrfToken(anonymous)
-      const replay = await callE2eRpc<{ type: string; message?: string }>(
-        anonymous,
+      const anonymous = new SuiteClient(env.baseUrl, { timeoutMs: null })
+      const anonCsrf = await anonymous.bootstrapCsrf()
+      const replayAnswer = await anonymous.rpc<{ type: string; message?: string }>(
         '/account/auth/magicLink',
         { token, redirectTo: '/admin' },
-        anonCsrf,
+        { csrfToken: anonCsrf },
       )
-      expect(replay.status).toBe(200)
-      expect(replay.json.type).toBe('error')
-      expect(replay.json.message).toContain('invalid or has expired')
+      expect(replayAnswer.status).toBe(200)
+      const replay = await replayAnswer.json()
+      expect(replay.type).toBe('error')
+      expect(replay.message).toContain('invalid or has expired')
     } finally {
       setLoginMethod('password')
     }

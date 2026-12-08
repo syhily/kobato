@@ -1,5 +1,6 @@
 import type { ChildProcess } from 'node:child_process'
 
+import { spawnSync } from 'node:child_process'
 import { createServer } from 'node:net'
 import process from 'node:process'
 
@@ -67,6 +68,56 @@ export function scrubbedParentEnv(options: { drop?: string[] } = {}): Record<str
         entry[1] !== undefined && !entry[0].includes('__') && !entry[0].startsWith('KOBATO_') && !drop.has(entry[0]),
     ),
   )
+}
+
+export interface CommandOutcome {
+  readonly status: number | null
+  readonly stdout: string
+  readonly stderr: string
+}
+
+export interface RunCommandOptions {
+  readonly cwd?: string
+  readonly env?: Record<string, string>
+  readonly timeoutMs?: number
+  readonly capture?: boolean
+  readonly input?: string
+  readonly maxBufferBytes?: number
+  readonly allowFailure?: boolean
+  readonly shell?: boolean
+  readonly failureTailLines?: number
+}
+
+function tailOf(text: string, count: number): string {
+  const lines = text.split('\n')
+  return (lines.length > count ? lines.slice(-count) : lines).join('\n')
+}
+
+export function runCommand(command: string, args: readonly string[], options: RunCommandOptions = {}): CommandOutcome {
+  const pipe = options.capture === true || options.input !== undefined
+  const result = spawnSync(command, [...args], {
+    cwd: options.cwd,
+    env: options.env,
+    timeout: options.timeoutMs,
+    stdio: pipe ? 'pipe' : 'inherit',
+    encoding: 'utf-8',
+    input: options.input,
+    maxBuffer: options.maxBufferBytes,
+    shell: options.shell === true,
+  })
+  if (result.error) {
+    if (options.allowFailure !== true) {
+      fail(`${command} failed to run: ${result.error.message}`)
+    }
+    return { status: null, stdout: result.stdout ?? '', stderr: result.error.message }
+  }
+  const status = result.status ?? 1
+  if (status !== 0 && options.allowFailure !== true) {
+    const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.trim()
+    const tailLines = options.failureTailLines ?? 30
+    fail(`${command} ${args.join(' ')} exited ${status}${output === '' ? '' : `:\n${tailOf(output, tailLines)}`}`)
+  }
+  return { status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' }
 }
 
 export interface ExitState {

@@ -1,48 +1,47 @@
-import { E2eClient, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { e2eEnv } from '@kobato/pack/instance/client/e2e-env'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { describe, expect, it } from 'vitest'
 
 const env = e2eEnv()
 
 describe('admin settings write (HTTP e2e)', () => {
   it('updates the site title and the public site reflects it immediately', async () => {
-    const admin = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(admin, env)
+    const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await admin.login({ email: env.adminEmail, password: env.adminPassword })
     expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
-    const csrfToken = await getAdminCsrfToken(admin)
+    const csrfToken = await admin.adminCsrf()
 
     const renamed = 'E2E Renamed Site'
     try {
-      const updated = await callE2eRpc<{ section: unknown }>(
-        admin,
+      const updatedAnswer = await admin.rpc<{ section: unknown }>(
         '/admin/settings/update',
         { section: 'general', payload: { title: renamed } },
-        csrfToken,
+        { csrfToken },
       )
-      expect(updated.status).toBe(200)
-      expect(JSON.stringify(updated.json.section)).toContain(renamed)
+      expect(updatedAnswer.status).toBe(200)
+      const updated = await updatedAnswer.json()
+      expect(JSON.stringify(updated.section)).toContain(renamed)
 
-      const anon = new E2eClient(env.publicBaseUrl)
+      const anon = new SuiteClient(env.publicBaseUrl, { timeoutMs: null })
       const home = await anon.get('/')
       expect(home.status).toBe(200)
       expect(await home.text()).toContain(renamed)
     } finally {
-      await callE2eRpc(
-        admin,
+      await admin.rpc(
         '/admin/settings/update',
         { section: 'general', payload: { title: 'Kobato Smoke' } },
-        csrfToken,
+        { csrfToken },
       )
     }
 
-    const restored = await new E2eClient(env.publicBaseUrl).get('/')
+    const restored = await new SuiteClient(env.publicBaseUrl, { timeoutMs: null }).get('/')
     expect(await restored.text()).toContain('Kobato Smoke')
   })
 
   it('rejects an invalid section payload with a 400-family error', async () => {
-    const admin = new E2eClient(env.baseUrl)
-    await loginAdmin(admin, env)
-    const csrfToken = await getAdminCsrfToken(admin)
+    const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    await admin.login({ email: env.adminEmail, password: env.adminPassword })
+    const csrfToken = await admin.adminCsrf()
 
     const res = await admin.postJson(
       '/rpc/admin/settings/update',

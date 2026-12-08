@@ -1,6 +1,5 @@
 import { TARBALL_MAX_BYTES } from '@kobato/pack/dist/budget'
 import { checkReleaseServer } from '@kobato/pack/dist/check-release'
-import { run } from '@kobato/pack/dist/exec'
 import { readTarballSha256, writeReleaseManifest } from '@kobato/pack/dist/manifest'
 import { stageNativeBinaries } from '@kobato/pack/dist/natives'
 import {
@@ -16,7 +15,7 @@ import {
 } from '@kobato/pack/dist/paths'
 import { stagePayload } from '@kobato/pack/dist/payload'
 import { writeTarGz } from '@kobato/pack/dist/tarball'
-import { fail, runEntry, writeLine } from '@kobato/pack/instance/process'
+import { fail, runCommand, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { readAppPackage } from '@kobato/pack/vite/app-metadata'
 import { RELEASE_LAYOUT, releaseName, releaseTarget } from '@kobato/server/infra/distribution/layout'
 import { REPO_ROOT } from '@kobato/test/repo-root'
@@ -95,7 +94,11 @@ async function main(): Promise<void> {
 
   if (!skipBuild) {
     writeLine('==> pnpm run build (workspace, backend, sayaka)')
-    run('pnpm', ['run', 'build'], { env: { ...process.env, NODE_ENV: 'production' } })
+    runCommand('pnpm', ['run', 'build'], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, NODE_ENV: 'production' },
+      shell: process.platform === 'win32',
+    })
   } else {
     writeLine('==> reusing the existing builds (--skip-build)')
   }

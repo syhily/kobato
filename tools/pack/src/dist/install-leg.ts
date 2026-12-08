@@ -1,10 +1,9 @@
 import type { ReleaseApp } from '@kobato/server/infra/distribution/layout'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { fail, fetchManual, writeLine } from '@kobato/pack/instance/process'
+import { fail, fetchManual, runCommand, writeLine } from '@kobato/pack/instance/process'
 import { prepareRelease, type ReleaseSource } from '@kobato/pack/instance/release-instance'
 import { RELEASE_STORE } from '@kobato/server/infra/distribution/release-store'
-import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { cp, readFile, writeFile } from 'node:fs/promises'
@@ -15,6 +14,7 @@ const SAYAKA_PORT = 4392
 const SERVICE_USER = 'kobato-install-leg'
 const ACTIVE_TIMEOUT_MS = 90_000
 const POLL_MS = 500
+const COMMAND_TIMEOUT_MS = 180_000
 const RESTAMPED_VERSION = '9.9.9'
 
 export interface InstallLegResult {
@@ -28,25 +28,24 @@ export function installLegSkipReason(): string | null {
   if (!existsSync('/run/systemd/system')) {
     return 'systemd is not running'
   }
-  const probe = spawnSync('sudo', ['-n', 'true'], { encoding: 'utf-8' })
-  if (probe.status !== 0) {
+  try {
+    if (runCommand('sudo', ['-n', 'true'], { capture: true }).status !== 0) {
+      return 'passwordless sudo is unavailable'
+    }
+  } catch {
     return 'passwordless sudo is unavailable'
   }
   return null
 }
 
 function run(command: string, args: string[], options: { allowFailure?: boolean } = {}): string {
-  const result = spawnSync(command, args, { encoding: 'utf-8', timeout: 180_000 })
-  if (result.error) {
-    if (options.allowFailure) {
-      return ''
-    }
-    fail(`${command} ${args.join(' ')} failed to run: ${result.error.message}`)
-  }
-  if (result.status !== 0 && !options.allowFailure) {
-    fail(`${command} ${args.join(' ')} exited ${result.status}:\n${result.stdout}\n${result.stderr}`)
-  }
-  return `${result.stdout ?? ''}${result.stderr ?? ''}`
+  const outcome = runCommand(command, args, {
+    timeoutMs: COMMAND_TIMEOUT_MS,
+    allowFailure: options.allowFailure,
+    capture: true,
+    failureTailLines: Infinity,
+  })
+  return `${outcome.stdout}${outcome.stderr}`
 }
 
 function rootCommandPath(command: string): string {
@@ -71,8 +70,12 @@ async function waitUntil(label: string, probe: () => string | null | Promise<str
 }
 
 function serviceActive(service: string): string | null {
-  const status = spawnSync('systemctl', ['is-active', service], { encoding: 'utf-8' })
-  return status.status === 0 && status.stdout.trim() === 'active' ? 'active' : null
+  try {
+    const { status, stdout } = runCommand('systemctl', ['is-active', service], { capture: true, allowFailure: true })
+    return status === 0 && stdout.trim() === 'active' ? 'active' : null
+  } catch {
+    return null
+  }
 }
 
 async function httpStatus(url: string, expected: number): Promise<string | null> {

@@ -3,15 +3,21 @@ import type { BrowserContext, Page } from '@playwright/test'
 
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { createCheckRunner, type CheckResult } from '@kobato/pack/instance/check'
-import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { SuiteClient, type StagedPost } from '@kobato/pack/instance/client/http'
 import {
   bootKobatoDevServer,
   bootSayakaDevServer,
   stopDevServer,
   writeDevConfig,
 } from '@kobato/pack/instance/dev-instance'
-import { errorMessage, pickFreePort, sleep } from '@kobato/pack/instance/process'
+import {
+  errorMessage,
+  fetchManual,
+  pickFreePort,
+  runCommand,
+  SUITE_FETCH_TIMEOUT_MS,
+  sleep,
+} from '@kobato/pack/instance/process'
 import { seedInstalledInstance } from '@kobato/pack/instance/seed'
 import { type BootedServer } from '@kobato/pack/instance/server-process'
 import { assert, runSmokeSuite } from '@kobato/pack/instance/smoke-suite'
@@ -123,14 +129,14 @@ interface ObservabilityTestConnectionResult {
 }
 
 async function saveObservabilitySettings(session: AdminSession, patch: Record<string, unknown>): Promise<void> {
-  const result = await callE2eRpc<{ section: unknown; warnings: string[] }>(
-    session.client,
+  const result = await session.client.rpc<{ warnings: string[] }>(
     '/admin/settings/update',
     { section: 'observability', payload: { observability: patch } },
-    session.csrfToken,
+    { csrfToken: session.csrfToken },
   )
   assert(result.status === 200, `observability settings save failed (${result.status})`)
-  assert(result.json.warnings.length === 0, `observability save returned warnings: ${result.json.warnings.join('; ')}`)
+  const saved = await result.json()
+  assert(saved.warnings.length === 0, `observability save returned warnings: ${saved.warnings.join('; ')}`)
 }
 
 async function readObservabilityStatus(session: AdminSession): Promise<ObservabilityStatus> {
@@ -177,21 +183,21 @@ async function configureObservability(
     includeRedactedSql: false,
   })
 
-  const test = await callE2eRpc<ObservabilityTestConnectionResult>(
-    session.client,
+  const test = await session.client.rpc<ObservabilityTestConnectionResult>(
     '/admin/observability/testConnection',
     {},
-    session.csrfToken,
+    { csrfToken: session.csrfToken },
   )
   assert(test.status === 200, `observability connection test returned ${test.status}`)
-  assert(test.json.ok === true, 'observability connection test did not report ok')
+  const tested = await test.json()
+  assert(tested.ok === true, 'observability connection test did not report ok')
   assert(
-    test.json.provision.status === 'succeeded',
-    `auto-provision failed: ${test.json.provision.status === 'failed' ? test.json.provision.descriptor.messageKey : 'unknown'}`,
+    tested.provision.status === 'succeeded',
+    `auto-provision failed: ${tested.provision.status === 'failed' ? tested.provision.descriptor.messageKey : 'unknown'}`,
   )
   assert(
-    test.json.provision.dashboards >= 4,
-    `expected at least 4 provisioned dashboards, got ${test.json.provision.dashboards}`,
+    tested.provision.dashboards >= 4,
+    `expected at least 4 provisioned dashboards, got ${tested.provision.dashboards}`,
   )
 
   const running = await waitForRuntimePhase(session, 'running')
@@ -204,99 +210,56 @@ async function configureObservability(
   })
   await waitForRuntimePhase(session, 'running')
   await waitForRumStatus(origin, true, 60_000)
-  return test.json
+  return tested
 }
 
 interface AdminSession {
-  client: E2eClient
+  client: SuiteClient
   csrfToken: string
 }
 
-interface StagedPost {
-  id: string
-  slug: string
-}
-
 async function stagePost(origin: string, fx: SmokeFixtures): Promise<{ session: AdminSession; post: StagedPost }> {
-  const client = new E2eClient(origin)
-  const { res } = await loginAdmin(client, {
-    baseUrl: origin,
-    adminEmail: fx.adminEmail,
-    adminPassword: fx.adminPassword,
-  })
-  assert(res.status === 302, `admin sign-in returned ${res.status}, expected 302`)
-  const csrf = await getAdminCsrfToken(client)
-  const upsert = await callE2eRpc<{ post: { id: string; slug: string } }>(
-    client,
-    '/admin/posts/upsertMeta',
-    {
+  const client = new SuiteClient(origin, { timeoutMs: null })
+  const login = await client.login({ email: fx.adminEmail, password: fx.adminPassword })
+  assert(login.res.status === 302, `admin sign-in returned ${login.res.status}, expected 302`)
+  const csrf = await client.adminCsrf()
+  const body = lexicalBodyWith([lexicalParagraph(`Synthetic body. ${fx.email} ${fx.token} ${fx.rawUrl}`)])
+  const post = await client.stagePost({
+    csrfToken: csrf,
+    label: 'post',
+    meta: {
       title: fx.title,
       summary: `Synthetic summary ${fx.sqlValue}`,
       cover: '/images/open-graph.png',
       slug: fx.slug,
       published: true,
-      publishedAt: new Date().toISOString(),
       contentLanguage: 'en',
       commentsEnabled: false,
     },
-    csrf,
-  )
-  assert(upsert.status === 200, `post upsert failed (${upsert.status})`)
-  const body = lexicalBodyWith([lexicalParagraph(`Synthetic body. ${fx.email} ${fx.token} ${fx.rawUrl}`)])
-  const draft = await callE2eRpc<{ status: string }>(
-    client,
-    '/admin/posts/saveDraft',
-    { id: upsert.json.post.id, body },
-    csrf,
-  )
-  assert(draft.status === 200 && draft.json.status === 'saved', `draft save failed (${draft.status})`)
-  const published = await callE2eRpc<{ status: string }>(
-    client,
-    '/admin/posts/publishLatest',
-    { id: upsert.json.post.id, body, publishedAt: new Date().toISOString() },
-    csrf,
-  )
-  assert(published.status === 200 && published.json.status === 'saved', `publish failed (${published.status})`)
-  return { session: { client, csrfToken: csrf }, post: upsert.json.post }
+    body,
+    publishedAt: new Date().toISOString(),
+  })
+  return { session: { client, csrfToken: csrf }, post }
 }
 
 async function stageScheduledPost(session: AdminSession, fx: SmokeFixtures): Promise<string> {
   const slug = `${fx.slug}-scheduled`
   const publishedAt = new Date(Date.now() + 8000).toISOString()
-  const result = await callE2eRpc<{ post: StagedPost }>(
-    session.client,
-    '/admin/posts/upsertMeta',
-    {
+  const post = await session.client.stagePost({
+    csrfToken: session.csrfToken,
+    label: 'scheduled post',
+    meta: {
       title: `Scheduled smoke ${fx.search}`,
       summary: 'Scheduled content used by the trace smoke job check.',
       slug,
       published: true,
-      publishedAt,
       contentLanguage: 'en',
       commentsEnabled: false,
     },
-    session.csrfToken,
-  )
-  assert(result.status === 200, `scheduled post upsert failed (${result.status})`)
-  const body = lexicalBodyWith([lexicalParagraph('Scheduled synthetic body for the job.run smoke check.')])
-  const draft = await callE2eRpc<{ status: string }>(
-    session.client,
-    '/admin/posts/saveDraft',
-    { id: result.json.post.id, body },
-    session.csrfToken,
-  )
-  assert(draft.status === 200 && draft.json.status === 'saved', `scheduled draft save failed (${draft.status})`)
-  const published = await callE2eRpc<{ status: string }>(
-    session.client,
-    '/admin/posts/publishLatest',
-    { id: result.json.post.id, body, publishedAt },
-    session.csrfToken,
-  )
-  assert(
-    published.status === 200 && published.json.status === 'saved',
-    `scheduled publish failed (${published.status})`,
-  )
-  return slug
+    body: lexicalBodyWith([lexicalParagraph('Scheduled synthetic body for the job.run smoke check.')]),
+    publishedAt,
+  })
+  return post.slug
 }
 
 async function makeLargeJpeg(): Promise<Buffer> {
@@ -430,11 +393,10 @@ async function scanForbiddenFields(ctx: O2Context, startTimeMs: number): Promise
 }
 
 async function processTreeRssKb(rootPid: number): Promise<number> {
-  const { spawnSync } = await import('node:child_process')
-  const result = spawnSync('ps', ['-axo', 'pid=,ppid=,rss='], { encoding: 'utf-8' })
+  const { stdout } = runCommand('ps', ['-axo', 'pid=,ppid=,rss='], { capture: true })
   const children = new Map<number, number[]>()
   const rss = new Map<number, number>()
-  for (const line of result.stdout.split('\n')) {
+  for (const line of stdout.split('\n')) {
     const [pidText, ppidText, rssText] = line.trim().split(/\s+/)
     const pid = Number(pidText)
     const ppid = Number(ppidText)
@@ -610,7 +572,7 @@ async function measureServerRequests(origin: string, samples: number): Promise<n
   const results: number[] = []
   for (let index = 0; index < samples; index += 1) {
     const started = performance.now()
-    const res = await fetch(origin, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(15_000) })
+    const res = await fetchManual(origin, { headers: { accept: 'text/html' }, redirect: 'follow' }, 15_000)
     assert(res.ok, `timing request returned ${res.status}`)
     await res.arrayBuffer()
     results.push(performance.now() - started)
@@ -754,13 +716,13 @@ async function waitForRumStatus(origin: string, expected: boolean, timeoutMs = 3
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
     try {
-      const res = await callE2eRpc<{ enabled?: unknown }>(
-        new E2eClient(origin),
+      const res = await new SuiteClient(origin, { timeoutMs: null }).rpc<{ enabled?: unknown }>(
         '/public/observability/rumStatus',
         {},
-        '',
+        { csrfToken: '' },
       )
-      if (res.status === 200 && res.json.enabled === expected) {
+      const status = await res.json()
+      if (res.status === 200 && status.enabled === expected) {
         return
       }
     } catch {}
@@ -946,7 +908,7 @@ async function main(): Promise<void> {
       assert(failedResponse?.status() === 404, `missing post returned ${failedResponse?.status() ?? 'no response'}`)
 
       log('==> collecting telemetry-on timing samples')
-      await fetch(origin).then((res) => res.text())
+      await fetchManual(origin, { redirect: 'follow' }, SUITE_FETCH_TIMEOUT_MS).then((res) => res.text())
       const onWarmup = await context.newPage()
       await onWarmup.goto(origin, { waitUntil: 'load' })
       await onWarmup.close()
@@ -1058,7 +1020,7 @@ async function main(): Promise<void> {
       })
 
       await check('CSP never exposes the O2 origin (browser RUM relays same-origin)', async () => {
-        const res = await fetch(origin, { headers: { accept: 'text/html' }, signal: AbortSignal.timeout(10_000) })
+        const res = await fetchManual(origin, { headers: { accept: 'text/html' }, redirect: 'follow' }, 10_000)
         assert(res.ok, `public page returned ${res.status}`)
         const csp = res.headers.get('content-security-policy') ?? ''
         assert(!csp.includes(state.endpoint), 'connect-src must never carry the OpenObserve origin')
@@ -1078,14 +1040,15 @@ async function main(): Promise<void> {
           view_loading_type: 'initial_load',
           _o2: { format_version: 2 },
         }
-        const res = await fetch(
+        const res = await fetchManual(
           `${origin}/api/rum/intake/rum/v1/foreign-sdk-org/rum?o2source=browser&o2-api-key=kobato-relay&batch_time=${Date.now()}`,
           {
             method: 'POST',
             headers: { 'content-type': 'text/plain;charset=UTF-8' },
             body: JSON.stringify(payload),
-            signal: AbortSignal.timeout(10_000),
+            redirect: 'follow',
           },
+          10_000,
         )
         assert(res.status === 202, `the intake relay returned ${res.status}`)
         await waitForRows(
@@ -1624,7 +1587,7 @@ async function main(): Promise<void> {
         const durations: number[] = []
         for (let index = 0; index < 30; index += 1) {
           const started = Date.now()
-          const res = await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+          const res = await fetchManual(`${origin}/`, { redirect: 'follow' }, 10_000)
           durations.push(Date.now() - started)
           assert(res.status < 500, `request ${index} returned ${res.status}`)
         }
@@ -1638,7 +1601,7 @@ async function main(): Promise<void> {
         assert(pid !== undefined, 'DEV server pid unavailable')
         const before = await processTreeRssKb(pid)
         for (let index = 0; index < 200; index += 1) {
-          await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+          await fetchManual(`${origin}/`, { redirect: 'follow' }, 10_000)
         }
         const after = await processTreeRssKb(pid)
         const growthMb = Math.max(0, after - before) / 1024
@@ -1658,7 +1621,7 @@ async function main(): Promise<void> {
       await check('OpenObserve restart accepts only new traces and logs', async () => {
         await restartOpenObserve(state)
         server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-        await fetch(`${origin}/`, { signal: AbortSignal.timeout(10_000) })
+        await fetchManual(origin, { redirect: 'follow' }, 10_000)
         const after = (await waitForRows(
           ctx,
           'traces',
@@ -1706,19 +1669,23 @@ async function main(): Promise<void> {
         assert(server !== null, 'DEV server is not running')
         await stopDevServerOrFail(server)
         server = await bootKobatoDevServer({ repoRoot: REPO_ROOT, configPath, port: appPort, logPath: serverLog })
-        const res = await fetch(origin, { signal: AbortSignal.timeout(10_000) })
+        const res = await fetchManual(origin, { redirect: 'follow' }, 10_000)
         assert(res.ok, `public page returned ${res.status} while O2 was offline`)
         const html = await res.text()
         assert(!html.includes('clientToken'), 'frontend RUM bootstrap leaked while O2 was offline')
         assert(!html.includes('o2-api-key'), 'RUM intake marker leaked while O2 was offline')
         const csp = res.headers.get('content-security-policy') ?? ''
         assert(!csp.includes(state.endpoint), 'connect-src kept the O2 origin without a verified gate')
-        const relay = await fetch(`${origin}/api/rum/intake/rum/v1/${state.organization}/rum?o2-api-key=kobato-relay`, {
-          method: 'POST',
-          headers: { 'content-type': 'text/plain;charset=UTF-8' },
-          body: '{}',
-          signal: AbortSignal.timeout(10_000),
-        })
+        const relay = await fetchManual(
+          `${origin}/api/rum/intake/rum/v1/${state.organization}/rum?o2-api-key=kobato-relay`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'text/plain;charset=UTF-8' },
+            body: '{}',
+            redirect: 'follow',
+          },
+          10_000,
+        )
         assert(relay.status === 404, `the intake relay answered ${relay.status} while O2 was offline`)
         return 'server served normally; no frontend bootstrap/CSP RUM origin; relay closed'
       })
@@ -1760,14 +1727,14 @@ async function main(): Promise<void> {
           `RUM rows arrived after quiescence (${quiescence.signature} → ${rumRowSignature(afterQuiesce)})`,
         )
 
-        const restore = await callE2eRpc<{ provisionedFingerprint: string }>(
-          staged.session.client,
+        const restore = await staged.session.client.rpc<{ provisionedFingerprint: string }>(
           '/admin/observability/provision',
           {},
-          staged.session.csrfToken,
+          { csrfToken: staged.session.csrfToken },
         )
         assert(restore.status === 200, `provision restore failed (${restore.status})`)
-        assert(restore.json.provisionedFingerprint !== '', 'provision restore returned no fingerprint')
+        const restored = await restore.json()
+        assert(restored.provisionedFingerprint !== '', 'provision restore returned no fingerprint')
         await waitForRumStatus(origin, true, 30_000)
         await waitForBrowserRumConsent(openPage, 'granted', 30_000)
         const rumState = await openPage.evaluate(() => {
@@ -1823,7 +1790,7 @@ async function main(): Promise<void> {
         await saveObservabilitySettings(staged.session, { enabled: false })
         await waitForRuntimePhase(staged.session, 'disabled')
         await waitForRumStatus(origin, false, 30_000)
-        await fetch(origin).then((res) => res.text())
+        await fetchManual(origin, { redirect: 'follow' }, SUITE_FETCH_TIMEOUT_MS).then((res) => res.text())
         const offServerSamples = await measureServerRequests(origin, 5)
         assert(browser !== null, 'browser is not running')
         const offContext = await browser.newContext({ baseURL: origin, viewport: { width: 1280, height: 900 } })

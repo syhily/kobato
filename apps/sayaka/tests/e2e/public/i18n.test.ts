@@ -1,5 +1,5 @@
-import { E2eClient, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { e2eEnv } from '@kobato/pack/instance/client/e2e-env'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { describe, expect, it } from 'vitest'
 
@@ -48,13 +48,8 @@ const UI_COPY: Record<
 const CALENDAR_PATH = '/images/calendar/2026/0102.png'
 const MISSING_PATH = '/i18n-e2e-missing-page'
 
-async function setLocale(admin: E2eClient, csrfToken: string, locale: Locale): Promise<void> {
-  const result = await callE2eRpc<{ section: unknown }>(
-    admin,
-    '/admin/settings/update',
-    { section: 'general', payload: { locale } },
-    csrfToken,
-  )
+async function setLocale(admin: SuiteClient, csrfToken: string, locale: Locale): Promise<void> {
+  const result = await admin.rpc('/admin/settings/update', { section: 'general', payload: { locale } }, { csrfToken })
   expect(result.status).toBe(200)
 }
 
@@ -94,12 +89,12 @@ async function countDifferingPixels(left: Uint8Array, right: Uint8Array): Promis
 
 describe('four-locale public representations (HTTP e2e)', () => {
   it('switches the language and every surface follows, then restores zh-CN', async () => {
-    const admin = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(admin, env)
+    const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await admin.login({ email: env.adminEmail, password: env.adminPassword })
     expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
-    const csrfToken = await getAdminCsrfToken(admin)
+    const csrfToken = await admin.adminCsrf()
 
-    const anon = new E2eClient(env.publicBaseUrl)
+    const anon = new SuiteClient(env.publicBaseUrl, { timeoutMs: null })
 
     const before = await anon.get('/feed')
     expect(before.status).toBe(200)

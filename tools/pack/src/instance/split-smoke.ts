@@ -1,8 +1,8 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
-import { pickFreePort, raceChildExit, runEntry, writeLine } from '@kobato/pack/instance/process'
-import { SHUTDOWN_TIMEOUT_MS, waitForServerHttp } from '@kobato/pack/instance/server-process'
-import { runSmokeSuite, stopServerOrFail, writeKobatoSmokeConfig } from '@kobato/pack/instance/smoke-suite'
+import { pickFreePort, runEntry, writeLine } from '@kobato/pack/instance/process'
+import { waitForServerHttp } from '@kobato/pack/instance/server-process'
+import { runSmokeSuite, stopServersOrFail, writeKobatoSmokeConfig } from '@kobato/pack/instance/smoke-suite'
 import { bootKobato, bootNode } from '@kobato/pack/instance/split-smoke-boot'
 import { runCookieHygienePhase } from '@kobato/pack/instance/split-smoke-cookie-hygiene'
 import { runDocumentsPhase } from '@kobato/pack/instance/split-smoke-documents'
@@ -65,6 +65,11 @@ function stopChildrenSync(): void {
   }
 }
 
+function stopBootedServers(): Promise<void> {
+  const context = smokeContext
+  return stopServersOrFail([context?.kobato ?? null, context?.sayaka ?? null])
+}
+
 async function shutdownOnSignal(reason: string): Promise<void> {
   const context = smokeContext
   const failed = context?.results.some((result) => !result.ok) ?? false
@@ -73,12 +78,7 @@ async function shutdownOnSignal(reason: string): Promise<void> {
       process.kill(-context.chrome.pid, 'SIGKILL')
     } catch {}
   }
-  for (const server of [context?.kobato ?? null, context?.sayaka ?? null]) {
-    if (server !== null && !server.exitState.exited) {
-      server.child.kill('SIGTERM')
-      await raceChildExit(server.child, server.exitState, SHUTDOWN_TIMEOUT_MS).catch(() => undefined)
-    }
-  }
+  await stopBootedServers().catch(() => undefined)
   const tempRoot = context?.dirs.root ?? null
   if (tempRoot !== null) {
     if (failed) {
@@ -169,18 +169,7 @@ async function main(): Promise<void> {
     tempRoot: dirs.root,
     failLogLine: `    logs: ${kobatoLog} / ${sayakaLog}`,
     run: async (ledger) => {
-      ledger.track(async () => {
-        const current = ctx.kobato
-        if (current !== null) {
-          await stopServerOrFail(current)
-        }
-      })
-      ledger.track(async () => {
-        const current = ctx.sayaka
-        if (current !== null) {
-          await stopServerOrFail(current)
-        }
-      })
+      ledger.track(stopBootedServers)
       await writeKobatoSmokeConfig({ dirs, databases, port: kobatoPort })
       const kobato = await bootKobato(ctx)
       const kobatoGate = await waitForServerHttp(`${kobatoOrigin}/health`, kobato.exitState)

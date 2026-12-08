@@ -9,6 +9,7 @@ import {
   fail,
   fetchManual,
   pickFreePort,
+  runCommand,
   runEntry,
   scrubbedParentEnv,
   sleep,
@@ -29,7 +30,6 @@ import { extractAssetUrls } from '@kobato/pack/instance/split-smoke-probes'
 import { bootSuiteKobato, bootSuiteSayaka, shutdownSuiteServer } from '@kobato/pack/instance/suite-instance'
 import { makeTempDirs, smokeDatabases, type SmokeDatabases, type TempDirs } from '@kobato/pack/instance/temp'
 import { verifyReleaseIntegrity } from '@kobato/server/infra/distribution/layout'
-import { spawnSync } from 'node:child_process'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -84,19 +84,13 @@ async function checkTarball(label: string, source: { tarball: string }) {
 }
 
 function runReleaseCommand(entry: string, args: string[], env: Record<string, string>, cwd: string, expected: string) {
-  const result = spawnSync(process.execPath, [entry, ...args], {
-    encoding: 'utf-8',
-    timeout: NATIVES_TIMEOUT_MS,
+  const outcome = runCommand(process.execPath, [entry, ...args], {
     cwd,
     env: { ...scrubbedParentEnv(), ...env },
+    timeoutMs: NATIVES_TIMEOUT_MS,
+    capture: true,
   })
-  if (result.error) {
-    throw new Error(`spawn failed: ${result.error.message}`)
-  }
-  const output = `${result.stdout}\n${result.stderr}`.trim()
-  if (result.status !== 0) {
-    throw new Error(`exit code ${result.status ?? 'unknown'}:\n${tailLines(output, 20)}`)
-  }
+  const output = `${outcome.stdout}\n${outcome.stderr}`.trim()
   if (!output.includes(expected)) {
     throw new Error(`missing "${expected}" in the output:\n${tailLines(output, 20)}`)
   }

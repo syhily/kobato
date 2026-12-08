@@ -1,19 +1,18 @@
-import { E2eClient, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { e2eEnv } from '@kobato/pack/instance/client/e2e-env'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { describe, expect, it } from 'vitest'
 
 const env = e2eEnv()
 
 describe('admin posts (HTTP e2e)', () => {
   it('creates, renders, and deletes a post end to end', async () => {
-    const admin = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(admin, env)
+    const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await admin.login({ email: env.adminEmail, password: env.adminPassword })
     expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
-    const csrfToken = await getAdminCsrfToken(admin)
-    const publicSite = new E2eClient(env.publicBaseUrl)
+    const csrfToken = await admin.adminCsrf()
+    const publicSite = new SuiteClient(env.publicBaseUrl, { timeoutMs: null })
 
-    const created = await callE2eRpc<{ post: { id: string | number; slug: string } }>(
-      admin,
+    const createdAnswer = await admin.rpc<{ post: { id: string | number; slug: string } }>(
       '/admin/posts/upsertMeta',
       {
         title: 'E2E Hello',
@@ -21,15 +20,15 @@ describe('admin posts (HTTP e2e)', () => {
         published: true,
         publishedAt: new Date().toISOString(),
       },
-      csrfToken,
+      { csrfToken },
     )
-    expect(created.status).toBe(200)
+    expect(createdAnswer.status).toBe(200)
+    const created = await createdAnswer.json()
 
-    const published = await callE2eRpc(
-      admin,
+    const publishedAnswer = await admin.rpc(
       '/admin/posts/publishLatest',
       {
-        id: String(created.json.post.id),
+        id: String(created.post.id),
         body: {
           root: {
             type: 'root',
@@ -60,16 +59,16 @@ describe('admin posts (HTTP e2e)', () => {
           },
         },
       },
-      csrfToken,
+      { csrfToken },
     )
-    expect(published.status).toBe(200)
+    expect(publishedAnswer.status).toBe(200)
 
     const detail = await publicSite.get('/posts/e2e-hello')
     expect(detail.status).toBe(200)
     expect(await detail.text()).toContain('E2E Hello')
 
-    const removed = await callE2eRpc(admin, '/admin/posts/delete', { id: String(created.json.post.id) }, csrfToken)
-    expect(removed.status).toBe(200)
+    const removedAnswer = await admin.rpc('/admin/posts/delete', { id: String(created.post.id) }, { csrfToken })
+    expect(removedAnswer.status).toBe(200)
 
     const gone = await publicSite.get('/posts/e2e-hello')
     expect(gone.status).not.toBe(200)

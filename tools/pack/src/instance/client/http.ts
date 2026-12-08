@@ -1,54 +1,117 @@
-import type { JarFetch } from '@kobato/pack/instance/cookie-jar'
-
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { createJarFetch } from '@kobato/pack/instance/cookie-jar'
-import process from 'node:process'
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { createCookieJar, type CookieJar } from '@kobato/pack/instance/cookie-jar'
+import { fetchManual, SUITE_FETCH_TIMEOUT_MS } from '@kobato/pack/instance/process'
 
-export interface AdminCredentials {
-  baseUrl: string
-  adminEmail: string
-  adminPassword: string
+export interface SuiteClientOptions {
+  readonly timeoutMs?: number | null
 }
 
-export interface E2eEnv extends AdminCredentials {
-  baseUrl: string
-  publicBaseUrl: string
-  adminEmail: string
-  adminPassword: string
+export interface RpcOptions {
+  readonly csrfToken?: string
+  readonly headers?: Record<string, string>
 }
 
-export function e2eEnv(): E2eEnv {
-  const { KOBATO_E2E_BASE_URL, KOBATO_E2E_PUBLIC_URL, KOBATO_E2E_ADMIN_EMAIL, KOBATO_E2E_ADMIN_PASSWORD } = process.env
-  if (!KOBATO_E2E_BASE_URL || !KOBATO_E2E_PUBLIC_URL || !KOBATO_E2E_ADMIN_EMAIL || !KOBATO_E2E_ADMIN_PASSWORD) {
-    throw new Error(
-      'KOBATO_E2E_* env vars are not set — run the suite via pnpm run dist:e2e (KOBATO_E2E_BASE_URL is the kobato origin, KOBATO_E2E_PUBLIC_URL the sayaka origin)',
-    )
+export interface RpcAnswer<T> {
+  readonly status: number
+  readonly res: Response
+  json(): Promise<T>
+}
+
+export interface LoginFlow {
+  type: 'redirect' | 'error' | 'success'
+  to: string | null
+  message: string | null
+}
+
+export interface LoginAnswer {
+  res: Response
+  csrfToken: string
+  flow: LoginFlow
+}
+
+export interface StagedPost {
+  id: string
+  slug: string
+}
+
+export interface StagePostInput {
+  readonly csrfToken: string
+  readonly label: string
+  readonly meta: Record<string, unknown>
+  readonly body: Record<string, unknown>
+  readonly publishedAt: string
+}
+
+export function csrfTokenOfEnvelope(envelope: unknown): string | null {
+  return isRecord(envelope) ? csrfTokenOf(envelope.json) : null
+}
+
+function csrfTokenOf(output: unknown): string | null {
+  return isRecord(output) && typeof output.csrfToken === 'string' ? output.csrfToken : null
+}
+
+export function loginFlowOf(json: unknown): LoginFlow | null {
+  if (!isRecord(json)) {
+    return null
+  }
+  if (
+    (json.type !== 'redirect' && json.type !== 'error' && json.type !== 'success') ||
+    (json.type === 'redirect' && typeof json.to !== 'string')
+  ) {
+    return null
   }
   return {
-    baseUrl: KOBATO_E2E_BASE_URL,
-    publicBaseUrl: KOBATO_E2E_PUBLIC_URL,
-    adminEmail: KOBATO_E2E_ADMIN_EMAIL,
-    adminPassword: KOBATO_E2E_ADMIN_PASSWORD,
+    type: json.type,
+    to: typeof json.to === 'string' ? json.to : null,
+    message: typeof json.message === 'string' ? json.message : null,
   }
 }
 
-export class E2eClient {
-  private readonly jarFetch: JarFetch
+export function adminLoginInput(credentials: { email: string; password: string }): {
+  email: string
+  password: string
+  redirectTo: string
+} {
+  return { email: credentials.email, password: credentials.password, redirectTo: '/admin' }
+}
 
-  constructor(private readonly baseUrl: string) {
-    this.jarFetch = createJarFetch(baseUrl, { timeoutMs: null })
+export class SuiteClient {
+  private readonly jar: CookieJar
+  private readonly timeoutMs: number | null
+
+  constructor(
+    readonly origin: string,
+    options: SuiteClientOptions = {},
+  ) {
+    this.jar = createCookieJar()
+    this.timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : SUITE_FETCH_TIMEOUT_MS
   }
 
   cookieHeader(): string | undefined {
-    return this.jarFetch.jar.header()
+    return this.jar.header()
+  }
+
+  send(path: string, init: RequestInit = {}): Promise<Response> {
+    const headers = new Headers(init.headers)
+    const cookie = this.jar.header()
+    if (cookie !== undefined) {
+      headers.set('cookie', cookie)
+    }
+    return fetchManual(`${this.origin}${path}`, { ...init, headers, redirect: 'manual' }, this.timeoutMs).then(
+      (res) => {
+        this.jar.store(res)
+        return res
+      },
+    )
   }
 
   get(path: string, init: Omit<RequestInit, 'method'> = {}): Promise<Response> {
-    return this.jarFetch.send(path, { ...init, method: 'GET' })
+    return this.send(path, { ...init, method: 'GET' })
   }
 
   postForm(path: string, fields: Record<string, string>): Promise<Response> {
-    return this.jarFetch.send(path, {
+    return this.send(path, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(fields).toString(),
@@ -56,55 +119,112 @@ export class E2eClient {
   }
 
   postJson(path: string, body: unknown, extraHeaders?: Record<string, string>): Promise<Response> {
-    return this.jarFetch.send(path, {
+    return this.send(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...extraHeaders },
       body: JSON.stringify(body),
     })
   }
+
+  rpc<T>(path: string, input: unknown, options: RpcOptions = {}): Promise<RpcAnswer<T>> {
+    const extraHeaders: Record<string, string> = {}
+    if (options.csrfToken !== undefined) {
+      extraHeaders['x-csrf-token'] = options.csrfToken
+    }
+    if (options.headers !== undefined) {
+      Object.assign(extraHeaders, options.headers)
+    }
+    return this.postJson(`/rpc${path}`, { json: input }, extraHeaders).then((response) => ({
+      status: response.status,
+      res: response,
+      json: () => unwrapRpcJson<T>(response, path),
+    }))
+  }
+
+  async bootstrapCsrf(): Promise<string> {
+    const answer = await this.rpc('/public/content/bootstrap', {})
+    if (answer.status !== 200) {
+      throw new Error(`public.content.bootstrap returned ${answer.status}`)
+    }
+    const token = csrfTokenOf(await answer.json())
+    if (token === null) {
+      throw new Error('bootstrap carried no csrfToken')
+    }
+    return token
+  }
+
+  async login(credentials: { email: string; password: string }): Promise<LoginAnswer> {
+    const csrfToken = await this.bootstrapCsrf()
+    const answer = await this.rpc('/account/auth/login', adminLoginInput(credentials), { csrfToken })
+    const flow = loginFlowOf(await answer.json())
+    if (flow === null) {
+      throw new Error(`auth flow answered no flow result (HTTP ${answer.res.status})`)
+    }
+    return { res: answer.res, csrfToken, flow }
+  }
+
+  async adminCsrf(): Promise<string> {
+    const admin = await this.get('/admin')
+    if (admin.status !== 200) {
+      throw new Error(`GET /admin returned ${admin.status} — is the client signed in?`)
+    }
+    return this.bootstrapCsrf()
+  }
+
+  async stagePost(input: StagePostInput): Promise<StagedPost> {
+    const options = { csrfToken: input.csrfToken }
+    const upsert = await this.rpc<{ post: { id: string | number; slug: string } }>(
+      '/admin/posts/upsertMeta',
+      { ...input.meta, publishedAt: input.publishedAt },
+      options,
+    )
+    if (upsert.status !== 200) {
+      throw new Error(`${input.label} upsert failed (${upsert.status})`)
+    }
+    const upserted = await upsert.json()
+    const post = { id: String(upserted.post.id), slug: upserted.post.slug }
+    const draft = await this.rpc<{ status: string }>(
+      '/admin/posts/saveDraft',
+      { id: post.id, body: input.body },
+      options,
+    )
+    if (draft.status !== 200) {
+      throw new Error(`${input.label} draft save failed (${draft.status})`)
+    }
+    const draftJson = await draft.json()
+    if (draftJson.status !== 'saved') {
+      throw new Error(`${input.label} draft save failed (${draft.status})`)
+    }
+    const published = await this.rpc<{ status: string }>(
+      '/admin/posts/publishLatest',
+      { id: post.id, body: input.body, publishedAt: input.publishedAt },
+      options,
+    )
+    if (published.status !== 200) {
+      throw new Error(`${input.label} publish failed (${published.status})`)
+    }
+    const publishedJson = await published.json()
+    if (publishedJson.status !== 'saved') {
+      throw new Error(`${input.label} publish failed (${published.status})`)
+    }
+    return post
+  }
 }
 
-export interface AuthFlowAnswer {
-  type: 'redirect' | 'error' | 'success'
-  to: string | null
-  message: string | null
+function unwrapRpcJson<T>(res: Response, path: string): Promise<T> {
+  return res
+    .clone()
+    .text()
+    .then((text) => {
+      const parsed: unknown = text.length === 0 ? {} : JSON.parse(text)
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        throw new Error(`rpc ${path}: response is not an oRPC envelope`)
+      }
+      return unsafeCast<T>('json' in parsed ? parsed.json : undefined)
+    })
 }
 
-export async function readAuthFlow(res: Response): Promise<AuthFlowAnswer> {
-  const parsed: unknown = await res.json()
-  const json = isRecord(parsed) && isRecord(parsed.json) ? parsed.json : null
-  if (
-    json === null ||
-    (json.type !== 'redirect' && json.type !== 'error' && json.type !== 'success') ||
-    (json.type === 'redirect' && typeof json.to !== 'string')
-  ) {
-    throw new Error(`auth flow answered no flow result (HTTP ${res.status})`)
-  }
-  const to = typeof json.to === 'string' ? json.to : null
-  return {
-    type: json.type,
-    to,
-    message: typeof json.message === 'string' ? json.message : null,
-  }
-}
-
-export async function bootstrapCsrfToken(client: E2eClient): Promise<string> {
-  const res = await client.postJson('/rpc/public/content/bootstrap', {})
-  if (res.status !== 200) {
-    throw new Error(`public.content.bootstrap returned ${res.status}`)
-  }
-  const parsed: unknown = await res.json()
-  const token =
-    isRecord(parsed) && isRecord(parsed.json) && typeof parsed.json.csrfToken === 'string'
-      ? parsed.json.csrfToken
-      : null
-  if (token === null) {
-    throw new Error('bootstrap carried no csrfToken')
-  }
-  return token
-}
-
-export async function getPublicCsrfToken(client: E2eClient, path: string): Promise<string> {
+export async function getPublicCsrfToken(client: SuiteClient, path: string): Promise<string> {
   const res = await client.get(path)
   if (res.status !== 200) {
     throw new Error(`GET ${path} returned ${res.status}`)
@@ -115,28 +235,4 @@ export async function getPublicCsrfToken(client: E2eClient, path: string): Promi
     throw new Error(`expected exactly one 64-hex CSRF token on ${path}, found ${unique.length}`)
   }
   return unique[0]
-}
-
-export interface LoginResult {
-  res: Response
-  csrfToken: string
-  flow: AuthFlowAnswer
-}
-
-export async function loginAdmin(client: E2eClient, credentials: AdminCredentials): Promise<LoginResult> {
-  const csrfToken = await bootstrapCsrfToken(client)
-  const res = await client.postJson(
-    '/rpc/account/auth/login',
-    { json: { email: credentials.adminEmail, password: credentials.adminPassword, redirectTo: '/admin' } },
-    { 'x-csrf-token': csrfToken },
-  )
-  return { res, csrfToken, flow: await readAuthFlow(res) }
-}
-
-export async function getAdminCsrfToken(client: E2eClient): Promise<string> {
-  const admin = await client.get('/admin')
-  if (admin.status !== 200) {
-    throw new Error(`GET /admin returned ${admin.status} — is the client signed in?`)
-  }
-  return bootstrapCsrfToken(client)
 }

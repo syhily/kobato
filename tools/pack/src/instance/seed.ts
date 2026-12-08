@@ -1,4 +1,7 @@
+import type { SettingsSection } from '@kobato/api/floor/settings/sections'
+
 import { rateLimitDefaults } from '@kobato/api/floor/settings/rate-limit-defaults'
+import { SECTION_REGISTRY } from '@kobato/api/floor/settings/sections/registry'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { readFile } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
@@ -17,6 +20,29 @@ export interface SeedInstanceOptions {
 export interface ConvergedConfig {
   database: string
   sessionSecret: string
+}
+
+export interface SeedSettingOptions {
+  readonly keepExisting?: boolean
+}
+
+export function seedSetting(
+  db: DatabaseSync,
+  section: SettingsSection,
+  payload: unknown,
+  options: SeedSettingOptions = {},
+): void {
+  const meta = SECTION_REGISTRY[section]
+  const parsed = meta.schema.safeParse(payload)
+  if (!parsed.success) {
+    throw new Error(`seed for ${meta.scope} does not match the section schema: ${parsed.error.message}`)
+  }
+  const conflict = options.keepExisting === true ? 'DO NOTHING' : 'DO UPDATE SET "data" = excluded."data"'
+  db.prepare(
+    `INSERT INTO "setting" ("scope", "data", "updated_at", "updated_by")
+     VALUES (?, ?, ?, NULL)
+     ON CONFLICT ("scope") ${conflict}`,
+  ).run(meta.scope, JSON.stringify(parsed.data), Date.now())
 }
 
 export async function readConvergedConfig(configPath: string): Promise<ConvergedConfig> {
@@ -39,7 +65,7 @@ export async function seedInstalledInstance(
 ): Promise<string> {
   const year = new Date().getFullYear()
   const website = options.website ?? 'http://127.0.0.1'
-  const general = JSON.stringify({
+  const general = {
     title: options.title ?? 'Kobato Smoke',
     description: options.description ?? 'Release smoke test instance',
     website,
@@ -51,8 +77,8 @@ export async function seedInstalledInstance(
     initialYear: year,
     icpNo: '',
     moeIcpNo: '',
-  })
-  const assets = JSON.stringify({
+  }
+  const assets = {
     asset: { host: '127.0.0.1', scheme: 'http' },
     storage: {
       enabled: false,
@@ -65,7 +91,7 @@ export async function seedInstalledInstance(
       urlTemplate: '',
     },
     upload: { maxBytes: 8 * 1024 * 1024, jpegQuality: 82 },
-  })
+  }
 
   const db = new DatabaseSync(databasePath)
   try {
@@ -75,11 +101,8 @@ export async function seedInstalledInstance(
        VALUES ('Smoke Admin', ?, ?, 'admin', ?, ?)
        ON CONFLICT ("email") DO NOTHING`,
     ).run(admin.email, admin.passwordHash, now, now)
-    db.prepare(
-      `INSERT INTO "setting" ("scope", "data", "updated_at", "updated_by")
-       VALUES ('blog.general', ?, ?, NULL), ('blog.assets', ?, ?, NULL)
-       ON CONFLICT ("scope") DO NOTHING`,
-    ).run(general, now, assets, now)
+    seedSetting(db, 'general', general, { keepExisting: true })
+    seedSetting(db, 'assets', assets, { keepExisting: true })
     const row: unknown = db
       .prepare(`SELECT count(*) AS admins FROM "user" WHERE "role" = 'admin' AND "deleted_at" IS NULL`)
       .get()
@@ -95,19 +118,14 @@ export async function seedInstalledInstance(
 }
 
 export function relaxRateLimits(databasePath: string): void {
-  const relaxed = {
-    ...rateLimitDefaults,
-    signIn: { windowSeconds: 60 * 30, maxAttempts: 100 },
-    otpSend: { windowSeconds: 60 * 5, maxAttempts: 10 },
-    resource: { windowSeconds: 60, maxAttempts: 1000 },
-  }
   const db = new DatabaseSync(databasePath)
   try {
-    db.prepare(
-      `INSERT INTO "setting" ("scope", "data", "updated_at", "updated_by")
-       VALUES ('blog.rateLimit', ?, ?, NULL)
-       ON CONFLICT ("scope") DO UPDATE SET "data" = excluded."data"`,
-    ).run(JSON.stringify(relaxed), Date.now())
+    seedSetting(db, 'rateLimit', {
+      ...rateLimitDefaults,
+      signIn: { windowSeconds: 60 * 30, maxAttempts: 100 },
+      otpSend: { windowSeconds: 60 * 5, maxAttempts: 10 },
+      resource: { windowSeconds: 60, maxAttempts: 1000 },
+    })
   } finally {
     db.close()
   }

@@ -3,6 +3,7 @@ import type { APIRequestContext, BrowserContext, Locator, Page } from '@playwrig
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { BASELINE_GENERAL } from '@kobato/pack/instance/browser/settings-api'
+import { adminLoginInput, csrfTokenOfEnvelope, loginFlowOf } from '@kobato/pack/instance/client/http'
 import { expect } from '@playwright/test'
 
 export const LOCALE_LABELS = {
@@ -19,11 +20,7 @@ export async function bootstrapCsrfToken(request: APIRequestContext): Promise<st
   if (!response.ok()) {
     throw new Error(`bootstrap returned ${response.status()}`)
   }
-  const parsed: unknown = await response.json()
-  const token =
-    isRecord(parsed) && isRecord(parsed.json) && typeof parsed.json.csrfToken === 'string'
-      ? parsed.json.csrfToken
-      : null
+  const token = csrfTokenOfEnvelope(await response.json())
   if (token === null) {
     throw new Error('bootstrap carried no csrfToken')
   }
@@ -34,12 +31,12 @@ export async function signInAdmin(context: BrowserContext, env: BrowserEnv): Pro
   const request = context.request
   const csrfToken = await bootstrapCsrfToken(request)
   const response = await request.post('/rpc/account/auth/login', {
-    data: { json: { email: env.adminEmail, password: env.adminPassword, redirectTo: '/admin' } },
+    data: { json: adminLoginInput({ email: env.adminEmail, password: env.adminPassword }) },
     headers: { 'x-csrf-token': csrfToken },
   })
   const parsed: unknown = await response.json()
-  const json = isRecord(parsed) && isRecord(parsed.json) ? parsed.json : null
-  if (response.status() !== 200 || json === null || json.type !== 'redirect') {
+  const flow = isRecord(parsed) && isRecord(parsed.json) ? loginFlowOf(parsed.json) : null
+  if (response.status() !== 200 || flow?.type !== 'redirect') {
     throw new Error(`admin sign-in returned ${response.status()} — check KOBATO_BROWSER_ADMIN_*`)
   }
 }

@@ -3,11 +3,10 @@ import type { CheckResult } from '@kobato/pack/instance/check'
 import { runInstallLeg } from '@kobato/pack/dist/install-leg'
 import { describeSource, parseReleaseSources } from '@kobato/pack/dist/sources'
 import { createCheckRunner } from '@kobato/pack/instance/check'
-import { fail, runEntry, writeLine } from '@kobato/pack/instance/process'
+import { fail, runCommand, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { readConvergedConfig } from '@kobato/pack/instance/seed'
 import { runSmokeSuite } from '@kobato/pack/instance/smoke-suite'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
-import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import process from 'node:process'
 
@@ -23,9 +22,7 @@ interface SuiteEnv {
 }
 
 function runVitest(configPath: string, env: SuiteEnv): void {
-  const result = spawnSync('pnpm', ['exec', 'vitest', 'run', '--config', configPath], {
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
+  const { status, stderr } = runCommand('pnpm', ['exec', 'vitest', 'run', '--config', configPath], {
     env: {
       ...process.env,
       KOBATO_E2E_BASE_URL: env.baseUrl,
@@ -34,12 +31,11 @@ function runVitest(configPath: string, env: SuiteEnv): void {
       KOBATO_E2E_ADMIN_PASSWORD: env.adminPassword,
       KOBATO_E2E_DATABASE: env.database,
     },
+    shell: process.platform === 'win32',
+    allowFailure: true,
   })
-  if (result.error) {
-    throw new Error(`Failed to spawn vitest: ${result.error.message}`)
-  }
-  if ((result.status ?? 1) !== 0) {
-    throw new Error(`vitest exited ${result.status ?? 1}`)
+  if (status !== 0) {
+    throw new Error(status === null ? `Failed to spawn vitest: ${stderr}` : `vitest exited ${status}`)
   }
 }
 

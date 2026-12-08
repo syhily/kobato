@@ -55,6 +55,20 @@ export async function stopServerOrFail(server: BootedServer): Promise<void> {
   }
 }
 
+export async function stopServersOrFail(servers: readonly (BootedServer | null)[]): Promise<void> {
+  const failures: string[] = []
+  for (const server of servers) {
+    if (server !== null && !server.exitState.exited) {
+      await stopServerOrFail(server).catch((error: unknown) => {
+        failures.push(errorMessage(error))
+      })
+    }
+  }
+  if (failures.length > 0) {
+    throw new Error(failures.join('; '))
+  }
+}
+
 export interface SmokeStopLedger {
   track(stop: () => Promise<void> | void): void
 }

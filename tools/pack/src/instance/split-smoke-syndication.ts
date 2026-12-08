@@ -3,7 +3,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { postRpc, strongEtag } from '@kobato/pack/instance/split-smoke-probes'
+import { probeRpc, strongEtag } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
   let feedEtag: string | null = null
@@ -33,14 +33,13 @@ export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
         if (page.status !== 200) {
           throw new Error(`${item.path} answered ${page.status}`)
         }
-        const wire = await postRpc(ctx.kobatoOrigin, item.rpc, {}, item.input)
+        const wire = await probeRpc(ctx.kobatoOrigin, item.rpc, {}, item.input)
         if (wire.status !== 200) {
           throw new Error(`${item.rpc} answered ${wire.status}`)
         }
-        const envelope: unknown = await wire.json()
-        const answer = isRecord(envelope) && isRecord(envelope.json) ? envelope.json : null
+        const answer = await wire.json()
         if (
-          answer === null ||
+          !isRecord(answer) ||
           answer.kind !== 'ok' ||
           typeof answer.body !== 'string' ||
           typeof answer.etag !== 'string' ||
@@ -91,13 +90,12 @@ export async function runSyndicationPhase(ctx: SmokeContext): Promise<void> {
     if (page.status !== 200) {
       throw new Error(`got ${page.status}`)
     }
-    const wire = await postRpc(ctx.kobatoOrigin, '/public/sitemap/xml')
+    const wire = await probeRpc(ctx.kobatoOrigin, '/public/sitemap/xml')
     if (wire.status !== 200) {
       throw new Error(`procedure answered ${wire.status}`)
     }
-    const envelope: unknown = await wire.json()
-    const answer = isRecord(envelope) && isRecord(envelope.json) ? envelope.json : null
-    if (answer === null || answer.kind !== 'ok' || typeof answer.body !== 'string') {
+    const answer = await wire.json()
+    if (!isRecord(answer) || answer.kind !== 'ok' || typeof answer.body !== 'string') {
       throw new Error('procedure did not answer an ok resource signal')
     }
     const body = await page.text()

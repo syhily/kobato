@@ -1,51 +1,58 @@
 import {
-  bootstrapCsrfToken,
-  describeHeadlessChrome,
+  probeRpc,
   extractAssetUrls,
   extractCspNonces,
-  HEADLESS_CHROME_ENV,
-  resolveHeadlessChrome,
+  stripCsrfTokens,
+  strongEtag,
 } from '@kobato/pack/instance/split-smoke-probes'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-describe('instance/split-smoke-probes — headlessChrome', () => {
-  let dir: string | null = null
+function envelopeResponse(output: unknown, cookies: string[] = []): Response {
+  return new Response(JSON.stringify({ json: output }), {
+    status: 200,
+    headers: cookies.map((cookie) => ['set-cookie', cookie]),
+  })
+}
 
-  afterEach(() => {
-    if (dir !== null) {
-      rmSync(dir, { recursive: true, force: true })
-      dir = null
-    }
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('instance/split-smoke-probes — probeRpc', () => {
+  it('defaults the envelope input to an empty object and carries extra headers', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(envelopeResponse({ installState: 'noAdmin' }))
+
+    const probe = await probeRpc('https://kobato.test', '/public/content/archives', {
+      'x-forwarded-for': '203.0.113.9',
+    })
+
+    expect(probe.status).toBe(200)
+    expect(fetchSpy.mock.calls.at(0)?.[0]).toBe('https://kobato.test/rpc/public/content/archives')
+    const init = fetchSpy.mock.calls.at(0)?.[1]
+    expect(init?.body).toBe(JSON.stringify({ json: {} }))
+    expect(init?.method).toBe('POST')
+    expect(new Headers(init?.headers).get('x-forwarded-for')).toBe('203.0.113.9')
   })
 
-  function executable(name: string, mode: number = 0o755): string {
-    dir ??= mkdtempSync(join(tmpdir(), 'kobato-headless-chrome-'))
-    const path = join(dir, name)
-    writeFileSync(path, '#!/bin/sh\n', { mode })
-    return path
-  }
+  it('builds a fresh jar per call so cookies never leak between probes', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(envelopeResponse({}, ['sid=abc; Path=/']))
+      .mockResolvedValueOnce(envelopeResponse({}))
 
-  it('answers the executable the override names, whatever the platform', () => {
-    const chrome = executable('chrome')
-    expect(resolveHeadlessChrome(chrome, 'sunos')).toBe(chrome)
-    expect(describeHeadlessChrome(chrome)).toBe(chrome)
+    await probeRpc('https://kobato.test', '/public/content/archives')
+    await probeRpc('https://kobato.test', '/public/content/archives')
+
+    expect(new Headers(fetchSpy.mock.calls.at(1)?.[1]?.headers).get('cookie')).toBeNull()
   })
 
-  it('answers null for an override that is missing, not a file, or not executable', () => {
-    const plain = executable('not-executable', 0o644)
-    expect(resolveHeadlessChrome(join(tmpdir(), 'no-such-chrome'), 'sunos')).toBeNull()
-    expect(resolveHeadlessChrome(plain, 'sunos')).toBeNull()
-    dir ??= mkdtempSync(join(tmpdir(), 'kobato-headless-chrome-'))
-    expect(resolveHeadlessChrome(dir, 'sunos')).toBeNull()
-  })
+  it('applies the suite 10s budget to the probe request', async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(envelopeResponse({}))
 
-  it('falls back to the platform candidates and names the switch when none exists', () => {
-    expect(resolveHeadlessChrome('', 'sunos')).toBeNull()
-    expect(resolveHeadlessChrome(undefined, 'sunos')).toBeNull()
-    expect(describeHeadlessChrome(null)).toContain(HEADLESS_CHROME_ENV)
+    await probeRpc('https://kobato.test', '/public/content/archives')
+
+    expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(10_000)
   })
 })
 
@@ -97,16 +104,18 @@ describe('instance/split-smoke-probes — extractAssetUrls', () => {
   })
 })
 
-describe('instance/split-smoke-probes — bootstrapCsrfToken', () => {
-  it('extracts the csrfToken from the bootstrap envelope json', () => {
-    expect(bootstrapCsrfToken({ json: { csrfToken: 'tok', installState: 'noAdmin' } })).toBe('tok')
+describe('instance/split-smoke-probes — stripCsrfTokens', () => {
+  it('drops csrfToken keys recursively and leaves the rest untouched', () => {
+    expect(
+      stripCsrfTokens({ json: { csrfToken: 'tok', installState: 'noAdmin' }, meta: [{ csrfToken: 'x', a: 1 }] }),
+    ).toEqual({ json: { installState: 'noAdmin' }, meta: [{ a: 1 }] })
+    expect(stripCsrfTokens('plain')).toBe('plain')
   })
+})
 
-  it('answers null for a non-envelope, a missing json field, or a non-string token', () => {
-    expect(bootstrapCsrfToken(null)).toBeNull()
-    expect(bootstrapCsrfToken('envelope')).toBeNull()
-    expect(bootstrapCsrfToken({})).toBeNull()
-    expect(bootstrapCsrfToken({ json: { installState: 'noAdmin' } })).toBeNull()
-    expect(bootstrapCsrfToken({ json: { csrfToken: 42 } })).toBeNull()
+describe('instance/split-smoke-probes — strongEtag', () => {
+  it('strips the weak marker and keeps strong tags as-is', () => {
+    expect(strongEtag('W/"abc"')).toBe('"abc"')
+    expect(strongEtag('"abc"')).toBe('"abc"')
   })
 })

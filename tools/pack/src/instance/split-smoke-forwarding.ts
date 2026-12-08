@@ -1,21 +1,15 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
-import { createJarFetch } from '@kobato/pack/instance/cookie-jar'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import {
-  bootstrapCsrfToken,
-  extractAssetUrls,
-  extractCspNonces,
-  postRpc,
-  stripCsrfTokens,
-} from '@kobato/pack/instance/split-smoke-probes'
+import { extractAssetUrls, extractCspNonces, probeRpc, stripCsrfTokens } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
   await check(ctx, 'bootstrap RPC through sayaka matches kobato direct', async () => {
-    const viaSayaka = await postRpc(ctx.sayakaOrigin, '/public/content/bootstrap')
-    const direct = await postRpc(ctx.kobatoOrigin, '/public/content/bootstrap')
+    const viaSayaka = await probeRpc(ctx.sayakaOrigin, '/public/content/bootstrap')
+    const direct = await probeRpc(ctx.kobatoOrigin, '/public/content/bootstrap')
     if (viaSayaka.status !== 200 || direct.status !== 200) {
       throw new Error(`sayaka ${viaSayaka.status}, kobato ${direct.status}`)
     }
@@ -27,25 +21,17 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
     return 'payloads equal after csrfToken normalisation'
   })
 
-  const promoted = createJarFetch(ctx.sayakaOrigin)
+  const promoted = new SuiteClient(ctx.sayakaOrigin)
   let promotedCsrf: string | null = null
   let promotedCommentKey: string | null = null
   await check(ctx, 'promoted interaction procedures: seeded-post comment key resolves through sayaka', async () => {
     if (ctx.seededPost === null) {
       throw new Error('skipped: post seeding failed')
     }
-    const boot = await promoted.postRpc('/public/content/bootstrap', {}, {})
-    const bootEnvelope: unknown = await boot.json()
-    promotedCsrf = bootstrapCsrfToken(bootEnvelope)
-    if (promotedCsrf === null) {
-      throw new Error('bootstrap carried no csrfToken')
-    }
-    const detail = await promoted.postRpc('/public/content/posts/bySlug', {}, { slug: ctx.seededPost.slug })
-    const detailEnvelope: unknown = await detail.json()
-    const payload =
-      isRecord(detailEnvelope) && isRecord(detailEnvelope.json) && isRecord(detailEnvelope.json.payload)
-        ? detailEnvelope.json.payload
-        : null
+    promotedCsrf = await promoted.bootstrapCsrf()
+    const detail = await promoted.rpc('/public/content/posts/bySlug', { slug: ctx.seededPost.slug })
+    const payloadJson = await detail.json()
+    const payload = isRecord(payloadJson) && isRecord(payloadJson.payload) ? payloadJson.payload : null
     const critical = payload !== null && isRecord(payload.critical) ? payload.critical : null
     promotedCommentKey = critical !== null && typeof critical.commentKey === 'string' ? critical.commentKey : null
     if (promotedCommentKey === null) {
@@ -60,17 +46,19 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
       if (promotedCsrf === null || promotedCommentKey === null) {
         throw new Error('skipped: no csrf token or comment key')
       }
-      const anonymous = await promoted.postRpc('/public/likes/increase', {}, { key: promotedCommentKey })
+      const anonymous = await promoted.rpc('/public/likes/increase', { key: promotedCommentKey })
       if (anonymous.status !== 403) {
         throw new Error(`without a CSRF token got ${anonymous.status}, expected 403`)
       }
-      const liked = await promoted.postRpc(
+      const liked = await promoted.rpc(
         '/public/likes/increase',
-        { 'x-csrf-token': promotedCsrf },
         { key: promotedCommentKey },
+        {
+          csrfToken: promotedCsrf,
+        },
       )
-      const likedEnvelope: unknown = await liked.json()
-      const likedAnswer = isRecord(likedEnvelope) && isRecord(likedEnvelope.json) ? likedEnvelope.json : null
+      const likedJson = await liked.json()
+      const likedAnswer = isRecord(likedJson) ? likedJson : null
       if (
         liked.status !== 200 ||
         likedAnswer === null ||
@@ -81,14 +69,13 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
       ) {
         throw new Error(`with the token got ${liked.status}, expected the liked answer with a fresh token`)
       }
-      const validated = await promoted.postRpc(
+      const validated = await promoted.rpc(
         '/public/likes/validate',
-        { 'x-csrf-token': promotedCsrf },
         { key: promotedCommentKey, token: likedAnswer.token },
+        { csrfToken: promotedCsrf },
       )
-      const validatedEnvelope: unknown = await validated.json()
-      const validAnswer =
-        isRecord(validatedEnvelope) && isRecord(validatedEnvelope.json) ? validatedEnvelope.json : null
+      const validatedJson = await validated.json()
+      const validAnswer = isRecord(validatedJson) ? validatedJson : null
       if (validated.status !== 200 || validAnswer === null || validAnswer.valid !== true) {
         throw new Error(`likes.validate with the fresh token got ${validated.status}`)
       }
@@ -102,10 +89,12 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
       if (promotedCsrf === null || promotedCommentKey === null) {
         throw new Error('skipped: no csrf token or comment key')
       }
-      const stale = await promoted.postRpc(
+      const stale = await promoted.rpc(
         '/account/likes/increase',
-        { 'x-csrf-token': promotedCsrf },
         { key: promotedCommentKey },
+        {
+          csrfToken: promotedCsrf,
+        },
       )
       if (stale.status !== 404) {
         throw new Error(`got ${stale.status}, expected 404 for the retired account URL`)
@@ -120,11 +109,7 @@ export async function runForwardingPhase(ctx: SmokeContext): Promise<void> {
       if (promotedCsrf === null) {
         throw new Error('skipped: no csrf token')
       }
-      const unauthorized = await promoted.postRpc(
-        '/public/notifications/unreadCount',
-        { 'x-csrf-token': promotedCsrf },
-        {},
-      )
+      const unauthorized = await promoted.rpc('/public/notifications/unreadCount', {}, { csrfToken: promotedCsrf })
       if (unauthorized.status !== 401) {
         throw new Error(`got ${unauthorized.status}, expected 401 for an anonymous viewer`)
       }

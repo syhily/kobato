@@ -1,7 +1,7 @@
 import type { BrowserEnv } from '@kobato/pack/instance/client/browser-env'
+import type { StagedPost } from '@kobato/pack/instance/client/http'
 
-import { E2eClient, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 
 export const BASELINE_GENERAL = {
   locale: 'zh-CN',
@@ -10,44 +10,34 @@ export const BASELINE_GENERAL = {
   description: 'Browser acceptance baseline',
 } as const
 
-export const STAGED_POST = {
+const STAGED_POST = {
   title: 'Browser Acceptance Post',
   summary: 'Staged by the Playwright global setup.',
   contentLanguage: 'ar',
   commentsEnabled: true,
 } as const
 
-export interface StagedPost {
-  id: string
-  slug: string
-}
-
-interface UpsertPostOutput {
-  post: StagedPost
-}
-
 export class SettingsApi {
   private constructor(
-    private readonly client: E2eClient,
+    private readonly client: SuiteClient,
     private readonly csrfToken: string,
   ) {}
 
   static async connect(env: BrowserEnv): Promise<SettingsApi> {
-    const client = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(client, env)
+    const client = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await client.login({ email: env.adminEmail, password: env.adminPassword })
     if (flow.type !== 'redirect') {
       throw new Error(`admin sign-in answered ${flow.type} — check KOBATO_BROWSER_ADMIN_*`)
     }
-    const csrfToken = await getAdminCsrfToken(client)
+    const csrfToken = await client.adminCsrf()
     return new SettingsApi(client, csrfToken)
   }
 
   async updateGeneral(payload: Record<string, unknown>): Promise<void> {
-    const result = await callE2eRpc<{ section: unknown }>(
-      this.client,
+    const result = await this.client.rpc<{ section: unknown }>(
       '/admin/settings/update',
       { section: 'general', payload },
-      this.csrfToken,
+      { csrfToken: this.csrfToken },
     )
     if (result.status !== 200) {
       throw new Error(`settings update failed (${result.status}) for ${JSON.stringify(Object.keys(payload))}`)
@@ -58,14 +48,14 @@ export class SettingsApi {
     await this.updateGeneral(BASELINE_GENERAL)
     let observed: Record<string, unknown> = {}
     for (let attempt = 0; attempt < 20; attempt += 1) {
-      const result = await callE2eRpc<{ bundle: { siteIdentity: Record<string, unknown> } }>(
-        this.client,
+      const result = await this.client.rpc<{ bundle: { siteIdentity: Record<string, unknown> } }>(
         '/admin/settings/bootstrap',
         undefined,
-        this.csrfToken,
+        { csrfToken: this.csrfToken },
       )
       if (result.status === 200) {
-        observed = result.json.bundle.siteIdentity
+        const answer = await result.json()
+        observed = answer.bundle.siteIdentity
         let matches = true
         for (const [key, value] of Object.entries(BASELINE_GENERAL)) {
           if (observed[key] !== value) {
@@ -83,11 +73,10 @@ export class SettingsApi {
   }
 
   async updateSocials(socials: Array<Record<string, unknown>>): Promise<void> {
-    const result = await callE2eRpc<{ section: unknown }>(
-      this.client,
+    const result = await this.client.rpc<{ section: unknown }>(
       '/admin/settings/update',
       { section: 'socials', payload: { socials } },
-      this.csrfToken,
+      { csrfToken: this.csrfToken },
     )
     if (result.status !== 200) {
       throw new Error(`socials settings update failed (${result.status})`)
@@ -95,69 +84,43 @@ export class SettingsApi {
   }
 
   async deletePost(id: string): Promise<void> {
-    const result = await callE2eRpc<unknown>(this.client, '/admin/posts/delete', { id }, this.csrfToken)
+    const result = await this.client.rpc<unknown>('/admin/posts/delete', { id }, { csrfToken: this.csrfToken })
     if (result.status !== 200) {
       throw new Error(`post removal failed (${result.status})`)
     }
   }
 
-  async upsertStagedPost(slug: string): Promise<StagedPost> {
-    const result = await callE2eRpc<UpsertPostOutput>(
-      this.client,
-      '/admin/posts/upsertMeta',
-      {
-        ...STAGED_POST,
-        slug,
-        published: true,
-        publishedAt: new Date().toISOString(),
-      },
-      this.csrfToken,
-    )
-    if (result.status !== 200) {
-      throw new Error(`staged post upsert failed (${result.status})`)
-    }
-    return result.json.post
+  async stagePost(slug: string, prose: string): Promise<StagedPost> {
+    return this.client.stagePost({
+      csrfToken: this.csrfToken,
+      label: 'staged post',
+      meta: { ...STAGED_POST, slug, published: true },
+      body: lexicalBodyOf(prose),
+      publishedAt: new Date().toISOString(),
+    })
   }
+}
 
-  async publishStagedPostBody(id: string, prose: string): Promise<void> {
-    const body = {
-      root: {
-        type: 'root',
-        version: 1,
-        direction: 'ltr',
-        format: '',
-        indent: 0,
-        children: [
-          {
-            type: 'paragraph',
-            version: 1,
-            direction: 'ltr',
-            format: '',
-            indent: 0,
-            children: [
-              { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: prose },
-            ],
-          },
-        ],
-      },
-    }
-    const draft = await callE2eRpc<{ status: string }>(
-      this.client,
-      '/admin/posts/saveDraft',
-      { id, body },
-      this.csrfToken,
-    )
-    if (draft.status !== 200 || draft.json.status !== 'saved') {
-      throw new Error(`staged post draft save failed (${draft.status})`)
-    }
-    const published = await callE2eRpc<{ status: string }>(
-      this.client,
-      '/admin/posts/publishLatest',
-      { id, body, publishedAt: new Date().toISOString() },
-      this.csrfToken,
-    )
-    if (published.status !== 200 || published.json.status !== 'saved') {
-      throw new Error(`staged post publish failed (${published.status})`)
-    }
+function lexicalBodyOf(prose: string): Record<string, unknown> {
+  return {
+    root: {
+      type: 'root',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      children: [
+        {
+          type: 'paragraph',
+          version: 1,
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          children: [
+            { type: 'extended-text', version: 1, detail: 0, format: 0, mode: 'normal', style: '', text: prose },
+          ],
+        },
+      ],
+    },
   }
 }

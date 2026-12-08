@@ -1,5 +1,5 @@
-import { E2eClient, e2eEnv, getAdminCsrfToken, loginAdmin } from '@kobato/pack/instance/client/http'
-import { callE2eRpc } from '@kobato/pack/instance/client/rpc'
+import { e2eEnv } from '@kobato/pack/instance/client/e2e-env'
+import { SuiteClient } from '@kobato/pack/instance/client/http'
 import { describe, expect, it } from 'vitest'
 
 const env = e2eEnv()
@@ -29,26 +29,30 @@ function lexicalBody(text: string): unknown {
   }
 }
 
-async function createPost(admin: E2eClient, csrfToken: string, slug: string, title: string): Promise<string | number> {
-  const created = await callE2eRpc<{ post: { id: string | number } }>(
-    admin,
+async function createPost(
+  admin: SuiteClient,
+  csrfToken: string,
+  slug: string,
+  title: string,
+): Promise<string | number> {
+  const createdAnswer = await admin.rpc<{ post: { id: string | number } }>(
     '/admin/posts/upsertMeta',
     { title, slug, published: true, publishedAt: new Date().toISOString() },
-    csrfToken,
+    { csrfToken },
   )
-  expect(created.status).toBe(200)
-  const published = await callE2eRpc(
-    admin,
+  expect(createdAnswer.status).toBe(200)
+  const created = await createdAnswer.json()
+  const publishedAnswer = await admin.rpc(
     '/admin/posts/publishLatest',
-    { id: String(created.json.post.id), body: lexicalBody(`${title} body.`) },
-    csrfToken,
+    { id: String(created.post.id), body: lexicalBody(`${title} body.`) },
+    { csrfToken },
   )
-  expect(published.status).toBe(200)
-  return created.json.post.id
+  expect(publishedAnswer.status).toBe(200)
+  return created.post.id
 }
 
 async function waitForInstanceBack(): Promise<void> {
-  const probe = new E2eClient(env.baseUrl)
+  const probe = new SuiteClient(env.baseUrl, { timeoutMs: null })
   const deadline = Date.now() + RESTART_TIMEOUT_MS
   let lastStatus = 'no attempt completed'
   while (Date.now() < deadline) {
@@ -68,28 +72,28 @@ async function waitForInstanceBack(): Promise<void> {
 
 describe('admin backup/restore round-trip (HTTP e2e)', () => {
   it('archives, downloads, and restores the instance back to the snapshot', { timeout: 120_000 }, async () => {
-    const admin = new E2eClient(env.baseUrl)
-    const { flow } = await loginAdmin(admin, env)
+    const admin = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const { flow } = await admin.login({ email: env.adminEmail, password: env.adminPassword })
     expect(flow.type, `login answered ${flow.type}: ${flow.message ?? '(no message)'}`).toBe('redirect')
-    const csrfToken = await getAdminCsrfToken(admin)
-    const publicSite = new E2eClient(env.publicBaseUrl)
+    const csrfToken = await admin.adminCsrf()
+    const publicSite = new SuiteClient(env.publicBaseUrl, { timeoutMs: null })
 
     const keptId = await createPost(admin, csrfToken, 'e2e-kept', 'E2E Kept Post')
 
-    const backup = await callE2eRpc<{ fileName: string; timestamp: string; size: number }>(
-      admin,
+    const backupAnswer = await admin.rpc<{ fileName: string; timestamp: string; size: number }>(
       '/admin/backup/create',
       undefined,
-      csrfToken,
+      { csrfToken },
     )
-    expect(backup.status).toBe(200)
-    expect(backup.json.fileName).toMatch(/^backup-.*\.db\.tar\.gz$/)
-    expect(backup.json.size).toBeGreaterThan(0)
+    expect(backupAnswer.status).toBe(200)
+    const backup = await backupAnswer.json()
+    expect(backup.fileName).toMatch(/^backup-.*\.db\.tar\.gz$/)
+    expect(backup.size).toBeGreaterThan(0)
 
-    const downloadData = encodeURIComponent(JSON.stringify({ json: { key: backup.json.timestamp } }))
+    const downloadData = encodeURIComponent(JSON.stringify({ json: { key: backup.timestamp } }))
     const download = await admin.get(`/rpc/admin/backup/download?data=${downloadData}`)
     expect(download.status).toBe(200)
-    expect(download.headers.get('content-disposition')).toContain(backup.json.fileName)
+    expect(download.headers.get('content-disposition')).toContain(backup.fileName)
     const archive = new Uint8Array(await download.arrayBuffer())
     expect(archive.length).toBeGreaterThan(0)
     expect([archive[0], archive[1]]).toEqual([0x1f, 0x8b])
@@ -98,19 +102,19 @@ describe('admin backup/restore round-trip (HTTP e2e)', () => {
     const droppedPage = await publicSite.get('/posts/e2e-dropped')
     expect(droppedPage.status).toBe(200)
 
-    const restore = await callE2eRpc<{ accepted: boolean }>(
-      admin,
+    const restoreAnswer = await admin.rpc<{ accepted: boolean }>(
       '/admin/backup/restore',
-      { key: backup.json.timestamp },
-      csrfToken,
+      { key: backup.timestamp },
+      { csrfToken },
     )
-    expect(restore.status).toBe(200)
-    expect(restore.json.accepted).toBe(true)
+    expect(restoreAnswer.status).toBe(200)
+    const restore = await restoreAnswer.json()
+    expect(restore.accepted).toBe(true)
 
     await waitForInstanceBack()
 
-    const after = new E2eClient(env.baseUrl)
-    const relogin = await loginAdmin(after, env)
+    const after = new SuiteClient(env.baseUrl, { timeoutMs: null })
+    const relogin = await after.login({ email: env.adminEmail, password: env.adminPassword })
     expect(relogin.flow.type, `login answered ${relogin.flow.type}: ${relogin.flow.message ?? '(no message)'}`).toBe(
       'redirect',
     )
@@ -121,7 +125,7 @@ describe('admin backup/restore round-trip (HTTP e2e)', () => {
     const droppedAfter = await publicSite.get('/posts/e2e-dropped')
     expect(droppedAfter.status).not.toBe(200)
 
-    const csrfAfter = await getAdminCsrfToken(after)
-    await callE2eRpc(after, '/admin/posts/delete', { id: String(keptId) }, csrfAfter)
+    const csrfAfter = await after.adminCsrf()
+    await after.rpc('/admin/posts/delete', { id: String(keptId) }, { csrfToken: csrfAfter })
   })
 })

@@ -1,9 +1,9 @@
-import type { ExitOutcome } from '@kobato/pack/instance/process'
+import type { CommandOutcome, ExitOutcome } from '@kobato/pack/instance/process'
 import type { BootedServer } from '@kobato/pack/instance/server-process'
 import type { SmokeDatabases, TempDirs } from '@kobato/pack/instance/temp'
 import type { ReleaseApp, ReleaseManifest } from '@kobato/server/infra/distribution/layout'
 
-import { fail, pickFreePort, raceChildExit, scrubbedParentEnv } from '@kobato/pack/instance/process'
+import { fail, pickFreePort, raceChildExit, runCommand, scrubbedParentEnv } from '@kobato/pack/instance/process'
 import { bootServerProcess } from '@kobato/pack/instance/server-process'
 import {
   RELEASE_LAYOUT,
@@ -13,7 +13,6 @@ import {
   sha256File,
 } from '@kobato/server/infra/distribution/layout'
 import { extractTarGz } from '@kobato/server/infra/distribution/tarball'
-import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdir, readFile, realpath, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -111,22 +110,15 @@ export async function verifyTarballSidecar(tarball: string): Promise<string> {
   return digest
 }
 
-export interface LauncherResult {
-  status: number | null
-  stdout: string
-  stderr: string
-}
+const RELEASE_COMMAND_TIMEOUT_MS = 120_000
 
-export function runLauncher(releaseDir: string, app: ReleaseApp, args: string[] = []): LauncherResult {
-  const result = spawnSync('sh', [releaseLauncherPath(releaseDir, app), ...args], {
-    encoding: 'utf-8',
-    timeout: 120_000,
+export function runLauncher(releaseDir: string, app: ReleaseApp, args: readonly string[] = []): CommandOutcome {
+  return runCommand('sh', [releaseLauncherPath(releaseDir, app), ...args], {
+    timeoutMs: RELEASE_COMMAND_TIMEOUT_MS,
     env: { ...scrubbedParentEnv(), NODE_ENV: 'production' },
+    capture: true,
+    allowFailure: true,
   })
-  if (result.error) {
-    fail(`launcher ${releaseLauncherPath(releaseDir, app)} failed to run: ${result.error.message}`)
-  }
-  return { status: result.status, stdout: result.stdout, stderr: result.stderr }
 }
 
 const doctorReportSchema = z.object({
@@ -147,24 +139,17 @@ export function runDoctor(
   releaseDir: string,
   options: { configPath: string; cwd: string; env: Record<string, string> },
 ): DoctorReportSummary {
-  const result = spawnSync(
+  const outcome = runCommand(
     process.execPath,
     [kobatoServerEntry(releaseDir), 'doctor', '--json', '--config', options.configPath],
     {
-      encoding: 'utf-8',
-      timeout: 120_000,
       cwd: options.cwd,
       env: { ...scrubbedParentEnv(), ...options.env },
+      timeoutMs: RELEASE_COMMAND_TIMEOUT_MS,
+      capture: true,
     },
   )
-  if (result.error) {
-    fail(`doctor failed to run: ${result.error.message}`)
-  }
-  const output = `${result.stdout}\n${result.stderr}`.trim()
-  if (result.status !== 0) {
-    fail(`doctor exited ${result.status ?? 'by signal'}:\n${output.split('\n').slice(-30).join('\n')}`)
-  }
-  const parsed = doctorReportSchema.safeParse(JSON.parse(result.stdout))
+  const parsed = doctorReportSchema.safeParse(JSON.parse(outcome.stdout))
   if (!parsed.success) {
     fail(`doctor printed an unexpected report: ${parsed.error.message}`)
   }

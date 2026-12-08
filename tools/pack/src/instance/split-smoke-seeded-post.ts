@@ -2,7 +2,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { seedSmokePost } from '@kobato/pack/instance/split-smoke-fixtures'
+import { seedSmokePost } from '@kobato/pack/instance/split-smoke-seed'
 
 export async function runSeededPostPhase(ctx: SmokeContext): Promise<void> {
   let seededPostEtag: string | null = null

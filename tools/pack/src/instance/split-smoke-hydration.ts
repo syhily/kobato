@@ -1,13 +1,13 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { writeLine } from '@kobato/pack/instance/process'
-import { check } from '@kobato/pack/instance/split-smoke-context'
 import {
   assertHydratedSigninForm,
   describeHeadlessChrome,
   dumpDom,
   headlessChrome,
-} from '@kobato/pack/instance/split-smoke-probes'
+} from '@kobato/pack/instance/split-smoke-chrome'
+import { check } from '@kobato/pack/instance/split-smoke-context'
 
 export async function runHydrationPhase(ctx: SmokeContext): Promise<void> {
   const chrome = headlessChrome()

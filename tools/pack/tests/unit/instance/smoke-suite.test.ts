@@ -2,17 +2,18 @@ import type { CheckResult } from '@kobato/pack/instance/check'
 
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { pickFreePort, raceChildExit } from '@kobato/pack/instance/process'
-import { bootServerProcess, SHUTDOWN_TIMEOUT_MS } from '@kobato/pack/instance/server-process'
+import { bootServerProcess, SHUTDOWN_TIMEOUT_MS, type BootedServer } from '@kobato/pack/instance/server-process'
 import {
   assert,
   buildKobatoSmokeConfig,
   runSmokeSuite,
   stopServerOrFail,
+  stopServersOrFail,
   writeKobatoSmokeConfig,
   type KobatoSmokeConfigInput,
 } from '@kobato/pack/instance/smoke-suite'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -94,9 +95,20 @@ describe('instance/smoke-suite — assert', () => {
   })
 })
 
+function killBooted(booted: BootedServer[]): void {
+  for (const server of booted) {
+    if (!server.exitState.exited) {
+      try {
+        server.child.kill('SIGKILL')
+      } catch {}
+    }
+  }
+}
+
 describe('instance/smoke-suite — stopServerOrFail', () => {
   it('resolves once the child has already exited', { timeout: 30_000 }, async () => {
     const root = mkdtempSync(join(tmpdir(), 'kobato-smoke-suite-stop-'))
+    const booted: BootedServer[] = []
     try {
       const port = await pickFreePort()
       const server = await bootServerProcess({
@@ -108,9 +120,11 @@ describe('instance/smoke-suite — stopServerOrFail', () => {
         logPath: join(root, 'child.log'),
         flags: 'w',
       })
+      booted.push(server)
       await raceChildExit(server.child, server.exitState, 10_000)
       await expect(stopServerOrFail(server)).resolves.toBeUndefined()
     } finally {
+      killBooted(booted)
       rmSync(root, { recursive: true, force: true })
     }
   })
@@ -118,6 +132,7 @@ describe('instance/smoke-suite — stopServerOrFail', () => {
   it('rejects with the port and the timeout when the child ignores SIGTERM', { timeout: 30_000 }, async () => {
     vi.useFakeTimers()
     const root = mkdtempSync(join(tmpdir(), 'kobato-smoke-suite-stop-'))
+    const booted: BootedServer[] = []
     try {
       const port = 45678
       const server = await bootServerProcess({
@@ -129,6 +144,7 @@ describe('instance/smoke-suite — stopServerOrFail', () => {
         logPath: join(root, 'child.log'),
         flags: 'w',
       })
+      booted.push(server)
       const rejection = expect(stopServerOrFail(server)).rejects.toThrow(
         `server on port ${port} did not stop within ${SHUTDOWN_TIMEOUT_MS / 1000}s`,
       )
@@ -136,8 +152,97 @@ describe('instance/smoke-suite — stopServerOrFail', () => {
       await rejection
       await server.logClosed
     } finally {
-      rmSync(root, { recursive: true, force: true })
       vi.useRealTimers()
+      killBooted(booted)
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('instance/smoke-suite — stopServersOrFail', () => {
+  it('attempts every server and throws one joined error naming each port', { timeout: 30_000 }, async () => {
+    const sleep = (ms: number): Promise<void> => {
+      return new Promise((resolve) => {
+        setTimeout(resolve, ms)
+      })
+    }
+    const waitUntilReady = async (logPath: string): Promise<void> => {
+      for (let attempt = 0; attempt < 200; attempt += 1) {
+        try {
+          if (readFileSync(logPath, 'utf-8').includes('ready')) {
+            return
+          }
+        } catch {}
+        await sleep(20)
+      }
+      throw new Error('the stub server never became ready')
+    }
+    const root = mkdtempSync(join(tmpdir(), 'kobato-smoke-suite-stop-all-'))
+    const booted: BootedServer[] = []
+    try {
+      const stubborn = ['-e', 'process.on("SIGTERM", () => {}); console.log("ready"); setInterval(() => {}, 10_000)']
+      const firstLog = join(root, 'first.log')
+      const secondLog = join(root, 'second.log')
+      const first = await bootServerProcess({
+        command: process.execPath,
+        args: stubborn,
+        cwd: root,
+        env: {},
+        port: 45681,
+        logPath: firstLog,
+        flags: 'w',
+      })
+      booted.push(first)
+      const second = await bootServerProcess({
+        command: process.execPath,
+        args: stubborn,
+        cwd: root,
+        env: {},
+        port: 45682,
+        logPath: secondLog,
+        flags: 'w',
+      })
+      booted.push(second)
+      await waitUntilReady(firstLog)
+      await waitUntilReady(secondLog)
+      vi.useFakeTimers()
+      const expected = `${SHUTDOWN_TIMEOUT_MS / 1000}s`
+      const rejection = expect(stopServersOrFail([first, second])).rejects.toThrow(
+        `server on port 45681 did not stop within ${expected}; server on port 45682 did not stop within ${expected}`,
+      )
+      for (let round = 0; round < 4; round += 1) {
+        await vi.advanceTimersByTimeAsync(SHUTDOWN_TIMEOUT_MS)
+      }
+      await rejection
+      await first.logClosed
+      await second.logClosed
+    } finally {
+      vi.useRealTimers()
+      killBooted(booted)
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('stops cleanly past null slots and already-exited servers', { timeout: 30_000 }, async () => {
+    const root = mkdtempSync(join(tmpdir(), 'kobato-smoke-suite-stop-exited-'))
+    const booted: BootedServer[] = []
+    try {
+      const port = await pickFreePort()
+      const exited = await bootServerProcess({
+        command: process.execPath,
+        args: ['-e', ''],
+        cwd: root,
+        env: {},
+        port,
+        logPath: join(root, 'child.log'),
+        flags: 'w',
+      })
+      booted.push(exited)
+      await raceChildExit(exited.child, exited.exitState, 10_000)
+      await expect(stopServersOrFail([exited, null])).resolves.toBeUndefined()
+    } finally {
+      killBooted(booted)
+      rmSync(root, { recursive: true, force: true })
     }
   })
 })

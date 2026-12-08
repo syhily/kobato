@@ -2,7 +2,7 @@ import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual } from '@kobato/pack/instance/process'
 import { check } from '@kobato/pack/instance/split-smoke-context'
-import { extractAssetUrls, postRpc } from '@kobato/pack/instance/split-smoke-probes'
+import { extractAssetUrls, probeRpc } from '@kobato/pack/instance/split-smoke-probes'
 import { createHash } from 'node:crypto'
 
 export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
@@ -113,11 +113,11 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
         const input = path.includes('/cats/')
           ? { slug: ctx.seededPost.categorySlug, category: true }
           : { slug: ctx.seededPost.slug }
-        const wire = await postRpc(ctx.kobatoOrigin, rpc, {}, input)
+        const wire = await probeRpc(ctx.kobatoOrigin, rpc, {}, input)
         if (wire.status !== 200) {
           throw new Error(`${rpc} answered ${wire.status}`)
         }
-        const form = await wire.formData()
+        const form = await wire.res.formData()
         const blob = form.get('0')
         if (!(blob instanceof Blob)) {
           throw new TypeError(`${rpc} carried no binary part`)
@@ -163,13 +163,13 @@ export async function runImagesPhase(ctx: SmokeContext): Promise<void> {
       if (etag === null) {
         throw new Error('no etag on the calendar answer')
       }
-      const wire = await postRpc(
+      const wire = await probeRpc(
         ctx.kobatoOrigin,
         '/public/images/calendar',
         {},
         { year: '2026', time: '0617', theme: 'light' },
       )
-      const form = await wire.formData()
+      const form = await wire.res.formData()
       const blob = form.get('0')
       if (!(blob instanceof Blob)) {
         throw new TypeError('procedure carried no binary part')

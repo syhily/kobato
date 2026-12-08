@@ -6,9 +6,8 @@ export default async function globalSetup() {
   process.stdout.write(`[browser] staging fixture against ${env.baseUrl} (post "${env.postSlug}")\n`)
 
   const api = await SettingsApi.connect(env)
-  const post = await api.upsertStagedPost(env.postSlug)
-  await api.publishStagedPostBody(
-    post.id,
+  const post = await api.stagePost(
+    env.postSlug,
     'This post is staged by the Playwright acceptance run. Its authored language is Arabic.',
   )
   await api.resetGeneral()

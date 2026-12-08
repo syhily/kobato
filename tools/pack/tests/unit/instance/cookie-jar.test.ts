@@ -1,13 +1,9 @@
-import { createCookieJar, createJarFetch } from '@kobato/pack/instance/cookie-jar'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createCookieJar } from '@kobato/pack/instance/cookie-jar'
+import { describe, expect, it } from 'vitest'
 
 function responseWithCookies(cookies: string[], status = 200): Response {
   return new Response(null, { status, headers: cookies.map((cookie) => ['set-cookie', cookie]) })
 }
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
 
 describe('instance/cookie-jar — createCookieJar', () => {
   it('parses several Set-Cookie values into one joined header, trimming both pair sides', () => {
@@ -58,89 +54,5 @@ describe('instance/cookie-jar — createCookieJar', () => {
     expect(jar.header()).toBe('a=1; b=2')
     jar.store(responseWithCookies([`c=3; Max-Age=3600; Expires=${new Date(Date.now() - 60_000).toUTCString()}`]))
     expect(jar.header()).toBe('a=1; b=2; c=3')
-  })
-})
-
-describe('instance/cookie-jar — createJarFetch send', () => {
-  it('joins the jar into the cookie header, stores the response cookies, and forces redirect manual', async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(responseWithCookies(['sid=abc; Path=/']))
-      .mockResolvedValueOnce(responseWithCookies(['flash=1']))
-    const jarFetch = createJarFetch('https://kobato.test')
-
-    const first = await jarFetch.send('/admin', { headers: { accept: 'text/html' }, redirect: 'follow' })
-    await jarFetch.send('/admin/settings')
-
-    expect(first.status).toBe(200)
-    expect(fetchSpy.mock.calls.at(0)?.[0]).toBe('https://kobato.test/admin')
-    const firstInit = fetchSpy.mock.calls.at(0)?.[1]
-    expect(firstInit?.redirect).toBe('manual')
-    expect(new Headers(firstInit?.headers).get('accept')).toBe('text/html')
-    expect(new Headers(firstInit?.headers).get('cookie')).toBeNull()
-
-    expect(fetchSpy.mock.calls.at(1)?.[0]).toBe('https://kobato.test/admin/settings')
-    const secondInit = fetchSpy.mock.calls.at(1)?.[1]
-    expect(secondInit?.redirect).toBe('manual')
-    expect(new Headers(secondInit?.headers).get('cookie')).toBe('sid=abc')
-
-    expect(jarFetch.jar.header()).toBe('sid=abc; flash=1')
-  })
-
-  it('creates a default 10s timeout signal when init.signal is absent', async () => {
-    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout')
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(responseWithCookies([]))
-    const jarFetch = createJarFetch('https://kobato.test')
-
-    await jarFetch.send('/admin')
-
-    expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(10_000)
-    expect(fetchSpy.mock.calls.at(0)?.[1]?.signal).toBe(timeoutSpy.mock.results.at(0)?.value)
-  })
-
-  it('creates no signal at all when timeoutMs is null', async () => {
-    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout')
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(responseWithCookies([]))
-    const jarFetch = createJarFetch('https://kobato.test', { timeoutMs: null })
-
-    await jarFetch.send('/admin')
-
-    expect(timeoutSpy).not.toHaveBeenCalled()
-    expect(fetchSpy.mock.calls.at(0)?.[1]?.signal).toBeUndefined()
-  })
-})
-
-describe('instance/cookie-jar — createJarFetch postRpc', () => {
-  it('posts the { json: input } envelope with the json content type, extra headers, and the rpc path', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(responseWithCookies(['sid=abc']))
-    const jarFetch = createJarFetch('https://kobato.test')
-
-    const res = await jarFetch.postRpc('/public/content/bootstrap', { 'x-csrf-token': 'tok' }, { slug: 'hello' })
-
-    expect(res.status).toBe(200)
-    expect(fetchSpy).toHaveBeenCalledTimes(1)
-    expect(fetchSpy.mock.calls.at(0)?.[0]).toBe('https://kobato.test/rpc/public/content/bootstrap')
-    const init = fetchSpy.mock.calls.at(0)?.[1]
-    expect(init?.method).toBe('POST')
-    expect(init?.redirect).toBe('manual')
-    expect(init?.body).toBe(JSON.stringify({ json: { slug: 'hello' } }))
-    const headers = new Headers(init?.headers)
-    expect(headers.get('content-type')).toBe('application/json')
-    expect(headers.get('x-csrf-token')).toBe('tok')
-    expect(init?.signal).toBeInstanceOf(AbortSignal)
-    expect(jarFetch.jar.header()).toBe('sid=abc')
-  })
-
-  it('defaults the envelope input to an empty object and sends no extra headers', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(responseWithCookies([]))
-    const jarFetch = createJarFetch('https://kobato.test')
-
-    await jarFetch.postRpc('/public/content/bootstrap')
-
-    const init = fetchSpy.mock.calls.at(0)?.[1]
-    expect(init?.body).toBe(JSON.stringify({ json: {} }))
-    const headers = new Headers(init?.headers)
-    expect(headers.get('content-type')).toBe('application/json')
-    expect(headers.get('cookie')).toBeNull()
   })
 })

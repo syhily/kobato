@@ -1,14 +1,14 @@
 import type { SmokeContext } from '@kobato/pack/instance/split-smoke-context'
 
 import { SUITE_FETCH_TIMEOUT_MS, fetchManual, writeLine } from '@kobato/pack/instance/process'
-import { check } from '@kobato/pack/instance/split-smoke-context'
 import {
   assertHydratedSetupForm,
   describeHeadlessChrome,
   dumpDom,
-  extractAssetUrls,
   headlessChrome,
-} from '@kobato/pack/instance/split-smoke-probes'
+} from '@kobato/pack/instance/split-smoke-chrome'
+import { check } from '@kobato/pack/instance/split-smoke-context'
+import { extractAssetUrls } from '@kobato/pack/instance/split-smoke-probes'
 
 export async function runUninstalledPhase(ctx: SmokeContext): Promise<void> {
   await check(ctx, 'uninstalled: sayaka / redirects to /admin/setup', async () => {

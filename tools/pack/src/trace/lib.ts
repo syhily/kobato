@@ -1,11 +1,11 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { OBSERVABILITY_SOURCE_ASSETS_DIR } from '@kobato/pack/dist/paths'
+import { runCommand, type CommandOutcome } from '@kobato/pack/instance/process'
 import { TRACE_LOG_STREAM } from '@kobato/server/floor/settings/telemetry/logs'
 import { isTraceMetricStreamName } from '@kobato/server/floor/settings/telemetry/metrics'
 import { RUM_STREAM_NAME } from '@kobato/server/floor/settings/telemetry/pipeline'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -186,6 +186,8 @@ export interface CommandResult {
   stderr: string
 }
 
+const TRACE_COMMAND_MAX_BUFFER_BYTES = 16 * 1024 * 1024
+
 function redactArg(arg: string): string {
   if (arg.startsWith('ZO_ROOT_USER_PASSWORD=')) {
     return 'ZO_ROOT_USER_PASSWORD=***'
@@ -201,21 +203,22 @@ export function run(
   args: string[],
   options: { input?: string; allowFailure?: boolean } = {},
 ): CommandResult {
-  const result = spawnSync(command, args, {
-    encoding: 'utf-8',
+  const outcome: CommandOutcome = runCommand(command, args, {
     input: options.input,
-    maxBuffer: 16 * 1024 * 1024,
+    allowFailure: true,
+    capture: true,
+    maxBufferBytes: TRACE_COMMAND_MAX_BUFFER_BYTES,
   })
-  if (result.error) {
-    fail(`Could not run ${command}: ${result.error.message}`)
+  if (outcome.status === null) {
+    fail(`Could not run ${command}: ${outcome.stderr}`)
   }
-  const status = result.status ?? 1
+  const status = outcome.status
   if (status !== 0 && options.allowFailure !== true) {
-    const detail = (result.stderr || result.stdout).trim()
+    const detail = (outcome.stderr || outcome.stdout).trim()
     const rendered = [command, ...args.map(redactArg)].join(' ')
     fail(`${rendered} failed (exit ${status})${detail === '' ? '' : `: ${detail}`}`)
   }
-  return { status, stdout: result.stdout, stderr: result.stderr }
+  return { status, stdout: outcome.stdout, stderr: outcome.stderr }
 }
 
 export function docker(args: string[], options: { input?: string; allowFailure?: boolean } = {}): CommandResult {

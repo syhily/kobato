@@ -3,11 +3,10 @@ import type { ReleaseSource } from '@kobato/pack/instance/release-instance'
 
 import { parseReleaseSources } from '@kobato/pack/dist/sources'
 import { createCheckRunner } from '@kobato/pack/instance/check'
-import { fail, runEntry, writeLine } from '@kobato/pack/instance/process'
+import { fail, runCommand, runEntry, writeLine } from '@kobato/pack/instance/process'
 import { runSmokeSuite } from '@kobato/pack/instance/smoke-suite'
 import { bootSuiteInstance, stopSuiteInstance } from '@kobato/pack/instance/suite-instance'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -23,34 +22,30 @@ function uniquePostSlug() {
   return `browser-journey-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`
 }
 
-function runPlaywright(extraEnv: Record<string, string>) {
+function runPlaywright(extraEnv: Record<string, string>): void {
   const args = ['--filter', PLAYWRIGHT_PACKAGE, 'exec', 'playwright', 'test', '--config', PLAYWRIGHT_CONFIG]
   const grep = process.env.KOBATO_BROWSER_TEST_GREP
   if (grep !== undefined && grep !== '') {
     args.push('--grep', grep)
   }
-  const result = spawnSync('pnpm', args, {
+  const { status, stderr } = runCommand('pnpm', args, {
     cwd: REPO_ROOT,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
     env: {
       ...process.env,
       KOBATO_BROWSER_POST_SLUG: uniquePostSlug(),
       ...extraEnv,
     },
+    shell: process.platform === 'win32',
+    allowFailure: true,
   })
-  if (result.error) {
-    throw new Error(`Failed to spawn Playwright: ${result.error.message}`)
+  if (status !== 0) {
+    throw new Error(status === null ? `Failed to spawn Playwright: ${stderr}` : `Playwright exit ${status}`)
   }
-  return result.status ?? 1
 }
 
 async function playwrightLeg(name: string, extraEnv: Record<string, string>): Promise<void> {
   await check(name, () => {
-    const status = runPlaywright(extraEnv)
-    if (status !== 0) {
-      throw new Error(`Playwright exit ${status}`)
-    }
+    runPlaywright(extraEnv)
     return `Playwright exit 0`
   })
 }
