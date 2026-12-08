@@ -5,6 +5,11 @@ import type { RestartInputs } from '@kobato/server/infra/lifecycle'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { RESTART_REPLAY_STEPS } from '@kobato/server/bootstrap/start-kobato'
 import {
+  __clearSectionChangeHandlersForTests,
+  registerSectionChangeHandler,
+} from '@kobato/server/domains/settings/services/section-changes'
+import { stopAllScheduledJobs } from '@kobato/server/infra/job-registry'
+import {
   configureRestart,
   getServerPhase,
   restartServer,
@@ -105,6 +110,8 @@ describe('server/http/restart — restartServer', () => {
 describe('server/http/restart — the boot-step replay', () => {
   beforeEach(() => {
     serveMock.mockClear()
+    __clearSectionChangeHandlersForTests()
+    stopAllScheduledJobs()
   })
 
   afterEach(() => {
@@ -112,7 +119,12 @@ describe('server/http/restart — the boot-step replay', () => {
   })
 
   it('replays the audited include list, named and ordered', () => {
-    expect(RESTART_REPLAY_STEPS.map((step) => step.name)).toEqual(['job-registry', 'observability-runtime'])
+    expect(RESTART_REPLAY_STEPS.map((step) => step.name)).toEqual([
+      'job-registry',
+      'observability-runtime',
+      'observability-retention',
+      'section-changes',
+    ])
   })
 
   it('runs the replay steps after the refresh', async () => {
@@ -181,5 +193,50 @@ describe('server/http/restart — the boot-step replay', () => {
     const warnings = __logCaptureForTests().filter((entry) => entry.msg === 'restart replay step failed')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]).toMatchObject({ level: 'warn', ctx: { step: 'a', err: 'boom' } })
+  })
+
+  it('runs each distinct section change handler once when the refresh succeeds', async () => {
+    const order: string[] = []
+    const reclaim = vi.fn(() => {
+      order.push('reclaim')
+    })
+    const reschedule = vi.fn(() => {
+      order.push('reschedule')
+    })
+    registerSectionChangeHandler('general', reclaim)
+    registerSectionChangeHandler('content', reclaim)
+    registerSectionChangeHandler('assets', reclaim)
+    registerSectionChangeHandler('sidebar', reclaim)
+    registerSectionChangeHandler('fonts', reclaim)
+    registerSectionChangeHandler('backup', reschedule)
+    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
+    configureRestart({
+      app: fakeApp,
+      getDb: () => unsafeCast<Database>({}),
+      refreshSettings: () => Promise.resolve(undefined),
+      replaySteps: RESTART_REPLAY_STEPS,
+    })
+    setServerPhase('restarting')
+    await restartServer()
+    expect(order).toEqual(['reclaim', 'reschedule'])
+    expect(reclaim).toHaveBeenCalledOnce()
+    expect(reschedule).toHaveBeenCalledOnce()
+    expect(getServerPhase()).toBe('running')
+  })
+
+  it('runs no section change handler when the refresh throws', async () => {
+    const handler = vi.fn()
+    registerSectionChangeHandler('backup', handler)
+    const fakeApp = unsafeCast<RestartInputs['app']>({ fetch: vi.fn() })
+    configureRestart({
+      app: fakeApp,
+      getDb: () => unsafeCast<Database>({}),
+      refreshSettings: () => Promise.reject(new Error('refresh failed')),
+      replaySteps: RESTART_REPLAY_STEPS,
+    })
+    setServerPhase('restarting')
+    await restartServer()
+    expect(handler).not.toHaveBeenCalled()
+    expect(getServerPhase()).toBe('running')
   })
 })

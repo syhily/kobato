@@ -17,6 +17,7 @@ import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { hydrateBlogSettings, refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { migrateSecretsEncryption } from '@kobato/server/domains/settings/services/migrate-secrets'
+import { runAllSectionChangeHandlers } from '@kobato/server/domains/settings/services/section-changes'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
 import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
@@ -134,18 +135,21 @@ export const BOOT_STEPS: readonly BootStep[] = [
   },
 ]
 
-const RESTART_REPLAY_STEP_NAMES = ['job-registry', 'observability-runtime'] as const
+const RESTART_REPLAY_STEP_NAMES = ['job-registry', 'observability-runtime', 'observability-retention'] as const
 
-export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = RESTART_REPLAY_STEP_NAMES.map((name) => {
-  const step = BOOT_STEPS.find((candidate) => candidate.name === name)
-  if (step === undefined) {
-    throw new Error(`restart replay names a missing boot step: ${name}`)
-  }
-  if (step.once === true) {
-    throw new Error(`restart replay names a once boot step: ${name}`)
-  }
-  return { name: step.name, run: (db: Database) => step.run({ db }) }
-})
+export const RESTART_REPLAY_STEPS: readonly RestartReplayStep[] = [
+  ...RESTART_REPLAY_STEP_NAMES.map((name) => {
+    const step = BOOT_STEPS.find((candidate) => candidate.name === name)
+    if (step === undefined) {
+      throw new Error(`restart replay names a missing boot step: ${name}`)
+    }
+    if (step.once === true) {
+      throw new Error(`restart replay names a once boot step: ${name}`)
+    }
+    return { name: step.name, run: (db: Database) => step.run({ db }) }
+  }),
+  { name: 'section-changes', run: () => runAllSectionChangeHandlers() },
+]
 
 export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env>> {
   await bootDatabase()

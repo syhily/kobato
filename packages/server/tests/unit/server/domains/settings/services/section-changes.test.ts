@@ -1,6 +1,7 @@
 import {
   __clearSectionChangeHandlersForTests,
   registerSectionChangeHandler,
+  runAllSectionChangeHandlers,
   sectionChangeHandler,
 } from '@kobato/server/domains/settings/services/section-changes'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -40,5 +41,38 @@ describe('server/domains/settings/services/section-changes', () => {
 
     expect(sectionChangeHandler('backup')).toBeUndefined()
     expect(sectionChangeHandler('limits')).toBeUndefined()
+  })
+
+  it('runs each distinct handler once, in registration order', async () => {
+    const order: string[] = []
+    const reclaim = vi.fn(() => {
+      order.push('reclaim')
+    })
+    const reschedule = vi.fn(() => {
+      order.push('reschedule')
+    })
+    registerSectionChangeHandler('general', reclaim)
+    registerSectionChangeHandler('content', reclaim)
+    registerSectionChangeHandler('assets', reclaim)
+    registerSectionChangeHandler('sidebar', reclaim)
+    registerSectionChangeHandler('fonts', reclaim)
+    registerSectionChangeHandler('backup', reschedule)
+
+    await runAllSectionChangeHandlers()
+
+    expect(order).toEqual(['reclaim', 'reschedule'])
+    expect(reclaim).toHaveBeenCalledOnce()
+    expect(reschedule).toHaveBeenCalledOnce()
+  })
+
+  it('runs the later handlers when one rejects and surfaces the failure', async () => {
+    const failing = vi.fn(() => Promise.reject(new Error('boom')))
+    const later = vi.fn()
+    registerSectionChangeHandler('mail', failing)
+    registerSectionChangeHandler('backup', later)
+
+    await expect(runAllSectionChangeHandlers()).rejects.toThrow('boom')
+    expect(failing).toHaveBeenCalledOnce()
+    expect(later).toHaveBeenCalledOnce()
   })
 })
