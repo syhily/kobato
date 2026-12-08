@@ -5,7 +5,6 @@ import type {
   DetailPostShell,
   ListingPostCard,
   Post,
-  SidebarPostLink,
 } from '@kobato/api/floor/catalog/model'
 
 export function toClientPost(post: Post): ClientPost {
@@ -77,8 +76,4 @@ export function toDetailPageShell(page: ClientPage): DetailPageShell {
     contentLanguage: page.contentLanguage,
     headings: page.headings,
   }
-}
-
-export function toSidebarPostLink(post: ClientPost): SidebarPostLink {
-  return { slug: post.slug, title: post.title, permalink: post.permalink }
 }

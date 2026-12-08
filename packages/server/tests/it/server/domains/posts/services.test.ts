@@ -1,15 +1,14 @@
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { SidebarSelection } from '@kobato/server/domains/posts/services/featured'
 
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { sqliteEngineOf, sqliteOf } from '@kobato/db/sqlite/database'
+import { sqliteOf } from '@kobato/db/sqlite/database'
 import { content as contentTable } from '@kobato/db/sqlite/schema/content'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { postTag } from '@kobato/db/sqlite/schema/post-tag'
 import { category as categoryTable, tag as tagTable } from '@kobato/db/sqlite/schema/taxonomy'
-import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { countingDatabaseOf } from '@kobato/server/tests/utils/counting-database'
+import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
   emptyLexicalBody,
   lexicalBodyWith,
@@ -454,7 +453,7 @@ describe('posts/services/public-query — countPublicPosts', () => {
   })
 })
 
-describe('posts/services/public-query — listPublicPostCardsPaginated / listClientPosts', () => {
+describe('posts/services/public-query — listPublicPostCardsPaginated', () => {
   it('paginates post cards', async () => {
     for (let i = 0; i < 3; i++) {
       await seedPost({ slug: `pg-${i}`, publishedRevisionId: 1 })
@@ -462,30 +461,6 @@ describe('posts/services/public-query — listPublicPostCardsPaginated / listCli
     const { listPublicPostCardsPaginated } = await import('@kobato/server/domains/posts/services/public-query')
     const cards = await listPublicPostCardsPaginated(db, 1, 2)
     expect(cards).toHaveLength(2)
-  })
-  it('skips the unused tag query when projecting cards', async () => {
-    const tid = await seedTag('React')
-    const pid = await seedPost({ slug: 'card-query', publishedRevisionId: 1 })
-    await linkTag(pid, tid)
-    const { drizzle } = await import('drizzle-orm/node-sqlite')
-    const queries: string[] = []
-    const counting = drizzle({
-      client: sqliteEngineOf(getTestDatabaseHandle()).client,
-      logger: { logQuery: (query) => queries.push(query) },
-    })
-    const { listPublicPostCardsPaginated } = await import('@kobato/server/domains/posts/services/public-query')
-
-    const cards = await listPublicPostCardsPaginated(unsafeCast<Database>(counting), 1, 10)
-
-    expect(cards).toHaveLength(1)
-    expect(queries).toHaveLength(2)
-    expect(queries.some((query) => query.includes('"post_tag"'))).toBe(false)
-  })
-  it('listClientPosts returns posts with empty body', async () => {
-    await seedPost({ slug: 'cl', publishedRevisionId: 1 })
-    const { listClientPosts } = await import('@kobato/server/domains/posts/services/public-query')
-    const posts = await listClientPosts(db)
-    expect(posts[0]?.slug).toBe('cl')
   })
 })
 
@@ -564,6 +539,40 @@ describe('posts/services/featured — selectFeaturePosts', () => {
       BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
     }
   })
+  it('never queries post_tag and costs the same for 5 and 15 posts', async () => {
+    const { BLOG_SETTINGS_SNAPSHOT_SLOT } = await import('@kobato/server/floor/settings/snapshot')
+    const tweaked = {
+      ...TEST_BLOG_SETTINGS_BUNDLE,
+      content: {
+        ...TEST_BLOG_SETTINGS_BUNDLE.content!,
+        post: { ...TEST_BLOG_SETTINGS_BUNDLE.content!.post, featureEnabled: true },
+      },
+    }
+    BLOG_SETTINGS_SNAPSHOT_SLOT.write(tweaked)
+    try {
+      await seedPost({ slug: 'pin1', publishedRevisionId: 1, pinnedAt: new Date('2026-01-01'), cover: '/c.png' })
+      await seedPost({ slug: 'pin2', publishedRevisionId: 1, pinnedAt: new Date('2026-01-02'), cover: '/c.png' })
+      await seedPost({ slug: 'pin3', publishedRevisionId: 1, pinnedAt: new Date('2026-01-03'), cover: '/c.png' })
+      const seedFiller = async (prefix: string, count: number): Promise<void> => {
+        for (let i = 0; i < count; i++) {
+          await seedPost({ slug: `${prefix}-${i}`, publishedRevisionId: 1, publishedAt: new Date('2025-01-01') })
+        }
+      }
+      await seedFiller('filler-small', 2)
+      const small = countingDatabaseOf()
+      const { selectFeaturePosts } = await import('@kobato/server/domains/posts/services/featured')
+      expect(await selectFeaturePosts(small.db, 'seed')).toHaveLength(3)
+      expect(small.queries.some((query) => query.includes('"post_tag"'))).toBe(false)
+
+      await seedFiller('filler-large', 10)
+      const large = countingDatabaseOf()
+      expect(await selectFeaturePosts(large.db, 'seed')).toHaveLength(3)
+      expect(large.queries.some((query) => query.includes('"post_tag"'))).toBe(false)
+      expect(large.queries).toHaveLength(small.queries.length)
+    } finally {
+      BLOG_SETTINGS_SNAPSHOT_SLOT.write(TEST_BLOG_SETTINGS_BUNDLE)
+    }
+  })
 })
 
 describe('posts/services/featured — selectSidebarPosts', () => {
@@ -608,6 +617,10 @@ describe('posts/services/featured — selectSidebarPosts', () => {
 
     expect(second.map((row) => row.slug)).toEqual(first.map((row) => row.slug))
     expect(second).not.toBe(first)
+    for (const row of first) {
+      expect(row.permalink).toBe(`/posts/${row.slug}`)
+    }
+    expect(first[0]?.title).toBe('Untitled')
   })
 
   it('rotates when the calendar day / scope / settings revision changes', async () => {
@@ -648,15 +661,10 @@ describe('posts/services/featured — selectSidebarPosts', () => {
     for (let i = 0; i < 10; i++) {
       await seedPost({ slug: `q-${i}`, publishedRevisionId: i + 1, publishedAt: new Date('2020-01-01') })
     }
-    const { drizzle } = await import('drizzle-orm/node-sqlite')
-    const queries: string[] = []
-    const counting = drizzle({
-      client: sqliteEngineOf(getTestDatabaseHandle()).client,
-      logger: { logQuery: (query) => queries.push(query) },
-    })
+    const { db: counting, queries } = countingDatabaseOf()
     const { selectSidebarPosts } = await import('@kobato/server/domains/posts/services/featured')
 
-    const rows = await selectSidebarPosts(unsafeCast<Database>(counting), sidebarSelection('post:1|2026-11-08|1', 5))
+    const rows = await selectSidebarPosts(counting, sidebarSelection('post:1|2026-11-08|1', 5))
 
     expect(rows).toHaveLength(5)
     expect(new Set(rows.map((r) => r.slug)).size).toBe(5)
@@ -675,16 +683,52 @@ describe('posts/services/public-query — listSitemapPosts', () => {
   })
 })
 
-describe('posts/services/public-query — getPostsBySlugs', () => {
+describe('posts/services/public-query — listPostCardsBySlugs', () => {
   it('returns [] for empty slugs', async () => {
-    const { getPostsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
-    expect(await getPostsBySlugs(db, [])).toEqual([])
+    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    expect(await listPostCardsBySlugs(db, [])).toEqual([])
   })
-  it('returns posts by slug', async () => {
+  it('returns cards by slug', async () => {
     await seedPost({ slug: 'slug-a', publishedRevisionId: 1, published: true })
-    const { getPostsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
-    const posts = await getPostsBySlugs(db, ['slug-a'])
-    expect(posts).toHaveLength(1)
+    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const cards = await listPostCardsBySlugs(db, ['slug-a'])
+    expect(cards).toHaveLength(1)
+    expect(cards[0]?.slug).toBe('slug-a')
+  })
+  it('returns cards in the caller slug order, not date order', async () => {
+    const now = new Date()
+    await seedPost({ slug: 'alpha-match', title: 'alpha match', publishedRevisionId: 1, publishedAt: now })
+    await seedPost({
+      slug: 'match-beta',
+      title: 'match beta',
+      publishedRevisionId: 1,
+      publishedAt: new Date(now.getTime() - 1000),
+    })
+    await seedPost({
+      slug: 'match-gamma',
+      title: 'match gamma',
+      publishedRevisionId: 1,
+      publishedAt: new Date(now.getTime() - 2000),
+    })
+    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    const cards = await listPostCardsBySlugs(db, ['match-gamma', 'alpha-match', 'match-beta'], searchPostOptions())
+    expect(cards.map((card) => card.slug)).toEqual(['match-gamma', 'alpha-match', 'match-beta'])
+  })
+  it('excludes published rows that never had a revision promoted', async () => {
+    await seedPost({ slug: 'never-promoted', title: 'Never Promoted', published: true, publishedRevisionId: null })
+    await seedPost({ slug: 'promoted-live', title: 'Promoted Live', publishedRevisionId: 1 })
+    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    const cards = await listPostCardsBySlugs(db, ['never-promoted', 'promoted-live'], searchPostOptions())
+    expect(cards.map((card) => card.slug)).toEqual(['promoted-live'])
+  })
+  it('keeps hidden hits under the search options and drops them under the default gate', async () => {
+    await seedPost({ slug: 'hidden-hit', publishedRevisionId: 1, visible: false })
+    const { listPostCardsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
+    const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
+    expect(await listPostCardsBySlugs(db, ['hidden-hit'], searchPostOptions())).toHaveLength(1)
+    expect(await listPostCardsBySlugs(db, ['hidden-hit'])).toEqual([])
   })
 })
 

@@ -11,7 +11,6 @@ import { selectFeaturePosts, selectSidebarPosts } from '@kobato/server/domains/p
 import { countPublicPosts, listPublicPostCardsPaginated } from '@kobato/server/domains/posts/services/public-query'
 import { getCategoryLinks } from '@kobato/server/domains/taxonomies/categories/services/query'
 import { listAllTags } from '@kobato/server/domains/taxonomies/tags/service'
-import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 import { listingPipeline } from '@kobato/server/http/pipelines/listing'
 import { loadSidebarData } from '@kobato/server/http/pipelines/sidebar'
@@ -88,7 +87,7 @@ export async function loadHomeData({
 
       return {
         categoryLinks,
-        featurePosts: featurePosts.map(toListingPostCard),
+        featurePosts,
         sidebar: {
           posts: await sidebarPostsPromise,
           tags: selectSidebarTags(tags, sidebarSelection),

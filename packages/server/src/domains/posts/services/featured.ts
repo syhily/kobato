@@ -1,7 +1,6 @@
-import type { ClientPost, SidebarPostLink } from '@kobato/api/floor/catalog/model'
+import type { ListingPostCard, SidebarPostLink } from '@kobato/api/floor/catalog/model'
 import type { SidebarSettings } from '@kobato/api/floor/settings/types'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
 import { getSidebarWidgetCount } from '@kobato/api/floor/settings/presentation'
 import { shuffle } from '@kobato/api/floor/utils/sampling'
@@ -12,19 +11,13 @@ import {
   listPostMetasByIds,
   listVisibleLivePostIdsOrderedById,
 } from '@kobato/db/sqlite/operations/content/post-feature'
-import { findCategoryNamesByIds } from '@kobato/db/sqlite/operations/taxonomy/category'
-import { findTagNamesByPostIds } from '@kobato/db/sqlite/operations/taxonomy/tag'
-import { hydratePostImages } from '@kobato/server/domains/posts/repos/hydrate'
-import { toClientPostFromMeta } from '@kobato/server/domains/posts/repos/shared'
+import { entityPermalink } from '@kobato/server/domains/content/urls'
+import { listPostCards } from '@kobato/server/domains/posts/repos/listing'
 import { requireSettingsSection } from '@kobato/server/floor/settings/snapshot'
 
 const FEATURE_POST_COUNT = 3
 
-function categoryIdsOf(metas: readonly PostMetaRow[]): number[] {
-  return metas.map((m) => m.categoryId).filter((id): id is number => id !== null)
-}
-
-export async function selectFeaturePosts(db: Database, seed: string): Promise<ClientPost[]> {
+export async function selectFeaturePosts(db: Database, seed: string): Promise<ListingPostCard[]> {
   const content = requireSettingsSection('content')
   if (!content.post.featureEnabled) {
     return []
@@ -35,18 +28,7 @@ export async function selectFeaturePosts(db: Database, seed: string): Promise<Cl
   const pinnedMetas = await listPinnedLiveVisiblePostMetas(db, FEATURE_POST_COUNT, now)
 
   if (pinnedMetas.length === FEATURE_POST_COUNT) {
-    const [pinnedTagMap, pinnedCategoryMap] = await Promise.all([
-      findTagNamesByPostIds(
-        db,
-        pinnedMetas.map((m) => m.id),
-      ),
-      findCategoryNamesByIds(db, categoryIdsOf(pinnedMetas)),
-    ])
-    const pinned = pinnedMetas.map((meta) =>
-      toClientPostFromMeta(meta, pinnedTagMap.get(meta.id) ?? [], pinnedCategoryMap.get(meta.categoryId ?? -1) ?? ''),
-    )
-    await hydratePostImages(db, pinned)
-    return pinned
+    return listPostCards(db, pinnedMetas)
   }
 
   const pageSize = content.pagination.posts
@@ -60,29 +42,14 @@ export async function selectFeaturePosts(db: Database, seed: string): Promise<Cl
   const recentIdSet = new Set(recentIds)
   const pinnedSlugs = new Set(pinnedMetas.map((m) => m.slug))
   const candidateMetas = allWithCover.filter((m) => !pinnedSlugs.has(m.slug) && !recentIdSet.has(m.id))
-  const [pinnedTagMap, candidateTagMap, categoryMap] = await Promise.all([
-    findTagNamesByPostIds(
-      db,
-      pinnedMetas.map((m) => m.id),
-    ),
-    findTagNamesByPostIds(
-      db,
-      candidateMetas.map((m) => m.id),
-    ),
-    findCategoryNamesByIds(db, categoryIdsOf([...pinnedMetas, ...candidateMetas])),
-  ])
-  const categoryNameOf = (id: number | null): string => categoryMap.get(id ?? -1) ?? ''
-  const pinned = pinnedMetas.map((meta) =>
-    toClientPostFromMeta(meta, pinnedTagMap.get(meta.id) ?? [], categoryNameOf(meta.categoryId)),
-  )
-  const candidates = candidateMetas.map((meta) =>
-    toClientPostFromMeta(meta, candidateTagMap.get(meta.id) ?? [], categoryNameOf(meta.categoryId)),
-  )
+  const projected = await listPostCards(db, [...pinnedMetas, ...candidateMetas])
+  const pinned = projected.slice(0, pinnedMetas.length)
+  const candidates = projected.slice(pinnedMetas.length)
 
   const withCover = candidates.filter((post) => post.cover)
   const pool = withCover.length >= FEATURE_POST_COUNT - pinned.length ? withCover : candidates
 
-  let result: ClientPost[]
+  let result: ListingPostCard[]
   if (pool.length + pinned.length < FEATURE_POST_COUNT) {
     const fallbackPool = candidates
     result = [...pinned, ...fallbackPool].slice(0, FEATURE_POST_COUNT)
@@ -91,7 +58,6 @@ export async function selectFeaturePosts(db: Database, seed: string): Promise<Cl
     result = [...pinned, ...shuffled.slice(0, FEATURE_POST_COUNT - pinned.length)]
   }
 
-  await hydratePostImages(db, result)
   return result
 }
 
@@ -116,5 +82,5 @@ export async function selectSidebarPosts(db: Database, selection: SidebarSelecti
     const meta = metaById.get(id)
     return meta === undefined ? [] : [meta]
   })
-  return ordered.map((meta) => ({ slug: meta.slug, title: meta.title, permalink: `/posts/${meta.slug}` }))
+  return ordered.map((meta) => ({ slug: meta.slug, title: meta.title, permalink: entityPermalink('post', meta.slug) }))
 }

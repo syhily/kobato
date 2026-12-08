@@ -1,4 +1,4 @@
-import type { ClientPost, ListingPostCard, Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
+import type { ListingPostCard, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { PostMetaRow } from '@kobato/db/sqlite/types'
 
@@ -13,8 +13,8 @@ import {
 } from '@kobato/db/sqlite/operations/content/post'
 import { queryMetadata } from '@kobato/server/domains/comments/services/likes'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { buildPublicPostFilters, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
-import { toListingPostCard } from '@kobato/server/floor/catalog/projection'
+import { buildPublicPostFilters } from '@kobato/server/domains/posts/repos/hydrate'
+import { listPostCards } from '@kobato/server/domains/posts/repos/listing'
 
 export type ListPublicPostsFilters = PublicPostFilters
 
@@ -59,17 +59,7 @@ export async function listPublicPostCardsPaginated(
     limit: pageSize,
     offset,
   })
-  const posts = await hydratePostList(db, metas, { tags: false })
-  return posts.map(toListingPostCard)
-}
-
-export async function listClientPosts(
-  db: Database,
-  options?: PostVisibilityOptions & { limit?: number },
-): Promise<ClientPost[]> {
-  const filters = buildPublicPostFilters(options)
-  const metas = await listPublicPosts(db, { ...filters, limit: options?.limit ?? 200 })
-  return hydratePostList(db, metas)
+  return listPostCards(db, metas)
 }
 
 export async function getClientPostsWithMetadata<PostLike extends { id: string }>(
@@ -92,24 +82,23 @@ export async function getClientPostsWithMetadata<PostLike extends { id: string }
   })
 }
 
-export async function getPostsBySlugs(
+export async function listPostCardsBySlugs(
   db: Database,
   slugs: readonly string[],
-  options?: PostVisibilityOptions & { tags?: boolean },
-): Promise<Post[]> {
+  options?: PostVisibilityOptions,
+): Promise<ListingPostCard[]> {
   if (slugs.length === 0) {
     return []
   }
-  const filters = buildPublicPostFilters(options)
   const rows = await listPostMetasBySlugs(db, slugs)
-
+  const filters = buildPublicPostFilters(options)
   const now = new Date()
-  const filteredRows = rows.filter((meta) => {
+  const liveRows = rows.filter((meta) => {
     const visible = filters.includeHidden || meta.visible
     const live = isLive(meta, { asOf: now, includeScheduled: filters.includeScheduled })
     return visible && live
   })
   const order = new Map(slugs.map((slug, index) => [slug, index]))
-  filteredRows.sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0))
-  return hydratePostList(db, filteredRows, { tags: options?.tags })
+  liveRows.sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0))
+  return listPostCards(db, liveRows)
 }

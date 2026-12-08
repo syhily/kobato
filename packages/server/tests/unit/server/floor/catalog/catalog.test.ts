@@ -5,7 +5,6 @@ import {
   toDetailPageShell,
   toDetailPostShell,
   toListingPostCard,
-  toSidebarPostLink,
 } from '@kobato/server/floor/catalog/projection'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
@@ -110,15 +109,5 @@ describe('contracts/catalog — toDetailPageShell', () => {
     expect(shell.coverWidth).toBe(800)
     expect(shell.coverHeight).toBe(600)
     expect(shell.toc).toBe(false)
-  })
-})
-
-describe('contracts/catalog — toSidebarPostLink', () => {
-  it('returns only slug/title/permalink', () => {
-    expect(toSidebarPostLink(basePost)).toEqual({
-      slug: 'hello',
-      title: 'Hello',
-      permalink: '/posts/hello',
-    })
   })
 })

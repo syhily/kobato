@@ -1,7 +1,8 @@
 import type { Post, PostVisibilityOptions } from '@kobato/api/floor/catalog/model'
 import type { Database } from '@kobato/db/sqlite/database'
 
-import { buildPublicPostFilters, hydratePostList } from '@kobato/server/domains/posts/repos/hydrate'
+import { buildPublicPostFilters } from '@kobato/server/domains/posts/repos/hydrate'
+import { listFeedPosts } from '@kobato/server/domains/posts/repos/listing'
 import { listPublicPosts } from '@kobato/server/domains/posts/services/public-query'
 
 export async function listPublicPostsWithContent(
@@ -21,7 +22,7 @@ export async function listPublicPostsWithContent(
     sortBy: options?.sortBy,
     limit: options?.limit,
   })
-  return hydratePostList(db, metas, { revision: 'published' })
+  return listFeedPosts(db, metas)
 }
 
 export interface FeedPostSelection {

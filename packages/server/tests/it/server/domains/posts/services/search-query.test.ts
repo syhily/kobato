@@ -1,3 +1,4 @@
+import { isContentRedirectSignal } from '@kobato/api/contracts/public/content'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { postSearchIndex } from '@kobato/db/sqlite/schema/content'
 import { post } from '@kobato/db/sqlite/schema/post'
@@ -14,7 +15,6 @@ const db = getTestDb()
 const { searchPosts } = await import('@kobato/server/domains/posts/services/search-query')
 const { bumpCounter, getCounter, __resetCacheCountersForTests } = await import('@kobato/server/infra/cache/registry')
 const { __logCaptureForTests, __clearLogCaptureForTests } = await import('@kobato/server/infra/logger')
-const { getPostsBySlugs } = await import('@kobato/server/domains/posts/services/public-query')
 const { searchPostOptions } = await import('@kobato/server/domains/posts/services/search-query')
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
@@ -186,37 +186,22 @@ describe('services/search — searchResult cache rows (real registry)', () => {
   })
 })
 
-describe('services/search — getPostsBySlugs', () => {
-  it('returns hydrated posts in the caller slug order, not date order', async () => {
-    const now = new Date()
-    await seedPost({ slug: 'alpha-match', title: 'alpha match', publishedAt: now })
-    await seedPost({
-      slug: 'match-beta',
-      title: 'match beta',
-      publishedAt: new Date(now.getTime() - 1000),
+describe('services/search — searchPipeline', () => {
+  it('keeps hidden hits as cards while totalPage still counts them', async () => {
+    await seedPost({ slug: 'hidden-hit', title: 'Hidden Probe', visible: false })
+
+    const { searchPipeline } = await import('@kobato/server/http/pipelines/search')
+    const result = await searchPipeline(db, {
+      keyword: 'hidden',
+      num: undefined,
+      locale: 'en-US',
+      settings: TEST_BLOG_SETTINGS_BUNDLE,
     })
-    await seedPost({
-      slug: 'match-gamma',
-      title: 'match gamma',
-      publishedAt: new Date(now.getTime() - 2000),
-    })
+    if (isContentRedirectSignal(result)) {
+      expect.unreachable('a non-empty keyword returns listing data, not a redirect signal')
+    }
 
-    const posts = await getPostsBySlugs(db, ['match-gamma', 'alpha-match', 'match-beta'], searchPostOptions())
-
-    expect(posts.map((p) => p.slug)).toEqual(['match-gamma', 'alpha-match', 'match-beta'])
-  })
-
-  it('excludes published rows that never had a revision promoted', async () => {
-    await seedPost({
-      slug: 'never-promoted',
-      title: 'Never Promoted',
-      published: true,
-      publishedRevisionId: null,
-    })
-    await seedPost({ slug: 'promoted-live', title: 'Promoted Live', publishedRevisionId: 1 })
-
-    const posts = await getPostsBySlugs(db, ['never-promoted', 'promoted-live'], searchPostOptions())
-
-    expect(posts.map((p) => p.slug)).toEqual(['promoted-live'])
+    expect(result.resolvedPosts.map((p) => p.slug)).toEqual(['hidden-hit'])
+    expect(result.totalPage).toBe(1)
   })
 })
