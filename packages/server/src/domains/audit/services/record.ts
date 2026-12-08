@@ -2,23 +2,12 @@ import type { AuditContext, AuditEventInput } from '@kobato/server/domains/audit
 
 import { tagL3InDetails } from '@kobato/server/domains/audit/privacy'
 import { pushAuditEvent } from '@kobato/server/domains/audit/services/batcher'
-import { getLogger } from '@kobato/server/infra/logger'
-
-const log = getLogger('audit.service')
 
 export function recordAuditEvent(input: AuditEventInput): void {
-  try {
-    const tagged = tagL3InDetails(input.details)
-    pushAuditEvent({
-      ...input,
-      details: tagged,
-    })
-  } catch (err) {
-    log.error('recordAuditEvent failed', {
-      action: input.action,
-      err: err instanceof Error ? err.message : String(err),
-    })
-  }
+  pushAuditEvent({
+    ...input,
+    details: tagL3InDetails(input.details),
+  })
 }
 
 export function buildAuditContext(context: AuditContext) {

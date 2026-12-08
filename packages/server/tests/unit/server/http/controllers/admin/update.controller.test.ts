@@ -1,8 +1,10 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError, rawMessageDescriptor } from '@kobato/server/infra/http/errors'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { parseRpcJson } from '@kobato/server/tests/utils/rpc-call'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const serviceMocks = {
   checkForUpdate: vi
@@ -53,6 +55,11 @@ describe('admin update controller', () => {
     })
     serviceMocks.applyUpdate.mockResolvedValue({ fromVersion: '6.4.0', toVersion: '6.5.0' })
     jobMocks.getUpdateJobStatus.mockReturnValue({ state: 'downloading', targetVersion: 'v6.5.0' })
+    initAllBatchers(getTestDatabaseHandle())
+  })
+
+  afterEach(async () => {
+    await resetAllBatchers()
   })
 
   it('check returns the update check result for admins', async () => {

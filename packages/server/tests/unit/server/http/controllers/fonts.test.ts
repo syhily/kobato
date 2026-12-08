@@ -6,14 +6,16 @@ import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings
 import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { resetFontCache } from '@kobato/server/render/canvas-fonts'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const REAL_TTF = readFileSync(join(dirname(import.meta.filename), '../../../../fixtures/fonts/Barlow-Regular.ttf'))
 const OG_FONT_PATH = join(FONT_DIR, 'og.ttf')
@@ -38,6 +40,11 @@ beforeEach(() => {
       fonts: { ...TEST_BLOG_SETTINGS_BUNDLE.fonts, og: { family: 'OPPO Sans' } },
     }),
   )
+  initAllBatchers(getTestDatabaseHandle())
+})
+
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 afterAll(() => {

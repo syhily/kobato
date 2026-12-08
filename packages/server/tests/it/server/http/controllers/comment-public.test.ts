@@ -10,13 +10,14 @@ import { serializeCommentTokensCookie } from '@kobato/server/domains/comments/se
 import { approveCommentById } from '@kobato/server/domains/comments/services/moderate'
 import { issueCommentToken } from '@kobato/server/domains/comments/services/token-store'
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const emailModule = await import('@kobato/server/domains/comments/services/email')
 vi.spyOn(emailModule, 'sendApprovedComment')
@@ -40,7 +41,12 @@ const db = getTestDb()
 beforeEach(async () => {
   await clearAllTables(db)
   __resetRateLimitsForTests()
+  initAllBatchers(getTestDatabaseHandle())
   vi.clearAllMocks()
+})
+
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 async function seedUser(opts: Partial<typeof user.$inferInsert> = {}): Promise<number> {

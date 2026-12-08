@@ -12,7 +12,7 @@ import {
   recordAuditEventFromContext,
 } from '@kobato/server/domains/audit/services/record'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { __clearLogCaptureForTests } from '@kobato/server/infra/logger'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { eq } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -65,11 +65,14 @@ describe('audit/service', () => {
       })
     })
 
-    it('swallows errors and logs them without throwing', async () => {
-      expect(() => recordAuditEvent({ action: 'post_deleted', resourceType: 'post' })).not.toThrow()
+    it('queues the event and lands the row only when flushed', async () => {
+      initAllBatchers(getTestDatabaseHandle())
 
-      expect(__logCaptureForTests().some((e) => e.level === 'error')).toBe(true)
+      expect(() => recordAuditEvent({ action: 'post_deleted', resourceType: 'post' })).not.toThrow()
       expect(await sqliteOf(db).select().from(auditLog)).toHaveLength(0)
+
+      await flushAuditLog()
+      expect(await sqliteOf(db).select().from(auditLog)).toHaveLength(1)
     })
   })
 

@@ -168,8 +168,8 @@ describe('audit/repos/batcher — flushAuditLog', () => {
 })
 
 describe('audit/services/record — recordAuditEvent', () => {
-  it('is a no-op when the batcher is not initialized (does not throw)', async () => {
-    await resetAllBatchers()
+  it('accepts the event without throwing once the batcher is initialized', async () => {
+    initAllBatchers(getTestDatabaseHandle())
     expect(() => recordAuditEvent({ action: 'login', resourceType: 'session' })).not.toThrow()
   })
 
@@ -240,6 +240,7 @@ describe('audit/services/archive — cleanupExpiredArchives', () => {
 
 describe('audit/services/archive — runArchiveJob', () => {
   it('runs end-to-end in purge-only mode without throwing', async () => {
+    initAllBatchers(getTestDatabaseHandle())
     setBlogSettingsBundleForTests({
       ...TEST_BLOG_SETTINGS_BUNDLE,
       assets: {

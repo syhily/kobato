@@ -13,12 +13,13 @@ import { flipBrandingDrivers } from '@kobato/server/domains/assets/services/stor
 import { backfillStorageAssetUrls } from '@kobato/server/domains/content/services/asset-url-backfill'
 import { updateBlogSettingsSection } from '@kobato/server/domains/settings/services/core'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { DomainError } from '@kobato/server/infra/http/errors'
 import { DEFAULT_PRIVATE_CACHE_CONTROL, DEFAULT_PUBLIC_CACHE_CONTROL } from '@kobato/server/infra/storage/key-policy'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
 import { assertRecord } from '@kobato/server/tests/utils/assert'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
-import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalImage } from '@kobato/server/tests/utils/lexical'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { eq } from 'drizzle-orm'
@@ -119,6 +120,7 @@ beforeEach(async () => {
   s3Probe.send.mockReset()
   s3Probe.send.mockResolvedValue({})
   await clearAllTables(db)
+  initAllBatchers(getTestDatabaseHandle())
   wireTestHooks()
 })
 
@@ -130,6 +132,7 @@ afterEach(async () => {
   s3Mem.reset()
   targetMem.reset()
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
+  await resetAllBatchers()
 })
 
 function seedObject(target: { store: Map<string, { body: Buffer; contentType: string }> }, key: string): void {

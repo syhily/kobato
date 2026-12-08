@@ -5,13 +5,15 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { ensureCsrfToken } from '@kobato/server/domains/auth/csrf'
 import { createApiApp } from '@kobato/server/http/app'
 import { MAXMIND_DB_PATH, MAXMIND_META_PATH } from '@kobato/server/infra/data-paths'
+import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
+import { getTestDatabaseHandle } from '@kobato/server/tests/utils/integration-db'
 import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { makeRequestContext } from '@kobato/server/tests/utils/request-context'
 import { adminSession } from '@kobato/server/tests/utils/session'
 import { Hono } from 'hono'
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const MMDB = minimalMmdbBytes()
 
@@ -30,6 +32,11 @@ beforeEach(() => {
   rmSync(MAXMIND_DB_PATH, { force: true })
   rmSync(`${MAXMIND_DB_PATH}.upload`, { force: true })
   rmSync(MAXMIND_META_PATH, { force: true })
+  initAllBatchers(getTestDatabaseHandle())
+})
+
+afterEach(async () => {
+  await resetAllBatchers()
 })
 
 afterAll(() => {
