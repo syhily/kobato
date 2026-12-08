@@ -1,5 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { FONTS_ADDON_SPEC } from '@kobato/server/infra/distribution/native-bindings'
+import { fontShardBindingSpec } from '@kobato/server/infra/distribution/native-bindings'
 import { nativeRequire } from '@kobato/server/infra/distribution/native-require'
 import { getLogger } from '@kobato/server/infra/logger'
 
@@ -51,9 +51,9 @@ function loadBinding(): NativeBinding {
     return cached
   }
   try {
-    cached = unsafeCast<NativeBinding>(nativeRequire(FONTS_ADDON_SPEC))
+    cached = unsafeCast<NativeBinding>(nativeRequire(fontShardBindingSpec()))
   } catch (error) {
-    throw new Error('fonts native addon is unavailable — build it with `pnpm --filter @kobato/fonts run build`', {
+    throw new Error('font-shard native addon is unavailable — run pnpm install, or reinstall the release', {
       cause: error,
     })
   }

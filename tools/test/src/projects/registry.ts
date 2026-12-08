@@ -1,6 +1,5 @@
 import { apiProjects } from '@kobato/test/projects/api-projects'
 import { dbProjects } from '@kobato/test/projects/db-projects'
-import { fontsUnitProject } from '@kobato/test/projects/fonts-unit'
 import { kobatoAppProjects } from '@kobato/test/projects/kobato-app-projects'
 import { packUnitProject } from '@kobato/test/projects/pack-unit'
 import { sayakaAppProjects } from '@kobato/test/projects/sayaka-app-projects'
@@ -23,6 +22,5 @@ export const allTestProjects = [
   inklingUnitConfigPath,
   demoUnitConfigPath,
   packUnitProject(),
-  fontsUnitProject(),
   warmupUnitProject(),
 ]

@@ -1,7 +1,5 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 
-export const FONTS_ADDON_SPEC = '@kobato/fonts/fonts.node'
-
 const SHARP_BINDING_PLATFORMS = [
   'darwin-arm64',
   'darwin-x64',
@@ -77,12 +75,7 @@ function isMuslLinux(): boolean {
   return report.header?.glibcVersionRuntime === undefined
 }
 
-export function sharpPlatform(): string {
-  const libcSuffix = process.platform === 'linux' && isMuslLinux() ? 'musl' : ''
-  return `${process.platform}${libcSuffix}-${process.arch}`
-}
-
-export function canvasTriple(): string {
+function napiTriple(): string {
   if (process.platform === 'linux') {
     return `linux-${process.arch}-${isMuslLinux() ? 'musl' : 'gnu'}`
   }
@@ -90,6 +83,19 @@ export function canvasTriple(): string {
     return `win32-${process.arch}-msvc`
   }
   return `${process.platform}-${process.arch}`
+}
+
+export function sharpPlatform(): string {
+  const libcSuffix = process.platform === 'linux' && isMuslLinux() ? 'musl' : ''
+  return `${process.platform}${libcSuffix}-${process.arch}`
+}
+
+export function canvasTriple(): string {
+  return napiTriple()
+}
+
+export function fontShardBindingSpec(): string {
+  return `font-shard-${napiTriple()}`
 }
 
 export function duckdbPlatformArch(): string {
@@ -103,6 +109,7 @@ export function requiredPlatformPackages(): string[] {
     `@img/sharp-${sharpPlatform()}`,
     `@napi-rs/canvas-${canvasTriple()}`,
     `@duckdb/node-bindings-${duckdbPlatformArch()}`,
+    fontShardBindingSpec(),
   ]
   if (process.platform === 'linux' || process.platform === 'darwin') {
     required.push(`@img/sharp-libvips-${sharpPlatform()}`)
@@ -120,7 +127,7 @@ export function releaseNativeBindingRoutes(): NativeBindingRoute[] {
     { specifier: `@img/sharp-${sharpPlatform()}/sharp.node`, path: 'sharp/lib/sharp.node' },
     { specifier: `@napi-rs/canvas-${canvasTriple()}`, path: 'canvas.node' },
     { specifier: `@duckdb/node-bindings-${duckdbPlatformArch()}/duckdb.node`, path: 'duckdb/duckdb.node' },
-    { specifier: FONTS_ADDON_SPEC, path: 'fonts.node' },
+    { specifier: fontShardBindingSpec(), path: 'font-shard.node' },
   ]
 }
 

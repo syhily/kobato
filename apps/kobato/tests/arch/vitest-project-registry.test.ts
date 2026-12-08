@@ -71,7 +71,6 @@ const PINNED_INLINE_PROJECT_NAMES = [
   'sayaka-it',
   'sayaka-snaps',
   'pack-unit',
-  'fonts-unit',
   'warmup-unit',
 ] as const
 
@@ -299,7 +298,6 @@ describe('vitest project registry', () => {
       'tools/test/src/projects/sdk-projects.ts',
       'tools/test/src/projects/demo-unit.ts',
       'tools/test/src/projects/pack-unit.ts',
-      'tools/test/src/projects/fonts-unit.ts',
       'tools/test/src/projects/warmup-unit.ts',
     ]) {
       expect(readRaw(path), `${path}: ${ISOLATE_CONSTRAINT}`).not.toMatch(ISO_OVERRIDE)

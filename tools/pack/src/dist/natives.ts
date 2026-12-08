@@ -3,19 +3,18 @@ import { fail } from '@kobato/pack/instance/process'
 import {
   canvasTriple,
   duckdbPlatformArch,
-  FONTS_ADDON_SPEC,
+  fontShardBindingSpec,
   releaseNativeBindingRoutes,
   requiredPlatformPackages,
   sharpPlatform,
 } from '@kobato/server/infra/distribution/native-bindings'
 import { REPO_ROOT } from '@kobato/test/repo-root'
-import { cp, mkdir, readFile, readdir, realpath, stat } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
-export const NATIVE_ROOT_PACKAGES = ['sharp', '@napi-rs/canvas', '@duckdb/node-api', '@kobato/fonts'] as const
+export const NATIVE_ROOT_PACKAGES = ['sharp', '@napi-rs/canvas', '@duckdb/node-api', 'font-shard'] as const
 
-const WORKSPACE_ADDON = '@kobato/fonts'
 const PACKAGE_SEARCH_DEPTH = 12
 
 interface PackageJson {
@@ -176,22 +175,18 @@ async function stageDuckdbBinding(destRoot: string, routes: Map<string, string>)
   return staged
 }
 
-async function stageFontsAddon(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
-  const dir = await locatePackage(WORKSPACE_ADDON, REPO_ROOT)
-  if (dir === null) {
-    fail(`${WORKSPACE_ADDON} is not resolvable. Run pnpm install first.`)
+async function stageFontShardBinding(destRoot: string, routes: Map<string, string>): Promise<StagedNativeFile[]> {
+  const specifier = fontShardBindingSpec()
+  const anchor = await requiredPackage('font-shard', REPO_ROOT)
+  const pkg = await requiredPackage(specifier, anchor.dir)
+  const entries = await readdir(pkg.dir)
+  const binding = entries.find((name) => name.endsWith('.node'))
+  if (binding === undefined) {
+    fail(`${specifier} has no .node binding at ${pkg.dir}`)
   }
-  const addonPath = join(dir, 'fonts.node')
-  if ((await stat(addonPath).catch(() => null)) === null) {
-    fail(`${WORKSPACE_ADDON} addon missing: ${addonPath}. Run pnpm --filter @kobato/fonts run build first.`)
-  }
-  const pkg = await readPackageJson(dir)
-  if (pkg === null) {
-    fail(`${WORKSPACE_ADDON} has no readable package.json at ${dir}`)
-  }
-  const path = routes.get(FONTS_ADDON_SPEC) ?? fail(`no natives route for ${FONTS_ADDON_SPEC}`)
-  await stageFile(addonPath, join(destRoot, path))
-  return [{ path, source: `${WORKSPACE_ADDON}@${pkg.version}` }]
+  const path = routes.get(specifier) ?? fail(`no natives route for ${specifier}`)
+  await stageFile(join(pkg.dir, binding), join(destRoot, path))
+  return [{ path, source: `${specifier}@${pkg.version}` }]
 }
 
 export async function stageNativeBinaries(destRoot: string): Promise<StagedNativeFile[]> {
@@ -202,7 +197,7 @@ export async function stageNativeBinaries(destRoot: string): Promise<StagedNativ
     ...(await stageLibvips(destRoot)),
     ...(await stageCanvasBinding(destRoot, routes)),
     ...(await stageDuckdbBinding(destRoot, routes)),
-    ...(await stageFontsAddon(destRoot, routes)),
+    ...(await stageFontShardBinding(destRoot, routes)),
   ]
   return staged.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }

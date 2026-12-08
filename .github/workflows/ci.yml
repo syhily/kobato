@@ -21,13 +21,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
       - run: pnpm install --frozen-lockfile
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: packages/fonts
-      - run: pnpm --filter @kobato/fonts run build
-      - run: pnpm --filter @kobato/fonts run test
-      - run: pnpm --filter @kobato/fonts run lint
       - run: pnpm run fmt:check
       - run: pnpm run lint
       - name: standalone editor playground
@@ -53,14 +46,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
         if: github.event_name != 'pull_request'
-      - uses: dtolnay/rust-toolchain@stable
-        if: github.event_name == 'pull_request'
-      - uses: Swatinem/rust-cache@v2
-        if: github.event_name == 'pull_request'
-        with:
-          workspaces: packages/fonts
-      - run: pnpm --filter @kobato/fonts run build
-        if: github.event_name == 'pull_request'
       - run: pnpm run dist:build
         if: github.event_name == 'pull_request'
       - name: production trace/rum bundle guard

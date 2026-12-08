@@ -17,6 +17,7 @@ const BINDING_FAMILIES: readonly { prefix: string; wrapper: () => string }[] = [
     prefix: '@duckdb/node-bindings-',
     wrapper: () => createRequire(nodeRequire.resolve('@duckdb/node-api')).resolve('@duckdb/node-bindings'),
   },
+  { prefix: 'font-shard-', wrapper: () => nodeRequire.resolve('font-shard') },
 ]
 
 function familyFor(request: string): string | null {

@@ -50,7 +50,7 @@ describe('web direction', () => {
           return (
             (specifier.startsWith('@/') && !specifier.startsWith('@/ui/design/')) ||
             specifier.startsWith('@tests/') ||
-            ['@kobato/server', '@kobato/db', '@kobato/fonts'].some(
+            ['@kobato/server', '@kobato/db', 'font-shard'].some(
               (scope) => specifier === scope || specifier.startsWith(`${scope}/`),
             )
           )

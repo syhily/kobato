@@ -1,7 +1,7 @@
 import {
   canvasTriple,
   duckdbPlatformArch,
-  FONTS_ADDON_SPEC,
+  fontShardBindingSpec,
   NATIVE_BINDING_SPECIFIERS,
   releaseNativeBindingRoutes,
   requiredPlatformPackages,
@@ -14,8 +14,8 @@ import { describe, expect, it } from 'vitest'
 const here = createRequire(import.meta.url)
 
 describe('infra/distribution/native-bindings', () => {
-  it('names the fonts addon by its package specifier', () => {
-    expect(FONTS_ADDON_SPEC).toBe('@kobato/fonts/fonts.node')
+  it('names the font-shard addon by its platform package specifier', () => {
+    expect(fontShardBindingSpec()).toBe(`font-shard-${canvasTriple()}`)
   })
 
   it('derives the platform packages this machine needs', () => {
@@ -23,6 +23,7 @@ describe('infra/distribution/native-bindings', () => {
     expect(required).toContain(`@img/sharp-${sharpPlatform()}`)
     expect(required).toContain(`@napi-rs/canvas-${canvasTriple()}`)
     expect(required).toContain(`@duckdb/node-bindings-${duckdbPlatformArch()}`)
+    expect(required).toContain(fontShardBindingSpec())
     expect(required.filter((name) => name.startsWith('@img/sharp-libvips-'))).toHaveLength(
       process.platform === 'win32' ? 0 : 1,
     )
@@ -34,7 +35,7 @@ describe('infra/distribution/native-bindings', () => {
       { specifier: `@img/sharp-${sharpPlatform()}/sharp.node`, path: 'sharp/lib/sharp.node' },
       { specifier: `@napi-rs/canvas-${canvasTriple()}`, path: 'canvas.node' },
       { specifier: `@duckdb/node-bindings-${duckdbPlatformArch()}/duckdb.node`, path: 'duckdb/duckdb.node' },
-      { specifier: FONTS_ADDON_SPEC, path: 'fonts.node' },
+      { specifier: fontShardBindingSpec(), path: 'font-shard.node' },
     ])
   })
 
@@ -47,7 +48,7 @@ describe('infra/distribution/native-bindings', () => {
     expect(NATIVE_BINDING_SPECIFIERS).toContain('@img/sharp-wasm32/sharp.node')
     expect(NATIVE_BINDING_SPECIFIERS).toContain('@napi-rs/canvas-wasm32-wasi')
     expect(NATIVE_BINDING_SPECIFIERS).toContain('./skia.darwin-x64.node')
-    expect(NATIVE_BINDING_SPECIFIERS).not.toContain(FONTS_ADDON_SPEC)
+    expect(NATIVE_BINDING_SPECIFIERS).not.toContain(fontShardBindingSpec())
   })
 })
 
@@ -58,7 +59,7 @@ describe('infra/distribution/native-require', () => {
   })
 
   it('throws when the specifier resolves to nothing', () => {
-    expect(() => nativeRequire('@kobato/fonts/does-not-exist.node')).toThrow()
+    expect(() => nativeRequire('font-shard/does-not-exist.node')).toThrow()
     expect(() => nativeRequire('@img/does-not-exist-sharp-thing')).toThrow()
   })
 
@@ -70,6 +71,7 @@ describe('infra/distribution/native-require', () => {
         prefix: '@duckdb/node-bindings-',
         wrapperEntry: createRequire(here.resolve('@duckdb/node-api')).resolve('@duckdb/node-bindings'),
       },
+      { prefix: 'font-shard-', wrapperEntry: here.resolve('font-shard') },
     ])
   })
 
@@ -78,6 +80,7 @@ describe('infra/distribution/native-require', () => {
       `@img/sharp-${sharpPlatform()}/sharp.node`,
       `@napi-rs/canvas-${canvasTriple()}`,
       `@duckdb/node-bindings-${duckdbPlatformArch()}/duckdb.node`,
+      fontShardBindingSpec(),
     ]
     for (const specifier of bindings) {
       expect(typeof nativeRequire(specifier), specifier).toBe('object')

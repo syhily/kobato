@@ -48,7 +48,6 @@ const ALLOWED_DECLARED_INTERNAL_DEPS: Record<string, readonly string[]> = {
   sayaka: ['@kobato/api', '@kobato/sdk', '@kobato/pack', '@kobato/test', '@kobato/warmup'],
   '@kobato/pack': PACK_INTERNAL_SCOPES,
   '@kobato/inkling-demo': INTERNAL_SCOPES,
-  '@kobato/fonts': ['@kobato/api', '@kobato/test'],
   '@kobato/warmup': ['@kobato/api', '@kobato/test'],
 }
 
@@ -67,7 +66,6 @@ const SRC_TARGETS: Record<string, readonly string[]> = {
   sayaka: ['sayaka', '@kobato/api', '@kobato/sdk', '@kobato/warmup'],
 
   '@kobato/pack': PACK_INTERNAL_SCOPES,
-  '@kobato/fonts': ['@kobato/fonts', '@kobato/api'],
   '@kobato/warmup': ['@kobato/warmup', '@kobato/api'],
 }
 
@@ -335,25 +333,25 @@ describe('package DAG', () => {
     ).toEqual([])
   })
 
-  it('no source tree imports the fonts addon package', () => {
+  it('no source tree imports the font-shard addon packages', () => {
     const offenders: string[] = []
     for (const pkg of model.packages) {
-      if (pkg.name === '@kobato/fonts') {
-        continue
-      }
       for (const file of model.sourceFiles(`${pkg.dir}/src`)) {
         for (const specifier of specifiersOf(file)) {
-          if (specifier === '@kobato/fonts' || specifier.startsWith('@kobato/fonts/')) {
+          if (specifier === 'font-shard' || specifier.startsWith('font-shard-')) {
             offenders.push(`${file}: ${specifier}`)
           }
         }
       }
     }
-    expect(offenders, 'the addon is reached only through nativeRequire(FONTS_ADDON_SPEC), never an import').toEqual([])
+    expect(
+      offenders,
+      'the addon is reached only through nativeRequire(fontShardBindingSpec()), never an import',
+    ).toEqual([])
   })
 
   it("the public packages and kobato's own front-end packages never import a private backend package or an app", () => {
-    const banned = ['@kobato/db', '@kobato/server', '@kobato/fonts', '@/', '@tests/']
+    const banned = ['@kobato/db', '@kobato/server', '@/', '@tests/']
     const offenders: string[] = []
     for (const tree of ['packages/api/src', 'packages/inkling/src', 'packages/sdk/src']) {
       for (const file of model.sourceFiles(tree)) {
@@ -474,7 +472,7 @@ describe('package DAG', () => {
   })
 
   it('nothing imports packages/* except the mounting app, its tests, the tools, and packages/* in the admitted direction', () => {
-    const privateTargets = ['@kobato/db', '@kobato/server', '@kobato/fonts']
+    const privateTargets = ['@kobato/db', '@kobato/server']
     const offenders: string[] = []
     for (const file of model.sourceFiles('apps', 'packages', 'tools')) {
       const importer = model.packageDirOf(file)

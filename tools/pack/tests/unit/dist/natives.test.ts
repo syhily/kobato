@@ -31,7 +31,7 @@ async function listFiles(root: string, prefix = ''): Promise<string[]> {
 
 describe('dist/natives — platform identifiers', () => {
   it('names the four packages the runtime closure grows from', () => {
-    expect(NATIVE_ROOT_PACKAGES).toEqual(['sharp', '@napi-rs/canvas', '@duckdb/node-api', '@kobato/fonts'])
+    expect(NATIVE_ROOT_PACKAGES).toEqual(['sharp', '@napi-rs/canvas', '@duckdb/node-api', 'font-shard'])
   })
 
   it('locates a package next to its dependent and returns null for an unknown name', async () => {
@@ -54,7 +54,7 @@ describe('dist/natives — stageNativeBinaries', () => {
     expect(paths).toContain('sharp/lib/sharp.node')
     expect(paths).toContain('canvas.node')
     expect(paths).toContain('duckdb/duckdb.node')
-    expect(paths).toContain('fonts.node')
+    expect(paths).toContain('font-shard.node')
     expect(paths.some((path) => path.startsWith(`sharp-libvips-${sharpPlatform()}/lib/`))).toBe(
       process.platform !== 'win32',
     )

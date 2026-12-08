@@ -61,6 +61,7 @@
     "date-fns": "catalog:",
     "drizzle-orm": "catalog:",
     "feed": "catalog:",
+    "font-shard": "catalog:",
     "hono": "catalog:",
     "hono-pino": "catalog:",
     "katex": "catalog:",
