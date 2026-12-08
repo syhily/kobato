@@ -9,9 +9,12 @@ import { setCsrfToken } from '@kobato/sdk/browser/client'
 import { makeQueryClient } from '@kobato/sdk/browser/query-client'
 import { BlogSettingsProvider } from '@kobato/sdk/document/blog-settings-context'
 import { DocumentProviders } from '@kobato/sdk/document/DocumentProviders'
+import { DocumentShell } from '@kobato/sdk/document/DocumentShell'
 import { configureLogger } from '@kobato/sdk/document/logger'
 import { defaultTransition } from '@kobato/sdk/document/motion'
 import { ThemeProvider } from '@kobato/sdk/document/ThemeProvider'
+import { useChunkErrorRecovery, useReloadOnChunkError } from '@kobato/sdk/document/use-chunk-error-recovery'
+import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { RouteWarmupScript } from '@kobato/warmup/RouteWarmupScript'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
@@ -19,9 +22,7 @@ import { type ReactNode, Suspense, lazy, useLayoutEffect, useMemo, useState } fr
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, redirect, useMatches, useRouteLoaderData } from 'react-router'
 
 import { documentFactsFrom } from '@/document/document-facts'
-import { useChunkErrorRecovery, useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
 import { useFocusHash } from '@/document/use-focus-hash'
-import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
 import { useRum, isRumDenied } from '@/rum/use-rum'
 import { useRumConsent } from '@/rum/use-rum-consent'
 import { documentHeaders } from '@/server/headers'
@@ -31,7 +32,6 @@ import { getCriticalChunksForPathname, getWarmupManifest } from '@/server/warmup
 import { ErrorView } from '@/ui/chrome/ErrorView'
 import { NavigationSplash } from '@/ui/chrome/NavigationSplash'
 import { RumConsentBanner } from '@/ui/chrome/RumConsentBanner'
-import { DocumentShell } from '@/ui/document/DocumentShell'
 
 const PublicErrorLayout = lazy(() =>
   Promise.all([import('@/styles/public.css'), import('@/ui/chrome/BaseLayout')]).then(([, module]) => ({

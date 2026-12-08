@@ -14,7 +14,7 @@ export function useChunkErrorRecovery(): void {
         return
       }
       event.preventDefault()
-      triggerReload()
+      triggerChunkReload()
     }
 
     const onUnhandledRejection = (event: PromiseRejectionEvent) => {
@@ -22,7 +22,7 @@ export function useChunkErrorRecovery(): void {
         return
       }
       event.preventDefault()
-      triggerReload()
+      triggerChunkReload()
     }
 
     window.addEventListener('error', onError)
@@ -32,10 +32,6 @@ export function useChunkErrorRecovery(): void {
       window.removeEventListener('unhandledrejection', onUnhandledRejection)
     }
   }, [])
-}
-
-function triggerReload() {
-  triggerChunkReload()
 }
 
 export function useReloadOnChunkError(error: unknown): void {

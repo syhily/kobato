@@ -1,10 +1,10 @@
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { useReloadOnChunkError } from '@kobato/sdk/document/use-chunk-error-recovery'
 import { Outlet, useLocation, useMatches, useRouteLoaderData } from 'react-router'
 
 import type { RouteHandle } from '@/root'
 
-import { useReloadOnChunkError } from '@/document/use-chunk-error-recovery'
 import { useDeviceEnvBeacon } from '@/document/use-device-env-beacon'
 import { documentHeaders } from '@/server/headers'
 import { BaseLayout } from '@/ui/chrome/BaseLayout'

@@ -5,6 +5,7 @@ import { AUTH_ACTION_REDIRECT_FALLBACK } from '@kobato/api/contracts/account/aut
 import { safeRedirectPath } from '@kobato/api/floor/utils/safe-url'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { orpc } from '@kobato/sdk/browser/client'
+import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { useI18n, type I18nValue } from '@kobato/sdk/document/I18nProvider'
 import { data, redirect, useNavigation } from 'react-router'
 
@@ -24,7 +25,6 @@ import { LostPasswordForm } from '@/ui/auth/LostPasswordForm'
 import { MagicLinkConfirmForm } from '@/ui/auth/MagicLinkConfirmForm'
 import { OtpForm } from '@/ui/auth/OtpForm'
 import { ResetPasswordForm } from '@/ui/auth/ResetPasswordForm'
-import { BrandLogo } from '@/ui/design/components/BrandLogo'
 
 import type { Route } from './+types/signin'
 

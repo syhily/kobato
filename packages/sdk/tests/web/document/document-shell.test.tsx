@@ -1,11 +1,10 @@
+// @vitest-environment happy-dom
 import { useDocumentFacts } from '@kobato/sdk/document/document-facts-context'
+import { DocumentShell } from '@kobato/sdk/document/DocumentShell'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
-import { documentFactsFor } from '@tests/utils/document-facts'
+import { documentFactsFor } from '@kobato/sdk/tests/utils/document-facts'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-
-// @vitest-environment happy-dom
-import { DocumentShell } from '@/ui/design/components/document-shell/DocumentShell'
 
 const FONTS = {
   global: [{ family: 'Global Sans', href: 'https://fonts.example.com/embedded/aaaa/result.css' }],
@@ -52,7 +51,7 @@ function styleVariables(html: string): string[] {
   return [...style.matchAll(/(--font-[a-z]+):/g)].map((match) => match[1]!)
 }
 
-describe('components/document-shell/DocumentShell', () => {
+describe('document/DocumentShell', () => {
   it('renders the document element from the facts: language, no theme class, no font variables by default', () => {
     const html = renderShell({ facts: { settings: undefined } })
 

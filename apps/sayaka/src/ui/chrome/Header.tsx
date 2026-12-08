@@ -9,6 +9,7 @@ import {
   useSocialsSettings,
 } from '@kobato/sdk/document/blog-settings-context'
 import { SOCIAL_NETWORK_ICONS } from '@kobato/sdk/document/brand'
+import { BrandLogo } from '@kobato/sdk/document/BrandLogo'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { safeRel } from '@kobato/sdk/document/link'
 import { MenuIcon } from 'lucide-react'
@@ -17,7 +18,6 @@ import { Link } from 'react-router'
 
 import { LazyUserMenu } from '@/ui/chrome/LazyUserMenu'
 import { ThemeToggle } from '@/ui/chrome/ThemeToggle'
-import { BrandLogo } from '@/ui/design/components/BrandLogo'
 import { Button } from '@/ui/design/components/Button'
 import { IconButtonContent } from '@/ui/design/components/IconButtonContent'
 import { cn } from '@/ui/design/lib/cn'

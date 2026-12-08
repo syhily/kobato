@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
+import { useIosNoZoomOnFocus } from '@kobato/sdk/document/use-ios-no-zoom'
 import { render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-
-import { useIosNoZoomOnFocus } from '@/document/use-ios-no-zoom'
 
 const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15'
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120'
