@@ -76,6 +76,7 @@
     "react-router": "catalog:",
     "sharp": "catalog:",
     "shiki": "catalog:",
+    "tus-js-client": "catalog:",
     "undici": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",

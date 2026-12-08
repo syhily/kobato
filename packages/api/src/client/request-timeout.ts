@@ -1,14 +1,18 @@
+import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { collectRpcMetadata } from '@kobato/api/rpc/metadata'
 
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 
-const REQUEST_TIMEOUT_OVERRIDES = collectRpcMetadata((meta, prefix) => {
-  const timeoutMs = meta?.requestTimeoutMs
-  if (timeoutMs === undefined) {
-    return undefined
-  }
-  return { prefix, timeoutMs }
-})
+const REQUEST_TIMEOUT_OVERRIDES = [
+  ...collectRpcMetadata((meta, prefix) => {
+    const timeoutMs = meta?.requestTimeoutMs
+    if (timeoutMs === undefined) {
+      return undefined
+    }
+    return { prefix, timeoutMs }
+  }),
+  ...Object.values(TUS_BASE_PATHS).map((prefix) => ({ prefix, timeoutMs: TUS_APPEND_TIMEOUT_MS })),
+]
 
 export function requestTimeoutMsForUrl(urlPath: string, defaultMs: number): number {
   let timeoutMs = defaultMs

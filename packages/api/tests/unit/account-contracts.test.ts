@@ -1,3 +1,5 @@
+import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
+
 import { accountContract } from '@kobato/api/account-contract'
 import {
   authFlowOutputSchema,
@@ -49,10 +51,21 @@ import {
   setupRestoreOutputSchema,
   setupStatusInput,
   setupStatusOutputSchema,
+  setupUploadCreateInput,
+  setupUploadKinds,
   setupVerifyTokenInput,
   setupVerifyTokenOutputSchema,
 } from '@kobato/api/contracts/account/setup'
-import { successDto } from '@kobato/api/contracts/primitives'
+import {
+  successDto,
+  uploadAppendInputSchema,
+  uploadAppendOutputSchema,
+  uploadStatusInputSchema,
+  uploadStatusOutputSchema,
+  uploadTerminateInputSchema,
+  uploadTicketOutputSchema,
+  voidOutput,
+} from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { accountAuthContract } from '@kobato/api/rpc/account/auth'
 import { commentsAuthedContract } from '@kobato/api/rpc/account/comments'
@@ -60,7 +73,7 @@ import { passkeyContract } from '@kobato/api/rpc/account/passkey'
 import { accountSelfContract } from '@kobato/api/rpc/account/self'
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
 import { type AnyProcedureContract, ProcedureContract } from '@orpc/contract'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 interface RouteSpec {
   method: 'GET' | 'POST'
@@ -69,9 +82,11 @@ interface RouteSpec {
   output: unknown
 }
 
+type RouteEntry = RouteSpec | { routes: Record<string, RouteEntry> }
+
 interface ContractSpec {
   contract: Record<string, unknown>
-  routes: Record<string, RouteSpec>
+  routes: Record<string, RouteEntry>
 }
 
 const CONTRACT_SPECS: Record<string, ContractSpec> = {
@@ -228,6 +243,34 @@ const CONTRACT_SPECS: Record<string, ContractSpec> = {
       },
       install: { method: 'POST', path: '/setup/install', input: setupInstallInput, output: authFlowOutputSchema },
       restore: { method: 'POST', path: '/setup/restore', input: setupRestoreInput, output: setupRestoreOutputSchema },
+      uploads: {
+        routes: {
+          create: {
+            method: 'POST',
+            path: '/setup/uploads/create',
+            input: setupUploadCreateInput,
+            output: uploadTicketOutputSchema,
+          },
+          append: {
+            method: 'POST',
+            path: '/setup/uploads/append',
+            input: uploadAppendInputSchema,
+            output: uploadAppendOutputSchema,
+          },
+          status: {
+            method: 'POST',
+            path: '/setup/uploads/status',
+            input: uploadStatusInputSchema,
+            output: uploadStatusOutputSchema,
+          },
+          terminate: {
+            method: 'POST',
+            path: '/setup/uploads/terminate',
+            input: uploadTerminateInputSchema,
+            output: voidOutput,
+          },
+        },
+      },
     },
   },
 }
@@ -236,30 +279,44 @@ function procedures(router: Record<string, unknown>): Record<string, AnyProcedur
   return unsafeCast<Record<string, AnyProcedureContract>>(router)
 }
 
+function* procedureEntriesOf(
+  contract: Record<string, unknown>,
+  routes: Record<string, RouteEntry>,
+  prefix = '',
+): Generator<[string, RouteSpec, unknown]> {
+  for (const [key, entry] of Object.entries(routes)) {
+    if ('routes' in entry) {
+      yield* procedureEntriesOf(unsafeCast<Record<string, unknown>>(contract[key]), entry.routes, `${prefix}${key}.`)
+    } else {
+      yield [`${prefix}${key}`, entry, contract[key]]
+    }
+  }
+}
+
 describe('account contract shapes', () => {
   it.each(Object.entries(CONTRACT_SPECS))('%s exposes exactly its deployed procedures', (_name, spec) => {
     expect(Object.keys(spec.contract)).toEqual(Object.keys(spec.routes))
-    for (const procedure of Object.values(spec.contract)) {
+    for (const [, , procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
       expect(procedure instanceof ProcedureContract).toBe(true)
     }
   })
 
   it.each(Object.entries(CONTRACT_SPECS))('%s pins every method and path', (_name, spec) => {
-    const procs = procedures(spec.contract)
-    for (const [key, route] of Object.entries(spec.routes)) {
-      expect(procs[key]['~orpc'].meta.route, `${key} route`).toEqual({ method: route.method, path: route.path })
+    for (const [name, route, procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
+      const proc = unsafeCast<{ '~orpc': { meta: { route: unknown } } }>(procedure)
+      expect(proc['~orpc'].meta.route, `${name} route`).toEqual({ method: route.method, path: route.path })
     }
   })
 
   it.each(Object.entries(CONTRACT_SPECS))('%s composes the contracts schemas by reference', (_name, spec) => {
-    const procs = procedures(spec.contract)
-    for (const [key, route] of Object.entries(spec.routes)) {
+    for (const [name, route, procedure] of procedureEntriesOf(spec.contract, spec.routes)) {
+      const proc = unsafeCast<{ '~orpc': { inputSchemas?: unknown[]; outputSchemas?: unknown[] } }>(procedure)
       if (route.input !== undefined) {
-        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} input`).toBe(route.input)
+        expect(proc['~orpc'].inputSchemas?.[0], `${name} input`).toBe(route.input)
       } else {
-        expect(procs[key]['~orpc'].inputSchemas?.[0], `${key} has no input schema`).toBeUndefined()
+        expect(proc['~orpc'].inputSchemas?.[0], `${name} has no input schema`).toBeUndefined()
       }
-      expect(procs[key]['~orpc'].outputSchemas?.[0], `${key} output`).toBe(route.output)
+      expect(proc['~orpc'].outputSchemas?.[0], `${name} output`).toBe(route.output)
     }
   })
 })
@@ -286,6 +343,25 @@ describe('accountContract composition', () => {
     expect('friends' in accountContract).toBe(false)
     expect('notifications' in accountContract).toBe(false)
     expect('newsletter' in accountContract).toBe(false)
+  })
+})
+
+describe('account.setup.uploads routes and payload', () => {
+  it('mounts the four tus procedures under /setup/uploads', () => {
+    const uploads = procedures(unsafeCast<Record<string, unknown>>(accountSetupContract.uploads))
+    expect(uploads.create['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/create' })
+    expect(uploads.append['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/append' })
+    expect(uploads.status['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/status' })
+    expect(uploads.terminate['~orpc'].meta.route).toEqual({ method: 'POST', path: '/setup/uploads/terminate' })
+  })
+
+  it('narrows the setup create payload to the setupBackup kind', () => {
+    expectTypeOf<SetupUploadCreateInput['kind']>().toEqualTypeOf<'setupBackup'>()
+    expectTypeOf<SetupUploadCreateInput['file']>().toExtend<{
+      fileName: string
+      contentType: string
+      byteLength: number
+    }>()
   })
 })
 
@@ -352,5 +428,22 @@ describe('account contracts schema sanity (spot checks)', () => {
     ).toBe(true)
     expect(setupVerifyTokenOutputSchema.safeParse({ kind: 'error', message: 'x', status: 500 }).success).toBe(false)
     expect(setupStatusOutputSchema.safeParse({ setupTokenVerified: false, csrfToken: null }).success).toBe(true)
+  })
+
+  it('accepts only the setupBackup kind with valid file facts for the setup upload create', () => {
+    expect(setupUploadKinds.safeParse('setupBackup').success).toBe(true)
+    expect(setupUploadKinds.safeParse('backup').success).toBe(false)
+    const file = { fileName: 'site-backup.zip', contentType: 'application/zip', byteLength: 1024 }
+    expect(setupUploadCreateInput.safeParse({ kind: 'setupBackup', file }).success).toBe(true)
+    expect(setupUploadCreateInput.safeParse({ kind: 'backup', file }).success).toBe(false)
+    expect(setupUploadCreateInput.safeParse({ kind: 'setupBackup', file: { ...file, byteLength: -1 } }).success).toBe(
+      false,
+    )
+    expect(setupUploadCreateInput.safeParse({ kind: 'setupBackup', file: { ...file, byteLength: 1.5 } }).success).toBe(
+      false,
+    )
+    expect(
+      setupUploadCreateInput.safeParse({ kind: 'setupBackup', file: { ...file, fileName: 'a'.repeat(256) } }).success,
+    ).toBe(false)
   })
 })

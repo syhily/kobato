@@ -9,6 +9,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { recoverLeakedResponse } from '@kobato/server/http/leaked-response'
+import { isTusPath, withTusResponseHeaders } from '@kobato/server/http/middlewares/tus-response'
 import {
   codeForStatus,
   descriptorFor,
@@ -78,13 +79,20 @@ export function errorJsonResponse(
   return respond(c, wire)
 }
 
+function withTusProtocolHeaders(c: Context<Env>, response: Response): Response {
+  if (!isTusPath(c.req.path)) {
+    return response
+  }
+  return withTusResponseHeaders(response, c.req.method)
+}
+
 export function onErrorHandler(err: Error, c: Context<Env>): Response {
   const leaked = recoverLeakedResponse(err, c)
   if (leaked !== undefined) {
-    return leaked
+    return withTusProtocolHeaders(c, leaked)
   }
   if (!isKnownError(err)) {
     log.error('unexpected', { requestId: c.var.requestId, error: err })
   }
-  return respond(c, toWireError(err, requestTranslator(c)))
+  return withTusProtocolHeaders(c, respond(c, toWireError(err, requestTranslator(c))))
 }

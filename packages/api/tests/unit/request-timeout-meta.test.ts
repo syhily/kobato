@@ -1,6 +1,7 @@
 import type { RpcProcedureMeta } from '@kobato/api/rpc/define-procedure'
 
 import { apiContract } from '@kobato/api/contract'
+import { TUS_APPEND_TIMEOUT_MS } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 import { ProcedureContract } from '@orpc/contract'
@@ -16,6 +17,8 @@ const EXPECTED = new Map([
   ['admin.fonts.uploadCanvas', 1_800_000],
   ['admin.geoip.upload', 1_800_000],
   ['account.setup.restore', 1_800_000],
+  ['admin.uploads.append', TUS_APPEND_TIMEOUT_MS],
+  ['account.setup.uploads.append', TUS_APPEND_TIMEOUT_MS],
 ])
 
 function leavesOf(tree: Record<string, unknown>, prefix = ''): Map<string, unknown> {

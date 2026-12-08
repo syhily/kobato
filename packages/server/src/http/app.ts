@@ -1,10 +1,10 @@
 import type { Env } from '@kobato/server/http/hono-env'
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 
+import { TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { hydrateBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { resolveAppLocalization } from '@kobato/server/floor/settings/app-localization'
-import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { apiRouter } from '@kobato/server/http/api-router'
 import { errorJsonResponse } from '@kobato/server/http/errors'
 import { dynamicBodyLimit } from '@kobato/server/http/middlewares/dynamic-body-limit'
@@ -16,6 +16,8 @@ import {
   kobatoTimeoutInterceptor,
   orpcInputValidationInterceptor,
 } from '@kobato/server/http/orpc-base'
+import { TusUploadHandlerPlugin } from '@kobato/server/http/plugins/tus-upload-handler-plugin'
+import { resolveMaxBodySize } from '@kobato/server/http/request/max-body-size'
 import { RPC_BODY_LIMITS } from '@kobato/server/http/request/rpc-body-limits'
 import { RateLimitHandlerPlugin } from '@orpc/ratelimit'
 import { RPCHandler } from '@orpc/server/fetch'
@@ -35,16 +37,26 @@ const handler = new RPCHandler(apiRouter, {
     new SignalSyncHandlerPlugin(),
     new TimeoutHandlerPlugin({ timeout: ({ procedure }) => kobatoRpcTimeoutMs(procedure) }),
     new RateLimitHandlerPlugin(),
+    new TusUploadHandlerPlugin([
+      {
+        basePath: TUS_BASE_PATHS.admin,
+        procedures: {
+          append: '/rpc/admin/uploads/append',
+          status: '/rpc/admin/uploads/status',
+          terminate: '/rpc/admin/uploads/terminate',
+        },
+      },
+      {
+        basePath: TUS_BASE_PATHS['account-setup'],
+        procedures: {
+          append: '/rpc/account/setup/uploads/append',
+          status: '/rpc/account/setup/uploads/status',
+          terminate: '/rpc/account/setup/uploads/terminate',
+        },
+      },
+    ]),
   ],
 })
-
-const DEFAULT_MAX_BODY_SIZE = 10 * 1024 * 1024
-
-function resolveMaxBodySize(): number {
-  const bundle = getBlogSettingsBundleSync()
-  const configured = bundle?.limits?.maxRequestBodySize
-  return typeof configured === 'number' && configured > 0 ? configured : DEFAULT_MAX_BODY_SIZE
-}
 
 export function createApiApp(): Hono<Env> {
   const app = new Hono<Env>()

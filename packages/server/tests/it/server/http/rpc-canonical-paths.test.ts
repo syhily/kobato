@@ -63,6 +63,30 @@ describe('canonical-only /rpc/* transport (real HTTP)', () => {
     expect(response.status).toBe(404)
   })
 
+  describe('tus base paths', () => {
+    it('serves a valid {base}/{id} to the rewrite pipeline (401 behind the status procedure)', async () => {
+      const app = makeApiApp()
+
+      const response = await app.request('/rpc/tus/admin/0123456789abcdef0123456789abcdef0123', {
+        method: 'HEAD',
+        headers: { 'tus-resumable': '1.0.0', 'x-csrf-token': CSRF },
+      })
+
+      expect(response.status).toBe(401)
+    })
+
+    it('falls through for a non-UUID id at {base}/{id} (404 from the app)', async () => {
+      const app = makeApiApp()
+
+      const response = await app.request('/rpc/tus/admin/short', {
+        method: 'POST',
+        headers: { 'tus-resumable': '1.0.0' },
+      })
+
+      expect(response.status).toBe(404)
+    })
+  })
+
   it.each(['/rpc/content/bootstrap', '/rpc/content/home', '/rpc/comments/loadComments'])(
     'no longer routes the removed anonymous-read alias %s (404 without a CSRF token)',
     async (path) => {

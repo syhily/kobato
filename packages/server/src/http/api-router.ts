@@ -5,6 +5,7 @@ import { accountRouter } from '@kobato/server/http/controllers/account/account.c
 import { authRouter } from '@kobato/server/http/controllers/account/auth.controller'
 import { commentsAuthedRouter } from '@kobato/server/http/controllers/account/comments-authed.controller'
 import { passkeyRouter } from '@kobato/server/http/controllers/account/passkey.controller'
+import { setupUploadsRouter } from '@kobato/server/http/controllers/account/setup-uploads.controller'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { analyticsRouter } from '@kobato/server/http/controllers/admin/analytics.controller'
 import { auditLogRouter } from '@kobato/server/http/controllers/admin/audit.controller'
@@ -29,6 +30,7 @@ import { adminSettingsRouter } from '@kobato/server/http/controllers/admin/setti
 import { adminStorageRouter } from '@kobato/server/http/controllers/admin/storage.controller'
 import { adminTagsRouter } from '@kobato/server/http/controllers/admin/tags.controller'
 import { adminUpdateRouter } from '@kobato/server/http/controllers/admin/update.controller'
+import { adminUploadsRouter } from '@kobato/server/http/controllers/admin/uploads.controller'
 import { adminUsersAdminRouter } from '@kobato/server/http/controllers/admin/users-admin.controller'
 import { adminUsersCrudRouter } from '@kobato/server/http/controllers/admin/users-crud.controller'
 import { adminUsersSessionsRouter } from '@kobato/server/http/controllers/admin/users-sessions.controller'
@@ -90,7 +92,7 @@ export const apiRouter = {
   account: {
     ...accountRouter,
     auth: authRouter,
-    setup: setupRouter,
+    setup: { ...setupRouter, uploads: setupUploadsRouter },
     comments: commentsAuthedRouter,
     passkey: passkeyRouter,
   },
@@ -120,6 +122,7 @@ export const apiRouter = {
     webmentions: adminWebmentionsRouter,
     update: adminUpdateRouter,
     analytics: analyticsRouter,
+    uploads: adminUploadsRouter,
   },
 } satisfies ContractImplementation<typeof apiContract>
 

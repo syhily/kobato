@@ -11,6 +11,7 @@ export const AUDIT_DEAD_LETTER_PATH = path.resolve(DATA_PATH, 'audit', 'dead-let
 export const MAXMIND_DB_PATH = path.resolve(DATA_PATH, 'maxmind', 'GeoLite2-City.mmdb')
 export const MAXMIND_META_PATH = path.resolve(DATA_PATH, 'maxmind', 'GeoLite2-City.meta.json')
 export const STORAGE_DIR = path.resolve(DATA_PATH, 'storage')
+export const UPLOADS_DIR = path.resolve(DATA_PATH, 'uploads')
 
 let storageDirForTests: string | null = null
 
@@ -20,6 +21,16 @@ export function __setStorageDirForTests(dir: string | null): void {
 
 export function storageDir(): string {
   return storageDirForTests ?? STORAGE_DIR
+}
+
+let uploadsDirForTests: string | null = null
+
+export function __setUploadsDirForTests(dir: string | null): void {
+  uploadsDirForTests = dir
+}
+
+export function uploadsDir(): string {
+  return uploadsDirForTests ?? UPLOADS_DIR
 }
 
 export function isPathInside(target: string, root: string): boolean {
@@ -36,6 +47,8 @@ for (const dir of [
 ]) {
   mkdirSync(dir, { recursive: true })
 }
+
+mkdirSync(UPLOADS_DIR, { recursive: true, mode: 0o700 })
 
 function seedDefaultFonts(): void {
   if (!DEFAULT_FONT_PATH) {

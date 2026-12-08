@@ -11,6 +11,7 @@ import { createRequestContextMiddleware } from '@kobato/server/http/middlewares/
 import { requestTimeout } from '@kobato/server/http/middlewares/request-timeout'
 import { trailingSlashNormaliser } from '@kobato/server/http/middlewares/trailing-slash'
 import { trustProxy } from '@kobato/server/http/middlewares/trust-proxy'
+import { tusResponseMiddleware } from '@kobato/server/http/middlewares/tus-response'
 import { honoWpDecoyMiddleware } from '@kobato/server/http/middlewares/wp-decoy'
 import { readyHandler } from '@kobato/server/http/ready'
 import { root } from '@kobato/server/infra/logger'
@@ -57,6 +58,7 @@ export function configureMiddleware(app: Hono<Env>, options: KobatoPipelineOptio
       },
     }),
   )
+  app.use(tusResponseMiddleware())
   app.use(corsMiddleware())
   app.use(
     pinoLogger({

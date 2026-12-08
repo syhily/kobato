@@ -4,6 +4,7 @@ import {
   requestTimeoutMsForProcedure,
   requestTimeoutMsForUrl,
 } from '@kobato/api/client/request-timeout'
+import { TUS_APPEND_TIMEOUT_MS, TUS_BASE_PATHS } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { describe, expect, it } from 'vitest'
 
@@ -51,6 +52,18 @@ describe('api/client/request-timeout — declared override table', () => {
     expect(requestTimeoutMsForUrl('/rpc/admin/backup/uploadRestoreDecrypt/extra', 1_000)).toBe(30 * 60_000)
     expect(requestTimeoutMsForUrl('/rpc/admin/backup/uploadRestoreDecryptX', 1_000)).toBe(1_000)
     expect(requestTimeoutMsForUrl('/rpc/admin/backup/upload', 1_000)).toBe(1_000)
+  })
+
+  it('raises both tus base paths and their {base}/{id} children to the append timeout', () => {
+    for (const base of Object.values(TUS_BASE_PATHS)) {
+      expect(requestTimeoutMsForUrl(base, DEFAULT_REQUEST_TIMEOUT_MS)).toBe(TUS_APPEND_TIMEOUT_MS)
+      expect(requestTimeoutMsForUrl(`${base}/01890a5d-ac96-774b-bcce-b302099be80c`, DEFAULT_REQUEST_TIMEOUT_MS)).toBe(
+        TUS_APPEND_TIMEOUT_MS,
+      )
+    }
+    expect(requestTimeoutMsForUrl('/rpc/tus/adminX', 1_000)).toBe(1_000)
+    expect(requestTimeoutMsForUrl('/rpc/tus', 1_000)).toBe(1_000)
+    expect(requestTimeoutMsForUrl('/rpc/tus/admin/append', DEFAULT_REQUEST_TIMEOUT_MS)).toBe(TUS_APPEND_TIMEOUT_MS)
   })
 })
 

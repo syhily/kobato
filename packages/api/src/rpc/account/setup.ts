@@ -6,9 +6,20 @@ import {
   setupRestoreOutputSchema,
   setupStatusInput,
   setupStatusOutputSchema,
+  setupUploadCreateInput,
   setupVerifyTokenInput,
   setupVerifyTokenOutputSchema,
 } from '@kobato/api/contracts/account/setup'
+import {
+  TUS_APPEND_TIMEOUT_MS,
+  uploadAppendInputSchema,
+  uploadAppendOutputSchema,
+  uploadStatusInputSchema,
+  uploadStatusOutputSchema,
+  uploadTerminateInputSchema,
+  uploadTicketOutputSchema,
+  voidOutput,
+} from '@kobato/api/contracts/primitives'
 import { defineProcedure } from '@kobato/api/rpc/define-procedure'
 
 export const accountSetupContract = {
@@ -31,4 +42,24 @@ export const accountSetupContract = {
   )
     .input(setupRestoreInput)
     .output(setupRestoreOutputSchema),
+  uploads: {
+    create: defineProcedure(
+      { method: 'POST', path: '/setup/uploads/create' },
+      { requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }, installGateExempt: true },
+    )
+      .input(setupUploadCreateInput)
+      .output(uploadTicketOutputSchema),
+    append: defineProcedure(
+      { method: 'POST', path: '/setup/uploads/append' },
+      { requestTimeoutMs: TUS_APPEND_TIMEOUT_MS, installGateExempt: true },
+    )
+      .input(uploadAppendInputSchema)
+      .output(uploadAppendOutputSchema),
+    status: defineProcedure({ method: 'POST', path: '/setup/uploads/status' }, { installGateExempt: true })
+      .input(uploadStatusInputSchema)
+      .output(uploadStatusOutputSchema),
+    terminate: defineProcedure({ method: 'POST', path: '/setup/uploads/terminate' }, { installGateExempt: true })
+      .input(uploadTerminateInputSchema)
+      .output(voidOutput),
+  },
 }

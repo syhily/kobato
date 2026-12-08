@@ -21,6 +21,7 @@ import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
 import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
+import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import { adminUsersContract } from '@kobato/api/rpc/admin/users'
 import { adminWebmentionsContract } from '@kobato/api/rpc/admin/webmentions'
 
@@ -49,5 +50,6 @@ export const adminContract = {
   geoip: adminGeoipContract,
   webmentions: adminWebmentionsContract,
   update: adminUpdateContract,
+  uploads: adminUploadsContract,
   analytics: analyticsContract,
 }

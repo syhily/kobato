@@ -1,3 +1,4 @@
+import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type z from 'zod'
 
 import {
@@ -198,6 +199,7 @@ import {
   updateCheckResultDto,
   updateJobStatusDto,
 } from '@kobato/api/contracts/admin/update'
+import { adminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import {
   adminUserUpdateInput,
   adminUsersCountOutputSchema,
@@ -228,7 +230,19 @@ import {
   adminWebmentionOutboxOutputDto,
   adminWebmentionsLoadAllOutputDto,
 } from '@kobato/api/contracts/admin/webmentions'
-import { successDto, voidOutput } from '@kobato/api/contracts/primitives'
+import {
+  UPLOAD_MAX_CHUNK_BYTES,
+  successDto,
+  uploadAppendInputSchema,
+  uploadAppendOutputSchema,
+  uploadChunkSize,
+  uploadIdInputSchema,
+  uploadStatusInputSchema,
+  uploadStatusOutputSchema,
+  uploadTerminateInputSchema,
+  uploadTicketOutputSchema,
+  voidOutput,
+} from '@kobato/api/contracts/primitives'
 import { ownCommentMutationDto } from '@kobato/api/contracts/public/comments'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { analyticsContract } from '@kobato/api/rpc/admin/analytics'
@@ -256,6 +270,7 @@ import { adminSettingsContract } from '@kobato/api/rpc/admin/settings'
 import { adminStorageContract } from '@kobato/api/rpc/admin/storage'
 import { adminTagsContract } from '@kobato/api/rpc/admin/tags'
 import { adminUpdateContract } from '@kobato/api/rpc/admin/update'
+import { adminUploadsContract } from '@kobato/api/rpc/admin/uploads'
 import {
   adminUsersAdminContract,
   adminUsersContract,
@@ -444,6 +459,12 @@ const ADMIN_ROUTES = {
     start: { method: 'POST', path: '/admin/update/start' },
     status: { method: 'GET', path: '/admin/update/status' },
   },
+  uploads: {
+    create: { method: 'POST', path: '/admin/uploads/create' },
+    append: { method: 'POST', path: '/admin/uploads/append' },
+    status: { method: 'POST', path: '/admin/uploads/status' },
+    terminate: { method: 'POST', path: '/admin/uploads/terminate' },
+  },
   analytics: {
     counters: { method: 'GET', path: '/analytics/counters' },
     views: { method: 'GET', path: '/analytics/views' },
@@ -631,6 +652,12 @@ const ADMIN_SCHEMAS = {
     start: { input: adminUpdateApplyInput, output: adminUpdateApplyOutputDto },
     status: { input: adminUpdateStatusInput, output: updateJobStatusDto },
   },
+  uploads: {
+    create: { input: adminUploadCreateInput, output: uploadTicketOutputSchema },
+    append: { input: uploadAppendInputSchema, output: uploadAppendOutputSchema },
+    status: { input: uploadStatusInputSchema, output: uploadStatusOutputSchema },
+    terminate: { input: uploadTerminateInputSchema, output: voidOutput },
+  },
   analytics: {
     counters: { input: analyticsQuerySchema, output: countersDto },
     views: { input: analyticsQuerySchema, output: viewsDto },
@@ -667,6 +694,7 @@ const ADMIN_CONTRACTS = {
   geoip: adminGeoipContract,
   webmentions: adminWebmentionsContract,
   update: adminUpdateContract,
+  uploads: adminUploadsContract,
   analytics: analyticsContract,
 } as const
 
@@ -894,5 +922,145 @@ describe('adminUsersContract composition', () => {
     for (const [key, proc] of Object.entries(adminUsersSessionsContract)) {
       expect(merged[key]).toBe(proc)
     }
+  })
+})
+
+describe('admin.uploads routes', () => {
+  it('mounts the four tus procedures under /admin/uploads', () => {
+    expect(adminUploadsContract.create['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/create' })
+    expect(adminUploadsContract.append['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/append' })
+    expect(adminUploadsContract.status['~orpc'].meta.route).toEqual({ method: 'POST', path: '/admin/uploads/status' })
+    expect(adminUploadsContract.terminate['~orpc'].meta.route).toEqual({
+      method: 'POST',
+      path: '/admin/uploads/terminate',
+    })
+  })
+})
+
+describe('adminUploadCreateInput', () => {
+  const facts = { fileName: 'cover.png', contentType: 'image/png', byteLength: 1024 }
+
+  it('accepts every admin kind with its kind-specific fields', () => {
+    expect(
+      adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'generic' } }).success,
+    ).toBe(true)
+    expect(
+      adminUploadCreateInput.safeParse({ kind: 'image', file: facts, metadata: { kind: 'category', slug: 'tech' } })
+        .success,
+    ).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: 'Fira Code' }).success).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'og' }).success).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'calendar' }).success).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'branding', file: facts, slot: 'faviconIco' }).success).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'maxmind', file: facts }).success).toBe(true)
+    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: facts }).success).toBe(true)
+  })
+
+  it('rejects an unknown kind', () => {
+    expect(adminUploadCreateInput.safeParse({ kind: 'wallpaper', file: facts }).success).toBe(false)
+  })
+
+  it('rejects negative, fractional and beyond-safe-integer byteLength', () => {
+    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: -1 } }).success).toBe(false)
+    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: 1.5 } }).success).toBe(
+      false,
+    )
+    expect(
+      adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, byteLength: Number.MAX_SAFE_INTEGER + 1 } })
+        .success,
+    ).toBe(false)
+  })
+
+  it('rejects a blank or over-long fileName', () => {
+    expect(adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: '   ' } }).success).toBe(
+      false,
+    )
+    expect(
+      adminUploadCreateInput.safeParse({ kind: 'backup', file: { ...facts, fileName: 'a'.repeat(256) } }).success,
+    ).toBe(false)
+  })
+
+  it('rejects a bad canvasFont slot and a blank familyName', () => {
+    expect(adminUploadCreateInput.safeParse({ kind: 'canvasFont', file: facts, slot: 'header' }).success).toBe(false)
+    expect(adminUploadCreateInput.safeParse({ kind: 'font', file: facts, familyName: '' }).success).toBe(false)
+  })
+
+  it('keeps the image variant metadata out of the other kinds', () => {
+    expect(adminUploadCreateInput.safeParse({ kind: 'image', file: facts }).success).toBe(false)
+    expect(adminUploadCreateInput.parse({ kind: 'font', file: facts, familyName: 'Fira Code' })).toEqual({
+      kind: 'font',
+      file: facts,
+      familyName: 'Fira Code',
+    })
+  })
+})
+
+describe('AdminUploadCreateInput narrowing', () => {
+  it('narrows the kind-specific payload through Extract', () => {
+    type FontPayload = Extract<AdminUploadCreateInput, { kind: 'font' }>
+    type CanvasPayload = Extract<AdminUploadCreateInput, { kind: 'canvasFont' }>
+    expectTypeOf<FontPayload['familyName']>().toEqualTypeOf<string>()
+    expectTypeOf<CanvasPayload['slot']>().toEqualTypeOf<'og' | 'calendar'>()
+    expectTypeOf<FontPayload['file']>().toExtend<{ fileName: string; contentType: string; byteLength: number }>()
+    // @ts-expect-error — the font payload carries no slot
+    expectTypeOf<FontPayload['slot']>().toEqualTypeOf<string>()
+  })
+})
+
+describe('tus wire schemas', () => {
+  const ticket = {
+    id: '550e8400-e29b-41d4-a716-446655440000',
+    uploadUrl: '/rpc/tus/admin/550e8400-e29b-41d4-a716-446655440000',
+    chunkSize: 32 * 1024 * 1024,
+    expiresAt: '2026-12-08T00:00:00.000Z',
+  }
+
+  it('accepts a well-formed ticket, status pair and append pair', () => {
+    expect(uploadTicketOutputSchema.safeParse(ticket).success).toBe(true)
+    expect(uploadTicketOutputSchema.safeParse({ ...ticket, id: 'not-a-uuid' }).success).toBe(false)
+    expect(uploadTicketOutputSchema.safeParse({ ...ticket, chunkSize: 0 }).success).toBe(false)
+    expect(uploadTicketOutputSchema.safeParse({ ...ticket, expiresAt: 'yesterday' }).success).toBe(false)
+    expect(
+      uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: UPLOAD_MAX_CHUNK_BYTES }).success,
+    ).toBe(true)
+    expect(uploadStatusOutputSchema.safeParse({ offset: -1, length: 1024, chunkSize: 1024 }).success).toBe(false)
+    expect(uploadStatusOutputSchema.safeParse({ offset: 0, length: 1024, chunkSize: 0 }).success).toBe(false)
+    expect(uploadAppendOutputSchema.safeParse({ offset: 512 }).success).toBe(true)
+    expect(uploadAppendOutputSchema.safeParse({ offset: 1.5 }).success).toBe(false)
+  })
+
+  it('rejects a non-UUID id in every tus procedure input', () => {
+    const id = '550e8400-e29b-41d4-a716-446655440000'
+    expect(uploadIdInputSchema.safeParse({ id: 'not-a-uuid' }).success).toBe(false)
+    expect(uploadIdInputSchema.safeParse({ id }).success).toBe(true)
+    expect(uploadAppendInputSchema.safeParse({ id: 'not-a-uuid', offset: 0 }).success).toBe(false)
+    expect(uploadAppendInputSchema.safeParse({ id, offset: 0 }).success).toBe(true)
+    expect(uploadAppendInputSchema.safeParse({ id, offset: -1 }).success).toBe(false)
+  })
+})
+
+describe('uploadChunkSize', () => {
+  it('returns the input when it fits under the 32 MiB cap', () => {
+    expect(uploadChunkSize(1024)).toBe(1024)
+    expect(uploadChunkSize(1024 * 1024)).toBe(1024 * 1024)
+    expect(uploadChunkSize(UPLOAD_MAX_CHUNK_BYTES)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+  })
+
+  it('clamps a larger request-body limit to the 32 MiB cap', () => {
+    expect(uploadChunkSize(100 * 1024 * 1024)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+    expect(uploadChunkSize(Number.MAX_SAFE_INTEGER)).toBe(UPLOAD_MAX_CHUNK_BYTES)
+  })
+
+  it('keeps a sub-1-MiB limit unclamped', () => {
+    expect(uploadChunkSize(1)).toBe(1)
+    expect(uploadChunkSize(64 * 1024)).toBe(64 * 1024)
+  })
+
+  it('throws a RangeError for a non-positive, fractional or non-finite input', () => {
+    expect(() => uploadChunkSize(0)).toThrow(RangeError)
+    expect(() => uploadChunkSize(-1)).toThrow(RangeError)
+    expect(() => uploadChunkSize(1.5)).toThrow(RangeError)
+    expect(() => uploadChunkSize(Number.NaN)).toThrow(RangeError)
+    expect(() => uploadChunkSize(Number.POSITIVE_INFINITY)).toThrow(RangeError)
   })
 })

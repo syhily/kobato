@@ -74,7 +74,7 @@ describe('apiContract composition', () => {
       'feeds',
       'sitemap',
     ])
-    expect(Object.keys(apiContract.admin)).toHaveLength(25)
+    expect(Object.keys(apiContract.admin)).toHaveLength(26)
   })
 
   it('composes the very same procedure objects as the domain module', () => {

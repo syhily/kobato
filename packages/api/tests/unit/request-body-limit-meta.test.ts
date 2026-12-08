@@ -12,6 +12,8 @@ const EXPECTED = new Map([
   ['/rpc/admin/geoip/upload', { maxBytes: 100 * 1024 * 1024, messageKey: 'common.error.uploadTooLarge' }],
   ['/rpc/admin/backup/uploadRestore', { maxBytes: 500 * 1024 * 1024, messageKey: 'backup.error.uploadTooLarge' }],
   ['/rpc/account/setup/restore', { maxBytes: 500 * 1024 * 1024, messageKey: 'backup.error.uploadTooLarge' }],
+  ['/rpc/account/setup/uploads/create', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/uploads/create', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
   ['/rpc/public/analytics/recordDeviceEnv', { maxBytes: 4 * 1024, messageKey: 'error.api.payloadTooLarge' }],
   ['/rpc/public/observability/rumIntake', { maxBytes: 2 * 1024 * 1024, messageKey: 'error.api.payloadTooLarge' }],
 ])

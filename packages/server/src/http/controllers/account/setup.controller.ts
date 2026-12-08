@@ -1,7 +1,5 @@
 import type { SetupVerifyTokenError, SetupVerifyTokenOutput } from '@kobato/api/contracts/account/setup'
-import type { Database } from '@kobato/db/sqlite/database'
 import type { AuthFlowError } from '@kobato/server/domains/auth/services/shared'
-import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { accountSetupContract } from '@kobato/api/rpc/account/setup'
 import { recordAuditEvent } from '@kobato/server/domains/audit/services/record'
@@ -15,10 +13,10 @@ import {
   verifySetupToken,
 } from '@kobato/server/domains/auth/setup-token'
 import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/domains/backup/upload-restore'
-import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { findFirstAdmin } from '@kobato/server/domains/users/services/admin'
 import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
+import { setupGuard, verifiedForLiveToken } from '@kobato/server/http/controllers/account/setup-shared'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
@@ -101,34 +99,8 @@ const install = implementPublic(accountSetupContract).install.handler(async ({ i
   return authFlowOutputOf(result, context)
 })
 
-async function verifiedForLiveToken(context: {
-  db: Database
-  session: BlogSession
-  markSessionDirty(): void
-}): Promise<boolean> {
-  const live = await liveSetupToken(context.db)
-  if (live === null || context.session.get('setupTokenVerifiedFor') !== setupTokenFingerprint(live)) {
-    context.session.unset('setupTokenVerified')
-    context.session.unset('setupTokenVerifiedFor')
-    context.markSessionDirty()
-    return false
-  }
-  return true
-}
-
 const restoreImpl = implementPublic({ restore: accountSetupContract.restore })
-  .use(async ({ context, next }) => {
-    if ((await getInstallState(context.db)) === 'installed') {
-      throw new ActionFailure(409, descriptorFor('backup.error.siteInstalled'))
-    }
-    if (context.session.get('setupTokenVerified') !== true) {
-      throw new ActionFailure(403, descriptorFor('backup.error.setupTokenIncomplete'))
-    }
-    if (!(await verifiedForLiveToken(context))) {
-      throw new ActionFailure(403, descriptorFor('auth.setup.error.tokenExpired'))
-    }
-    return next({})
-  })
+  .use(setupGuard)
   .use(rateLimitByIp('setupRestore', { windowSeconds: 3600, maxAttempts: 5 }))
 
 const restore = restoreImpl.restore.handler(async ({ input, context }) => {

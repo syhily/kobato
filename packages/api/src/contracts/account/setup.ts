@@ -1,4 +1,8 @@
-import { fileSchema, optionalErrorMessageDescriptorSchema } from '@kobato/api/contracts/primitives'
+import {
+  fileSchema,
+  optionalErrorMessageDescriptorSchema,
+  uploadFileFactsSchema,
+} from '@kobato/api/contracts/primitives'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -47,3 +51,9 @@ export type SetupRestoreInput = z.input<typeof setupRestoreInput>
 
 export const setupRestoreOutputSchema = z.strictObject({ accepted: z.literal(true) })
 export type SetupRestoreOutput = z.output<typeof setupRestoreOutputSchema>
+
+export const setupUploadKinds = z.literal('setupBackup')
+export type SetupUploadKind = z.output<typeof setupUploadKinds>
+
+export const setupUploadCreateInput = z.object({ kind: setupUploadKinds, file: uploadFileFactsSchema })
+export type SetupUploadCreateInput = z.output<typeof setupUploadCreateInput>

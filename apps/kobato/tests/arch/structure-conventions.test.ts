@@ -53,6 +53,8 @@ describe('structure conventions', () => {
       'admin/content-shared.ts',
       'admin/entity-shared.ts',
       'account/auth-shared.ts',
+      'account/setup-shared.ts',
+      'uploads-shared.ts',
     ])
     const offenders = walkFiles(controllerDir, { extensions: null })
       .map((file) => file.slice(controllerDir.length + 1))
