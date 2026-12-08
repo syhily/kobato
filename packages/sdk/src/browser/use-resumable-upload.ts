@@ -20,6 +20,8 @@ export interface UseResumableUploadOptions<TOutput> {
   create: (signal: AbortSignal) => Promise<UploadTicket>
   complete: (id: string) => Promise<TOutput>
   fallbackErrorMessage?: string
+  onState?: (state: UploadState) => void
+  onCompleted?: (output: TOutput) => void
 }
 
 export interface UseResumableUploadResult<TOutput> {
@@ -72,6 +74,12 @@ export function useResumableUpload<TOutput>(
         get fallbackErrorMessage() {
           return optionsRef.current.fallbackErrorMessage
         },
+        get onState() {
+          return optionsRef.current.onState
+        },
+        get onCompleted() {
+          return optionsRef.current.onCompleted
+        },
       }),
     [],
   )
@@ -94,10 +102,16 @@ export function useResumableUpload<TOutput>(
 
   const hydrated = useHydrated()
   const [pendingVersion, setPendingVersion] = useState(0)
+  const uploadId = state?.uploadId ?? null
   const pending = useMemo(
-    () => (hydrated ? listPendingResumableUploads({ scope: options.scope, key: options.resumeKey }) : emptyPending),
-    // oxlint-disable-next-line react/memo-dependencies, react-hooks/exhaustive-deps -- pendingVersion invalidates the cached read after discard and start
-    [hydrated, options.scope, options.resumeKey, pendingVersion],
+    () =>
+      hydrated
+        ? listPendingResumableUploads({ scope: options.scope, key: options.resumeKey }).filter(
+            (record) => record.ticket.id !== uploadId,
+          )
+        : emptyPending,
+    // oxlint-disable-next-line react/memo-dependencies, react-hooks/exhaustive-deps -- pendingVersion invalidates the cached read after discard and start, uploadId excludes the active run's record
+    [hydrated, options.scope, options.resumeKey, pendingVersion, uploadId],
   )
   const refreshPending = useCallback(() => {
     setPendingVersion((version) => version + 1)

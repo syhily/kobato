@@ -1,6 +1,5 @@
 import { authFlowOutputSchema } from '@kobato/api/contracts/account/auth'
 import {
-  BACKUP_FILE_MAX_BYTES,
   setupInstallInput,
   setupRestoreInput,
   setupRestoreOutputSchema,
@@ -36,7 +35,7 @@ export const accountSetupContract = {
     { method: 'POST', path: '/setup/restore' },
     {
       requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: BACKUP_FILE_MAX_BYTES, messageKey: 'backup.error.uploadTooLarge' },
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
       installGateExempt: true,
     },
   )

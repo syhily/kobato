@@ -1,4 +1,5 @@
 import { isApiAccepted } from '@kobato/api/client/error'
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { DEFAULT_LOCALE, type AppLocale } from '@kobato/api/floor/i18n/locales'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
@@ -12,6 +13,7 @@ import { Button } from '@/ui/design/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
+import { UploadStatus } from '@/ui/design/components/upload-status'
 import { cn } from '@/ui/design/lib/cn'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { waitForReady } from '@/ui/shared/wait-for-ready'
@@ -31,14 +33,21 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
   const [waitingForRestart, setWaitingForRestart] = useState(false)
   const [waitStatus, setWaitStatus] = useState<'polling' | 'timeout'>('polling')
   const pollAbortRef = useRef<AbortController | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const { upload: uploadRestore, pending: isRestoring } = useFileUpload({
-    submit: (file, fields) => orpc.account.setup.restore({ file, password: fields.password }),
+  const {
+    upload: uploadRestore,
+    pending: isRestoring,
+    status,
+  } = useFileUpload({
+    kind: 'setupBackup',
+    scope: 'account-setup',
+    resumeKey: 'setup:restore',
+    create: (file, _fields, signal) =>
+      orpc.account.setup.uploads.create({ kind: 'setupBackup', file: uploadFileFacts(file) }, { signal }),
+    complete: (uploadId, fields) => orpc.account.setup.restore({ uploadId, password: fields.password }),
     t,
-    messages: {
-      httpFailure: () => t('auth.install.restoreFailed'),
-      failure: 'auth.install.networkError',
-    },
+    onStartOver: () => fileInputRef.current?.click(),
     onError: setRestoreError,
     onSuccess: (body) => {
       if (isApiAccepted(body)) {
@@ -55,8 +64,6 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
       pollAbortRef.current?.abort()
     }
   }, [])
-
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0] ?? null
@@ -297,6 +304,8 @@ export function AdminInstallForm({ locale: selectedLocale = DEFAULT_LOCALE }: { 
               {restoreError}
             </div>
           ) : null}
+
+          <UploadStatus {...status} density="dialog" />
 
           <div className="mt-7">
             <Button type="submit" variant="brand" width="full" disabled={isRestoring || restoreError !== null}>

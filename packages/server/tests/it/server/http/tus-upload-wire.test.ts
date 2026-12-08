@@ -4,19 +4,19 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { tusResponseMiddleware } from '@kobato/server/http/middlewares/tus-response'
-import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
-import { __resetStagedUploadsForTests, readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
+import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { stagedDataSize } from '@kobato/server/tests/utils/staged-uploads'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stagedDataSize,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { pollUntil, seedAdminSession, startTusListener, type TusListener } from '@kobato/server/tests/utils/tus-harness'
-import { mkdtempSync, rmSync } from 'node:fs'
 import http from 'node:http'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
@@ -45,16 +45,12 @@ beforeEach(async () => {
   __resetRateLimitsForTests()
   initAllBatchers(getTestDatabaseHandle())
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  uploadsRoot = mkdtempSync(join(tmpdir(), 'kobato-tus-wire-'))
-  __setUploadsDirForTests(uploadsRoot)
-  __resetStagedUploadsForTests()
+  uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
 })
 
 afterEach(async () => {
   await resetAllBatchers()
-  __setUploadsDirForTests(null)
-  __resetStagedUploadsForTests()
-  rmSync(uploadsRoot, { recursive: true, force: true })
+  await disarmStagedUploadsForTests(uploadsRoot)
 })
 
 interface WireAnswer {

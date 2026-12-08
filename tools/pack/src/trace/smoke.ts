@@ -440,23 +440,60 @@ async function loginAsAdmin(page: Page, fx: SmokeFixtures): Promise<void> {
 async function uploadLargeImage(page: Page, adminOrigin: string, jpeg: Buffer): Promise<number> {
   const base64 = jpeg.toString('base64')
   const clientModulePath = resolveFromRepo('packages/sdk/src/browser/client.ts')
+  const resumableModulePath = resolveFromRepo('packages/sdk/src/browser/resumable-upload.ts')
+  const primitivesModulePath = resolveFromRepo('packages/api/src/contracts/primitives.ts')
   await page.goto(`${adminOrigin}/admin`, { waitUntil: 'networkidle' })
   const started = Date.now()
-  await page.evaluate((encoded: string) => {
-    const script = document.createElement('script')
-    script.type = 'module'
-    script.textContent = `
-      import('/@fs' + ${JSON.stringify(clientModulePath)})
-        .then(async (module) => {
-          const bytes = Uint8Array.from(atob(${JSON.stringify(encoded)}), (char) => char.charCodeAt(0))
-          const file = new File([bytes], 'trace-smoke.jpg', { type: 'image/jpeg' })
-          const result = await module.orpc.admin.images.upload({ file, metadata: { kind: 'generic' } })
-          window.__kobatoTraceImageUpload = Boolean(result.image)
-        })
-        .catch((error) => { window.__kobatoTraceImageUploadError = String(error) })
-    `
-    document.head.appendChild(script)
-  }, base64)
+  await page.evaluate(
+    ({
+      base64,
+      clientPath,
+      resumablePath,
+      primitivesPath,
+    }: {
+      base64: string
+      clientPath: string
+      resumablePath: string
+      primitivesPath: string
+    }) => {
+      const script = document.createElement('script')
+      script.type = 'module'
+      script.textContent = `
+        import('/@fs' + ${JSON.stringify(clientPath)})
+          .then(async (module) => {
+            const resumable = await import('/@fs' + ${JSON.stringify(resumablePath)})
+            const primitives = await import('/@fs' + ${JSON.stringify(primitivesPath)})
+            const bytes = Uint8Array.from(atob(${JSON.stringify(base64)}), (char) => char.charCodeAt(0))
+            const file = new File([bytes], 'trace-smoke.jpg', { type: 'image/jpeg' })
+            const controller = resumable.createResumableUpload({
+              scope: 'admin',
+              kind: 'image',
+              resume: {
+                key: 'trace-smoke:image',
+                intent: { kind: 'image', metadata: { kind: 'generic' } },
+              },
+              create: () =>
+                module.orpc.admin.uploads.create({
+                  kind: 'image',
+                  file: primitives.uploadFileFacts(file),
+                  metadata: { kind: 'generic' },
+                }),
+              complete: (id) => module.orpc.admin.images.upload({ uploadId: id }),
+            })
+            const result = await controller.start(file)
+            window.__kobatoTraceImageUpload = Boolean(result.image)
+          })
+          .catch((error) => { window.__kobatoTraceImageUploadError = String(error) })
+      `
+      document.head.appendChild(script)
+    },
+    {
+      base64,
+      clientPath: clientModulePath,
+      resumablePath: resumableModulePath,
+      primitivesPath: primitivesModulePath,
+    },
+  )
   await page.waitForFunction(
     () =>
       Reflect.get(window, '__kobatoTraceImageUpload') === true ||
@@ -464,6 +501,15 @@ async function uploadLargeImage(page: Page, adminOrigin: string, jpeg: Buffer): 
     undefined,
     { timeout: 90_000 },
   )
+  await page.evaluate(async (resumablePath: string) => {
+    const resumable = unsafeCast<typeof import('@kobato/sdk/browser/resumable-upload')>(
+      await import('/@fs' + resumablePath),
+    )
+    const pending = resumable.listPendingResumableUploads({ scope: 'admin', key: 'trace-smoke:image' })
+    for (const record of pending) {
+      await resumable.discardResumableUpload(record)
+    }
+  }, resumableModulePath)
   const error = await page.evaluate(() => {
     const value: unknown = Reflect.get(window, '__kobatoTraceImageUploadError')
     return typeof value === 'string' ? value : ''

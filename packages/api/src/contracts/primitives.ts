@@ -39,6 +39,10 @@ export const uploadFileFactsSchema = z.object({
 })
 export type UploadFileFacts = z.output<typeof uploadFileFactsSchema>
 
+export function uploadFileFacts(file: File): UploadFileFacts {
+  return { fileName: file.name, contentType: file.type, byteLength: file.size }
+}
+
 export const uploadTicketOutputSchema = z.object({
   id: z.uuid(),
   uploadUrl: z.string().trim(),
@@ -141,12 +145,6 @@ export const okDto = z.object({ ok: z.literal(true) })
 export type OkOutput = z.output<typeof okDto>
 
 export const voidOutput = z.void()
-
-export const fileSchema = z
-  // oxlint-disable-next-line zod/no-dynamic-schema-value -- Blob is a platform global, not an import
-  .instanceof(Blob)
-  .refine((value): value is File => 'name' in value && typeof value.name === 'string', 'expected a file')
-export type FileWire = z.output<typeof fileSchema>
 
 export const binaryOutput = z.custom<ReadableStream<Uint8Array> | Blob>(
   (value) => value instanceof ReadableStream || value instanceof Blob,

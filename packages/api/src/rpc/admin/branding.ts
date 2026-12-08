@@ -1,5 +1,4 @@
 import {
-  BRANDING_UPLOAD_MAX_BYTES,
   adminBrandingClearInput,
   adminBrandingClearOutputDto,
   adminBrandingUploadInput,
@@ -15,7 +14,7 @@ export const adminBrandingContract = {
     { method: 'POST', path: '/admin/branding/upload' },
     {
       requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: BRANDING_UPLOAD_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' },
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
     },
   )
     .input(adminBrandingUploadInput)

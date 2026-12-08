@@ -305,7 +305,7 @@ describe('api/client/create-server-client — bounded request timeout', () => {
     })
 
     await expect(
-      client.admin.backup.uploadRestore({ file: new File(['kobato-backup'], 'backup.tar.gz') }),
+      client.admin.backup.uploadRestore({ uploadId: '01890a5d-ac96-774b-bcce-b302099be80c' }),
     ).resolves.toEqual({ accepted: true })
   })
 

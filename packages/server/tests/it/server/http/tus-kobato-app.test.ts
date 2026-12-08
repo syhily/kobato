@@ -4,20 +4,17 @@ import { TUS_VERSION } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { createKobatoApp } from '@kobato/server/http/kobato-app'
-import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
-import {
-  __resetStagedUploadsForTests,
-  createStagedUpload,
-  stagedUploadPath,
-} from '@kobato/server/infra/uploads/staged-uploads'
+import { createStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { adminUploadPayload } from '@kobato/server/tests/utils/staged-uploads'
+import {
+  adminUploadPayload,
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { seedAdminSession } from '@kobato/server/tests/utils/tus-harness'
 import { Hono } from 'hono'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
@@ -30,15 +27,11 @@ let uploadsRoot: string
 beforeEach(async () => {
   await clearAllTables(db)
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  uploadsRoot = mkdtempSync(join(tmpdir(), 'kobato-tus-kobato-app-'))
-  __setUploadsDirForTests(uploadsRoot)
-  __resetStagedUploadsForTests()
+  uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
 })
 
 afterEach(async () => {
-  __setUploadsDirForTests(null)
-  __resetStagedUploadsForTests()
-  rmSync(uploadsRoot, { recursive: true, force: true })
+  await disarmStagedUploadsForTests(uploadsRoot)
 })
 
 function app(): Hono<Env> {

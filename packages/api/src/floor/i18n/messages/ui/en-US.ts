@@ -2173,7 +2173,6 @@ export const uiMessagesEnUS = {
   'admin.fonts.slot.limitReached': 'Each slot holds at most {count} fonts',
   'admin.fonts.upload.invalidType': 'Only .ttf or .otf font files are accepted',
   'admin.fonts.upload.tooLarge': 'Font files are limited to 60 MB',
-  'admin.fonts.upload.httpFailure': 'Server error ({status})',
   'admin.fonts.upload.familyNameRequired': 'Enter the font family name',
   'admin.fonts.upload.button': 'Upload font',
   'admin.fonts.upload.inputTitle': 'Upload a web font',
@@ -3233,7 +3232,6 @@ export const uiMessagesEnUS = {
   'music.error.downloadFailedStatus':
     'Downloading the {asset, select, audio {audio} cover {cover} other {asset}} failed: {status}',
   'storage.error.copyFailed': 'Failed to copy object (retried {attempts} times): {key} — {message}',
-  'images.error.adminOnlyKinds': 'Category covers and friend-link posters can only be uploaded by an administrator',
   'users.error.notFound': 'The user does not exist',
   'users.error.muteTargetNotFound': 'The user does not exist or is an administrator (administrators cannot be muted)',
   'users.error.cannotChangeOwnRole': 'You cannot change your own role.',

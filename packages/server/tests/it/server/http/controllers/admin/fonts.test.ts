@@ -9,22 +9,36 @@ import { __clearSectionChangeHandlersForTests } from '@kobato/server/domains/set
 import { adminFontsRouter } from '@kobato/server/http/controllers/admin/fonts.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stagedFileExists,
+  stageUploadForTests,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const memory = makeMemoryBackend({ driver: 'local' })
 
 const db = getTestDb()
 
+const REAL_TTF = readFileSync(join(dirname(import.meta.filename), '../../../../../fixtures/fonts/Barlow-Regular.ttf'))
+
+let uploadsRoot: string
+
 beforeEach(async () => {
   __setStorageBackendForTests('local', memory.backend)
   __clearSectionChangeHandlersForTests()
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
+  uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
@@ -32,6 +46,7 @@ afterEach(async () => {
   memory.reset()
   await flushAuditLog()
   await resetAllBatchers()
+  await disarmStagedUploadsForTests(uploadsRoot)
 })
 
 let seq = 0
@@ -155,5 +170,63 @@ describe('adminFontsRouter — auth gate', () => {
     await expect(
       call(adminFontsRouter.list, {}, { context: makeAuthedCtx({ role: 'visitor', db }) }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+  })
+})
+
+describe('adminFontsRouter.upload', () => {
+  beforeEach(() => {
+    __setStorageBackendForTests('s3', memory.backend)
+  })
+
+  it('slices the claimed package with the claimed familyName and sourceName, then removes the upload', async () => {
+    const admin = await seedAdmin()
+    const uploadId = await stageUploadForTests({
+      scope: 'admin',
+      ownerKey: String(admin),
+      payload: {
+        kind: 'font',
+        familyName: 'Fira Code',
+        file: { fileName: 'FiraCode-Regular.ttf', contentType: 'font/ttf', byteLength: REAL_TTF.length },
+      },
+      bytes: REAL_TTF,
+    })
+
+    const res = await call(adminFontsRouter.upload, { uploadId }, { context: adminCtx(admin) })
+
+    expect(res.font.familyName).toBe('Fira Code')
+    expect(res.font.sourceName).toBe('FiraCode-Regular.ttf')
+    expect(res.font.totalBytes).toBeGreaterThan(0)
+    expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
+
+    await flushAuditLog()
+    const rows = await sqliteOf(db).select().from(auditLog).where(eq(auditLog.action, 'font_uploaded'))
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.details).toMatchObject({ familyName: 'Fira Code' })
+  })
+
+  it('refuses an author at the role gate before the claim and keeps the upload', async () => {
+    const admin = await seedAdmin()
+    const uploadId = await stageUploadForTests({
+      scope: 'admin',
+      ownerKey: String(admin),
+      payload: {
+        kind: 'font',
+        familyName: 'Fira Code',
+        file: { fileName: 'FiraCode-Regular.ttf', contentType: 'font/ttf', byteLength: REAL_TTF.length },
+      },
+      bytes: REAL_TTF,
+    })
+
+    await expect(
+      call(
+        adminFontsRouter.upload,
+        { uploadId },
+        { context: makeAuthedCtx({ userId: String(admin), role: 'author', db }) },
+      ),
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      data: { descriptor: { messageKey: 'error.api.insufficientPermissions' } },
+    })
+    expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(true)
   })
 })

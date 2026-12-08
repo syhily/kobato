@@ -7,6 +7,7 @@ import {
   discardResumableUpload,
   listPendingResumableUploads,
 } from '@kobato/sdk/browser/resumable-upload'
+import { isUploadBusyPhase } from '@kobato/sdk/browser/resumable-upload-model'
 import { createMemoryUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 import {
   flush,
@@ -16,7 +17,7 @@ import {
   openPatch,
   setupResumableUploadTest,
 } from '@kobato/sdk/tests/utils/resumable-upload-harness'
-import { FakeHttpStack, installTusFakes } from '@kobato/sdk/tests/utils/tus-fakes'
+import { FakeHttpStack, installTusFakes, lastOpenedFile } from '@kobato/sdk/tests/utils/tus-fakes'
 import { describe, expect, it, vi } from 'vitest'
 
 const ORIGIN = 'http://kobato.test'
@@ -104,6 +105,10 @@ function seedRecord(store: RecordRemovalUploadStore, input: SeedInput): StoredUp
 
 function blobSizeOf(value: unknown): number {
   return value instanceof Blob ? value.size : 0
+}
+
+async function blobBytesOf(value: unknown): Promise<Uint8Array> {
+  return value instanceof Blob ? new Uint8Array(await value.arrayBuffer()) : new Uint8Array(0)
 }
 
 interface Harness {
@@ -482,6 +487,322 @@ describe('resumable upload error handling', () => {
   })
 })
 
+describe('resumable upload create-step restart', () => {
+  function makeCreateRetryHarness(rejectedCreates: number): Harness {
+    const harness = makeHarness()
+    let createAttempts = 0
+    harness.controller = createResumableUpload({
+      scope: 'admin',
+      kind: 'image',
+      resume: { key: 'surface-key', intent: { target: 'og' } },
+      store: harness.store,
+      create: (signal) => {
+        harness.createCalls.push(signal)
+        createAttempts += 1
+        if (createAttempts <= rejectedCreates) {
+          return Promise.reject(Object.assign(new Error('sign in again'), { name: 'ORPCError', code: 'UNAUTHORIZED' }))
+        }
+        return Promise.resolve(ticketFor(createAttempts))
+      },
+      complete: async (id) => {
+        harness.completeCalls.push(id)
+        return `completed:${id}`
+      },
+      fallbackErrorMessage: FALLBACK,
+      onState: (state) => {
+        harness.states.push(state)
+      },
+    })
+    return harness
+  }
+
+  it('restarts from create on resume after a create-time 401 and completes the upload', async () => {
+    const harness = makeCreateRetryHarness(1)
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(1)
+    expect(harness.states.at(-1)).toMatchObject({
+      phase: 'error',
+      uploadId: null,
+      attempt: 0,
+      error: { status: 401, resumable: true, authRequired: true },
+    })
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+
+    await harness.controller.resume()
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.createCalls[1]?.aborted).toBe(false)
+    expect(harness.states.at(-1)).toMatchObject({
+      phase: 'preparing',
+      error: null,
+      attempt: 0,
+      sentBytes: 0,
+      uploadId: uuidFor(2),
+    })
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getURL()).toBe(ticketFor(2).uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    expect(harness.completeCalls).toEqual([uuidFor(2)])
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+    await rejection
+  })
+
+  it('writes the record of the retried ticket before the first head is answered', async () => {
+    const harness = makeCreateRetryHarness(1)
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+
+    await harness.controller.resume()
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(2)
+    const stored = harness.store.read(fingerprintFor({ file }))
+    expect(stored?.ticket.id).toBe(uuidFor(2))
+    expect(stored?.ticket.uploadUrl).toBe(ticketFor(2).uploadUrl)
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getURL()).toBe(ticketFor(2).uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    expect(harness.completeCalls).toEqual([uuidFor(2)])
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+    await rejection
+  })
+
+  it('starts the next attempt clean when the restarted create rejects with 401 again', async () => {
+    const harness = makeCreateRetryHarness(2)
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'error', error: { authRequired: true } })
+    expect(harness.createCalls).toHaveLength(1)
+
+    await harness.controller.resume()
+    await flush()
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.states.at(-1)).toMatchObject({
+      phase: 'error',
+      attempt: 0,
+      retryAt: null,
+      uploadId: null,
+      error: { status: 401, resumable: true, authRequired: true },
+    })
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+
+    await harness.controller.resume()
+    await flush()
+    expect(harness.createCalls).toHaveLength(3)
+    const head = harness.stack.last
+    expect(head?.getURL()).toBe(ticketFor(3).uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+    harness.stack.last?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    expect(harness.completeCalls).toEqual([uuidFor(3)])
+    await rejection
+  })
+
+  it('ends non-resumable when the restarted create rejects with another status', async () => {
+    const windowStub = stubWindow()
+    const harness = makeHarness()
+    let createAttempts = 0
+    harness.controller = createResumableUpload({
+      scope: 'admin',
+      kind: 'image',
+      resume: { key: 'surface-key', intent: { target: 'og' } },
+      store: harness.store,
+      create: (signal) => {
+        harness.createCalls.push(signal)
+        createAttempts += 1
+        if (createAttempts === 1) {
+          return Promise.reject(Object.assign(new Error('sign in again'), { name: 'ORPCError', code: 'UNAUTHORIZED' }))
+        }
+        return Promise.reject(Object.assign(new Error('forbidden'), { name: 'ORPCError', code: 'FORBIDDEN' }))
+      },
+      complete: async () => 'done',
+      fallbackErrorMessage: FALLBACK,
+      onState: (state) => {
+        harness.states.push(state)
+      },
+    })
+
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.createCalls).toHaveLength(1)
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'error', error: { status: 401, authRequired: true } })
+    expect(windowStub.count('online')).toBe(1)
+
+    await harness.controller.resume()
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.states.at(-1)).toMatchObject({
+      phase: 'error',
+      error: { status: 403, resumable: false, authRequired: false },
+    })
+    expect(windowStub.count('online')).toBe(0)
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+
+    await harness.controller.resume()
+    await flush()
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.stack.ofMethod('HEAD')).toHaveLength(0)
+    await rejection
+  })
+
+  it('pauses and resumes the restarted attempt like any byte transfer', async () => {
+    const harness = makeCreateRetryHarness(1)
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.states.at(-1)?.phase).toBe('error')
+
+    await harness.controller.resume()
+    await flush()
+    const head = harness.stack.last
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.emitProgress(4)
+    await vi.advanceTimersByTimeAsync(150)
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'uploading', sentBytes: 4 })
+
+    await harness.controller.pause()
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'paused', sentBytes: 4 })
+
+    await harness.controller.resume()
+    await flush()
+    const secondHead = harness.stack.last
+    expect(secondHead?.method).toBe('HEAD')
+    secondHead?.respond({ status: 200, headers: headHeaders(4, file.size) })
+    await flush()
+    const secondPatch = harness.stack.last
+    expect(secondPatch?.headers.get('Upload-Offset')).toBe('4')
+    secondPatch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', sentBytes: file.size })
+    expect(harness.completeCalls).toEqual([uuidFor(2)])
+    await rejection
+  })
+
+  it('cancels the restarted create attempt and deletes a late ticket', async () => {
+    const harness = makeHarness()
+    const releaseBox: { current: ((ticket: UploadTicket) => void) | null } = { current: null }
+    let createAttempts = 0
+    harness.controller = createResumableUpload({
+      scope: 'admin',
+      kind: 'image',
+      resume: { key: 'surface-key', intent: { target: 'og' } },
+      store: harness.store,
+      create: (signal) => {
+        harness.createCalls.push(signal)
+        createAttempts += 1
+        if (createAttempts === 1) {
+          return Promise.reject(Object.assign(new Error('sign in again'), { name: 'ORPCError', code: 'UNAUTHORIZED' }))
+        }
+        return new Promise<UploadTicket>((resolve) => {
+          releaseBox.current = resolve
+        })
+      },
+      complete: async () => 'done',
+      fallbackErrorMessage: FALLBACK,
+      onState: (state) => {
+        harness.states.push(state)
+      },
+    })
+
+    const deleted: { url: string; method: string }[] = []
+    await stubFetch(async (url, init) => {
+      deleted.push({ url, method: String(init.method) })
+      return new Response(null, { status: 204 })
+    })
+
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'error', error: { authRequired: true } })
+
+    await harness.controller.resume()
+    await flush()
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.createCalls[1]?.aborted).toBe(false)
+    expect(harness.states.at(-1)?.phase).toBe('preparing')
+
+    const cancelled = harness.controller.cancel()
+    await flush()
+    expect(harness.createCalls[1]?.aborted).toBe(true)
+    expect(harness.states.at(-1)?.phase).toBe('cancelled')
+
+    releaseBox.current?.(ticketFor(2))
+    await flush()
+    await cancelled
+    await rejection
+    expect(deleted).toHaveLength(1)
+    expect(deleted[0]?.method).toBe('DELETE')
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+  })
+
+  it('uploads the identical file object on the restarted attempt', async () => {
+    const harness = makeCreateRetryHarness(1)
+    const fileBytes = new Uint8Array([1, 2, 3, 4])
+    const file = new File([fileBytes], 'a.jpg', { type: 'image/jpeg', lastModified: 1_700_000_000_000 })
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(lastOpenedFile()).toBeNull()
+
+    await harness.controller.resume()
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(2)
+    expect(lastOpenedFile()).toBe(file)
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    expect(await blobBytesOf(patch?.body)).toEqual(fileBytes)
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    await rejection
+  })
+})
+
 describe('resumable upload fingerprint and resume records', () => {
   it('resumes an identical intent from the stored record without calling create', async () => {
     const harness = makeHarness()
@@ -644,6 +965,32 @@ describe('resumable upload fingerprint and resume records', () => {
     expect(harness.states.at(-1)?.phase).toBe('cancelled')
     expect(deleted).toHaveLength(1)
     expect(deleted[0]?.method).toBe('DELETE')
+    expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+  })
+
+  it('writes the record of the created ticket before the first head is answered', async () => {
+    const harness = makeHarness()
+    harness.ticketQueue.push(ticketFor(5))
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(1)
+    const stored = harness.store.read(fingerprintFor({ file }))
+    expect(stored?.ticket.id).toBe(uuidFor(5))
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getURL()).toBe(ticketFor(5).uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    await expect(promise).resolves.toBe('completed:' + uuidFor(5))
     expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
   })
 
@@ -893,6 +1240,73 @@ describe('resumable upload online listener', () => {
     expect(harness.states.at(-1)?.phase).toBe('error')
   })
 
+  it('auto-resumes from create on online after a create-time 401', async () => {
+    const windowStub = stubWindow()
+    const harness = makeHarness()
+    let createAttempts = 0
+    harness.controller = createResumableUpload({
+      scope: 'admin',
+      kind: 'image',
+      resume: { key: 'surface-key', intent: { target: 'og' } },
+      store: harness.store,
+      create: (signal) => {
+        harness.createCalls.push(signal)
+        createAttempts += 1
+        if (createAttempts === 1) {
+          return Promise.reject(Object.assign(new Error('sign in again'), { name: 'ORPCError', code: 'UNAUTHORIZED' }))
+        }
+        return Promise.resolve(ticketFor(2))
+      },
+      complete: async (id) => {
+        harness.completeCalls.push(id)
+        return `completed:${id}`
+      },
+      fallbackErrorMessage: FALLBACK,
+      onState: (state) => {
+        harness.states.push(state)
+      },
+    })
+
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    const rejection = expect(promise).rejects.toThrow('sign in again')
+    await flush()
+    expect(harness.createCalls).toHaveLength(1)
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'error', error: { authRequired: true } })
+    expect(windowStub.count('online')).toBe(1)
+
+    windowStub.dispatch('online')
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.states.at(-1)).toMatchObject({
+      phase: 'preparing',
+      error: null,
+      uploadId: uuidFor(2),
+    })
+    expect(windowStub.count('online')).toBe(0)
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getURL()).toBe(ticketFor(2).uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success', error: null })
+    expect(harness.completeCalls).toEqual([uuidFor(2)])
+    expect(windowStub.count('online')).toBe(0)
+    await rejection
+
+    windowStub.dispatch('online')
+    await flush()
+    expect(harness.createCalls).toHaveLength(2)
+    expect(harness.stack.ofMethod('HEAD')).toHaveLength(1)
+  })
+
   it('removes the listener when the run leaves the error state', async () => {
     const windowStub = stubWindow()
     const harness = makeHarness()
@@ -1056,5 +1470,16 @@ describe('resumable upload pending list', () => {
     expect(stubbed).toHaveBeenCalledTimes(1)
     expect(listPendingResumableUploads({ scope: 'admin', key: 'pending-list-key' })).toHaveLength(0)
     expect(listPendingResumableUploads({ scope: 'admin', key: 'pending-other-key' })).toHaveLength(1)
+  })
+})
+
+describe('isUploadBusyPhase', () => {
+  it('marks preparing, uploading, retrying and processing as busy', () => {
+    for (const phase of ['preparing', 'uploading', 'retrying', 'processing'] as const) {
+      expect(isUploadBusyPhase(phase)).toBe(true)
+    }
+    for (const phase of ['idle', 'paused', 'success', 'error', 'cancelled'] as const) {
+      expect(isUploadBusyPhase(phase)).toBe(false)
+    }
   })
 })

@@ -1,14 +1,22 @@
-import type { RestoreProgressDto } from '@kobato/api/contracts/admin/backup'
+import type { AdminBackupUploadRestoreOutput, RestoreProgressDto } from '@kobato/api/contracts/admin/backup'
+import type { UploadState } from '@kobato/sdk/browser/resumable-upload'
+import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 import type { ToastTranslator } from '@kobato/sdk/document/toast-api-error'
 
-import { extractApiErrorMessage } from '@kobato/api/client/error'
-import { decodeKobatoRpcResponse, serializeKobatoRpcInput } from '@kobato/api/client/rpc-serialization'
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { orpc } from '@kobato/sdk/browser/client'
+import {
+  createResumableUpload,
+  discardResumableUpload,
+  listPendingResumableUploads,
+} from '@kobato/sdk/browser/resumable-upload'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { toastApiError } from '@kobato/sdk/document/toast-api-error'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useHydrated } from '@kobato/sdk/document/use-hydrated'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 
+import type { UploadStatusActions } from '@/ui/design/components/upload-status'
 import type { RestoreStep } from '@/ui/settings/backup/RestoreProgressPanel'
 
 import { isOrpcError } from '@/lib/orpc-error'
@@ -16,64 +24,15 @@ import { waitForReady } from '@/ui/shared/wait-for-ready'
 
 const PROGRESS_POLL_MS = 500
 
-interface XhrResult {
-  status: number
-  json: unknown
+const RESUME_KEY = 'backup:restore'
+
+function isUploadAccepted(output: AdminBackupUploadRestoreOutput): boolean {
+  return 'accepted' in output && output.accepted === true
 }
 
-function uploadWithProgress(
-  url: string,
-  file: File,
-  csrfToken: string | undefined,
-  onProgress: (percent: number) => void,
-  xhrRef: { current: XMLHttpRequest | null },
-  errorMessages: { network: string; aborted: string },
-): Promise<XhrResult> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhrRef.current = xhr
-    xhr.open('POST', url)
-    if (csrfToken) {
-      xhr.setRequestHeader('x-csrf-token', csrfToken)
-    }
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        onProgress(Math.min(99, Math.round((event.loaded / event.total) * 100)))
-      }
-    }
-    xhr.onload = () => {
-      xhrRef.current = null
-      try {
-        const payload: unknown = JSON.parse(xhr.responseText)
-        resolve({ status: xhr.status, json: decodeKobatoRpcResponse(payload, xhr.status) })
-      } catch (error) {
-        reject(error)
-      }
-    }
-    xhr.onerror = () => {
-      xhrRef.current = null
-      reject(new Error(errorMessages.network))
-    }
-    xhr.onabort = () => {
-      xhrRef.current = null
-      reject(new DOMException(errorMessages.aborted, 'AbortError'))
-    }
-    const body = serializeKobatoRpcInput({ file })
-    if (!(body instanceof FormData)) {
-      reject(new Error(errorMessages.network))
-      return
-    }
-    xhr.send(body)
-  })
-}
-
-function isUploadAccepted(json: unknown): boolean {
-  return typeof json === 'object' && json !== null && 'accepted' in json && json.accepted === true
-}
-
-function readEncryptedToken(json: unknown): string | null {
-  if (typeof json === 'object' && json !== null && 'encrypted' in json && json.encrypted === true) {
-    return 'token' in json && typeof json.token === 'string' ? json.token : null
+function readEncryptedToken(output: AdminBackupUploadRestoreOutput): string | null {
+  if ('encrypted' in output && output.encrypted === true) {
+    return 'token' in output && typeof output.token === 'string' ? output.token : null
   }
   return null
 }
@@ -174,24 +133,93 @@ const IDLE_STATE: UploadRestoreState = {
   passwordPending: false,
 }
 
-export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | undefined }) {
+function uploadServerSnapshot(): UploadState | null {
+  return null
+}
+
+export function useBackupUploadRestore() {
   const { t } = useI18n()
   const [state, setState] = useState<UploadRestoreState>(IDLE_STATE)
-  const xhrRef = useRef<XMLHttpRequest | null>(null)
+  const fileRef = useRef<File | null>(null)
+  const lastUploadStateRef = useRef<UploadState | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const pollRef = useRef<AbortController | null>(null)
   const tokenRef = useRef<string | null>(null)
+  const translatorRef = useRef(t)
+  const handleResultRef = useRef<(output: AdminBackupUploadRestoreOutput) => void>(() => undefined)
+
+  const createController = useCallback(
+    () =>
+      createResumableUpload<AdminBackupUploadRestoreOutput>({
+        scope: 'admin',
+        kind: 'backup',
+        resume: { key: RESUME_KEY, intent: { kind: 'backup' } },
+        get create() {
+          return (signal: AbortSignal) => {
+            const file = fileRef.current
+            if (file === null) {
+              return Promise.reject(new Error('no restore file selected'))
+            }
+            return orpc.admin.uploads.create({ kind: 'backup', file: uploadFileFacts(file) }, { signal })
+          }
+        },
+        get complete() {
+          return (uploadId: string) => orpc.admin.backup.uploadRestore({ uploadId })
+        },
+        get fallbackErrorMessage() {
+          return translatorRef.current('admin.toast.uploadFailed')
+        },
+        get onState() {
+          return (uploadState: UploadState) => {
+            lastUploadStateRef.current = uploadState
+          }
+        },
+        get onCompleted() {
+          return (output: AdminBackupUploadRestoreOutput) => handleResultRef.current(output)
+        },
+      }),
+    [],
+  )
+  const [controller, setController] = useState(createController)
+  const subscribeUploadState = useCallback((listener: () => void) => controller.subscribe(listener), [controller])
+  const readUploadState = useCallback(() => controller.getState(), [controller])
+  const uploadState = useSyncExternalStore(subscribeUploadState, readUploadState, uploadServerSnapshot)
+
+  const hydrated = useHydrated()
+  const [pendingVersion, setPendingVersion] = useState(0)
+  const pendingUploads = useMemo(
+    () => (hydrated ? listPendingResumableUploads({ scope: 'admin', key: RESUME_KEY }) : []),
+    // oxlint-disable-next-line react/memo-dependencies, react-hooks/exhaustive-deps -- pendingVersion invalidates the cached read after discard and start
+    [hydrated, pendingVersion],
+  )
+  const refreshPending = useCallback(() => {
+    setPendingVersion((version) => version + 1)
+  }, [])
+
+  const discard = useCallback(
+    async (record: StoredUploadRecord) => {
+      await discardResumableUpload(record)
+      refreshPending()
+    },
+    [refreshPending],
+  )
 
   useEffect(() => {
-    const xhrSlot = xhrRef
+    translatorRef.current = t
+  })
+  useEffect(() => {
+    const fileSlot = fileRef
     const abortSlot = abortRef
     const pollSlot = pollRef
     return () => {
-      xhrSlot.current?.abort()
       abortSlot.current?.abort()
       pollSlot.current?.abort()
+      fileSlot.current = null
+      void controller.cancel()
+      controller.dispose()
+      setController(createController())
     }
-  }, [])
+  }, [controller, createController])
 
   const stopPolling = useCallback(() => {
     pollRef.current?.abort()
@@ -200,10 +228,10 @@ export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | unde
 
   const startPolling = useCallback(() => {
     stopPolling()
-    const controller = new AbortController()
-    pollRef.current = controller
+    const pollController = new AbortController()
+    pollRef.current = pollController
     void pollRestoreProgress(
-      controller.signal,
+      pollController.signal,
       (dto) => {
         setState((current) => {
           if (!current.active) {
@@ -222,7 +250,7 @@ export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | unde
         })
       },
       () => {
-        if (!controller.signal.aborted) {
+        if (!pollController.signal.aborted) {
           toast(t('admin.settings.backup.restore.progressStale'), { id: 'backup-progress-stale' })
         }
       },
@@ -253,63 +281,63 @@ export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | unde
     })()
   }, [reset, stopPolling, t])
 
+  const handleUploadResult = useCallback(
+    (output: AdminBackupUploadRestoreOutput) => {
+      if (isUploadAccepted(output)) {
+        enterTail()
+        return
+      }
+      const token = readEncryptedToken(output)
+      if (token !== null) {
+        stopPolling()
+        tokenRef.current = token
+        setState((prev) => ({
+          ...prev,
+          step: 'decrypting',
+          percent: null,
+          hasDecrypt: true,
+          pendingToken: token,
+          pendingFileName: fileRef.current?.name ?? null,
+        }))
+        return
+      }
+      toastApiError(new Error(t('admin.settings.backup.restore.uploadFailed')), 'admin.toast.restoreUploadFailed', t)
+      reset()
+    },
+    [enterTail, reset, stopPolling, t],
+  )
+  useEffect(() => {
+    handleResultRef.current = handleUploadResult
+  })
+
   const startUpload = useCallback(
     (file: File) => {
-      setState({ ...IDLE_STATE, active: true, step: 'uploading', percent: 0 })
+      fileRef.current = file
+      setState({ ...IDLE_STATE, active: true, step: 'uploading', percent: null })
       startPolling()
+      const promise = controller.start(file)
+      void promise.then(refreshPending, refreshPending)
       void (async () => {
-        let result: XhrResult
         try {
-          result = await uploadWithProgress(
-            '/rpc/admin/backup/uploadRestore',
-            file,
-            csrfToken,
-            (percent) => setState((prev) => (prev.active && prev.step === 'uploading' ? { ...prev, percent } : prev)),
-            xhrRef,
-            {
-              network: t('admin.settings.backup.restore.networkError'),
-              aborted: t('admin.settings.backup.restore.aborted'),
-            },
-          )
-        } catch (error) {
-          if (error instanceof DOMException && error.name === 'AbortError') {
-            return
-          }
-          toastApiError(error, 'admin.toast.restoreUploadFailed', t)
-          reset()
-          return
-        }
-        const { status, json } = result
-        if (status === 200 && isUploadAccepted(json)) {
-          enterTail()
-          return
-        }
-        if (status === 200) {
-          const token = readEncryptedToken(json)
-          if (token !== null) {
-            stopPolling()
-            tokenRef.current = token
-            setState((prev) => ({
-              ...prev,
-              step: 'decrypting',
-              percent: null,
-              hasDecrypt: true,
-              pendingToken: token,
-              pendingFileName: file.name,
-            }))
-            return
+          await promise
+        } catch {
+          if (lastUploadStateRef.current?.phase === 'cancelled') {
+            reset()
           }
         }
-        toastApiError(
-          new Error(extractApiErrorMessage(json) ?? t('admin.settings.backup.restore.uploadFailed')),
-          'admin.toast.restoreUploadFailed',
-          t,
-        )
-        reset()
       })()
     },
-    [csrfToken, enterTail, reset, startPolling, stopPolling, t],
+    [controller, refreshPending, reset, startPolling],
   )
+
+  const retryUpload = useCallback(() => {
+    const current = lastUploadStateRef.current
+    if (current?.phase === 'error' && current.error !== null && !current.error.resumable) {
+      reset()
+      return
+    }
+    void controller.resume()
+  }, [controller, reset])
 
   const submitPassword = useCallback(
     (password: string) => {
@@ -361,9 +389,28 @@ export function useBackupUploadRestore({ csrfToken }: { csrfToken: string | unde
   )
 
   const cancelPending = useCallback(() => {
+    void controller.cancel()
     abortRef.current?.abort()
     reset()
-  }, [reset])
+  }, [controller, reset])
 
-  return { state, startUpload, submitPassword, cancelPending, reset }
+  const uploadActions: UploadStatusActions = {
+    pause: () => void controller.pause(),
+    resume: () => void controller.resume(),
+    retry: retryUpload,
+    cancel: cancelPending,
+    discard: (record: StoredUploadRecord) => void discard(record),
+  }
+
+  return {
+    state,
+    startUpload,
+    submitPassword,
+    cancelPending,
+    reset,
+    uploadState: uploadState === null || uploadState.phase === 'idle' ? null : uploadState,
+    uploadActions,
+    pendingUploads,
+    discard,
+  }
 }

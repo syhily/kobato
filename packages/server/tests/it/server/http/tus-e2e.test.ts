@@ -1,19 +1,15 @@
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
-import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
+import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
-import {
-  __resetStagedUploadsForTests,
-  readStagedUpload,
-  stagedUploadPath,
-} from '@kobato/server/infra/uploads/staged-uploads'
+import { readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
+import { armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
 import { pollUntil, seedAdminSession, startTusListener, type TusListener } from '@kobato/server/tests/utils/tus-harness'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Upload } from 'tus-js-client'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -22,6 +18,7 @@ const db = getTestDb()
 
 const MIB = 1024 * 1024
 const OCTET_STREAM = 'application/offset+octet-stream'
+const OG_FONT_PATH = join(FONT_DIR, 'og.ttf')
 
 let listener: TusListener
 let baseUrl: string
@@ -35,23 +32,21 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await listener.close()
+  rmSync(OG_FONT_PATH, { force: true })
 })
 
 beforeEach(async () => {
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
   setBlogSettingsBundleForTests(TEST_BLOG_SETTINGS_BUNDLE)
-  uploadsRoot = mkdtempSync(join(tmpdir(), 'kobato-tus-e2e-'))
-  __setUploadsDirForTests(uploadsRoot)
-  __resetStagedUploadsForTests()
+  uploadsRoot = await armStagedUploadsForTests({ fakeTimers: false })
+  rmSync(OG_FONT_PATH, { force: true })
   auth = await seedAdminSession(db, 'tus-e2e-csrf')
 })
 
 afterEach(async () => {
   await resetAllBatchers()
-  __setUploadsDirForTests(null)
-  __resetStagedUploadsForTests()
-  rmSync(uploadsRoot, { recursive: true, force: true })
+  await disarmStagedUploadsForTests(uploadsRoot)
 })
 
 interface Ticket {
@@ -74,6 +69,31 @@ async function createTicket(byteLength: number): Promise<Ticket> {
   expect(res.status).toBe(200)
   const body: unknown = await res.json()
   return unsafeCast<{ json: Ticket }>(body).json
+}
+
+async function createCanvasFontTicket(byteLength: number): Promise<Ticket> {
+  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    body: JSON.stringify({
+      json: {
+        kind: 'canvasFont',
+        slot: 'og',
+        file: { fileName: 'font.ttf', contentType: 'font/ttf', byteLength },
+      },
+    }),
+  })
+  expect(res.status).toBe(200)
+  const body: unknown = await res.json()
+  return unsafeCast<{ json: Ticket }>(body).json
+}
+
+async function completeCanvasFont(uploadId: string): Promise<Response> {
+  return fetch(`${baseUrl}/rpc/admin/fonts/uploadCanvas`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    body: JSON.stringify({ json: { uploadId } }),
+  })
 }
 
 interface UploadRun {
@@ -215,4 +235,50 @@ describe('tus end to end with the node build of tus-js-client', () => {
     expect(run.patches).toBe(0)
     expect(await readFile(stagedUploadPath(ticket.id))).toEqual(source)
   })
+
+  it(
+    'completes a canvas font through the claim path with byte equality after the tus transfer',
+    { timeout: 60_000 },
+    async () => {
+      const source = sourceBytes(1 * MIB)
+      const ticket = await createCanvasFontTicket(source.length)
+
+      const run = makeUpload(source, ticket.uploadUrl, { chunkSize: MIB })
+      run.upload.start()
+      await run.done
+      expect(await readFile(stagedUploadPath(ticket.id))).toEqual(source)
+
+      const completed = await completeCanvasFont(ticket.id)
+      expect(completed.status).toBe(200)
+      await expect(completed.json()).resolves.toEqual({ json: { slot: 'og', size: source.length } })
+      expect(readFileSync(OG_FONT_PATH).equals(source)).toBe(true)
+      expect(await readStagedUpload(ticket.id)).toBeNull()
+    },
+  )
+
+  it(
+    'runs the completion only for an already-complete upload url and consumes the upload once',
+    { timeout: 60_000 },
+    async () => {
+      const source = sourceBytes(1 * MIB)
+      const ticket = await createCanvasFontTicket(source.length)
+      const manual = await patchBytes(ticket.uploadUrl, 0, source)
+      expect(manual.status).toBe(204)
+
+      const run = makeUpload(source, ticket.uploadUrl, { chunkSize: MIB })
+      run.upload.start()
+      await run.done
+      expect(run.patches).toBe(0)
+
+      const completed = await completeCanvasFont(ticket.id)
+      expect(completed.status).toBe(200)
+      expect(readFileSync(OG_FONT_PATH).equals(source)).toBe(true)
+
+      const replay = await completeCanvasFont(ticket.id)
+      expect(replay.status).toBe(404)
+      await expect(replay.json()).resolves.toMatchObject({
+        json: { data: { descriptor: { messageKey: 'uploads.error.notFound' } } },
+      })
+    },
+  )
 })

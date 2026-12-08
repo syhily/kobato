@@ -20,6 +20,7 @@ function state(overrides: Partial<UploadState> = {}): UploadState {
     retryAt: null,
     bytesPerSecond: null,
     reloadResumable: false,
+    uploadId: null,
     error: null,
     ...overrides,
   }

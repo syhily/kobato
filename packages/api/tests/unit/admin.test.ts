@@ -1039,6 +1039,25 @@ describe('tus wire schemas', () => {
   })
 })
 
+describe('completion upload inputs', () => {
+  const uploadId = '550e8400-e29b-41d4-a716-446655440000'
+
+  it('takes only a UUID uploadId and no longer carries a file', () => {
+    expect(adminImageUploadInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminFontUploadInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminCanvasFontUploadInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminBrandingUploadInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminGeoipUploadInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminBackupUploadRestoreInput.safeParse({ uploadId }).success).toBe(true)
+    expect(adminImageUploadInput.safeParse({ file: new Blob(['x']) }).success).toBe(false)
+    expect(adminFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    expect(adminCanvasFontUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    expect(adminBrandingUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    expect(adminGeoipUploadInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    expect(adminBackupUploadRestoreInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+  })
+})
+
 describe('uploadChunkSize', () => {
   it('returns the input when it fits under the 32 MiB cap', () => {
     expect(uploadChunkSize(1024)).toBe(1024)

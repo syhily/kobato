@@ -1,3 +1,5 @@
+import type { UploadImageMetadata } from '@kobato/api/contracts/admin/images'
+
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { auditLog } from '@kobato/db/sqlite/schema/config'
@@ -7,10 +9,17 @@ import { flushAuditLog } from '@kobato/server/domains/audit/services/batcher'
 import { adminImagesRouter } from '@kobato/server/http/controllers/admin/images.controller'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
 import { __resetStorageBackendsForTests, __setStorageBackendForTests } from '@kobato/server/infra/storage/registry'
+import { stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stagedFileExists,
+  stageUploadForTests,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
@@ -22,6 +31,8 @@ const recalculateImageThumbhash = vi.spyOn(adminMutate, 'recalculateImageThumbha
 const uploadImage = vi.spyOn(uploadService, 'uploadImage')
 
 const db = getTestDb()
+
+let uploadsRoot = ''
 
 const memory = makeMemoryBackend({ driver: 's3' })
 
@@ -44,6 +55,7 @@ beforeEach(async () => {
   vi.clearAllMocks()
   await clearAllTables(db)
   initAllBatchers(getTestDatabaseHandle())
+  uploadsRoot = await armStagedUploadsForTests()
 })
 
 afterEach(async () => {
@@ -51,6 +63,7 @@ afterEach(async () => {
   memory.reset()
   await flushAuditLog()
   await resetAllBatchers()
+  await disarmStagedUploadsForTests(uploadsRoot)
 })
 
 let seq = 0
@@ -81,6 +94,21 @@ async function seedImage(overrides: Partial<typeof image.$inferInsert> = {}) {
 
 function adminCtx(userId: number) {
   return makeAuthedCtx({ userId: String(userId), role: 'admin', db })
+}
+
+async function stageImageUpload(
+  ownerKey: string,
+  bytes: Uint8Array,
+  fileName: string,
+  contentType: string,
+  metadata: UploadImageMetadata,
+): Promise<string> {
+  return stageUploadForTests({
+    scope: 'admin',
+    ownerKey,
+    payload: { kind: 'image', file: { fileName, contentType, byteLength: bytes.length }, metadata },
+    bytes,
+  })
 }
 
 describe('adminImagesRouter.list', () => {
@@ -185,15 +213,18 @@ describe('adminImagesRouter.upload', () => {
     })
   })
 
-  it('validates the declared file against the configured cap, then uploads for real', async () => {
+  it('validates the claimed file against the configured cap, then uploads for real', async () => {
     const admin = await seedAdmin()
     const ctx = adminCtx(admin)
-
-    const res = await call(
-      adminImagesRouter.upload,
-      { file: TINY_PNG, metadata: { kind: 'generic' } },
-      { context: ctx },
+    const uploadId = await stageImageUpload(
+      String(admin),
+      new Uint8Array(await TINY_PNG.arrayBuffer()),
+      'tiny.png',
+      'image/png',
+      { kind: 'generic', note: undefined },
     )
+
+    const res = await call(adminImagesRouter.upload, { uploadId }, { context: ctx })
 
     expect(res.image.mimeType).toBe('image/jpeg')
     expect(res.image.width).toBe(8)
@@ -208,26 +239,54 @@ describe('adminImagesRouter.upload', () => {
         uploader: { id: admin, name: 'Test User' },
       }),
     )
+    expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
   })
 
-  it('rejects a declared file over the configured cap before any upload', async () => {
+  it('rejects a claimed file over the configured cap and consumes the upload', async () => {
     const admin = await seedAdmin()
-    const file = new Blob([new Uint8Array(2048)], { type: 'image/png' })
+    const bytes = new Uint8Array(2048)
+    const uploadId = await stageImageUpload(String(admin), bytes, 'big.png', 'image/png', {
+      kind: 'generic',
+      note: undefined,
+    })
 
-    await expect(
-      call(adminImagesRouter.upload, { file, metadata: { kind: 'generic' } }, { context: adminCtx(admin) }),
-    ).rejects.toMatchObject({ code: 'PAYLOAD_TOO_LARGE' })
+    await expect(call(adminImagesRouter.upload, { uploadId }, { context: adminCtx(admin) })).rejects.toMatchObject({
+      code: 'PAYLOAD_TOO_LARGE',
+    })
     expect(uploadImage).not.toHaveBeenCalled()
+    expect(await stagedFileExists(stagedUploadPath(uploadId))).toBe(false)
+  })
+
+  it('lets an author complete a generic image', async () => {
+    const author = await sqliteOf(db)
+      .insert(user)
+      .values({ name: 'Author', email: `author-generic-${++seq}@example.com`, password: 'hashed', role: 'author' })
+      .returning({ id: user.id })
+    const ctx = makeAuthedCtx({ userId: String(author[0]!.id), role: 'author', db })
+    const uploadId = await stageImageUpload(
+      String(author[0]!.id),
+      new Uint8Array(await TINY_PNG.arrayBuffer()),
+      'tiny.png',
+      'image/png',
+      { kind: 'generic', note: undefined },
+    )
+
+    const res = await call(adminImagesRouter.upload, { uploadId }, { context: ctx })
+    expect(res.image.width).toBe(8)
+    expect(uploadImage).toHaveBeenCalledOnce()
   })
 
   it('routes the category kind with its slug to the domain upload', async () => {
     const admin = await seedAdmin()
-
-    await call(
-      adminImagesRouter.upload,
-      { file: TINY_PNG, metadata: { kind: 'category', slug: 'tech', note: 'cover' } },
-      { context: adminCtx(admin) },
+    const uploadId = await stageImageUpload(
+      String(admin),
+      new Uint8Array(await TINY_PNG.arrayBuffer()),
+      'tiny.png',
+      'image/png',
+      { kind: 'category', slug: 'tech', note: 'cover' },
     )
+
+    await call(adminImagesRouter.upload, { uploadId }, { context: adminCtx(admin) })
 
     expect(uploadImage).toHaveBeenCalledWith(
       db,
@@ -235,20 +294,53 @@ describe('adminImagesRouter.upload', () => {
     )
   })
 
-  it('rejects category/friend kinds for authors (site-global state keys are admin-only)', async () => {
+  it('rejects category/friend kinds for authors at the claim (site-global state keys are admin-only)', async () => {
     const author = await sqliteOf(db)
       .insert(user)
       .values({ name: 'Author', email: `author-${++seq}@example.com`, password: 'hashed', role: 'author' })
       .returning({ id: user.id })
     const ctx = makeAuthedCtx({ userId: String(author[0]!.id), role: 'author', db })
-    const file = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' })
+    const bytes = new Uint8Array([1, 2, 3])
+    const categoryUpload = await stageImageUpload(String(author[0]!.id), bytes, 'cat.png', 'image/png', {
+      kind: 'category',
+      slug: 'tech',
+      note: undefined,
+    })
+    const friendUpload = await stageImageUpload(String(author[0]!.id), bytes, 'friend.png', 'image/png', {
+      kind: 'friend',
+      host: 'example.com',
+      note: undefined,
+    })
+
+    await expect(call(adminImagesRouter.upload, { uploadId: categoryUpload }, { context: ctx })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+    await expect(call(adminImagesRouter.upload, { uploadId: friendUpload }, { context: ctx })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    })
+    expect(uploadImage).not.toHaveBeenCalled()
+  })
+
+  it('refuses an author whose role was downgraded after the bytes finished', async () => {
+    const admin = await seedAdmin()
+    const uploadId = await stageImageUpload(
+      String(admin),
+      new Uint8Array(await TINY_PNG.arrayBuffer()),
+      'tiny.png',
+      'image/png',
+      { kind: 'category', slug: 'tech', note: undefined },
+    )
 
     await expect(
-      call(adminImagesRouter.upload, { file, metadata: { kind: 'category', slug: 'tech' } }, { context: ctx }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' })
-    await expect(
-      call(adminImagesRouter.upload, { file, metadata: { kind: 'friend', host: 'example.com' } }, { context: ctx }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+      call(
+        adminImagesRouter.upload,
+        { uploadId },
+        { context: makeAuthedCtx({ userId: String(admin), role: 'author', db }) },
+      ),
+    ).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+      data: { descriptor: { messageKey: 'error.api.insufficientPermissions' } },
+    })
     expect(uploadImage).not.toHaveBeenCalled()
   })
 })

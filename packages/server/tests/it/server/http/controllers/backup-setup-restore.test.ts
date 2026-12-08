@@ -8,14 +8,20 @@ import { setupTokenFingerprint } from '@kobato/server/domains/auth/setup-token'
 import { setupRouter } from '@kobato/server/http/controllers/account/setup.controller'
 import { adminBackupRouter } from '@kobato/server/http/controllers/admin/backup.controller'
 import { __resetRateLimitsForTests } from '@kobato/server/infra/rate-limit'
+import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { clearAllTables, createTestDatabaseFile, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { makeAuthedCtx, makePublicCtx } from '@kobato/server/tests/utils/mock-ctx'
 import { makeSession } from '@kobato/server/tests/utils/session'
+import {
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  stageUploadForTests,
+} from '@kobato/server/tests/utils/staged-uploads'
 import { call } from '@orpc/server'
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockIsSetupTokenActive = vi.fn<(db: Database) => Promise<boolean>>()
 const mockLiveSetupToken = vi.fn<() => Promise<string | null>>()
@@ -33,6 +39,8 @@ const mockStartRestoreJob =
   >()
 const mockWithRestoreClaim =
   vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['withRestoreClaim']>()
+const mockPeekRestoreJobPhase =
+  vi.fn<(typeof import('@kobato/server/domains/backup/restore-machine'))['peekRestoreJobPhase']>()
 const mockRecordAuditEvent =
   vi.fn<(typeof import('@kobato/server/domains/audit/services/record'))['recordAuditEvent']>()
 
@@ -63,9 +71,9 @@ vi.mock('@kobato/server/domains/backup/services/restore', async (importOriginal)
 vi.mock('@kobato/server/domains/backup/restore-machine', () => ({
   startRestoreJob: (...args: Parameters<typeof mockStartRestoreJob>) => mockStartRestoreJob(...args),
   withRestoreClaim: (...args: Parameters<typeof mockWithRestoreClaim>) => mockWithRestoreClaim(...args),
+  peekRestoreJobPhase: (...args: Parameters<typeof mockPeekRestoreJobPhase>) => mockPeekRestoreJobPhase(...args),
   wireRestoreMachine: () => undefined,
-  peekRestoreJobPhase: () => ({ phase: 'idle', error: null }),
-  consumeRestoreJobReport: () => ({ phase: 'idle', error: null }),
+  consumeRestoreJobReport: () => ({ phase: 'idle', startedAt: '' }),
 }))
 
 vi.mock('@kobato/server/domains/audit/services/record', () => ({
@@ -111,10 +119,29 @@ async function makePasswordRequiredError(dir: string): Promise<Error> {
   return new restoreModule.EncryptedBackupPasswordRequired(dir, uploadPath)
 }
 
+let uploadsRoot: string
+
+async function stageBackupUpload(kind: 'backup' | 'setupBackup', ownerKey: string, fileName: string): Promise<string> {
+  const bytes = new Uint8Array([1, 2, 3, 4])
+  return stageUploadForTests({
+    scope: kind === 'backup' ? 'admin' : 'account-setup',
+    ownerKey,
+    payload: {
+      kind,
+      file: { fileName, contentType: 'application/octet-stream', byteLength: bytes.length },
+    },
+    bytes,
+  })
+}
+
+const ADMIN_ID = '1'
+const SETUP_SESSION_ID = 'test-session'
+
 beforeEach(async () => {
   vi.clearAllMocks()
   await clearAllTables(db)
   __resetRateLimitsForTests()
+  uploadsRoot = await armStagedUploadsForTests()
   mockIsSetupTokenActive.mockResolvedValue(true)
   mockAssertStagedBackupContainsAdmin.mockResolvedValue(undefined)
   mockRestoreFromStagedBackup.mockResolvedValue({ configApplied: false })
@@ -124,6 +151,7 @@ beforeEach(async () => {
     analytics: null,
     config: null,
   })
+  mockPeekRestoreJobPhase.mockReturnValue({ phase: 'idle', startedAt: '' })
   mockWithRestoreClaim.mockImplementation(async (prepare) => {
     const job = await prepare()
     if (job === null) {
@@ -138,17 +166,23 @@ beforeEach(async () => {
   })
 })
 
+afterEach(async () => {
+  await disarmStagedUploadsForTests(uploadsRoot)
+})
+
 describe('admin.backup.uploadRestore', () => {
   it('returns 400 and never claims the slot when the staged backup fails the content check', async () => {
     mockAssertStagedBackupContainsAdmin.mockRejectedValueOnce(new Error('file is not a database'))
+    const uploadId = await stageBackupUpload('backup', ADMIN_ID, 'test.db')
     await expect(
-      call(adminBackupRouter.uploadRestore, { file: new File(['content'], 'test.db') }, { context: adminContext() }),
+      call(adminBackupRouter.uploadRestore, { uploadId }, { context: adminContext() }),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'backup.error.invalidFileNoAdmin' } },
     })
     expect(mockWithRestoreClaim).not.toHaveBeenCalled()
     expect(mockStartRestoreJob).not.toHaveBeenCalled()
+    expect(await readStagedUpload(uploadId)).toBeNull()
   })
 
   it('skips the content check for analytics-only uploads', async () => {
@@ -158,32 +192,42 @@ describe('admin.backup.uploadRestore', () => {
       analytics: '/tmp/a.duckdb',
       config: null,
     })
-    const result = await call(
-      adminBackupRouter.uploadRestore,
-      { file: new File(['content'], 'analytics.duckdb') },
-      { context: adminContext() },
-    )
+    const uploadId = await stageBackupUpload('backup', ADMIN_ID, 'analytics.duckdb')
+    const result = await call(adminBackupRouter.uploadRestore, { uploadId }, { context: adminContext() })
     expect(result).toEqual({ accepted: true })
     expect(mockAssertStagedBackupContainsAdmin).not.toHaveBeenCalled()
   })
 
-  it('returns 409 when a restore is already running', async () => {
-    mockWithRestoreClaim.mockResolvedValueOnce('busy')
+  it('answers 409 before claiming when a restore is already running and keeps the upload', async () => {
+    mockPeekRestoreJobPhase.mockReturnValue({ phase: 'restoring', startedAt: new Date().toISOString() })
+    const uploadId = await stageBackupUpload('backup', ADMIN_ID, 'test.sql')
     await expect(
-      call(adminBackupRouter.uploadRestore, { file: new File(['content'], 'test.sql') }, { context: adminContext() }),
+      call(adminBackupRouter.uploadRestore, { uploadId }, { context: adminContext() }),
     ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    expect(mockStageBackup).not.toHaveBeenCalled()
+    expect(mockWithRestoreClaim).not.toHaveBeenCalled()
+    const record = await readStagedUpload(uploadId)
+    expect(record).not.toBeNull()
+    expect(record!.size).toBe(record!.payload.file.byteLength)
+  })
+
+  it('answers 409 when the restore machine turns busy after the claim and consumes the upload', async () => {
+    mockWithRestoreClaim.mockResolvedValueOnce('busy')
+    const uploadId = await stageBackupUpload('backup', ADMIN_ID, 'test.sql')
+    await expect(
+      call(adminBackupRouter.uploadRestore, { uploadId }, { context: adminContext() }),
+    ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    expect(await readStagedUpload(uploadId)).toBeNull()
   })
 
   it('parks an encrypted upload and never claims the restore slot', async () => {
     const parkedDir = mkdtempSync(join(tmpdir(), 'kobato-restore-'))
     mockStageBackup.mockRejectedValueOnce(await makePasswordRequiredError(parkedDir))
-    const result = await call(
-      adminBackupRouter.uploadRestore,
-      { file: new File(['encrypted-bytes'], 'backup.db.tar.gz.enc') },
-      { context: adminContext() },
-    )
+    const uploadId = await stageBackupUpload('backup', ADMIN_ID, 'backup.db.tar.gz.enc')
+    const result = await call(adminBackupRouter.uploadRestore, { uploadId }, { context: adminContext() })
     expect(result).toMatchObject({ encrypted: true })
     expect(mockWithRestoreClaim).not.toHaveBeenCalled()
+    expect(await readStagedUpload(uploadId)).toBeNull()
 
     const { peekEncryptedUpload, resetPendingEncryptedUploads } =
       await import('@kobato/server/domains/backup/pending-uploads')
@@ -200,8 +244,9 @@ describe('admin.backup.uploadRestore', () => {
 
 describe('account.setup.restore', () => {
   it('returns 403 when session is not verified', async () => {
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.sql')
     await expect(
-      call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(makeSession()) }),
+      call(setupRouter.restore, { uploadId }, { context: setupContext(makeSession()) }),
     ).rejects.toMatchObject({
       code: 'FORBIDDEN',
       data: { descriptor: { messageKey: 'backup.error.setupTokenIncomplete' } },
@@ -211,9 +256,8 @@ describe('account.setup.restore', () => {
   it('returns 403 when the setup token is no longer live, clearing the stale flag', async () => {
     mockLiveSetupToken.mockResolvedValue(null)
     const session = makeSession({ setupTokenVerified: true, setupTokenVerifiedFor: 'stale', csrfToken: 'valid-csrf' })
-    await expect(
-      call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(session) }),
-    ).rejects.toMatchObject({
+    const uploadId = await stageBackupUpload('setupBackup', session.id, 'test.sql')
+    await expect(call(setupRouter.restore, { uploadId }, { context: setupContext(session) })).rejects.toMatchObject({
       code: 'FORBIDDEN',
       data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } },
     })
@@ -227,9 +271,8 @@ describe('account.setup.restore', () => {
       setupTokenVerifiedFor: 'stale-fingerprint',
       csrfToken: 'valid-csrf',
     })
-    await expect(
-      call(setupRouter.restore, { file: new File(['content'], 'test.sql') }, { context: setupContext(session) }),
-    ).rejects.toMatchObject({
+    const uploadId = await stageBackupUpload('setupBackup', session.id, 'test.sql')
+    await expect(call(setupRouter.restore, { uploadId }, { context: setupContext(session) })).rejects.toMatchObject({
       code: 'FORBIDDEN',
       data: { descriptor: { messageKey: 'auth.setup.error.tokenExpired' } },
     })
@@ -238,16 +281,13 @@ describe('account.setup.restore', () => {
 
   it('returns 409 when admin already exists', async () => {
     await seedAdmin()
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.sql')
     await expect(
-      call(
-        setupRouter.restore,
-        { file: new File(['content'], 'test.sql') },
-        { context: setupContext(verifiedSession()) },
-      ),
+      call(setupRouter.restore, { uploadId }, { context: setupContext(verifiedSession()) }),
     ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.siteInstalled' } } })
   })
 
-  it('accepts restore and applies content only', async () => {
+  it('accepts restore and applies content only with the claimed file name', async () => {
     const restored = createTestDatabaseFile()
     const adminId = await seedAdmin(databaseOf(restored))
     mockLiveSetupToken.mockResolvedValue('current-token')
@@ -255,9 +295,10 @@ describe('account.setup.restore', () => {
       await fn()
       await afterReopenFn?.(databaseOf(restored))
     })
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.db.tar.gz')
     const result = await call(
       setupRouter.restore,
-      { file: new File(['content'], 'test.db.tar.gz') },
+      { uploadId },
       {
         context: setupContext(verifiedSession()),
       },
@@ -266,6 +307,7 @@ describe('account.setup.restore', () => {
     expect(mockRestoreFromStagedBackup).toHaveBeenCalledOnce()
     const staged = mockRestoreFromStagedBackup.mock.calls[0]![0]
     expect(staged.dir).toEqual(expect.any(String))
+    expect(mockRestoreFromStagedBackup.mock.calls[0]![1]).toBe('test.db.tar.gz')
     expect(mockRecordAuditEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'setup_restored',
@@ -278,46 +320,53 @@ describe('account.setup.restore', () => {
   })
 
   it('skips the audit when the swapped file has no admin row', async () => {
-    const result = await call(
-      setupRouter.restore,
-      { file: new File(['content'], 'test.db.tar.gz') },
-      { context: setupContext(verifiedSession()) },
-    )
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.db.tar.gz')
+    const result = await call(setupRouter.restore, { uploadId }, { context: setupContext(verifiedSession()) })
     expect(result).toEqual({ accepted: true })
     expect(mockRecordAuditEvent).not.toHaveBeenCalled()
   })
 
-  it('returns 409 when a restore is already running', async () => {
-    mockWithRestoreClaim.mockResolvedValueOnce('busy')
+  it('answers 409 before claiming when a restore is already running and keeps the upload', async () => {
+    mockPeekRestoreJobPhase.mockReturnValue({ phase: 'restoring', startedAt: new Date().toISOString() })
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.sql')
     await expect(
-      call(
-        setupRouter.restore,
-        { file: new File(['content'], 'test.sql') },
-        { context: setupContext(verifiedSession()) },
-      ),
+      call(setupRouter.restore, { uploadId }, { context: setupContext(verifiedSession()) }),
     ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    expect(mockStageBackup).not.toHaveBeenCalled()
+    expect(mockWithRestoreClaim).not.toHaveBeenCalled()
+    const record = await readStagedUpload(uploadId)
+    expect(record).not.toBeNull()
+    expect(record!.size).toBe(record!.payload.file.byteLength)
+  })
+
+  it('answers 409 when the restore machine turns busy after the claim and consumes the upload', async () => {
+    mockWithRestoreClaim.mockResolvedValueOnce('busy')
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'test.sql')
+    await expect(
+      call(setupRouter.restore, { uploadId }, { context: setupContext(verifiedSession()) }),
+    ).rejects.toMatchObject({ code: 'CONFLICT', data: { descriptor: { messageKey: 'backup.error.restoreRunning' } } })
+    expect(await readStagedUpload(uploadId)).toBeNull()
   })
 
   it('rejects encrypted upload without password and sweeps the staged dir', async () => {
     const stagedDir = mkdtempSync(join(tmpdir(), 'kobato-restore-'))
     mockStageBackup.mockRejectedValueOnce(await makePasswordRequiredError(stagedDir))
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'backup.db.tar.gz.enc')
     await expect(
-      call(
-        setupRouter.restore,
-        { file: new File(['encrypted-bytes'], 'backup.db.tar.gz.enc') },
-        { context: setupContext(verifiedSession()) },
-      ),
+      call(setupRouter.restore, { uploadId }, { context: setupContext(verifiedSession()) }),
     ).rejects.toMatchObject({
       code: 'BAD_REQUEST',
       data: { descriptor: { messageKey: 'backup.error.passwordMissingUpload' } },
     })
     expect(existsSync(stagedDir)).toBe(false)
+    expect(await readStagedUpload(uploadId)).toBeNull()
   })
 
   it('passes the password through to staging', async () => {
+    const uploadId = await stageBackupUpload('setupBackup', SETUP_SESSION_ID, 'backup.db.tar.gz.enc')
     const result = await call(
       setupRouter.restore,
-      { file: new File(['encrypted-bytes'], 'backup.db.tar.gz.enc'), password: 'open-sesame' },
+      { uploadId, password: 'open-sesame' },
       { context: setupContext(verifiedSession()) },
     )
     expect(result).toEqual({ accepted: true })

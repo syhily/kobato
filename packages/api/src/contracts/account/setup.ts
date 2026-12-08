@@ -1,8 +1,4 @@
-import {
-  fileSchema,
-  optionalErrorMessageDescriptorSchema,
-  uploadFileFactsSchema,
-} from '@kobato/api/contracts/primitives'
+import { optionalErrorMessageDescriptorSchema, uploadFileFactsSchema } from '@kobato/api/contracts/primitives'
 import { verbatimStringSchema } from '@kobato/api/floor/utils/verbatim-string-schema'
 import z from 'zod'
 
@@ -43,7 +39,7 @@ export const setupInstallInput = z.object({
 export type SetupInstallInput = z.input<typeof setupInstallInput>
 
 export const setupRestoreInput = z.object({
-  file: fileSchema,
+  uploadId: z.uuid(),
   // oxlint-disable-next-line zod/prefer-string-schema-with-trim -- a passphrase keeps its exact bytes
   password: z.string().max(512).optional(),
 })

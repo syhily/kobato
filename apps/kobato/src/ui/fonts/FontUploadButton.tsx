@@ -1,11 +1,13 @@
 import { FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useQueryClient } from '@tanstack/react-query'
-import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, UploadIcon } from 'lucide-react'
-import { type ChangeEvent, type RefObject, useEffect, useRef, useState } from 'react'
+import { CircleCheckIcon, UploadIcon } from 'lucide-react'
+import { type ChangeEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
+import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import {
@@ -17,14 +19,16 @@ import {
   DialogTitle,
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
-import { useFileUpload } from '@/ui/design/lib/use-file-upload'
+import { UploadStatus } from '@/ui/design/components/upload-status'
+import { type FileUploadStatus, useFileUpload } from '@/ui/design/lib/use-file-upload'
 
 type UploadPhase =
   | { kind: 'idle' }
   | { kind: 'input'; file: File; familyName: string }
-  | { kind: 'uploading'; fileName: string; familyName: string }
+  | { kind: 'running'; familyName: string }
   | { kind: 'success'; familyName: string }
-  | { kind: 'error'; familyName: string; message: string }
+
+const FONT_RESUME_KEY = 'font:package'
 
 export function FontUploadButton() {
   const revalidator = useRevalidator()
@@ -32,6 +36,7 @@ export function FontUploadButton() {
   const { t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const familyInputRef = useRef<HTMLInputElement>(null)
+  const uploadedFamilyRef = useRef('')
   const [phase, setPhase] = useState<UploadPhase>({ kind: 'idle' })
 
   const dialogOpen = phase.kind !== 'idle'
@@ -39,8 +44,15 @@ export function FontUploadButton() {
   const inputFamilyName = phase.kind === 'input' ? phase.familyName : ''
   const trimmedFamilyName = inputFamilyName.trim()
 
-  const { upload } = useFileUpload({
-    submit: (file) => orpc.admin.fonts.upload({ file, familyName: trimmedFamilyName }),
+  const { upload, pending, status } = useFileUpload({
+    kind: 'font',
+    resumeKey: FONT_RESUME_KEY,
+    create: (file, fields, signal) =>
+      orpc.admin.uploads.create(
+        { kind: 'font', familyName: fields.familyName, file: uploadFileFacts(file) },
+        { signal },
+      ),
+    complete: (uploadId) => orpc.admin.fonts.upload({ uploadId }),
     t,
     fields: { familyName: trimmedFamilyName },
     accept: ['.ttf', '.otf'],
@@ -48,16 +60,12 @@ export function FontUploadButton() {
     messages: {
       invalidType: { title: t('admin.fonts.upload.invalidType') },
       tooLarge: () => ({ title: t('admin.fonts.upload.tooLarge') }),
-      httpFailure: (status) => t('admin.fonts.upload.httpFailure', { status }),
-      failure: 'admin.toast.unknownErrorRetry',
     },
+    onStartOver: () => fileInputRef.current?.click(),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: orpcQuery.admin.fonts.list.key() })
       void revalidator.revalidate()
-      setPhase({ kind: 'success', familyName: trimmedFamilyName })
-    },
-    onError: (message) => {
-      setPhase({ kind: 'error', familyName: trimmedFamilyName, message })
+      setPhase({ kind: 'success', familyName: uploadedFamilyRef.current })
     },
   })
 
@@ -68,14 +76,18 @@ export function FontUploadButton() {
     }
   }, [phase.kind])
 
-  const reset = () => setPhase({ kind: 'idle' })
+  const reset = () => {
+    status.actions.cancel?.()
+    setPhase({ kind: 'idle' })
+  }
 
   const startUpload = async (file: File) => {
     if (trimmedFamilyName === '') {
-      setPhase({ kind: 'error', familyName: inputFamilyName, message: t('admin.fonts.upload.familyNameRequired') })
+      toast.error(t('admin.fonts.upload.familyNameRequired'))
       return
     }
-    setPhase({ kind: 'uploading', fileName: file.name, familyName: inputFamilyName })
+    uploadedFamilyRef.current = trimmedFamilyName
+    setPhase({ kind: 'running', familyName: inputFamilyName })
     await upload(file)
   }
 
@@ -91,6 +103,8 @@ export function FontUploadButton() {
     e.target.value = ''
   }
 
+  const busy = phase.kind === 'running' && pending
+
   return (
     <>
       <input ref={fileInputRef} type="file" accept=".ttf,.otf" hidden onChange={onFileSelected} />
@@ -99,8 +113,15 @@ export function FontUploadButton() {
         {t('admin.fonts.upload.button')}
       </Button>
 
-      <Dialog open={dialogOpen} onOpenChange={(open) => !open && reset()}>
-        <DialogContent size="sm" showCloseButton={phase.kind !== 'uploading'}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          if (!open && !busy) {
+            reset()
+          }
+        }}
+      >
+        <DialogContent size="sm" showCloseButton={!busy}>
           {phase.kind === 'input' && (
             <UploadInputPhase
               familyName={phase.familyName}
@@ -111,15 +132,11 @@ export function FontUploadButton() {
               onUpload={() => {
                 void startUpload(phase.file)
               }}
+              pendingRows={<UploadStatus {...status} density="dialog" state={null} />}
             />
           )}
-          {phase.kind === 'uploading' && (
-            <UploadProgressPhase fileName={phase.fileName} familyName={phase.familyName} />
-          )}
+          {phase.kind === 'running' && <UploadRunningPhase familyName={phase.familyName} status={status} />}
           {phase.kind === 'success' && <UploadSuccessPhase familyName={phase.familyName} onClose={reset} />}
-          {phase.kind === 'error' && (
-            <UploadErrorPhase familyName={phase.familyName} message={phase.message} onClose={reset} />
-          )}
         </DialogContent>
       </Dialog>
     </>
@@ -133,6 +150,7 @@ function UploadInputPhase({
   onFamilyNameChange,
   onCancel,
   onUpload,
+  pendingRows,
 }: {
   familyName: string
   fileName: string
@@ -140,6 +158,7 @@ function UploadInputPhase({
   onFamilyNameChange: (name: string) => void
   onCancel: () => void
   onUpload: () => void
+  pendingRows: ReactNode
 }) {
   const { t } = useI18n()
   return (
@@ -161,6 +180,7 @@ function UploadInputPhase({
           }
         }}
       />
+      {pendingRows}
       <DialogFooter>
         <Button variant="outline" onClick={onCancel}>
           {t('common.action.cancel')}
@@ -173,25 +193,17 @@ function UploadInputPhase({
   )
 }
 
-function UploadProgressPhase({ fileName, familyName }: { fileName: string; familyName: string }) {
+function UploadRunningPhase({ familyName, status }: { familyName: string; status: FileUploadStatus }) {
   const { t } = useI18n()
   return (
-    <div className="flex flex-col items-center gap-4 py-4">
-      <Loader2Icon className="size-10 animate-spin text-primary" />
-      <div className="text-center">
-        <p className="font-semibold">{t('admin.fonts.upload.processing')}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t('admin.fonts.upload.processingHint')}</p>
-      </div>
+    <div className="flex flex-col gap-4 py-4">
       <div className="w-full rounded-md border bg-muted/50 px-3 py-2 text-sm">
-        <p>
-          <span className="text-muted-foreground">{t('admin.fonts.upload.fileLabel')}</span>
-          {fileName}
-        </p>
         <p>
           <span className="text-muted-foreground">{t('admin.fonts.upload.familyLabel')}</span>
           {familyName}
         </p>
       </div>
+      <UploadStatus {...status} density="dialog" />
     </div>
   )
 }
@@ -208,39 +220,6 @@ function UploadSuccessPhase({ familyName, onClose }: { familyName: string; onClo
         </p>
       </div>
       <DialogFooter full>
-        <Button onClick={onClose} width="full">
-          {t('common.action.close')}
-        </Button>
-      </DialogFooter>
-    </div>
-  )
-}
-
-function UploadErrorPhase({
-  familyName,
-  message,
-  onClose,
-}: {
-  familyName: string
-  message: string
-  onClose: () => void
-}) {
-  const { t } = useI18n()
-  return (
-    <div className="flex flex-col gap-4 py-4">
-      <div className="flex flex-col items-center gap-3">
-        <CircleAlertIcon className="size-10 text-destructive" />
-        <div className="text-center">
-          <p className="font-semibold">{t('admin.fonts.upload.errorTitle')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t('admin.fonts.upload.errorBody', { name: familyName })}
-          </p>
-        </div>
-      </div>
-      <div className="w-full rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-        {message}
-      </div>
-      <DialogFooter>
         <Button onClick={onClose} width="full">
           {t('common.action.close')}
         </Button>

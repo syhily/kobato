@@ -3,6 +3,7 @@ import { getGeoipDbStatus, runRemoteGeoipUpdate } from '@kobato/server/domains/a
 import { uploadGeoipDatabase } from '@kobato/server/domains/analytics/geoip/upload'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { getLogger } from '@kobato/server/infra/logger'
 
 const log = getLogger('geoip.controller')
@@ -24,8 +25,12 @@ const update = impl.update.handler(async ({ context }) => {
   return result
 })
 
-const upload = impl.upload.handler(async ({ input, context }) => {
-  const result = await uploadGeoipDatabase(input.file)
+const upload = impl.upload.handler(async ({ input, context, signal }) => {
+  const result = await claimStagedUpload(
+    context,
+    { id: input.uploadId, scope: 'admin', kind: 'maxmind', ownerKey: context.viewer.id, signal },
+    (claimed) => uploadGeoipDatabase(claimed.path, claimed.fileName),
+  )
   recordAuditEventFromContext(context, {
     action: 'maxmind_uploaded',
     resourceType: 'maxmind',

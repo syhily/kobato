@@ -1,6 +1,7 @@
 import type { FontsSettings } from '@kobato/api/floor/settings/types'
 
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { UploadIcon } from 'lucide-react'
@@ -8,6 +9,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/ui/design/components/button'
+import { UploadStatus } from '@/ui/design/components/upload-status'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
@@ -22,8 +24,12 @@ interface FontsFormProps {
 function FontUploadRow({ slot, label, family }: { slot: 'og' | 'calendar'; label: string; family: string }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { t } = useI18n()
-  const { upload, pending } = useFileUpload({
-    submit: (file) => orpc.admin.fonts.uploadCanvas({ file, slot }),
+  const { upload, pending, status } = useFileUpload({
+    kind: 'canvasFont',
+    resumeKey: `canvas-font:${slot}`,
+    create: (file, _fields, signal) =>
+      orpc.admin.uploads.create({ kind: 'canvasFont', slot, file: uploadFileFacts(file) }, { signal }),
+    complete: (uploadId) => orpc.admin.fonts.uploadCanvas({ uploadId }),
     t,
     fields: { slot },
     accept: ['.ttf', '.otf'],
@@ -39,39 +45,43 @@ function FontUploadRow({ slot, label, family }: { slot: 'og' | 'calendar'; label
       }),
       success: t('admin.settings.fonts.upload.success', { label }),
     },
+    onStartOver: () => fileInputRef.current?.click(),
   })
 
   return (
-    <div className="flex items-center gap-3">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".ttf,.otf"
-        hidden
-        aria-label={t('admin.settings.fonts.upload.chooseAria', { label })}
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) {
-            void upload(f)
-          }
-          e.target.value = ''
-        }}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <UploadIcon data-icon="sm" />
-        {pending ? t('admin.settings.fonts.upload.uploading') : t('admin.settings.fonts.upload.upload')}
-      </Button>
-      <span className="text-sm text-muted-foreground">
-        {family
-          ? t('admin.settings.fonts.upload.configuredFamily', { family })
-          : t('admin.settings.fonts.upload.noFamily')}
-      </span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".ttf,.otf"
+          hidden
+          aria-label={t('admin.settings.fonts.upload.chooseAria', { label })}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) {
+              void upload(f)
+            }
+            e.target.value = ''
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <UploadIcon data-icon="sm" />
+          {pending ? t('admin.settings.fonts.upload.uploading') : t('admin.settings.fonts.upload.upload')}
+        </Button>
+        <span className="text-sm text-muted-foreground">
+          {family
+            ? t('admin.settings.fonts.upload.configuredFamily', { family })
+            : t('admin.settings.fonts.upload.noFamily')}
+        </span>
+      </div>
+      <UploadStatus {...status} density="inline" />
     </div>
   )
 }

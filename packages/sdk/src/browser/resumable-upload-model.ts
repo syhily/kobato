@@ -1,9 +1,16 @@
 import type { UploadTicketOutput } from '@kobato/api/contracts/primitives'
+import type { UploadPhase } from '@kobato/sdk/browser/resumable-upload-publisher'
 
 import { TUS_BASE_PATHS, UPLOAD_MAX_CHUNK_BYTES } from '@kobato/api/contracts/primitives'
 import { isRecord } from '@kobato/api/floor/utils/type-guards'
 
 export type UploadScope = keyof typeof TUS_BASE_PATHS
+
+const BUSY_PHASES: ReadonlySet<UploadPhase> = new Set(['preparing', 'uploading', 'retrying', 'processing'])
+
+export function isUploadBusyPhase(phase: UploadPhase): boolean {
+  return BUSY_PHASES.has(phase)
+}
 
 export interface StoredUploadRecord {
   v: 1

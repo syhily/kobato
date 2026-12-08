@@ -131,6 +131,12 @@ export class FakeHttpStack {
   }
 }
 
+let openedFile: unknown = null
+
+export function lastOpenedFile(): unknown {
+  return openedFile
+}
+
 export function blobFileReader(): {
   openFile(input: { size: number; slice(start: number, end: number): Blob }): Promise<{
     size: number
@@ -139,11 +145,14 @@ export function blobFileReader(): {
   }>
 } {
   return {
-    openFile: async (input) => ({
-      size: input.size,
-      slice: async (start: number, end: number) => ({ value: input.slice(start, end), done: end >= input.size }),
-      close: () => undefined,
-    }),
+    openFile: async (input) => {
+      openedFile = input
+      return {
+        size: input.size,
+        slice: async (start: number, end: number) => ({ value: input.slice(start, end), done: end >= input.size }),
+        close: () => undefined,
+      }
+    },
   }
 }
 
@@ -163,6 +172,7 @@ export function installTusFakes(stack: FakeHttpStack): void {
   }
   originalDefaults ??= { httpStack: tusDefaults.httpStack, fileReader: tusDefaults.fileReader }
   tusDefaults.httpStack = stack
+  openedFile = null
   tusDefaults.fileReader = blobFileReader()
 }
 

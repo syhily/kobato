@@ -1,14 +1,17 @@
 import type { SetupUploadCreateInput } from '@kobato/api/contracts/account/setup'
 import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
-import type { StagedUploadRecord } from '@kobato/server/infra/uploads/staged-uploads'
 
 import { __setUploadsDirForTests } from '@kobato/server/infra/data-paths'
 import {
+  type StagedUploadPayload,
+  type StagedUploadRecord,
+  type UploadScope,
   __resetStagedUploadsForTests,
+  createStagedUpload,
   stagedUploadPath,
   withStagedUpload,
 } from '@kobato/server/infra/uploads/staged-uploads'
-import { access, mkdtemp, rm, stat } from 'node:fs/promises'
+import { access, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
@@ -28,9 +31,11 @@ export function setupUploadPayload(byteLength: number): SetupUploadCreateInput {
   }
 }
 
-export async function armStagedUploadsForTests(): Promise<string> {
-  vi.useFakeTimers()
-  vi.setSystemTime(STAGED_UPLOADS_T0)
+export async function armStagedUploadsForTests(options: { fakeTimers?: boolean } = {}): Promise<string> {
+  if (options.fakeTimers !== false) {
+    vi.useFakeTimers()
+    vi.setSystemTime(STAGED_UPLOADS_T0)
+  }
   const dir = await mkdtemp(join(tmpdir(), 'kobato-staged-uploads-'))
   __setUploadsDirForTests(dir)
   __resetStagedUploadsForTests()
@@ -119,6 +124,17 @@ export function generatedStream(totalBytes: number, chunkBytes: number): Readabl
 export async function stagedDataSize(id: string): Promise<number> {
   const info = await stat(stagedUploadPath(id))
   return info.size
+}
+
+export async function stageUploadForTests(input: {
+  scope: UploadScope
+  ownerKey: string
+  payload: StagedUploadPayload
+  bytes: Uint8Array
+}): Promise<string> {
+  const record = await createStagedUpload(input)
+  await writeFile(stagedUploadPath(record.id), input.bytes)
+  return record.id
 }
 
 export async function stagedFileExists(target: string): Promise<boolean> {

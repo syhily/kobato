@@ -67,7 +67,6 @@ const PLAIN_KEYS: UiMessageId[] = [
   'images.error.worker.unreadable',
   'images.error.worker.invalidDimensions',
   'images.error.worker.reencodeFailed',
-  'images.error.adminOnlyKinds',
 ]
 
 describe('images messages — four locales', () => {

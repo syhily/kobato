@@ -2,6 +2,7 @@ import type { AppLocale } from '@kobato/api/floor/i18n/locales'
 import type { AnalyticsSettings } from '@kobato/api/floor/settings/types'
 
 import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { formatDateTime } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
@@ -16,6 +17,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
 import { FieldLabel } from '@/ui/design/components/field'
+import { UploadStatus } from '@/ui/design/components/upload-status'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 import { SettingsRow } from '@/ui/settings/SettingsSection'
 import { SettingGroup } from '@/ui/settings/shell/SettingGroup'
@@ -42,8 +44,12 @@ function MaxMindUploadRow() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const queryClient = useQueryClient()
   const { t } = useI18n()
-  const { upload, pending } = useFileUpload({
-    submit: (file) => orpc.admin.geoip.upload({ file }),
+  const { upload, pending, status } = useFileUpload({
+    kind: 'maxmind',
+    resumeKey: 'maxmind:database',
+    create: (file, _fields, signal) =>
+      orpc.admin.uploads.create({ kind: 'maxmind', file: uploadFileFacts(file) }, { signal }),
+    complete: (uploadId) => orpc.admin.geoip.upload({ uploadId }),
     t,
     accept: ['.mmdb'],
     maxBytes: MAXMIND_MAX_BYTES,
@@ -58,36 +64,40 @@ function MaxMindUploadRow() {
       }),
       success: t('admin.settings.analytics.geoip.uploadSuccess'),
     },
+    onStartOver: () => fileInputRef.current?.click(),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: geoipStatusKey() }),
   })
 
   return (
-    <div className="flex items-center gap-3">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".mmdb"
-        hidden
-        aria-label={t('admin.settings.analytics.geoip.chooseFile')}
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          if (f) {
-            void upload(f)
-          }
-          e.target.value = ''
-        }}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={pending}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <UploadIcon data-icon="sm" />
-        {pending ? t('admin.settings.analytics.geoip.uploading') : t('admin.settings.analytics.geoip.upload')}
-      </Button>
-      <span className="text-sm text-muted-foreground">{t('admin.settings.analytics.geoip.uploadNote')}</span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".mmdb"
+          hidden
+          aria-label={t('admin.settings.analytics.geoip.chooseFile')}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) {
+              void upload(f)
+            }
+            e.target.value = ''
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={pending}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <UploadIcon data-icon="sm" />
+          {pending ? t('admin.settings.analytics.geoip.uploading') : t('admin.settings.analytics.geoip.upload')}
+        </Button>
+        <span className="text-sm text-muted-foreground">{t('admin.settings.analytics.geoip.uploadNote')}</span>
+      </div>
+      <UploadStatus {...status} density="inline" />
     </div>
   )
 }

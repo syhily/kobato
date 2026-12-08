@@ -12,12 +12,14 @@ import {
   setupTokenFingerprint,
   verifySetupToken,
 } from '@kobato/server/domains/auth/setup-token'
+import { peekRestoreJobPhase } from '@kobato/server/domains/backup/restore-machine'
 import { restoreSetupUploadedBackup, stageUploadedBackup } from '@kobato/server/domains/backup/upload-restore'
 import { refreshBlogSettings } from '@kobato/server/domains/settings/services/hydrate'
 import { findFirstAdmin } from '@kobato/server/domains/users/services/admin'
 import { authFlowOutputOf } from '@kobato/server/http/controllers/account/auth-shared'
 import { setupGuard, verifiedForLiveToken } from '@kobato/server/http/controllers/account/setup-shared'
 import { implementPublic, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { tryKeyedRateLimit } from '@kobato/server/infra/rate-limit'
@@ -103,20 +105,34 @@ const restoreImpl = implementPublic({ restore: accountSetupContract.restore })
   .use(setupGuard)
   .use(rateLimitByIp('setupRestore', { windowSeconds: 3600, maxAttempts: 5 }))
 
-const restore = restoreImpl.restore.handler(async ({ input, context }) => {
+const restore = restoreImpl.restore.handler(async ({ input, context, signal }) => {
+  const restorePhase = peekRestoreJobPhase().phase
+  if (restorePhase === 'draining' || restorePhase === 'restoring') {
+    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+  }
   const rawPassword = input.password?.trim() ?? ''
-  const staged = await stageUploadedBackup(input.file, {
-    allowAnalyticsOnly: false,
-    password: rawPassword === '' ? undefined : rawPassword,
-    parkEncrypted: false,
-  })
+  const { staged, fileName } = await claimStagedUpload(
+    context,
+    { id: input.uploadId, scope: 'account-setup', kind: 'setupBackup', ownerKey: context.session.id, signal },
+    async (claimed) => {
+      const file = await claimedFile(claimed)
+      return {
+        staged: await stageUploadedBackup(file, {
+          allowAnalyticsOnly: false,
+          password: rawPassword === '' ? undefined : rawPassword,
+          parkEncrypted: false,
+        }),
+        fileName: claimed.fileName,
+      }
+    },
+  )
   if ('encrypted' in staged) {
     throw new ActionFailure(400, descriptorFor('backup.error.passwordMissingUpload'))
   }
-  return restoreSetupUploadedBackup(staged, input.file.name, async (db) => {
+  return restoreSetupUploadedBackup(staged, fileName, async (db) => {
     const admin = await findFirstAdmin(db)
     if (!admin) {
-      log.warn('Setup restore completed without an admin row; audit skipped', { fileName: input.file.name })
+      log.warn('Setup restore completed without an admin row; audit skipped', { fileName })
       return
     }
     try {
@@ -129,7 +145,7 @@ const restore = restoreImpl.restore.handler(async ({ input, context }) => {
     recordAuditEvent({
       action: 'setup_restored',
       resourceType: 'backup',
-      resourceId: input.file.name,
+      resourceId: fileName,
       actorId: admin.id,
       actorRole: admin.role,
       ipAddress: context.clientAddress,

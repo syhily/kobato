@@ -3,15 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 const EXPECTED = new Map([
   ['/rpc/admin/backup/uploadRestoreDecrypt', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
-  ['/rpc/admin/branding/upload', { maxBytes: 2 * 1024 * 1024, messageKey: 'common.error.uploadTooLarge' }],
-  ['/rpc/admin/fonts/uploadCanvas', { maxBytes: 60 * 1024 * 1024, messageKey: 'common.error.uploadTooLarge' }],
-  [
-    '/rpc/admin/fonts/upload',
-    { maxBytes: 60 * 1024 * 1024, messageKey: 'fonts.error.packageTooLarge', formatMaxBytes: true },
-  ],
-  ['/rpc/admin/geoip/upload', { maxBytes: 100 * 1024 * 1024, messageKey: 'common.error.uploadTooLarge' }],
-  ['/rpc/admin/backup/uploadRestore', { maxBytes: 500 * 1024 * 1024, messageKey: 'backup.error.uploadTooLarge' }],
-  ['/rpc/account/setup/restore', { maxBytes: 500 * 1024 * 1024, messageKey: 'backup.error.uploadTooLarge' }],
+  ['/rpc/admin/branding/upload', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/fonts/uploadCanvas', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/fonts/upload', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/geoip/upload', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/backup/uploadRestore', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/admin/images/upload', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
+  ['/rpc/account/setup/restore', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
   ['/rpc/account/setup/uploads/create', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
   ['/rpc/admin/uploads/create', { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' }],
   ['/rpc/public/analytics/recordDeviceEnv', { maxBytes: 4 * 1024, messageKey: 'error.api.payloadTooLarge' }],

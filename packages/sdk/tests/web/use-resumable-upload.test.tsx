@@ -2,7 +2,7 @@ import type { UploadTicket } from '@kobato/sdk/browser/resumable-upload'
 import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 import type { UseResumableUploadResult } from '@kobato/sdk/browser/use-resumable-upload'
 
-import { createResumableUpload } from '@kobato/sdk/browser/resumable-upload'
+import { createResumableUpload, listPendingResumableUploads } from '@kobato/sdk/browser/resumable-upload'
 import { useResumableUpload } from '@kobato/sdk/browser/use-resumable-upload'
 import { renderHookValue } from '@kobato/sdk/tests/utils/hook'
 import {
@@ -284,6 +284,79 @@ describe('useResumableUpload', () => {
     expect(latest.current?.pending).toHaveLength(0)
   })
 
+  it('forwards onState and onCompleted through the controller, including after a completion retry', async () => {
+    const stack = new FakeHttpStack()
+    installTusFakes(stack)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(null, {
+            status: 200,
+            headers: {
+              'Upload-Offset': '10',
+              'Upload-Length': '10',
+              'Upload-Expires': new Date(Date.now() + HOUR_MS).toISOString(),
+            },
+          }),
+      ),
+    )
+    const phases: string[] = []
+    const completions: unknown[] = []
+    let completeCalls = 0
+
+    const latest: { current: UseResumableUploadResult<unknown> | null } = { current: null }
+    function Harness() {
+      latest.current = useResumableUpload({
+        scope: 'admin',
+        kind: 'image',
+        resumeKey: KEY,
+        intent: { target: 'og' },
+        create: async () => makeTicket('00000000-0000-4000-8000-000000000030'),
+        complete: async () => {
+          completeCalls += 1
+          if (completeCalls === 1) {
+            throw new Error('completion failed')
+          }
+          return 'completed'
+        },
+        onState: (state) => {
+          phases.push(state.phase)
+        },
+        onCompleted: (output) => {
+          completions.push(output)
+        },
+      })
+      return null
+    }
+    render(<Harness />)
+    await act(async () => {
+      await flush()
+    })
+
+    await act(async () => {
+      latest.current?.start(makeFile('photo.jpg', 10)).catch(() => undefined)
+      await flush()
+      stack.last?.respond({ status: 200, headers: headHeaders(0, 10) })
+      await flush()
+      stack.last?.respond({ status: 204, headers: headHeaders(10, 10) })
+      await flush()
+    })
+    expect(completeCalls).toBe(1)
+    expect(latest.current?.state?.phase).toBe('error')
+    expect(latest.current?.state?.error?.resumable).toBe(true)
+    expect(phases).toContain('error')
+
+    await act(async () => {
+      await latest.current?.retry()
+      await flush()
+    })
+    expect(completeCalls).toBe(2)
+    expect(completions).toEqual(['completed'])
+    expect(latest.current?.state?.phase).toBe('success')
+    expect(phases.at(-1)).toBe('success')
+  })
+
   it('re-reads pending when the resume key changes', async () => {
     const stack = new FakeHttpStack()
     installTusFakes(stack)
@@ -316,5 +389,72 @@ describe('useResumableUpload', () => {
     })
     expect(latest.current?.pending).toHaveLength(1)
     expect(latest.current?.pending[0]?.ticket.id).toBe('00000000-0000-4000-8000-000000000011')
+  })
+
+  it('leaves the active run out of pending once uploadId is known on a resumed upload', async () => {
+    const stack = new FakeHttpStack()
+    installTusFakes(stack)
+    const seeder = createResumableUpload({
+      scope: 'admin',
+      kind: 'image',
+      resume: { key: KEY, intent: { target: 'og' } },
+      create: async () => makeTicket('00000000-0000-4000-8000-000000000010'),
+      complete: async () => 'completed',
+    })
+    void seeder.start(makeFile('photo.jpg', 10))
+    await flush()
+
+    const latest: { current: UseResumableUploadResult<unknown> | null } = { current: null }
+    function Harness() {
+      latest.current = useResumableUpload(hookOptions())
+      return null
+    }
+    render(<Harness />)
+    await act(async () => {
+      await flush()
+    })
+    expect(latest.current?.pending).toHaveLength(1)
+
+    await act(async () => {
+      latest.current?.start(makeFile('photo.jpg', 10)).catch(() => undefined)
+      await flush()
+    })
+    expect(latest.current?.state?.uploadId).toBe('00000000-0000-4000-8000-000000000010')
+    expect(latest.current?.pending).toHaveLength(0)
+    expect(listPendingResumableUploads({ scope: 'admin', key: KEY })).toHaveLength(1)
+  })
+
+  it('keeps the record a live run created out of pending as uploadId changes', async () => {
+    const stack = new FakeHttpStack()
+    installTusFakes(stack)
+
+    const latest: { current: UseResumableUploadResult<unknown> | null } = { current: null }
+    function Harness() {
+      latest.current = useResumableUpload(hookOptions())
+      return null
+    }
+    render(<Harness />)
+    await act(async () => {
+      await flush()
+    })
+    expect(latest.current?.pending).toHaveLength(0)
+
+    await act(async () => {
+      latest.current?.start(makeFile('photo.jpg', 10)).catch(() => undefined)
+      await flush()
+    })
+    expect(latest.current?.state?.uploadId).toBe('00000000-0000-4000-8000-000000000020')
+    expect(listPendingResumableUploads({ scope: 'admin', key: KEY })).toHaveLength(1)
+    expect(latest.current?.pending).toHaveLength(0)
+
+    await act(async () => {
+      stack.last?.respond({ status: 200, headers: headHeaders(0, 10) })
+      await flush()
+      stack.last?.respond({ status: 204, headers: headHeaders(10, 10) })
+      await flush()
+    })
+    expect(latest.current?.state?.phase).toBe('success')
+    expect(latest.current?.pending).toHaveLength(0)
+    expect(listPendingResumableUploads({ scope: 'admin', key: KEY })).toHaveLength(0)
   })
 })

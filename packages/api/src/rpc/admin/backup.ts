@@ -1,4 +1,3 @@
-import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import {
   adminBackupCreateInput,
   adminBackupCreateOutputDto,
@@ -53,7 +52,7 @@ export const adminBackupContract = {
     { method: 'POST', path: '/admin/backup/upload-restore' },
     {
       requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: BACKUP_FILE_MAX_BYTES, messageKey: 'backup.error.uploadTooLarge' },
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
     },
   )
     .input(adminBackupUploadRestoreInput)

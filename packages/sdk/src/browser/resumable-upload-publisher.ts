@@ -19,6 +19,7 @@ export interface UploadState {
   retryAt: number | null
   bytesPerSecond: number | null
   reloadResumable: boolean
+  uploadId: string | null
   error: { message: string; status: number | null; resumable: boolean; authRequired: boolean } | null
 }
 
@@ -32,6 +33,7 @@ interface UploadStateDraft {
   attempt: number
   retryAt: number | null
   reloadResumable: boolean
+  uploadId: string | null
   error: UploadError | null
   bytesComplete: boolean
 }
@@ -105,6 +107,7 @@ export function createUploadStatePublisher(options: {
     attempt: 0,
     retryAt: null,
     reloadResumable: false,
+    uploadId: null,
     error: null,
     bytesComplete: false,
   }
@@ -120,6 +123,7 @@ export function createUploadStatePublisher(options: {
     retryAt: null,
     bytesPerSecond: null,
     reloadResumable: false,
+    uploadId: null,
     error: null,
   }
 
@@ -136,6 +140,7 @@ export function createUploadStatePublisher(options: {
       retryAt: draft.retryAt,
       bytesPerSecond: speed.speed(),
       reloadResumable: draft.reloadResumable,
+      uploadId: draft.uploadId,
       error: draft.error,
     }
   }

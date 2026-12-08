@@ -1,4 +1,4 @@
-import { binaryOutput, fileSchema } from '@kobato/api/contracts/primitives'
+import { binaryOutput } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 export type UploadRestoreResponse = { accepted: true } | { encrypted: true; token: string }
@@ -90,7 +90,7 @@ export type AdminBackupUploadRestoreDecryptInput = z.output<typeof adminBackupUp
 export const adminBackupUploadRestoreDecryptOutputDto = z.object({ accepted: z.boolean() })
 export type AdminBackupUploadRestoreDecryptOutput = z.output<typeof adminBackupUploadRestoreDecryptOutputDto>
 
-export const adminBackupUploadRestoreInput = z.object({ file: fileSchema })
+export const adminBackupUploadRestoreInput = z.object({ uploadId: z.uuid() })
 export type AdminBackupUploadRestoreInput = z.output<typeof adminBackupUploadRestoreInput>
 
 export const adminBackupUploadRestoreOutputDto = z.union([

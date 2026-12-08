@@ -1,5 +1,6 @@
 import type { AdminImageDto, UploadKind } from '@kobato/api/contracts/admin/images'
 
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { formatBytes } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { type I18nValue, useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -28,6 +29,8 @@ import {
 } from '@/ui/design/components/dialog'
 import { Input } from '@/ui/design/components/input'
 import { Label } from '@/ui/design/components/label'
+import { UploadStatus } from '@/ui/design/components/upload-status'
+import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 const ImageEditorCanvas = lazy(() =>
   import('@/ui/design/components/image-edit/ImageEditorCanvas').then((m) => ({
     default: m.ImageEditorCanvas,
@@ -44,6 +47,28 @@ export interface UploadImageDialogProps {
 
 const LOCKED_ASPECT: LockedAspect = { width: 1280, height: 425 }
 
+function metadataFor(kind: UploadKind, note: string | undefined) {
+  switch (kind.kind) {
+    case 'category':
+      return { kind: 'category' as const, slug: kind.slug, ...(note === undefined ? {} : { note }) }
+    case 'friend':
+      return { kind: 'friend' as const, host: kind.host, ...(note === undefined ? {} : { note }) }
+    case 'generic':
+      return { kind: 'generic' as const, ...(note === undefined ? {} : { note }) }
+  }
+}
+
+function resumeKeyFor(kind: UploadKind): string {
+  switch (kind.kind) {
+    case 'category':
+      return `image:category:${kind.slug}`
+    case 'friend':
+      return `image:friend:${kind.host}`
+    case 'generic':
+      return 'image:generic'
+  }
+}
+
 export function UploadImageDialog({ open, kind, onClose, onUploaded, initialFile }: UploadImageDialogProps) {
   const { locale, t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -59,6 +84,33 @@ export function UploadImageDialog({ open, kind, onClose, onUploaded, initialFile
   const encoderRef = useRef<(() => Promise<{ blob: Blob; width: number; height: number }>) | null>(null)
   const [isPending, setIsPending] = useState(false)
   const [lastOpen, setLastOpen] = useState<{ open: boolean; initialFile: File | undefined } | null>(null)
+
+  const trimmedNote = note.trim()
+  const metadataFields: Record<string, string> = {}
+  if (kind.kind === 'category') {
+    metadataFields.slug = kind.slug
+  }
+  if (kind.kind === 'friend') {
+    metadataFields.host = kind.host
+  }
+  if (trimmedNote !== '') {
+    metadataFields.note = trimmedNote
+  }
+
+  const { upload, status } = useFileUpload({
+    kind: 'image',
+    resumeKey: resumeKeyFor(kind),
+    create: (file, fields, signal) =>
+      orpc.admin.uploads.create(
+        { kind: 'image', metadata: metadataFor(kind, fields.note), file: uploadFileFacts(file) },
+        { signal },
+      ),
+    complete: (uploadId) => orpc.admin.images.upload({ uploadId }),
+    t,
+    fields: metadataFields,
+    onStartOver: () => fileInputRef.current?.click(),
+    onSuccess: (body) => onUploaded(body.image),
+  })
   if (lastOpen === null || lastOpen.open !== open || lastOpen.initialFile !== initialFile) {
     setLastOpen({ open, initialFile })
     if (open) {
@@ -134,28 +186,17 @@ export function UploadImageDialog({ open, kind, onClose, onUploaded, initialFile
     setIsPending(true)
     try {
       const encoded = await encoderRef.current()
-      const trimmedNote = note.trim()
-      const metadata =
-        kind.kind === 'category'
-          ? {
-              kind: 'category' as const,
-              slug: kind.slug,
-              ...(trimmedNote !== '' ? { note: trimmedNote } : {}),
-            }
-          : kind.kind === 'friend'
-            ? {
-                kind: 'friend' as const,
-                host: kind.host,
-                ...(trimmedNote !== '' ? { note: trimmedNote } : {}),
-              }
-            : { kind: 'generic' as const, ...(trimmedNote !== '' ? { note: trimmedNote } : {}) }
-      const data = await orpc.admin.images.upload({ file: encoded.blob, metadata })
-      onUploaded(data.image)
+      const uploadFile = new File([encoded.blob], file.name, {
+        type: encoded.blob.type,
+        lastModified: file.lastModified,
+      })
+      await upload(uploadFile)
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : t('admin.toast.uploadFailed'))
+    } finally {
+      setIsPending(false)
     }
-    setIsPending(false)
-  }, [file, kind, note, onUploaded, t])
+  }, [file, t, upload])
 
   const onSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault()
@@ -296,6 +337,7 @@ export function UploadImageDialog({ open, kind, onClose, onUploaded, initialFile
               </>
             )}
             {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
+            <UploadStatus {...status} density="dialog" />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={isPending}>

@@ -446,4 +446,14 @@ describe('account contracts schema sanity (spot checks)', () => {
       setupUploadCreateInput.safeParse({ kind: 'setupBackup', file: { ...file, fileName: 'a'.repeat(256) } }).success,
     ).toBe(false)
   })
+
+  it('takes a UUID uploadId plus an optional passphrase for the setup restore', () => {
+    const uploadId = '550e8400-e29b-41d4-a716-446655440000'
+    expect(setupRestoreInput.safeParse({ uploadId }).success).toBe(true)
+    expect(setupRestoreInput.safeParse({ uploadId, password: 'open-sesame' }).success).toBe(true)
+    expect(setupRestoreInput.safeParse({ uploadId, password: '' }).success).toBe(true)
+    expect(setupRestoreInput.safeParse({ uploadId: 'not-a-uuid' }).success).toBe(false)
+    expect(setupRestoreInput.safeParse({ file: new Blob(['x']) }).success).toBe(false)
+    expect(setupRestoreInput.safeParse({ uploadId, password: 'x'.repeat(513) }).success).toBe(false)
+  })
 })

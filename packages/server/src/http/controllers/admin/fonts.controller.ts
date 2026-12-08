@@ -6,8 +6,10 @@ import { deleteFont, setFontSlot } from '@kobato/server/domains/fonts/services/m
 import { listFonts, toAdminFontDto } from '@kobato/server/domains/fonts/services/read'
 import { uploadFont } from '@kobato/server/domains/fonts/services/upload'
 import { implementAdmin } from '@kobato/server/http/orpc-base'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { getLogger } from '@kobato/server/infra/logger'
 import { resetCanvasFont, resetFontCache } from '@kobato/server/render/canvas-fonts'
+import { readFile } from 'node:fs/promises'
 
 const log = getLogger('fonts.controller')
 
@@ -37,13 +39,20 @@ const setSlot = impl.setSlot.handler(async ({ input, context }) => {
   return undefined
 })
 
-const upload = impl.upload.handler(async ({ input, context }) => {
-  const buffer = new Uint8Array(await input.file.arrayBuffer())
-  const font = await uploadFont(context.db, {
-    buffer,
-    sourceName: input.file.name || 'font.ttf',
-    familyName: input.familyName,
-  })
+const upload = impl.upload.handler(async ({ input, context, signal }) => {
+  const { buffer, font } = await claimStagedUpload(
+    context,
+    { id: input.uploadId, scope: 'admin', kind: 'font', ownerKey: context.viewer.id, signal },
+    async (claimed) => {
+      const source = await readFile(claimed.path)
+      const font = await uploadFont(context.db, {
+        buffer: source,
+        sourceName: claimed.fileName || 'font.ttf',
+        familyName: claimed.payload.familyName,
+      })
+      return { buffer: source, font }
+    },
+  )
   recordAuditEventFromContext(context, {
     action: 'font_uploaded',
     resourceType: 'font',
@@ -54,17 +63,21 @@ const upload = impl.upload.handler(async ({ input, context }) => {
   return { font }
 })
 
-const uploadCanvas = impl.uploadCanvas.handler(async ({ input, context }) => {
-  const result = await uploadCanvasFont(input.file, input.slot)
+const uploadCanvas = impl.uploadCanvas.handler(async ({ input, context, signal }) => {
+  const result = await claimStagedUpload(
+    context,
+    { id: input.uploadId, scope: 'admin', kind: 'canvasFont', ownerKey: context.viewer.id, signal },
+    (claimed) => uploadCanvasFont({ path: claimed.path, fileName: claimed.fileName, slot: claimed.payload.slot }),
+  )
   resetFontCache()
-  resetCanvasFont(input.slot)
+  resetCanvasFont(result.slot)
   recordAuditEventFromContext(context, {
     action: 'font_uploaded',
     resourceType: 'font',
-    resourceId: input.slot,
+    resourceId: result.slot,
     details: { size: result.size, contentType: result.contentType },
   })
-  log.info('Canvas font uploaded', { slot: input.slot, size: result.size, dest: result.destination })
+  log.info('Canvas font uploaded', { slot: result.slot, size: result.size, dest: result.destination })
   return { slot: result.slot, size: result.size }
 })
 

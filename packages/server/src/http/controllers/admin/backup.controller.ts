@@ -1,6 +1,10 @@
 import { adminBackupContract } from '@kobato/api/rpc/admin/backup'
 import { recordAuditEventFromContext } from '@kobato/server/domains/audit/services/record'
-import { consumeRestoreJobReport, withRestoreClaim } from '@kobato/server/domains/backup/restore-machine'
+import {
+  consumeRestoreJobReport,
+  peekRestoreJobPhase,
+  withRestoreClaim,
+} from '@kobato/server/domains/backup/restore-machine'
 import {
   beginStagingProgress,
   endStagingProgress,
@@ -28,6 +32,7 @@ import {
   startRestoreFromStaged,
 } from '@kobato/server/domains/backup/upload-restore'
 import { implementAdmin, rateLimitByIp } from '@kobato/server/http/orpc-base'
+import { claimedFile, claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
 import { getLogger } from '@kobato/server/infra/logger'
 import { nodeStreamToWeb } from '@kobato/server/infra/node-streams'
@@ -176,17 +181,28 @@ const uploadRestoreDecrypt = decryptImpl.uploadRestoreDecrypt.handler(async ({ i
   })
 })
 
-const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context }) => {
-  const staged = await stageUploadedBackup(input.file, { allowAnalyticsOnly: true })
+const uploadRestore = uploadImpl.uploadRestore.handler(async ({ input, context, signal }) => {
+  const restorePhase = peekRestoreJobPhase().phase
+  if (restorePhase === 'draining' || restorePhase === 'restoring') {
+    throw new ActionFailure(409, descriptorFor('backup.error.restoreRunning'))
+  }
+  const { staged, fileName } = await claimStagedUpload(
+    context,
+    { id: input.uploadId, scope: 'admin', kind: 'backup', ownerKey: context.viewer.id, signal },
+    async (claimed) => {
+      const file = await claimedFile(claimed)
+      return { staged: await stageUploadedBackup(file, { allowAnalyticsOnly: true }), fileName: claimed.fileName }
+    },
+  )
   if ('encrypted' in staged) {
     return staged
   }
-  const outcome = await startRestoreFromStaged(staged, input.file.name, {
-    afterReopen: (_db, fileName) => {
+  const outcome = await startRestoreFromStaged(staged, fileName, {
+    afterReopen: (_db, restoredFileName) => {
       recordAuditEventFromContext(context, {
         action: 'backup_restored',
         resourceType: 'backup',
-        resourceId: fileName,
+        resourceId: restoredFileName,
       })
     },
   })

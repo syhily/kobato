@@ -1,6 +1,6 @@
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { ActionFailure, descriptorFor } from '@kobato/server/infra/http/errors'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 export interface CanvasFontUploadResult {
@@ -10,20 +10,25 @@ export interface CanvasFontUploadResult {
   destination: string
 }
 
-export async function uploadCanvasFont(file: File, slot: 'og' | 'calendar'): Promise<CanvasFontUploadResult> {
-  const lower = file.name.toLowerCase()
+export async function uploadCanvasFont(input: {
+  path: string
+  fileName: string
+  slot: 'og' | 'calendar'
+}): Promise<CanvasFontUploadResult> {
+  const lower = input.fileName.toLowerCase()
   const contentType = lower.endsWith('.ttf') ? 'font/ttf' : lower.endsWith('.otf') ? 'font/otf' : null
   if (contentType === null) {
     throw new ActionFailure(400, descriptorFor('fonts.error.wrongFormat'))
   }
-  const buffer = Buffer.from(await file.arrayBuffer())
-  if (buffer.length === 0) {
+  const info = await stat(input.path)
+  const size = info.size
+  if (size === 0) {
     throw new ActionFailure(400, descriptorFor('common.error.uploadEmpty'))
   }
 
   await mkdir(FONT_DIR, { recursive: true })
   const extension = contentType === 'font/otf' ? 'otf' : 'ttf'
-  const destination = path.join(FONT_DIR, `${slot}.${extension}`)
-  await writeFile(destination, buffer)
-  return { slot, size: buffer.length, contentType, destination }
+  const destination = path.join(FONT_DIR, `${input.slot}.${extension}`)
+  await copyFile(input.path, destination)
+  return { slot: input.slot, size, contentType, destination }
 }

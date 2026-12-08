@@ -43,6 +43,7 @@ export interface ResumableUploadOptions<TOutput> {
   complete: (id: string) => Promise<TOutput>
   fallbackErrorMessage?: string
   onState?: (state: UploadState) => void
+  onCompleted?: (output: TOutput) => void
 }
 
 export interface ResumableUpload<TOutput> {
@@ -79,6 +80,7 @@ interface ControllerSnapshot<TOutput> {
   complete: (id: string) => Promise<TOutput>
   fallbackErrorMessage: string
   store: ResumableUploadStore
+  onCompleted: ((output: TOutput) => void) | null
 }
 
 interface UploadRun<TOutput> {
@@ -569,6 +571,7 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       emit(true)
       current.resolve(output)
       syncOnlineListener()
+      current.snapshot.onCompleted?.(output)
     } catch (error) {
       if (isStaleRun(current, runGeneration)) {
         return
@@ -668,7 +671,8 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
         current.ticket = record.ticket
       }
       draft.reloadResumable = current.store.durable
-      emit(false)
+      draft.uploadId = current.ticket.id
+      emit(true)
       if (isStaleRun(current, runGeneration)) {
         return
       }
@@ -729,6 +733,37 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
     }
   }
 
+  function beginCreateRetry(current: UploadRun<TOutput>): void {
+    const file = current.file
+    if (file === null) {
+      return
+    }
+    generation += 1
+    clearWatchdogs()
+    current.generation = generation
+    current.status = 'active'
+    current.fingerprint = ''
+    current.ticket = null
+    current.record = null
+    current.completionOnly = false
+    current.acknowledgedOffset = 0
+    current.ackOffsetAtLastRestart = 0
+    current.restartsWithoutAck = 0
+    draft.sentBytes = 0
+    draft.attempt = 0
+    draft.retryAt = null
+    draft.bytesComplete = false
+    draft.reloadResumable = false
+    draft.uploadId = null
+    draft.error = null
+    draft.phase = 'preparing'
+    speed.reset()
+    inflight = null
+    emit(true)
+    syncOnlineListener()
+    void beginRun(current, file, generation)
+  }
+
   function beginCompletionRetry(current: UploadRun<TOutput>): void {
     generation += 1
     clearWatchdogs()
@@ -770,6 +805,7 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       complete: options.complete,
       fallbackErrorMessage: options.fallbackErrorMessage ?? DEFAULT_FALLBACK_ERROR_MESSAGE,
       store: options.store ?? defaultUploadStore(),
+      onCompleted: options.onCompleted ?? null,
     }
     const store = snapshot.store
     draft.phase = 'preparing'
@@ -781,6 +817,7 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
     draft.error = null
     draft.bytesComplete = false
     draft.reloadResumable = false
+    draft.uploadId = null
     speed.reset()
     inflight = null
     const abortController = new AbortController()
@@ -855,6 +892,10 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       }
       if (current.upload !== null) {
         beginByteResume(current)
+        return Promise.resolve()
+      }
+      if (current.file !== null) {
+        beginCreateRetry(current)
         return Promise.resolve()
       }
     }

@@ -1,17 +1,18 @@
 import type { BackupFileDto } from '@kobato/api/contracts/admin/backup'
 import type { BackupLoaderShape } from '@kobato/api/floor/settings/sections/backup'
+import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 
 import { apiErrorDescriptorKey } from '@kobato/api/client/error'
 import { orpc } from '@kobato/sdk/browser/client'
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { onMutationError, onMutationSuccess, toastApiError } from '@kobato/sdk/document/toast-api-error'
-import { useDocumentCsrfToken } from '@kobato/sdk/document/use-document-csrf-token'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/ui/design/components/button'
+import { UploadStatus } from '@/ui/design/components/upload-status'
 import { BackupEncryptionCard } from '@/ui/settings/backup/BackupEncryptionCard'
 import { BackupFileList } from '@/ui/settings/backup/BackupFileList'
 import { BackupPasswordDialog } from '@/ui/settings/backup/BackupPasswordDialog'
@@ -44,15 +45,13 @@ export function BackupView({ backup, timeZone }: BackupViewProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const pollAbortRef = useRef<AbortController | null>(null)
 
-  const csrfToken = useDocumentCsrfToken()
-
   const [backupFiles, setBackupFiles] = useState<BackupFileDto[] | undefined>(undefined)
   const [nextToken, setNextToken] = useState<string | undefined>()
   const [isLoadingMore, setIsLoadingMore] = useState(false)
 
   const { data: statusData, isPending: statusLoading } = useQuery(orpcQuery.admin.backup.status.queryOptions())
 
-  const uploadRestore = useBackupUploadRestore({ csrfToken })
+  const uploadRestore = useBackupUploadRestore()
 
   const loadPage = useCallback(
     async (limit: number, token?: string) => {
@@ -287,6 +286,19 @@ export function BackupView({ backup, timeZone }: BackupViewProps) {
               current={uploadRestore.state.step}
               percent={uploadRestore.state.percent}
               hasDecrypt={uploadRestore.state.hasDecrypt}
+              upload={{
+                state: uploadRestore.uploadState,
+                pending: uploadRestore.pendingUploads,
+                actions: uploadRestore.uploadActions,
+              }}
+            />
+          )}
+          {uploadBusy ? null : (
+            <UploadStatus
+              actions={{ discard: (record: StoredUploadRecord) => void uploadRestore.discard(record) }}
+              density="inline"
+              pending={uploadRestore.pendingUploads}
+              state={null}
             />
           )}
         </div>

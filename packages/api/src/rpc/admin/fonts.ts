@@ -1,6 +1,4 @@
 import {
-  CANVAS_FONT_MAX_BYTES,
-  FONT_MAX_BYTES,
   adminCanvasFontUploadInput,
   adminCanvasFontUploadOutputDto,
   adminFontDeleteInput,
@@ -28,11 +26,7 @@ export const adminFontsContract = {
     { method: 'POST', path: '/admin/fonts/package/upload' },
     {
       requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: {
-        maxBytes: FONT_MAX_BYTES,
-        messageKey: 'fonts.error.packageTooLarge',
-        formatMaxBytes: true,
-      },
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
     },
   )
     .input(adminFontUploadInput)
@@ -41,7 +35,7 @@ export const adminFontsContract = {
     { method: 'POST', path: '/admin/fonts/upload' },
     {
       requestTimeoutMs: 30 * 60_000,
-      requestBodyLimit: { maxBytes: CANVAS_FONT_MAX_BYTES, messageKey: 'common.error.uploadTooLarge' },
+      requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' },
     },
   )
     .input(adminCanvasFontUploadInput)

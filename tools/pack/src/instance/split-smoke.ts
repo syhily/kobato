@@ -21,6 +21,7 @@ import { runSeededPostPhase } from '@kobato/pack/instance/split-smoke-seeded-pos
 import { runStoragePhase } from '@kobato/pack/instance/split-smoke-storage'
 import { runSyndicationPhase } from '@kobato/pack/instance/split-smoke-syndication'
 import { runUninstalledPhase } from '@kobato/pack/instance/split-smoke-uninstalled'
+import { runUploadsPhase } from '@kobato/pack/instance/split-smoke-uploads'
 import { runWorkspaceShellPhase } from '@kobato/pack/instance/split-smoke-workspace-shell'
 import { makeTempDirs, smokeDatabases } from '@kobato/pack/instance/temp'
 import { REPO_ROOT } from '@kobato/test/repo-root'
@@ -45,6 +46,7 @@ const PHASES: readonly SmokePhase[] = [
   { name: 'workspace shell', run: runWorkspaceShellPhase },
   { name: 'documents', run: runDocumentsPhase },
   { name: 'seeded post', run: runSeededPostPhase },
+  { name: 'resumable uploads', run: runUploadsPhase },
   { name: 'inbound protocols', run: runInboundPhase },
   { name: 'syndication', run: runSyndicationPhase },
   { name: 'images', run: runImagesPhase },

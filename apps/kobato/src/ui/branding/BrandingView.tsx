@@ -1,5 +1,6 @@
 import type { AssetsLoaderShape, BrandingSlotStatus } from '@kobato/api/floor/settings/sections/assets'
 
+import { uploadFileFacts } from '@kobato/api/contracts/primitives'
 import { formatNumber } from '@kobato/api/floor/settings/format'
 import { orpc } from '@kobato/sdk/browser/client'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
@@ -12,6 +13,7 @@ import { type SlotGroup, type SlotMeta, SLOT_GROUPS } from '@/ui/branding/brandi
 import { Button } from '@/ui/design/components/button'
 import { Card, CardContent } from '@/ui/design/components/card'
 import { AdminListPage } from '@/ui/design/components/list/AdminListPage'
+import { UploadStatus } from '@/ui/design/components/upload-status'
 import { cn } from '@/ui/design/lib/cn'
 import { useFileUpload } from '@/ui/design/lib/use-file-upload'
 
@@ -62,8 +64,16 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
   const configured = status.etag !== ''
   const previewUrl = configured ? `${meta.publicPath}?v=${status.etag}` : meta.publicPath
 
-  const { upload, pending } = useFileUpload({
-    submit: (file) => orpc.admin.branding.upload({ file, slot: meta.slot }),
+  const {
+    upload,
+    pending,
+    status: uploadStatus,
+  } = useFileUpload({
+    kind: 'branding',
+    resumeKey: `branding:${meta.slot}`,
+    create: (file, fields, signal) =>
+      orpc.admin.uploads.create({ kind: 'branding', slot: fields.slot, file: uploadFileFacts(file) }, { signal }),
+    complete: (uploadId) => orpc.admin.branding.upload({ uploadId }),
     t,
     fields: { slot: meta.slot },
     accept: [meta.accept],
@@ -96,6 +106,7 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
       }),
       success: t('admin.branding.uploaded', { label: t(meta.labelId) }),
     },
+    onStartOver: () => fileInputRef.current?.click(),
     onSuccess: () => revalidator.revalidate(),
   })
 
@@ -112,61 +123,64 @@ function SlotRow({ meta, status }: { meta: SlotMeta; status: BrandingSlotStatus 
   }, [meta, revalidator, t])
 
   return (
-    <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start">
-      <div
-        className={cn(
-          'flex shrink-0 items-center justify-center rounded border p-2 sm:size-24',
-          meta.darkPreview ? 'border-line-muted bg-surface-secondary' : 'bg-muted/40',
-        )}
-      >
-        <img src={previewUrl} alt={t(meta.labelId)} loading="lazy" className="max-h-20 max-w-full object-contain" />
-      </div>
-
-      <div className="flex flex-1 flex-col gap-1.5">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="text-sm font-semibold">{t(meta.labelId)}</h3>
-          <code className="text-xs text-muted-foreground">{meta.publicPath}</code>
-          <span className={cn('text-xs', configured ? 'text-status-success-fg' : 'text-muted-foreground')}>
-            {configured ? t('admin.branding.customized') : t('admin.branding.default')}
-          </span>
-        </div>
-        <p className="text-sm text-foreground/90">{t(meta.purposeId)}</p>
-        <p className="text-xs text-muted-foreground">{t(meta.specId)}</p>
-      </div>
-
-      <div className="flex shrink-0 flex-col items-stretch gap-2 sm:w-44">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={meta.accept}
-          aria-label={t('admin.branding.chooseAria', { label: t(meta.labelId) })}
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            if (f) {
-              void upload(f)
-            }
-            e.target.value = ''
-          }}
-        />
-        <Button
-          type="button"
-          variant="default"
-          disabled={pending || clearing}
-          onClick={() => fileInputRef.current?.click()}
+    <div className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div
+          className={cn(
+            'flex shrink-0 items-center justify-center rounded border p-2 sm:size-24',
+            meta.darkPreview ? 'border-line-muted bg-surface-secondary' : 'bg-muted/40',
+          )}
         >
-          {pending
-            ? t('admin.shared.upload.uploading')
-            : configured
-              ? t('admin.branding.replace')
-              : t('admin.shared.upload.submit')}
-        </Button>
-        {configured ? (
-          <Button type="button" variant="outline" disabled={pending || clearing} onClick={() => void handleClear()}>
-            {clearing ? t('admin.branding.clearing') : t('admin.branding.clear')}
+          <img src={previewUrl} alt={t(meta.labelId)} loading="lazy" className="max-h-20 max-w-full object-contain" />
+        </div>
+
+        <div className="flex flex-1 flex-col gap-1.5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="text-sm font-semibold">{t(meta.labelId)}</h3>
+            <code className="text-xs text-muted-foreground">{meta.publicPath}</code>
+            <span className={cn('text-xs', configured ? 'text-status-success-fg' : 'text-muted-foreground')}>
+              {configured ? t('admin.branding.customized') : t('admin.branding.default')}
+            </span>
+          </div>
+          <p className="text-sm text-foreground/90">{t(meta.purposeId)}</p>
+          <p className="text-xs text-muted-foreground">{t(meta.specId)}</p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-stretch gap-2 sm:w-44">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={meta.accept}
+            aria-label={t('admin.branding.chooseAria', { label: t(meta.labelId) })}
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) {
+                void upload(f)
+              }
+              e.target.value = ''
+            }}
+          />
+          <Button
+            type="button"
+            variant="default"
+            disabled={pending || clearing}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {pending
+              ? t('admin.shared.upload.uploading')
+              : configured
+                ? t('admin.branding.replace')
+                : t('admin.shared.upload.submit')}
           </Button>
-        ) : null}
+          {configured ? (
+            <Button type="button" variant="outline" disabled={pending || clearing} onClick={() => void handleClear()}>
+              {clearing ? t('admin.branding.clearing') : t('admin.branding.clear')}
+            </Button>
+          ) : null}
+        </div>
       </div>
+      <UploadStatus {...uploadStatus} density="inline" />
     </div>
   )
 }

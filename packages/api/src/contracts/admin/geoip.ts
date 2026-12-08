@@ -1,4 +1,3 @@
-import { fileSchema } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 export const MAXMIND_MAX_BYTES = 100 * 1024 * 1024
@@ -24,7 +23,7 @@ export const adminGeoipUpdateOutputDto = z.object({
 })
 export type AdminGeoipUpdateOutput = z.output<typeof adminGeoipUpdateOutputDto>
 
-export const adminGeoipUploadInput = z.object({ file: fileSchema })
+export const adminGeoipUploadInput = z.object({ uploadId: z.uuid() })
 export type AdminGeoipUploadInput = z.output<typeof adminGeoipUploadInput>
 
 export const adminGeoipUploadOutputDto = z.object({ size: z.int().nonnegative() })

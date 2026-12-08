@@ -1,4 +1,4 @@
-import { fileSchema, isoDateTime } from '@kobato/api/contracts/primitives'
+import { isoDateTime } from '@kobato/api/contracts/primitives'
 import z from 'zod'
 
 export const FONT_MAX_BYTES = 60 * 1024 * 1024
@@ -44,13 +44,13 @@ export type AdminFontDeleteOutput = z.output<typeof adminFontDeleteOutputDto>
 export const adminFontSetSlotOutputDto = z.object({}).optional()
 export type AdminFontSetSlotOutput = z.output<typeof adminFontSetSlotOutputDto>
 
-export const adminFontUploadInput = z.object({ file: fileSchema, familyName: z.string().trim().min(1).max(100) })
+export const adminFontUploadInput = z.object({ uploadId: z.uuid() })
 export type AdminFontUploadInput = z.output<typeof adminFontUploadInput>
 
 export const adminFontUploadOutputDto = z.object({ font: adminFontDto })
 export type AdminFontUploadOutput = z.output<typeof adminFontUploadOutputDto>
 
-export const adminCanvasFontUploadInput = z.object({ file: fileSchema, slot: z.enum(['og', 'calendar']) })
+export const adminCanvasFontUploadInput = z.object({ uploadId: z.uuid() })
 export type AdminCanvasFontUploadInput = z.output<typeof adminCanvasFontUploadInput>
 
 export const adminCanvasFontUploadOutputDto = z.object({

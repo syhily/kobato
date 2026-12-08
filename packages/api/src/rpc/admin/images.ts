@@ -20,7 +20,10 @@ export const adminImagesContract = {
   recalculateThumbhash: defineProcedure({ method: 'POST', path: '/admin/images/recalculate-thumbhash' })
     .input(adminImageIdInput)
     .output(adminImageMutationOutputDto),
-  upload: defineProcedure({ method: 'POST', path: '/admin/images/upload' })
+  upload: defineProcedure(
+    { method: 'POST', path: '/admin/images/upload' },
+    { requestBodyLimit: { maxBytes: 64 * 1024, messageKey: 'error.api.payloadTooLarge' } },
+  )
     .input(adminImageUploadInput)
     .output(adminImageMutationOutputDto),
 }

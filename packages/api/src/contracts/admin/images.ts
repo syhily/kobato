@@ -43,11 +43,7 @@ export type AdminImageIdInput = z.output<typeof adminImageIdInput>
 export const adminImageNoteInput = z.object({ id: z.string().trim().min(1), note: z.string().trim().nullish() })
 export type AdminImageNoteInput = z.output<typeof adminImageNoteInput>
 
-export const adminImageUploadInput = z.object({
-  // oxlint-disable-next-line zod/no-dynamic-schema-value -- Blob is a platform global, not an import
-  file: z.instanceof(Blob),
-  metadata: uploadImageMetadataSchema,
-})
+export const adminImageUploadInput = z.object({ uploadId: z.uuid() })
 export type AdminImageUploadInput = z.output<typeof adminImageUploadInput>
 
 export const adminImageDto = z.object({
