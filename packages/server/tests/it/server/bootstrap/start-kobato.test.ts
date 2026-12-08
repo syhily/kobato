@@ -1,3 +1,6 @@
+import type { ServerType } from '@hono/node-server'
+
+import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { sqliteOf } from '@kobato/db/sqlite/database'
 import { deleteOneTimeToken } from '@kobato/db/sqlite/operations/identity/otp'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -75,6 +78,23 @@ describe('bootstrap/start-kobato — the BOOT_STEPS table', () => {
 })
 
 describe('bootstrap/start-kobato over the real engine', () => {
+  it('loads the content render warm-up before the listener is created', async () => {
+    const warmup = await import('@kobato/server/domains/content/render-warmup')
+    const kobatoApp = await import('@kobato/server/http/kobato-app')
+    const wireWarmupSpy = vi.spyOn(warmup, 'wireContentRenderWarmup')
+    const listenKobatoSpy = vi.spyOn(kobatoApp, 'listenKobato').mockImplementation(() => unsafeCast<ServerType>({}))
+    try {
+      await startKobato({ listener: { mode: 'bind' } })
+
+      expect(wireWarmupSpy).toHaveBeenCalledTimes(1)
+      expect(listenKobatoSpy).toHaveBeenCalledTimes(1)
+      expect(wireWarmupSpy.mock.invocationCallOrder[0]).toBeLessThan(listenKobatoSpy.mock.invocationCallOrder[0])
+    } finally {
+      listenKobatoSpy.mockRestore()
+      wireWarmupSpy.mockRestore()
+    }
+  })
+
   it('runs every BOOT_STEPS entry in order on a cold boot and starts the server', async () => {
     const executed = await runBootSteps(BOOT_STEPS, { db: getTestDb() })
     expect(executed).toEqual(BOOT_STEPS.map((step) => step.name))
