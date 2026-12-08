@@ -4,7 +4,7 @@ import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 import { commonErrorStatus } from '@kobato/api/client/rpc-serialization'
 import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
 import { ORPCError, ResponseError } from '@orpc/client'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 type WebmentionOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
@@ -47,7 +47,7 @@ export function createWebmentionReceive<E extends BlankEnv = BlankEnv>(
   options: WebmentionOptions,
 ): MiddlewareHandler<E> {
   const log = options.getLogger('webmention.receive')
-  return createMiddleware<E>(async (c, next) => {
+  return defineMiddleware<E>(async (c, next) => {
     if (c.req.method !== 'POST' || c.req.path !== '/webmention') {
       return next()
     }

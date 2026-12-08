@@ -5,7 +5,7 @@ import { isTraceActive, runInSpan, startSpan } from '@kobato/server/infra/trace/
 import { addHttpServerActive, recordHttpServer } from '@kobato/server/infra/trace/metrics'
 import { takeRoutePattern } from '@kobato/server/infra/trace/route-registry'
 import { isSelfTelemetryPath } from '@kobato/server/infra/trace/self-telemetry-paths'
-import { routePath } from 'hono/route'
+import { matchedRoutes } from 'hono/route'
 
 const REACT_ROUTER_ROUTE = 'react_router'
 
@@ -13,13 +13,26 @@ function isCatchAllRoute(path: string): boolean {
   return path === '' || path === '*' || path === '/*' || path === '/'
 }
 
-function resolveRouteTemplate(c: Context): string {
+function trackRespondingRoute(c: Context): () => string {
+  const req = c.req
+  let current = req.routeIndex
+  let deepest = current
+  Object.defineProperty(req, 'routeIndex', {
+    get: () => current,
+    set: (index: number) => {
+      current = index
+      deepest = Math.max(deepest, index)
+    },
+  })
+  return () => matchedRoutes(c).at(deepest)?.path ?? ''
+}
+
+function resolveRouteTemplate(c: Context, respondingRoute: string): string {
   const reactRouterPattern = takeRoutePattern(c.req.raw)
   if (reactRouterPattern !== undefined) {
     return reactRouterPattern
   }
-  const matched = routePath(c)
-  return isCatchAllRoute(matched) ? REACT_ROUTER_ROUTE : matched
+  return isCatchAllRoute(respondingRoute) ? REACT_ROUTER_ROUTE : respondingRoute
 }
 
 interface RequestOutcome {
@@ -27,9 +40,9 @@ interface RequestOutcome {
   status: number
 }
 
-function recordResponse(span: Span, c: Context): RequestOutcome {
+function recordResponse(span: Span, c: Context, respondingRoute: () => string): RequestOutcome {
   const status = c.res.status
-  const route = resolveRouteTemplate(c)
+  const route = resolveRouteTemplate(c, respondingRoute())
   span.setAttributes({
     'http.request.method': c.req.method,
     'http.route': route,
@@ -44,8 +57,8 @@ function recordResponse(span: Span, c: Context): RequestOutcome {
   return { route, status }
 }
 
-function recordThrown(span: Span, c: Context, error: unknown): RequestOutcome {
-  const route = resolveRouteTemplate(c)
+function recordThrown(span: Span, c: Context, error: unknown, respondingRoute: () => string): RequestOutcome {
+  const route = resolveRouteTemplate(c, respondingRoute())
   span.setAttributes({
     'http.request.method': c.req.method,
     'http.route': route,
@@ -84,13 +97,15 @@ export function devTraceRequestMiddleware(): MiddlewareHandler {
       },
     })
 
+    const respondingRoute = trackRespondingRoute(c)
+
     return runInSpan(span, async () => {
       let outcome: RequestOutcome | null = null
       try {
         await next()
-        outcome = recordResponse(span, c)
+        outcome = recordResponse(span, c, respondingRoute)
       } catch (error) {
-        outcome = recordThrown(span, c, error)
+        outcome = recordThrown(span, c, error, respondingRoute)
         throw error
       } finally {
         span.end()

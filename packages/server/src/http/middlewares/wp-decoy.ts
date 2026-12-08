@@ -1,6 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 const LEGIT_WP_PATHS = new Set(['/admin/signin', '/admin', '/admin/', '/admin/setup'])
 
@@ -27,7 +27,7 @@ export function isWordPressDecoyPath(pathname: string): boolean {
 
 export const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 
-export const honoWpDecoyMiddleware = createMiddleware<Env>(async (c, next) => {
+export const honoWpDecoyMiddleware = defineMiddleware<Env>(async (c, next) => {
   if (isWordPressDecoyPath(c.req.path)) {
     return c.text(NOT_WORDPRESS_STATUS_TEXT, {
       status: 404,

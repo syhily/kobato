@@ -8,6 +8,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { DEFAULT_LOCALE } from '@kobato/api/floor/i18n/locales'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { recoverLeakedResponse } from '@kobato/server/http/leaked-response'
 import {
   codeForStatus,
   descriptorFor,
@@ -78,6 +79,10 @@ export function errorJsonResponse(
 }
 
 export function onErrorHandler(err: Error, c: Context<Env>): Response {
+  const leaked = recoverLeakedResponse(err, c)
+  if (leaked !== undefined) {
+    return leaked
+  }
   if (!isKnownError(err)) {
     log.error('unexpected', { requestId: c.var.requestId, error: err })
   }

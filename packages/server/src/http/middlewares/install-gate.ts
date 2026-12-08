@@ -4,7 +4,7 @@ import { getInstallState } from '@kobato/server/domains/settings/install-gate'
 import { errorJsonResponse } from '@kobato/server/http/errors'
 import { isInstallGateExemptRpcPath } from '@kobato/server/http/request/install-gate-rpc-path'
 import { getLogger } from '@kobato/server/infra/logger'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 const log = getLogger('install.gate')
 
@@ -23,7 +23,7 @@ function isDocumentExempt(pathname: string, policy: InstallGatePolicy): boolean 
 }
 
 export function honoInstallGateMiddleware(policy?: InstallGatePolicy) {
-  return createMiddleware<Env>(async (c, next) => {
+  return defineMiddleware<Env>(async (c, next) => {
     const pathname = c.var.requestContext.url.pathname
     if (pathname === '/ready' || isInstallGateExemptRpcPath(c.req.path)) {
       return next()

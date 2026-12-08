@@ -2,7 +2,7 @@ import type { Env } from 'hono'
 import type { IncomingMessage } from 'node:http'
 import type { ServerBuild } from 'react-router'
 
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 type SocketInfo = Partial<IncomingMessage['socket']>
 
@@ -17,7 +17,7 @@ interface SocketEnv extends Env {
 }
 
 export function bindIncomingRequestSocketInfo() {
-  return createMiddleware<SocketEnv>((c, next) => {
+  return defineMiddleware<SocketEnv>((c, next) => {
     c.env.server = {
       incoming: {
         socket: {

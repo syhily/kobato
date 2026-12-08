@@ -1,7 +1,7 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 const VALID_PROTOCOLS = new Set(['http', 'https'])
 
@@ -50,7 +50,7 @@ function trustProxyGate(): { host: string } | null {
   return cachedGate
 }
 
-export const trustProxy = createMiddleware<Env>(async (c, next) => {
+export const trustProxy = defineMiddleware<Env>(async (c, next) => {
   const gate = trustProxyGate()
   if (gate !== null) {
     const url = new URL(c.req.raw.url)

@@ -3,7 +3,7 @@ import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { matchesTrustedProxy } from '@kobato/api/floor/auth/trusted-proxy'
 import { getDirectRemoteAddress, isLoopbackAddress } from '@kobato/sdk/visitor-address'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 type SchemeFixOptions = Pick<KobatoHonoOptions, 'trustedProxies'>
 
@@ -40,7 +40,7 @@ function readHeaderProto(c: { req: { header(name: string): string | undefined } 
 }
 
 export function createSchemeFix<E extends BlankEnv = BlankEnv>(options: SchemeFixOptions): MiddlewareHandler<E> {
-  return createMiddleware<E>(async (c, next) => {
+  return defineMiddleware<E>(async (c, next) => {
     const peer = getDirectRemoteAddress(c)
     const trusted = peer !== undefined && (isLoopbackAddress(peer) || matchesTrustedProxy(peer, options.trustedProxies))
     if (trusted) {

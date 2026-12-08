@@ -19,7 +19,7 @@ import { isPublicReadRpcPath } from '@kobato/server/http/request/public-read-rpc
 import { extractRequestFacts } from '@kobato/server/http/request/request-facts'
 import { serverConfig } from '@kobato/server/infra/config'
 import { parseCookieValue } from '@kobato/server/infra/http/cookie'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { randomBytes } from 'node:crypto'
 
 function getDirectRemoteAddress(c: { env: unknown }): string | undefined {
@@ -90,7 +90,7 @@ export function createRequestContextMiddleware(options: RequestContextMiddleware
   const cookieExemptPrefixes = options.cookieExemptPrefixes ?? []
   const isCookieExemptPath = (pathname: string): boolean =>
     cookieExemptPrefixes.some((prefix) => pathname.startsWith(prefix))
-  return createMiddleware<Env>(async (c, next) => {
+  return defineMiddleware<Env>(async (c, next) => {
     const derived = await deriveRequestContext({
       request: c.req.raw,
       directRemoteAddress: getDirectRemoteAddress(c),

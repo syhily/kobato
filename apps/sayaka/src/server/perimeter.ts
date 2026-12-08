@@ -5,7 +5,7 @@ import { buildCspHeader, siteUsesHttps } from '@kobato/api/floor/settings/csp'
 import { createKobatoHono } from '@kobato/sdk/create-kobato-hono'
 import { pinoLogger } from 'hono-pino'
 import { compress } from 'hono/compress'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { requestId } from 'hono/request-id'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { RouterContextProvider } from 'react-router'
@@ -33,7 +33,7 @@ export function onSayakaError(error: unknown, c: Context<Env>): Response {
   return c.text('Internal Server Error', 500)
 }
 
-const documentResponseHeaders = createMiddleware<Env>(async (c, next) => {
+const documentResponseHeaders = defineMiddleware<Env>(async (c, next) => {
   await next()
   const ctx = c.var.sayaka
   if (!ctx) {

@@ -1,16 +1,22 @@
-import type { Hono } from 'hono'
-
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
-import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
+import { onErrorHandler } from '@kobato/server/http/errors'
 import { __clearLogCaptureForTests, __logCaptureForTests } from '@kobato/server/infra/logger'
+import { Hono } from 'hono'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-interface FakeApp {
-  fetch: (req: Request | string) => Response | Promise<Response>
+interface ErrorBody {
+  error: { code: string }
 }
 
-function makeApp(fetchImpl: FakeApp['fetch']): FakeApp {
-  return { fetch: fetchImpl }
+function throwValue(error: unknown): never {
+  throw error
+}
+
+function makeApp(thrower: () => unknown): Hono {
+  const app = new Hono()
+  app.get('/admin/signin', () => unsafeCast<never>(thrower()))
+  app.onError((e, c) => onErrorHandler(e, unsafeCast<never>(c)))
+  return app
 }
 
 beforeEach(() => {
@@ -21,61 +27,51 @@ function leakedResponseWarns() {
   return __logCaptureForTests().filter((entry) => entry.msg === 'leaked-response')
 }
 
-describe('server/http/leaked-response — wrapFetchWithLeakedResponseHandler', () => {
-  it('returns the original response when fetch succeeds', async () => {
-    const ok = new Response('hi', { status: 200 })
-    const app = makeApp(() => ok)
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    const res = await app.fetch(new Request('https://example.com'))
-    expect(res).toBe(ok)
-  })
-
-  it('swallows a leaked Response thrown synchronously and returns it', async () => {
+describe('server/http/leaked-response — a Response thrown through the handler chain', () => {
+  it('is returned as is when a handler throws it', async () => {
     const leaked = new Response(null, { status: 302, headers: { Location: '/login' } })
-    const app = makeApp(() => {
-      throw leaked
-    })
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    const res = await app.fetch(new Request('https://example.com'))
-    expect(res).toBe(leaked)
+    const res = await makeApp(() => throwValue(leaked)).request('/admin/signin')
+    expect(res.status).toBe(302)
+    expect(res.headers.get('Location')).toBe('/login')
+    expect(leakedResponseWarns()).toHaveLength(1)
   })
 
-  it('swallows a leaked Response rejected from an async fetch', async () => {
-    const leaked = new Response(null, { status: 401 })
-    const app = makeApp(async () => {
-      throw leaked
-    })
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    const res = await app.fetch(new Request('https://example.com'))
-    expect(res).toBe(leaked)
+  it('is returned as is when an async handler throws it', async () => {
+    const leaked = new Response('denied', { status: 401 })
+    const res = await makeApp(async () => throwValue(leaked)).request('/admin/signin')
+    expect(res.status).toBe(401)
+    expect(await res.text()).toBe('denied')
   })
 
-  it('logs only the path — the query string can carry one-time tokens (audit P0-9)', async () => {
+  it('is logged with only the path — the query string can carry one-time tokens (audit P0-9)', async () => {
     const leaked = new Response(null, { status: 302 })
-    const app = makeApp(() => {
-      throw leaked
-    })
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    await app.fetch(new Request('https://example.com/admin/signin?action=login&token=one-time-secret'))
+    await makeApp(() => throwValue(leaked)).request(
+      'https://example.com/admin/signin?action=login&token=one-time-secret',
+    )
     const warns = leakedResponseWarns()
     expect(warns).toHaveLength(1)
     expect(warns[0].ctx).toMatchObject({ path: '/admin/signin', status: 302 })
     expect(JSON.stringify(warns)).not.toContain('one-time-secret')
   })
 
-  it('rethrows non-Response sync errors', () => {
-    const app = makeApp(() => {
-      throw new Error('boom')
-    })
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    expect(() => app.fetch(new Request('https://example.com'))).toThrow('boom')
+  it.each([
+    ['a string', 'boom'],
+    ['a plain object', { code: 'X' }],
+    ['null', null],
+    [
+      'an error that carries the response as its cause',
+      new Error('wrapped', { cause: new Response(null, { status: 302 }) }),
+    ],
+  ])('is not assumed for %s', async (_kind, thrown) => {
+    const res = await makeApp(() => throwValue(thrown)).request('/admin/signin')
+    expect(res.status).toBe(500)
+    expect(unsafeCast<ErrorBody>(await res.json()).error.code).toBe('INTERNAL_SERVER_ERROR')
+    expect(leakedResponseWarns()).toHaveLength(0)
   })
 
-  it('rethrows non-Response async errors', async () => {
-    const app = makeApp(async () => {
-      throw new Error('async boom')
-    })
-    wrapFetchWithLeakedResponseHandler(unsafeCast<Hono>(app))
-    await expect(app.fetch(new Request('https://example.com'))).rejects.toThrow('async boom')
+  it('is not assumed when the handler answers normally', async () => {
+    const res = await makeApp(() => new Response('ok')).request('/admin/signin')
+    expect(res.status).toBe(200)
+    expect(leakedResponseWarns()).toHaveLength(0)
   })
 })

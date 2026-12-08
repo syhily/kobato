@@ -1,38 +1,18 @@
-import type { Hono } from 'hono'
-import type { BlankEnv } from 'hono/types'
+import type { Context } from 'hono'
 
 import { getLogger } from '@kobato/server/infra/logger'
 
 const leakedResponseLog = getLogger('http.leaked-response')
 
-export function wrapFetchWithLeakedResponseHandler<E extends BlankEnv>(app: Hono<E>): void {
-  const originalFetch = app.fetch.bind(app)
-  const logLeaked = (request: unknown, e: Response) => {
-    leakedResponseLog.warn('leaked-response', {
-      path: request instanceof Request ? new URL(request.url).pathname : undefined,
-      status: e.status,
-      statusText: e.statusText,
-    })
+export function recoverLeakedResponse(err: Error, c: Context): Response | undefined {
+  const leaked = err.cause
+  if (err.message !== '' || !(leaked instanceof Response)) {
+    return undefined
   }
-  app.fetch = (request, env, executionContext) => {
-    try {
-      const result = originalFetch(request, env, executionContext)
-      if (result instanceof Promise) {
-        return result.catch((e) => {
-          if (e instanceof Response) {
-            logLeaked(request, e)
-            return e
-          }
-          throw e
-        })
-      }
-      return result
-    } catch (e) {
-      if (e instanceof Response) {
-        logLeaked(request, e)
-        return e
-      }
-      throw e
-    }
-  }
+  leakedResponseLog.warn('leaked-response', {
+    path: new URL(c.req.url).pathname,
+    status: leaked.status,
+    statusText: leaked.statusText,
+  })
+  return leaked
 }

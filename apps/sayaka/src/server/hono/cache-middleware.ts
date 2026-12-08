@@ -1,7 +1,7 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 export function cache(seconds: number) {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     if (!/\.[a-zA-Z0-9]+$/.test(c.req.path) || c.req.path.endsWith('.data')) {
       return next()
     }

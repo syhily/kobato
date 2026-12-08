@@ -1,4 +1,4 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 import type { Env } from '@/server/hono-env'
 
@@ -27,7 +27,7 @@ export function isWordPressDecoyPath(pathname: string): boolean {
 
 export const NOT_WORDPRESS_STATUS_TEXT = 'Not WordPress'
 
-export const honoWpDecoyMiddleware = createMiddleware<Env>(async (c, next) => {
+export const honoWpDecoyMiddleware = defineMiddleware<Env>(async (c, next) => {
   if (isWordPressDecoyPath(c.req.path)) {
     return c.text(NOT_WORDPRESS_STATUS_TEXT, {
       status: 404,

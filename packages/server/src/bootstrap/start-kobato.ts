@@ -20,7 +20,6 @@ import { migrateSecretsEncryption } from '@kobato/server/domains/settings/servic
 import { runAllSectionChangeHandlers } from '@kobato/server/domains/settings/services/section-changes'
 import { getBlogSettingsBundleSync } from '@kobato/server/floor/settings/snapshot'
 import { createKobatoApp, type KobatoAppOptions, listenKobato } from '@kobato/server/http/kobato-app'
-import { wrapFetchWithLeakedResponseHandler } from '@kobato/server/http/leaked-response'
 import { getProcessPool } from '@kobato/server/infra/image/process-pool'
 import { startAllRegisteredJobs } from '@kobato/server/infra/job-registry'
 import { configureRestart, setHttpServer, setServerPhase, type RestartReplayStep } from '@kobato/server/infra/lifecycle'
@@ -162,7 +161,6 @@ export async function startKobato(options: StartKobatoOptions): Promise<Hono<Env
     installGate: options.installGate,
     cookieExemptPrefixes: options.cookieExemptPrefixes,
   })
-  wrapFetchWithLeakedResponseHandler(app)
   const listener = options.listener
   const httpServer = listener.mode === 'bind' ? listenKobato(app) : listener.server
   if (httpServer !== null) {

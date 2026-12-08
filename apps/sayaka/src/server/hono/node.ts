@@ -5,7 +5,7 @@ import { type ServerType, serve } from '@hono/node-server'
 import { type ServeStaticOptions, serveStatic } from '@hono/node-server/serve-static'
 import { HTTP_SERVER_OPTIONS } from '@kobato/api/floor/utils/http-server-options'
 import { type Env, Hono } from 'hono'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { fileURLToPath } from 'node:url'
 import { createRequestHandler } from 'react-router'
 
@@ -90,7 +90,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   })
 
   reactRouterApp.use((c, next) => {
-    return createMiddleware<E>(async (ctx) => {
+    return defineMiddleware<E>(async (ctx) => {
       const requestHandler = createRequestHandler(build, mode)
       const loadContext = mergedOptions.getLoadContext?.(ctx, { build, mode })
       return requestHandler(ctx.req.raw, loadContext instanceof Promise ? await loadContext : loadContext)

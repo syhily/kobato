@@ -4,7 +4,7 @@ import type { BlankEnv, MiddlewareHandler } from 'hono/types'
 
 import { RUM_INTAKE_PATH } from '@kobato/api/contracts/public/observability'
 import { createRelayClient, readCappedBody } from '@kobato/sdk/relay-shared'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 type RumIntakeOptions = Pick<KobatoHonoOptions, 'kobatoRpcUrl' | 'trustedProxies' | 'getLogger'>
 
@@ -26,7 +26,7 @@ function intakeResponse(answer: RumIntakeOutput): Response {
 
 export function createRumIntakeRelay<E extends BlankEnv = BlankEnv>(options: RumIntakeOptions): MiddlewareHandler<E> {
   const log = options.getLogger('rum.intake')
-  return createMiddleware<E>(async (c, next) => {
+  return defineMiddleware<E>(async (c, next) => {
     if (c.req.method !== 'POST' || !c.req.path.startsWith(`${RUM_INTAKE_PATH}/`)) {
       return next()
     }
