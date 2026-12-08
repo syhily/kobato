@@ -38,7 +38,7 @@ function fakeMutations(
     update: async () => entity,
     remove: async () => ({ deleted: true }),
     restore: async () => ({ restored: true }),
-    unpublish: async () => entity,
+    unpublish: async () => ({ unpublished: true, dto: entity }),
     ...overrides,
   }
 }
@@ -194,8 +194,8 @@ describe('makeContentEntityVerbs.restore', () => {
 })
 
 describe('makeContentEntityVerbs.unpublish', () => {
-  it('projects the entity response key and audits the unpublished action', async () => {
-    const unpublish = vi.fn(async () => entity)
+  it('projects the entity response key and audits the unpublished action when it unpublished', async () => {
+    const unpublish = vi.fn(async () => ({ unpublished: true, dto: entity }))
     const verbs = makeVerbs({ mutations: fakeMutations({ unpublish }) })
     const context = makeAuthedCtx({ userId: '3' })
 
@@ -208,6 +208,18 @@ describe('makeContentEntityVerbs.unpublish', () => {
       resourceType: 'post',
       resourceId: '9',
     })
+  })
+
+  it('answers the same projected dto without auditing when the entity was already a draft', async () => {
+    const unpublish = vi.fn(async () => ({ unpublished: false, dto: entity }))
+    const verbs = makeVerbs({ mutations: fakeMutations({ unpublish }) })
+    const context = makeAuthedCtx({ userId: '3' })
+
+    const result = await verbs.unpublish(verbOptions(context, { id: '9' }), { id: '9' })
+
+    expect(result).toEqual({ post: entity })
+    expect(unpublish).toHaveBeenCalledExactlyOnceWith(context.db, 9, context.viewer)
+    expect(recordAuditEventFromContext).not.toHaveBeenCalled()
   })
 })
 
@@ -280,7 +292,7 @@ describe('makeContentEntityVerbs viewer passing', () => {
   it('hands no viewer to the mutations when passViewer is off', async () => {
     const remove = vi.fn(async () => ({ deleted: true }))
     const restore = vi.fn(async () => ({ restored: true }))
-    const unpublish = vi.fn(async () => entity)
+    const unpublish = vi.fn(async () => ({ unpublished: true, dto: entity }))
     const create = vi.fn(async () => entity)
     const listRevisionsForAdmin = vi.fn(async () => [])
     const verbs = makeVerbs({

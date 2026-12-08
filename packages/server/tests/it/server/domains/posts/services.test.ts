@@ -274,8 +274,9 @@ describe('posts/descriptor — postMutations.remove / postMutations.restore / po
       .update(postMetaTable)
       .set({ published: true, publishedRevisionId: 1 })
       .where(eq(postMetaTable.id, Number(created.id)))
-    const dto = await postMutations.unpublish(db, Number(created.id))
-    expect(dto.published).toBe(false)
+    const result = await postMutations.unpublish(db, Number(created.id))
+    expect(result.unpublished).toBe(true)
+    expect(result.dto.published).toBe(false)
   })
 })
 

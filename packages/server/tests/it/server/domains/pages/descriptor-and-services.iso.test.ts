@@ -5,7 +5,7 @@ import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integratio
 import { emptyLexicalBody, stubMusicResolver } from '@kobato/server/tests/utils/lexical'
 import { adminUser } from '@kobato/server/tests/utils/session'
 import { eq } from 'drizzle-orm'
-import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { setBlogSettingsBundleForTests } = await import('@kobato/server/tests/utils/blog-settings')
 const { TEST_BLOG_SETTINGS_BUNDLE } = await import('@kobato/api/tests/utils/blog-settings')
@@ -15,6 +15,8 @@ const publicQuery = await import('@kobato/server/domains/pages/services/public-q
 const adminQuery = await import('@kobato/server/domains/pages/services/admin-query')
 const { rethrowSlugConflict } = await import('@kobato/server/domains/content/slug-conflict')
 const lifecycle = await import('@kobato/server/domains/content/lifecycle')
+
+const invalidateContentMock = vi.spyOn(await import('@kobato/server/domains/content/invalidate'), 'invalidateContent')
 
 const db = getTestDb()
 
@@ -241,10 +243,26 @@ describe('pages/descriptor — pageMutations.unpublish', () => {
     })
   })
 
-  it('flips published to false', async () => {
+  it('flips published to false and reports unpublished', async () => {
     const p = await seedPage({ published: true })
-    const dto = await pageMutations.unpublish(db, p.id)
-    expect(dto.published).toBe(false)
+    const result = await pageMutations.unpublish(db, p.id)
+    expect(result.unpublished).toBe(true)
+    expect(result.dto.published).toBe(false)
+  })
+
+  it('is a no-op on an already-draft page: no write, no invalidation, same draft DTO', async () => {
+    const stamp = new Date('2026-01-15T08:00:00.000Z')
+    const p = await seedPage({ published: false, updatedAt: stamp })
+    invalidateContentMock.mockClear()
+
+    const result = await pageMutations.unpublish(db, p.id)
+
+    expect(result.unpublished).toBe(false)
+    const after = pageDescriptor.repos.findMetaById(db, p.id)
+    expect(after?.published).toBe(false)
+    expect(after?.updatedAt.getTime()).toBe(stamp.getTime())
+    expect(invalidateContentMock).not.toHaveBeenCalled()
+    expect(result.dto).toEqual(pageDescriptor.adminDto.project(after!))
   })
 })
 

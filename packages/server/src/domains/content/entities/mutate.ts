@@ -33,7 +33,7 @@ export interface EntityMutations<TInput extends UpsertMetaInputBase, TAdminDto> 
     id: number,
     viewer?: ViewerIdentity,
   ) => Promise<{ restored: boolean; warningDescriptors?: ErrorMessageDescriptor[] }>
-  unpublish: (db: Database, id: number, viewer?: ViewerIdentity) => Promise<TAdminDto>
+  unpublish: (db: Database, id: number, viewer?: ViewerIdentity) => Promise<{ unpublished: boolean; dto: TAdminDto }>
 }
 
 export function makeEntityMutations<
@@ -204,9 +204,17 @@ export function makeEntityMutations<
     return { restored: result.restored, ...(warningDescriptors.length === 0 ? {} : { warningDescriptors }) }
   }
 
-  async function unpublish(db: Database, id: number, viewer?: ViewerIdentity): Promise<TAdminDto> {
+  async function unpublish(
+    db: Database,
+    id: number,
+    viewer?: ViewerIdentity,
+  ): Promise<{ unpublished: boolean; dto: TAdminDto }> {
     const existing = repos.findMetaById(db, id)
     descriptor.access.assertAccess(existing, viewer)
+    if (!existing.published) {
+      const extras = await mutations.mutationExtras?.(db, existing, { kind: 'unpublish' })
+      return { unpublished: false, dto: descriptor.adminDto.project(existing, extras) }
+    }
     const updated = unsafeCast<TMeta | null>(
       updateEntityMetaById(
         db,
@@ -224,7 +232,7 @@ export function makeEntityMutations<
     await mutations.afterMutation?.(db, updated, 'unpublish')
     rescheduleScheduledPublish()
     const extras = await mutations.mutationExtras?.(db, updated, { kind: 'unpublish' })
-    return descriptor.adminDto.project(updated, extras)
+    return { unpublished: true, dto: descriptor.adminDto.project(updated, extras) }
   }
 
   return { entityType: descriptor.entityType, create, update, remove, restore, unpublish }

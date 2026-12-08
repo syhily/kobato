@@ -109,12 +109,14 @@ export function makeContentEntityVerbs<
       }
     },
     unpublish: async ({ context, input }) => {
-      const dto = await mutations.unpublish(context.db, idFromString(input.id), viewerOf(context))
-      recordAuditEventFromContext(context, {
-        action: actions.unpublished,
-        resourceType: entityType,
-        resourceId: input.id,
-      })
+      const { dto, unpublished } = await mutations.unpublish(context.db, idFromString(input.id), viewerOf(context))
+      if (unpublished) {
+        recordAuditEventFromContext(context, {
+          action: actions.unpublished,
+          resourceType: entityType,
+          resourceId: input.id,
+        })
+      }
       return project(dto)
     },
     listRevisions: async ({ context, input }) => {

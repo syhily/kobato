@@ -4,7 +4,7 @@ import { content as contentTable, postSearchIndex } from '@kobato/db/sqlite/sche
 import { page as pageTable } from '@kobato/db/sqlite/schema/page'
 import { post as postMetaTable } from '@kobato/db/sqlite/schema/post'
 import { isLive } from '@kobato/server/domains/content/schemas/live-gate'
-import { postMutations } from '@kobato/server/domains/posts/descriptor'
+import { postDescriptor, postMutations } from '@kobato/server/domains/posts/descriptor'
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { lexicalBodyWith, lexicalParagraph } from '@kobato/server/tests/utils/lexical'
 import { eq } from 'drizzle-orm'
@@ -260,17 +260,37 @@ describe('posts/descriptor — postMutations.remove', () => {
 })
 
 describe('posts/descriptor — postMutations.unpublish', () => {
-  it('flips published and removes the index row', async () => {
+  it('flips published, reports unpublished, and removes the index row', async () => {
     const { postId } = await seedPublishedPost('hello')
     await seedIndexRow(postId)
 
-    const dto = await postMutations.unpublish(db, postId)
+    const result = await postMutations.unpublish(db, postId)
 
-    expect(dto.published).toBe(false)
+    expect(result.unpublished).toBe(true)
+    expect(result.dto.published).toBe(false)
     expect(await indexRows()).toHaveLength(0)
     expect(removePostSearchIndexMock).toHaveBeenCalledTimes(1)
     expect(upsertPostSearchIndexMock).not.toHaveBeenCalled()
     expect(indexPostFromRevisionMock).not.toHaveBeenCalled()
+  })
+
+  it('is a no-op on an already-draft post: no write, no invalidation, same draft DTO', async () => {
+    const created = await postMutations.create(db, { slug: 'draft', title: 'Draft' }, 1)
+    const postId = Number(created.id)
+    const stamp = new Date('2026-01-15T08:00:00.000Z')
+    await sqliteOf(db).update(postMetaTable).set({ updatedAt: stamp }).where(eq(postMetaTable.id, postId))
+    vi.clearAllMocks()
+
+    const result = await postMutations.unpublish(db, postId)
+
+    expect(result.unpublished).toBe(false)
+    const meta = await sqliteOf(db).select().from(postMetaTable).where(eq(postMetaTable.id, postId))
+    expect(meta[0]?.published).toBe(false)
+    expect(meta[0]?.updatedAt.getTime()).toBe(stamp.getTime())
+    expect(invalidateContentMock).not.toHaveBeenCalled()
+    expect(removePostSearchIndexMock).not.toHaveBeenCalled()
+    const extras = await postDescriptor.mutations.mutationExtras?.(db, meta[0]!, { kind: 'unpublish' })
+    expect(result.dto).toEqual(postDescriptor.adminDto.project(meta[0]!, extras))
   })
 
   it('swallows an index-removal failure', async () => {
@@ -279,9 +299,10 @@ describe('posts/descriptor — postMutations.unpublish', () => {
       throw new Error('index down')
     })
 
-    const dto = await postMutations.unpublish(db, postId)
+    const result = await postMutations.unpublish(db, postId)
 
-    expect(dto.published).toBe(false)
+    expect(result.unpublished).toBe(true)
+    expect(result.dto.published).toBe(false)
   })
 })
 
