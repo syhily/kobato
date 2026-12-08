@@ -34,7 +34,8 @@
     "@kobato/api": "workspace:*",
     "cn": "catalog:",
     "lucide-react": "catalog:",
-    "pino": "catalog:"
+    "pino": "catalog:",
+    "tus-js-client": "catalog:"
   },
   "devDependencies": {
     "@kobato/test": "workspace:*",

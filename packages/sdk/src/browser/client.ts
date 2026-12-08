@@ -6,6 +6,10 @@ export function setCsrfToken(token: string) {
   csrfStore.token = token
 }
 
+export function getCsrfToken(): string | null {
+  return csrfStore.token
+}
+
 export const orpc = createKobatoClient({
   url: () => `${globalThis.location?.origin ?? 'http://localhost'}/rpc`,
   getHeaders: () => {

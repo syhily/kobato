@@ -230,7 +230,13 @@ describe("arch: the browser assembly is the sdk's one UI-bound, ambient part —
       'packages/sdk/src/browser/client.ts',
       'packages/sdk/src/browser/orpc-query.ts',
       'packages/sdk/src/browser/query-client.ts',
+      'packages/sdk/src/browser/resumable-upload-errors.ts',
+      'packages/sdk/src/browser/resumable-upload-model.ts',
+      'packages/sdk/src/browser/resumable-upload-publisher.ts',
+      'packages/sdk/src/browser/resumable-upload-store.ts',
+      'packages/sdk/src/browser/resumable-upload.ts',
       'packages/sdk/src/browser/use-notifications.ts',
+      'packages/sdk/src/browser/use-resumable-upload.ts',
     ])
     expect(walkFiles(SDK_TESTING_KIT_ROOT, { extensions: SCANNED_EXTENSIONS })).toEqual([
       'packages/sdk/src/testing/notifications.ts',

@@ -1483,6 +1483,9 @@ importers:
       sonner:
         specifier: 'catalog:'
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      tus-js-client:
+        specifier: 'catalog:'
+        version: 4.3.1
     devDependencies:
       '@kobato/test':
         specifier: workspace:*
