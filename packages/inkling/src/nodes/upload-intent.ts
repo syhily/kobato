@@ -21,13 +21,11 @@ export interface UploadResultItem {
   fileName?: string
 }
 
-export type UploadFn = (
-  files: FileList | File[],
-  options?: { formData?: Record<string, string> },
-) => Promise<UploadResultItem[] | undefined>
+export type UploadFn = (files: FileList | File[], options?: UploadOptions) => Promise<UploadResultItem[] | undefined>
 
 export interface UploadOptions {
   formData?: Record<string, string>
+  resumeKey?: string
 }
 
 export interface ExtractMetadataContext {
@@ -143,7 +141,7 @@ export async function runUploadIntent<TNode extends LexicalNode, TMeta = undefin
             return uploadOptions(guard(node) ? node : null)
           })
         : uploadOptions
-    const result = resolvedUploadOptions ? await upload(files, resolvedUploadOptions) : await upload(files)
+    const result = await upload(files, { ...resolvedUploadOptions, resumeKey: nodeKey })
     const resultUrl = result?.[0]?.url
 
     if (emptyResult.kind === 'bail') {
@@ -482,6 +480,7 @@ export function headerBackgroundUploadIntent({
 }
 
 export interface GalleryUploadIntentDeps {
+  nodeKey: NodeKey
   upload: UploadFn
   files: FileList | File[]
 
@@ -500,6 +499,7 @@ function withoutPreviewSrc(image: GalleryImage): GalleryImage {
 }
 
 export async function galleryUploadIntent({
+  nodeKey,
   upload,
   files,
   images,
@@ -548,7 +548,7 @@ export async function galleryUploadIntent({
 
   setPreviewImages(newImages)
 
-  const uploadResult = await upload(strippedFiles)
+  const uploadResult = await upload(strippedFiles, { resumeKey: nodeKey })
 
   if (!uploadResult) {
     const cleanedImages = newImages.map((image, index) => (index < currentCount ? image : withoutPreviewSrc(image)))

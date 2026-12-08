@@ -57,7 +57,7 @@ describe('fileUploadIntent', () => {
 
     await fileUploadIntent({ files: [file], nodeKey, editor, upload })
 
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file])
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { resumeKey: nodeKey })
     expect(readFileFields(nodeKey)).toEqual({
       src: '/existing.pdf',
       fileName: 'existing.pdf',
@@ -73,7 +73,7 @@ describe('fileUploadIntent', () => {
 
     await fileUploadIntent({ files: [file], nodeKey, editor, upload })
 
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file])
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { resumeKey: nodeKey })
     expect(readFileFields(nodeKey).src).toBe('/existing.pdf')
   })
 

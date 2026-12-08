@@ -42,12 +42,15 @@ describe('galleryUploadIntent', () => {
     upload,
     files,
     images = [],
+    nodeKey = 'gallery-1',
   }: {
     upload: UploadFn & Mock
     files: File[]
     images?: GalleryImage[]
+    nodeKey?: string
   }) {
     return galleryUploadIntent({
+      nodeKey,
       upload,
       files,
       images,
@@ -64,8 +67,11 @@ describe('galleryUploadIntent', () => {
       { url: 'https://example.com/b.jpg', fileName: 'b.jpg' },
     ])
     const files = [new File(['a'], 'a.jpg', { type: 'image/jpeg' }), new File(['b'], 'b.jpg', { type: 'image/jpeg' })]
+    const nodeKey = 'gallery-1'
 
-    await runIntent({ upload, files })
+    await runIntent({ upload, files, nodeKey })
+
+    expect(upload).toHaveBeenCalledExactlyOnceWith(files, { resumeKey: nodeKey })
 
     const previewBatch = unsafeCast<GalleryImage[]>(setPreviewImages.mock.calls[0][0])
     expect(previewBatch).toHaveLength(2)

@@ -83,9 +83,9 @@ describe('ImageNodeComponent', () => {
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['image'], 'photo.png', { type: 'image/png' })
 
-    await mountImageCard({ dataset: { initialFile: file }, upload })
+    const { nodeKey } = await mountImageCard({ dataset: { initialFile: file }, upload })
 
-    await waitFor(() => expect(upload).toHaveBeenCalledWith([file]))
+    await waitFor(() => expect(upload).toHaveBeenCalledWith([file], { resumeKey: nodeKey }))
 
     expect(createObjectURLSpy).toHaveBeenCalledExactlyOnceWith(file)
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob:image-preview')

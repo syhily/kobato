@@ -331,6 +331,36 @@ describe('runUploadIntent', () => {
     })
   })
 
+  it('passes the card node key as resumeKey so two cards inserting the same file never collide', async () => {
+    const file = new File(['same'], 'photo.png', { type: 'image/png' })
+    const upload = vi.fn().mockResolvedValue([{ url: 'https://example.com/photo.png' }])
+    const nodeKeyA = await createNodeInEditor(() => $createImageNode({ src: '' }))
+    const nodeKeyB = await createNodeInEditor(() => $createImageNode({ src: '' }))
+
+    await runUploadIntent({
+      editor,
+      nodeKey: nodeKeyA,
+      guard: $isImageNode,
+      files: [file],
+      upload,
+      emptyResult: { kind: 'patch' },
+      patch: vi.fn(),
+    })
+    await runUploadIntent({
+      editor,
+      nodeKey: nodeKeyB,
+      guard: $isImageNode,
+      files: [file],
+      upload,
+      emptyResult: { kind: 'patch' },
+      patch: vi.fn(),
+    })
+
+    expect(upload).toHaveBeenCalledWith([file], { resumeKey: nodeKeyA })
+    expect(upload).toHaveBeenLastCalledWith([file], { resumeKey: nodeKeyB })
+    expect(nodeKeyA).not.toBe(nodeKeyB)
+  })
+
   describe('thumbnail matrix: upload options resolved off the node', () => {
     it('resolves formData from the current node src and patches the returned url', async () => {
       const nodeKey = await createNodeInEditor(() => $createAudioNode({ src: '/audio.mp3' }))
@@ -350,7 +380,7 @@ describe('runUploadIntent', () => {
         },
       })
 
-      expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' } })
+      expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' }, resumeKey: nodeKey })
       const thumbnailSrc = editor.getEditorState().read(() => {
         const node = unsafeCast<AudioNodeType | null>($getNodeByKey(nodeKey))
         return node?.thumbnailSrc

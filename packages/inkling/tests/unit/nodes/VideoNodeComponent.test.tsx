@@ -254,7 +254,10 @@ describe('VideoNodeComponent', () => {
     expect(thumbnailFiles[0]).toBeInstanceOf(File)
     expect(thumbnailFiles[0].name).toBe('clip.mp4.jpg')
     expect(thumbnailFiles[0].type).toBe('image/jpeg')
-    expect(thumbnailOptions).toEqual({ formData: { url: 'https://cdn.example.com/clip.mp4' } })
+    expect(thumbnailOptions).toEqual({
+      formData: { url: 'https://cdn.example.com/clip.mp4' },
+      resumeKey: nodeKey,
+    })
 
     expect(createObjectURLSpy).toHaveBeenCalledExactlyOnceWith(thumbnailBlob)
     expect(revokeObjectURLSpy).toHaveBeenCalledExactlyOnceWith('blob:video-thumb-preview')
@@ -350,7 +353,7 @@ describe('VideoNodeComponent', () => {
     await renderComponent(mounted, nodeKey, false, { initialFile: file })
 
     await waitFor(() => {
-      expect(videoUpload.upload).toHaveBeenCalledWith([file])
+      expect(videoUpload.upload).toHaveBeenCalledWith([file], { resumeKey: nodeKey })
     })
   })
 

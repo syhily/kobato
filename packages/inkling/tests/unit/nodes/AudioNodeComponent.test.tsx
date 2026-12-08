@@ -93,10 +93,10 @@ describe('AudioNodeComponent', () => {
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['audio'], 'episode.mp3', { type: 'audio/mpeg' })
 
-    await mountAudioCard({ dataset: { initialFile: file }, upload })
+    const { nodeKey } = await mountAudioCard({ dataset: { initialFile: file }, upload })
 
     await waitFor(() => {
-      expect(upload).toHaveBeenCalledWith([file])
+      expect(upload).toHaveBeenCalledWith([file], { resumeKey: nodeKey })
     })
 
     expect(createObjectURLSpy).toHaveBeenCalledExactlyOnceWith(file)

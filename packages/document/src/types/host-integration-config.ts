@@ -39,9 +39,10 @@ export interface SnippetDataset {
 export interface FileUploader {
   useFileUpload: (type: 'image' | 'video' | 'audio' | 'file' | 'mediaThumbnail') => {
     isLoading?: boolean
+    progress?: number
     upload: (
       files: FileList | File[],
-      options?: { formData?: Record<string, string> },
+      options?: { formData?: Record<string, string>; resumeKey?: string },
     ) => Promise<Array<{ url?: string; fileName?: string }> | undefined>
     errors?: Error[]
   }

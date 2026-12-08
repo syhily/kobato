@@ -69,7 +69,7 @@ describe('headerBackgroundUploadIntent', () => {
     await tick()
 
     expect(resultUrl).toBe('https://example.com/new.png')
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file])
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { resumeKey: nodeKey })
     expect(getImageDimensions).toHaveBeenCalledExactlyOnceWith('https://example.com/new.png')
     expect(await srcDuringUpload).toBe('')
 

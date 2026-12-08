@@ -46,7 +46,7 @@ describe('audioThumbnailUploadIntent', () => {
 
     await audioThumbnailUploadIntent({ files: [file], nodeKey, editor, upload })
 
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' } })
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' }, resumeKey: nodeKey })
     expect(readThumbnailSrc(nodeKey)).toBe('https://example.com/thumb.jpg')
   })
 
@@ -57,7 +57,7 @@ describe('audioThumbnailUploadIntent', () => {
 
     await audioThumbnailUploadIntent({ files: [file], nodeKey, editor, upload })
 
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' } })
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: '/audio.mp3' }, resumeKey: nodeKey })
     expect(readThumbnailSrc(nodeKey)).toBe('')
   })
 })

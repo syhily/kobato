@@ -80,10 +80,10 @@ describe('FileNodeComponent', () => {
     const upload = vi.fn(() => Promise.resolve(undefined))
     const file = new File(['file-body'], 'report.pdf', { type: 'application/pdf' })
 
-    await mountFileCard({ dataset: { initialFile: file }, upload })
+    const { nodeKey } = await mountFileCard({ dataset: { initialFile: file }, upload })
 
     await waitFor(() => {
-      expect(upload).toHaveBeenCalledWith([file])
+      expect(upload).toHaveBeenCalledWith([file], { resumeKey: nodeKey })
     })
   })
 

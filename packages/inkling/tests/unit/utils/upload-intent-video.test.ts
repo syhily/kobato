@@ -106,7 +106,10 @@ describe('video upload intents', () => {
       videoUrl: 'https://example.com/video.mp4',
     })
 
-    expect(upload).toHaveBeenCalledExactlyOnceWith([file], { formData: { url: 'https://example.com/video.mp4' } })
+    expect(upload).toHaveBeenCalledExactlyOnceWith([file], {
+      formData: { url: 'https://example.com/video.mp4' },
+      resumeKey: nodeKey,
+    })
     expect(readNode().thumbnailSrc).toBe('https://example.com/thumb.jpg')
   })
 
@@ -198,7 +201,7 @@ describe('videoFlowUploadIntent', () => {
     const [thumbFiles, thumbOptions] = thumbnailUpload.mock.calls[0]
     expect(thumbFiles[0].name).toBe('clip.mp4.jpg')
     expect(thumbFiles[0].type).toBe('image/jpeg')
-    expect(thumbOptions).toEqual({ formData: { url: 'https://example.com/video.mp4' } })
+    expect(thumbOptions).toEqual({ formData: { url: 'https://example.com/video.mp4' }, resumeKey: nodeKey })
     expect(readNode().thumbnailSrc).toBe('https://example.com/thumb.jpg')
   })
 

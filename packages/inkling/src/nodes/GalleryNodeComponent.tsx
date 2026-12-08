@@ -46,6 +46,7 @@ export function GalleryNodeComponent({
     triggerFileDialog,
     onFiles: (files, upload) =>
       galleryUploadIntent({
+        nodeKey,
         upload,
         files: files ?? [],
         images,
