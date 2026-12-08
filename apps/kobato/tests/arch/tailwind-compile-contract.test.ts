@@ -130,6 +130,7 @@ describe('Tailwind compile contract', () => {
         'apps/kobato/src/ui',
         'packages/inkling/src/host-cards',
         'packages/sdk/src/cards',
+        'packages/sdk/src/document',
       ],
       sayaka: [
         'apps/sayaka/src/document',
@@ -138,6 +139,7 @@ describe('Tailwind compile contract', () => {
         'apps/sayaka/src/rum',
         'apps/sayaka/src/ui',
         'packages/sdk/src/cards',
+        'packages/sdk/src/document',
       ],
       demo: ['apps/inkling-demo/src/**/*.{ts,tsx}', 'packages/inkling/src/host-cards', 'packages/sdk/src/cards'],
       inkling: ['packages/inkling/src'],

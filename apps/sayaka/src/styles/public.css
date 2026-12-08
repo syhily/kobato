@@ -3,6 +3,7 @@
 @import '../ui/design/styles/tokens.css';
 @import '../ui/design/styles/typeset.css';
 @import '@kobato/sdk/styles/cards.css';
+@import '@kobato/sdk/styles/document.css';
 @import '../ui/styles/public.css';
 @import './cursors.css';
 

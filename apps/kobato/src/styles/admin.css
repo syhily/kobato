@@ -3,6 +3,7 @@
 @import '../ui/design/styles/tailwind.css';
 @import '../ui/design/styles/typeset.css';
 @import '@kobato/sdk/styles/cards.css';
+@import '@kobato/sdk/styles/document.css';
 @import '@kobato/inkling/styles/cards.css';
 @import '../ui/styles/admin.css';
 

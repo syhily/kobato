@@ -19,6 +19,7 @@ const SOURCE_ROOTS = [
 const SOURCE_PARTIALS = [
   { file: 'packages/inkling/src/styles/cards.css', specifier: '@kobato/inkling/styles/cards.css' },
   { file: 'packages/sdk/src/styles/cards.css', specifier: '@kobato/sdk/styles/cards.css' },
+  { file: 'packages/sdk/src/styles/document.css', specifier: '@kobato/sdk/styles/document.css' },
   { file: 'apps/sayaka/src/ui/styles/public.css', specifier: '@/ui/styles/public.css' },
   { file: 'apps/kobato/src/ui/styles/admin.css', specifier: '../ui/styles/admin.css' },
 ] as const
@@ -28,6 +29,7 @@ const WEB_PARTIAL_REQUIRED_SOURCES = {
   'apps/kobato/src/ui/styles/admin.css': ['..'],
   'packages/inkling/src/styles/cards.css': ['../host-cards'],
   'packages/sdk/src/styles/cards.css': ['../cards'],
+  'packages/sdk/src/styles/document.css': ['../document'],
 } as const
 
 describe('Tailwind source ownership', () => {
@@ -52,6 +54,7 @@ describe('Tailwind source ownership', () => {
       'apps/kobato/src/ui/styles/admin.css',
       'packages/inkling/src/styles/cards.css',
       'packages/sdk/src/styles/cards.css',
+      'packages/sdk/src/styles/document.css',
       'packages/inkling/src/styles/index.css',
     ]
     expectLivePaths(requiredSheets, 'the sheets that must declare a @source')
