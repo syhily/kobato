@@ -1,8 +1,11 @@
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { $createImageNode, ImageNode } from '@kobato/document/nodes/ImageNode'
+import { createCardPickerStore } from '@kobato/inkling/plugins/behaviour/card-picker-store'
+import { createCardSelectionStore } from '@kobato/inkling/plugins/behaviour/card-selection-store'
 import { DESELECT_CARD_COMMAND } from '@kobato/inkling/plugins/behaviour/commands'
+import { registerCardCommands } from '@kobato/inkling/plugins/behaviour/register-card-commands'
 import { registerMouseEvents } from '@kobato/inkling/plugins/behaviour/register-mouse-events'
-import { updateEditor } from '@kobato/inkling/tests/utils/test-editor'
+import { tick, updateEditor } from '@kobato/inkling/tests/utils/test-editor'
 import {
   $createNodeSelection,
   $createParagraphNode,
@@ -80,6 +83,33 @@ describe('registerMouseEvents', () => {
 
     cleanup()
     unregister()
+  })
+
+  it('runs the deselect inside an update, so an update listener sees the store cleared in that cycle', async () => {
+    const cardKey = await addNodeSelectedCard(editor)
+    const store = createCardSelectionStore()
+    store.setState({ selectedCardKey: cardKey })
+    const unregisterCommands = registerCardCommands(editor, {
+      store,
+      pickerStore: createCardPickerStore(),
+    })
+
+    const observedSelectedCardKeys: Array<string | null> = []
+    const unregisterListener = editor.registerUpdateListener(() => {
+      observedSelectedCardKeys.push(store.getState().selectedCardKey)
+    })
+
+    const cleanup = registerMouseEvents(editor, { containerElem })
+
+    outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await tick()
+
+    expect(observedSelectedCardKeys).toEqual([null])
+    expect(store.getState().selectedCardKey).toBeNull()
+
+    cleanup()
+    unregisterListener()
+    unregisterCommands()
   })
 
   it('does not deselect on mousedown inside the container', async () => {

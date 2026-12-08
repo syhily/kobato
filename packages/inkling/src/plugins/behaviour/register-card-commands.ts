@@ -19,7 +19,14 @@ import {
 import { $ensureParagraphAfterCard } from '@kobato/inkling/utils/$ensureParagraphAfterCard'
 import { $insertAndSelectNode } from '@kobato/inkling/utils/$insertAndSelectNode'
 import { mergeRegister } from '@lexical/utils'
-import { $getNodeByKey, $getSelection, $isNodeSelection, $isRangeSelection, COMMAND_PRIORITY_LOW } from 'lexical'
+import {
+  $getNodeByKey,
+  $getSelection,
+  $isNodeSelection,
+  $isRangeSelection,
+  $setSelection,
+  COMMAND_PRIORITY_LOW,
+} from 'lexical'
 
 interface CardCommandDeps {
   store: CardSelectionStore
@@ -110,6 +117,11 @@ export function registerCardCommands(editor: LexicalEditor, deps: CardCommandDep
       DESELECT_CARD_COMMAND,
       ({ cardKey }) => {
         $deselectCard(editor, cardKey)
+
+        const selection = $getSelection()
+        if ($isNodeSelection(selection) && selection.has(cardKey)) {
+          $setSelection(null)
+        }
 
         store.setState({ selectedCardKey: null, isEditingCard: false })
         return true

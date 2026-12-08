@@ -19,7 +19,7 @@ export function registerMouseEvents(editor: LexicalEditor, deps: MouseEventsDeps
     }
 
     if (containerElem.current && !containerElem.current.contains(event.target)) {
-      editor.getEditorState().read(() => {
+      editor.update(() => {
         const selection = $getSelection()
         if ($isNodeSelection(selection)) {
           const selectedNode = selection.getNodes()[0]
