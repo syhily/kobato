@@ -258,6 +258,24 @@ describe('ui/admin/shared/useAdminInfiniteList', () => {
     expect(wrapper.queryClient.getQueryData(['test', 'admin-infinite-list'])).toBeUndefined()
   })
 
+  it('reset refetches the mounted query and the list recovers from a failed first page', async () => {
+    const fetchPage = vi.fn<(input: TestInput) => Promise<TestPage>>()
+    fetchPage.mockRejectedValueOnce(new Error('网络中断'))
+    fetchPage.mockResolvedValue({ rows: [{ id: 'r0' }], total: 1, hasMore: false })
+    const { result } = renderList({ pageSize: 2, fetchPage })
+
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(result.current.rows).toEqual([])
+    expect(fetchPage).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      result.current.reset()
+    })
+    await waitFor(() => expect(result.current.error).toBeNull())
+    expect(fetchPage).toHaveBeenCalledTimes(2)
+    expect(rowIds(result)).toEqual(['r0'])
+  })
+
   it('invalidate marks the namespace partial key stale and leaves other queries alone', async () => {
     const wrapper = makeWrapper()
     const { fetchPage } = makePager(3)

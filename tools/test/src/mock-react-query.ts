@@ -34,6 +34,7 @@ export interface TanstackQueryControl {
     invalidateQueries: Mock
     setQueryData: Mock
     removeQueries: Mock
+    resetQueries: Mock
     cancelQueries: Mock
   }
   [slot: string]: unknown
@@ -73,6 +74,7 @@ const control: TanstackQueryControl = {
     invalidateQueries: vi.fn(),
     setQueryData: vi.fn(),
     removeQueries: vi.fn(),
+    resetQueries: vi.fn(),
     cancelQueries: vi.fn(),
   },
 }

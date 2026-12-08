@@ -1747,6 +1747,7 @@ export const uiMessagesEnUS = {
   'notifications.detail.replyForked':
     'Sent. Your reply moved to a direct message — an administrator will reply privately.',
   'admin.list.loadFailed': 'Failed to load',
+  'admin.list.loadFailedTitle': 'Failed to load the {noun}',
   'admin.list.retryHint': 'Try again later',
   'admin.users.title': 'Users',
   'admin.users.searchPlaceholder': 'Search by user name or email',

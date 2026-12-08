@@ -1668,6 +1668,7 @@ export const uiMessagesZhHK = {
   'notifications.detail.replyHint': '⌘/Ctrl + Enter 傳送',
   'notifications.detail.replyForked': '已傳送，回覆已轉入私訊，管理員會私訊回覆你',
   'admin.list.loadFailed': '載入失敗',
+  'admin.list.loadFailedTitle': '載入{noun}失敗',
   'admin.list.retryHint': '請稍後重試',
   'admin.users.title': '使用者管理',
   'admin.users.searchPlaceholder': '搜尋使用者名稱或電郵',

@@ -81,7 +81,7 @@ export function useAdminInfiniteList<TInput, TPage extends AdminListPageShape, T
     [queryClient],
   )
   const reset = useCallback(() => {
-    queryClient.removeQueries({ queryKey: namespace.key() })
+    void queryClient.resetQueries({ queryKey: namespace.key() })
   }, [queryClient, namespace])
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: namespace.key() })

@@ -40,6 +40,7 @@ export interface QueryClientMockSlot {
   invalidateQueries: Mock
   setQueryData: Mock
   removeQueries: Mock
+  resetQueries?: Mock
   cancelQueries: Mock
 }
 

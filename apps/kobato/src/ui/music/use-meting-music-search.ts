@@ -1,6 +1,7 @@
 import type { MetingSearchHit, MetingSource, SearchMusicOutput } from '@kobato/api/contracts/admin/music'
 
 import { orpcQuery } from '@kobato/sdk/browser/orpc-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo, useState } from 'react'
 
 import { useAdminInfiniteList } from '@/ui/design/lib/use-admin-infinite-list'
@@ -22,15 +23,7 @@ export function dedupeSearchHits(pages: SearchMusicOutput[]): MetingSearchHit[] 
 export function useMetingMusicSearch({ limit }: { limit: number }) {
   const [submitted, setSubmitted] = useState<{ source: MetingSource; keyword: string } | null>(null)
 
-  const {
-    pages,
-    hasNextPage,
-    isFetching,
-    isFetchingNextPage,
-    fetchNextPage,
-    error,
-    reset: resetSearchCache,
-  } = useAdminInfiniteList({
+  const { pages, hasNextPage, isFetching, isFetchingNextPage, fetchNextPage, error } = useAdminInfiniteList({
     namespace: orpcQuery.admin.music.search,
     pageSize: limit,
     buildInput: (offset) => ({ ...submitted, keyword: submitted?.keyword ?? '', limit, offset }),
@@ -54,10 +47,11 @@ export function useMetingMusicSearch({ limit }: { limit: number }) {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
+  const queryClient = useQueryClient()
   const reset = useCallback(() => {
     setSubmitted(null)
-    resetSearchCache()
-  }, [resetSearchCache])
+    queryClient.removeQueries({ queryKey: orpcQuery.admin.music.search.key() })
+  }, [queryClient])
 
   return {
     results,

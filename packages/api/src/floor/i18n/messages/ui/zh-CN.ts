@@ -1669,6 +1669,7 @@ export const uiMessagesZhCN = {
   'notifications.detail.replyHint': '⌘/Ctrl + Enter 发送',
   'notifications.detail.replyForked': '已发送，回复已转入私信，管理员会私信回复你',
   'admin.list.loadFailed': '加载失败',
+  'admin.list.loadFailedTitle': '加载{noun}失败',
   'admin.list.retryHint': '请稍后重试',
   'admin.users.title': '用户管理',
   'admin.users.searchPlaceholder': '搜索用户名或邮箱',

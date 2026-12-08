@@ -150,6 +150,35 @@ describe('contract: AdminInfiniteListBody branch selection', () => {
   })
 })
 
+describe('contract: AdminInfiniteListBody default failed load', () => {
+  it('renders the load-failed state instead of the Empty state when the first page fails without a slot', () => {
+    const { container } = renderDivideBody(makeList<Probe>({ error: new Error('网络中断') }))
+    expect(container.querySelector('[data-slot="empty"]')).toBeTruthy()
+    expect(screen.getByText('加载文章失败')).toBeTruthy()
+    expect(screen.getByText('网络中断')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '重试' })).toBeTruthy()
+    expect(screen.queryByText('暂无文章')).toBeNull()
+    expect(screen.queryByTestId('probe-icon')).toBeNull()
+  })
+
+  it('wires the retry button to the list reset', () => {
+    const reset = vi.fn()
+    renderDivideBody(makeList<Probe>({ error: new Error('boom'), reset }))
+    expect(reset).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: '重试' }))
+    expect(reset).toHaveBeenCalledTimes(1)
+  })
+
+  it('renders the failed state as a tbody row spanning the columns in the table container', () => {
+    const { container } = renderTableBody(makeList<Probe>({ error: new Error('boom') }), null)
+    const cell = container.querySelector('tbody tr td')
+    expect(cell).toBeTruthy()
+    expect(cell!.getAttribute('colspan')).toBe('4')
+    expect(cell!.contains(screen.getByText('加载文章失败'))).toBe(true)
+    expect(container.querySelector('tfoot')).toBeNull()
+  })
+})
+
 describe('contract: AdminInfiniteListBody table container', () => {
   it('wraps the skeleton rows in the table body while loading', () => {
     const { container } = renderTableBody(makeList<Probe>({ isLoading: true }), <tr data-testid="probe-skeleton-row" />)

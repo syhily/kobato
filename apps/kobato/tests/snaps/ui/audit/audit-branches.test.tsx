@@ -238,6 +238,7 @@ describe('snapshot: AuditLogView branches', () => {
       invalidateQueries: vi.fn(),
       setQueryData: vi.fn(),
       removeQueries: vi.fn(),
+      resetQueries: vi.fn(),
       cancelQueries: vi.fn(),
     }
     mocks.infinite = {
@@ -265,9 +266,9 @@ describe('snapshot: AuditLogView branches', () => {
 
     expect(screen.getByText('加载失败')).toBeTruthy()
     expect(screen.getByText('请稍后重试')).not.toBeNull()
-    expect(mocks.queryClient.removeQueries).not.toHaveBeenCalled()
+    expect(mocks.queryClient.resetQueries).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: '重试' }))
-    expect(mocks.queryClient.removeQueries).toHaveBeenCalled()
+    expect(mocks.queryClient.resetQueries).toHaveBeenCalled()
     expect(screen.queryByText('暂无审计日志记录')).toBeNull()
 
     cleanup()

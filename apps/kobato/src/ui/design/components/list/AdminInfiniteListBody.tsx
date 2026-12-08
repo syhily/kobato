@@ -3,6 +3,7 @@ import type { FragmentInstance, Key, ReactNode, Ref } from 'react'
 
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 
+import { Button } from '@/ui/design/components/button'
 import {
   Empty,
   EmptyContent,
@@ -91,6 +92,34 @@ export function AdminInfiniteListBody<Row>(props: AdminInfiniteListBodyProps<Row
 
   if (list.error !== null && error) {
     return error(list.error, list.reset)
+  }
+
+  if (list.error !== null && list.rows.length === 0) {
+    const failedState = (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{t('admin.list.loadFailedTitle', { noun: t(noun) })}</EmptyTitle>
+          <EmptyDescription>{list.error.message}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button type="button" variant="outline" onClick={list.reset}>
+            {t('common.action.retry')}
+          </Button>
+        </EmptyContent>
+      </Empty>
+    )
+    if (props.container === 'table') {
+      return (
+        <TableBody>
+          <TableRow>
+            <TableCell colSpan={props.columns} padding="none">
+              {failedState}
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      )
+    }
+    return failedState
   }
 
   if (list.rows.length === 0) {
