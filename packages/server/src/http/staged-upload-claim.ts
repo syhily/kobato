@@ -7,6 +7,7 @@ import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { isBrandingSlot } from '@kobato/server/domains/assets/services/storage'
 import { localizedOrpcError } from '@kobato/server/http/orpc-base'
 import { ActionFailure, descriptorFor, DomainError } from '@kobato/server/infra/http/errors'
+import { getLogger } from '@kobato/server/infra/logger'
 import {
   type StagedUploadRecord,
   type UploadScope,
@@ -17,6 +18,8 @@ import {
 } from '@kobato/server/infra/uploads/staged-uploads'
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/server'
 import { openAsBlob } from 'node:fs'
+
+const log = getLogger('uploads.claim')
 
 type UploadCreateInput = AdminUploadCreateInput | SetupUploadCreateInput
 
@@ -123,6 +126,10 @@ export async function claimStagedUpload<K extends UploadCreateInput['kind'], T>(
   } catch (error) {
     if (error instanceof StagedUploadBusyError) {
       throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'uploads.error.busy')
+    }
+    if (!(error instanceof ORPCError) && !isDefinitiveDomainRejection(error) && access.signal?.aborted) {
+      log.debug('Staged upload request ended before its body settled', { id: access.id, scope: access.scope })
+      throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
     }
     throw error
   }

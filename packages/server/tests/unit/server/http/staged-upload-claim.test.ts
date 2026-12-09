@@ -173,6 +173,27 @@ describe('claimStagedUpload — claim checks', () => {
     holder.release()
     await expect(holder.settled).resolves.toBeUndefined()
   })
+
+  it('answers 503 error.api.timeout when the request aborts while waiting for the turn', async () => {
+    const id = await stageCompleteBackup()
+    const holder = await holdStagedUploadTurn(id)
+    const controller = new AbortController()
+
+    const waiting = claimStagedUpload(
+      ctx,
+      { id, scope: 'admin', kind: 'backup', ownerKey: OWNER, signal: controller.signal },
+      async () => 'never',
+    )
+    controller.abort(new Error('request aborted'))
+    await expect(waiting).rejects.toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+      data: { descriptor: { messageKey: 'error.api.timeout' } },
+    })
+
+    holder.release()
+    await expect(holder.settled).resolves.toBeUndefined()
+    expect(await headUpload(id)).toEqual({ offset: 8, length: 8 })
+  })
 })
 
 describe('claimStagedUpload — completion outcomes', () => {
@@ -247,6 +268,23 @@ describe('claimStagedUpload — completion outcomes', () => {
       ),
     ).rejects.toBeInstanceOf(Error)
     expect(await headUpload(id)).toEqual({ offset: 8, length: 8 })
+  })
+
+  it('rethrows a definitive DomainError instead of answering 503 when the request aborts mid-callback', async () => {
+    const id = await stageCompleteBackup()
+    const controller = new AbortController()
+
+    await expect(
+      claimStagedUpload(
+        ctx,
+        { id, scope: 'admin', kind: 'backup', ownerKey: OWNER, signal: controller.signal },
+        async () => {
+          controller.abort(new Error('request aborted'))
+          throw new DomainError('BAD_REQUEST', descriptorFor('backup.error.invalidFile'))
+        },
+      ),
+    ).rejects.toBeInstanceOf(DomainError)
+    expect(await readStagedUpload(id)).toBeNull()
   })
 
   it('keeps the complete upload on an unexpected exception', async () => {

@@ -2,7 +2,13 @@ import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-mo
 
 import { createResumableUpload, type ResumableUpload, type UploadTicket } from '@kobato/sdk/browser/resumable-upload'
 import { createBrowserUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
-import { flush, HOUR_MS, makeFile, setupResumableUploadTest } from '@kobato/sdk/tests/utils/resumable-upload-harness'
+import {
+  canonicalize,
+  flush,
+  HOUR_MS,
+  makeFile,
+  setupResumableUploadTest,
+} from '@kobato/sdk/tests/utils/resumable-upload-harness'
 import { FakeHttpStack, installTusFakes } from '@kobato/sdk/tests/utils/tus-fakes'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -30,21 +36,6 @@ function makeRecord(overrides: Partial<StoredUploadRecord> = {}): StoredUploadRe
     createdAt: new Date().toISOString(),
     ...overrides,
   }
-}
-
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((entry) => canonicalize(entry))
-  }
-  if (typeof value === 'object' && value !== null) {
-    const canonical: Record<string, unknown> = {}
-    const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    for (const [key, entry] of entries) {
-      canonical[key] = canonicalize(entry)
-    }
-    return canonical
-  }
-  return value
 }
 
 function fingerprintFor(file: File, intent: unknown = { target: 'og' }, key = 'surface-key'): string {
@@ -147,6 +138,36 @@ describe('the localStorage resume record adapter', () => {
       makeRecord({ ticket: makeTicket('00000000-0000-4000-8000-000000000002', { chunkSize: 0 }) }),
     )
     expect(store.read(fingerprint)).toBeNull()
+  })
+
+  it('discards corrupt and expired records from storage on read and prunes their index entries', () => {
+    const store = createBrowserUploadStore()
+    const file = makeFile()
+    const fingerprint = fingerprintFor(file)
+    const recordKey = 'kobato-upload:v1:record:' + encodeURIComponent(fingerprint)
+    const indexKey = 'kobato-upload:v1:index:admin:surface-key'
+
+    localStorage.setItem(recordKey, 'not-json')
+    localStorage.setItem(indexKey, JSON.stringify([recordKey]))
+    expect(store.read(fingerprint)).toBeNull()
+    expect(localStorage.getItem(recordKey)).toBeNull()
+    expect(store.listByKey('admin', 'surface-key')).toHaveLength(0)
+    expect(localStorage.getItem(indexKey)).toBe('[]')
+
+    store.write(
+      fingerprint,
+      makeRecord({
+        ticket: makeTicket('00000000-0000-4000-8000-000000000002', {
+          expiresAt: new Date(Date.now() - 1).toISOString(),
+        }),
+      }),
+    )
+    expect(localStorage.getItem(recordKey)).not.toBeNull()
+    expect(store.read(fingerprint)).toBeNull()
+    expect(localStorage.getItem(recordKey)).toBeNull()
+
+    expect(store.listByKey('admin', 'surface-key')).toHaveLength(0)
+    expect(localStorage.getItem(indexKey)).toBe('[]')
   })
 
   it('falls back to the in-memory adapter when localStorage refuses access', () => {

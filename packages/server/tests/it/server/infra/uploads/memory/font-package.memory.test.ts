@@ -22,6 +22,7 @@ import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
@@ -184,15 +185,11 @@ async function writePaddedFontFile(target: string, original: Buffer, size: numbe
 }
 
 async function createFontTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: { kind: 'font', familyName: FONT_FAMILY, file: { fileName, contentType: 'font/ttf', byteLength } },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    { kind: 'font', familyName: FONT_FAMILY, file: { fileName, contentType: 'font/ttf', byteLength } },
+  )
 }
 
 async function completeFontPackage(uploadId: string): Promise<Response> {

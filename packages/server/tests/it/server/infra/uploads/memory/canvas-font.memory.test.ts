@@ -1,5 +1,4 @@
 import { CANVAS_FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { FONT_DIR } from '@kobato/server/infra/data-paths'
 import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batcher-registry'
@@ -17,6 +16,7 @@ import {
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
@@ -91,15 +91,11 @@ async function writePatternFile(target: string, size: number): Promise<void> {
 }
 
 async function createCanvasFontTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: { kind: 'canvasFont', slot: 'og', file: { fileName, contentType: 'font/ttf', byteLength } },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    { kind: 'canvasFont', slot: 'og', file: { fileName, contentType: 'font/ttf', byteLength } },
+  )
 }
 
 async function completeCanvasFont(uploadId: string): Promise<Response> {

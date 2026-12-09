@@ -1,5 +1,6 @@
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
@@ -60,7 +61,7 @@ describe('tus on the fully configured kobato app', () => {
     expect(res.headers.get('access-control-allow-origin')).toBe(ORIGIN)
     expect(res.headers.get('tus-version')).toBe(TUS_VERSION)
     expect(res.headers.get('tus-extension')).toBe('termination,expiration')
-    expect(res.headers.get('tus-max-size')).toBe(String(500 * 1024 * 1024))
+    expect(res.headers.get('tus-max-size')).toBe(String(BACKUP_FILE_MAX_BYTES))
   })
 
   it('decorates the install-gate response for the admin tus base path on a not-installed instance', async () => {

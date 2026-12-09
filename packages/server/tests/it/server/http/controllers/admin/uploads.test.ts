@@ -2,11 +2,17 @@ import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads
 import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
+import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
+import { BRANDING_UPLOAD_MAX_BYTES } from '@kobato/api/contracts/admin/branding'
+import { CANVAS_FONT_MAX_BYTES, FONT_MAX_BYTES } from '@kobato/api/contracts/admin/fonts'
+import { MAXMIND_MAX_BYTES } from '@kobato/api/contracts/admin/geoip'
 import {
   TUS_BASE_PATHS,
   UPLOAD_INCOMPLETE_TTL_MS,
   UPLOAD_MAX_CHUNK_BYTES,
+  UPLOAD_MAX_PENDING_PER_OWNER,
   UPLOAD_STAGING_MAX_BYTES,
+  uploadChunkSize,
 } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -17,6 +23,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminSession, authorSession, emptySession } from '@kobato/server/tests/utils/session'
 import {
+  MIB,
   STAGED_UPLOADS_T0 as T0,
   adminUploadPayload,
   armStagedUploadsForTests,
@@ -30,7 +37,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 
-const MIB = 1024 * 1024
 const CREATE_PATH = '/rpc/admin/uploads/create'
 
 const IMAGE_FACTS = { fileName: 'cat.png', contentType: 'image/png', byteLength: 1024 }
@@ -105,7 +111,7 @@ describe('admin uploads create — authorization and payload', () => {
 
     expect(ticket.id).toMatch(/^[0-9a-f-]{36}$/)
     expect(ticket.uploadUrl).toBe(`${TUS_BASE_PATHS.admin}/${ticket.id}`)
-    expect(ticket.chunkSize).toBe(10 * MIB)
+    expect(ticket.chunkSize).toBe(uploadChunkSize(limitsDefaults.maxRequestBodySize))
     expect(ticket.expiresAt).toBe(new Date(T0.getTime() + UPLOAD_INCOMPLETE_TTL_MS).toISOString())
   })
 
@@ -161,21 +167,21 @@ describe('admin uploads create — authorization and payload', () => {
     ],
     [
       'font',
-      { kind: 'font', file: facts(60 * MIB + 1, 'font/ttf'), familyName: 'Inter' },
+      { kind: 'font', file: facts(FONT_MAX_BYTES + 1, 'font/ttf'), familyName: 'Inter' },
       'fonts.error.packageTooLarge',
     ],
     [
       'canvasFont',
-      { kind: 'canvasFont', file: facts(60 * MIB + 1, 'font/ttf'), slot: 'og' },
+      { kind: 'canvasFont', file: facts(CANVAS_FONT_MAX_BYTES + 1, 'font/ttf'), slot: 'og' },
       'common.error.uploadTooLarge',
     ],
     [
       'branding',
-      { kind: 'branding', file: facts(2 * MIB + 1, 'image/svg+xml'), slot: 'logoSvg' },
+      { kind: 'branding', file: facts(BRANDING_UPLOAD_MAX_BYTES + 1, 'image/svg+xml'), slot: 'logoSvg' },
       'common.error.uploadTooLarge',
     ],
-    ['maxmind', { kind: 'maxmind', file: facts(100 * MIB + 1) }, 'common.error.uploadTooLarge'],
-    ['backup', { kind: 'backup', file: facts(500 * MIB + 1) }, 'backup.error.uploadTooLarge'],
+    ['maxmind', { kind: 'maxmind', file: facts(MAXMIND_MAX_BYTES + 1) }, 'common.error.uploadTooLarge'],
+    ['backup', { kind: 'backup', file: facts(BACKUP_FILE_MAX_BYTES + 1) }, 'backup.error.uploadTooLarge'],
   ] as ReadonlyArray<[string, AdminUploadCreateInput, string]>)(
     'answers 413 %s with its localized message when the facts pass the kind limit',
     async (kind, input, messageKey) => {
@@ -198,7 +204,7 @@ describe('admin uploads create — authorization and payload', () => {
 describe('admin uploads create — admission and rate limit', () => {
   it('answers tooManyPending when the owner cap is exhausted and nothing is idle enough to evict', async () => {
     const { app, csrf } = createApp(adminSession())
-    for (let index = 0; index < 8; index += 1) {
+    for (let index = 0; index < UPLOAD_MAX_PENDING_PER_OWNER; index += 1) {
       await seedAdminSidecar('1', 1024)
     }
 
@@ -307,7 +313,7 @@ describe('admin uploads append, status and terminate', () => {
     expect(unsafeCast<{ json: { offset: number; length: number; chunkSize: number } }>(await res.json()).json).toEqual({
       offset: 0,
       length: 1024,
-      chunkSize: 10 * MIB,
+      chunkSize: uploadChunkSize(limitsDefaults.maxRequestBodySize),
     })
   })
 

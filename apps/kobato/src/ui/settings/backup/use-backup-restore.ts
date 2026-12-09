@@ -187,10 +187,16 @@ export function useBackupUploadRestore() {
 
   const hydrated = useHydrated()
   const [pendingVersion, setPendingVersion] = useState(0)
+  const uploadId = uploadState?.uploadId ?? null
   const pendingUploads = useMemo(
-    () => (hydrated ? listPendingResumableUploads({ scope: 'admin', key: RESUME_KEY }) : []),
-    // oxlint-disable-next-line react/memo-dependencies, react-hooks/exhaustive-deps -- pendingVersion invalidates the cached read after discard and start
-    [hydrated, pendingVersion],
+    () =>
+      hydrated
+        ? listPendingResumableUploads({ scope: 'admin', key: RESUME_KEY }).filter(
+            (record) => record.ticket.id !== uploadId,
+          )
+        : [],
+    // oxlint-disable-next-line react/memo-dependencies, react-hooks/exhaustive-deps -- pendingVersion invalidates the cached read after discard and start, uploadId excludes the active run's record
+    [hydrated, pendingVersion, uploadId],
   )
   const refreshPending = useCallback(() => {
     setPendingVersion((version) => version + 1)

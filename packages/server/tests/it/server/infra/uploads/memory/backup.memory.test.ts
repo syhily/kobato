@@ -1,5 +1,4 @@
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { closeDatabase, databaseOf, sqliteOf } from '@kobato/db/sqlite/database'
 import { user as userTable } from '@kobato/db/sqlite/schema/user'
@@ -27,6 +26,7 @@ import {
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   pollUntil,
   seedAdminSession,
   startTusListener,
@@ -147,15 +147,11 @@ async function buildTar(target: string, contentDbPath: string, padPath: string, 
 }
 
 async function createBackupTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: { kind: 'backup', file: { fileName, contentType: 'application/x-tar', byteLength } },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    { kind: 'backup', file: { fileName, contentType: 'application/x-tar', byteLength } },
+  )
 }
 
 async function completeBackupUpload(uploadId: string): Promise<Response> {

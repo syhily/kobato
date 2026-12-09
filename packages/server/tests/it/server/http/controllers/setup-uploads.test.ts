@@ -1,7 +1,8 @@
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 
 import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
-import { TUS_BASE_PATHS, UPLOAD_INCOMPLETE_TTL_MS } from '@kobato/api/contracts/primitives'
+import { TUS_BASE_PATHS, UPLOAD_INCOMPLETE_TTL_MS, uploadChunkSize } from '@kobato/api/contracts/primitives'
+import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { buildSessionWithSid } from '@kobato/server/domains/auth/session-storage'
 import { getSetupToken, setupTokenFingerprint } from '@kobato/server/domains/auth/setup-token'
@@ -22,7 +23,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
-const MIB = 1024 * 1024
 const UPLOADS_BASE = '/rpc/account/setup/uploads'
 
 let uploadsRoot: string
@@ -91,14 +91,14 @@ describe('setup uploads — procedures', () => {
     const ticket = await rpcTicket(await rpcPost(app, `${UPLOADS_BASE}/create`, csrf, setupUploadPayload(1024)))
 
     expect(ticket.uploadUrl).toBe(`${TUS_BASE_PATHS['account-setup']}/${ticket.id}`)
-    expect(ticket.chunkSize).toBe(10 * MIB)
+    expect(ticket.chunkSize).toBe(uploadChunkSize(limitsDefaults.maxRequestBodySize))
     expect(ticket.expiresAt).toBe(new Date(T0.getTime() + UPLOAD_INCOMPLETE_TTL_MS).toISOString())
 
     const status = await rpcPost(app, `${UPLOADS_BASE}/status`, csrf, { id: ticket.id })
     expect(status.status).toBe(200)
     expect(
       unsafeCast<{ json: { offset: number; length: number; chunkSize: number } }>(await status.json()).json,
-    ).toEqual({ offset: 0, length: 1024, chunkSize: 10 * MIB })
+    ).toEqual({ offset: 0, length: 1024, chunkSize: uploadChunkSize(limitsDefaults.maxRequestBodySize) })
 
     const append = await rpcPost(app, `${UPLOADS_BASE}/append`, csrf, { id: ticket.id, offset: 0 })
     expect(append.status).toBe(400)

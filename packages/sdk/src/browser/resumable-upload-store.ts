@@ -129,14 +129,24 @@ function createLocalStorageUploadStore(): RecordRemovalUploadStore {
       if (memory !== null) {
         return memory.read(fingerprint)
       }
+      const storageKey = recordStorageKey(fingerprint)
       let raw: string | null
       try {
-        raw = storage.getItem(recordStorageKey(fingerprint))
+        raw = storage.getItem(storageKey)
       } catch {
         memory = createMemoryUploadStore()
         return memory.read(fingerprint)
       }
-      return parseRecord(raw)
+      const record = parseRecord(raw)
+      if (record === null && raw !== null) {
+        try {
+          storage.removeItem(storageKey)
+        } catch {
+          memory = createMemoryUploadStore()
+          return memory.read(fingerprint)
+        }
+      }
+      return record
     },
     write(fingerprint, record) {
       if (memory !== null) {
@@ -185,6 +195,7 @@ function createLocalStorageUploadStore(): RecordRemovalUploadStore {
         return memory.listByKey(scope, key)
       }
       const found: StoredUploadRecord[] = []
+      const kept: string[] = []
       for (const storageKey of entries) {
         let record: StoredUploadRecord | null
         try {
@@ -193,8 +204,19 @@ function createLocalStorageUploadStore(): RecordRemovalUploadStore {
           memory = createMemoryUploadStore()
           return memory.listByKey(scope, key)
         }
-        if (record?.scope === scope && record.key === key) {
+        if (record === null) {
+          continue
+        }
+        kept.push(storageKey)
+        if (record.scope === scope && record.key === key) {
           found.push(record)
+        }
+      }
+      if (kept.length !== entries.length) {
+        try {
+          storage.setItem(indexStorageKey(scope, key), JSON.stringify(kept))
+        } catch {
+          memory = createMemoryUploadStore()
         }
       }
       return found

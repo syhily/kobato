@@ -1,4 +1,3 @@
-import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import { TEST_BLOG_SETTINGS_BUNDLE } from '@kobato/api/tests/utils/blog-settings'
 import { uploadBrandingAsset } from '@kobato/server/domains/assets/management'
 import { SLOT_MAX_BYTES } from '@kobato/server/domains/assets/services/storage'
@@ -20,6 +19,7 @@ import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
@@ -102,15 +102,11 @@ async function writePngPatternFile(target: string, size: number): Promise<void> 
 }
 
 async function createBrandingTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: { kind: 'branding', slot: 'openGraph', file: { fileName, contentType: 'image/png', byteLength } },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    { kind: 'branding', slot: 'openGraph', file: { fileName, contentType: 'image/png', byteLength } },
+  )
 }
 
 async function completeBranding(uploadId: string): Promise<Response> {

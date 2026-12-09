@@ -114,6 +114,7 @@ describe('ui/design/UploadStatus interactions', () => {
     const interrupted = record()
     const stale = record({
       key: 'font:foo',
+      ticket: { ...record().ticket, id: '0b6d6b6e-0000-4000-8000-000000000001' },
       fileFacts: { name: 'font.woff2', type: '', size: 0, lastModified: 0 },
       sentBytes: 0,
     })
@@ -121,6 +122,28 @@ describe('ui/design/UploadStatus interactions', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Discard' })[1]!)
     expect(actions.discard).toHaveBeenCalledTimes(1)
     expect(actions.discard).toHaveBeenCalledWith(stale)
+  })
+
+  it('renders two pending records that share a storage key without duplicate keys', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const actions = makeActions()
+      const sharedKey = 'backup:restore'
+      renderStatus(actions, null, [
+        record({ key: sharedKey }),
+        record({
+          key: sharedKey,
+          ticket: { ...record().ticket, id: '0b6d6b6e-0000-4000-8000-000000000001' },
+          fileFacts: { name: 'font.woff2', type: '', size: 0, lastModified: 0 },
+          sentBytes: 0,
+        }),
+      ])
+      expect(screen.getByText('backup.zip was interrupted at 50%. Choose the same file to resume.')).toBeTruthy()
+      expect(screen.getByText('font.woff2 was interrupted at 0%. Choose the same file to resume.')).toBeTruthy()
+      expect(consoleError).not.toHaveBeenCalled()
+    } finally {
+      consoleError.mockRestore()
+    }
   })
 
   it('pauses and cancels an uploading run', () => {

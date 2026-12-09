@@ -21,6 +21,7 @@ import { minimalMmdbBytes } from '@kobato/server/tests/utils/minimal-mmdb'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
@@ -113,18 +114,14 @@ async function writePaddedMmdbFile(target: string, size: number): Promise<void> 
 }
 
 async function createMaxmindTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: {
-        kind: 'maxmind',
-        file: { fileName, contentType: 'application/octet-stream', byteLength },
-      },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    {
+      kind: 'maxmind',
+      file: { fileName, contentType: 'application/octet-stream', byteLength },
+    },
+  )
 }
 
 async function completeMaxmind(uploadId: string): Promise<Response> {

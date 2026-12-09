@@ -3,6 +3,7 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
 
 import { tZhCN } from '@kobato/api/tests/utils/i18n'
+import { listPendingResumableUploads } from '@kobato/sdk/browser/resumable-upload'
 import { headHeaders } from '@kobato/sdk/tests/utils/resumable-upload-harness'
 import { FakeHttpStack, installTusFakes, primeTusFakes, restoreTusDefaults } from '@kobato/sdk/tests/utils/tus-fakes'
 import { ORPCError } from '@orpc/server'
@@ -50,17 +51,14 @@ function ticket() {
   }
 }
 
-let activeSeam: StubbedKobato | null = null
-
 function restoreSeam(): StubbedKobato {
-  activeSeam = installStubKobato({
+  return installStubKobato({
     'admin.uploads.create': () => ticket(),
     'admin.backup.uploadRestore': () => ({ encrypted: true, token: 'tok-1' }),
     'admin.backup.uploadRestoreDecrypt': () => decryptAnswer(),
     'admin.backup.restoreProgress': () => restoreProgressAnswer(),
     'admin.backup.restoreStatus': () => restoreStatusAnswer(),
   })
-  return activeSeam
 }
 
 async function transferThrough(stack: FakeHttpStack, size: number): Promise<void> {
@@ -145,6 +143,46 @@ describe('useBackupUploadRestore.uploadRestore over tus', () => {
     await waitFor(() => expect(hook.result.current.state.pendingToken).toBe('tok-1'))
     expect(completionCalls).toBe(2)
     expect(hook.result.current.uploadState?.phase).toBe('success')
+    fetchSpy.mockRestore()
+    hook.unmount()
+  })
+
+  it('excludes the failed run ticket from the pending list after a resumable error', async () => {
+    const stack = new FakeHttpStack()
+    installTusFakes(stack)
+    installStubKobato({
+      'admin.uploads.create': () => ticket(),
+      'admin.backup.uploadRestore': () => {
+        throw new ORPCError('SERVICE_UNAVAILABLE', { message: '服务器仍在处理该上传，请稍后再试。' })
+      },
+      'admin.backup.restoreProgress': () => restoreProgressAnswer(),
+    })
+    const stubFetch = globalThis.fetch
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = requestUrl(input)
+      if (url.endsWith(TICKET_ID)) {
+        return new Response(null, { status: 200, headers: headHeaders(15, 15) })
+      }
+      return stubFetch(input, init)
+    })
+    const hook = renderHookWithI18n(() => useBackupUploadRestore())
+    const file = new File(['encrypted-bytes'], 'backup.db.tar.gz.enc')
+    act(() => {
+      hook.result.current.startUpload(file)
+    })
+    await transferThrough(stack, file.size)
+
+    await waitFor(() => expect(hook.result.current.uploadState?.phase).toBe('error'))
+    expect(hook.result.current.uploadState?.error?.resumable).toBe(true)
+    expect(hook.result.current.uploadState?.uploadId).toBe(TICKET_ID)
+    expect(
+      listPendingResumableUploads({ scope: 'admin', key: 'backup:restore' }).some(
+        (record) => record.ticket.id === TICKET_ID,
+      ),
+    ).toBe(true)
+    await waitFor(() =>
+      expect(hook.result.current.pendingUploads.some((record) => record.ticket.id === TICKET_ID)).toBe(false),
+    )
     fetchSpy.mockRestore()
     hook.unmount()
   })

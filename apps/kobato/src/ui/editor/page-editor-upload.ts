@@ -9,7 +9,6 @@ import { createResumableUpload } from '@kobato/sdk/browser/resumable-upload'
 import { isUploadBusyPhase } from '@kobato/sdk/browser/resumable-upload-model'
 import { useI18n } from '@kobato/sdk/document/I18nProvider'
 import { useId, useCallback, useEffect, useRef, useState } from 'react'
-import { toast } from 'sonner'
 
 const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif']
 
@@ -100,11 +99,7 @@ export const pageEditorFileUploader: FileUploader = {
           try {
             const { image } = await controller.start(file)
             uploaded.push({ url: `${STORAGE_ROUTE_PREFIX}${image.storagePath}`, fileName: file.name })
-          } catch (error) {
-            if (controller.getState().phase !== 'cancelled') {
-              const failure = error instanceof Error ? error : new Error(t('admin.editor.upload.failed'))
-              toast.error(failure.message)
-            }
+          } catch {
             return undefined
           }
         }

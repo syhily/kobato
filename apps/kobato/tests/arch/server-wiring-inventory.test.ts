@@ -99,6 +99,10 @@ const setterBindingsByFile = new Map(
   ]),
 )
 
+const registerJobFiles = files
+  .filter((file) => file !== `${SERVER_DIR}/infra/job-registry.ts`)
+  .filter((file) => REGISTER_JOB_CALL.test(sources.get(file)!))
+
 function callSiteFiles(name: string): string[] {
   const canonicalPattern = new RegExp(`\\b${name}\\(`, 'g')
   const declarationPattern = new RegExp(`export (?:async )?function ${name}\\(`, 'g')
@@ -177,14 +181,22 @@ describe('server wiring inventory', () => {
 
   it('every registerJob module is imported by the parity test', () => {
     const paritySpecifiers = new Set(importsOf(PARITY_TEST).map((occurrence) => occurrence.specifier))
-    const missing = files
-      .filter((file) => file !== `${SERVER_DIR}/infra/job-registry.ts`)
-      .filter((file) => REGISTER_JOB_CALL.test(sources.get(file)!))
+    const missing = registerJobFiles
       .map((file) => `@kobato/server/${file.slice(SERVER_DIR.length + 1).replace(/\.tsx?$/, '')}`)
       .filter((specifier) => !paritySpecifiers.has(specifier))
     expect(
       missing,
       'a registering module must be imported by job-registry-parity.test.ts, or its job is invisible to the parity pin',
+    ).toEqual([])
+  })
+
+  it('every registerJob module is reachable from the composition root', () => {
+    const unreachable = registerJobFiles
+      .map((file) => file.slice(SERVER_DIR.length + 1))
+      .filter((module) => !reachableFromCompositionRoot.has(`${SERVER_DIR}/${module}`))
+    expect(
+      unreachable,
+      'a registerJob module the composition root never loads registers nothing in production — import it from start-kobato through a static import or a boot-step dynamic import',
     ).toEqual([])
   })
 })

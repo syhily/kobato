@@ -6,8 +6,20 @@ import { initAllBatchers, resetAllBatchers } from '@kobato/server/infra/db/batch
 import { readStagedUpload, stagedUploadPath } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
-import { armStagedUploadsForTests, disarmStagedUploadsForTests } from '@kobato/server/tests/utils/staged-uploads'
-import { pollUntil, seedAdminSession, startTusListener, type TusListener } from '@kobato/server/tests/utils/tus-harness'
+import {
+  adminUploadPayload,
+  armStagedUploadsForTests,
+  disarmStagedUploadsForTests,
+  MIB,
+} from '@kobato/server/tests/utils/staged-uploads'
+import {
+  createUploadTicket,
+  pollUntil,
+  seedAdminSession,
+  startTusListener,
+  type TusListener,
+  type UploadTicket,
+} from '@kobato/server/tests/utils/tus-harness'
 import { readFileSync, rmSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -16,7 +28,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 const db = getTestDb()
 
-const MIB = 1024 * 1024
 const OCTET_STREAM = 'application/offset+octet-stream'
 const OG_FONT_PATH = join(FONT_DIR, 'og.ttf')
 
@@ -49,43 +60,16 @@ afterEach(async () => {
   await disarmStagedUploadsForTests(uploadsRoot)
 })
 
-interface Ticket {
-  id: string
-  uploadUrl: string
-  chunkSize: number
+async function createTicket(byteLength: number): Promise<UploadTicket> {
+  return createUploadTicket(baseUrl, { cookie: auth.cookie, 'x-csrf-token': auth.csrf }, adminUploadPayload(byteLength))
 }
 
-async function createTicket(byteLength: number): Promise<Ticket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: {
-        kind: 'backup',
-        file: { fileName: 'backup.tar.gz', contentType: 'application/octet-stream', byteLength },
-      },
-    }),
-  })
-  expect(res.status).toBe(200)
-  const body: unknown = await res.json()
-  return unsafeCast<{ json: Ticket }>(body).json
-}
-
-async function createCanvasFontTicket(byteLength: number): Promise<Ticket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: {
-        kind: 'canvasFont',
-        slot: 'og',
-        file: { fileName: 'font.ttf', contentType: 'font/ttf', byteLength },
-      },
-    }),
-  })
-  expect(res.status).toBe(200)
-  const body: unknown = await res.json()
-  return unsafeCast<{ json: Ticket }>(body).json
+async function createCanvasFontTicket(byteLength: number): Promise<UploadTicket> {
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    { kind: 'canvasFont', slot: 'og', file: { fileName: 'font.ttf', contentType: 'font/ttf', byteLength } },
+  )
 }
 
 async function completeCanvasFont(uploadId: string): Promise<Response> {

@@ -1,6 +1,7 @@
 import type { HandlerContext } from '@kobato/server/http/orpc-base'
 import type { StandardHandlerHandleResult, StandardHandlerRoutingInterceptorOptions } from '@orpc/server/standard'
 
+import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import { TUS_VERSION, UPLOAD_CHUNK_SIZE_HEADER } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
 import {
@@ -112,7 +113,7 @@ describe('TusUploadHandlerPlugin — short answers', () => {
         headers: {
           'tus-version': TUS_VERSION,
           'tus-extension': 'termination,expiration',
-          'tus-max-size': String(500 * 1024 * 1024),
+          'tus-max-size': String(BACKUP_FILE_MAX_BYTES),
         },
         body: undefined,
       },

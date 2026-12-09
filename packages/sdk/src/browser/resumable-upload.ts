@@ -443,6 +443,10 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       }
       if (offset !== null) {
         current.acknowledgedOffset = Math.max(current.acknowledgedOffset, offset)
+        if (draft.sentBytes < offset) {
+          draft.sentBytes = offset
+          emit(false)
+        }
       }
       if (recordDirty && current.record !== null) {
         current.store.write(current.fingerprint, current.record)
@@ -580,11 +584,11 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
     }
   }
 
-  function tusOptionsFor(current: UploadRun<TOutput>, fingerprint: string) {
+  function tusOptionsFor(current: UploadRun<TOutput>) {
     return {
       uploadUrl: current.ticket?.uploadUrl ?? null,
       chunkSize: current.ticket?.chunkSize,
-      fingerprint: async () => fingerprint,
+      fingerprint: async () => current.fingerprint,
       storeFingerprintForResuming: false,
       removeFingerprintOnSuccess: false,
       onBeforeRequest: (req: TusHttpRequestLike) => {
@@ -679,7 +683,7 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       if (isStaleRun(current, runGeneration)) {
         return
       }
-      const upload = new tus.Upload(file, tusOptionsFor(current, current.fingerprint))
+      const upload = new tus.Upload(file, tusOptionsFor(current))
       upload.options.httpStack = taggedHttpStack(upload.options.httpStack, current)
       const tusShouldRetry = upload.options.onShouldRetry
       upload.options.onShouldRetry = (error, retryAttempt, retryOptions) => {
@@ -947,14 +951,7 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
     }
     disposed = true
     detachOnlineListener()
-    if (stallTimer !== null) {
-      clearTimeout(stallTimer)
-      stallTimer = null
-    }
-    if (controlTimer !== null) {
-      clearTimeout(controlTimer)
-      controlTimer = null
-    }
+    clearWatchdogs()
     publisher.clearPendingEmit()
     const current = run
     if (current !== null) {

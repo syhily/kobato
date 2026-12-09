@@ -39,7 +39,10 @@ export function RestoreProgressPanel({ current, percent, hasDecrypt, upload }: R
   const currentIndex = steps.indexOf(current)
   const showUploadStatus = current === 'uploading' && upload !== undefined
   return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-4" role="status" aria-live="polite">
+    <div className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-4">
+      <span className="sr-only" role="status">
+        {t(STEP_LABELS[current])}
+      </span>
       {steps.map((step, index) => {
         const status = index < currentIndex ? 'done' : index === currentIndex ? 'active' : 'pending'
         const progressStyle: { [key: `--${string}`]: string | undefined } = {

@@ -22,6 +22,21 @@ export function headHeaders(
   }
 }
 
+export function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((entry) => canonicalize(entry))
+  }
+  if (typeof value === 'object' && value !== null) {
+    const canonical: Record<string, unknown> = {}
+    const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    for (const [key, entry] of entries) {
+      canonical[key] = canonicalize(entry)
+    }
+    return canonical
+  }
+  return value
+}
+
 export async function flush(rounds = 6): Promise<void> {
   for (let round = 0; round < rounds; round += 1) {
     await vi.advanceTimersByTimeAsync(0)

@@ -7,6 +7,7 @@ import {
   UPLOAD_STAGING_MAX_COUNT,
 } from '@kobato/api/contracts/primitives'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
+import { claimStagedUpload } from '@kobato/server/http/staged-upload-claim'
 import {
   StagedUploadAdmissionError,
   __stagedUploadEvictMostIdleForTests,
@@ -18,6 +19,7 @@ import {
   sweepStagedUploads,
   withStagedUpload,
 } from '@kobato/server/infra/uploads/staged-uploads'
+import { makeAuthedCtx } from '@kobato/server/tests/utils/mock-ctx'
 import {
   HOUR,
   MIB,
@@ -30,6 +32,7 @@ import {
   setupUploadPayload,
   stagedDataSize,
   stagedFileExists,
+  stageUploadForTests,
   streamOf,
 } from '@kobato/server/tests/utils/staged-uploads'
 import { randomUUID } from 'node:crypto'
@@ -178,6 +181,31 @@ describe('staged upload admission — per-owner cap', () => {
     const replacement = await createForOwner('admin', 'owner-1')
     expect(await readStagedUpload(replacement)).not.toBeNull()
     expect(await sidecarIds()).toHaveLength(UPLOAD_MAX_PENDING_PER_OWNER)
+  })
+
+  it('releases a reservation through a successful claim', async () => {
+    for (let index = 0; index < UPLOAD_MAX_PENDING_PER_OWNER - 1; index += 1) {
+      await createForOwner('admin', 'owner-1')
+    }
+    const claimable = await stageUploadForTests({
+      scope: 'admin',
+      ownerKey: 'owner-1',
+      payload: adminUploadPayload(8),
+      bytes: bytes(8),
+    })
+    const before = await rejectionOf('admin', 'owner-1')
+    expect(before.reason).toBe('owner_cap')
+
+    await claimStagedUpload(
+      makeAuthedCtx({ userId: '1', role: 'admin' }),
+      { id: claimable, scope: 'admin', kind: 'backup', ownerKey: 'owner-1' },
+      async () => undefined,
+    )
+
+    const replacement = await createForOwner('admin', 'owner-1')
+    expect(await readStagedUpload(replacement)).not.toBeNull()
+    const after = await rejectionOf('admin', 'owner-1')
+    expect(after.reason).toBe('owner_cap')
   })
 })
 

@@ -9,6 +9,7 @@ import { createMemoryUploadStore } from '@kobato/sdk/browser/resumable-upload-st
 import {
   flush,
   headHeaders,
+  HOUR_MS,
   makeFile,
   openPatch,
   setupResumableUploadTest,
@@ -48,7 +49,7 @@ function makeHarness(): Harness {
       id: '00000000-0000-4000-8000-000000000042',
       uploadUrl: `${ORIGIN}/rpc/tus/admin/00000000-0000-4000-8000-000000000042`,
       chunkSize: 1_000_000,
-      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      expiresAt: new Date(Date.now() + HOUR_MS).toISOString(),
     }),
     complete: async (id) => {
       completeCalls.push(id)

@@ -237,6 +237,7 @@ describe('snapshot: UploadStatus pending records', () => {
         record(),
         record({
           key: 'font:foo',
+          ticket: { ...record().ticket, id: '0b6d6b6e-0000-4000-8000-000000000001' },
           fileFacts: { name: 'font.woff2', type: '', size: 0, lastModified: 0 },
           sentBytes: 0,
         }),

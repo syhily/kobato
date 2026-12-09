@@ -21,6 +21,7 @@ import { makeMemoryBackend } from '@kobato/server/tests/utils/memory-storage'
 import { simulateUpload } from '@kobato/server/tests/utils/simulate-upload'
 import { armStagedUploadsForTests, disarmStagedUploadsForTests, MIB } from '@kobato/server/tests/utils/staged-uploads'
 import {
+  createUploadTicket,
   seedAdminSession,
   startTusListener,
   type TusListener,
@@ -121,19 +122,15 @@ async function writePaddedPngFile(target: string, base: Buffer, size: number): P
 }
 
 async function createImageTicket(fileName: string, byteLength: number): Promise<UploadTicket> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', cookie: auth.cookie, 'x-csrf-token': auth.csrf },
-    body: JSON.stringify({
-      json: {
-        kind: 'image',
-        file: { fileName, contentType: 'image/png', byteLength },
-        metadata: { kind: 'generic' },
-      },
-    }),
-  })
-  expect(res.status).toBe(200)
-  return unsafeCast<{ json: UploadTicket }>(await res.json()).json
+  return createUploadTicket(
+    baseUrl,
+    { cookie: auth.cookie, 'x-csrf-token': auth.csrf },
+    {
+      kind: 'image',
+      file: { fileName, contentType: 'image/png', byteLength },
+      metadata: { kind: 'generic', note: undefined },
+    },
+  )
 }
 
 async function completeImage(uploadId: string): Promise<Response> {

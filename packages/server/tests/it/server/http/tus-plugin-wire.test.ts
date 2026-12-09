@@ -3,11 +3,13 @@ import type { BlogSettingsBundle } from '@kobato/api/floor/settings/types'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Env } from '@kobato/server/http/hono-env'
 
+import { BACKUP_FILE_MAX_BYTES } from '@kobato/api/contracts/account/setup'
 import {
   TUS_BASE_PATHS,
   TUS_VERSION,
   UPLOAD_INCOMPLETE_TTL_MS,
   UPLOAD_TURN_WAIT_MS,
+  uploadChunkSize,
 } from '@kobato/api/contracts/primitives'
 import { limitsDefaults } from '@kobato/api/floor/settings/sections/limits'
 import { unsafeCast } from '@kobato/api/floor/utils/unsafe-cast'
@@ -23,6 +25,7 @@ import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-s
 import { clearAllTables, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import { adminSession, authorSession, emptySession } from '@kobato/server/tests/utils/session'
 import {
+  MIB,
   STAGED_UPLOADS_T0 as T0,
   adminUploadPayload,
   armStagedUploadsForTests,
@@ -39,7 +42,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const db = getTestDb()
 
-const MIB = 1024 * 1024
 const UUID = '0123456789abcdef0123456789abcdef0123'
 
 let uploadsRoot: string
@@ -209,7 +211,7 @@ describe('tus wire — plugin short answers', () => {
       expect(res.status).toBe(204)
       expect(res.headers.get('tus-version')).toBe(TUS_VERSION)
       expect(res.headers.get('tus-extension')).toBe('termination,expiration')
-      expect(res.headers.get('tus-max-size')).toBe(String(500 * 1024 * 1024))
+      expect(res.headers.get('tus-max-size')).toBe(String(BACKUP_FILE_MAX_BYTES))
       expect(await res.text()).toBe('')
     }
   })
@@ -273,7 +275,9 @@ describe('tus wire — success shapes', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('upload-offset')).toBe('0')
     expect(res.headers.get('upload-length')).toBe('1024')
-    expect(res.headers.get('x-kobato-upload-chunk-size')).toBe(String(10 * MIB))
+    expect(res.headers.get('x-kobato-upload-chunk-size')).toBe(
+      String(uploadChunkSize(limitsDefaults.maxRequestBodySize)),
+    )
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(res.headers.get('tus-resumable')).toBe(TUS_VERSION)
     expect(res.headers.get('upload-expires')).toBe(EXPECTED_EXPIRES)
@@ -322,7 +326,9 @@ describe('tus wire — success shapes', () => {
     const before = await tusFetch(app, 'HEAD', `/rpc/tus/admin/${record.id}`, {
       headers: tusHeaders({ 'X-CSRF-Token': csrf }),
     })
-    expect(before.headers.get('x-kobato-upload-chunk-size')).toBe(String(10 * MIB))
+    expect(before.headers.get('x-kobato-upload-chunk-size')).toBe(
+      String(uploadChunkSize(limitsDefaults.maxRequestBodySize)),
+    )
 
     setBlogSettingsBundleForTests(
       unsafeCast<BlogSettingsBundle>({
@@ -502,6 +508,39 @@ describe('tus wire — client disconnect', () => {
       ),
     ).toBe(true)
     expect(capture.some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
+  })
+})
+
+describe('tus wire — append idle timeout', () => {
+  it('answers 503, keeps the bytes and logs the stalled append at debug with the scope and reason', async () => {
+    const { app, csrf } = appFor(adminSession())
+    const record = await seedUpload('1', 4096)
+    const { stream } = gatedStream(bytes(1024))
+    __clearLogCaptureForTests()
+
+    const patch = tusFetch(app, 'PATCH', `/rpc/tus/admin/${record.id}`, {
+      headers: tusHeaders({
+        'Content-Type': 'application/offset+octet-stream',
+        'Upload-Offset': '0',
+        'X-CSRF-Token': csrf,
+      }),
+      body: stream,
+    })
+    for (let guard = 0; guard < 200 && (await stagedDataSize(record.id)) < 1024; guard += 1) {
+      await vi.advanceTimersByTimeAsync(0)
+    }
+    await vi.advanceTimersByTimeAsync(60_000)
+
+    const res = await patch
+    expect(res.status).toBe(503)
+    expect(await rpcFailure(res)).toEqual({ code: 'SERVICE_UNAVAILABLE', messageKey: 'error.api.timeout' })
+    expect(await stagedDataSize(record.id)).toBe(1024)
+
+    const logged = __logCaptureForTests().find(
+      (entry) => entry.level === 'debug' && entry.msg === 'Staged upload append hit the idle timeout',
+    )
+    expect(logged?.ctx).toMatchObject({ id: record.id, scope: 'admin', reason: 'idle_timeout' })
+    expect(__logCaptureForTests().some((entry) => entry.level === 'error' || entry.level === 'fatal')).toBe(false)
   })
 })
 

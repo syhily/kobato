@@ -1,5 +1,4 @@
 import type { UploadTicket } from '@kobato/sdk/browser/resumable-upload'
-import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 import type { UseResumableUploadResult } from '@kobato/sdk/browser/use-resumable-upload'
 
 import { createResumableUpload, listPendingResumableUploads } from '@kobato/sdk/browser/resumable-upload'
@@ -278,7 +277,7 @@ describe('useResumableUpload', () => {
     vi.stubGlobal('fetch', stubbed)
 
     await act(async () => {
-      await latest.current?.discard(pendingBefore[0] as StoredUploadRecord)
+      await latest.current?.discard(pendingBefore[0])
     })
     expect(stubbed).toHaveBeenCalledTimes(1)
     expect(latest.current?.pending).toHaveLength(0)

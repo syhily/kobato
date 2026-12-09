@@ -184,7 +184,7 @@ export function UploadStatus({ state, pending, actions, density }: UploadStatusP
             const size = record.fileFacts.size
             const percent = size > 0 ? Math.floor((record.sentBytes / size) * 100) : 0
             return (
-              <div className="flex min-w-0 items-center gap-3" data-slot="upload-pending-row" key={record.key}>
+              <div className="flex min-w-0 items-center gap-3" data-slot="upload-pending-row" key={record.ticket.id}>
                 <p className="min-w-0 flex-1 truncate">
                   {t('admin.upload.resumeAvailable', { fileName: record.fileFacts.name, percent })}
                 </p>

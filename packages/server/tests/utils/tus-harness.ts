@@ -1,4 +1,5 @@
 import type { ServerType } from '@hono/node-server'
+import type { AdminUploadCreateInput } from '@kobato/api/contracts/admin/uploads'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { BlogSession } from '@kobato/server/domains/auth/session-storage'
 import type { Env } from '@kobato/server/http/hono-env'
@@ -55,6 +56,21 @@ export async function rpcTicket(res: Response): Promise<UploadTicket> {
 export async function rpcFailure(res: Response): Promise<{ code: string; messageKey?: string }> {
   const body = unsafeCast<{ json: { code: string; data?: { descriptor?: { messageKey: string } } } }>(await res.json())
   return { code: body.json.code, messageKey: body.json.data?.descriptor?.messageKey }
+}
+
+export async function createUploadTicket(
+  baseUrl: string,
+  auth: Record<string, string>,
+  input: AdminUploadCreateInput,
+): Promise<UploadTicket> {
+  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...auth },
+    body: JSON.stringify({ json: input }),
+  })
+  const body = await res.text()
+  expect(res.status, body).toBe(200)
+  return unsafeCast<{ json: UploadTicket }>(JSON.parse(body)).json
 }
 
 export async function seedAdminSession(

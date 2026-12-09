@@ -231,6 +231,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     expect(result.current.errors).toHaveLength(1)
     expect(result.current.errors?.[0]?.message).toBe('image rejected')
     expect(completeCalls).toBe(1)
+    expect(toastMock.error).not.toHaveBeenCalled()
   })
 
   it('collects one error for the failed file and none for the succeeded one', async () => {
@@ -269,8 +270,7 @@ describe('pageEditorFileUploader.useFileUpload', () => {
     expect(result.current.errors?.[0]?.message).toBe('second rejected')
     expect(result.current.isLoading).toBe(false)
     expect(completeCalls).toBe(2)
-    expect(toastMock.error).toHaveBeenCalledTimes(1)
-    expect(toastMock.error).toHaveBeenCalledWith('second rejected')
+    expect(toastMock.error).not.toHaveBeenCalled()
   })
 
   it('reports no error for a cancelled run', async () => {

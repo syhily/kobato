@@ -288,28 +288,24 @@ async function scanUsage(): Promise<RegistryUsage> {
   return usage
 }
 
-function lastActivityOf(sidecar: StagedUploadSidecar): number {
-  if (sidecar.completedAt !== undefined) {
-    return Date.parse(sidecar.completedAt)
+function lastActivityOf(completedAt: string | null | undefined, expiresAt: string): number {
+  if (completedAt !== null && completedAt !== undefined) {
+    return Date.parse(completedAt)
   }
-  return Date.parse(sidecar.expiresAt) - UPLOAD_INCOMPLETE_TTL_MS
-}
-
-function lastActivityOfRecord(record: StagedUploadRecord): number {
-  if (record.completedAt !== null) {
-    return Date.parse(record.completedAt)
-  }
-  return Date.parse(record.expiresAt) - UPLOAD_INCOMPLETE_TTL_MS
+  return Date.parse(expiresAt) - UPLOAD_INCOMPLETE_TTL_MS
 }
 
 async function evictMostIdle(
   candidates: StagedUploadSidecar[],
   ownerFilter: { scope: UploadScope; ownerKey: string } | null,
 ): Promise<StagedUploadSidecar | null> {
-  const ordered = [...candidates].sort((first, second) => lastActivityOf(first) - lastActivityOf(second))
+  const ordered = [...candidates].sort(
+    (first, second) =>
+      lastActivityOf(first.completedAt, first.expiresAt) - lastActivityOf(second.completedAt, second.expiresAt),
+  )
   const cutoff = Date.now() - UPLOAD_IDLE_EVICTION_MS
   for (const candidate of ordered) {
-    if (lastActivityOf(candidate) > cutoff) {
+    if (lastActivityOf(candidate.completedAt, candidate.expiresAt) > cutoff) {
       return null
     }
     let evicted: StagedUploadSidecar | null = null
@@ -320,7 +316,7 @@ async function evictMostIdle(
           const freshCutoff = Date.now() - UPLOAD_IDLE_EVICTION_MS
           if (
             record === null ||
-            lastActivityOfRecord(record) > freshCutoff ||
+            lastActivityOf(record.completedAt, record.expiresAt) > freshCutoff ||
             (ownerFilter !== null && (record.scope !== ownerFilter.scope || record.ownerKey !== ownerFilter.ownerKey))
           ) {
             return

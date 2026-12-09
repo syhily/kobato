@@ -11,17 +11,24 @@ import { readStagedUpload } from '@kobato/server/infra/uploads/staged-uploads'
 import { setBlogSettingsBundleForTests } from '@kobato/server/tests/utils/blog-settings'
 import { clearAllTables, getTestDatabaseHandle, getTestDb } from '@kobato/server/tests/utils/integration-db'
 import {
+  adminUploadPayload,
   armStagedUploadsForTests,
   disarmStagedUploadsForTests,
+  MIB,
   stagedDataSize,
 } from '@kobato/server/tests/utils/staged-uploads'
-import { pollUntil, seedAdminSession, startTusListener, type TusListener } from '@kobato/server/tests/utils/tus-harness'
+import {
+  createUploadTicket,
+  pollUntil,
+  seedAdminSession,
+  startTusListener,
+  type TusListener,
+} from '@kobato/server/tests/utils/tus-harness'
 import http from 'node:http'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 const db = getTestDb()
 
-const MIB = 1024 * 1024
 const TUS = { 'Tus-Resumable': '1.0.0' }
 const OCTET_STREAM = 'application/offset+octet-stream'
 
@@ -68,18 +75,7 @@ function tusAuth(): Promise<Record<string, string>> {
 }
 
 async function createUpload(auth: Record<string, string>, byteLength: number): Promise<{ id: string; path: string }> {
-  const res = await fetch(`${baseUrl}/rpc/admin/uploads/create`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...auth },
-    body: JSON.stringify({
-      json: {
-        kind: 'backup',
-        file: { fileName: 'backup.tar.gz', contentType: 'application/octet-stream', byteLength },
-      },
-    }),
-  })
-  expect(res.status).toBe(200)
-  const ticket = unsafeCast<{ json: { id: string; uploadUrl: string } }>(await res.json()).json
+  const ticket = await createUploadTicket(baseUrl, auth, adminUploadPayload(byteLength))
   return { id: ticket.id, path: ticket.uploadUrl }
 }
 
@@ -300,6 +296,7 @@ describe('tus wire — chunk and body-limit matrix over a real listener', () => 
       expect(chunked.status).toBe(204)
       expect(chunked.headers['upload-offset']).toBe(String(chunk + chunk2))
 
+      const remaining = fileBytes - chunk - chunk2
       if (chunk + 1 <= 2 * MIB) {
         const overChunked = await patchChunked(
           path,
@@ -312,9 +309,24 @@ describe('tus wire — chunk and body-limit matrix over a real listener', () => 
           json: { code: string; data: { descriptor: { messageKey: string } } }
         }>(JSON.parse(overChunked.body))
         expect(overChunkedBody.json.code).toBe('PAYLOAD_TOO_LARGE')
-        expect(['error.api.payloadTooLarge', 'uploads.error.overLength']).toContain(
-          overChunkedBody.json.data.descriptor.messageKey,
+        expect(overChunkedBody.json.data.descriptor.messageKey).toBe(
+          remaining + 1 <= limit ? 'uploads.error.overLength' : 'error.api.payloadTooLarge',
         )
+      } else {
+        const overLength = await requestWithContentLength(
+          path,
+          'PATCH',
+          { ...TUS, ...auth, 'content-type': OCTET_STREAM, 'upload-offset': String(chunk + chunk2) },
+          remaining + 1,
+          Buffer.alloc(remaining + 1),
+        )
+        expect(overLength.status).toBe(413)
+        expect(overLength.headers['tus-resumable']).toBe('1.0.0')
+        const overLengthBody = unsafeCast<{
+          json: { code: string; data: { descriptor: { messageKey: string } } }
+        }>(JSON.parse(overLength.body))
+        expect(overLengthBody.json.code).toBe('PAYLOAD_TOO_LARGE')
+        expect(overLengthBody.json.data.descriptor.messageKey).toBe('uploads.error.overLength')
       }
 
       const acknowledged = Number(await headOffset(path, auth))

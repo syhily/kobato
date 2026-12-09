@@ -33,7 +33,7 @@ export interface StagedUploadAccess {
 export async function withStagedUploadAccess<T>(
   context: HandlerContext,
   access: StagedUploadAccess,
-  run: (record: StagedUploadRecord & { size: number }, signal: AbortSignal) => Promise<T>,
+  run: (record: StagedUploadRecord, signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
   const signal = access.signal ?? new AbortController().signal
   try {
@@ -55,6 +55,11 @@ export async function withStagedUploadAccess<T>(
       if (error.reason === 'over_length') {
         throw localizedOrpcError(context, 'PAYLOAD_TOO_LARGE', 'uploads.error.overLength')
       }
+      log.debug('Staged upload append hit the idle timeout', {
+        id: access.id,
+        scope: access.scope,
+        reason: error.reason,
+      })
       throw localizedOrpcError(context, 'SERVICE_UNAVAILABLE', 'error.api.timeout')
     }
     if (error instanceof StagedUploadBusyError) {
@@ -71,17 +76,13 @@ export async function withStagedUploadAccess<T>(
   }
 }
 
-export function ensureAppendOffset(
-  context: HandlerContext,
-  record: StagedUploadRecord & { size: number },
-  offset: number,
-): void {
+export function ensureAppendOffset(context: HandlerContext, record: StagedUploadRecord, offset: number): void {
   if (offset !== record.size) {
     throw localizedOrpcError(context, 'CONFLICT', 'uploads.error.offsetMismatch')
   }
 }
 
-export function ensureContentLengthFits(context: HandlerContext, record: StagedUploadRecord & { size: number }): void {
+export function ensureContentLengthFits(context: HandlerContext, record: StagedUploadRecord): void {
   const header = context.request.headers.get('content-length')
   if (header === null) {
     return

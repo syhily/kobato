@@ -11,6 +11,7 @@ import {
 import { isUploadBusyPhase } from '@kobato/sdk/browser/resumable-upload-model'
 import { createMemoryUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 import {
+  canonicalize,
   flush,
   headHeaders,
   HOUR_MS,
@@ -37,21 +38,6 @@ function ticketFor(index: number, overrides: Partial<UploadTicket> = {}): Upload
     chunkSize: overrides.chunkSize ?? 64,
     expiresAt: overrides.expiresAt ?? new Date(Date.now() + HOUR_MS).toISOString(),
   }
-}
-
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((entry) => canonicalize(entry))
-  }
-  if (typeof value === 'object' && value !== null) {
-    const canonical: Record<string, unknown> = {}
-    const entries = Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    for (const [key, entry] of entries) {
-      canonical[key] = canonicalize(entry)
-    }
-    return canonical
-  }
-  return value
 }
 
 interface FingerprintInput {
@@ -267,9 +253,9 @@ describe('resumable upload controller transitions', () => {
     expect(harness.states.at(-1)?.percent).toBe(100)
   })
 
-  it('estimates the speed over the last five seconds and stays null before two samples', async () => {
+  it('estimates the speed over the last five seconds, evicts older samples and stays null before two samples', async () => {
     const harness = makeHarness()
-    const file = makeFile('a.jpg', 1000)
+    const file = makeFile('a.jpg', 10_000)
     const { patch } = await openPatch(harness, file)
 
     patch?.emitProgress(0)
@@ -280,6 +266,13 @@ describe('resumable upload controller transitions', () => {
     patch?.emitProgress(1_000)
     await flush()
     expect(harness.states.at(-1)?.bytesPerSecond).toBeCloseTo(1_000, 0)
+
+    await vi.advanceTimersByTimeAsync(4_500)
+    patch?.emitProgress(1_100)
+    await vi.advanceTimersByTimeAsync(1_000)
+    patch?.emitProgress(1_200)
+    await flush()
+    expect(harness.states.at(-1)?.bytesPerSecond).toBeCloseTo(100, 0)
   })
 
   it('reports the retry delays 0/1000/3000/5000 in order with the zero-based attempt', async () => {
@@ -334,6 +327,27 @@ describe('resumable upload controller transitions', () => {
     await flush()
     expect(harness.states.at(-1)?.phase).toBe('error')
     expect(harness.states.at(-1)?.error).toMatchObject({ status: 403, resumable: true })
+  })
+
+  it('returns to uploading with retryAt cleared when progress arrives on the next attempt', async () => {
+    const harness = makeHarness()
+    const file = makeFile('a.jpg', 10)
+    const { patch } = await openPatch(harness, file)
+
+    patch?.respond({ status: 503, headers: {} })
+    await flush()
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'retrying', attempt: 1 })
+    expect(harness.states.at(-1)?.retryAt).not.toBeNull()
+
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    await flush()
+    const retried = harness.stack.last
+    expect(retried?.method).toBe('PATCH')
+    retried?.emitProgress(4)
+    await vi.advanceTimersByTimeAsync(150)
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'uploading', attempt: 1, retryAt: null, sentBytes: 4 })
   })
 
   it('enters paused on pause and re-HEADs on resume', async () => {
@@ -414,6 +428,27 @@ describe('resumable upload error handling', () => {
         error: { status, resumable: false, authRequired: false },
       })
       expect(harness.store.read(fingerprintFor({ file }))).toBeNull()
+    }
+  })
+
+  it('removes the record when the patch answers 404 or 410', async () => {
+    for (const status of [404, 410]) {
+      const harness = makeHarness()
+      const file = makeFile('a.jpg', 10)
+      const fingerprint = fingerprintFor({ file })
+      const { patch, promise } = await openPatch(harness, file)
+      expect(harness.store.read(fingerprint)).not.toBeNull()
+
+      const rejection = expect(promise).rejects.toThrow(FALLBACK)
+      patch?.respond({ status, headers: {} })
+      await flush()
+
+      await rejection
+      expect(harness.states.at(-1)).toMatchObject({
+        phase: 'error',
+        error: { status, resumable: false, authRequired: false },
+      })
+      expect(harness.store.read(fingerprint)).toBeNull()
     }
   })
 
@@ -827,6 +862,35 @@ describe('resumable upload fingerprint and resume records', () => {
     await expect(promise).resolves.toBe('completed:' + ticket.id)
   })
 
+  it('reports the HEAD-acknowledged offset as sentBytes before any progress event', async () => {
+    const harness = makeHarness()
+    const file = makeFile('a.jpg', 10)
+    const ticket = ticketFor(7)
+    seedRecord(harness.store, { file, ticket, sentBytes: 6 })
+
+    const promise = harness.controller.start(file)
+    await flush()
+    expect(harness.createCalls).toHaveLength(0)
+
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    head?.respond({ status: 200, headers: headHeaders(6, file.size) })
+    await flush()
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    expect(patch?.headers.get('Upload-Offset')).toBe('6')
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'uploading', sentBytes: 6 })
+
+    patch?.emitProgress(2)
+    await vi.advanceTimersByTimeAsync(150)
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'uploading', sentBytes: 8 })
+
+    patch?.respond({ status: 204, headers: headHeaders(10, 10) })
+    await flush()
+    await expect(promise).resolves.toBe('completed:' + ticket.id)
+  })
+
   it('does not resume when the intent, metadata or slot changes', async () => {
     const file = makeFile('a.jpg', 10)
     for (const changedIntent of [{ target: 'calendar' }, { target: 'og', extra: 1 }]) {
@@ -1034,6 +1098,31 @@ describe('resumable upload fingerprint and resume records', () => {
     expect(record?.sentBytes).toBe(40)
     expect(record?.ticket.expiresAt).toBe(expires)
     expect(harness.states.at(-1)).toMatchObject({ phase: 'uploading', sentBytes: 40 })
+  })
+
+  it('stores the fresh Upload-Expires from the resume HEAD into the record', async () => {
+    const harness = makeHarness()
+    const file = makeFile('a.jpg', 10)
+    const ticket = ticketFor(7)
+    seedRecord(harness.store, { file, ticket, sentBytes: 6 })
+
+    const promise = harness.controller.start(file)
+    await flush()
+    expect(harness.createCalls).toHaveLength(0)
+
+    const expires = new Date(Date.now() + 2 * HOUR_MS).toISOString()
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getURL()).toBe(ticket.uploadUrl)
+    head?.respond({ status: 200, headers: headHeaders(6, file.size, { 'Upload-Expires': expires }) })
+    await flush()
+    expect(harness.store.read(fingerprintFor({ file }))?.ticket.expiresAt).toBe(expires)
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    patch?.respond({ status: 204, headers: headHeaders(10, 10) })
+    await flush()
+    await expect(promise).resolves.toBe('completed:' + ticket.id)
   })
 })
 
