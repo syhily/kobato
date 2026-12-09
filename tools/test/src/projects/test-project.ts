@@ -17,6 +17,8 @@ type TestProjectOptions = {
   inlineDeps?: readonly string[]
   testTimeout?: number
   hookTimeout?: number
+  execArgv?: readonly string[]
+  fileParallelism?: boolean
 }
 
 export function testProject(options: TestProjectOptions) {
@@ -37,6 +39,8 @@ export function testProject(options: TestProjectOptions) {
       ...(options.inlineDeps === undefined ? {} : { server: { deps: { inline: [...options.inlineDeps] } } }),
       ...(options.testTimeout === undefined ? {} : { testTimeout: options.testTimeout }),
       ...(options.hookTimeout === undefined ? {} : { hookTimeout: options.hookTimeout }),
+      ...(options.execArgv === undefined ? {} : { execArgv: [...options.execArgv] }),
+      ...(options.fileParallelism === undefined ? {} : { fileParallelism: options.fileParallelism }),
     },
   })
 }

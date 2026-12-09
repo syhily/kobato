@@ -55,6 +55,7 @@ const PINNED_INLINE_PROJECT_NAMES = [
   'server-it',
   'server-iso-it',
   'server-duckdb',
+  'server-memory-it',
   'api-unit',
   'api-iso-unit',
   'api-snaps',
@@ -95,6 +96,8 @@ const ISOLATED_PROJECTS = [
   'app-it',
   'app-duckdb',
 ] as const
+
+const FORK_ISOLATED_PROJECTS = ['server-memory-it'] as const
 
 const ISOLATE_CONSTRAINT =
   'isolate: false is the default: rename the file to *.iso.test.ts instead of flipping the default'
@@ -312,6 +315,11 @@ describe('vitest project registry', () => {
         expect(project.test?.isolate, `${name} isolate`).toBe(true)
         continue
       }
+      if (unsafeCast<readonly string[]>(FORK_ISOLATED_PROJECTS).includes(name)) {
+        expect(project.test?.pool, `${name} pool`).toBe('forks')
+        expect(project.test?.isolate, `${name} isolate`).toBe(true)
+        continue
+      }
       expect(project.test?.isolate, `${name}: ${ISOLATE_CONSTRAINT}`).toBe(false)
       if (unsafeCast<readonly string[]>(VM_THREAD_PROJECTS).includes(name)) {
         expect(project.test?.pool, `${name} pool`).toBe('vmThreads')
@@ -322,7 +330,9 @@ describe('vitest project registry', () => {
       }
     }
     const isolated = inlineProjects().filter((project) => project.test?.isolate)
-    expect(isolated.map((project) => project.test?.name ?? '(unnamed)').sort()).toEqual([...ISOLATED_PROJECTS].sort())
+    expect(isolated.map((project) => project.test?.name ?? '(unnamed)').sort()).toEqual(
+      [...ISOLATED_PROJECTS, ...FORK_ISOLATED_PROJECTS].sort(),
+    )
     const vm = inlineProjects().filter((project) => project.test?.pool === 'vmThreads')
     expect(vm.map((project) => project.test?.name ?? '(unnamed)').sort()).toEqual([...VM_THREAD_PROJECTS].sort())
   })
