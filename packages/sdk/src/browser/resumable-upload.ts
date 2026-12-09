@@ -587,7 +587,6 @@ export function createResumableUpload<TOutput>(options: ResumableUploadOptions<T
       fingerprint: async () => fingerprint,
       storeFingerprintForResuming: false,
       removeFingerprintOnSuccess: false,
-      headers: csrfHeaders(),
       onBeforeRequest: (req: TusHttpRequestLike) => {
         onBeforeRequest(current, req)
       },

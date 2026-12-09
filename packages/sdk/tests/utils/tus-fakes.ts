@@ -64,7 +64,8 @@ export class FakeHttpRequest {
   }
 
   setHeader(header: string, value: string): void {
-    this.headers.set(header, value)
+    const existing = this.headers.get(header)
+    this.headers.set(header, existing === undefined ? value : `${existing}, ${value}`)
   }
 
   getHeader(header: string): string | undefined {

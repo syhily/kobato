@@ -61,7 +61,7 @@ vi.spyOn(useFileUploadMod, 'useFileUpload').mockImplementation(
       discard: hookMock.discard,
       status: {
         state: hookMock.uploadState,
-        pendingUploads: [],
+        pending: [],
         actions: {
           pause: hookMock.pause,
           resume: hookMock.resume,

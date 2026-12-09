@@ -2,6 +2,7 @@ import type { ResumableUpload, UploadState, UploadTicket } from '@kobato/sdk/bro
 import type { StoredUploadRecord } from '@kobato/sdk/browser/resumable-upload-model'
 import type { RecordRemovalUploadStore } from '@kobato/sdk/browser/resumable-upload-store'
 
+import { setCsrfToken } from '@kobato/sdk/browser/client'
 import {
   createResumableUpload,
   discardResumableUpload,
@@ -1481,5 +1482,54 @@ describe('isUploadBusyPhase', () => {
     for (const phase of ['idle', 'paused', 'success', 'error', 'cancelled'] as const) {
       expect(isUploadBusyPhase(phase)).toBe(false)
     }
+  })
+})
+
+describe('resumable upload csrf guard', () => {
+  it('stamps exactly one csrf value per tus request and refreshes it per request', async () => {
+    setCsrfToken('token-a')
+    const harness = makeHarness()
+    const file = makeFile('a.jpg', 10)
+    const promise = harness.controller.start(file)
+    await flush()
+
+    expect(harness.createCalls).toHaveLength(1)
+    const head = harness.stack.last
+    expect(head?.method).toBe('HEAD')
+    expect(head?.getHeader('X-CSRF-Token')).toBe('token-a')
+    head?.respond({ status: 200, headers: headHeaders(0, file.size) })
+    setCsrfToken('token-b')
+    await flush()
+
+    const patch = harness.stack.last
+    expect(patch?.method).toBe('PATCH')
+    expect(patch?.getHeader('X-CSRF-Token')).toBe('token-b')
+    patch?.respond({ status: 204, headers: headHeaders(file.size, file.size) })
+    await flush()
+
+    expect(harness.states.at(-1)).toMatchObject({ phase: 'success' })
+    await expect(promise).resolves.toBe(`completed:${harness.completeCalls[0]}`)
+
+    const secondFile = makeFile('b.jpg', 10)
+    const second = harness.controller.start(secondFile)
+    const rejection = expect(second).rejects.toThrow('upload cancelled')
+    await flush()
+    const secondHead = harness.stack.last
+    expect(secondHead?.method).toBe('HEAD')
+    expect(secondHead?.getHeader('X-CSRF-Token')).toBe('token-b')
+    secondHead?.respond({ status: 200, headers: headHeaders(0, secondFile.size) })
+    await flush()
+    const secondPatch = harness.stack.last
+    expect(secondPatch?.method).toBe('PATCH')
+    expect(secondPatch?.getHeader('X-CSRF-Token')).toBe('token-b')
+
+    const cancelled = harness.controller.cancel()
+    await flush()
+    const terminate = harness.stack.ofMethod('DELETE')[0]
+    expect(terminate?.getHeader('X-CSRF-Token')).toBe('token-b')
+    terminate?.respond({ status: 204, headers: {} })
+    await cancelled
+    await rejection
+    expect(harness.states.at(-1)?.phase).toBe('cancelled')
   })
 })

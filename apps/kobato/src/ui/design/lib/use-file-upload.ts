@@ -29,7 +29,7 @@ export interface FileUploadActions {
 
 export interface FileUploadStatus {
   state: UploadState | null
-  pendingUploads: readonly StoredUploadRecord[]
+  pending: readonly StoredUploadRecord[]
   actions: FileUploadActions
 }
 
@@ -226,7 +226,7 @@ export function useFileUpload<TOutput>(options: UseFileUploadOptions<TOutput>): 
   const pendingUploads = resumable.pending
   const status: FileUploadStatus = {
     state,
-    pendingUploads,
+    pending: pendingUploads,
     actions: {
       pause: () => {
         void resumable.pause()
