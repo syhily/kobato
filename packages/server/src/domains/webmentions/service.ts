@@ -1,12 +1,13 @@
 import type {
   AdminWebmentionOutboxWire,
   AdminWebmentionWire,
+  WebmentionOutboxStatus,
   WebmentionOutboxStatusCounts,
+  WebmentionStatus,
   WebmentionStatusCounts,
 } from '@kobato/api/contracts/admin/webmentions'
 import type { PublicWebmentionWire } from '@kobato/api/contracts/public/webmentions'
 import type { Database } from '@kobato/db/sqlite/database'
-import type { WebmentionOutboxStatus, WebmentionStatus } from '@kobato/db/sqlite/schema/webmention'
 import type { EntityTarget } from '@kobato/db/sqlite/target'
 
 import { idFromString } from '@kobato/api/floor/utils/id'

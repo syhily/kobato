@@ -1,7 +1,9 @@
+import type { HeatmapCell } from '@kobato/api/contracts/admin/analytics'
+
 import { sql } from 'drizzle-orm'
 
 import type { AnalyticsReader } from '../connection'
-import type { HeatmapCell, ResolvedAnalyticsQuery } from './types'
+import type { ResolvedAnalyticsQuery } from './types'
 
 import { analyticsIdentifier, createAnalyticsQuery, runAnalyticsQuery } from '../query'
 import { visitorsAggregate } from './aggregates'

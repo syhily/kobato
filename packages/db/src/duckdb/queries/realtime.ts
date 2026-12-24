@@ -1,7 +1,8 @@
+import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
+
 import { desc, sql } from 'drizzle-orm'
 
 import type { AnalyticsReader } from '../connection'
-import type { RealtimeEvent } from './types'
 
 import { createAnalyticsQuery, runAnalyticsQuery } from '../query'
 import { accessEvents } from '../schema'

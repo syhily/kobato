@@ -1,7 +1,8 @@
+import type { JobRunStatus, JobRunTrigger } from '@kobato/api/contracts/admin/jobs'
+
 import { count, desc, eq, inArray, lt, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { JobRunStatus, JobRunTrigger } from '../../schema/job-run'
 
 import { sqliteOf } from '../../database'
 import { jobRun } from '../../schema/job-run'

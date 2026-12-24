@@ -4,6 +4,7 @@ import { nullableVerbatimStringSchema } from '../../floor/utils/verbatim-string-
 import { idString, isoDateTime } from '../primitives'
 
 export const WEBMENTION_TYPES = ['mention', 'reply', 'like', 'repost'] as const
+export type WebmentionType = (typeof WEBMENTION_TYPES)[number]
 
 export const publicWebmentionDto = z.object({
   id: idString,

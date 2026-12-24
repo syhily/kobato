@@ -1,4 +1,4 @@
-import type { LoginMethod } from '@kobato/api/contracts/account/self'
+import type { AdminUserDto } from '@kobato/api/contracts/admin/users'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { User } from '@kobato/db/sqlite/types'
 
@@ -41,26 +41,6 @@ export async function countUsers(db: Database): Promise<number> {
 
 export async function findFirstAdmin(db: Database): Promise<User | null> {
   return findFirstAdminUser(db)
-}
-
-export interface AdminUserDto {
-  id: string
-  name: string
-  email: string
-  link: string | null
-  badgeName: string | null
-  badgeColor: string | null
-  badgeTextColor: string | null
-  role: 'admin' | 'author' | 'visitor' | null
-  isMuted: boolean
-  emailVerified: boolean
-  createdAt: string
-  deletedAt: string | null
-  commentCount: number
-  pendingCount: number
-  lastCommentAt: string | null
-  passkeyCount: number
-  loginMethod: LoginMethod
 }
 
 export function toAdminUserDto(row: AdminUserRow): AdminUserDto {

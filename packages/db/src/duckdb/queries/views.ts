@@ -1,10 +1,11 @@
+import type { ViewsPoint, ViewsDto } from '@kobato/api/contracts/admin/analytics'
 import type { TimeUnit } from '@kobato/api/floor/utils/date-range'
 
 import { pickTimeUnit } from '@kobato/api/floor/utils/date-range'
 import { sql } from 'drizzle-orm'
 
 import type { AnalyticsReader } from '../connection'
-import type { ResolvedAnalyticsQuery, ViewsPoint, ViewsSeries } from './types'
+import type { ResolvedAnalyticsQuery } from './types'
 
 import { analyticsIdentifier, createAnalyticsQuery, runAnalyticsQuery } from '../query'
 import { visitorsAggregate } from './aggregates'
@@ -16,7 +17,7 @@ const UNIT_FORMAT: Record<TimeUnit, string> = {
   day: '%Y-%m-%d',
 }
 
-export async function queryViews(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<ViewsSeries> {
+export async function queryViews(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<ViewsDto> {
   const unit = input.unit ?? pickTimeUnit(input.range)
   const clientTimezone = getSafeTimezone(input.clientTimezone ?? 'Etc/UTC')
 

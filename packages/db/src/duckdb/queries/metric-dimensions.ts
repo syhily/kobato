@@ -1,9 +1,9 @@
+import type { MetricType } from '@kobato/api/contracts/admin/analytics'
 import type { SQL } from 'drizzle-orm'
 
 import { sql } from 'drizzle-orm'
 
 import type { BlobName } from '../access-events'
-import type { MetricType } from './types'
 
 import { blobColumns } from '../access-events'
 import { analyticsIdentifier } from '../query'

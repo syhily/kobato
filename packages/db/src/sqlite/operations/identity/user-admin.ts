@@ -1,7 +1,8 @@
+import type { LoginMethod } from '@kobato/api/contracts/account/self'
+
 import { and, count, desc, eq, inArray, isNull, max, or, sql } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { LoginMethod } from '../../schema/user'
 
 import { sqliteOf } from '../../database'
 import { likeEscape } from '../../like-escape'

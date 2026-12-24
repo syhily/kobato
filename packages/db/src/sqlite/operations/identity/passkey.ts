@@ -1,7 +1,8 @@
+import type { LoginMethod } from '@kobato/api/contracts/account/self'
+
 import { and, eq } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { LoginMethod } from '../../schema/user'
 import type { NewPasskeyCredential, PasskeyCredentialRow } from '../../types'
 
 import { sqliteOf } from '../../database'

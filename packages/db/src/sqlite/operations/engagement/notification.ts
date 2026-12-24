@@ -1,7 +1,8 @@
+import type { NotificationKind } from '@kobato/api/contracts/public/notifications'
+
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, notInArray, or, type SQL } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { NotificationKind } from '../../schema/notification'
 import type { NewNotificationRecipient, NotificationRecipientRow, NotificationRow } from '../../types'
 
 import { sqliteOf } from '../../database'

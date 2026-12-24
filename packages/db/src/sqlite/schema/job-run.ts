@@ -1,11 +1,11 @@
+import {
+  JOB_RUN_STATUSES,
+  JOB_RUN_TRIGGERS,
+  type JobRunStatus,
+  type JobRunTrigger,
+} from '@kobato/api/contracts/admin/jobs'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-
-export const JOB_RUN_TRIGGERS = ['scheduled', 'manual'] as const
-export type JobRunTrigger = (typeof JOB_RUN_TRIGGERS)[number]
-
-export const JOB_RUN_STATUSES = ['running', 'success', 'failed', 'cancelled'] as const
-export type JobRunStatus = (typeof JOB_RUN_STATUSES)[number]
 
 const sqlEnumList = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(', '))
 

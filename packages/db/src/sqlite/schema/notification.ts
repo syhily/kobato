@@ -1,8 +1,6 @@
+import { NOTIFICATION_KINDS, type NotificationKind } from '@kobato/api/contracts/public/notifications'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
-
-export const NOTIFICATION_KINDS = ['direct', 'admin', 'broadcast'] as const
-export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
 
 const sqlEnumList = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(', '))
 

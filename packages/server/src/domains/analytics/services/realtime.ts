@@ -1,5 +1,5 @@
+import type { RealtimeEvent } from '@kobato/api/contracts/admin/analytics'
 import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
-import type { RealtimeEvent } from '@kobato/db/duckdb/queries/types'
 
 import { queryRealtimeTail } from '@kobato/db/duckdb/queries/realtime'
 

@@ -1,30 +1,7 @@
+import type { Filters } from '@kobato/api/contracts/admin/analytics'
 import type { DateRange, PresetKey, TimeUnit } from '@kobato/api/floor/utils/date-range'
 
-export const METRIC_TYPES = [
-  'country',
-  'region',
-  'city',
-  'referer',
-  'language',
-  'timezone',
-  'os',
-  'browser',
-  'browserType',
-  'device',
-  'deviceType',
-  'screen',
-  'viewport',
-  'dpr',
-  'touch',
-  'colorScheme',
-  'netEffectiveType',
-  'path',
-] as const
-
-export type MetricType = (typeof METRIC_TYPES)[number]
-
-export type AnalyticsDimensionFilters = Partial<Record<MetricType, string>>
-
+export type AnalyticsDimensionFilters = Filters
 export interface AnalyticsRangeInput {
   preset?: PresetKey
   startAt?: number
@@ -39,46 +16,4 @@ export interface ResolvedAnalyticsQuery extends AnalyticsDimensionFilters, Analy
   clientTimezone?: string
   limit?: number
   includeUnknown?: boolean
-}
-
-export interface CountersSummary {
-  visits: number
-  visitors: number
-  referers: number
-}
-
-export interface ViewsPoint {
-  time: string
-  visits: number
-  visitors: number
-}
-
-export interface ViewsSeries {
-  unit: TimeUnit
-  clientTimezone: string
-  points: ViewsPoint[]
-}
-
-export interface HeatmapCell {
-  weekday: number
-  hour: number
-  visits: number
-  visitors: number
-}
-
-export interface MetricRow {
-  name: string
-  visits: number
-  visitors: number
-}
-
-export interface RealtimeEvent {
-  ts: string
-  path: string
-  country: string | null
-  city: string | null
-  browser: string | null
-  os: string | null
-  deviceType: string | null
-  isBot: boolean
 }

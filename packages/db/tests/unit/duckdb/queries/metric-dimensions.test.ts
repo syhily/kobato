@@ -1,7 +1,7 @@
+import { METRIC_TYPES } from '@kobato/api/contracts/admin/analytics'
 import { describe, expect, it } from 'vitest'
 
 import { METRIC_DIMENSIONS, dimensionWhere } from '../../../../src/duckdb/queries/metric-dimensions'
-import { METRIC_TYPES } from '../../../../src/duckdb/queries/types'
 import { compileAnalyticsQuery, createAnalyticsQuery, createEnvMetricQuery } from '../../../../src/duckdb/query'
 import { accessEvents } from '../../../../src/duckdb/schema'
 

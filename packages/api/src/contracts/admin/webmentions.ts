@@ -7,10 +7,13 @@ import { idString, isoDateTime, nullableIsoDateTime } from '../primitives'
 import { WEBMENTION_TYPES } from '../public/webmentions'
 
 export const WEBMENTION_STATUSES = ['pending', 'approved', 'rejected', 'hidden'] as const
+export type WebmentionStatus = (typeof WEBMENTION_STATUSES)[number]
 
 export const WEBMENTION_VERIFY_STATUSES = ['verified', 'failed'] as const
+export type WebmentionVerifyStatus = (typeof WEBMENTION_VERIFY_STATUSES)[number]
 
 export const WEBMENTION_OUTBOX_STATUSES = ['pending', 'sent', 'no-endpoint', 'failed'] as const
+export type WebmentionOutboxStatus = (typeof WEBMENTION_OUTBOX_STATUSES)[number]
 
 export const adminWebmentionDto = z.object({
   id: idString,

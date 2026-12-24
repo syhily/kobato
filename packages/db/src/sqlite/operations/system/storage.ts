@@ -1,7 +1,8 @@
+import type { StorageMigrationPersistedPhase } from '@kobato/api/contracts/admin/storage'
+
 import { and, eq, isNull } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { StorageMigrationPersistedPhase } from '../../schema/storage-migration'
 import type { StorageMigrationRow } from '../../types'
 
 import { sqliteOf } from '../../database'

@@ -1,17 +1,11 @@
+import {
+  WEBMENTION_OUTBOX_STATUSES,
+  WEBMENTION_STATUSES,
+  WEBMENTION_VERIFY_STATUSES,
+} from '@kobato/api/contracts/admin/webmentions'
+import { WEBMENTION_TYPES } from '@kobato/api/contracts/public/webmentions'
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
-
-export const WEBMENTION_STATUSES = ['pending', 'approved', 'rejected', 'hidden'] as const
-export type WebmentionStatus = (typeof WEBMENTION_STATUSES)[number]
-
-export const WEBMENTION_VERIFY_STATUSES = ['verified', 'failed'] as const
-export type WebmentionVerifyStatus = (typeof WEBMENTION_VERIFY_STATUSES)[number]
-
-export const WEBMENTION_TYPES = ['mention', 'reply', 'like', 'repost'] as const
-export type WebmentionType = (typeof WEBMENTION_TYPES)[number]
-
-export const WEBMENTION_OUTBOX_STATUSES = ['pending', 'sent', 'no-endpoint', 'failed'] as const
-export type WebmentionOutboxStatus = (typeof WEBMENTION_OUTBOX_STATUSES)[number]
 
 const sqlEnumList = (values: readonly string[]) => sql.raw(values.map((value) => `'${value}'`).join(', '))
 

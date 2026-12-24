@@ -1,4 +1,5 @@
 import type { ErrorMessageDescriptor } from '@kobato/api/contracts/primitives'
+import type { WebmentionType } from '@kobato/api/contracts/public/webmentions'
 import type { Database } from '@kobato/db/sqlite/database'
 import type { WebmentionRow } from '@kobato/db/sqlite/types'
 
@@ -12,7 +13,6 @@ import {
   WEBMENTION_HIDE_STREAK,
 } from '@kobato/db/sqlite/operations/engagement/webmention-verification'
 
-import type { WebmentionType } from './classify'
 import type { SourceMetadata } from './verify'
 
 import { descriptorFor, DomainError } from '../../infra/http/errors'

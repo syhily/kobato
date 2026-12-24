@@ -1,7 +1,9 @@
+import type { MetricRow, MetricType } from '@kobato/api/contracts/admin/analytics'
+
 import { and, desc, sql } from 'drizzle-orm'
 
 import type { AnalyticsReader } from '../connection'
-import type { MetricRow, MetricType, ResolvedAnalyticsQuery } from './types'
+import type { ResolvedAnalyticsQuery } from './types'
 
 import { analyticsIdentifier, createAnalyticsQuery, createEnvMetricQuery, runAnalyticsQuery } from '../query'
 import { visitorsAggregate } from './aggregates'

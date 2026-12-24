@@ -1,13 +1,14 @@
-import type { AnalyticsOverviewData, MetricType } from '@kobato/api/contracts/admin/analytics'
-import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
-import type { AnalyticsExportRow } from '@kobato/db/duckdb/queries/export'
 import type {
-  CountersSummary,
+  AnalyticsOverviewData,
+  CountersDto,
   HeatmapCell,
   MetricRow,
-  ResolvedAnalyticsQuery,
-  ViewsSeries,
-} from '@kobato/db/duckdb/queries/types'
+  MetricType,
+  ViewsDto,
+} from '@kobato/api/contracts/admin/analytics'
+import type { AnalyticsReader } from '@kobato/db/duckdb/connection'
+import type { AnalyticsExportRow } from '@kobato/db/duckdb/queries/export'
+import type { ResolvedAnalyticsQuery } from '@kobato/db/duckdb/queries/types'
 
 import { METRIC_GROUPS, METRIC_GROUP_TABS } from '@kobato/api/contracts/admin/analytics'
 import { queryCounters } from '@kobato/db/duckdb/queries/counters'
@@ -16,11 +17,11 @@ import { queryHeatmap } from '@kobato/db/duckdb/queries/heatmap'
 import { queryMetric } from '@kobato/db/duckdb/queries/metric'
 import { queryViews } from '@kobato/db/duckdb/queries/views'
 
-export function analyticsCounters(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<CountersSummary> {
+export function analyticsCounters(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<CountersDto> {
   return queryCounters(reader, input)
 }
 
-export function analyticsViews(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<ViewsSeries> {
+export function analyticsViews(reader: AnalyticsReader, input: ResolvedAnalyticsQuery): Promise<ViewsDto> {
   return queryViews(reader, input)
 }
 

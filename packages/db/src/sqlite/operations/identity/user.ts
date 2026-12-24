@@ -1,8 +1,9 @@
+import type { LoginMethod } from '@kobato/api/contracts/account/self'
+
 import bcrypt from 'bcryptjs'
 import { and, count, eq, inArray, isNull, ne, or } from 'drizzle-orm'
 
 import type { Database } from '../../database'
-import type { LoginMethod } from '../../schema/user'
 import type { NewUser, User } from '../../types'
 
 import { sqliteOf } from '../../database'

@@ -26,8 +26,9 @@ export function isStorageMigrationInFlightPhase(phase: string): phase is Storage
 export const storageMigrationPhaseDto = z.enum(['idle', ...STORAGE_MIGRATION_PERSISTED_PHASES, 'interrupted'])
 export type StorageMigrationPhase = z.output<typeof storageMigrationPhaseDto>
 
-export const storageMigrationDirectionDto = z.enum(['local-to-s3', 's3-to-local', 's3-to-s3'])
-export type StorageMigrationDirection = z.output<typeof storageMigrationDirectionDto>
+export const STORAGE_MIGRATION_DIRECTIONS = ['local-to-s3', 's3-to-local', 's3-to-s3'] as const
+export const storageMigrationDirectionDto = z.enum(STORAGE_MIGRATION_DIRECTIONS)
+export type StorageMigrationDirection = (typeof STORAGE_MIGRATION_DIRECTIONS)[number]
 
 export const storageMigrationVerificationDto = z.object({
   sourceCount: z.number(),

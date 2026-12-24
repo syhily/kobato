@@ -1,13 +1,15 @@
 import type { DateRange } from '@kobato/api/floor/utils/date-range'
 import type { SQL } from 'drizzle-orm'
 
+import { METRIC_TYPES } from '@kobato/api/contracts/admin/analytics'
 import { computeDateRange } from '@kobato/api/floor/utils/date-range'
 import { sql } from 'drizzle-orm'
+
+import type { AnalyticsRangeInput, ResolvedAnalyticsQuery } from './types'
 
 import { index1Of } from '../access-events'
 import { analyticsIdentifier } from '../query'
 import { METRIC_DIMENSIONS, dimensionWhere } from './metric-dimensions'
-import { METRIC_TYPES, type AnalyticsRangeInput, type ResolvedAnalyticsQuery } from './types'
 
 export function buildAnalyticsFilter(query: ResolvedAnalyticsQuery): SQL<boolean> {
   const filters: SQL<boolean>[] = [
